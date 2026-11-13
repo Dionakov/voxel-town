@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bitk71w54v0ys"]
+
+[ext_resource type="Shader" uid="uid://dpuaaw4ojv5hn" path="res://world/culling_test_material.gdshader" id="1_td6pm"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_td6pm")

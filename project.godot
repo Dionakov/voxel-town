@@ -92,7 +92,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godot_vim/plugin.cfg", "res://addons/ziva_installer/plugin.cfg")
+enabled=PackedStringArray("res://addons/godot_vim/plugin.cfg", "res://addons/terminal/plugin.cfg", "res://addons/ziva_installer/plugin.cfg")
 
 [input]
 

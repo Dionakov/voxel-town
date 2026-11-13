@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://d3dk1qwl7c0sl"]
+
+[ext_resource type="Script" uid="uid://dkdxx4pcxvmic" path="res://world/chunk.gd" id="1_jbmh0"]
+
+[node name="Chunk" type="MeshInstance3D" unique_id=1800694383]
+script = ExtResource("1_jbmh0")

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://khueesof7mbl"]
+
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="1_tisec"]
+
+[resource]
+script = ExtResource("1_tisec")
+id = 2
+name = "Dirt"
+is_solid = true
+is_opaque = true
+face_texture_layers = Dictionary[int, int]({
+0: 2,
+1: 2,
+2: 2,
+3: 2,
+4: 2,
+5: 2
+})
+metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

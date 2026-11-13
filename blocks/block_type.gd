@@ -1,0 +1,23 @@
+class_name BlockType extends Resource
+
+@export var id: int
+@export var name: String
+@export var is_solid: bool
+@export var is_opaque: bool
+@export var face_texture_layers: Dictionary[Face, int] = {
+	Face.TOP: 0,
+	Face.BOTTOM: 0,
+	Face.FRONT: 0,
+	Face.BACK: 0,
+	Face.LEFT: 0,
+	Face.RIGHT: 0
+}
+
+enum Face {
+	TOP,
+	BOTTOM,
+	FRONT,
+	BACK,
+	LEFT,
+	RIGHT
+}

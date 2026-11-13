@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://u3q0610vovcf"]
+
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="1_xvvux"]
+
+[resource]
+script = ExtResource("1_xvvux")
+name = "Air"
+metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"
