@@ -59,7 +59,7 @@ func fill_one_cube() -> void:
 	set_block(Vector3.ZERO, 1)
 
 func fill_checkerboard() -> void:
-	foreach(func(coords: Vector3i, block: int):
+	foreach(func(coords: Vector3i, _block: int):
 		var x = coords.x
 		var y = coords.y
 		var z = coords.z
@@ -74,7 +74,7 @@ func fill_for_testing() -> void:
 		var y = coords.y
 		var z = coords.z
 		
-		var dirt_variation: int = 3 * sin(x) + 3 * cos(z)
+		var dirt_variation: int = int(3 * sin(x * 0.3) + 3 * cos(z * 0.3))
 		var stone_y_max = 7 + dirt_variation
 		var dirt_y_max = stone_y_max + 3;
 		var grass_y_max = dirt_y_max + 1;

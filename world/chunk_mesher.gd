@@ -75,6 +75,7 @@ var _vertices: PackedVector3Array = PackedVector3Array()
 var _normals: PackedVector3Array = PackedVector3Array()
 var _uvs: PackedVector2Array = PackedVector2Array()
 var _uvs2: PackedVector2Array = PackedVector2Array() # texture layer
+var quads: int = 0
 
 func _init(chunk_data: ChunkData) -> void:
 	_chunk_data = chunk_data
@@ -97,24 +98,29 @@ func _add_face(block_coords: Vector3i, face: BlockType.Face, block_type: int) ->
 		_uvs2.append(Vector2(layer, 0))
 	_uvs.append_array(face_uvs)
 
+	quads += 1
+
 func _add_block(block_coords: Vector3i, block_type: int) -> void:
 	for face: BlockType.Face in BlockType.Face.values():
 		_add_face(block_coords, face as BlockType.Face, block_type)
 
-static func build_mesh(data: ChunkData) -> ArrayMesh:
-	var mesher: ChunkMesher = ChunkMesher.new(data)
-	data.foreach(mesher._add_block)
+func build_mesh() -> ArrayMesh:
+	quads = 0
+	_chunk_data.foreach(_add_block)
 
 	# Initialize the ArrayMesh.
 	var arr_mesh = ArrayMesh.new()
 	var arrays = []
 	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = mesher._vertices
-	arrays[Mesh.ARRAY_NORMAL] = mesher._normals
-	arrays[Mesh.ARRAY_TEX_UV] = mesher._uvs
-	arrays[Mesh.ARRAY_TEX_UV2] = mesher._uvs2
+	arrays[Mesh.ARRAY_VERTEX] = _vertices
+	arrays[Mesh.ARRAY_NORMAL] = _normals
+	arrays[Mesh.ARRAY_TEX_UV] = _uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = _uvs2
 	
 	# Create the Mesh.
 	arr_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
 	return arr_mesh
+
+func get_vertex_count() -> int:
+	return quads * 6

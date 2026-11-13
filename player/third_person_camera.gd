@@ -46,7 +46,7 @@ func _process(delta: float) -> void:
 	# smoothing also hides small jitter. "1 - exp(...)" keeps the smoothing
 	# the same at any frame rate.
 	var follow_amount: float = 1.0 - exp(-follow_smoothing * delta)
-	global_position = global_position.lerp(target.global_position, follow_amount)
+	global_position = global_position.lerp(target.get_global_transform_interpolated().origin, follow_amount)
 	# Only rotate from our own angles: the ball's own spin is ignored because
 	# this node is not a child of the ball.
 	rotation = Vector3(vertical_angle, horizontal_angle, 0.0)

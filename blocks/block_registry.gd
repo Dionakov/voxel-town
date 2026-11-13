@@ -13,6 +13,7 @@ static func _static_init() -> void:
 	block_types = []
 	block_types.resize(unsorted_block_types.size())
 	for type in unsorted_block_types:
+		assert(block_types.get(type.id) == null, "Cannot register block type %s because id %s is already taken" % [type.name, type.id])
 		block_types.set(type.id, type)
 
 static func get_type(id: int) -> BlockType:
