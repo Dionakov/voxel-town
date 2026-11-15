@@ -1,20 +1,30 @@
 @tool
-extends MeshInstance3D
+class_name Chunk extends MeshInstance3D
 
 signal mesh_built(time_us: int, vertices: int, faces: int)
 signal collision_built(time_us: int)
 
-var culling_material: Material = ResourceLoader.load("res://world/culling_test_material.tres")
+#var culling_material: Material = ResourceLoader.load("res://world/culling_test_material.tres")
 
 enum TestShape { SINGLE_BLOCK, FULL, CHECKERBOARD }
-var test_shape: TestShape = TestShape.FULL
+var test_shape: TestShape = TestShape.CHECKERBOARD
 
-@export_tool_button("Refresh") var refresh_action = _rebuild
+@export var chunk_position: Vector3i = Vector3i(0, 0, 0)
+@export_tool_button("Cycle shape") var cycle_action = _cycle_test_shape
+
 
 var chunk_data: ChunkData
+var is_dirty: bool = false
 
 func _ready() -> void:
-	_cycle_test_shape()
+	chunk_data = ChunkData.new()
+	chunk_data.fill_for_testing(chunk_position)
+	_rebuild()
+
+func _process(delta: float) -> void:
+	if is_dirty:
+		_rebuild()
+		is_dirty = false
 
 func _cycle_test_shape() -> void:
 	chunk_data = ChunkData.new()
@@ -22,7 +32,7 @@ func _cycle_test_shape() -> void:
 			TestShape.SINGLE_BLOCK:
 				chunk_data.fill_one_cube()
 			TestShape.FULL:
-				chunk_data.fill_for_testing()
+				chunk_data.fill_for_testing(chunk_position)
 			TestShape.CHECKERBOARD:
 				chunk_data.fill_checkerboard()
 	match test_shape:
@@ -34,7 +44,6 @@ func _cycle_test_shape() -> void:
 			test_shape = TestShape.SINGLE_BLOCK
 
 	_rebuild()
-	
 
 func _rebuild() -> void:
 	var start_time = Time.get_ticks_usec()

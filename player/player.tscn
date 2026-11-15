@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://4b4sjn03raar"]
+
+[ext_resource type="Script" uid="uid://dl1dxrni778rk" path="res://player/player.gd" id="1_oul6g"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e7lfn"]
+size = Vector3(0.6, 1.8, 0.6)
+
+[node name="Player" type="CharacterBody3D" unique_id=830868569]
+script = ExtResource("1_oul6g")
+jump_height = null
+gravity = null
+walk_speed = null
+ground_acceleration = null
+air_acceleration = null
+reach = null
+late_jump_seconds = null
+early_jump_seconds = null
+respawn_position = null
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=750039940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("BoxShape3D_e7lfn")
+
+[node name="LateJumpTimer" type="Timer" parent="." unique_id=20893535]
+process_callback = 0
+wait_time = 0.1
+
+[node name="EarlyJumpTimer" type="Timer" parent="." unique_id=813060704]
+process_callback = 0
+wait_time = 0.1
+
+[node name="BreakBlockTimer" type="Timer" parent="." unique_id=1789986964]
+wait_time = 0.25
+
+[connection signal="is_on_floor_changed" from="." to="." method="_on_is_on_floor_changed"]
+[connection signal="timeout" from="LateJumpTimer" to="." method="_on_late_jump_timer_timeout"]
+[connection signal="timeout" from="EarlyJumpTimer" to="." method="_on_early_jump_timer_timeout"]
+[connection signal="timeout" from="EarlyJumpTimer" to="." method="_on_late_jump_timer_timeout"]
+[connection signal="timeout" from="BreakBlockTimer" to="." method="_on_early_jump_timer_timeout"]
+[connection signal="timeout" from="BreakBlockTimer" to="." method="_on_late_jump_timer_timeout"]
+[connection signal="timeout" from="BreakBlockTimer" to="." method="_on_break_block_timer_timeout"]

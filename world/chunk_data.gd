@@ -50,7 +50,7 @@ func map_array(callable: Callable) -> Array:
 	for x in range(CHUNK_SIZE):
 		for y in range(CHUNK_SIZE):
 			for z in range(CHUNK_SIZE):
-				var coords: Vector3i = Vector3i(x, y , z)
+				var coords: Vector3i = Vector3i(x, y, z)
 				result.append_array(callable.call(self, coords, get_block(coords)))
 
 	return result
@@ -68,13 +68,18 @@ func fill_checkerboard() -> void:
 			set_block(coords, STONE_ID)
 	)
 
-func fill_for_testing() -> void:
+func fill_for_testing(chunk_position: Vector3i) -> void:
 	foreach(func(coords: Vector3i, block: int):
+		var world_coords = chunk_position * CHUNK_SIZE + coords;
+		
 		var x = coords.x
 		var y = coords.y
 		var z = coords.z
+
+		var worldX = world_coords.x
+		var worldZ = world_coords.z
 		
-		var dirt_variation: int = int(3 * sin(x * 0.3) + 3 * cos(z * 0.3))
+		var dirt_variation: int = int(3 * sin(worldX * 0.1) + 3 * cos(worldZ * 0.1))
 		var stone_y_max = 7 + dirt_variation
 		var dirt_y_max = stone_y_max + 3;
 		var grass_y_max = dirt_y_max + 1;

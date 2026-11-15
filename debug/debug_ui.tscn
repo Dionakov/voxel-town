@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://dhbs6t2fp0bw4"]
+
+[ext_resource type="Script" uid="uid://dmsiwhsvd4qxd" path="res://debug/debug_ui.gd" id="1_615uy"]
+
+[node name="DebugUi" type="CanvasLayer" unique_id=448114654]
+script = ExtResource("1_615uy")
+
+[node name="Label" type="Label" parent="." unique_id=167599982]
+offset_left = 25.0
+offset_top = 19.0
+offset_right = 344.0
+offset_bottom = 328.0
+text = "FPS: 144
+	Faces: 1522
+	Vertices: 9132
+	Mesh build time: 26382us
+	Collision build time: 5524us"

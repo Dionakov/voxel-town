@@ -93,7 +93,7 @@ func _add_face(block_coords: Vector3i, face: BlockType.Face, block_type: int) ->
 	var normal: Vector3 = face_directions[face]
 	var layer: int = BlockRegistry.get_type(block_type).face_texture_layers[face]
 	for corner_coords: Vector3 in face_corner_coords[face]:
-		_vertices.append(block_origin + corner_coords)
+		_vertices.append(block_origin + corner_coords + Vector3(0, 0, 1))
 		_normals.append(normal)
 		_uvs2.append(Vector2(layer, 0))
 	_uvs.append_array(face_uvs)
