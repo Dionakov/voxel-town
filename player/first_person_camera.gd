@@ -3,18 +3,19 @@ extends Node3D
 
 @export var target: Node3D
 @export var mouse_sensitivity: float = 0.003   # radians turned per pixel of mouse movement
-@export var lowest_angle_degrees: float = -70.0  # looking down from above
-@export var highest_angle_degrees: float = 70.0  # looking up from below
+@export var lowest_angle_degrees: float = -89.0  # looking down from above
+@export var highest_angle_degrees: float = 89.0  # looking up from below
 @export var fov: float = 75
 @export var sprint_fov: float = 85
-@export var fov_transition_speed: float = 0.6
+@export var fov_transition_speed: float = 80
 
 var horizontal_angle: float = 0.0  # left/right turn (yaw), in radians
 var vertical_angle: float = 0.0  # up/down tilt (pitch), in radians
 
-var _target_fov: float = fov
+var _target_fov: float
 
 func _ready() -> void:
+	_target_fov = fov
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	$Camera3D.fov = _target_fov
 	global_position = target.global_position
@@ -29,13 +30,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				deg_to_rad(lowest_angle_degrees), deg_to_rad(highest_angle_degrees))
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.is_pressed():
+	elif event is InputEventMouseButton and event.is_pressed() and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Input.action_release("break_block")
 
 func _process(delta: float) -> void:
 	global_position = target.get_global_transform_interpolated().origin
 	rotation = Vector3(vertical_angle, horizontal_angle, 0.0)
-	$Camera3D.fov = move_toward($Camera3D.fov, _target_fov, fov_transition_speed)
+	$Camera3D.fov = move_toward($Camera3D.fov, _target_fov, fov_transition_speed * delta)
 
 
 func _on_player_sprint_start() -> void:

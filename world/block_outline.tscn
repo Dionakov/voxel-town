@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://djokhn27cr160"]
+
+[ext_resource type="Script" uid="uid://bsn1x1mda23kj" path="res://world/block_outline.gd" id="1_021cn"]
+[ext_resource type="Shader" uid="uid://bcagtl6rdeh2m" path="res://player_target.gdshader" id="2_1tt6j"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e7lfn"]
+render_priority = 0
+shader = ExtResource("2_1tt6j")
+
+[node name="BlockOutline" type="MeshInstance3D" unique_id=753571070]
+script = ExtResource("1_021cn")
+player_target_material = SubResource("ShaderMaterial_e7lfn")
+metadata/_custom_type_script = "uid://bsn1x1mda23kj"

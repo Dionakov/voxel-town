@@ -187,7 +187,7 @@ res://
 ## Progress
 
 - [x] Part 1: One chunk of blocks
-- [ ] Part 2: First-person player, dig and build
+- [x] Part 2: First-person player, dig and build
 - [ ] Part 3: An endless world
 - [ ] Part 4: Making it look good (1)
 - [ ] Part 5: Saving and loading

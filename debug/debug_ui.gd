@@ -9,7 +9,7 @@ const text_template: String = \
 	Collision build time: {_collision_build_time_us}us
 	Selected block: {_selected_block_type}
 	World pos: {_player_world_position}
-	Block pos: {_player_block_position}
+	Local pos: {_player_local_position}
 	Chunk pos: {_player_chunk_position}
 	Target: {_player_target}"
 
@@ -19,30 +19,29 @@ var _faces: int = -1
 var _mesh_build_time_us: int = -1
 var _collision_build_time_us: int = -1
 var _selected_block_type: String = "?"
-var _player_world_position: Vector3 = Vector3():
-	set(position):
-		_player_world_position = Vector3(Vector3i(position * 100) / 100)
-		_player_block_position = World._to_local_position(position)
-		_player_chunk_position = World._to_chunk_position(position)
-var _player_block_position: Vector3 = Vector3()
-			
+var _player_world_position: String = ""
+var _player_local_position: Vector3 = Vector3()
 var _player_chunk_position: Vector3 = Vector3()
 var _player_target: String = "?"
 
-var _player: Node3D
+@export var player: Player
+
 var _world: World
 
 func _ready() -> void:
 	_update_text()
 
-func _process(delta: float) -> void:
-	self._fps = Engine.get_frames_per_second()
+func _process(_delta: float) -> void:
+	self._fps = round(Engine.get_frames_per_second())
 	if visible:
 		_update_text()
 
-func _physics_process(delta: float) -> void:
-	if _player:
-		self._player_world_position = _player.global_position
+func _physics_process(_delta: float) -> void:
+	if player:
+		var world_pos = player.global_position
+		_player_world_position = "(%.2f, %.2f, %.2f)" % [world_pos.x, world_pos.y, world_pos.z]
+		_player_local_position = World.to_local_position(world_pos)
+		_player_chunk_position = World.to_chunk_position(world_pos)
 
 func _update_text() -> void:
 	$Label.text = text_template.format(self)
@@ -71,12 +70,8 @@ func _on_player_new_look_target(target: VoxelRaycast.Hit) -> void:
 		_player_target = "None"
 		return
 		
-	_player_target = "%s at %s, normal %s" % [BlockRegistry.get_type(_world.get_block(target.position)).name, target.position, target.normal]
+	_player_target = "%s at %s, normal %s, distance %.2f" % [BlockRegistry.get_type(_world.get_block(target.position)).name, target.position, target.normal, target.distance]
 
 
 func _on_world_built(world: World) -> void:
 	_world = world
-
-
-func _on_player_ready() -> void:
-	_player = get_tree().current_scene.get_node("Player")

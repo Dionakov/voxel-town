@@ -1,60 +1,53 @@
 @tool
 class_name Chunk extends MeshInstance3D
+## Displays a ChunkData: builds its mesh and collision.
+## It never decides *what* the blocks are; whoever owns the chunk
+## (World, ChunkLab, ...) hands it data with set_chunk_data().
 
 signal mesh_built(time_us: int, vertices: int, faces: int)
 signal collision_built(time_us: int)
 
 #var culling_material: Material = ResourceLoader.load("res://world/culling_test_material.tres")
 
-enum TestShape { SINGLE_BLOCK, FULL, CHECKERBOARD }
-var test_shape: TestShape = TestShape.CHECKERBOARD
-
 @export var chunk_position: Vector3i = Vector3i(0, 0, 0)
-@export_tool_button("Cycle shape") var cycle_action = _cycle_test_shape
-
 
 var chunk_data: ChunkData
+## Set to true after editing chunk_data; the chunk rebuilds once, next frame.
 var is_dirty: bool = false
 
+
 func _ready() -> void:
-	chunk_data = ChunkData.new()
-	chunk_data.fill_for_testing(chunk_position)
-	_rebuild()
+	if chunk_data != null:
+		rebuild()
 
-func _process(delta: float) -> void:
+
+func _process(_delta: float) -> void:
 	if is_dirty:
-		_rebuild()
-		is_dirty = false
+		rebuild()
 
-func _cycle_test_shape() -> void:
-	chunk_data = ChunkData.new()
-	match test_shape:
-			TestShape.SINGLE_BLOCK:
-				chunk_data.fill_one_cube()
-			TestShape.FULL:
-				chunk_data.fill_for_testing(chunk_position)
-			TestShape.CHECKERBOARD:
-				chunk_data.fill_checkerboard()
-	match test_shape:
-		TestShape.SINGLE_BLOCK:
-			test_shape = TestShape.FULL
-		TestShape.FULL:
-			test_shape = TestShape.CHECKERBOARD
-		TestShape.CHECKERBOARD:
-			test_shape = TestShape.SINGLE_BLOCK
 
-	_rebuild()
+## Replaces the chunk's data and rebuilds right away
+## (or in _ready(), if the chunk isn't in the tree yet).
+func set_chunk_data(new_chunk_data: ChunkData) -> void:
+	chunk_data = new_chunk_data
+	if is_inside_tree():
+		rebuild()
 
-func _rebuild() -> void:
-	var start_time = Time.get_ticks_usec()
-	var mesher = ChunkMesher.new(chunk_data)
+
+func rebuild() -> void:
+	is_dirty = false
+	if chunk_data == null:
+		return
+
+	var start_time: int = Time.get_ticks_usec()
+	var mesher: ChunkMesher = ChunkMesher.new(chunk_data)
 	mesh = mesher.build_mesh()
-	var duration = Time.get_ticks_usec() - start_time
+	var duration: int = Time.get_ticks_usec() - start_time
 
-	var vertices = mesher.get_vertex_count()
-	var faces = mesher.quads
+	var vertices: int = mesher.get_vertex_count()
+	var faces: int = mesher.quads
 	mesh_built.emit(duration, vertices, faces)
-	
+
 	start_time = Time.get_ticks_usec()
 
 	# Create collision shape
@@ -64,8 +57,3 @@ func _rebuild() -> void:
 	collision_built.emit(duration)
 
 	#mesh.surface_set_material(0, culling_material)
-
-func _input(event) -> void:
-	if event.is_action_pressed("debug_rebuild_chunk"):
-		_cycle_test_shape()
-				
