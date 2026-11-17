@@ -16,7 +16,7 @@ signal sprint_end
 @export var reach: float = 5.0
 @export var late_jump_seconds: float = 0.1
 @export var early_jump_seconds: float = 0.1
-@export var respawn_position: Vector3 = Vector3(0, 18, 0)
+@export var respawn_position: Vector3 = Vector3(0, 100, 0)
 @export var first_person_camera: FirstPersonCamera
 
 var _world: World
@@ -24,6 +24,7 @@ var _looking_at: VoxelRaycast.Hit = VoxelRaycast.Hit.build_no_hit()
 var _selected_block: int
 var _previous_is_on_floor: bool = false
 var _is_fly_mode: bool = false
+var _is_sprinting: bool = false
 
 var camera: Camera3D
 
@@ -38,18 +39,19 @@ func _jump_velocity() -> float:
 
 func _physics_process(delta: float) -> void:
 	# Look direction raycast
-	var new_looking_at = VoxelRaycast.raycast(camera.global_position, -camera.global_basis.z, reach, func(hit_position: Vector3i):
+	var new_looking_at: VoxelRaycast.Hit = VoxelRaycast.raycast(camera.global_position, -camera.global_basis.z, reach, func(hit_position: Vector3i) -> bool:
 		return _world.is_solid(hit_position) if _world else false
 	)
 
 	if not _looking_at.equals(new_looking_at):
 		new_look_target.emit(new_looking_at)
 		_looking_at = new_looking_at
-	
-	var new_is_on_floor = is_on_floor()
+
 	_handle_input(delta)
 	move_and_slide()
 
+	# Read after move_and_slide(): that's the call that updates is_on_floor()
+	var new_is_on_floor: bool = is_on_floor()
 	if _previous_is_on_floor != new_is_on_floor:
 		is_on_floor_changed.emit(new_is_on_floor)
 		_previous_is_on_floor = new_is_on_floor
@@ -60,7 +62,11 @@ func _physics_process(delta: float) -> void:
 		reset_physics_interpolation()
 
 func _handle_input(delta: float) -> void:
-	if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+	var is_mouse_captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	# Updated every tick, even without the mouse, so a missed press/release edge can't leave it stuck
+	_set_sprinting(is_mouse_captured and Input.is_action_pressed("sprint"))
+
+	if not is_mouse_captured:
 		if not _is_fly_mode:
 			velocity.y -= gravity * delta
 		return
@@ -75,9 +81,8 @@ func _handle_input(delta: float) -> void:
 	camera_right = camera_right.normalized()
 	var move_direction: Vector3 = camera_right * input_direction.x - camera_forward * input_direction.y
 
-	var is_sprinting = Input.is_action_pressed("sprint")
-	var target_horizontal_velocity: Vector3 = move_direction * walk_speed * (sprint_speed_relative if is_sprinting else 1.0)
-	var target_vertical_velocity
+	var target_horizontal_velocity: Vector3 = move_direction * walk_speed * (sprint_speed_relative if _is_sprinting else 1.0)
+	var target_vertical_velocity: float
 	if _is_fly_mode:
 		target_vertical_velocity = move_toward(velocity.y, Input.get_axis("fly_lower", "fly_higher") * flight_vertical_speed, ground_acceleration * delta)
 	else:
@@ -93,18 +98,15 @@ func _handle_input(delta: float) -> void:
 	if Input.is_action_just_pressed("place_block"):
 		_place_block()
 
-	elif Input.is_action_just_pressed("hotbar_1"):
+	# Independent checks: two keys pressed on the same tick are both handled
+	if Input.is_action_just_pressed("hotbar_1"):
 		_select_block(ChunkData.STONE_ID)
 	elif Input.is_action_just_pressed("hotbar_2"):
 		_select_block(ChunkData.DIRT_ID)
 	elif Input.is_action_just_pressed("hotbar_3"):
 		_select_block(ChunkData.GRASS_ID)
-	elif Input.is_action_just_pressed("toggle_fly_mode"):
+	if Input.is_action_just_pressed("toggle_fly_mode"):
 		_is_fly_mode = not _is_fly_mode
-	elif Input.is_action_just_pressed("sprint"):
-		sprint_start.emit()
-	elif Input.is_action_just_released("sprint"):
-		sprint_end.emit()
 
 	if not _is_fly_mode and Input.is_action_just_pressed("jump"):
 		if is_on_floor() or not $LateJumpTimer.is_stopped():
@@ -117,10 +119,21 @@ func _handle_input(delta: float) -> void:
 
 func _on_world_world_built(world: World) -> void:
 	self._world = world
+	self.global_position = respawn_position
 
-func _select_block(block_type: int):
+func _select_block(block_type: int) -> void:
 	_selected_block = block_type
 	new_selected_block.emit(block_type)
+
+## Emits sprint_start / sprint_end only when the state actually changes.
+func _set_sprinting(is_sprinting: bool) -> void:
+	if is_sprinting == _is_sprinting:
+		return
+	_is_sprinting = is_sprinting
+	if is_sprinting:
+		sprint_start.emit()
+	else:
+		sprint_end.emit()
 
 func _break_block() -> void:
 	if _looking_at.no_hit:
@@ -134,8 +147,8 @@ func _place_block() -> void:
 		return
 
 	var player_size: Vector3 = $CollisionShape3D.shape.size
-	var player_aabb = AABB($CollisionShape3D.global_position - player_size / 2.0, player_size)
-	var block_candidate_aabb = AABB(_looking_at.get_neighbor_position(), Vector3(1, 1, 1))
+	var player_aabb: AABB = AABB($CollisionShape3D.global_position - player_size / 2.0, player_size)
+	var block_candidate_aabb: AABB = AABB(Vector3(_looking_at.get_neighbor_position()), Vector3.ONE)
 
 	if player_aabb.intersects(block_candidate_aabb):
 		return

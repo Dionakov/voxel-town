@@ -740,6 +740,7 @@ surface. The others are all air (above) or all stone (below).
 2. Add **worst frame time in the last second** to the overlay, in ms with one
    decimal, from `_process(delta)`.
 3. Write down whether you feel a bump when crossing a chunk border.
+	-> I do not feel a bump when crossing a chunk border
 
 **Checkpoint**
 - No warnings, no errors when the game starts.

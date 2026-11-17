@@ -1,6 +1,7 @@
 @tool
 class_name ChunkMesher extends RefCounted
 
+
 const face_directions: Dictionary[BlockType.Face, Vector3] = {
 	BlockType.Face.TOP: Vector3(0, 1, 0),
 	BlockType.Face.BOTTOM: Vector3(0, -1, 0),

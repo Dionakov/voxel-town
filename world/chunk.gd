@@ -4,6 +4,8 @@ class_name Chunk extends MeshInstance3D
 ## It never decides *what* the blocks are; whoever owns the chunk
 ## (World, ChunkLab, ...) hands it data with set_chunk_data().
 
+const material: Material = preload("res://world/chunk_material.tres")
+
 signal mesh_built(time_us: int, vertices: int, faces: int)
 signal collision_built(time_us: int)
 
@@ -33,27 +35,41 @@ func set_chunk_data(new_chunk_data: ChunkData) -> void:
 	if is_inside_tree():
 		rebuild()
 
+class BuildDuration:
+	var mesh: int
+	var collision: int
 
-func rebuild() -> void:
+	@warning_ignore("shadowed_variable")
+	func _init(mesh: int, collision: int):
+		self.mesh = mesh
+		self.collision = collision
+
+func rebuild() -> BuildDuration:
 	is_dirty = false
 	if chunk_data == null:
-		return
+		return BuildDuration.new(0, 0)
 
-	var start_time: int = Time.get_ticks_usec()
-	var mesher: ChunkMesher = ChunkMesher.new(chunk_data)
-	mesh = mesher.build_mesh()
-	var duration: int = Time.get_ticks_usec() - start_time
+	var mesher = ChunkMesher.new(chunk_data)
+	var call_duration = Utils.duration(func(): 
+		return mesher.build_mesh()
+	)
+	mesh = call_duration.result as ArrayMesh
+	mesh.surface_set_material(0, material)
+	var mesh_build_duration = call_duration.us
 
 	var vertices: int = mesher.get_vertex_count()
 	var faces: int = mesher.quads
-	mesh_built.emit(duration, vertices, faces)
+	mesh_built.emit(call_duration.us, vertices, faces)
 
-	start_time = Time.get_ticks_usec()
 
 	# Create collision shape
-	var collision_shape: ConcavePolygonShape3D = mesh.create_trimesh_shape()
-	$StaticBody3D/CollisionShape3D.shape = collision_shape
-	duration = Time.get_ticks_usec() - start_time
-	collision_built.emit(duration)
+	call_duration = Utils.duration(func():
+		return mesh.create_trimesh_shape()
+	)
+	$StaticBody3D/CollisionShape3D.shape = call_duration.result as ConcavePolygonShape3D
+	var collision_build_duration = call_duration.us
+	collision_built.emit(call_duration.us)
 
 	#mesh.surface_set_material(0, culling_material)
+
+	return BuildDuration.new(mesh_build_duration, collision_build_duration)

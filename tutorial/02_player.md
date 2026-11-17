@@ -176,10 +176,10 @@ The default choice for a character is a `CapsuleShape3D`. In a voxel world, a
 ```
    capsule on a block edge            box on a block edge
 
-        ( )                              ┌──┐
-        │ │                              │  │
-        ╰─╯  ← round bottom              └──┘
-     ████     slides off the edge       ████    stands on the edge
+		( )                              ┌──┐
+		│ │                              │  │
+		╰─╯  ← round bottom              └──┘
+	 ████     slides off the edge       ████    stands on the edge
 ```
 
 - A capsule's round bottom rolls off block edges. Standing at the edge of a

@@ -32,7 +32,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.is_pressed() and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		# This click only grabs the mouse: don't let the player see it as a break or place
 		Input.action_release("break_block")
+		Input.action_release("place_block")
 
 func _process(delta: float) -> void:
 	global_position = target.get_global_transform_interpolated().origin
