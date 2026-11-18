@@ -81,6 +81,7 @@ Shortcuts/Brush/Cycle_Swatch_Color=Object(Shortcut,"resource_local_to_scene":fal
 [application]
 
 config/name="voxel-town"
+run/main_scene="uid://cmq0r5pwywysg"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 

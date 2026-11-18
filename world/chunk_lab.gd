@@ -53,6 +53,7 @@ func _show_test_shape() -> void:
 			fill_checkerboard()
 	chunk.rebuild()
 
+# TODO delegate to static helper class
 func fill_one_cube() -> void:
 	chunk.chunk_data.set_block(Vector3.ZERO, 1)
 

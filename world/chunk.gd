@@ -4,10 +4,10 @@ class_name Chunk extends MeshInstance3D
 ## It never decides *what* the blocks are; whoever owns the chunk
 ## (World, ChunkLab, ...) hands it data with set_chunk_data().
 
-const material: Material = preload("res://world/chunk_material.tres")
-
 signal mesh_built(time_us: int, vertices: int, faces: int)
 signal collision_built(time_us: int)
+
+var material: Material = load("res://world/chunk_material.tres")
 
 #var culling_material: Material = ResourceLoader.load("res://world/culling_test_material.tres")
 
@@ -19,7 +19,7 @@ var is_dirty: bool = false
 
 
 func _ready() -> void:
-	if chunk_data != null:
+	if chunk_data != null and is_inside_tree():
 		rebuild()
 
 
@@ -54,7 +54,8 @@ func rebuild() -> BuildDuration:
 		return mesher.build_mesh()
 	)
 	mesh = call_duration.result as ArrayMesh
-	mesh.surface_set_material(0, material)
+	if get_surface_override_material_count() > 0:
+		set_surface_override_material(0, material)
 	var mesh_build_duration = call_duration.us
 
 	var vertices: int = mesher.get_vertex_count()

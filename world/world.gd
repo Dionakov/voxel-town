@@ -26,12 +26,30 @@ func get_block(block_position: Vector3i) -> int:
 ## Returns false (and changes nothing) if the block's chunk isn't loaded.
 ## That's normal gameplay (e.g. building above the world), not an error.
 func set_block(block_position: Vector3i, block_id: int) -> bool:
-	var chunk: Chunk = chunks.get(block_to_chunk_position(block_position))
+	var chunk_position = block_to_chunk_position(block_position)
+	var chunk: Chunk = chunks.get(chunk_position)
 	if chunk == null:
 		return false
 
-	chunk.chunk_data.set_block(block_to_local_position(block_position), block_id)
+	var local_position: Vector3i = block_to_local_position(block_position)
+	chunk.chunk_data.set_block(local_position, block_id)
 	chunk.is_dirty = true
+
+	# Also rebuild potential neighbors
+	for local_position_axis_index in 3:
+		var local_position_axis: int = local_position[local_position_axis_index]
+		var neighbor_chunk_position: Vector3i = chunk_position
+		var neighbor_local_position = local_position
+		if local_position_axis == 0:
+			neighbor_chunk_position[local_position_axis_index] -= 1
+			neighbor_local_position[local_position_axis_index] = ChunkData.DATA_SIZE - ChunkData.PAD_SIZE - 1
+		elif local_position_axis == ChunkData.CHUNK_SIZE - 1:
+			neighbor_chunk_position[local_position_axis_index] += 1
+			neighbor_local_position[local_position_axis_index] = -ChunkData.PAD_SIZE
+		if not neighbor_chunk_position == chunk_position and chunks[neighbor_chunk_position]:
+			chunks[neighbor_chunk_position].chunk_data.set_block(neighbor_local_position, block_id)
+			chunks[neighbor_chunk_position].is_dirty = true
+	
 	return true
 
 func is_solid(block_position: Vector3i) -> bool:
@@ -87,6 +105,7 @@ func _build_chunk(x: int, y: int, z: int) -> void:
 	chunk.chunk_position = Vector3i(x, y, z)
 	var chunk_data: ChunkData = terrain_generator.generate(chunk.chunk_position)
 	chunk.set_chunk_data(chunk_data)
+	
 	chunks[chunk.chunk_position] = chunk
 	add_child(chunk)
 	chunk.global_position = Vector3(x, y, z) * ChunkData.CHUNK_SIZE

@@ -107,10 +107,18 @@ func _add_block(block_coords: Vector3i, block_type: int) -> void:
 
 func build_mesh() -> ArrayMesh:
 	quads = 0
-	_chunk_data.foreach(_add_block)
 
 	# Initialize the ArrayMesh.
 	var arr_mesh = ArrayMesh.new()
+
+	if _chunk_data.is_enclosed():
+		return arr_mesh	
+
+	_chunk_data.foreach(_add_block)
+
+	if _vertices.size() == 0:
+		return arr_mesh
+	
 	var arrays = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _vertices
