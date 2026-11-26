@@ -11,30 +11,6 @@ var material: Material = load("res://world/chunk_material.tres")
 
 #var culling_material: Material = ResourceLoader.load("res://world/culling_test_material.tres")
 
-@export var chunk_position: Vector3i = Vector3i(0, 0, 0)
-
-var chunk_data: ChunkData
-## Set to true after editing chunk_data; the chunk rebuilds once, next frame.
-var is_dirty: bool = false
-
-
-func _ready() -> void:
-	if chunk_data != null and is_inside_tree():
-		rebuild()
-
-
-func _process(_delta: float) -> void:
-	if is_dirty:
-		rebuild()
-
-
-## Replaces the chunk's data and rebuilds right away
-## (or in _ready(), if the chunk isn't in the tree yet).
-func set_chunk_data(new_chunk_data: ChunkData) -> void:
-	chunk_data = new_chunk_data
-	if is_inside_tree():
-		rebuild()
-
 class BuildDuration:
 	var mesh: int
 	var collision: int
@@ -44,11 +20,7 @@ class BuildDuration:
 		self.mesh = mesh
 		self.collision = collision
 
-func rebuild() -> BuildDuration:
-	is_dirty = false
-	if chunk_data == null:
-		return BuildDuration.new(0, 0)
-
+func rebuild(chunk_data: ChunkData) -> BuildDuration:
 	var mesher = ChunkMesher.new(chunk_data)
 	var call_duration = Utils.duration(func(): 
 		return mesher.build_mesh()
@@ -61,7 +33,6 @@ func rebuild() -> BuildDuration:
 	var vertices: int = mesher.get_vertex_count()
 	var faces: int = mesher.quads
 	mesh_built.emit(call_duration.us, vertices, faces)
-
 
 	# Create collision shape
 	call_duration = Utils.duration(func():

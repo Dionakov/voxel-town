@@ -1,4 +1,3 @@
-@tool
 class_name DebugUi extends CanvasLayer
 
 const text_template: String = \
@@ -92,5 +91,5 @@ func _on_player_new_look_target(target: VoxelRaycast.Hit) -> void:
 	_player_target = "%s at %s, normal %s, distance %.2f" % [BlockRegistry.get_type(_world.get_block(target.position)).name, target.position, target.normal, target.distance]
 
 
-func _on_world_built(world: World) -> void:
+func _on_world_loaded(world: World) -> void:
 	_world = world

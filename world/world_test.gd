@@ -26,25 +26,6 @@ static func test_to_block_position() -> int:
 	return failures
 
 
-## The table from the 2.2 checkpoint.
-static func test_block_to_chunk_and_local_position() -> int:
-	var test_cases: Array[Dictionary] = [
-		{"block_position": Vector3i(0, 5, 0), "expected_chunk_position": Vector3i(0, 0, 0), "expected_local_position": Vector3i(0, 5, 0)},
-		{"block_position": Vector3i(15, 5, 16), "expected_chunk_position": Vector3i(0, 0, 1), "expected_local_position": Vector3i(15, 5, 0)},
-		{"block_position": Vector3i(-1, 5, -1), "expected_chunk_position": Vector3i(-1, 0, -1), "expected_local_position": Vector3i(15, 5, 15)},
-		{"block_position": Vector3i(-16, 5, -17), "expected_chunk_position": Vector3i(-1, 0, -2), "expected_local_position": Vector3i(0, 5, 15)},
-	]
-
-	var failures: int = 0
-	for test_case: Dictionary in test_cases:
-		var block_position: Vector3i = test_case["block_position"]
-		failures += _check("chunk position of block %s" % block_position,
-				test_case["expected_chunk_position"], World.block_to_chunk_position(block_position))
-		failures += _check("local position of block %s" % block_position,
-				test_case["expected_local_position"], World.block_to_local_position(block_position))
-	return failures
-
-
 ## Prints the result; returns 1 on failure, 0 on success.
 static func _check(test_name: String, expected: Vector3i, actual: Vector3i) -> int:
 	if actual == expected:

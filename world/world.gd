@@ -1,39 +1,85 @@
 class_name World extends Node3D
 
-const WORLD_SIZE: int = 8
 const WORLD_HEIGHT: int = 8
 
-signal world_built(world: World)
+signal loading
+signal loaded(world: World)
 
 signal mesh_built(time_us: int, vertices: int, faces: int)
 signal collision_built(time_us: int)
 
-@export var chunk_scene: PackedScene
+@export var load_radius: int = 8
+@export var preload_radius_delta: int = 1
+@export var unload_radius_delta: int = 2 
 @export var terrain_seed: int = 0
+@export var player: Player
+@export var respawn_position: Vector3i = Vector3i(0, 0, 0)
 
-var chunks: Dictionary[Vector3i, Chunk] = {}
+var is_loading: bool:
+	set(value):
+		if value == is_loading:
+			return
+
+		is_loading = value
+		if value:
+			loading.emit()
+		else:
+			loaded.emit(self)
+var chunks: Dictionary[Vector3i, ChunkEntry] = {}
+var chunk_queue: ChunkQueue
 var terrain_generator: TerrainGenerator
+var _preload_radius: int
+var _unload_radius: int
+
+func _init() -> void:
+	terrain_generator = TerrainGenerator.new(terrain_seed)
+	chunk_queue = ChunkQueue.new()
+
+func _ready() -> void:
+	_preload_radius = load_radius + preload_radius_delta
+	_unload_radius = _preload_radius + unload_radius_delta
+	respawn_position.y = 1 + terrain_generator.get_surface_height(respawn_position.x, respawn_position.z)
+	_build_initial(respawn_position)
+	player.respawn(respawn_position)
+
+static func to_block_position(world_position: Vector3) -> Vector3i:
+	return Vector3i(world_position.floor())
+
+static func to_chunk_position(world_position: Vector3) -> Vector3i:
+	return _block_to_chunk_position(to_block_position(world_position))
+
+static func to_local_position(world_position: Vector3) -> Vector3i:
+	return _block_to_local_position(to_block_position(world_position))
+
+static func _block_to_chunk_position(block_position: Vector3i) -> Vector3i:
+	return Vector3i((Vector3(block_position) / ChunkData.CHUNK_SIZE).floor())
+
+static func _block_to_local_position(block_position: Vector3i) -> Vector3i:
+	return Vector3i(
+		posmod(block_position.x, ChunkData.CHUNK_SIZE),
+		posmod(block_position.y, ChunkData.CHUNK_SIZE),
+		posmod(block_position.z, ChunkData.CHUNK_SIZE)
+	)
 
 ## Returns air outside the loaded chunks.
 func get_block(block_position: Vector3i) -> int:
-	var chunk: Chunk = chunks.get(block_to_chunk_position(block_position))
-	if chunk == null:
+	var chunk: ChunkEntry = chunks.get(_block_to_chunk_position(block_position))
+	if chunk == null or not chunk.is_ready():
 		return ChunkData.AIR_ID
 
-	return chunk.chunk_data.get_block(block_to_local_position(block_position))
+	return chunk.data.get_block(_block_to_local_position(block_position))
 
 
 ## Returns false (and changes nothing) if the block's chunk isn't loaded.
 ## That's normal gameplay (e.g. building above the world), not an error.
 func set_block(block_position: Vector3i, block_id: int) -> bool:
-	var chunk_position = block_to_chunk_position(block_position)
-	var chunk: Chunk = chunks.get(chunk_position)
+	var chunk_position = _block_to_chunk_position(block_position)
+	var chunk: ChunkEntry = chunks.get(chunk_position)
 	if chunk == null:
 		return false
 
-	var local_position: Vector3i = block_to_local_position(block_position)
-	chunk.chunk_data.set_block(local_position, block_id)
-	chunk.is_dirty = true
+	var local_position: Vector3i = _block_to_local_position(block_position)
+	chunk.set_block(local_position, block_id)
 
 	# Also rebuild potential neighbors
 	for local_position_axis_index in 3:
@@ -47,71 +93,166 @@ func set_block(block_position: Vector3i, block_id: int) -> bool:
 			neighbor_chunk_position[local_position_axis_index] += 1
 			neighbor_local_position[local_position_axis_index] = -ChunkData.PAD_SIZE
 		if not neighbor_chunk_position == chunk_position and chunks[neighbor_chunk_position]:
-			chunks[neighbor_chunk_position].chunk_data.set_block(neighbor_local_position, block_id)
-			chunks[neighbor_chunk_position].is_dirty = true
+			chunks[neighbor_chunk_position].set_block(neighbor_local_position, block_id)
 	
 	return true
+
 
 func is_solid(block_position: Vector3i) -> bool:
 	var block_type_id: int = get_block(block_position)
 	return BlockRegistry.get_type(block_type_id).is_solid
 
-static func to_block_position(world_position: Vector3) -> Vector3i:
-	return Vector3i(world_position.floor())
+func _build_initial(center: Vector3i) -> void:
+	is_loading = true
+	var chunks_to_load: Array[ChunkEntry] = []
+	for chunk_position in _get_chunks_in_range(center, _preload_radius):
+		var chunk: ChunkEntry = ChunkEntry.new(chunk_position)
+		chunks.set(chunk_position, chunk)
+		chunks_to_load.append(chunk)
 
-static func to_chunk_position(world_position: Vector3) -> Vector3i:
-	return block_to_chunk_position(to_block_position(world_position))
-
-static func to_local_position(world_position: Vector3) -> Vector3i:
-	return block_to_local_position(to_block_position(world_position))
-
-static func block_to_chunk_position(block_position: Vector3i) -> Vector3i:
-	var block_position_float: Vector3 = Vector3(block_position)
-	var chunk_position = Vector3i(
-		floori(block_position_float.x / ChunkData.CHUNK_SIZE),
-		floori(block_position_float.y / ChunkData.CHUNK_SIZE),
-		floori(block_position_float.z / ChunkData.CHUNK_SIZE)
+	chunks_to_load.sort_custom(func(a, b): 
+		var a_pos = a.position
+		a_pos.y = 0
+		var b_pos = b.position
+		b_pos.y = 0
+		return a_pos.distance_squared_to(center) < b_pos.distance_squared_to(center)
 	)
-	return chunk_position
-
-static func block_to_local_position(block_position: Vector3i) -> Vector3i:
-	var local_position: Vector3i = Vector3i(
-		posmod(block_position.x, ChunkData.CHUNK_SIZE),
-		posmod(block_position.y, ChunkData.CHUNK_SIZE),
-		posmod(block_position.z, ChunkData.CHUNK_SIZE)
-	)
-	return local_position
-
-
-func _ready() -> void:
-	terrain_generator = TerrainGenerator.new(terrain_seed)
-	var duration = Utils.duration(func():
-		var half_size: int = floori(WORLD_SIZE / 2.0)
-		for x: int in WORLD_SIZE:
-			for z: int in WORLD_SIZE:
-				for y: int in WORLD_HEIGHT:
-					# x and z can go negative, but y starts at 0
-					_build_chunk(x - half_size, y, z - half_size)
-	).us
-
-	print("World built in %.2fms" % (duration / 1000.0))
+	for chunk_to_load in chunks_to_load:
+		chunk_queue.generate_and_mesh_chunk(chunk_to_load, terrain_generator)
 	
-	world_built.emit(self)
+func _get_chunks_in_range(center: Vector3i, radius: float) -> Array[Vector3i]:
+	var chunks_in_range: Array[Vector3i] = []
+	for x: int in range(center.x - radius, center.x + radius + 1):
+		for z: int in range(center.z - radius, center.z + radius + 1):
+			if not _is_chunk_in_range(Vector3i(x, 0, z), center, radius):
+				continue
+			for y: int in WORLD_HEIGHT:
+				chunks_in_range.append(Vector3i(x, y, z))
+	return chunks_in_range
 
-func _build_chunk(x: int, y: int, z: int) -> void:
-	var chunk: Chunk = chunk_scene.instantiate() as Chunk
-	chunk.mesh_built.connect(_on_chunk_mesh_built)
-	chunk.collision_built.connect(_on_chunk_collision_built)
-	chunk.chunk_position = Vector3i(x, y, z)
-	var chunk_data: ChunkData = terrain_generator.generate(chunk.chunk_position)
-	chunk.set_chunk_data(chunk_data)
+func _get_chunks_out_of_range(center: Vector3i, radius: float) -> Array[Vector3i]:
+	var chunks_out_of_range: Array[Vector3i] = []
+	for chunk in chunks:
+		if _is_chunk_in_range(chunk, center, radius):
+			continue
+		chunks_out_of_range.append(chunk)
+	return chunks_out_of_range
+
+func _process(_delta: float) -> void:
+	var completed_jobs = chunk_queue.get_completed()
+	for job in completed_jobs:
+		if not chunks.has(job.chunk.position):
+			# Chunk was unloaded during job, discard result
+			continue
+		
+		match job:
+			var generate_job when generate_job is ChunkJob.Generate:
+				_on_chunk_generated(generate_job.chunk, generate_job.result)
+			var mesh_job when mesh_job is ChunkJob.MeshNode:
+				_on_chunk_meshed(mesh_job.chunk, mesh_job.result)
+			var generate_and_mesh_job when generate_and_mesh_job is ChunkJob.GenerateAndMesh:
+				var chunk_entry: ChunkEntry = generate_and_mesh_job.result as ChunkEntry
+				_on_chunk_generated(chunk_entry, chunk_entry.data)
+				_on_chunk_meshed(chunk_entry, chunk_entry.node)
 	
-	chunks[chunk.chunk_position] = chunk
-	add_child(chunk)
-	chunk.global_position = Vector3(x, y, z) * ChunkData.CHUNK_SIZE
+	for chunk: ChunkEntry in chunks.values():
+		if chunk.is_dirty:
+			chunk_queue.mesh_chunk(chunk, true)
+
+func _physics_process(_delta: float) -> void:
+	if is_loading and _is_ready_for_player():
+		is_loading = false
+		
+func _is_ready_for_player() -> bool:
+	var player_chunk_position = to_chunk_position(player.position)
+	if not _is_chunk_ready(player_chunk_position):
+		return false
+	if _is_bottom_chunk(player_chunk_position):
+		return true
+	
+	return _is_chunk_ready(player_chunk_position + Vector3i.DOWN)
+
+func _is_chunk_ready(chunk_position: Vector3i) -> bool:
+	var chunk = chunks.get(chunk_position)
+	return chunk and chunk.is_ready()
+
+func _is_bottom_chunk(chunk_position: Vector3i) -> bool:
+	return chunk_position.y == 0
+
+static func _is_chunk_in_range(chunk_position: Vector3i, center: Vector3i, radius: float) -> bool:
+	var dx = chunk_position.x - center.x
+	var dz = chunk_position.z - center.z
+
+	return dx * dx + dz * dz <= radius * radius
+
+func _is_chunk_in_view(chunk_position: Vector3i, player_chunk_position: Vector3i) -> bool:
+	return _is_chunk_in_range(chunk_position, player_chunk_position, load_radius)
+
+func _is_chunk_in_preload_range(chunk_position: Vector3i, player_chunk_position: Vector3i) -> bool:
+	return _is_chunk_in_range(chunk_position, player_chunk_position, _preload_radius)
+
+func _is_chunk_in_unload_range(chunk_position: Vector3i, player_chunk_position: Vector3i) -> bool:
+	return not _is_chunk_in_range(chunk_position, player_chunk_position, _unload_radius)
+
+func _load_chunks(center: Vector3i) -> void:
+	var chunks_to_mesh: Array[ChunkEntry] = []
+	for chunk_position in _get_chunks_in_range(center, _preload_radius):
+		if not chunks.has(chunk_position):
+			var chunk: ChunkEntry = ChunkEntry.new(chunk_position)
+			chunks.set(chunk_position, chunk)
+			chunk_queue.generate_chunk(chunk, terrain_generator)
+		elif _is_chunk_in_view(chunk_position, center):
+			var chunk: ChunkEntry = chunks.get(chunk_position)
+			if chunk.is_generated():
+				chunks_to_mesh.append(chunk)
+
+	chunks_to_mesh.sort_custom(func(a: ChunkEntry, b: ChunkEntry): return (a.position - center).length() < (b.position - center).length())
+	for chunk in chunks_to_mesh:
+		chunk_queue.mesh_chunk(chunk)
+
+func _unload_chunks(center: Vector3i) -> void:
+	for chunk_position in _get_chunks_out_of_range(center, _unload_radius):
+		var chunk = chunks.get(chunk_position)
+		if chunk:
+			chunk.unload()
+			chunks.erase(chunk_position)
 
 func _on_chunk_mesh_built(time_us: int, vertices: int, faces: int) -> void:
 	mesh_built.emit(time_us, vertices, faces)
 
 func _on_chunk_collision_built(time_us: int) -> void:
 	collision_built.emit(time_us)
+
+func _on_chunk_generated(chunk: ChunkEntry, chunk_data: ChunkData) -> void:
+	chunks.set(chunk.position, chunk)
+	chunk.generated(chunk_data)
+
+func _on_chunk_meshed(chunk: ChunkEntry, chunk_node: Chunk) -> void:
+	chunks.set(chunk.position, chunk)
+	add_child(chunk_node)
+	chunk.meshed(chunk_node)
+
+func _on_player_chunk_position_changed(old: Vector3i, new: Vector3i) -> void:
+	if new.y < -20:
+		player.respawn(respawn_position)
+		return
+		
+	if old.x == new.x and old.z == new.z:
+		return
+
+	if not _is_ready_for_player():
+		is_loading = true
+		
+	_load_chunks(new)
+	_unload_chunks(new)
+	
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug_rebuild_chunk"):
+		var generated_chunks = chunks.values().filter(func(chunk): return chunk.data != null).size()
+		var meshed_chunks = chunks.values().filter(func(chunk): return chunk.node != null).size()
+		var total_chunks = chunks.values().size()
+
+		print("Generated chunks: ", generated_chunks)
+		print("Meshed chunks: ", meshed_chunks)
+		print("Total chunks: ", total_chunks)
+		print("Pending jobs: ", chunk_queue.pending_jobs.size())

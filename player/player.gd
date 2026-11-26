@@ -2,6 +2,7 @@ class_name Player extends CharacterBody3D
 
 signal new_selected_block(block_type: int)
 signal new_look_target(target: VoxelRaycast.Hit)
+signal chunk_position_changed(old: Vector3i, new: Vector3i)
 signal is_on_floor_changed(is_on_floor: bool)
 signal sprint_start
 signal sprint_end
@@ -12,27 +13,33 @@ signal sprint_end
 @export var sprint_speed_relative: float = 1.3
 @export var ground_acceleration: float = 30
 @export var air_acceleration: float = 15
+@export var is_fly_mode: bool = false
 @export var flight_vertical_speed: float = 4.3
 @export var reach: float = 5.0
 @export var late_jump_seconds: float = 0.1
 @export var early_jump_seconds: float = 0.1
-@export var respawn_position: Vector3 = Vector3(0, 100, 0)
 @export var first_person_camera: FirstPersonCamera
+
+var camera: Camera3D
+var is_frozen: bool = false
 
 var _world: World
 var _looking_at: VoxelRaycast.Hit = VoxelRaycast.Hit.build_no_hit()
 var _selected_block: int
 var _previous_is_on_floor: bool = false
-var _is_fly_mode: bool = false
 var _is_sprinting: bool = false
-
-var camera: Camera3D
+var _chunk_position: Vector3i
 
 func _ready() -> void:
 	$LateJumpTimer.wait_time = late_jump_seconds
 	$EarlyJumpTimer.wait_time = early_jump_seconds
 	_select_block(ChunkData.STONE_ID)
 	camera = first_person_camera.find_child("Camera3D")
+
+func respawn(spawn_position: Vector3) -> void:
+	position = spawn_position
+	_chunk_position = World.to_chunk_position(position)
+	reset_physics_interpolation()
 
 func _jump_velocity() -> float:
 	return sqrt(2 * gravity * jump_height)
@@ -56,21 +63,17 @@ func _physics_process(delta: float) -> void:
 		is_on_floor_changed.emit(new_is_on_floor)
 		_previous_is_on_floor = new_is_on_floor
 
-	# respawn if out of bounds
-	if position.y < -20:
-		position = respawn_position
-		reset_physics_interpolation()
+	var new_chunk_position = World.to_chunk_position(position)
+	if new_chunk_position != _chunk_position:
+		chunk_position_changed.emit(_chunk_position, new_chunk_position)
+		_chunk_position = new_chunk_position
 
 func _handle_input(delta: float) -> void:
 	var is_mouse_captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var can_move: bool = is_mouse_captured and not is_frozen
 	# Updated every tick, even without the mouse, so a missed press/release edge can't leave it stuck
-	_set_sprinting(is_mouse_captured and Input.is_action_pressed("sprint"))
+	_set_sprinting(can_move and Input.is_action_pressed("sprint"))
 
-	if not is_mouse_captured:
-		if not _is_fly_mode:
-			velocity.y -= gravity * delta
-		return
-	
 	# Movement
 	var input_direction: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var camera_forward: Vector3 = -camera.global_basis.z
@@ -82,16 +85,22 @@ func _handle_input(delta: float) -> void:
 	var move_direction: Vector3 = camera_right * input_direction.x - camera_forward * input_direction.y
 
 	var target_horizontal_velocity: Vector3 = move_direction * walk_speed * (sprint_speed_relative if _is_sprinting else 1.0)
+	if not can_move:
+		target_horizontal_velocity = Vector3.ZERO
 	var target_vertical_velocity: float
-	if _is_fly_mode:
+	if is_fly_mode:
 		target_vertical_velocity = move_toward(velocity.y, Input.get_axis("fly_lower", "fly_higher") * flight_vertical_speed, ground_acceleration * delta)
 	else:
 		target_vertical_velocity = velocity.y - gravity * delta
+	target_vertical_velocity = 0.0 if is_frozen else target_vertical_velocity
 	velocity = Vector3(
-		move_toward(velocity.x, target_horizontal_velocity.x, (ground_acceleration if is_on_floor() or _is_fly_mode else air_acceleration) * delta),
+		move_toward(velocity.x, target_horizontal_velocity.x, (ground_acceleration if is_on_floor() or is_fly_mode else air_acceleration) * delta),
 		target_vertical_velocity,
-		move_toward(velocity.z, target_horizontal_velocity.z, (ground_acceleration if is_on_floor() or _is_fly_mode else air_acceleration) * delta),
+		move_toward(velocity.z, target_horizontal_velocity.z, (ground_acceleration if is_on_floor() or is_fly_mode else air_acceleration) * delta),
 	)
+
+	if not can_move:
+		return
 
 	if Input.is_action_pressed("break_block"):
 		_break_block()
@@ -106,9 +115,9 @@ func _handle_input(delta: float) -> void:
 	elif Input.is_action_just_pressed("hotbar_3"):
 		_select_block(ChunkData.GRASS_ID)
 	if Input.is_action_just_pressed("toggle_fly_mode"):
-		_is_fly_mode = not _is_fly_mode
+		is_fly_mode = not is_fly_mode
 
-	if not _is_fly_mode and Input.is_action_just_pressed("jump"):
+	if not is_fly_mode and Input.is_action_just_pressed("jump"):
 		if is_on_floor() or not $LateJumpTimer.is_stopped():
 			if not is_on_floor():
 				$LateJumpTimer.stop()
@@ -116,10 +125,6 @@ func _handle_input(delta: float) -> void:
 		else:
 			$EarlyJumpTimer.start()	
 	
-
-func _on_world_world_built(world: World) -> void:
-	self._world = world
-	self.global_position = respawn_position
 
 func _select_block(block_type: int) -> void:
 	_selected_block = block_type
@@ -163,3 +168,12 @@ func _on_is_on_floor_changed(is_on_floor: bool) -> void:
 	elif is_on_floor and not $EarlyJumpTimer.is_stopped():
 			velocity.y = _jump_velocity()
 			$EarlyJumpTimer.stop()
+
+
+func _on_world_loading() -> void:
+	is_frozen = true
+
+
+func _on_world_loaded(world: World) -> void:
+	self._world = world
+	is_frozen = false
