@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dc2uohmyymx1i"
-path="res://.godot/imported/screenshot_part_2.png-bd55ca48f20cd10053d269ea243e9546.ctex"
+uid="uid://d1q2gx6sp501"
+path="res://.godot/imported/blocks copie.png-277d1e96b5d5014a3cfd2c5e81dfbe35.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://screenshot_part_2.png"
-dest_files=["res://.godot/imported/screenshot_part_2.png-bd55ca48f20cd10053d269ea243e9546.ctex"]
+source_file="res://blocks/blocks copie.png"
+dest_files=["res://.godot/imported/blocks copie.png-277d1e96b5d5014a3cfd2c5e81dfbe35.ctex"]
 
 [params]
 

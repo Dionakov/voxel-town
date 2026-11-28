@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BiomeDefinition" format=3 uid="uid://bk3kclwuqfjcs"]
+
+[ext_resource type="Resource" uid="uid://khueesof7mbl" path="res://blocks/dirt.tres" id="1_51ga8"]
+[ext_resource type="Script" uid="uid://r7yhetl2kvkw" path="res://world/biomes/biome_definition.gd" id="2_ls2ag"]
+[ext_resource type="Resource" uid="uid://n44ham6qah0q" path="res://blocks/grass.tres" id="3_r855j"]
+
+[sub_resource type="Curve" id="Curve_h68sp"]
+_limits = [64.0, 90.0, -0.86, 0.79]
+_data = [Vector2(-0.86, 64), 0.0, 0.0, 0, 0, Vector2(0.17753458, 64.5493), 0.0, 0.0, 0, 0, Vector2(0.47005546, 70.95775), 0.0, 0.0, 0, 0, Vector2(0.79, 71.140854), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_51ga8"]
+seed = 2132684972
+frequency = 0.0121
+fractal_octaves = 4
+
+[resource]
+script = ExtResource("2_ls2ag")
+id = 1
+biome_value = 1
+name = "Plains"
+height_curve = SubResource("Curve_h68sp")
+surface_block = ExtResource("3_r855j")
+below_block = ExtResource("1_51ga8")
+below_block_layers = 2
+height_noise = SubResource("FastNoiseLite_51ga8")
+metadata/_custom_type_script = "uid://r7yhetl2kvkw"

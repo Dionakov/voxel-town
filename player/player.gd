@@ -3,6 +3,7 @@ class_name Player extends CharacterBody3D
 signal new_selected_block(block_type: int)
 signal new_look_target(target: VoxelRaycast.Hit)
 signal chunk_position_changed(old: Vector3i, new: Vector3i)
+signal biome_changed(old: BiomeDefinition, new: BiomeDefinition)
 signal is_on_floor_changed(is_on_floor: bool)
 signal sprint_start
 signal sprint_end
@@ -29,6 +30,7 @@ var _selected_block: int
 var _previous_is_on_floor: bool = false
 var _is_sprinting: bool = false
 var _chunk_position: Vector3i
+var _biome: BiomeDefinition
 
 func _ready() -> void:
 	$LateJumpTimer.wait_time = late_jump_seconds
@@ -67,6 +69,14 @@ func _physics_process(delta: float) -> void:
 	if new_chunk_position != _chunk_position:
 		chunk_position_changed.emit(_chunk_position, new_chunk_position)
 		_chunk_position = new_chunk_position
+
+	if _world:
+		var new_biome: BiomeDefinition = _world.get_biome(World.to_block_position(position))
+		if new_biome != _biome:
+			biome_changed.emit(_biome, new_biome)
+			_biome = new_biome
+			
+		
 
 func _handle_input(delta: float) -> void:
 	var is_mouse_captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED

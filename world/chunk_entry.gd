@@ -37,8 +37,8 @@ func is_generating() -> bool:
 	
 @warning_ignore("shadowed_variable")
 func generated(data: ChunkData) -> void:
-	state = State.GENERATED
 	self.data = data
+	state = State.GENERATED if needs_mesh() else State.READY
 	
 @warning_ignore("shadowed_variable")
 func meshed(node: Chunk) -> void:
@@ -50,10 +50,14 @@ func meshed(node: Chunk) -> void:
 	self.node.global_position = position * ChunkData.CHUNK_SIZE
 	self.node.show()
 
+func needs_mesh() -> bool:
+	return not data.is_empty() and not data.is_enclosed
+
 func unload() -> void:
 	if node:
 		node.queue_free()
 
 func set_block(local_position: Vector3i, block_id: int) -> void:
+	data = data.duplicate()
 	data.set_block(local_position, block_id)
 	is_dirty = true

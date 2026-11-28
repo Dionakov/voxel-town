@@ -5,10 +5,12 @@ const WORLD_HEIGHT: int = 8
 signal loading
 signal loaded(world: World)
 
-signal mesh_built(time_us: int, vertices: int, faces: int)
-signal collision_built(time_us: int)
-
-@export var load_radius: int = 8
+@export var load_radius: int = 8:
+	set(value):
+		load_radius = value
+		if is_node_ready():
+			$WorldEnvironment.environment.fog_depth_end = (value + 1) * ChunkData.CHUNK_SIZE * 0.95
+			$WorldEnvironment.environment.fog_depth_begin = $WorldEnvironment.environment.fog_depth_end * 0.8
 @export var preload_radius_delta: int = 1
 @export var unload_radius_delta: int = 2 
 @export var terrain_seed: int = 0
@@ -36,6 +38,7 @@ func _init() -> void:
 	chunk_queue = ChunkQueue.new()
 
 func _ready() -> void:
+	load_radius = load_radius
 	_preload_radius = load_radius + preload_radius_delta
 	_unload_radius = _preload_radius + unload_radius_delta
 	respawn_position.y = 1 + terrain_generator.get_surface_height(respawn_position.x, respawn_position.z)
@@ -60,6 +63,12 @@ static func _block_to_local_position(block_position: Vector3i) -> Vector3i:
 		posmod(block_position.y, ChunkData.CHUNK_SIZE),
 		posmod(block_position.z, ChunkData.CHUNK_SIZE)
 	)
+
+func get_chunk_jobs_count() -> int:
+	return chunk_queue.pending_jobs.size()
+
+func get_biome(block_position: Vector3i) -> BiomeDefinition:
+	return terrain_generator.get_biome(block_position.x, block_position.z)
 
 ## Returns air outside the loaded chunks.
 func get_block(block_position: Vector3i) -> int:
@@ -103,6 +112,7 @@ func is_solid(block_position: Vector3i) -> bool:
 	return BlockRegistry.get_type(block_type_id).is_solid
 
 func _build_initial(center: Vector3i) -> void:
+	center = _block_to_chunk_position(center)
 	is_loading = true
 	var chunks_to_load: Array[ChunkEntry] = []
 	for chunk_position in _get_chunks_in_range(center, _preload_radius):
@@ -138,8 +148,8 @@ func _get_chunks_out_of_range(center: Vector3i, radius: float) -> Array[Vector3i
 		chunks_out_of_range.append(chunk)
 	return chunks_out_of_range
 
-func _process(_delta: float) -> void:
-	var completed_jobs = chunk_queue.get_completed()
+func _process(delta: float) -> void:
+	var completed_jobs = chunk_queue.get_completed(delta)
 	for job in completed_jobs:
 		if not chunks.has(job.chunk.position):
 			# Chunk was unloaded during job, discard result
@@ -217,17 +227,14 @@ func _unload_chunks(center: Vector3i) -> void:
 			chunk.unload()
 			chunks.erase(chunk_position)
 
-func _on_chunk_mesh_built(time_us: int, vertices: int, faces: int) -> void:
-	mesh_built.emit(time_us, vertices, faces)
-
-func _on_chunk_collision_built(time_us: int) -> void:
-	collision_built.emit(time_us)
-
 func _on_chunk_generated(chunk: ChunkEntry, chunk_data: ChunkData) -> void:
 	chunks.set(chunk.position, chunk)
 	chunk.generated(chunk_data)
 
 func _on_chunk_meshed(chunk: ChunkEntry, chunk_node: Chunk) -> void:
+	if not chunk_node:
+		return
+	
 	chunks.set(chunk.position, chunk)
 	add_child(chunk_node)
 	chunk.meshed(chunk_node)

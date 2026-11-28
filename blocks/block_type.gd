@@ -1,3 +1,4 @@
+@tool
 class_name BlockType extends Resource
 
 @export var id: int

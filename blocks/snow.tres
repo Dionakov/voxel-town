@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://b1dwkuhlcqaje"]
+
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="1_2te7j"]
+
+[resource]
+script = ExtResource("1_2te7j")
+id = 5
+name = "Snow"
+is_solid = true
+is_opaque = true
+face_texture_layers = Dictionary[int, int]({
+0: 48,
+1: 48,
+2: 48,
+3: 48,
+4: 48,
+5: 48
+})
+metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

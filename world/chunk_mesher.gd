@@ -111,10 +111,11 @@ func build_mesh() -> ArrayMesh:
 	# Initialize the ArrayMesh.
 	var arr_mesh = ArrayMesh.new()
 
-	if _chunk_data.is_enclosed():
-		return arr_mesh	
-
-	_chunk_data.foreach(_add_block)
+	for z in ChunkData.CHUNK_SIZE:
+		for x in ChunkData.CHUNK_SIZE:
+			for y in ChunkData.CHUNK_SIZE:
+				var coords: Vector3i = Vector3i(x, y, z)
+				_add_block(coords, _chunk_data.get_block(coords))
 
 	if _vertices.size() == 0:
 		return arr_mesh

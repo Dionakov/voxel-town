@@ -1,6 +1,6 @@
 [gd_resource type="FastNoiseLite" format=3 uid="uid://cc11bkfsoev7"]
 
 [resource]
-seed = 1140016735
-frequency = 0.005
+seed = -356145879
+frequency = 0.0121
 fractal_octaves = 4

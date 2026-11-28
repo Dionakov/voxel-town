@@ -9,11 +9,11 @@ name = "Dirt"
 is_solid = true
 is_opaque = true
 face_texture_layers = Dictionary[int, int]({
-0: 2,
-1: 2,
-2: 2,
-3: 2,
-4: 2,
-5: 2
+0: 52,
+1: 52,
+2: 52,
+3: 52,
+4: 52,
+5: 52
 })
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"
