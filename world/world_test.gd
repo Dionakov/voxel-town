@@ -21,8 +21,28 @@ static func test_to_block_position() -> int:
 
 	var failures: int = 0
 	for test_case: Dictionary in test_cases:
-		var actual: Vector3i = World.to_block_position(test_case["world_position"])
+		var actual: Vector3i = WorldCoords.world_to_block(test_case["world_position"])
 		failures += _check(test_case["name"], test_case["expected_block_position"], actual)
+	return failures
+
+
+static func test_block_to_chunk_and_local_position() -> int:
+	var test_cases: Array[Dictionary] = [
+		{"name": "origin", "block": Vector3i(0, 0, 0), "chunk": Vector3i(0, 0, 0), "local": Vector3i(0, 0, 0)},
+		{"name": "last block of chunk 0", "block": Vector3i(15, 15, 15), "chunk": Vector3i(0, 0, 0), "local": Vector3i(15, 15, 15)},
+		{"name": "first block of chunk 1", "block": Vector3i(16, 0, 0), "chunk": Vector3i(1, 0, 0), "local": Vector3i(0, 0, 0)},
+		{"name": "just below zero", "block": Vector3i(-1, 4, 0), "chunk": Vector3i(-1, 0, 0), "local": Vector3i(15, 4, 0)},
+		{"name": "first block of chunk -1", "block": Vector3i(-16, 0, 0), "chunk": Vector3i(-1, 0, 0), "local": Vector3i(0, 0, 0)},
+		{"name": "last block of chunk -2", "block": Vector3i(-17, -1, 33), "chunk": Vector3i(-2, -1, 2), "local": Vector3i(15, 15, 1)},
+	]
+
+	var failures: int = 0
+	for test_case: Dictionary in test_cases:
+		var block: Vector3i = test_case["block"]
+		failures += _check(test_case["name"] + " (chunk)", test_case["chunk"], WorldCoords.block_to_chunk(block))
+		failures += _check(test_case["name"] + " (local)", test_case["local"], WorldCoords.block_to_local(block))
+		# Round trip: the chunk's origin plus the local position gives the block back.
+		failures += _check(test_case["name"] + " (round trip)", block, WorldCoords.chunk_to_block(WorldCoords.block_to_chunk(block)) + WorldCoords.block_to_local(block))
 	return failures
 
 

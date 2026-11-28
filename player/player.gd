@@ -40,7 +40,7 @@ func _ready() -> void:
 
 func respawn(spawn_position: Vector3) -> void:
 	position = spawn_position
-	_chunk_position = World.to_chunk_position(position)
+	_chunk_position = WorldCoords.world_to_chunk(position)
 	reset_physics_interpolation()
 
 func _jump_velocity() -> float:
@@ -65,13 +65,13 @@ func _physics_process(delta: float) -> void:
 		is_on_floor_changed.emit(new_is_on_floor)
 		_previous_is_on_floor = new_is_on_floor
 
-	var new_chunk_position = World.to_chunk_position(position)
+	var new_chunk_position: Vector3i = WorldCoords.world_to_chunk(position)
 	if new_chunk_position != _chunk_position:
 		chunk_position_changed.emit(_chunk_position, new_chunk_position)
 		_chunk_position = new_chunk_position
 
 	if _world:
-		var new_biome: BiomeDefinition = _world.get_biome(World.to_block_position(position))
+		var new_biome: BiomeDefinition = _world.get_biome(WorldCoords.world_to_block(position))
 		if new_biome != _biome:
 			biome_changed.emit(_biome, new_biome)
 			_biome = new_biome

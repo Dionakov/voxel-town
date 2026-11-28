@@ -19,24 +19,21 @@ func _build_enclosed_chunk() -> ChunkData:
 	var blocks = PackedByteArray()
 	blocks.resize(ChunkData.DATA_BLOCK_COUNT)
 	blocks.fill(ChunkData.STONE_ID)
-	return ChunkData.new(blocks, 0)
+	return ChunkData.new(blocks, 0, true)
 
 func _build_empty_chunk_with_no_neighbors() -> ChunkData:
 	var blocks = PackedByteArray()
 	blocks.resize(ChunkData.DATA_BLOCK_COUNT)
 	blocks.fill(ChunkData.AIR_ID)
-	return ChunkData.new(blocks, 0)
+	return ChunkData.new(blocks, ChunkData.CHUNK_BLOCK_COUNT, false)
 
 func _build_chunk_with_no_neighbors() -> ChunkData:
-	var blocks = PackedByteArray()
-	blocks.resize(ChunkData.DATA_BLOCK_COUNT)
-	blocks.fill(ChunkData.AIR_ID)
-	var data = ChunkData.new(blocks, ChunkData.CHUNK_BLOCK_COUNT)
+	var data: ChunkData = _build_empty_chunk_with_no_neighbors()
 
 	for x in ChunkData.CHUNK_SIZE:
 		for y in ChunkData.CHUNK_SIZE:
 			for z in ChunkData.CHUNK_SIZE:
-				data.set_block(Vector3(x, y, z), ChunkData.STONE_ID)
+				data.set_block(Vector3i(x, y, z), ChunkData.STONE_ID)
 
 	return data;
 
@@ -44,7 +41,7 @@ func _build_chunk_with_single_neighbor() -> ChunkData:
 	var data = _build_chunk_with_no_neighbors()
 	for y in ChunkData.CHUNK_SIZE:
 		for z in ChunkData.CHUNK_SIZE:
-			data.set_block(Vector3(ChunkData.DATA_SIZE - ChunkData.PAD_SIZE - 1, y, z), ChunkData.STONE_ID)
+			data.set_block(Vector3i(ChunkData.DATA_SIZE - ChunkData.PAD_SIZE - 1, y, z), ChunkData.STONE_ID)
 	return data
 
 func _build_chunk_with_single_neighbor_block() -> ChunkData:

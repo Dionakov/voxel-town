@@ -7,8 +7,8 @@ func _run() -> void:
 	_print_column_templates()
 
 func _print_column_templates():
-	var generator = TerrainGenerator.new(0)
-	var templates = generator._column_templates
+	TerrainGenerator.new(0) # builds the biomes' column templates
+	var templates: Array[PackedByteArray] = BiomeRegistry.biomes[0].column_templates
 	var output: Array[String] = []
 	for h in templates[0].size():
 		var line: String = "[b]%2d[/b] " % (h - 1) 

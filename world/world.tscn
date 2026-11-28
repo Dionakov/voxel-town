@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://c0ac3eod3y4np"]
 
 [ext_resource type="Script" uid="uid://bg1q123cqx82w" path="res://world/world.gd" id="1_tcf2h"]
-[ext_resource type="PackedScene" uid="uid://dmpypgtrujbyv" path="res://world/chunk.scn" id="2_4717r"]
 
 [node name="World" type="Node3D" unique_id=1491265482]
 script = ExtResource("1_tcf2h")
-chunk_scene = ExtResource("2_4717r")

@@ -87,7 +87,7 @@ func _add_face(block_coords: Vector3i, face: BlockType.Face, block_type: int) ->
 
 	# Face culling
 	var neighbor_block_type: int = _chunk_data.get_block(block_coords + Vector3i(face_directions[face]))
-	if BlockRegistry.get_type(neighbor_block_type).is_opaque:
+	if BlockRegistry.is_opaque(neighbor_block_type):
 		return
 
 	var block_origin: Vector3 = Vector3(block_coords)
@@ -105,11 +105,10 @@ func _add_block(block_coords: Vector3i, block_type: int) -> void:
 	for face: BlockType.Face in BlockType.Face.values():
 		_add_face(block_coords, face as BlockType.Face, block_type)
 
-func build_mesh() -> ArrayMesh:
+## Pure data, safe on a worker thread: no Resource or server calls.
+## Returns the surface arrays (indexed by Mesh.ARRAY_*), or an empty Array when there is nothing to draw.
+func build_arrays() -> Array:
 	quads = 0
-
-	# Initialize the ArrayMesh.
-	var arr_mesh = ArrayMesh.new()
 
 	for z in ChunkData.CHUNK_SIZE:
 		for x in ChunkData.CHUNK_SIZE:
@@ -118,18 +117,24 @@ func build_mesh() -> ArrayMesh:
 				_add_block(coords, _chunk_data.get_block(coords))
 
 	if _vertices.size() == 0:
-		return arr_mesh
-	
-	var arrays = []
+		return []
+
+	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _vertices
 	arrays[Mesh.ARRAY_NORMAL] = _normals
 	arrays[Mesh.ARRAY_TEX_UV] = _uvs
 	arrays[Mesh.ARRAY_TEX_UV2] = _uvs2
-	
-	# Create the Mesh.
-	arr_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return arrays
 
+## Main thread only (tests, labs).
+func build_mesh() -> ArrayMesh:
+	return ChunkMesher.arrays_to_mesh(build_arrays())
+
+static func arrays_to_mesh(arrays: Array) -> ArrayMesh:
+	var arr_mesh: ArrayMesh = ArrayMesh.new()
+	if not arrays.is_empty():
+		arr_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return arr_mesh
 
 func get_vertex_count() -> int:

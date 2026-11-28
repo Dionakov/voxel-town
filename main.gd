@@ -1,0 +1,35 @@
+class_name Main extends Node3D
+## Wires the game together: puts the player in the world, tells the world where the player
+## is, respawns a player who fell out, and sets the fog from the view distance.
+
+@export var world: World
+@export var player: Player
+## Column (x, z) where the player starts and respawns. The height comes from the terrain.
+@export var spawn_column: Vector2i = Vector2i.ZERO
+## Respawn when the player's chunk is below this layer (they fell out of the world).
+@export var respawn_below_chunk_y: int = -20
+@export var world_environment: WorldEnvironment
+
+var _spawn_position: Vector3i
+
+func _ready() -> void:
+	# Children are ready before their parent: World and Player are set up by now.
+	_update_fog()
+	_spawn_position = world.get_spawn_position(spawn_column)
+	player.respawn(_spawn_position)
+	world.start(_spawn_position)
+
+func _on_player_chunk_position_changed(_old: Vector3i, new: Vector3i) -> void:
+	if new.y < respawn_below_chunk_y:
+		player.respawn(_spawn_position)
+		# respawn() doesn't emit chunk_position_changed: give the world the new chunk ourselves.
+		new = WorldCoords.world_to_chunk(player.position)
+	world.set_focus_chunk(new)
+
+## Chunks popping in at the horizon become mist: the fog ends a little before the view distance.
+func _update_fog() -> void:
+	if world_environment == null:
+		return
+	var environment: Environment = world_environment.environment
+	environment.fog_depth_end = (world.load_radius + 1) * ChunkData.CHUNK_SIZE * 0.95
+	environment.fog_depth_begin = environment.fog_depth_end * 0.8

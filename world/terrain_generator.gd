@@ -3,56 +3,56 @@ class_name TerrainGenerator extends RefCounted
 const MAX_HEIGHT: int = 90
 const MIN_HEIGHT: int = 64
 
-var _biome_noise: FastNoiseLite = load("res://world/biome_noise.tres")
+## Own copies of the noises: setting this generator's seed must not change the shared
+## resources, or two generators (game, terrain lab, tests) would overwrite each other's seed.
+var _biome_noise: FastNoiseLite
+## Height noise per biome id.
+var _height_noises: Array[FastNoiseLite] = []
 
 var _empty_chunk: ChunkData
 var _stone_chunk: ChunkData
 
 func _init(noise_seed: int):
+	_biome_noise = (load("res://world/biome_noise.tres") as FastNoiseLite).duplicate()
 	_biome_noise.seed = noise_seed
+	_height_noises.resize(BiomeRegistry.biomes.size())
 	var current_biome_seed: int = noise_seed
 	for biome: BiomeDefinition in BiomeRegistry.biomes:
-		biome.height_noise = biome.height_noise.duplicate()
-		biome.height_noise.seed = current_biome_seed
+		var height_noise: FastNoiseLite = biome.height_noise.duplicate()
+		height_noise.seed = current_biome_seed
+		_height_noises[biome.id] = height_noise
+		# Templates don't depend on the seed, so rebuilding them on the shared biome is harmless.
 		biome.build_column_templates()
 		current_biome_seed += 1
 	_empty_chunk = _build_chunk_data_filled_with(ChunkData.AIR_ID)
 	_stone_chunk = _build_chunk_data_filled_with(ChunkData.STONE_ID)
 
 func get_surface_height(block_x: int, block_z: int) -> int:
-	return roundi(_get_height_noise_2d(block_x, block_z))
+	return _get_surface_height_for(get_biome_value(block_x, block_z), block_x, block_z)
 
-func _get_height_noise_2d(block_x: int, block_z: int) -> float:
-	var biomes: Array[BiomeDefinition] = get_biomes(block_x, block_z)
-	assert(biomes.size() == 2)
-	var biome_1_height: float = _get_biome_height_noise_2d(biomes[0], block_x, block_z)
-	var biome_2_height: float = _get_biome_height_noise_2d(biomes[1], block_x, block_z)
-	var biome_value: float = get_biome_value(block_x, block_z)
-	var weight: float = biome_value - floorf(biome_value)
-	weight = smoothstep(0.4, 0.6, weight)
-	var height: float = lerp(biome_1_height, biome_2_height, weight)
-	return height
+## Takes the biome value so a caller that already has it doesn't sample the biome noise again.
+func _get_surface_height_for(biome_value: float, block_x: int, block_z: int) -> int:
+	var weight: float = smoothstep(0.4, 0.6, biome_value - floorf(biome_value))
+	var lower_biome: BiomeDefinition = BiomeRegistry.get_biome_by_value(floori(biome_value))
+	# Far from a border only one biome counts: skip the other noise.
+	if weight == 0.0:
+		return roundi(_get_biome_height(lower_biome, block_x, block_z))
+	var upper_biome: BiomeDefinition = BiomeRegistry.get_biome_by_value(ceili(biome_value))
+	if weight == 1.0:
+		return roundi(_get_biome_height(upper_biome, block_x, block_z))
+	return roundi(lerpf(_get_biome_height(lower_biome, block_x, block_z), _get_biome_height(upper_biome, block_x, block_z), weight))
 
-# noise with steepness curve applied
-func _get_biome_height_noise_2d(biome: BiomeDefinition, block_x: int, block_z: int) -> float:
-	var raw_height_noise: float = biome.height_noise.get_noise_2d(block_x, block_z)
+## Noise with the biome's height curve applied.
+func _get_biome_height(biome: BiomeDefinition, block_x: int, block_z: int) -> float:
+	var raw_height_noise: float = _height_noises[biome.id].get_noise_2d(block_x, block_z)
 	return biome.height_curve.sample(raw_height_noise)
 
 func get_biomes(block_x: int, block_z: int) -> Array[BiomeDefinition]:
-	var biomes: Array[BiomeDefinition] = []
 	var biome_value: float = get_biome_value(block_x, block_z)
+	return [BiomeRegistry.get_biome_by_value(floori(biome_value)), BiomeRegistry.get_biome_by_value(ceili(biome_value))]
 
-	var biome_1_value: int = floori(biome_value)
-	biomes.append(BiomeRegistry.get_biome_by_value(biome_1_value))
-
-	var biome_2_value: int = ceili(biome_value)
-	biomes.append(BiomeRegistry.get_biome_by_value(biome_2_value))
-
-	return biomes
-	
 func get_biome(block_x: int, block_z: int) -> BiomeDefinition:
-	var biome_value: int = roundi(get_biome_value(block_x, block_z))
-	return BiomeRegistry.get_biome_by_value(biome_value)
+	return BiomeRegistry.get_biome_by_value(roundi(get_biome_value(block_x, block_z)))
 
 func get_biome_value(block_x: int, block_z: int) -> float:
 	var biome_noise_value: float = (_biome_noise.get_noise_2d(block_x, block_z) + 1) / 2
@@ -89,13 +89,16 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 		for x in data_range:
 			var block_x = chunk_start.x + x
 			var block_z = chunk_start.z + z
-			var terrain_height = get_surface_height(block_x, block_z)
-			var biome: BiomeDefinition = get_biome(block_x, block_z)
+			var biome_value: float = get_biome_value(block_x, block_z)
+			var terrain_height: int = _get_surface_height_for(biome_value, block_x, block_z)
+			var biome: BiomeDefinition = BiomeRegistry.get_biome_by_value(roundi(biome_value))
 			blocks.append_array(biome.generate(terrain_height, chunk_start.y, block_x, block_z))
 
 			# not a neighbor column
 			if x == clampi(x, 0, ChunkData.CHUNK_SIZE - 1) and z == clampi(z, 0, ChunkData.CHUNK_SIZE - 1):
-				air_count += ChunkData.CHUNK_SIZE - terrain_height
+				# Blocks below the surface are solid: count them inside this chunk's 16 layers only.
+				var solid_count: int = clampi(terrain_height - chunk_start.y, 0, ChunkData.CHUNK_SIZE)
+				air_count += ChunkData.CHUNK_SIZE - solid_count
 	
 	var data: ChunkData = ChunkData.new(blocks, air_count, false)
 	data.is_enclosed = ChunkData.compute_is_enclosed(data)
