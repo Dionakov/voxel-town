@@ -188,7 +188,7 @@ res://
 
 - [x] Part 1: One chunk of blocks
 - [x] Part 2: First-person player, dig and build
-- [ ] Part 3: An endless world
+- [x] Part 3: An endless world
 - [ ] Part 4: Making it look good (1)
 - [ ] Part 5: Saving and loading
 - [ ] Part 6: Items, gathering, crafting
