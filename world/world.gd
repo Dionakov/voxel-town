@@ -66,6 +66,9 @@ func _ready() -> void:
 	_streamer = ChunkStreamer.new(_map, _queue, terrain_generator, load_radius, load_radius + unload_radius_delta, WORLD_HEIGHT)
 	_presenter = ChunkPresenter.new(_map)
 	add_child(_presenter)
+	Performance.add_custom_monitor("Loaded chunks", func(): return count_chunks()["with_node"])
+	Performance.add_custom_monitor("Jobs in flight", func(): return _queue.get_running_count())
+	Performance.add_custom_monitor("Pending jobs", func(): return _queue.get_pending_count())
 
 func _exit_tree() -> void:
 	# Running tasks still use our jobs and the generator: wait for them before we're freed.

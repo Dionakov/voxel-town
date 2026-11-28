@@ -12,6 +12,7 @@ func _init(map: ChunkMap) -> void:
 	_map = map
 	name = "Chunks"
 
+
 func _exit_tree() -> void:
 	for job: ChunkJob in _waiting:
 		job.discard()

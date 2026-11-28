@@ -85,7 +85,7 @@ sessions, so this review is short and only lists what's **still open**.
    place.
 4. **Small things.**
    - The action `debug_rebuild_chunk` now prints chunk counts. Rename it
-     (`debug_print_chunks`).
+	 (`debug_print_chunks`).
    - `main.scn` is a **binary** scene: git can't show you what changed in it.
      Save it once as `main.tscn` (Scene → Save As) and point
      `application/run/main_scene` at it.
@@ -160,16 +160,16 @@ corners touches 3 blocks of that layer: two **sides** and one **corner**:
 ```
    seen from above, the layer above the face (F = the face)
 
-     corner  side1  .
-     side2    F     .
-       .      .     .
+	 corner  side1  .
+	 side2    F     .
+	   .      .     .
 
    for the top-left vertex of F: side1 (above), side2 (left), corner (diagonal)
 ```
 
 ```
 ao(side1, side2, corner):
-    if side1 and side2: return 0          # both sides solid: the corner block can't matter
+	if side1 and side2: return 0          # both sides solid: the corner block can't matter
     return 3 - (side1 + side2 + corner)   # 3 = fully open, 0 = darkest
 ```
 
@@ -365,8 +365,8 @@ of the sky in the direction you're looking:
 shader_type sky;
 
 void sky() {
-    // EYEDIR: unit vector from the camera toward this pixel of the sky
-    COLOR = ...;
+	// EYEDIR: unit vector from the camera toward this pixel of the sky
+	COLOR = ...;
 }
 ```
 
