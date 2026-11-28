@@ -1,3 +1,4 @@
+@tool
 class_name TerrainGenerator extends RefCounted
 
 const MAX_HEIGHT: int = 90
@@ -9,8 +10,12 @@ var _biome_noise: FastNoiseLite
 ## Height noise per biome id.
 var _height_noises: Array[FastNoiseLite] = []
 
-var _empty_chunk: ChunkData
-var _stone_chunk: ChunkData
+static var empty_chunk: ChunkData
+static var stone_chunk: ChunkData
+
+static func _static_init() -> void:
+	empty_chunk = build_chunk_data_filled_with(ChunkData.AIR_ID)
+	stone_chunk = build_chunk_data_filled_with(ChunkData.STONE_ID)
 
 func _init(noise_seed: int):
 	_biome_noise = (load("res://world/biome_noise.tres") as FastNoiseLite).duplicate()
@@ -24,8 +29,6 @@ func _init(noise_seed: int):
 		# Templates don't depend on the seed, so rebuilding them on the shared biome is harmless.
 		biome.build_column_templates()
 		current_biome_seed += 1
-	_empty_chunk = _build_chunk_data_filled_with(ChunkData.AIR_ID)
-	_stone_chunk = _build_chunk_data_filled_with(ChunkData.STONE_ID)
 
 func get_surface_height(block_x: int, block_z: int) -> int:
 	return _get_surface_height_for(get_biome_value(block_x, block_z), block_x, block_z)
@@ -60,7 +63,7 @@ func get_biome_value(block_x: int, block_z: int) -> float:
 	return biome_noise_value
 
 
-func _build_chunk_data_filled_with(block_type: int) -> ChunkData:
+static func build_chunk_data_filled_with(block_type: int) -> ChunkData:
 	var blocks = PackedByteArray([])
 	blocks.resize(ChunkData.DATA_BLOCK_COUNT)
 	blocks.fill(block_type)
@@ -75,10 +78,10 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 
 	# Chunk is above highest peak: just air
 	if chunk_start.y > MAX_HEIGHT + ChunkData.PAD_SIZE:
-		return _empty_chunk
+		return empty_chunk
 	# Chunk max is below sea level - layers count other than stone: just stone
 	if chunk_end.y < MIN_HEIGHT - ChunkData.PAD_SIZE:
-		return _stone_chunk
+		return stone_chunk
 
 	var blocks := PackedByteArray()
 

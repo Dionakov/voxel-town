@@ -27,4 +27,6 @@ static func get_type(id: int) -> BlockType:
 	return block_types[id]
 
 static func is_opaque(id: int) -> bool:
+	if not _opaque_by_id:
+		_static_init()
 	return _opaque_by_id[id] == 1

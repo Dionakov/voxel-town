@@ -1,0 +1,123 @@
+[gd_scene format=3 uid="uid://f0l4l645pdys"]
+
+[ext_resource type="Script" uid="uid://cly7hjcc05n14" path="res://main.gd" id="1_272bh"]
+[ext_resource type="PackedScene" uid="uid://c0ac3eod3y4np" path="res://world/world.tscn" id="2_5vw27"]
+[ext_resource type="PackedScene" uid="uid://4b4sjn03raar" path="res://player/player.tscn" id="3_kek77"]
+[ext_resource type="PackedScene" uid="uid://crjdi872j8vlc" path="res://player/first_person_camera.tscn" id="4_4c57u"]
+[ext_resource type="Script" uid="uid://bjcmyvbywdm2u" path="res://loading_screen.gd" id="5_efxa6"]
+[ext_resource type="PackedScene" uid="uid://dhbs6t2fp0bw4" path="res://debug/debug_ui.tscn" id="6_dg77c"]
+[ext_resource type="PackedScene" uid="uid://djokhn27cr160" path="res://world/block_outline.tscn" id="7_ycdy4"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_khuok"]
+
+[sub_resource type="Sky" id="Sky_11x0x"]
+sky_material = SubResource("ProceduralSkyMaterial_khuok")
+
+[sub_resource type="Environment" id="Environment_e7lfn"]
+background_mode = 2
+sky = SubResource("Sky_11x0x")
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.2
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.35490707, 0.6903237, 0.99999887, 1)
+fog_density = 1.0
+fog_depth_curve = 0.38967898
+fog_depth_begin = 174.3
+fog_depth_end = 245.0
+volumetric_fog_density = 0.0359
+volumetric_fog_length = 39.65
+
+[node name="Main" type="Node3D" unique_id=1307158870 node_paths=PackedStringArray("world", "player", "world_environment")]
+script = ExtResource("1_272bh")
+world = NodePath("World")
+player = NodePath("Player")
+spawn_column = Vector2i(-86, -101)
+world_environment = NodePath("World/WorldEnvironment")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=340334888]
+transform = Transform3D(-0.41624418, -0.9083505, -0.040496595, 0.5001069, -0.26591164, 0.8241262, -0.7593638, 0.3227851, 0.56495667, 0, 23.275295, 0)
+shadow_enabled = true
+
+[node name="World" parent="." unique_id=1491265482 instance=ExtResource("2_5vw27")]
+load_radius = 16
+terrain_seed = 2020804158
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World" unique_id=1720596223]
+environment = SubResource("Environment_e7lfn")
+
+[node name="Player" parent="." unique_id=830868569 node_paths=PackedStringArray("first_person_camera") instance=ExtResource("3_kek77")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.725765, 0)
+sprint_speed_relative = 3.0
+first_person_camera = NodePath("../FirstPersonCamera")
+
+[node name="PlayerEyes" type="Node3D" parent="Player" unique_id=1751977035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+
+[node name="FirstPersonCamera" parent="." unique_id=1077249198 node_paths=PackedStringArray("target") instance=ExtResource("4_4c57u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.725765, 0)
+target = NodePath("../Player/PlayerEyes")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=759323310]
+
+[node name="Crosshair" type="ColorRect" parent="HUD" unique_id=436898240]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1.5
+offset_top = -1.5
+offset_right = 1.5
+offset_bottom = 1.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+color = Color(0, 0, 0, 1)
+
+[node name="LoadingScreen" type="CanvasLayer" parent="." unique_id=115895035]
+layer = 6
+script = ExtResource("5_efxa6")
+
+[node name="ColorRect" type="ColorRect" parent="LoadingScreen" unique_id=1896264866]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Label" type="Label" parent="LoadingScreen" unique_id=245368152]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "Loading terrain..."
+
+[node name="DebugUi" parent="." unique_id=448114654 node_paths=PackedStringArray("player") instance=ExtResource("6_dg77c")]
+visible = false
+player = NodePath("../Player")
+
+[node name="BlockOutline" parent="." unique_id=753571070 instance=ExtResource("7_ycdy4")]
+
+[connection signal="area_loading" from="World" to="Player" method="_on_world_loading"]
+[connection signal="area_loading" from="World" to="LoadingScreen" method="_on_world_loading"]
+[connection signal="area_ready" from="World" to="Player" method="_on_world_loaded"]
+[connection signal="area_ready" from="World" to="LoadingScreen" method="_on_world_loaded"]
+[connection signal="area_ready" from="World" to="DebugUi" method="_on_world_loaded"]
+[connection signal="biome_changed" from="Player" to="DebugUi" method="_on_player_biome_changed"]
+[connection signal="chunk_position_changed" from="Player" to="." method="_on_player_chunk_position_changed"]
+[connection signal="new_look_target" from="Player" to="DebugUi" method="_on_player_new_look_target"]
+[connection signal="new_look_target" from="Player" to="BlockOutline" method="_on_player_new_look_target"]
+[connection signal="new_selected_block" from="Player" to="DebugUi" method="_on_player_new_selected_block"]
+[connection signal="sprint_end" from="Player" to="FirstPersonCamera" method="_on_player_sprint_end"]
+[connection signal="sprint_start" from="Player" to="FirstPersonCamera" method="_on_player_sprint_start"]
