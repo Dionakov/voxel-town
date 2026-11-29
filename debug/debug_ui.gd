@@ -66,7 +66,7 @@ func _update_text() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_debug"):
 		visible = not visible
-	elif event.is_action_pressed("debug_rebuild_chunk") and _world:
+	elif event.is_action_pressed("debug_print_chunks") and _world:
 		_print_chunk_counts()
 
 ## Walks every chunk entry, so only on demand (C key).

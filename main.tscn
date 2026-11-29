@@ -34,7 +34,7 @@ volumetric_fog_length = 39.65
 script = ExtResource("1_272bh")
 world = NodePath("World")
 player = NodePath("Player")
-spawn_column = Vector2i(-86, -101)
+spawn_column = Vector2i(-202, -208)
 world_environment = NodePath("World/WorldEnvironment")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=340334888]
@@ -43,7 +43,7 @@ shadow_enabled = true
 
 [node name="World" parent="." unique_id=1491265482 instance=ExtResource("2_5vw27")]
 load_radius = 16
-terrain_seed = 2020804158
+terrain_seed = 3293283
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="World" unique_id=1720596223]
 environment = SubResource("Environment_e7lfn")

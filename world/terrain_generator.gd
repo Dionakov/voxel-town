@@ -21,14 +21,12 @@ func _init(noise_seed: int):
 	_biome_noise = (load("res://world/biome_noise.tres") as FastNoiseLite).duplicate()
 	_biome_noise.seed = noise_seed
 	_height_noises.resize(BiomeRegistry.biomes.size())
-	var current_biome_seed: int = noise_seed
 	for biome: BiomeDefinition in BiomeRegistry.biomes:
 		var height_noise: FastNoiseLite = biome.height_noise.duplicate()
-		height_noise.seed = current_biome_seed
+		height_noise.seed = noise_seed + 1 + biome.id
 		_height_noises[biome.id] = height_noise
 		# Templates don't depend on the seed, so rebuilding them on the shared biome is harmless.
 		biome.build_column_templates()
-		current_biome_seed += 1
 
 func get_surface_height(block_x: int, block_z: int) -> int:
 	return _get_surface_height_for(get_biome_value(block_x, block_z), block_x, block_z)
