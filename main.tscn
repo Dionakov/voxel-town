@@ -6,7 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://crjdi872j8vlc" path="res://player/first_person_camera.tscn" id="4_4c57u"]
 [ext_resource type="Script" uid="uid://bjcmyvbywdm2u" path="res://loading_screen.gd" id="5_efxa6"]
 [ext_resource type="PackedScene" uid="uid://dhbs6t2fp0bw4" path="res://debug/debug_ui.tscn" id="6_dg77c"]
-[ext_resource type="PackedScene" uid="uid://djokhn27cr160" path="res://world/block_outline.tscn" id="7_ycdy4"]
+[ext_resource type="Script" uid="uid://dlkpfju5juulx" path="res://world/player_chunk_outline.gd" id="7_5vw27"]
+[ext_resource type="Script" uid="uid://bsn1x1mda23kj" path="res://world/target_block_outline.gd" id="8_5vw27"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_khuok"]
 
@@ -107,7 +108,13 @@ text = "Loading terrain..."
 visible = false
 player = NodePath("../Player")
 
-[node name="BlockOutline" parent="." unique_id=753571070 instance=ExtResource("7_ycdy4")]
+[node name="PlayerChunkOutline" type="MeshInstance3D" parent="." unique_id=753571070]
+script = ExtResource("7_5vw27")
+metadata/_custom_type_script = "uid://bsn1x1mda23kj"
+
+[node name="TargetBlockOutline" type="MeshInstance3D" parent="." unique_id=407859084]
+script = ExtResource("8_5vw27")
+metadata/_custom_type_script = "uid://bsn1x1mda23kj"
 
 [connection signal="area_loading" from="World" to="Player" method="_on_world_loading"]
 [connection signal="area_loading" from="World" to="LoadingScreen" method="_on_world_loading"]
@@ -116,8 +123,9 @@ player = NodePath("../Player")
 [connection signal="area_ready" from="World" to="DebugUi" method="_on_world_loaded"]
 [connection signal="biome_changed" from="Player" to="DebugUi" method="_on_player_biome_changed"]
 [connection signal="chunk_position_changed" from="Player" to="." method="_on_player_chunk_position_changed"]
+[connection signal="chunk_position_changed" from="Player" to="PlayerChunkOutline" method="_on_player_chunk_position_changed"]
 [connection signal="new_look_target" from="Player" to="DebugUi" method="_on_player_new_look_target"]
-[connection signal="new_look_target" from="Player" to="BlockOutline" method="_on_player_new_look_target"]
+[connection signal="new_look_target" from="Player" to="TargetBlockOutline" method="_on_player_new_look_target"]
 [connection signal="new_selected_block" from="Player" to="DebugUi" method="_on_player_new_selected_block"]
 [connection signal="sprint_end" from="Player" to="FirstPersonCamera" method="_on_player_sprint_end"]
 [connection signal="sprint_start" from="Player" to="FirstPersonCamera" method="_on_player_sprint_start"]
