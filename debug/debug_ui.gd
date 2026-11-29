@@ -73,7 +73,7 @@ func _input(event: InputEvent) -> void:
 func _print_chunk_counts() -> void:
 	var counts: Dictionary = _world.count_chunks()
 	print("Chunk entries: %d (with data: %d, with a node: %d), per state: %s" % [counts.entries, counts.with_data, counts.with_node, counts.states])
-	print("Jobs: ", _world.get_queue_stats())
+	print("Jobs: ", _world.get_queue_stats()) 
 
 func _on_player_new_selected_block(block_type: int) -> void:
 	_selected_block_type = BlockRegistry.get_type(block_type).name

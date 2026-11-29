@@ -25,8 +25,8 @@ fog_mode = 1
 fog_light_color = Color(0.35490707, 0.6903237, 0.99999887, 1)
 fog_density = 1.0
 fog_depth_curve = 0.38967898
-fog_depth_begin = 174.3
-fog_depth_end = 245.0
+fog_depth_begin = 206.72
+fog_depth_end = 258.4
 volumetric_fog_density = 0.0359
 volumetric_fog_length = 39.65
 

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ScreenshotTransform" format=3 uid="uid://cen7b3r2an0us"]
+
+[ext_resource type="Script" uid="uid://b03cfvr1onncx" path="res://debug/screenshot_transform.gd" id="1_yrcp3"]
+
+[resource]
+script = ExtResource("1_yrcp3")
+global_position = Vector3(-252.7498, 68.001, -436.49496)
+rotation = Vector3(0.069, -0.588, 0)
+metadata/_custom_type_script = "uid://b03cfvr1onncx"
