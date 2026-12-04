@@ -1,8 +1,8 @@
 extends Node
-## Part 3.5 race test: runs main.scn with a 300 ms delay on every chunk job, so edits and
+## Part 3.5 race test: runs main.tscn with a 300 ms delay on every chunk job, so edits and
 ## unloads land while jobs are running. Run this scene (F6) and read the output.
 
-const MAIN_SCENE: PackedScene = preload("res://main.scn")
+const MAIN_SCENE: PackedScene = preload("res://main.tscn")
 const JOB_DELAY_MS: int = 300
 
 var _world: World

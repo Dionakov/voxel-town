@@ -1,7 +1,11 @@
-# Part 4: Making It Look Good (1)
+# Part 4: Soft Corners and a Clock
 
 **Act I: The world**. Previous: Part 3, An endless world. Next: Part 5,
-Saving and loading.
+Sun and moon.
+
+> This part used to go on to the sun, the sky, the fog and tonemapping
+> (4.6–4.9). That was too much for one part: it's now Parts 5, 6 and 7,
+> written as tutorials. This part ends at 4.5.
 
 ---
 
@@ -9,21 +13,19 @@ Saving and loading.
 
 By the end of this part the world has **soft corners**: every inside edge,
 every block at the foot of a wall, every cave mouth gets a gentle shadow
-baked into the mesh. A **day goes by**: the sun rises, crosses the sky and
-sets, shadows turn, the sky changes color, the night falls (dark, but never
-pitch black), and the moon comes up. The **fog** takes its color from the sky,
-so the edge of the world melts into the horizon at noon and at midnight.
+baked into the mesh. And a **clock** ticks: the game knows what day and
+time it is, even though nothing shows it yet (Parts 5–7 will).
 
 **Why this matters for the game:** two pillars depend on it.
 - **"Curiosity pays":** a world is worth exploring when it *reads* well. Right
   now, a hill seen from the front is one flat color, and you can't tell a
   step from a wall until you walk into it. Soft shadows give shape.
 - **"Relax":** a day/night cycle gives rhythm (villagers will sleep and work
-  in Part 10) but must never punish you. Nights stay readable and short.
+  in Part 19) but must never punish you. Nights stay readable and short.
 
 And one decision with long consequences: **time becomes game data**. The
-clock you write here is what villagers' schedules (Part 10) and the save
-file (Part 5) will read. The sky only *displays* it.
+clock you write here is what villagers' schedules (Part 19) and the save
+file (Part 8) will read. The sky only *displays* it.
 
 **What you'll learn**
 - How a real-time renderer builds a lit pixel: direct light, ambient light,
@@ -33,14 +35,8 @@ file (Part 5) will read. The sky only *displays* it.
 - Spatial shader outputs: `AO`, `AO_LIGHT_AFFECT`, and why multiplying
   `ALBEDO` is a cheat (a useful one)
 - Modeling **time** separately from what shows it
-- Rotating a sun, the cost of shadows, and why two shadowed lights is one
-  too many
-- **Sky shaders**: `shader_type sky`, `EYEDIR`, the radiance cubemap and when
-  it updates
-- Fog that matches the sky (aerial perspective), and **tonemapping**
 
-**Time:** probably 4–6 evenings. AO (4.2–4.4) is the hard part. The sky is
-the fun part.
+**Time:** probably 3–4 evenings. AO (4.2–4.4) is the hard part.
 
 ---
 
@@ -76,7 +72,7 @@ sessions, so this review is short and only lists what's **still open**.
    (`Performance.add_custom_monitor()`), the chunk border lines, and the
    "after" column of `chunk_benchmark.md` (you only have the "before"
    numbers). The monitors take 15 minutes and you'll want them when you
-   measure the sky in 4.7.
+   measure the sky in Part 6.
 3. **The biome noise and the first biome's height noise use the same seed.**
    In `TerrainGenerator._init()`, `_biome_noise.seed = noise_seed` and the
    first biome starts at `current_biome_seed = noise_seed` too. Part 3, C5:
@@ -141,8 +137,8 @@ Two more things change once the sun moves:
 - At night the **flat white ambient** stays at 0.2: a white glow with no
   sun. The ambient has to come from the **sky** so it follows its color.
 - Your fog color is a fixed `(0.35, 0.69, 1.0)` blue. At night, the edge of
-  the world will **glow blue** against a black sky. Try it in 4.6 before
-  fixing it in 4.8: it's a good example of a bug you only see once something
+  the world will **glow blue** against a black sky. You'll see it in Part 5
+  and fix it in Part 7: it's a good example of a bug you only see once something
   else moves.
 
 ### C2. Baked vertex ambient occlusion
@@ -288,8 +284,8 @@ Separate the **clock** from what **shows** it:
 ```mermaid
 flowchart LR
   Clock[TimeOfDay: the clock] -->|time 0..1, day number| Sky[DayNightVisuals: sun, moon, sky, fog]
-  Clock -->|Part 10| Villagers[villager schedules]
-  Clock -->|Part 5| Save[save file]
+  Clock -->|Part 19| Villagers[villager schedules]
+  Clock -->|Part 8| Save[save file]
   Debug[debug keys] -->|speed, set time| Clock
 ```
 
@@ -300,8 +296,8 @@ flowchart LR
 - **The visuals** read the clock every frame and set the sun, the sky and
   the fog. They own no state you'd need to save.
 
-Why this way: in Part 5, saving the time is one float, and loading it puts
-the sun in the right place for free. In Part 10, "villagers go home at
+Why this way: in Part 8, saving the time is one float, and loading it puts
+the sun in the right place for free. In Part 19, "villagers go home at
 dusk" reads the clock, not the sun's angle. And you can test the clock
 without rendering anything.
 
@@ -315,138 +311,10 @@ get a shorter night, remap the clock before turning it into a sun angle
 (a `Curve` resource drawn in the Inspector works well: time in, sun angle
 out).
 
-### C6. Sun, moon, ambient
+### C6–C9 moved
 
-**The sun's path.** A `DirectionalLight3D` shines along its own −Z. Rotate it
-around a horizontal axis (say X) as the day goes: angle `time × TAU`, plus
-an offset so that 0.5 is straight above. A sun that rises exactly east and
-passes exactly overhead looks artificial and casts no shadow at noon. Tilt
-the axis a little (rotate the pivot around Z by 20–30°) so noon shadows
-still show shape.
-
-**Color and strength.** Sample exported `Gradient`s and `Curve`s by time of
-day: warm and weak at sunrise and sunset, white at noon. Data in resources,
-not numbers in code (your BlockType and Biome rule).
-
-**The moon: one light, not two.** Each directional light with shadows
-renders its own shadow maps: with your `PSSM 4 splits` and 100 m distance,
-that's every chunk within 100 m drawn **4 more times per light**. Two lights
-with shadows doubles that. The trick: **one** `DirectionalLight3D` that is
-the sun by day and the moon by night. Near the horizon its energy is ≈ 0,
-so you can swap its direction, color and energy there without anyone
-seeing it. The sky shader draws both disks from its own uniforms (C7).
-
-**Ambient from the sky.** Switch `ambient_light_source` from Color to
-**Sky**. Ambient then comes from the sky's radiance cubemap: blue at noon,
-orange at sunset, dark blue at night. That's most of the "time of day"
-feeling for free.
-
-**Night must stay readable** ("Relax"). Two knobs: the moon's energy, and a
-floor on the ambient (`ambient_light_sky_contribution`,
-`ambient_light_energy`, or simply a night sky that isn't black). Target: at
-midnight you can still tell grass from dirt at 10 m.
-
-**Shadows on a moving sun.**
-- **Acne** (striped self-shadowing on big flat faces) when the sun is low:
-  raise `shadow_bias` / `shadow_normal_bias` a little.
-- **Shimmer:** the shadow edges crawl as the sun turns a tiny bit every
-  frame. Watch it with a 16-minute day. If it bothers you, update the sun
-  angle in small steps (every 0.25°) instead of continuously.
-- **Distance:** `directional_shadow_max_distance` is 100 m; your view
-  distance is 256 m. Beyond 100 m there are no shadows, which the fog mostly
-  hides. Measure FPS at 50, 100 and 150 m before deciding.
-
-### C7. Sky shaders
-
-A sky shader is a shader with one function, `sky()`, that returns the color
-of the sky in the direction you're looking:
-
-```
-shader_type sky;
-
-void sky() {
-	// EYEDIR: unit vector from the camera toward this pixel of the sky
-	COLOR = ...;
-}
-```
-
-What you'll use:
-
-| Built-in | Meaning |
-|---|---|
-| `EYEDIR` | Direction of this pixel. `EYEDIR.y` = 1 straight up, 0 at the horizon |
-| `LIGHT0_DIRECTION`, `LIGHT0_ENERGY`, `LIGHT0_ENABLED` | The first directional light (there are `LIGHT0` to `LIGHT3`) |
-| `AT_CUBEMAP_PASS` | True while Godot renders the **radiance cubemap** (used for ambient light and reflections) rather than the visible sky |
-| `TIME` | Seconds. Using it forces the cubemap to update every frame (see below) |
-
-**A sky in three layers**, cheapest first:
-1. **Gradient by height:** mix a horizon color and a zenith color with
-   `EYEDIR.y`. Pick both from gradients sampled by time of day (uniforms set
-   by your visuals script, or two `GradientTexture1D` uniforms and a `float
-   time_of_day`).
-2. **Sun and moon disks:** `dot(EYEDIR, sun_direction)` close to 1 means
-   "near the sun". `smoothstep` on it gives a disk with a soft edge, `pow`
-   gives a glow. Add a horizon glow toward the sun at sunset (more orange
-   when `EYEDIR` is both near the horizon and near the sun).
-3. **Stars at night:** a hash of the direction, rounded to a grid
-   (`floor(EYEDIR * 200.0)` → hash → keep only values above 0.998), faded in
-   when the sun is below the horizon. Rotate the direction with the time
-   first, so they turn slowly across the night.
-
-**Pass the sun direction as your own uniform** rather than relying on
-`LIGHT0_*`: with the sun/moon swap from C6, "light 0" is the moon half of
-the time.
-
-**The radiance cubemap: the hidden cost.** The ambient light (C6) comes from
-a cubemap Godot renders **by running your sky shader**. From the docs, it's
-re-rendered when you use `TIME`, when any **uniform** changes, or when a
-directional light changes while you use `LIGHT0_*`. Your sky changes every
-frame, so it updates every frame. Two things keep that cheap:
-- **`Sky.process_mode`**: Automatic picks Incremental when the shader uses
-  uniforms (high quality, spread over several frames: right for a slow
-  day). Real-time is the fastest filter, but needs `radiance_size` 256.
-- **`AT_CUBEMAP_PASS`**: skip the stars and the sun disk there. The ambient
-  light doesn't need them.
-
-Measure (with your 3.8 monitors and the profiler): FPS with
-`ProceduralSkyMaterial`, then your shader, then your shader with uniforms
-updated every frame vs only when the time has changed by more than 0.001.
-
-### C8. Fog and atmosphere
-
-Your fog today: depth fog from about 207 m to 258 m (set by `Main` from
-`load_radius` 16, good),
-`fog_sky_affect` 1 (it covers the sky at the horizon, good), and a **fixed**
-color. Three properties matter now:
-
-| Property | Effect |
-|---|---|
-| `fog_aerial_perspective` | Above 0, the fog color comes from the **sky** (its radiance cubemap, blurred), in the direction of each pixel. At 1, entirely from the sky. Needs the background to be a Sky (yours is) |
-| `fog_sun_scatter` | Tints the fog with the sun's color when you look toward it: hazy sunsets |
-| `fog_light_color` | The color when aerial perspective is 0 |
-
-With `fog_aerial_perspective = 1`, distant chunks fade into **exactly** the
-sky behind them, at any time of day, with no code. Its limit (from the
-docs): it works with thin fog. Thick fog lets the sky "shine through". Your
-fog is a horizon fade, which is the good case.
-
-### C9. Tonemapping and exposure
-
-Lights in Godot aren't limited to 1: the sun at energy 1 on a white face
-plus ambient can give 1.3. The screen can only show 0–1. **Tonemapping**
-decides how to squeeze it.
-
-| Mode (4.7) | Look |
-|---|---|
-| Linear (yours) | Everything above 1 is clipped: flat white patches in the sun |
-| Reinhardt | Soft, a bit gray |
-| Filmic, ACES | Film-like contrast. ACES shifts colors |
-| AgX | Handles bright saturated colors best (no neon greens). Newer |
-
-Pixel-art textures are picky: a tonemapper can make your grass look
-washed out. Compare at noon and at sunset on the same view, adjust
-`tonemap_exposure`, and pick one. Don't tune the sky colors before choosing
-the tonemapper: it changes all of them.
+Sun and moon, sky shaders, fog and tonemapping are now Parts 5, 6 and 7,
+rewritten as tutorials.
 
 ---
 
@@ -560,82 +428,22 @@ neighbor's faces actually read.
 day). The overlay counts days. Nothing visual changes yet: that's the point.
 
 **Question:** what should happen to the clock while the loading screen is
-up? While the game is paused (Part 16)?
+up? While the game is paused (Part 32)?
 
-### 4.6 Sun, moon and ambient
+### 4.6 and after
 
-**Task**
-1. A visuals script (C5) that reads the clock each frame and sets the
-   `DirectionalLight3D`: rotation (tilted axis, C6), color and energy from
-   exported `Gradient` and `Curve`.
-2. The sun/moon swap on a single light (C6).
-3. Ambient source: Sky.
-
-**Checkpoint**
-- At speed ×60: shadows turn and stretch at sunset, the light goes orange,
-  then dark blue. The moon's light comes up without a visible jump.
-- At midnight you can read the terrain at 10 m.
-- Write down what the fog does at night (C1). Don't fix it yet.
-
-**Questions**
-- Turn shadows on for a second light. Measure the FPS. Was it worth it?
-- Shimmer: do you see the shadow edges crawl at normal speed? Try stepping
-  the angle.
-
-### 4.7 The sky shader
-
-**Task**
-1. Replace the `ProceduralSkyMaterial` with a `ShaderMaterial` and your own
-   `shader_type sky` (C7): height gradient, sun and moon disks, sunset glow,
-   stars.
-2. The visuals script sets its uniforms from the clock.
-3. Keep the cubemap pass cheap (`AT_CUBEMAP_PASS`), choose a
-   `Sky.process_mode`, and measure (C7, last paragraph).
-
-**Checkpoint**
-- A full day at ×60 looks continuous: no pop at sunrise, sunset or midnight.
-- The ambient light on the terrain follows the sky (orange at sunset).
-- Your measurements are written down, with the mode you picked.
-
-**Question:** why can't you see the stars in the ambient light, even though
-the cubemap is rendered by the same shader? Should you?
-
-### 4.8 Fog that belongs to the sky
-
-**Task:** aerial perspective (C8), a little sun scatter for sunsets, and
-check the fog distance still comes from `load_radius`.
-
-**Checkpoint:** the night-fog glow from 4.6 is gone. At noon, sunset and
-midnight, chunks loading at the horizon fade into the sky behind them,
-without a band of a different color.
-
-### 4.9 Tonemapping and final tuning
-
-**Task**
-1. Compare Linear, Filmic and AgX on your three views at noon and at sunset
-   (C9). Pick one, adjust the exposure.
-2. Re-tune in this order: tonemapper → sun and sky colors → AO curve and
-   `AO_LIGHT_AFFECT` → face shading → fog.
-3. Shadows: bias for low sun, max distance from your measurements.
-4. **After pictures**: the same three views, same positions, at noon.
-
-**Checkpoint:** your before/after pairs. The worst frame time while flying
-at noon and at night is within 10 % of your 4.0 profile.
+Moved: continue with **Part 5, Sun and moon** (`05_sun_and_moon.md`).
 
 ---
 
 ## Make it feel good
 
-- **Golden hour.** Spend extra time on the 10 minutes around sunset: that's
-  when players take screenshots. Long shadows, warm light, the sun disk
-  slightly bigger and redder near the horizon.
-- **First morning.** Start the game at 0.27 (just after sunrise) instead of
-  noon: the first thing the player sees is the world lighting up.
 - **Sharper textures at a distance.** Your texture array uses
   `filter_nearest_mipmap`. Try `filter_nearest_mipmap_anisotropic`: the
   ground in front of you stays crisp at grazing angles instead of turning
   to mush.
-- Take your Part 4 screenshot at sunset, from the same hilltop as Part 3.
+- Take your Part 4 screenshot from the same hilltop as Part 3: same view,
+  now with soft corners.
 
 ---
 
@@ -645,20 +453,12 @@ at noon and at night is within 10 % of your 4.0 profile.
   `BiomeDefinition`, passed per vertex), blended across biome borders like
   the heights. Dry yellow-green in the desert edges, deep green in the
   plains.
-- **Clouds.** In the sky shader: 2D noise projected on a plane above the
-  camera (`EYEDIR.xz / EYEDIR.y`), moving with time, lit by the sun color.
-  Use the half-resolution pass (`render_mode use_half_res_pass`, then
-  `AT_HALF_RES_PASS` / `HALF_RES_COLOR`) if it costs too much.
 - **A glowing block.** A block with an emissive texture, plus an
   `OmniLight3D` added by `ChunkPresenter` for each one (keep it to a few).
   Then think about real block light (torches lighting a cave block by
   block): it spreads up to 15 blocks, so a chunk would need to know its
   neighbors' light, far beyond your 1-block padding. That's where a data
   ring would come back.
-- **Weather:** an overcast day is just other gradients and a lower sun
-  energy. Rain is particles.
-- **A sky gradient lab:** a scene that shows the sky at 8 times of day side
-  by side, regenerated with an `@export_tool_button`, like your terrain lab.
 
 ---
 
@@ -666,7 +466,8 @@ at noon and at night is within 10 % of your 4.0 profile.
 
 - [ ] Part 3 leftovers fixed: chunk lab works, seeds, custom monitors,
       action name, cleanup
-- [ ] Before/after screenshots of the same 3 views
+- [ ] "Before" screenshots of the same 3 views (the "after" ones are in
+      Part 7)
 - [ ] Face shading, tunable
 - [ ] Vertex AO in the mesher, tested (`vertex_ao` table), with the quad flip
 - [ ] AO continuous across chunk borders and updated after edits; the race
@@ -674,11 +475,7 @@ at noon and at night is within 10 % of your 4.0 profile.
 - [ ] Mesh time measured before and after AO (< +10 %)
 - [ ] A clock (`TimeOfDay`) separate from the visuals, with debug controls
       and an overlay line
-- [ ] Sun and moon on one light; ambient from the sky; readable nights
-- [ ] Your own sky shader, measured, with a chosen process mode
-- [ ] Fog color from the sky at every time of day
-- [ ] A tonemapper chosen; worst frame time within 10 % of 4.0
 - [ ] Everything committed
 
-**Next:** Part 5, Saving and loading. When you're done (or stuck), write
+**Next:** Part 5, Sun and moon. When you're done (or stuck), write
 `next part`, `hint for 4.x` or `review 4.x` in the Ziva chat.

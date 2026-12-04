@@ -7,3 +7,10 @@
 render_priority = 0
 shader = ExtResource("1_1kyct")
 shader_parameter/block_textures = ExtResource("2_5880b")
+shader_parameter/face_shading_ratio_top = 1.0
+shader_parameter/face_shading_ratio_left_right = 0.8
+shader_parameter/face_shading_ratio_front_back = 0.6
+shader_parameter/face_shading_ratio_bottom = 0.5
+shader_parameter/ao_light_affect = 0.6
+shader_parameter/ao_enabled = true
+shader_parameter/ao_curve = Vector4(0.45, 0.65, 0.85, 1)

@@ -1,7 +1,8 @@
 class_name DebugUi extends CanvasLayer
 
 const text_template: String = \
-	"FPS: {_fps}
+	"Day {_day}, {_time} (Sun {_sun_angle}°)
+	FPS: {_fps}
 	Worst frame (last 1 s): {_worst_frame_time}ms
 	Chunk jobs: {_chunk_jobs}
 	Job stats (avg duration, measured rate):
@@ -13,6 +14,9 @@ const text_template: String = \
 	Biome: {_player_biome}
 	Target: {_player_target}"
 
+var _day: int = 1
+var _time: String = ""
+var _sun_angle: int = 0
 var _fps: int = -1
 var _worst_frame_time: String = "?"
 var _chunk_jobs: String = "?"
@@ -25,6 +29,8 @@ var _player_biome: String = "Unknown"
 var _player_target: String = "None"
 
 @export var player: Player
+@export var time_of_day: TimeOfDay
+@export var sun_and_moon: SunAndMoon
 
 var _world: World
 ## Longest frame seen in the current 1-second window, and how much of the window has passed.
@@ -36,6 +42,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	self._fps = round(Engine.get_frames_per_second())
+	if time_of_day:
+		_time = time_of_day.get_formatted_time()
+	if sun_and_moon:
+		_sun_angle = roundi(rad_to_deg(sun_and_moon.sun_angle))
 	if _world:
 		var queue_stats: Dictionary = _world.get_queue_stats()
 		_chunk_jobs = "%d pending, %d running, %d to apply" % [queue_stats.pending, queue_stats.running, queue_stats.waiting_to_apply]
@@ -105,3 +115,7 @@ func _on_world_job_stats(average_duration_us_per_type: Dictionary[ChunkJob.Type,
 
 func _on_player_biome_changed(_old: BiomeDefinition, new: BiomeDefinition) -> void:
 	_player_biome = new.name
+
+
+func _on_day_changed(old: int, new: int) -> void:
+	_day = new

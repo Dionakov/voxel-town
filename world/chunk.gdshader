@@ -5,26 +5,55 @@ uniform float face_shading_ratio_top = 1.0;
 uniform float face_shading_ratio_left_right = 0.8;
 uniform float face_shading_ratio_front_back = 0.6;
 uniform float face_shading_ratio_bottom = 0.5;
+uniform float ao_light_affect = 0.3;
+uniform bool ao_enabled = true;
+// Debug: draws the AO alone, unlit (no texture, sun, shadows or face shading).
+uniform bool show_ao_only = false;
+
+uniform vec4 ao_curve = vec4(0.45, 0.65, 0.85, 1.0);   // brightness for levels 0..3
 
 varying flat int texture_layer;
+// Interpolated on purpose: the gradient across the face is the whole point.
+varying float ambient_occlusion_level; // 0..3
+// flat: the 3 vertices of a triangle share it, so no interpolation error in the comparisons below.
+// Chunks never rotate: model space == world space.
+varying flat vec3 world_space_normal;
 
-varying vec3 world_space_normal;
 void vertex() {
 	texture_layer = int(UV2.x);
 	world_space_normal = NORMAL;
+	ambient_occlusion_level = UV2.y;
+}
+
+// Maps an interpolated level (0..3) onto ao_curve, linearly between its 4 points.
+float ao_brightness(float level) {
+	// Interpolation isn't exact: a constant 3.0 can arrive as 3.0000002 (and 0.0 as -0.0000001).
+	// Without the clamp, ceil() then indexes ao_curve[4]: undefined on the GPU (garbage, NaN).
+	level = clamp(level, 0.0, 3.0);
+	int lower = min(int(level), 2);
+	return mix(ao_curve[lower], ao_curve[lower + 1], level - float(lower));
 }
 
 void fragment() {
 	ALBEDO = texture(block_textures, vec3(UV, float(texture_layer))).rgb;
-
-	if (world_space_normal.y == 1.0) {
-		ALBEDO *= face_shading_ratio_top;
-	} else if (world_space_normal.y == -1.0) {
-		ALBEDO *= face_shading_ratio_bottom;	
-	} else if (world_space_normal.x != 0.0) {
-		ALBEDO *= face_shading_ratio_left_right;	
-	} else if (world_space_normal.z != 0.0) {
-		ALBEDO *= face_shading_ratio_front_back;	
+	float ao = ao_brightness(ambient_occlusion_level);
+	if (ao_enabled) {
+		AO = ao;
+		AO_LIGHT_AFFECT = ao_light_affect;
 	}
-
+	if (world_space_normal.y > 0.5) {
+		ALBEDO *= face_shading_ratio_top;
+	} else if (world_space_normal.y < -0.5) {
+		ALBEDO *= face_shading_ratio_bottom;
+	} else if (abs(world_space_normal.x) > 0.5) {
+		ALBEDO *= face_shading_ratio_left_right;
+	} else {
+		ALBEDO *= face_shading_ratio_front_back;
+	}
+	if (show_ao_only) {
+		// White under full sun clips to white with a linear tonemapper: show the value itself.
+		ALBEDO = vec3(0.0);
+		SPECULAR = 0.0;
+		EMISSION = vec3(ao);
+	}
 }

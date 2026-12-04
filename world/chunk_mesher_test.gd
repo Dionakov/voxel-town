@@ -2,11 +2,32 @@
 extends EditorScript
 
 func _run() -> void:
+	_test_vertex_ao()
 	_build_and_print(_build_enclosed_chunk(), "Enclosed")
 	_build_and_print(_build_chunk_with_no_neighbors(),  "Full without neighbors")
 	_build_and_print(_build_chunk_with_single_neighbor(),  "Full with single neighbor")
 	_build_and_print(_build_empty_chunk_with_no_neighbors(),  "Empty with no neighbor")
 	_build_and_print(_build_chunk_with_single_neighbor_block(),  "Single neighbor block")
+
+## Part 4, C2: [side1, side2, corner] -> AO level, all 8 combinations.
+func _test_vertex_ao() -> void:
+	var expected: Dictionary[Array, int] = {
+		[false, false, false]: 3,
+		[true, false, false]: 2,
+		[false, true, false]: 2,
+		[false, false, true]: 2,
+		[true, false, true]: 1,
+		[false, true, true]: 1,
+		[true, true, false]: 0,
+		[true, true, true]: 0,
+	}
+	var failures: int = 0
+	for blocks: Array in expected:
+		var level: int = ChunkMesher.vertex_ao(blocks[0], blocks[1], blocks[2])
+		if level != expected[blocks]:
+			failures += 1
+			printerr("vertex_ao%s = %d, expected %d" % [blocks, level, expected[blocks]])
+	print("vertex_ao: %s" % ("all 8 combinations pass" if failures == 0 else "%d FAILED" % failures))
 
 func _build_and_print(data: ChunkData, test_case: String) -> void:
 	var mesher: ChunkMesher = ChunkMesher.new(data)

@@ -75,3 +75,54 @@ static func fill_two_block_wide_tunnel() -> ChunkData:
 	data = fill_x(6, ChunkData.STONE_ID, data)
 	data = fill_x(9, ChunkData.STONE_ID, data)
 	return data
+
+## Shapes that cross the chunk border (Part 4.4): build the lab chunk at Vector3i.ZERO and its
+## +X, +Z and +X+Z neighbors from the same shape, then check the AO is continuous across the seams.
+static func fill_border_crossing(chunk_position: Vector3i = Vector3i.ZERO) -> ChunkData:
+	return fill_world_shape(_border_crossing_shape, chunk_position)
+
+## Fills the whole 18³ data, padding included, from shape(world block position) -> block id, like
+## TerrainGenerator.generate(): chunks built from the same shape agree on the blocks they share.
+static func fill_world_shape(shape: Callable, chunk_position: Vector3i) -> ChunkData:
+	var chunk_start: Vector3i = chunk_position * ChunkData.CHUNK_SIZE
+	var blocks: PackedByteArray = PackedByteArray()
+	blocks.resize(ChunkData.DATA_BLOCK_COUNT)
+	var air_count: int = 0
+	var data_range: Array = range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE)
+	for z: int in data_range:
+		for x: int in data_range:
+			for y: int in data_range:
+				var local_position: Vector3i = Vector3i(x, y, z)
+				var block_id: int = shape.call(chunk_start + local_position)
+				blocks[ChunkData.coords_to_index(local_position)] = block_id
+				if block_id == ChunkData.AIR_ID and ChunkData.is_inside_chunk(local_position):
+					air_count += 1
+	var data: ChunkData = ChunkData.new(blocks, air_count, false)
+	data.is_enclosed = ChunkData.compute_is_enclosed(data)
+	return data
+
+## World block positions. The lab chunk is x, z in 0..15: its borders are at x = 16 and z = 16.
+static func _border_crossing_shape(block_position: Vector3i) -> int:
+	if block_position.y == 0:
+		return ChunkData.GRASS_ID
+	if block_position.y != 1:
+		return ChunkData.AIR_ID
+	var x: int = block_position.x
+	var z: int = block_position.z
+	# A wall straddling the +X border: half in the lab chunk, half in its neighbor.
+	if x >= 15 and x <= 16 and z >= 2 and z <= 5:
+		return ChunkData.STONE_ID
+	# A block just across the +X border: the lab chunk only knows it from its padding.
+	if x == 16 and z == 9:
+		return ChunkData.STONE_ID
+	# A block just inside the border: its AO ring spills into the +X neighbor.
+	if x == 15 and z == 12:
+		return ChunkData.STONE_ID
+	# A block in the corner shared by the 4 chunks: the lab chunk only sees it in its padding's
+	# corner, as the diagonal block of one vertex of its floor face at (15, 0, 15).
+	if x == 16 and z == 16:
+		return ChunkData.STONE_ID
+	# A step crossing the +Z border.
+	if x >= 3 and x <= 7 and z >= 14:
+		return ChunkData.GRASS_ID
+	return ChunkData.AIR_ID
