@@ -32,12 +32,22 @@ func _process(_delta: float) -> void:
 		light_energy = moon_energy.sample(elevation)
 		light_color = moon_color.sample(elevation)
 
+## Unit vector from the ground toward the body the light follows (sun by day, moon by night).
 func get_direction_to_light() -> Vector3:
-	return global_basis.z.normalized()
+	return global_basis.z
 
+## Unit vector toward the sun, day or night.
+func get_sun_direction() -> Vector3:
+	return get_direction_to_light() if is_daytime else -get_direction_to_light()
+
+## Unit vector toward the moon, day or night (always opposite the sun).
+func get_moon_direction() -> Vector3:
+	return -get_sun_direction()
+
+## Sine of the sun's elevation: 1 at the zenith, 0 on the horizon, negative below it.
 func get_sun_elevation() -> float:
-	return get_direction_to_light().y * 1.0 if is_daytime else -1.0
+	return get_sun_direction().y
 
+## Sine of the moon's elevation: 1 at the zenith, 0 on the horizon, negative below it.
 func get_moon_elevation() -> float:
-	return get_direction_to_light().y * -1.0 if is_daytime else 1.0
-	
+	return get_moon_direction().y

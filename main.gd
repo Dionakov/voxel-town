@@ -26,7 +26,6 @@ func _ready() -> void:
 	_spawn_position = world.get_spawn_position(spawn_column)
 	player.respawn(_spawn_position)
 	world.start(_spawn_position)
-	$TimeOfDay.time_of_day = 0.22
 
 func _on_player_chunk_position_changed(_old: Vector3i, new: Vector3i) -> void:
 	if new.y < respawn_below_chunk_y:

@@ -5,21 +5,21 @@
 [ext_resource type="Script" uid="uid://m4oq5h2phe1y" path="res://day_sky.gd" id="2_efxa6"]
 [ext_resource type="Script" uid="uid://bm7na3qnyg4in" path="res://world/time_of_day.gd" id="2_kek77"]
 [ext_resource type="Script" uid="uid://bnasxjs0w5hcc" path="res://sun_and_moon.gd" id="3_4c57u"]
-[ext_resource type="Material" uid="uid://c5xf6arjqv5vm" path="res://world/procedural_sky_material.tres" id="3_dg77c"]
 [ext_resource type="PackedScene" uid="uid://4b4sjn03raar" path="res://player/player.tscn" id="3_kek77"]
 [ext_resource type="PackedScene" uid="uid://crjdi872j8vlc" path="res://player/first_person_camera.tscn" id="4_4c57u"]
 [ext_resource type="Script" uid="uid://bjcmyvbywdm2u" path="res://loading_screen.gd" id="5_efxa6"]
 [ext_resource type="PackedScene" uid="uid://dhbs6t2fp0bw4" path="res://debug/debug_ui.tscn" id="6_dg77c"]
+[ext_resource type="Material" uid="uid://emtg4mtata77" path="res://world/sky_material.tres" id="6_ycdy4"]
 [ext_resource type="Script" uid="uid://dlkpfju5juulx" path="res://world/player_chunk_outline.gd" id="7_5vw27"]
 [ext_resource type="Script" uid="uid://bsn1x1mda23kj" path="res://world/target_block_outline.gd" id="8_5vw27"]
 
 [sub_resource type="Gradient" id="Gradient_ycdy4"]
-offsets = PackedFloat32Array(0.167, 0.1875, 0.203125, 0.26171875, 0.5, 0.7109375, 0.76953125, 0.8046875, 0.833)
-colors = PackedColorArray(8.904189e-07, 0, 0.42325386, 1, 0.5677261, 0.24189398, 0.30332917, 1, 0.8930644, 0.625016, 0.5621663, 1, 0.35426635, 0.43637976, 0.7829402, 1, 0.09838567, 0.49986577, 0.9999836, 1, 0.35426635, 0.43637976, 0.7829402, 1, 0.8930644, 0.625016, 0.5621663, 1, 0.5677261, 0.24189398, 0.30332917, 1, 8.904189e-07, 0, 0.42325386, 1)
+offsets = PackedFloat32Array(0.13, 0.167, 0.225, 0.5, 0.775, 0.833, 0.87)
+colors = PackedColorArray(8.904189e-07, 0, 0.42325386, 1, 0.8930644, 0.625016, 0.5621663, 1, 0.35426635, 0.43637976, 0.7829402, 1, 0.09838567, 0.49986577, 0.9999836, 1, 0.35426635, 0.43637976, 0.7829402, 1, 0.8930644, 0.625016, 0.5621663, 1, 8.904189e-07, 0, 0.42325386, 1)
 
 [sub_resource type="Gradient" id="Gradient_vivmo"]
-offsets = PackedFloat32Array(0.167, 0.1875, 0.203125, 0.26171875, 0.5, 0.734375, 0.78125, 0.8125, 0.833)
-colors = PackedColorArray(0, 0, 0.6177731, 1, 0.7229749, 0.33650103, 0.4032059, 1, 0.9255777, 0.72022724, 0.67140144, 1, 0.5006786, 0.5830676, 0.8825595, 1, 0.349464, 0.6174425, 1, 1, 0.5006786, 0.5830676, 0.8825595, 1, 0.9255777, 0.72022724, 0.67140144, 1, 0.7229749, 0.33650103, 0.4032059, 1, 0, 0, 0.6177731, 1)
+offsets = PackedFloat32Array(0.125, 0.167, 0.22, 0.5, 0.78, 0.833, 0.875)
+colors = PackedColorArray(0, 0, 0.6177731, 1, 0.9255777, 0.72022724, 0.67140144, 1, 0.5006786, 0.5830676, 0.8825595, 1, 0.349464, 0.6174425, 1, 1, 0.5006786, 0.5830676, 0.8825595, 1, 0.9255777, 0.72022724, 0.67140144, 1, 0, 0, 0.6177731, 1)
 
 [sub_resource type="Curve" id="Curve_w48qg"]
 _limits = [-270.0, 90.0, 0.0, 1.0]
@@ -43,7 +43,8 @@ offsets = PackedFloat32Array(0)
 colors = PackedColorArray(0.0056422716, 0.19860724, 0.8683119, 1)
 
 [sub_resource type="Sky" id="Sky_11x0x"]
-sky_material = ExtResource("3_dg77c")
+sky_material = ExtResource("6_ycdy4")
+process_mode = 3
 
 [sub_resource type="Environment" id="Environment_e7lfn"]
 background_mode = 2
@@ -68,30 +69,31 @@ player = NodePath("Player")
 spawn_column = Vector2i(-202, -208)
 world_environment = NodePath("World/WorldEnvironment")
 
-[node name="DaySky" type="Node" parent="." unique_id=1809507548 node_paths=PackedStringArray("clock")]
+[node name="DaySky" type="Node" parent="." unique_id=1809507548 node_paths=PackedStringArray("clock", "env")]
 script = ExtResource("2_efxa6")
 clock = NodePath("../TimeOfDay")
-sky_material = ExtResource("3_dg77c")
+env = NodePath("../World/WorldEnvironment")
 zenith_colors = SubResource("Gradient_ycdy4")
 horizon_colors = SubResource("Gradient_vivmo")
 
-[node name="TimeOfDay" type="Node" parent="." unique_id=1802356865]
-script = ExtResource("2_kek77")
-metadata/_custom_type_script = "uid://bm7na3qnyg4in"
-
-[node name="SunPivot" type="Node3D" parent="." unique_id=679257902]
+[node name="SunPivot" type="Node3D" parent="DaySky" unique_id=679257902]
 transform = Transform3D(-3.961597e-08, 1.8473232e-08, 1, 0.42261827, 0.90630776, 0, -0.90630776, 0.42261827, -4.371139e-08, 0, 0, 0)
 
-[node name="SunAndMoon" type="DirectionalLight3D" parent="SunPivot" unique_id=340334888 node_paths=PackedStringArray("time_of_day")]
+[node name="SunAndMoon" type="DirectionalLight3D" parent="DaySky/SunPivot" unique_id=340334888 node_paths=PackedStringArray("time_of_day")]
 shadow_enabled = true
 directional_shadow_max_distance = 200.0
 script = ExtResource("3_4c57u")
-time_of_day = NodePath("../../TimeOfDay")
+time_of_day = NodePath("../../../TimeOfDay")
 angle_curve = SubResource("Curve_w48qg")
 sun_energy = SubResource("Curve_efxa6")
 sun_color = SubResource("Gradient_dg77c")
 moon_energy = SubResource("Curve_ycdy4")
 moon_color = SubResource("Gradient_w48qg")
+
+[node name="TimeOfDay" type="Node" parent="." unique_id=1802356865]
+script = ExtResource("2_kek77")
+time_of_day = 0.22
+metadata/_custom_type_script = "uid://bm7na3qnyg4in"
 
 [node name="World" parent="." unique_id=1491265482 instance=ExtResource("2_5vw27")]
 load_radius = 32
@@ -160,7 +162,7 @@ text = "Loading terrain..."
 visible = false
 player = NodePath("../Player")
 time_of_day = NodePath("../TimeOfDay")
-sun_and_moon = NodePath("../SunPivot/SunAndMoon")
+sun_and_moon = NodePath("../DaySky/SunPivot/SunAndMoon")
 
 [node name="PlayerChunkOutline" type="MeshInstance3D" parent="." unique_id=753571070]
 script = ExtResource("7_5vw27")

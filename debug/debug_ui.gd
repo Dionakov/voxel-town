@@ -1,7 +1,7 @@
 class_name DebugUi extends CanvasLayer
 
 const text_template: String = \
-	"Day {_day}, {_time} (Sun {_sun_angle}°)
+	"Day {_day}, {_time} (Sun {_sun_elevation}°)
 	FPS: {_fps}
 	Worst frame (last 1 s): {_worst_frame_time}ms
 	Chunk jobs: {_chunk_jobs}
@@ -16,7 +16,7 @@ const text_template: String = \
 
 var _day: int = 1
 var _time: String = ""
-var _sun_angle: int = 0
+var _sun_elevation: int = 0
 var _fps: int = -1
 var _worst_frame_time: String = "?"
 var _chunk_jobs: String = "?"
@@ -45,7 +45,7 @@ func _process(delta: float) -> void:
 	if time_of_day:
 		_time = time_of_day.get_formatted_time()
 	if sun_and_moon:
-		_sun_angle = roundi(rad_to_deg(sun_and_moon.sun_angle))
+		_sun_elevation = roundi(rad_to_deg(asin(sun_and_moon.get_sun_elevation())))
 	if _world:
 		var queue_stats: Dictionary = _world.get_queue_stats()
 		_chunk_jobs = "%d pending, %d running, %d to apply" % [queue_stats.pending, queue_stats.running, queue_stats.waiting_to_apply]
