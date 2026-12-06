@@ -48,10 +48,14 @@ func _apply(job: ChunkJob) -> void:
 		ChunkJob.Type.MESH:
 			_on_chunk_remeshed(job)
 
-## First load. No edit can have happened yet: the chunk had no data, so set_block() refused.
+## First load. The job applied the stored edits it was given. If an edit touched this chunk's
+## padding since (it was generating, set_block() marked it), apply the store again and re-mesh:
+## the mesh shown until then is the job's.
 func _on_chunk_loaded(job: ChunkJob) -> void:
 	var entry: ChunkEntry = job.chunk
 	entry.loaded(job.result_data, _build_node(entry, job.result_arrays))
+	if entry.has_stale_edits:
+		_map.apply_late_edits(entry)
 
 ## Re-mesh after an edit. Every edit queues its own job, so only the newest result matters.
 func _on_chunk_remeshed(job: ChunkJob) -> void:

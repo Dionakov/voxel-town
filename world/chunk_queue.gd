@@ -25,10 +25,10 @@ var running_jobs: Array[ChunkJob] = []
 var _stats_window_left_seconds: float = STATS_WINDOW_SECONDS
 var _completed_in_window: Array[ChunkJob] = []
 
-## Loads a new chunk. Waits in the queue, nearest first.
-func generate_and_mesh_chunk(chunk: ChunkEntry, terrain_generator: TerrainGenerator) -> void:
+## Loads a new chunk. Waits in the queue, nearest first. edits_around: see ChunkMap.get_edits_around().
+func generate_and_mesh_chunk(chunk: ChunkEntry, terrain_generator: TerrainGenerator, edits_around: Dictionary[Vector3i, Dictionary]) -> void:
 	chunk.state = ChunkEntry.State.GENERATING
-	_queue_job(chunk, ChunkJob.GenerateAndMesh.new(terrain_generator))
+	_queue_job(chunk, ChunkJob.GenerateAndMesh.new(terrain_generator, edits_around))
 
 ## Re-mesh after an edit: high priority, starts immediately. The chunk stays READY, so the old
 ## mesh and collision stay until the new ones arrive. The ChunkData snapshot and its version

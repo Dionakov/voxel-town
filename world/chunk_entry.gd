@@ -23,6 +23,9 @@ var is_unloaded: bool = false
 ## Its GenerateAndMesh job still waiting in the ChunkQueue (not started), if any. Lets the World
 ## move it to the front when the player comes closer.
 var queued_job: ChunkJob
+## Set when an edit touched this chunk's padding while it was generating: its job's edit
+## snapshot is older than the store. ChunkPresenter applies the store again when it arrives.
+var has_stale_edits: bool = false
 
 @warning_ignore("shadowed_variable")
 func _init(position: Vector3i) -> void:
@@ -66,4 +69,9 @@ func unload() -> void:
 func set_block(local_position: Vector3i, block_id: int) -> void:
 	data = data.duplicate()
 	data.set_block(local_position, block_id)
+	version += 1
+
+## Replaces the data with an edited copy made by the caller.
+func replace_data(new_data: ChunkData) -> void:
+	data = new_data
 	version += 1

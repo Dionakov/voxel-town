@@ -63,7 +63,7 @@ func continue_scan(budget_usec: int) -> void:
 			var entry: ChunkEntry = _map.get_entry(chunk_position)
 			if entry == null:
 				entry = _map.add(chunk_position)
-				_queue.generate_and_mesh_chunk(entry, _generator)
+				_queue.generate_and_mesh_chunk(entry, _generator, _map.get_edits_around(chunk_position))
 			if entry.queued_job:
 				_scan_jobs.append(entry.queued_job)
 		if Time.get_ticks_usec() - start_usec >= budget_usec:

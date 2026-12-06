@@ -117,5 +117,5 @@ func _on_player_biome_changed(_old: BiomeDefinition, new: BiomeDefinition) -> vo
 	_player_biome = new.name
 
 
-func _on_day_changed(old: int, new: int) -> void:
+func _on_day_changed(_old: int, new: int) -> void:
 	_day = new

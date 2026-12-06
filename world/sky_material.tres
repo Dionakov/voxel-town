@@ -26,3 +26,4 @@ shader_parameter/sky_rotation = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
 shader_parameter/star_density = 117.93
 shader_parameter/star_threshold = 0.011
 shader_parameter/star_size = 0.135
+shader_parameter/radiance_cubemap_adjust_ratio = 0.0

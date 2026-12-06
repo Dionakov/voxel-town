@@ -1,4 +1,3 @@
-@tool
 class_name TimeOfDay extends Node
 
 signal day_changed(old: int, new: int)

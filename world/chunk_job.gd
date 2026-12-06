@@ -63,13 +63,20 @@ class MeshNode extends ChunkJob:
 ## padding, so no neighbor has to be loaded first. Chunks with nothing to draw are only generated.
 class GenerateAndMesh extends ChunkJob:
 	var terrain_generator: TerrainGenerator
+	## Snapshot from ChunkMap.get_edits_around(), taken on the main thread when queued.
+	var edits_around: Dictionary[Vector3i, Dictionary]
 
 	@warning_ignore("shadowed_variable")
-	func _init(terrain_generator: TerrainGenerator):
+	func _init(terrain_generator: TerrainGenerator, edits_around: Dictionary[Vector3i, Dictionary]):
 		type = Type.GENERATE_AND_MESH
 		self.terrain_generator = terrain_generator
+		self.edits_around = edits_around
 
 	func run() -> void:
 		result_data = terrain_generator.generate(chunk_position)
+		if not edits_around.is_empty():
+			# generate() may return the shared empty_chunk / stone_chunk: edit our own copy.
+			result_data = result_data.duplicate()
+			ChunkMap.apply_edits(result_data, edits_around)
 		if result_data.needs_mesh():
 			result_arrays = ChunkMesher.new(result_data).build_arrays()

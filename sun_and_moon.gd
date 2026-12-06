@@ -1,3 +1,4 @@
+@tool
 class_name SunAndMoon extends DirectionalLight3D
 
 const DAY_START_LIGHT_ANGLE: float = deg_to_rad(0)

@@ -1,6 +1,7 @@
 extends Node
 ## Part 3.5 race test: runs main.tscn with a 300 ms delay on every chunk job, so edits and
-## unloads land while jobs are running. Run this scene (F6) and read the output.
+## unloads land while jobs are running. Part 8: edits survive unloading, and border edits next
+## to a generating chunk reach its padding. Run this scene (F6) and read the output.
 
 const MAIN_SCENE: PackedScene = preload("res://main.tscn")
 const JOB_DELAY_MS: int = 300
@@ -10,11 +11,14 @@ var _player: Player
 var _failures: int = 0
 
 func _ready() -> void:
-	var main: Node = MAIN_SCENE.instantiate()
+	var main: Main = MAIN_SCENE.instantiate()
 	_world = main.get_node("World")
 	_player = main.get_node("Player")
 	# Exports must be set before World._ready(), which reads them.
 	_world.artificial_job_delay_ms = JOB_DELAY_MS
+	# Never touch the player's save. get_tree().quit() doesn't save.
+	main.world_name = "race_test"
+	main.start_fresh = true
 	add_child(main)
 	_run.call_deferred()
 
@@ -27,6 +31,8 @@ func _run() -> void:
 	await _wait_for_neighbors_of_player_chunk()
 	_test_corner_edit_updates_neighbors()
 	await _test_leave_and_come_back()
+	await _test_edits_survive_unload()
+	await _test_border_edit_next_to_generating_chunk()
 
 	print("--- %s ---" % ("ALL PASSED" if _failures == 0 else "%d FAILED" % _failures))
 	# Quit while hundreds of jobs are still queued/running: _exit_tree must wait for them cleanly.
@@ -92,6 +98,78 @@ func _test_leave_and_come_back() -> void:
 		if entry == null or entry.node == null or entry.node.position != Vector3(chunk_position * ChunkData.CHUNK_SIZE):
 			stale_nodes += 1
 	_check("every shown node belongs to a current entry", stale_nodes == 0)
+
+## Part 8.2: an edit on a corner comes back after its chunks unload and reload, padding included.
+func _test_edits_survive_unload() -> void:
+	var here: Vector3i = WorldCoords.world_to_chunk(_player.global_position)
+	await _wait_for_data(here, [Vector3i.ZERO])
+	# Local (15, 6, 15): touches the +X, +Z and +X+Z neighbors.
+	var local_position: Vector3i = Vector3i(15, 6, 15)
+	var block_position: Vector3i = here * ChunkData.CHUNK_SIZE + local_position
+	_world.set_block(block_position, ChunkData.DIRT_ID)
+
+	_world.set_focus_chunk(here + Vector3i(100, 0, 0))
+	_check("chunk unloaded", _world.get_chunk_entry(here) == null)
+	_world.set_focus_chunk(here)
+	var offsets: Array[Vector3i] = [Vector3i.ZERO, Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(1, 0, 1)]
+	if not await _wait_for_data(here, offsets):
+		_check("chunks reloaded in time", false)
+		return
+	_check("edit back after reload", _world.get_block(block_position) == ChunkData.DIRT_ID)
+	for offset: Vector3i in offsets.slice(1):
+		var padding_position: Vector3i = local_position - offset * ChunkData.CHUNK_SIZE
+		_check("reloaded neighbor %s padding %s has the edit" % [offset, padding_position], _world.get_chunk_entry(here + offset).data.get_block(padding_position) == ChunkData.DIRT_ID)
+
+## Part 8.3: an edit on the border of a loaded chunk and a generating one. The generating one's
+## job snapshot is older than the edit: its padding must still get it.
+func _test_border_edit_next_to_generating_chunk() -> void:
+	# Move the player too: left behind in unloaded chunks, they'd fall and pull the focus back.
+	var far_column: Vector2i = Vector2i(roundi(_player.global_position.x) + 200 * ChunkData.CHUNK_SIZE, roundi(_player.global_position.z))
+	var spawn: Vector3i = _world.get_spawn_position(far_column)
+	_player.respawn(spawn)
+	var far_away: Vector3i = WorldCoords.block_to_chunk(spawn)
+	_world.set_focus_chunk(far_away)
+	var face_offsets: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(0, 1, 0), Vector3i(0, -1, 0)]
+	var deadline_msec: int = Time.get_ticks_msec() + 10000
+	while Time.get_ticks_msec() < deadline_msec:
+		var loaded: ChunkEntry = _world.get_chunk_entry(far_away)
+		if loaded != null and loaded.has_data():
+			for offset: Vector3i in face_offsets:
+				var generating: ChunkEntry = _world.get_chunk_entry(far_away + offset)
+				if generating == null or generating.has_data():
+					continue
+				# The block of the loaded chunk on the face touching the generating one.
+				var local_position: Vector3i = Vector3i(8, 8, 8)
+				for axis: int in 3:
+					if offset[axis] != 0:
+						local_position[axis] = 15 if offset[axis] > 0 else 0
+				var block_id: int = ChunkData.DIRT_ID if loaded.data.get_block(local_position) != ChunkData.DIRT_ID else ChunkData.STONE_ID
+				_world.set_block(far_away * ChunkData.CHUNK_SIZE + local_position, block_id)
+				_check("generating neighbor marked stale", generating.has_stale_edits)
+				while not generating.is_ready() or generating.meshed_version != generating.version:
+					if generating.is_unloaded or Time.get_ticks_msec() > deadline_msec:
+						_check("generating neighbor loaded in time", false)
+						return
+					await get_tree().process_frame
+				var padding_position: Vector3i = local_position - offset * ChunkData.CHUNK_SIZE
+				_check("late neighbor %s padding %s has the edit" % [offset, padding_position], generating.data.get_block(padding_position) == block_id)
+				_check("late neighbor no longer stale", not generating.has_stale_edits)
+				return
+		await get_tree().process_frame
+	_check("found a loaded chunk next to a generating one", false)
+
+## Waits until every chunk at center + offset has data. False after a timeout.
+func _wait_for_data(center: Vector3i, offsets: Array[Vector3i]) -> bool:
+	var deadline_msec: int = Time.get_ticks_msec() + 10000
+	for offset: Vector3i in offsets:
+		while true:
+			var entry: ChunkEntry = _world.get_chunk_entry(center + offset)
+			if entry != null and entry.has_data():
+				break
+			if Time.get_ticks_msec() > deadline_msec:
+				return false
+			await get_tree().process_frame
+	return true
 
 func _check(test_name: String, passed: bool) -> void:
 	if passed:

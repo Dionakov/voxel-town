@@ -14,12 +14,12 @@
 [ext_resource type="Script" uid="uid://bsn1x1mda23kj" path="res://world/target_block_outline.gd" id="8_5vw27"]
 
 [sub_resource type="Gradient" id="Gradient_ycdy4"]
-offsets = PackedFloat32Array(0.13, 0.167, 0.225, 0.5, 0.775, 0.833, 0.87)
-colors = PackedColorArray(8.904189e-07, 0, 0.42325386, 1, 0.8930644, 0.625016, 0.5621663, 1, 0.35426635, 0.43637976, 0.7829402, 1, 0.09838567, 0.49986577, 0.9999836, 1, 0.35426635, 0.43637976, 0.7829402, 1, 0.8930644, 0.625016, 0.5621663, 1, 8.904189e-07, 0, 0.42325386, 1)
+offsets = PackedFloat32Array(0.14887218, 0.24064171, 0.5, 0.7433155, 0.837594)
+colors = PackedColorArray(8.904189e-07, 0, 0.42325386, 1, 0.3562507, 0.47862718, 0.9149293, 1, 0.40219006, 0.5403474, 0.9783321, 1, 0.35440904, 0.47615287, 0.9123875, 1, 8.904189e-07, 0, 0.42325386, 1)
 
 [sub_resource type="Gradient" id="Gradient_vivmo"]
-offsets = PackedFloat32Array(0.125, 0.167, 0.22, 0.5, 0.78, 0.833, 0.875)
-colors = PackedColorArray(0, 0, 0.6177731, 1, 0.9255777, 0.72022724, 0.67140144, 1, 0.5006786, 0.5830676, 0.8825595, 1, 0.349464, 0.6174425, 1, 1, 0.5006786, 0.5830676, 0.8825595, 1, 0.9255777, 0.72022724, 0.67140144, 1, 0, 0, 0.6177731, 1)
+offsets = PackedFloat32Array(0.1443609, 0.22885571, 0.5, 0.7761194, 0.8601504)
+colors = PackedColorArray(0, 0, 0.6177731, 1, 0.17395994, 0.29088384, 0.8386961, 1, 0.23921569, 0.4, 0.92156863, 1, 0.17808187, 0.29777622, 0.84393084, 1, 0, 0, 0.6177731, 1)
 
 [sub_resource type="Curve" id="Curve_w48qg"]
 _limits = [-270.0, 90.0, 0.0, 1.0]
@@ -27,12 +27,12 @@ _data = [Vector2(0, 90), 0.0, -538.9222, 0, 1, Vector2(0.167, 0), -538.9222, -27
 point_count = 4
 
 [sub_resource type="Curve" id="Curve_efxa6"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 0.97169805), 0.0, 0.0, 0, 0]
-point_count = 2
+_data = [Vector2(0, 0), 0.0, 3.1348321, 0, 0, Vector2(0.99998, 1), 0.0, 0.0, 0, 0, Vector2(0.99999, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
 
 [sub_resource type="Gradient" id="Gradient_dg77c"]
-offsets = PackedFloat32Array(0, 0.02734375, 0.07421875, 0.1328125, 1)
-colors = PackedColorArray(0.9879686, 0.21424234, 0, 1, 1, 0.4627451, 0, 1, 0.9875883, 0.74635917, 0.53950137, 1, 0.97724515, 0.9827042, 0.98908585, 1, 1, 1, 1, 1)
+offsets = PackedFloat32Array(0, 0.02734375, 0.15, 1)
+colors = PackedColorArray(0.9879686, 0.21424234, 0, 1, 1, 0.4627451, 0, 1, 1, 0.8688148, 0.75582325, 1, 1, 1, 1, 1)
 
 [sub_resource type="Curve" id="Curve_ycdy4"]
 _data = [Vector2(0, 0), 0.0, 0.26966286, 0, 0, Vector2(1, 0.10112369), 0.05848056, 0.0, 0, 0]
@@ -51,16 +51,25 @@ background_mode = 2
 sky = SubResource("Sky_11x0x")
 ambient_light_source = 3
 ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_sky_contribution = 0.98
-ambient_light_energy = 1.09
+ambient_light_sky_contribution = 0.91
+ambient_light_energy = 0.63
+tonemap_mode = 1
+tonemap_exposure = 0.96
+tonemap_white = 1.41
+tonemap_agx_white = 2.0
+fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.35490707, 0.6903237, 0.99999887, 1)
+fog_light_color = Color(1, 1, 1, 1)
+fog_sun_scatter = 0.08
 fog_density = 1.0
-fog_depth_curve = 0.38967898
-fog_depth_begin = 206.72
-fog_depth_end = 258.4
+fog_aerial_perspective = 1.0
+fog_depth_curve = 0.37640366
 volumetric_fog_density = 0.0359
 volumetric_fog_length = 39.65
+adjustment_enabled = true
+adjustment_brightness = 0.95
+adjustment_contrast = 0.84
+adjustment_saturation = 1.17
 
 [node name="Main" type="Node3D" unique_id=1307158870 node_paths=PackedStringArray("world", "player", "world_environment")]
 script = ExtResource("1_272bh")
@@ -80,6 +89,9 @@ horizon_colors = SubResource("Gradient_vivmo")
 transform = Transform3D(-3.961597e-08, 1.8473232e-08, 1, 0.42261827, 0.90630776, 0, -0.90630776, 0.42261827, -4.371139e-08, 0, 0, 0)
 
 [node name="SunAndMoon" type="DirectionalLight3D" parent="DaySky/SunPivot" unique_id=340334888 node_paths=PackedStringArray("time_of_day")]
+transform = Transform3D(1, 0, 0, 0, 0.67581177, 0.73707426, 0, -0.73707426, 0.67581177, 0, 0, 0)
+light_color = Color(1, 0.9487631, 0.90463203, 1)
+light_energy = 0.9733371
 shadow_enabled = true
 directional_shadow_max_distance = 200.0
 script = ExtResource("3_4c57u")
@@ -92,12 +104,11 @@ moon_color = SubResource("Gradient_w48qg")
 
 [node name="TimeOfDay" type="Node" parent="." unique_id=1802356865]
 script = ExtResource("2_kek77")
-time_of_day = 0.22
+time_of_day = 0.34636419753069053
 metadata/_custom_type_script = "uid://bm7na3qnyg4in"
 
 [node name="World" parent="." unique_id=1491265482 instance=ExtResource("2_5vw27")]
 load_radius = 32
-terrain_seed = 3293283
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="World" unique_id=1720596223]
 environment = SubResource("Environment_e7lfn")

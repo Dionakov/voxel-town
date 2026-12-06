@@ -30,6 +30,8 @@ uniform float star_density = 500.0;
 uniform float star_threshold = 0.995;
 uniform float star_size = 0.1; // star radius in degrees; keep radians(star_size) * star_density < 0.5
 
+uniform float radiance_cubemap_adjust_ratio = 1.3;
+
 float hash13(vec3 p) {
 	p = fract(p * 0.1031);
 	p += dot(p, p.zyx + 31.32);
@@ -70,7 +72,7 @@ void sky() {
 				float night_mask = smoothstep(0.1, 0.4, moon_direction.y);
 				COLOR += star_color * night_mask * star_strength * dot_mask;
 			}
-		}
+		} 
 
 		// Sun
 		float eye_sun_angle_cos = dot(EYEDIR, sun_direction);
@@ -89,6 +91,7 @@ void sky() {
 		float moon_glow = pow(max(eye_moon_angle_cos, 0.0), 1000.0);
 		COLOR += moon_color * moon_glow * moon_glow_strength;
 		COLOR = mix(COLOR, moon_color, moon_disk);
+	} else {
+		COLOR = mix(COLOR, vec3(1.0), radiance_cubemap_adjust_ratio);
 	}
-
 }

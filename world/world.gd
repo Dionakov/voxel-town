@@ -23,7 +23,6 @@ signal job_stats(average_duration_us_per_type: Dictionary[ChunkJob.Type, float],
 ## Chunks are unloaded this many chunks beyond load_radius (hysteresis: stepping back and forth
 ## across a border doesn't unload and reload a row each time).
 @export var unload_radius_delta: int = 2
-@export var terrain_seed: int = 0
 
 @export_group("Debug")
 ## Off: chunk jobs run on the main thread. Use it to tell a race from an ordinary logic bug.
@@ -48,6 +47,7 @@ var is_loading: bool:
 			area_ready.emit(self)
 
 var terrain_generator: TerrainGenerator
+var terrain_seed: int
 var _map: ChunkMap = ChunkMap.new()
 var _queue: ChunkQueue = ChunkQueue.new()
 var _streamer: ChunkStreamer
@@ -60,10 +60,9 @@ func _init() -> void:
 
 func _ready() -> void:
 	# Exported values are assigned after _init(), so anything that reads them goes here.
-	terrain_generator = TerrainGenerator.new(terrain_seed)
+	# The generator waits for setup(): the seed comes from the save.
 	_queue.use_threads = use_threads
 	_queue.artificial_delay_ms = artificial_job_delay_ms
-	_streamer = ChunkStreamer.new(_map, _queue, terrain_generator, load_radius, load_radius + unload_radius_delta, WORLD_HEIGHT)
 	_presenter = ChunkPresenter.new(_map)
 	add_child(_presenter)
 	Performance.add_custom_monitor("Loaded chunks", func(): return count_chunks()["with_node"])
@@ -74,9 +73,28 @@ func _exit_tree() -> void:
 	# Running tasks still use our jobs and the generator: wait for them before we're freed.
 	_queue.wait_for_all()
 
+## A new or loaded world: the seed and the player's edits. Call once, before start() and
+## before get_spawn_position() / get_biome().
+func setup(new_terrain_seed: int, edits: Dictionary[Vector3i, Dictionary]) -> void:
+	terrain_seed = new_terrain_seed
+	terrain_generator = TerrainGenerator.new(terrain_seed)
+	_map.set_edits(edits)
+	_streamer = ChunkStreamer.new(_map, _queue, terrain_generator, load_radius, load_radius + unload_radius_delta, WORLD_HEIGHT)
+
+## The edit store, for saving. Don't modify it.
+func get_edits() -> Dictionary[Vector3i, Dictionary]:
+	return _map.get_edits()
+
+## Changes on every edit: compare to tell whether there's something new to save.
+func get_edit_revision() -> int:
+	return _map.get_edit_revision()
+
 ## Loads the area around focus_block_position. Behind the loading screen, so the first scan
 ## isn't spread over frames.
 func start(focus_block_position: Vector3i) -> void:
+	if _streamer == null:
+		push_error("World.start() called before World.setup()")
+		return
 	_focus_chunk = WorldCoords.block_to_chunk(focus_block_position)
 	is_loading = true
 	_streamer.start(_focus_chunk)
@@ -139,6 +157,8 @@ func count_chunks() -> Dictionary:
 	return {"entries": _map.size(), "with_data": with_data, "with_node": with_node, "states": states}
 
 func _process(delta: float) -> void:
+	if _streamer == null:
+		return
 	_streamer.continue_scan(scan_budget_usec)
 	_presenter.add_results(_queue.get_completed(delta))
 	_presenter.apply(apply_budget_usec)
