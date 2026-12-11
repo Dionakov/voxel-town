@@ -16,4 +16,5 @@ face_texture_layers = Dictionary[int, int]({
 4: 48,
 5: 48
 })
+dropped_item_id = "snow"
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

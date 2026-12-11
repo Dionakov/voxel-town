@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://csurxaij3y51u"]
+
+[ext_resource type="Resource" uid="uid://khueesof7mbl" path="res://blocks/dirt.tres" id="1_haixp"]
+[ext_resource type="Texture2D" uid="uid://dix1ne4hbk1oh" path="res://items/icons/block_tiles.png" id="2_atnho"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="3_mo1g3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1eokp"]
+atlas = ExtResource("2_atnho")
+region = Rect2(896, 640, 128, 128)
+
+[resource]
+script = ExtResource("3_mo1g3")
+id = &"dirt"
+display_name = "Dirt"
+icon = SubResource("AtlasTexture_1eokp")
+block = ExtResource("1_haixp")
+metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

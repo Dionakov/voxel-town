@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://ck5qwkmq5y73w"]
+
+[ext_resource type="Resource" uid="uid://b1dwkuhlcqaje" path="res://blocks/snow.tres" id="1_30h6x"]
+[ext_resource type="Texture2D" uid="uid://dix1ne4hbk1oh" path="res://items/icons/block_tiles.png" id="2_wc1nx"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="3_j715q"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1eokp"]
+atlas = ExtResource("2_wc1nx")
+region = Rect2(384, 640, 128, 128)
+
+[resource]
+script = ExtResource("3_j715q")
+id = &"snow"
+display_name = "Snow"
+icon = SubResource("AtlasTexture_1eokp")
+block = ExtResource("1_30h6x")
+metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

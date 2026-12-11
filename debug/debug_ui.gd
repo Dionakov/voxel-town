@@ -7,7 +7,7 @@ const text_template: String = \
 	Chunk jobs: {_chunk_jobs}
 	Job stats (avg duration, measured rate):
 {_average_job_duration}
-	Selected block: {_selected_block_type}
+	Selected item: {_selected_item}
 	World pos: {_player_world_position}
 	Chunk pos: {_player_chunk_position}
 	Local pos: {_player_local_position}
@@ -21,7 +21,7 @@ var _fps: int = -1
 var _worst_frame_time: String = "?"
 var _chunk_jobs: String = "?"
 var _average_job_duration: String = ""
-var _selected_block_type: String = "?"
+var _selected_item: String = "Empty"
 var _player_world_position: String = ""
 var _player_chunk_position: Vector3i = Vector3i()
 var _player_local_position: Vector3i = Vector3i()
@@ -85,8 +85,12 @@ func _print_chunk_counts() -> void:
 	print("Chunk entries: %d (with data: %d, with a node: %d), per state: %s" % [counts.entries, counts.with_data, counts.with_node, counts.states])
 	print("Jobs: ", _world.get_queue_stats()) 
 
-func _on_player_new_selected_block(block_type: int) -> void:
-	_selected_block_type = BlockRegistry.get_type(block_type).name
+func refresh_selected_item() -> void:
+	var selected_stack: ItemStack = player.inventory.get_selected()
+	if not selected_stack:
+		_selected_item = "Empty"
+	else:
+		_selected_item = "%s x%s" % [selected_stack.item.display_name, selected_stack.count]
 
 
 func _on_player_new_look_target(target: VoxelRaycast.Hit) -> void:

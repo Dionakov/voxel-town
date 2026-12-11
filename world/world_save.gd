@@ -19,6 +19,8 @@ class State:
 	var is_fly_mode: bool = false
 	## Chunk position -> {edit index -> block id}, see ChunkMap.
 	var edits: Dictionary[Vector3i, Dictionary] = {}
+	## Inventory.export_data(): item ids and counts. Empty for saves from before Part 9.
+	var inventory: Dictionary = {}
 
 var _folder: String
 
@@ -52,6 +54,7 @@ func write(state: State) -> bool:
 		},
 		# Block names in id order: ids come from the .tres files and may change, names don't.
 		"blocks": _get_block_names(),
+		"inventory": state.inventory,
 	}
 	var world_path: String = _folder.path_join(WORLD_FILE)
 	var edits_path: String = _folder.path_join(EDITS_FILE)
@@ -91,6 +94,8 @@ func read() -> State:
 	state.vertical_angle = float(player.get("vertical_angle", 0.0))
 	state.is_fly_mode = bool(player.get("is_fly_mode", false))
 	state.edits = _remap_edits(edits, world.get("blocks", []))
+	var inventory: Variant = world.get("inventory", {})
+	state.inventory = inventory if inventory is Dictionary else {}
 	return state
 
 ## Saved id -> current id, by name. A block that no longer exists becomes air.

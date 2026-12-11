@@ -31,6 +31,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.is_pressed() and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+		# Clicks on UI (the open bag) never get here: the GUI takes them first.
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		# This click only grabs the mouse: don't let the player see it as a break or place
 		Input.action_release("break_block")

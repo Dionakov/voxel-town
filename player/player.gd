@@ -1,6 +1,5 @@
 class_name Player extends CharacterBody3D
 
-signal new_selected_block(block_type: int)
 signal new_look_target(target: VoxelRaycast.Hit)
 signal chunk_position_changed(old: Vector3i, new: Vector3i)
 signal biome_changed(old: BiomeDefinition, new: BiomeDefinition)
@@ -23,10 +22,10 @@ signal sprint_end
 
 var camera: Camera3D
 var is_frozen: bool = false
+var inventory: Inventory
 
 var _world: World
 var _looking_at: VoxelRaycast.Hit = VoxelRaycast.Hit.build_no_hit()
-var _selected_block: int
 var _previous_is_on_floor: bool = false
 var _is_sprinting: bool = false
 var _chunk_position: Vector3i
@@ -35,7 +34,6 @@ var _biome: BiomeDefinition
 func _ready() -> void:
 	$LateJumpTimer.wait_time = late_jump_seconds
 	$EarlyJumpTimer.wait_time = early_jump_seconds
-	_select_block(ChunkData.STONE_ID)
 	camera = first_person_camera.find_child("Camera3D")
 
 func respawn(spawn_position: Vector3) -> void:
@@ -118,12 +116,15 @@ func _handle_input(delta: float) -> void:
 		_place_block()
 
 	# Independent checks: two keys pressed on the same tick are both handled
-	if Input.is_action_just_pressed("hotbar_1"):
-		_select_block(ChunkData.STONE_ID)
-	elif Input.is_action_just_pressed("hotbar_2"):
-		_select_block(ChunkData.DIRT_ID)
-	elif Input.is_action_just_pressed("hotbar_3"):
-		_select_block(ChunkData.GRASS_ID)
+	for hotbar_i in Inventory.HOTBAR_SIZE:
+		if Input.is_action_just_pressed("hotbar_%d" % (hotbar_i + 1)):
+			inventory.selected_slot = hotbar_i
+
+	if Input.is_action_just_pressed("hotbar_next"):
+		inventory.next_selected()
+	elif Input.is_action_just_pressed("hotbar_previous"):
+		inventory.previous_selected()
+			
 	if Input.is_action_just_pressed("toggle_fly_mode"):
 		is_fly_mode = not is_fly_mode
 
@@ -135,11 +136,6 @@ func _handle_input(delta: float) -> void:
 		else:
 			$EarlyJumpTimer.start()	
 	
-
-func _select_block(block_type: int) -> void:
-	_selected_block = block_type
-	new_selected_block.emit(block_type)
-
 ## Emits sprint_start / sprint_end only when the state actually changes.
 func _set_sprinting(is_sprinting: bool) -> void:
 	if is_sprinting == _is_sprinting:
@@ -154,11 +150,21 @@ func _break_block() -> void:
 	if _looking_at.no_hit:
 		return
 	if $BreakBlockTimer.is_stopped() or Input.is_action_just_pressed("break_block"):
+		var block: BlockType = BlockRegistry.get_type(_world.get_block(_looking_at.position))
+		if not block.dropped_item_id.is_empty():
+			var dropped_item: ItemDefinition = ItemRegistry.get_item(block.dropped_item_id)
+			var lost: int = inventory.add(dropped_item, 1)
+			if lost > 0:
+				print("Inventory full: %d %s lost" % [lost, dropped_item.display_name])
 		_world.set_block(_looking_at.position, ChunkData.AIR_ID)
 		$BreakBlockTimer.start()
 
 func _place_block() -> void:
 	if _looking_at.no_hit:
+		return
+
+	var selected_item: ItemStack = inventory.get_selected()
+	if not selected_item or not selected_item.placeable_block():
 		return
 
 	var player_size: Vector3 = $CollisionShape3D.shape.size
@@ -167,8 +173,9 @@ func _place_block() -> void:
 
 	if player_aabb.intersects(block_candidate_aabb):
 		return
-		
-	_world.set_block(_looking_at.get_neighbor_position(), _selected_block)
+
+	if _world.set_block(_looking_at.get_neighbor_position(), selected_item.placeable_block().id):
+		inventory.remove_from_slot(inventory.selected_slot, 1)
 
 
 @warning_ignore("shadowed_variable_base_class")

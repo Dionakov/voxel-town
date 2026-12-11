@@ -13,6 +13,7 @@ class_name BlockType extends Resource
 	Face.LEFT: 0,
 	Face.RIGHT: 0
 }
+@export var dropped_item_id: String
 
 enum Face {
 	TOP,

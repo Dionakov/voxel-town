@@ -11,6 +11,7 @@ var corner_transform: ScreenshotTransform = preload("res://debug/screenshot_corn
 @export var player: Player
 ## Column (x, z) where the player starts and respawns. The height comes from the terrain.
 @export var spawn_column: Vector2i = Vector2i.ZERO
+@export var starting_items: Array[ItemDefinition]
 ## Respawn when the player's chunk is below this layer (they fell out of the world).
 @export var respawn_below_chunk_y: int = -20
 @export var world_environment: WorldEnvironment
@@ -35,6 +36,7 @@ var _world_save: WorldSave
 var _can_save: bool = true
 ## State at the last save, to skip autosaves when nothing changed.
 var _saved_edit_revision: int = -1
+var _saved_inventory_revision: int = -1
 var _saved_player_position: Vector3
 
 @onready var _time_of_day: TimeOfDay = $TimeOfDay
@@ -71,11 +73,20 @@ func _load_or_create_world() -> void:
 			_can_save = false
 			push_error("Couldn't load world '%s': playing a new world, saving disabled so the save isn't overwritten" % world_name)
 
+	player.inventory = Inventory.new()
+	player.inventory.selected_slot_changed.connect(func(_old: int, _new: int): $DebugUi.refresh_selected_item())
+	player.inventory.slot_changed.connect(func(_index: int): $DebugUi.refresh_selected_item())
+	$HUD/Hotbar.bind(player.inventory)
+	$HUD/BagScreen.bind(player.inventory)
+
 	if state == null:
 		world.setup(new_world_seed if new_world_seed != 0 else randi(), {})
 		_spawn_position = world.get_spawn_position(spawn_column)
 		player.respawn(_spawn_position)
 		print("New world '%s', seed %d" % [world_name, world.terrain_seed])
+		for starting_item: ItemDefinition in starting_items:
+			player.inventory.add(starting_item, starting_item.max_stack)
+		$DebugUi.refresh_selected_item()
 		return
 
 	world.setup(state.terrain_seed, state.edits)
@@ -86,6 +97,8 @@ func _load_or_create_world() -> void:
 	player.is_fly_mode = state.is_fly_mode
 	_first_person_camera.horizontal_angle = state.horizontal_angle
 	_first_person_camera.vertical_angle = state.vertical_angle
+	player.inventory.import_data(state.inventory)
+	_saved_inventory_revision = player.inventory.get_revision()
 	_saved_edit_revision = world.get_edit_revision()
 	_saved_player_position = state.player_position
 	print("Loaded world '%s', seed %d, %d edited chunks" % [world_name, state.terrain_seed, state.edits.size()])
@@ -103,15 +116,18 @@ func save_world() -> bool:
 	state.horizontal_angle = _first_person_camera.horizontal_angle
 	state.vertical_angle = _first_person_camera.vertical_angle
 	state.edits = world.get_edits()
+	state.inventory = player.inventory.export_data()
 	if not _world_save.write(state):
 		return false
 	_saved_edit_revision = world.get_edit_revision()
+	_saved_inventory_revision = player.inventory.get_revision()
 	_saved_player_position = player.position
 	return true
 
 func _on_autosave_timeout() -> void:
 	var has_moved: bool = player.position.distance_to(_saved_player_position) > 1.0
-	if world.get_edit_revision() != _saved_edit_revision or has_moved:
+	var has_inventory_changed: bool = player.inventory.get_revision() != _saved_inventory_revision
+	if world.get_edit_revision() != _saved_edit_revision or has_moved or has_inventory_changed:
 		save_world()
 
 ## Standing inside a solid block means an edit didn't come back: say so, and lift the player.

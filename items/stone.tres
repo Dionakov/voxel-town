@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://c3ih448uwq22o"]
+
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="1_ibxla"]
+[ext_resource type="Resource" uid="uid://bdsi6b0jhriul" path="res://blocks/stone.tres" id="1_ssk1t"]
+[ext_resource type="Texture2D" uid="uid://dix1ne4hbk1oh" path="res://items/icons/block_tiles.png" id="2_7pa6j"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1eokp"]
+atlas = ExtResource("2_7pa6j")
+region = Rect2(384, 512, 128, 128)
+
+[resource]
+script = ExtResource("1_ibxla")
+id = &"stone"
+display_name = "Stone"
+icon = SubResource("AtlasTexture_1eokp")
+block = ExtResource("1_ssk1t")
+metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

@@ -1,17 +1,23 @@
 [gd_scene format=3 uid="uid://f0l4l645pdys"]
 
 [ext_resource type="Script" uid="uid://cly7hjcc05n14" path="res://main.gd" id="1_272bh"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="2_2cqfq"]
 [ext_resource type="PackedScene" uid="uid://c0ac3eod3y4np" path="res://world/world.tscn" id="2_5vw27"]
 [ext_resource type="Script" uid="uid://m4oq5h2phe1y" path="res://day_sky.gd" id="2_efxa6"]
 [ext_resource type="Script" uid="uid://bm7na3qnyg4in" path="res://world/time_of_day.gd" id="2_kek77"]
 [ext_resource type="Script" uid="uid://bnasxjs0w5hcc" path="res://sun_and_moon.gd" id="3_4c57u"]
 [ext_resource type="PackedScene" uid="uid://4b4sjn03raar" path="res://player/player.tscn" id="3_kek77"]
+[ext_resource type="Resource" uid="uid://csurxaij3y51u" path="res://items/dirt.tres" id="3_yaehf"]
 [ext_resource type="PackedScene" uid="uid://crjdi872j8vlc" path="res://player/first_person_camera.tscn" id="4_4c57u"]
+[ext_resource type="Resource" uid="uid://dwn7emngrrwjy" path="res://items/sand.tres" id="4_074og"]
+[ext_resource type="Resource" uid="uid://c3ih448uwq22o" path="res://items/stone.tres" id="5_cegan"]
 [ext_resource type="Script" uid="uid://bjcmyvbywdm2u" path="res://loading_screen.gd" id="5_efxa6"]
 [ext_resource type="PackedScene" uid="uid://dhbs6t2fp0bw4" path="res://debug/debug_ui.tscn" id="6_dg77c"]
 [ext_resource type="Material" uid="uid://emtg4mtata77" path="res://world/sky_material.tres" id="6_ycdy4"]
 [ext_resource type="Script" uid="uid://dlkpfju5juulx" path="res://world/player_chunk_outline.gd" id="7_5vw27"]
 [ext_resource type="Script" uid="uid://bsn1x1mda23kj" path="res://world/target_block_outline.gd" id="8_5vw27"]
+[ext_resource type="PackedScene" uid="uid://bgtjm0mg8y82e" path="res://ui/hotbar.tscn" id="13_yaehf"]
+[ext_resource type="PackedScene" uid="uid://cdc8cleetxldn" path="res://ui/bag_screen.tscn" id="14_074og"]
 
 [sub_resource type="Gradient" id="Gradient_ycdy4"]
 offsets = PackedFloat32Array(0.14887218, 0.24064171, 0.5, 0.7433155, 0.837594)
@@ -76,7 +82,9 @@ script = ExtResource("1_272bh")
 world = NodePath("World")
 player = NodePath("Player")
 spawn_column = Vector2i(-202, -208)
+starting_items = Array[ExtResource("2_2cqfq")]([ExtResource("3_yaehf"), ExtResource("4_074og"), ExtResource("5_cegan")])
 world_environment = NodePath("World/WorldEnvironment")
+start_fresh = true
 
 [node name="DaySky" type="Node" parent="." unique_id=1809507548 node_paths=PackedStringArray("clock", "env")]
 script = ExtResource("2_efxa6")
@@ -143,6 +151,10 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 color = Color(0, 0, 0, 1)
 
+[node name="Hotbar" parent="HUD" unique_id=34220342 instance=ExtResource("13_yaehf")]
+
+[node name="BagScreen" parent="HUD" unique_id=176909464 instance=ExtResource("14_074og")]
+
 [node name="LoadingScreen" type="CanvasLayer" parent="." unique_id=115895035]
 layer = 6
 script = ExtResource("5_efxa6")
@@ -194,6 +206,5 @@ metadata/_custom_type_script = "uid://bsn1x1mda23kj"
 [connection signal="chunk_position_changed" from="Player" to="PlayerChunkOutline" method="_on_player_chunk_position_changed"]
 [connection signal="new_look_target" from="Player" to="DebugUi" method="_on_player_new_look_target"]
 [connection signal="new_look_target" from="Player" to="TargetBlockOutline" method="_on_player_new_look_target"]
-[connection signal="new_selected_block" from="Player" to="DebugUi" method="_on_player_new_selected_block"]
 [connection signal="sprint_end" from="Player" to="FirstPersonCamera" method="_on_player_sprint_end"]
 [connection signal="sprint_start" from="Player" to="FirstPersonCamera" method="_on_player_sprint_start"]
