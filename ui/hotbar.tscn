@@ -20,6 +20,7 @@ grow_vertical = 0
 script = ExtResource("1_cb12i")
 
 [node name="SelectedItemName" type="Label" parent="." unique_id=2147273365]
+visible = false
 layout_mode = 0
 offset_left = -254.0
 offset_top = -34.0
@@ -27,7 +28,6 @@ offset_right = -198.0
 offset_bottom = -11.875
 theme = SubResource("Theme_2m22k")
 theme_override_font_sizes/font_size = 16
-text = "Stone"
 
 [node name="SlotContainer" type="HBoxContainer" parent="." unique_id=34220342]
 layout_mode = 1
