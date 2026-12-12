@@ -3,8 +3,8 @@ extends EditorScript
 
 
 func _run() -> void:
-	#_benchmark()
-	_print_column_templates()
+	_benchmark()
+	#_print_column_templates()
 
 func _print_column_templates():
 	TerrainGenerator.new(0) # builds the biomes' column templates

@@ -11,6 +11,8 @@ const AIR_ID: int = 0
 const STONE_ID: int = 1
 const DIRT_ID: int = 2
 const GRASS_ID: int = 3
+const LOG_ID: int = 6
+const LEAVES_ID: int = 7
 
 @export var blocks: PackedByteArray
 ## Number of air blocks inside the chunk (padding not included). Kept up to date by set_block().
@@ -21,7 +23,7 @@ var is_enclosed: bool
 static func coords_to_index(coords: Vector3i) -> int:
 	return coords.y + 1 + ((coords.x + 1) * DATA_SIZE) + ((coords.z + 1) * DATA_SIZE * DATA_SIZE);
 
-static func _are_coords_out_of_bounds(coords: Vector3i) -> bool:
+static func are_coords_out_of_bounds(coords: Vector3i) -> bool:
 	return coords != coords.clampi(-PAD_SIZE, CHUNK_SIZE + PAD_SIZE - 1)
 
 ## True for the chunk's own blocks, false for the padding (blocks owned by neighbors).
@@ -58,13 +60,13 @@ static func compute_is_enclosed(chunk_data: ChunkData) -> bool:
 	return true
 
 func get_block(coords: Vector3i) -> int:
-	if _are_coords_out_of_bounds(coords):
+	if are_coords_out_of_bounds(coords):
 		return AIR_ID
 	
 	return blocks[coords_to_index(coords)]
 
 func set_block(coords: Vector3i, block_id: int) -> void:
-	if _are_coords_out_of_bounds(coords):
+	if are_coords_out_of_bounds(coords):
 		printerr("Attempted to access out of bounds block at ", coords)
 		return
 

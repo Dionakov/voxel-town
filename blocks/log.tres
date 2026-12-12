@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://bolff1tgaly5u"]
+
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="1_rla0a"]
+
+[resource]
+script = ExtResource("1_rla0a")
+id = 6
+name = "Log"
+is_solid = true
+is_opaque = true
+face_texture_layers = Dictionary[int, int]({
+0: 81,
+1: 81,
+2: 1,
+3: 1,
+4: 1,
+5: 1
+})
+dropped_item_id = "log"
+metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

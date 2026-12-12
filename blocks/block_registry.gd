@@ -21,6 +21,7 @@ static func _static_init() -> void:
 	for type in unsorted_block_types:
 		assert(block_types.get(type.id) == null, "Cannot register block type %s because id %s is already taken" % [type.name, type.id])
 		block_types.set(type.id, type)
+	_assert_chunk_data_ids()
 
 	_opaque_by_id = PackedByteArray()
 	_opaque_by_id.resize(block_types.size())
@@ -30,6 +31,19 @@ static func _static_init() -> void:
 		_opaque_by_id[type.id] = 1 if type.is_opaque else 0
 		for face: BlockType.Face in type.face_texture_layers:
 			_face_layers[type.id * FACE_COUNT + face] = type.face_texture_layers[face]
+
+static func _assert_chunk_data_ids() -> void:
+	var expected_files: Dictionary[int, String] = {
+		ChunkData.AIR_ID: "air.tres",
+		ChunkData.STONE_ID: "stone.tres",
+		ChunkData.DIRT_ID: "dirt.tres",
+		ChunkData.GRASS_ID: "grass.tres",
+		ChunkData.LOG_ID: "log.tres",
+		ChunkData.LEAVES_ID: "leaves.tres",
+	}
+	for id: int in expected_files:
+		var type: BlockType = block_types[id] if id < block_types.size() else null
+		assert(type != null and type.resource_path.get_file() == expected_files[id], "ChunkData id %d should be %s" % [id, expected_files[id]])
 
 static func get_type(id: int) -> BlockType:
 	return block_types[id]

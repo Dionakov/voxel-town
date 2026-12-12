@@ -24,4 +24,5 @@ surface_block = ExtResource("3_r855j")
 below_block = ExtResource("1_51ga8")
 below_block_layers = 2
 height_noise = SubResource("FastNoiseLite_51ga8")
+tree_density = 0.1
 metadata/_custom_type_script = "uid://r7yhetl2kvkw"

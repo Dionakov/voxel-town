@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://cigydxty6h5sl"]
+
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="1_y775q"]
+
+[resource]
+script = ExtResource("1_y775q")
+id = 7
+name = "Leaves"
+is_solid = true
+is_opaque = true
+face_texture_layers = Dictionary[int, int]({
+0: 76,
+1: 76,
+2: 76,
+3: 76,
+4: 76,
+5: 76
+})
+dropped_item_id = "leaves"
+metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

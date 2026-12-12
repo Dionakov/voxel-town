@@ -9,12 +9,13 @@ class_name BiomeDefinition extends Resource
 @export var below_block: BlockType
 @export var below_block_layers: int
 @export var height_noise: FastNoiseLite = load("res://world/terrain_height_noise.tres")
+@export var tree_density: float
 
 var column_templates: Array[PackedByteArray]
 
 func build_column_templates() -> void:  
 	column_templates = []
-	for g in ChunkData.DATA_SIZE + below_block_layers:
+	for g in range(-ChunkData.PAD_SIZE, _get_all_stone_height() + 1):
 		var col := PackedByteArray()
 		col.resize(ChunkData.DATA_SIZE)
 		var d: int = maxi(g - 1, -ChunkData.PAD_SIZE)
@@ -28,5 +29,8 @@ func get_height_noise_2d(block_x: int, block_z: int) -> float:
 	return height_curve.sample(raw_height_noise)
 	
 func generate(world_height: int, chunk_start_height: int, _block_x: int, _block_z: int) -> PackedByteArray:
-	var g: int = clampi(world_height - chunk_start_height, 0, ChunkData.DATA_SIZE + below_block_layers - 1)
-	return column_templates[g]
+	var g: int = clampi(world_height - chunk_start_height, -ChunkData.PAD_SIZE, _get_all_stone_height())
+	return column_templates[g + ChunkData.PAD_SIZE]
+
+func _get_all_stone_height() -> int:
+	return ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE + below_block_layers + 1
