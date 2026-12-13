@@ -17,8 +17,15 @@ static func _static_init() -> void:
 		items.set(item.id, item)
 
 	for block: BlockType in BlockRegistry.block_types:
-		assert(block.dropped_item_id.is_empty() or items.has(StringName(block.dropped_item_id)),
-				"Block %s drops item '%s', which doesn't exist" % [block.name, block.dropped_item_id])
+		for drop: Drop in block.drops:
+			_assert_drop_is_valid(block, drop)
+
+static func _assert_drop_is_valid(block: BlockType, drop: Drop) -> void:
+	assert(drop != null, "Block %s has an empty drop" % block.name)
+	var item: ItemDefinition = items.get(drop.item_id)
+	assert(item != null, "Block %s drops item '%s', which doesn't exist" % [block.name, drop.item_id])
+	assert(0 <= drop.min_count and drop.min_count <= drop.max_count and drop.max_count <= item.max_stack,
+			"Block %s drops %d..%d %s, needs 0 <= min <= max <= max_stack (%d)" % [block.name, drop.min_count, drop.max_count, drop.item_id, item.max_stack])
 
 static func get_item(id: StringName) -> ItemDefinition:
 	return items.get(id)

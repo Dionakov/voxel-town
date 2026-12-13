@@ -1,6 +1,11 @@
 [gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://cfh55jess5cad"]
 
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_bbtcx"]
 [ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="1_gu23y"]
+
+[sub_resource type="Resource" id="Resource_yu6yg"]
+script = ExtResource("1_bbtcx")
+item_id = &"sand"
 
 [resource]
 script = ExtResource("1_gu23y")
@@ -17,5 +22,5 @@ face_texture_layers = Dictionary[int, int]({
 4: 57,
 5: 57
 })
-dropped_item_id = "sand"
+drops = Array[ExtResource("1_bbtcx")]([SubResource("Resource_yu6yg")])
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

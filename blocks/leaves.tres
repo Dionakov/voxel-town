@@ -1,6 +1,12 @@
 [gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://cigydxty6h5sl"]
 
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_k7miq"]
 [ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="1_y775q"]
+
+[sub_resource type="Resource" id="Resource_gyvp3"]
+script = ExtResource("1_k7miq")
+item_id = &"stick"
+chance = 0.2
 
 [resource]
 script = ExtResource("1_y775q")
@@ -17,5 +23,5 @@ face_texture_layers = Dictionary[int, int]({
 4: 76,
 5: 76
 })
-dropped_item_id = "leaves"
+drops = Array[ExtResource("1_k7miq")]([SubResource("Resource_gyvp3")])
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

@@ -34,6 +34,7 @@ var _is_sprinting: bool = false
 var _chunk_position: Vector3i
 var _biome: BiomeDefinition
 var _block_breaker: BlockBreaker = BlockBreaker.new()
+var _drop_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	$LateJumpTimer.wait_time = late_jump_seconds
@@ -164,11 +165,10 @@ func _break_block() -> void:
 	if _looking_at.no_hit:
 		return
 	var block: BlockType = BlockRegistry.get_type(_world.get_block(_looking_at.position))
-	if not block.dropped_item_id.is_empty() and BreakRules.can_harvest(block, _selected_tool()):
-		var dropped_item: ItemDefinition = ItemRegistry.get_item(block.dropped_item_id)
-		var lost: int = inventory.add(dropped_item, 1)
+	for stack: ItemStack in BreakRules.roll_drops(block, _selected_tool(), _drop_rng):
+		var lost: int = inventory.add(stack.item, stack.count)
 		if lost > 0:
-			print("Inventory full: %d %s lost" % [lost, dropped_item.display_name])
+			print("Inventory full: %d %s lost" % [lost, stack.item.display_name])
 	_world.set_block(_looking_at.position, ChunkData.AIR_ID)
 
 func _place_block() -> void:

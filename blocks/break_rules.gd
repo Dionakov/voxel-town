@@ -13,3 +13,16 @@ static func break_seconds(block: BlockType, tool: ToolStats) -> float:
 
 static func can_harvest(block: BlockType, tool: ToolStats) -> bool:
 	return not block.needs_tool or block.tool_kind == tool.kind
+
+
+static func roll_drops(block: BlockType, tool: ToolStats, rng: RandomNumberGenerator) -> Array[ItemStack]:
+	var stacks: Array[ItemStack] = []
+	if not can_harvest(block, tool):
+		return stacks
+	for drop: Drop in block.drops:
+		if rng.randf() >= drop.chance:
+			continue
+		var count: int = rng.randi_range(drop.min_count, drop.max_count)
+		if count > 0:
+			stacks.append(ItemStack.new(ItemRegistry.get_item(drop.item_id), count))
+	return stacks
