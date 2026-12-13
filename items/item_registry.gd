@@ -8,7 +8,8 @@ static var items: Dictionary[StringName, ItemDefinition]
 static func _static_init() -> void:
 	var items_array: Array = Array(ResourceLoader.list_directory(base_dir)) \
 		.filter(func(file: String) -> bool: return file.ends_with(".tres")) \
-		.map(func(file: String) -> Resource: return ResourceLoader.load(base_dir + "/" + file, "ItemDefinition"))
+		.map(func(file: String) -> Resource: return ResourceLoader.load(base_dir + "/" + file)) \
+		.filter(func(resource: Resource) -> bool: return resource is ItemDefinition)
 
 	items = {}
 	for item: ItemDefinition in items_array:

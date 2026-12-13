@@ -15,6 +15,8 @@ class_name BlockType extends Resource
 	Face.RIGHT: 0
 }
 @export var dropped_item_id: String
+@export var tool_kind: ToolStats.Kind
+@export var needs_tool: bool
 
 enum Face {
 	TOP,

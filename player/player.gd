@@ -1,5 +1,7 @@
 class_name Player extends CharacterBody3D
 
+const TOOL_HAND: ToolStats = preload("res://items/tool_hand.tres")
+
 signal new_look_target(target: VoxelRaycast.Hit)
 signal chunk_position_changed(old: Vector3i, new: Vector3i)
 signal biome_changed(old: BiomeDefinition, new: BiomeDefinition)
@@ -114,7 +116,7 @@ func _handle_input(delta: float) -> void:
 		return
 
 	if Input.is_action_pressed("break_block"):
-		if _block_breaker.update(delta, _looking_at.position, _world.get_block(_looking_at.position)):
+		if _block_breaker.update(delta, _looking_at.position, _world.get_block(_looking_at.position), _selected_tool()):
 			_break_block()
 	else:
 		_block_breaker.reset()
@@ -142,6 +144,12 @@ func _handle_input(delta: float) -> void:
 		else:
 			$EarlyJumpTimer.start()	
 	
+func _selected_tool() -> ToolStats:
+	var selected_slot: ItemStack = inventory.get_selected()
+	if not selected_slot or not selected_slot.item.tool:
+		return TOOL_HAND
+	return selected_slot.item.tool
+	
 ## Emits sprint_start / sprint_end only when the state actually changes.
 func _set_sprinting(is_sprinting: bool) -> void:
 	if is_sprinting == _is_sprinting:
@@ -156,7 +164,7 @@ func _break_block() -> void:
 	if _looking_at.no_hit:
 		return
 	var block: BlockType = BlockRegistry.get_type(_world.get_block(_looking_at.position))
-	if not block.dropped_item_id.is_empty():
+	if not block.dropped_item_id.is_empty() and BreakRules.can_harvest(block, _selected_tool()):
 		var dropped_item: ItemDefinition = ItemRegistry.get_item(block.dropped_item_id)
 		var lost: int = inventory.add(dropped_item, 1)
 		if lost > 0:

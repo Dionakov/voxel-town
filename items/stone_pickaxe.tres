@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://bxubwdojtnyby"]
+
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="1_7tloh"]
+[ext_resource type="Texture2D" uid="uid://dufiksxir8ih2" path="res://items/icons/spritesheet_items.png" id="1_jlyh5"]
+[ext_resource type="Script" uid="uid://ch1povtnk1jm0" path="res://items/tool_stats.gd" id="3_bvdrt"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bvdrt"]
+atlas = ExtResource("1_jlyh5")
+region = Rect2(128, 768, 128, 128)
+
+[sub_resource type="Resource" id="Resource_xwn6i"]
+script = ExtResource("3_bvdrt")
+kind = 1
+speed = 2.0
+metadata/_custom_type_script = "uid://ch1povtnk1jm0"
+
+[resource]
+script = ExtResource("1_7tloh")
+id = &"stone_pickaxe"
+display_name = "Stone Pickaxe"
+icon = SubResource("AtlasTexture_bvdrt")
+max_stack = 1
+tool = SubResource("Resource_xwn6i")
+metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

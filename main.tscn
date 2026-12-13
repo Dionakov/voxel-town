@@ -17,7 +17,9 @@
 [ext_resource type="Material" uid="uid://emtg4mtata77" path="res://world/sky_material.tres" id="6_ycdy4"]
 [ext_resource type="Script" uid="uid://dlkpfju5juulx" path="res://world/player_chunk_outline.gd" id="7_5vw27"]
 [ext_resource type="Resource" uid="uid://b38jiggiqeohe" path="res://items/leaves.tres" id="7_getpj"]
+[ext_resource type="Resource" uid="uid://bcra253571i7c" path="res://items/stone_axe.tres" id="8_1u8w0"]
 [ext_resource type="Script" uid="uid://bsn1x1mda23kj" path="res://world/target_block_outline.gd" id="8_5vw27"]
+[ext_resource type="Resource" uid="uid://bxubwdojtnyby" path="res://items/stone_pickaxe.tres" id="9_0odxb"]
 [ext_resource type="PackedScene" uid="uid://bgtjm0mg8y82e" path="res://ui/hotbar.tscn" id="13_yaehf"]
 [ext_resource type="PackedScene" uid="uid://cdc8cleetxldn" path="res://ui/bag_screen.tscn" id="14_074og"]
 [ext_resource type="Script" uid="uid://d3qsao6kguebd" path="res://blocks/break_crack.gd" id="21_getpj"]
@@ -117,7 +119,7 @@ script = ExtResource("1_272bh")
 world = NodePath("World")
 player = NodePath("Player")
 spawn_column = Vector2i(6, 6)
-starting_items = Array[ExtResource("2_2cqfq")]([ExtResource("3_yaehf"), ExtResource("4_074og"), ExtResource("5_cegan"), ExtResource("6_82xsv"), ExtResource("7_getpj")])
+starting_items = Array[ExtResource("2_2cqfq")]([ExtResource("3_yaehf"), ExtResource("4_074og"), ExtResource("5_cegan"), ExtResource("6_82xsv"), ExtResource("7_getpj"), ExtResource("8_1u8w0"), ExtResource("9_0odxb")])
 world_environment = NodePath("World/WorldEnvironment")
 start_fresh = true
 new_world_seed = 4930490

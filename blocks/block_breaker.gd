@@ -8,7 +8,7 @@ var elapsed_time: float
 var target_time: float
 
 @warning_ignore("shadowed_variable")
-func update(delta: float, target: Vector3i, block_id: int) -> bool:
+func update(delta: float, target: Vector3i, block_id: int, tool: ToolStats) -> bool:
 	elapsed_time += delta
 
 	## New target
@@ -16,7 +16,7 @@ func update(delta: float, target: Vector3i, block_id: int) -> bool:
 		self.block_id = block_id
 		self.target = target
 		self.elapsed_time = 0
-		self.target_time = BreakRules.break_seconds(BlockRegistry.get_type(block_id))
+		self.target_time = BreakRules.break_seconds(BlockRegistry.get_type(block_id), tool)
 
 	if block_id != -1:
 		progress_changed.emit(self.target, elapsed_time / target_time)

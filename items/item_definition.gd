@@ -5,3 +5,4 @@ class_name ItemDefinition extends Resource
 @export var icon: Texture2D
 @export var max_stack: int = 100
 @export var block: BlockType = null
+@export var tool: ToolStats = null

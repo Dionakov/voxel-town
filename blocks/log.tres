@@ -18,4 +18,5 @@ face_texture_layers = Dictionary[int, int]({
 5: 1
 })
 dropped_item_id = "log"
+tool_kind = 2
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"
