@@ -30,6 +30,7 @@ var _previous_is_on_floor: bool = false
 var _is_sprinting: bool = false
 var _chunk_position: Vector3i
 var _biome: BiomeDefinition
+var _block_breaker: BlockBreaker = BlockBreaker.new()
 
 func _ready() -> void:
 	$LateJumpTimer.wait_time = late_jump_seconds
@@ -111,7 +112,10 @@ func _handle_input(delta: float) -> void:
 		return
 
 	if Input.is_action_pressed("break_block"):
-		_break_block()
+		if _block_breaker.update(delta, _looking_at.position, _world.get_block(_looking_at.position)):
+			_break_block()
+	else:
+		_block_breaker.reset()
 	if Input.is_action_just_pressed("place_block"):
 		_place_block()
 
@@ -149,15 +153,13 @@ func _set_sprinting(is_sprinting: bool) -> void:
 func _break_block() -> void:
 	if _looking_at.no_hit:
 		return
-	if $BreakBlockTimer.is_stopped() or Input.is_action_just_pressed("break_block"):
-		var block: BlockType = BlockRegistry.get_type(_world.get_block(_looking_at.position))
-		if not block.dropped_item_id.is_empty():
-			var dropped_item: ItemDefinition = ItemRegistry.get_item(block.dropped_item_id)
-			var lost: int = inventory.add(dropped_item, 1)
-			if lost > 0:
-				print("Inventory full: %d %s lost" % [lost, dropped_item.display_name])
-		_world.set_block(_looking_at.position, ChunkData.AIR_ID)
-		$BreakBlockTimer.start()
+	var block: BlockType = BlockRegistry.get_type(_world.get_block(_looking_at.position))
+	if not block.dropped_item_id.is_empty():
+		var dropped_item: ItemDefinition = ItemRegistry.get_item(block.dropped_item_id)
+		var lost: int = inventory.add(dropped_item, 1)
+		if lost > 0:
+			print("Inventory full: %d %s lost" % [lost, dropped_item.display_name])
+	_world.set_block(_looking_at.position, ChunkData.AIR_ID)
 
 func _place_block() -> void:
 	if _looking_at.no_hit:

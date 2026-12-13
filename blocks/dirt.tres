@@ -8,6 +8,7 @@ id = 2
 name = "Dirt"
 is_solid = true
 is_opaque = true
+hardness = 0.6
 face_texture_layers = Dictionary[int, int]({
 0: 52,
 1: 52,

@@ -8,6 +8,7 @@ id = 1
 name = "Stone"
 is_solid = true
 is_opaque = true
+hardness = 4.0
 face_texture_layers = Dictionary[int, int]({
 0: 39,
 1: 39,

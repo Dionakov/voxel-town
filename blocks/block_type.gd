@@ -5,6 +5,7 @@ class_name BlockType extends Resource
 @export var name: String
 @export var is_solid: bool
 @export var is_opaque: bool
+@export var hardness: float
 @export var face_texture_layers: Dictionary[Face, int] = {
 	Face.TOP: 0,
 	Face.BOTTOM: 0,

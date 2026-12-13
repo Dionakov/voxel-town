@@ -8,6 +8,7 @@ id = 3
 name = "Grass"
 is_solid = true
 is_opaque = true
+hardness = 0.7
 face_texture_layers = Dictionary[int, int]({
 0: 15,
 1: 52,

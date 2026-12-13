@@ -8,6 +8,7 @@ id = 6
 name = "Log"
 is_solid = true
 is_opaque = true
+hardness = 2.0
 face_texture_layers = Dictionary[int, int]({
 0: 81,
 1: 81,

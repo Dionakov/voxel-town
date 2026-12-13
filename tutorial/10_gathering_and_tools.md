@@ -1,7 +1,11 @@
 # Part 10: Gathering and Tools
 
 **Act II: Alone in the wild**. Previous: Part 9, Items and inventory. Next:
-Part 11, Crafting.
+Part 11, Resource nodes.
+
+*Revised after the roadmap rework (three branches, see `DESIGN.md`): tools
+come in kinds, not material tiers, and they don't wear out. 10.1 is
+unchanged.*
 
 ---
 
@@ -9,15 +13,22 @@ Part 11, Crafting.
 
 Walk into a forest. Hold the mouse on a tree trunk: cracks spread over the
 bark, and after two seconds the log pops into your hotbar. Try stone with
-your bare hands: it cracks very slowly, and gives you nothing. Take a wooden
-pickaxe: the same stone breaks in two seconds and drops. Use it long enough
-and it breaks in your hand.
+your bare hands: it cracks very slowly, and gives you nothing. Take a stone
+pickaxe: the same stone breaks in two seconds and drops.
 
 **Why this matters for the game:** gathering is the first thing the player
-does with their hands, and the first job a villager will take over (Part 16).
-If chopping feels good, delegating it will feel like a reward (pillar 1: *your
-hands first*). And tools are the first **progress you can feel**: a better
-pickaxe changes how fast the world gives way.
+does with their hands, and the first job a villager will take over (Part 19).
+If chopping feels good, delegating it will feel like a reward (*your hands
+first, your town later*).
+
+**What this part is *not*.** In Minecraft, progress is a ladder of
+materials: wood, stone, iron, diamond pickaxes, each wearing out. Here,
+progress comes from **tech tiers** (Part 16): a better pickaxe is an
+unlock, not something you dig for. And tools don't wear out: in this game,
+upkeep belongs to machines (Part 27), as servicing, not to your pocket. So
+this part builds only what every later system needs: **break time as a
+rule between a block and a tool**, which the player, every villager and
+every drill will ask.
 
 **What you'll learn**
 - **The one hard idea: a rule between two pieces of data.** How long a block
@@ -29,9 +40,8 @@ pickaxe changes how fast the world gives way.
 - Deterministic structures: trees that every chunk agrees on, without asking
   its neighbors
 - A small shader that draws cracks from two noise textures
-- Per-stack state (durability), and the day a save format really changes
 
-**Time:** 3 evenings, 6 steps. 10.1 (split into six small sub-steps) and
+**Time:** 3 evenings, 5 steps. 10.1 (split into six small sub-steps) and
 10.4 are the long ones; 10.3 and 10.5 are short.
 
 ---
@@ -61,17 +71,16 @@ pickaxe changes how fast the world gives way.
   cut their tops off. It also counts `air_count` itself.
 - `TargetBlockOutline` already follows `Player.new_look_target`. The crack
   overlay in 10.3 copies that pattern.
-- Saves: you skipped 8.6 (`format_version`). Two things in this part change
-  what a save means: trees change the generator (10.1), and durability
-  changes the shape of a slot (10.6). 10.6 is where you finally add the
-  version.
+- Saves: you skipped 8.6 (`format_version`). Trees change the generator
+  (10.1), and Part 11's resource nodes change it again: Part 11 is where you
+  finally add the version.
 
 ---
 
 ## 10.1 Something to chop
 
 **Why.** A tool needs a reason. Trees are the first resource that isn't the
-ground, and Part 11's planks come from them.
+ground, and Part 12's recipes start from them.
 
 **How it works.** A tree crosses chunk borders: its leaves stick out two
 blocks from the trunk, its trunk can cross a chunk layer. Your pipeline
@@ -113,8 +122,9 @@ var has_tree: bool = rng.randf() < biome.tree_density
 One `RandomNumberGenerator` per cell, never a shared one: a shared one gives
 different trees depending on which chunk asked first.
 
-(This is a small preview of Part 25. Ruins are bigger than a cell and read
-the terrain more, but it's the same question: *what touches me?*)
+(You'll reuse this right away: Part 11 places resource nodes with the same
+cells. Part 30's ruins are bigger than a cell and read the terrain more, but
+it's the same question: *what touches me?*)
 
 **Where to start.** Don't write the whole thing at once. You'll build it
 in six small sub-steps, and each one ends with something you can look at in
@@ -381,7 +391,8 @@ neighbor's `air_count`, and the neighbor counts it itself.
 **Think:** your old save has edits. Load it: trees appear, some in the middle
 of things you built. The edits win where they exist, the generator wins
 everywhere else. That's what 8.6's `generator_version` was for. For now, use
-`start_fresh` or a new `world_name`, and remember the feeling.
+`start_fresh` or a new `world_name`, and remember the feeling: Part 11
+changes the generator again, and adds the version.
 
 ---
 
@@ -405,7 +416,7 @@ Breaking becomes a process with state, living over many frames:
 - The state is small: the target position, the block id it had, seconds
   elapsed, seconds needed. A `RefCounted` the player owns (`BlockBreaker`, or
   any name you like), not a pile of fields in `Player`.
-- **Check the block id**, not just the position: in Part 16 a villager can
+- **Check the block id**, not just the position: in Part 19 a villager can
   break or replace the block you're working on. If it changed, start over.
 - The time a block needs is a rule: `break_seconds(block)`. Put it in its own
   file now (`items/break_rules.gd`, static functions, no state), even if
@@ -506,40 +517,49 @@ what you hold. That's the rule this part is about.
 **How it works.** Each side describes only itself:
 
 ```
-BlockType (stone)               ToolStats (wooden pickaxe)
+BlockType (stone)               ToolStats (stone pickaxe)
   hardness: 4.0                   kind: PICKAXE
-  tool_kind: PICKAXE              tier: 1
-  harvest_tier: 1                 speed: 2.0
+  tool_kind: PICKAXE              speed: 2.0
+  needs_tool: true
          \                           /
           \                         /
        BreakRules.break_seconds(block, tool)
        BreakRules.can_harvest(block, tool)
 ```
 
-- `tool_kind`: which tool is *right* for this block (pickaxe for stone, axe
-  for logs, shovel for dirt, none for leaves).
-- `harvest_tier`: the minimum tool tier to get **anything** from it. Stone
-  needs 1: by hand you can break it, but it drops nothing.
-- `null` tool = your hand: tier 0, speed 1, no kind.
+- `tool_kind`: which tool is *right* for this block: pickaxe for stone, axe
+  for logs, none for soft blocks (dirt, grass, sand, snow, leaves).
+- `needs_tool`: without the right kind, you can still break the block,
+  slowly, but it drops **nothing**. Stone needs a pickaxe. Logs don't need
+  an axe: on day one, you chop your first tree by hand (*your hands first*).
+- `null` tool = your hand: speed 1, kind `NONE`.
 
 The rule, in words:
 
 ```
 seconds = hardness
 if the tool's kind is the block's tool_kind:  seconds /= tool.speed
-if not can_harvest(block, tool):              seconds *= 3     (too weak: slow, no drop)
+if not can_harvest(block, tool):              seconds *= 3     (wrong tool: slow, no drop)
+
+can_harvest = not block.needs_tool, or the tool's kind is the block's tool_kind
 ```
 
 Worked numbers:
 
-| Block | Hand | Wooden pickaxe (tier 1, ×2) | Stone pickaxe (tier 2, ×4) | Wooden axe |
+| Block | Hand | Stone pickaxe (×2) | Stone axe (×2) | Steel pickaxe (×4, a tier unlock) |
 |---|---|---|---|---|
-| stone (4.0, pickaxe, tier 1) | 12 s, no drop | 2 s | 1 s | 12 s, no drop |
-| log (2.0, axe, tier 0) | 2 s | 2 s | 2 s | 1 s |
-| dirt (0.6, shovel, tier 0) | 0.6 s | 0.6 s | 0.6 s | 0.6 s |
+| stone (4.0, pickaxe, needs tool) | 12 s, no drop | 2 s | 12 s, no drop | 1 s |
+| log (2.0, axe) | 2 s | 2 s | 1 s | 2 s |
+| dirt (0.6, none) | 0.6 s | 0.6 s | 0.6 s | 0.6 s |
+
+**Why only `kind` and `speed`.** That's two fields fewer than Minecraft
+(no tier, no durability), on purpose. A better tool only changes *speed*,
+and better tools are unlocked by tech tiers (Part 16), not dug up. What you
+can mine at all will be gated by recipes and machines, not by your
+pickaxe. If the game ever needs more, the rule is the one place to add it.
 
 **Why a pure function.** `Player` could compute this. But a villager will
-break blocks too (Part 16), with its own tool. A function with no state, that
+break blocks too (Part 19), with its own tool. A function with no state, that
 only reads its arguments, can be shared by both and **tested** without a
 world, a player or a scene. That's where you want your rules.
 
@@ -550,22 +570,23 @@ makes a cycle.
 **Your turn**
 
 1. `items/tool_stats.gd`: `class_name ToolStats extends Resource`, an
-   `enum Kind { NONE, PICKAXE, AXE, SHOVEL }`, and exports `kind`, `tier`,
-   `speed`. (`max_durability` comes in 10.6.)
+   `enum Kind { NONE, PICKAXE, AXE }`, and exports `kind` and `speed`.
 2. `ItemDefinition.tool: ToolStats` (null for non-tools). Tools have
    `max_stack` 1 and no `block`.
-3. `BlockType`: `tool_kind` and `harvest_tier`. Fill them in for every block.
+3. `BlockType`: `tool_kind` and `needs_tool`. Fill them in for every block.
 4. `BreakRules.break_seconds(block, tool)` and `can_harvest(block, tool)`.
-   Tests first (`items/break_rules_test.gd`): every cell of the table above,
-   plus the hand.
-5. Items: wooden pickaxe, stone pickaxe, wooden axe, wooden shovel. Icons:
-   the Kenney *Voxel Pack* has tool PNGs in its `Items` folder (copy them to
+   Tests first (`items/break_rules_test.gd`, same style as
+   `inventory_test.gd`): every cell of the table above, plus the hand.
+5. Items: stone pickaxe, stone axe, and a steel pickaxe (speed 4) for
+   testing only: it becomes a tier unlock in Part 16. Icons: the Kenney
+   *Voxel Pack* has tool PNGs in its `Items` folder (copy them to
    `items/icons/`); otherwise draw 16×16 ones in Pixelorama, or ask Ziva to
-   generate them. Put two in `starting_items` until Part 11 can craft them.
+   generate them. Put the two stone tools in `starting_items` until Part 12
+   can craft them.
 6. The breaker passes the selected stack's tool.
 
 **Check:** the tests pass. In game, stone by hand takes 12 s and gives
-nothing; with the wooden pickaxe, 2 s and a stone. Switch to the axe halfway:
+nothing; with the stone pickaxe, 2 s and a stone. Switch to the axe halfway:
 it starts over.
 
 <details><summary>Stuck?</summary>
@@ -612,7 +633,7 @@ Drop                         leaves.drops = [
 1. `blocks/drop.gd`: `class_name Drop extends Resource`.
 2. `BlockType.drops: Array[Drop]` replaces `dropped_item_id`. Move every
    block over (sub-resources in the `.tres`, or one shared `.tres` per drop).
-3. A stick item (`max_stack` 100, no block, no tool): Part 11 needs it.
+3. A stick item (`max_stack` 100, no block, no tool): Part 12 needs it.
 4. `BreakRules.roll_drops(block, tool, rng) -> Array[ItemStack]`. Tests: by
    hand on stone → nothing; with a pickaxe → one stone; leaves over 1000
    rolls with a seeded RNG → about 200 sticks.
@@ -622,78 +643,9 @@ Drop                         leaves.drops = [
 **Check:** chop leaves for a while: sticks, sometimes. Grass gives dirt.
 Stone by hand still gives nothing.
 
----
-
-## 10.6 Tools wear out
-
-**Why.** A tool that lasts forever is bought once and forgotten. Wear makes
-the player come back to the crafting table (Part 11), and it's the first item
-that's more than a count.
-
-**How it works.** Your answer to 9.6's *Think*: durability lives **on the
-stack**. Two wooden pickaxes share one definition but not their wear.
-
-```
-ItemDefinition (shared)          ItemStack (per slot)
-  tool.max_durability: 60          item: wooden_pickaxe
-                                   count: 1
-                                   durability: 37     ← new, only for tools
-```
-
-- **Every copy copies it.** `ItemStack.duplicate()`, `get_slot()`,
-  `get_held()`, swaps: forget one, and a worn pickaxe comes back new. Your
-  `get_slot()` returns copies, so test exactly that.
-- **Tools never merge.** `max_stack` 1 does that already. But look at your
-  click table: "same item, slot full" does nothing. Two pickaxes: you click
-  one onto the other and nothing happens. For tools, swap instead.
-- **Use goes through the model.** Each block broken *with the right kind of
-  tool* costs 1. At 0 the tool breaks and the slot empties. A new
-  `Inventory` function, through `_set_slot()`, like everything else.
-
-**The save changes shape.** Today a slot is `["wooden_pickaxe", 1]`. Now it
-needs `["wooden_pickaxe", 1, 37]`. Your `_import_stack()` rejects any entry
-that isn't exactly two long: a new save loaded by today's code loses every
-tool, silently, as "unreadable". That's the moment 8.6 was written for:
-
-```json
-{ "format_version": 2, "seed": 3293283, ... }
-```
-
-- No `format_version` in the file: it's version 1 (every save you have).
-- Newer than the game knows: refuse to load (`read()` returns null), and
-  `Main` already refuses to overwrite it.
-- Read old shapes, write only the new one.
-
-**Your turn**
-
-1. `ToolStats.max_durability`. `ItemStack.durability` (-1 or unused for
-   non-tools: your choice, written down). New tool stacks start full.
-2. `Inventory.use_tool(index)` (or a name you prefer): durability −1, empty
-   the slot at 0, emit as usual. Tests.
-3. The click table: tools swap instead of doing nothing. One more test row.
-4. `Player`: after a break with the right tool kind, use it.
-5. Save the durability as a third element; import it with the usual rules
-   (missing → full, out of range → clamp).
-6. `WorldSave`: write `format_version`, read it, refuse newer ones.
-7. `ItemSlot`: a thin bar under tools (`ProgressBar`, or a `ColorRect`
-   whose width you set), green to red.
-
-**Check:** a pickaxe with 60 uses breaks on the 60th stone. Swap two
-pickaxes in the bag: their bars swap. Quicksave, quit, reload: same wear.
-Edit `format_version` to 99 in `world.json`: the game refuses it, and doesn't
-overwrite it.
-
-<details><summary>Stuck?</summary>
-
-Pickaxes come back new after you move them in the bag? Find every place that
-builds an `ItemStack` from another one: `ItemStack.new(slot.item, ...)` in
-`_put_down()` and `_pick_up()` doesn't carry the durability. For tools,
-those paths should move the stack (or a full copy), not rebuild it from the
-item.
-</details>
-
-**Think:** should a broken tool vanish, or stay as "broken wooden pickaxe"
-that can be repaired? What would each need in the data?
+**Think:** a resource node (Part 11) is mined forever and never
+disappears. Which of today's pieces still work for it: hardness, cracks,
+`can_harvest`, drops? What's the one thing that must be different?
 
 ---
 
@@ -706,8 +658,9 @@ that can be repaired? What would each need in the data?
 - **The last crack.** In the final 10% of progress, shake the crack cube by
   a hair (a few millimeters, random each frame). The player feels it's about
   to go.
-- **A tool breaking** pops its slot and shows "Wooden Pickaxe broke" where
-  the selected item name appears.
+- **Wrong tool, say so.** Breaking stone by hand: when it pops and drops
+  nothing, show "Needs a pickaxe" where the selected item name appears. A
+  player who gets nothing should know why.
 
 ## Stretch goals
 
@@ -719,7 +672,7 @@ that can be repaired? What would each need in the data?
 - **Falling leaves.** Leaves with no log within 4 blocks decay over time.
 - **The tool in your hand.** A small 3D model at the bottom right of the
   view, swinging while you break.
-- **Fruit.** Leaves drop an apple, rarely. Hold on: eating is Part 18.
+- **Fruit.** Leaves drop an apple, rarely. Hold on: eating is Part 22.
 
 ## Done when…
 
@@ -731,9 +684,7 @@ that can be repaired? What would each need in the data?
 - [ ] Break time and harvest come from `BreakRules`, tested, with the block
       and the tool as data
 - [ ] Drops are data on the block, validated at load, with chances
-- [ ] Tools wear out and break; durability survives the bag and the save
-- [ ] Saves have a `format_version`, and a save from the future is refused
 - [ ] Everything committed
 
-**Next:** Part 11, Crafting. When you're done (or stuck), write `next part`,
+**Next:** Part 11, Resource nodes. When you're done (or stuck), write `next part`,
 `hint for 10.x` or `review 10.x` in the Ziva chat.
