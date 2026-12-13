@@ -28,3 +28,4 @@ func update(delta: float, target: Vector3i, block_id: int) -> bool:
 func reset() -> void:
 	block_id = -1
 	elapsed_time = 0
+	progress_changed.emit(self.target, 0)

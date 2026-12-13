@@ -20,6 +20,8 @@
 [ext_resource type="Script" uid="uid://bsn1x1mda23kj" path="res://world/target_block_outline.gd" id="8_5vw27"]
 [ext_resource type="PackedScene" uid="uid://bgtjm0mg8y82e" path="res://ui/hotbar.tscn" id="13_yaehf"]
 [ext_resource type="PackedScene" uid="uid://cdc8cleetxldn" path="res://ui/bag_screen.tscn" id="14_074og"]
+[ext_resource type="Script" uid="uid://d3qsao6kguebd" path="res://blocks/break_crack.gd" id="21_getpj"]
+[ext_resource type="Shader" uid="uid://crsnnq8j72wnj" path="res://blocks/break_crack.gdshader" id="21_ryguw"]
 
 [sub_resource type="Gradient" id="Gradient_ycdy4"]
 offsets = PackedFloat32Array(0.14887218, 0.24064171, 0.5, 0.7433155, 0.837594)
@@ -78,6 +80,37 @@ adjustment_enabled = true
 adjustment_brightness = 0.95
 adjustment_contrast = 0.84
 adjustment_saturation = 1.17
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_0odxb"]
+noise_type = 2
+seed = 32901
+frequency = 0.014
+fractal_octaves = 1
+cellular_return_type = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_1u8w0"]
+noise = SubResource("FastNoiseLite_0odxb")
+seamless_blend_skirt = 0.0
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_a6jrf"]
+seed = 939342
+frequency = 0.0056
+fractal_octaves = 1
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_lswn8"]
+noise = SubResource("FastNoiseLite_a6jrf")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d13ii"]
+render_priority = 0
+shader = ExtResource("21_ryguw")
+shader_parameter/albedo = Color(0.09998595, 0.09998601, 0.099985994, 1)
+shader_parameter/progress = 0.0
+shader_parameter/crack_edges = SubResource("NoiseTexture2D_1u8w0")
+shader_parameter/crack_order = SubResource("NoiseTexture2D_lswn8")
+
+[sub_resource type="BoxMesh" id="BoxMesh_ryguw"]
+material = SubResource("ShaderMaterial_d13ii")
+size = Vector3(1.002, 1.002, 1.002)
 
 [node name="Main" type="Node3D" unique_id=1307158870 node_paths=PackedStringArray("world", "player", "world_environment")]
 script = ExtResource("1_272bh")
@@ -198,6 +231,13 @@ metadata/_custom_type_script = "uid://bsn1x1mda23kj"
 script = ExtResource("8_5vw27")
 metadata/_custom_type_script = "uid://bsn1x1mda23kj"
 
+[node name="BreakCrack" type="MeshInstance3D" parent="." unique_id=744425035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0)
+top_level = true
+mesh = SubResource("BoxMesh_ryguw")
+script = ExtResource("21_getpj")
+metadata/_custom_type_script = "uid://d3qsao6kguebd"
+
 [connection signal="day_changed" from="TimeOfDay" to="DebugUi" method="_on_day_changed"]
 [connection signal="area_loading" from="World" to="Player" method="_on_world_loading"]
 [connection signal="area_loading" from="World" to="LoadingScreen" method="_on_world_loading"]
@@ -205,6 +245,7 @@ metadata/_custom_type_script = "uid://bsn1x1mda23kj"
 [connection signal="area_ready" from="World" to="LoadingScreen" method="_on_world_loaded"]
 [connection signal="area_ready" from="World" to="DebugUi" method="_on_world_loaded"]
 [connection signal="biome_changed" from="Player" to="DebugUi" method="_on_player_biome_changed"]
+[connection signal="block_breaker_progress_changed" from="Player" to="BreakCrack" method="_on_player_block_breaker_progress_changed"]
 [connection signal="chunk_position_changed" from="Player" to="." method="_on_player_chunk_position_changed"]
 [connection signal="chunk_position_changed" from="Player" to="PlayerChunkOutline" method="_on_player_chunk_position_changed"]
 [connection signal="new_look_target" from="Player" to="DebugUi" method="_on_player_new_look_target"]

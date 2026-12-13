@@ -4,6 +4,7 @@ signal new_look_target(target: VoxelRaycast.Hit)
 signal chunk_position_changed(old: Vector3i, new: Vector3i)
 signal biome_changed(old: BiomeDefinition, new: BiomeDefinition)
 signal is_on_floor_changed(is_on_floor: bool)
+signal block_breaker_progress_changed(position: Vector3i, progress: float)
 signal sprint_start
 signal sprint_end
 
@@ -36,6 +37,7 @@ func _ready() -> void:
 	$LateJumpTimer.wait_time = late_jump_seconds
 	$EarlyJumpTimer.wait_time = early_jump_seconds
 	camera = first_person_camera.find_child("Camera3D")
+	_block_breaker.progress_changed.connect(block_breaker_progress_changed.emit)
 
 func respawn(spawn_position: Vector3) -> void:
 	position = spawn_position
