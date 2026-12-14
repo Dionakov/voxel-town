@@ -110,6 +110,9 @@ shader_parameter/albedo = Color(0.09998595, 0.09998601, 0.099985994, 1)
 shader_parameter/progress = 0.0
 shader_parameter/crack_edges = SubResource("NoiseTexture2D_1u8w0")
 shader_parameter/crack_order = SubResource("NoiseTexture2D_lswn8")
+shader_parameter/shake_start = 0.75
+shader_parameter/shake_amount = 0.003
+shader_parameter/shake_rate = 30.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_ryguw"]
 material = SubResource("ShaderMaterial_d13ii")
@@ -121,6 +124,11 @@ shader_parameter/default_color = Color(1, 1, 1, 1)
 shader_parameter/lifetime_randomness = 0.21
 shader_parameter/damping = 1.737
 shader_parameter/gravity = Vector3(0, -9.8, 0)
+shader_parameter/collision_enabled = false
+shader_parameter/solid_origin = Vector3i(0, 0, 0)
+shader_parameter/particle_radius = 0.05
+shader_parameter/bounce = 0.25
+shader_parameter/min_bounce_speed = 0.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gitch"]
 vertex_color_use_as_albedo = true

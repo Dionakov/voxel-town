@@ -1,6 +1,6 @@
 class_name BreakCrack extends MeshInstance3D
 
-const BURST_SIZE: int = 8
+const BURST_SIZE: int = 2
 ## How far outside the block center particles spawn (0.5 = on the face), so they don't clip into it.
 const FACE_OFFSET: float = 0.51
 ## Side of the box of blocks uploaded to the particle shader for collisions, centered on the target.
