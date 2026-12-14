@@ -22,5 +22,6 @@ face_texture_layers = Dictionary[int, int]({
 4: 43,
 5: 43
 })
+particle_color = Color(0.53892034, 0.5926257, 0.3205506, 1.0000101)
 drops = Array[ExtResource("1_ogxgo")]([SubResource("Resource_hg5bv")])
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

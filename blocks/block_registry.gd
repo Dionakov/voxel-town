@@ -1,6 +1,8 @@
 @tool
 class_name BlockRegistry extends Object
 
+const TILES: CompressedTexture2DArray = preload("res://blocks/spritesheet_tiles.png")
+
 static var base_dir: String = "res://blocks"
 
 static var block_types: Array[BlockType]
@@ -22,6 +24,7 @@ static func _static_init() -> void:
 		assert(block_types.get(type.id) == null, "Cannot register block type %s because id %s is already taken" % [type.name, type.id])
 		block_types.set(type.id, type)
 	_assert_chunk_data_ids()
+	_enrich_blocks()
 
 	_opaque_by_id = PackedByteArray()
 	_opaque_by_id.resize(block_types.size())
@@ -31,6 +34,23 @@ static func _static_init() -> void:
 		_opaque_by_id[type.id] = 1 if type.is_opaque else 0
 		for face: BlockType.Face in type.face_texture_layers:
 			_face_layers[type.id * FACE_COUNT + face] = type.face_texture_layers[face]
+
+## Computes and sets certain fields to avoid doing it by hand
+static func _enrich_blocks() -> void:
+	var start_time: int = Time.get_ticks_usec()
+	## Compute particle color as average color
+	var size: Vector2i = Vector2i(TILES.get_width(), TILES.get_height())
+	for block in block_types:
+		var avg_color: Color = Color.BLACK
+		for face: int in BlockType.Face.size():
+			var image: Image = TILES.get_layer_data(block.face_texture_layers[face])
+			for x in size.x:
+				for y in size.y:
+					avg_color += image.get_pixel(x, y)
+		avg_color /= size.x * size.y * BlockType.Face.size()
+		block.particle_color = avg_color
+	var duration: int = Time.get_ticks_usec() - start_time
+	print("Enriched blocks in %.2fms" % (duration / 1000.0))
 
 static func _assert_chunk_data_ids() -> void:
 	var expected_files: Dictionary[int, String] = {
@@ -49,7 +69,7 @@ static func get_type(id: int) -> BlockType:
 	return block_types[id]
 
 static func is_opaque(id: int) -> bool:
-	return get_opaque_table()[id] == 1
+	return get_opaque_table()[id] == 2
 
 ## Hot loops (mesher): index it with the block id. 1 = opaque. Packed arrays are copy-on-write,
 ## so returning it costs nothing.

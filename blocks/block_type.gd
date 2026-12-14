@@ -14,6 +14,7 @@ class_name BlockType extends Resource
 	Face.LEFT: 0,
 	Face.RIGHT: 0
 }
+@export var particle_color: Color = Color.GRAY
 @export var drops: Array[Drop] = []
 @export var tool_kind: ToolStats.Kind
 @export var needs_tool: bool

@@ -6,7 +6,7 @@ signal new_look_target(target: VoxelRaycast.Hit)
 signal chunk_position_changed(old: Vector3i, new: Vector3i)
 signal biome_changed(old: BiomeDefinition, new: BiomeDefinition)
 signal is_on_floor_changed(is_on_floor: bool)
-signal block_breaker_progress_changed(position: Vector3i, progress: float)
+signal block_breaker_progress_changed(position: Vector3i, progress: float, block_type: BlockType)
 signal sprint_start
 signal sprint_end
 

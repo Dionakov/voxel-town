@@ -12,7 +12,7 @@ void fragment() {
 	
 	float edge = smoothstep(0.97, 0.99, 1.0 - edges_noise);
 	float order = 1.0 - step(progress, order_noise);
-	//ALBEDO = vec3(order_noise);
 	ALBEDO = albedo;
 	ALPHA = edge * order;
+	//ALBEDO = vec3(edges_noise);
 }
