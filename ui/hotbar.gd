@@ -29,6 +29,9 @@ func bind(inventory: Inventory) -> void:
 	_inventory.slot_changed.connect(_on_inventory_slot_changed)
 	_inventory.items_added.connect(_on_inventory_items_added)
 
+	redraw()
+
+func redraw() -> void:
 	for i in Inventory.HOTBAR_SIZE:
 		_on_inventory_slot_changed(i)
 		_slots[i].set_selected(i == _inventory.selected_slot)

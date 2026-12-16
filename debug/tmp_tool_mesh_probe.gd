@@ -6,7 +6,7 @@ func _ready() -> void:
 		textures.append(load(path).icon)
 	for i in textures.size():
 		var instance: MeshInstance3D = MeshInstance3D.new()
-		instance.mesh = ToolMesher.mesh_texture(textures[i])
+		instance.mesh = SpriteMesher.mesh_texture(textures[i])
 		instance.position = Vector3(i * 1.3 - 0.65, 0, 0)
 		instance.rotation_degrees = Vector3(-25, 55, 0)
 		add_child(instance)

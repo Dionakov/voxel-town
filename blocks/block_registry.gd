@@ -69,7 +69,7 @@ static func get_type(id: int) -> BlockType:
 	return block_types[id]
 
 static func is_opaque(id: int) -> bool:
-	return get_opaque_table()[id] == 2
+	return get_opaque_table()[id] == 1
 
 ## Hot loops (mesher): index it with the block id. 1 = opaque. Packed arrays are copy-on-write,
 ## so returning it costs nothing.

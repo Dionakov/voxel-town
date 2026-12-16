@@ -1,4 +1,6 @@
-class_name ToolMesher extends RefCounted
+@tool
+class_name SpriteMesher extends RefCounted
+## Extrudes a flat item sprite (tools, sticks...) into a thin 3D mesh.
 
 const ALPHA_THRESHOLD: float = 0.5
 const THICKNESS: float = 4.0
@@ -10,7 +12,7 @@ var _image: Image
 
 static func mesh_texture(texture: Texture2D) -> ArrayMesh:
 	var image: Image = get_texture_image(texture)
-	var mesh: ArrayMesh = ToolMesher.new().from_image(image)
+	var mesh: ArrayMesh = SpriteMesher.new().from_image(image)
 	mesh.surface_set_material(0, create_material(ImageTexture.create_from_image(image)))
 	return mesh
 

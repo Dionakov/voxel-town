@@ -202,7 +202,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.725765, 0)
 target = NodePath("../Player/PlayerEyes")
 
 [node name="HandAnchor" type="Node3D" parent="FirstPersonCamera/Camera3D" parent_id_path=PackedInt32Array(1077249198, 1004064852) index="0" unique_id=1832628038]
-transform = Transform3D(0.8452619, -0.053071734, -0.53171015, 0, 0.9950555, -0.09931974, 0.5343523, 0.08395119, 0.84108245, 0.5, -0.365, -0.545)
+transform = Transform3D(0.8452619, -0.053071734, -0.53171015, 0, 0.9950555, -0.09931974, 0.5343523, 0.08395119, 0.84108245, 0.5, -0.365, -0.48)
 
 [node name="RightHand" type="MeshInstance3D" parent="FirstPersonCamera/Camera3D/HandAnchor" unique_id=1380368621 node_paths=PackedStringArray("player")]
 transform = Transform3D(-0.4564322, 0.085260645, 0.88566375, 0.24853842, 0.96799314, 0.034899496, -0.8543409, 0.23605071, -0.46301377, 0, 0, 0)

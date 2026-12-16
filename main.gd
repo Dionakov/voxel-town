@@ -57,6 +57,12 @@ func _ready() -> void:
 	autosave_timer.timeout.connect(_on_autosave_timeout)
 	add_child(autosave_timer)
 	autosave_timer.start()
+	_bake_item_icons()
+
+func _bake_item_icons() -> void:
+	await IconBaker.bake_block_icons(self)
+	$HUD/Hotbar.redraw()
+	$HUD/BagScreen.redraw()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:

@@ -64,9 +64,12 @@ func bind(inventory: Inventory) -> void:
 	_inventory = inventory
 	_inventory.slot_changed.connect(_on_inventory_slot_changed)
 	_inventory.held_changed.connect(_on_inventory_held_changed)
+	redraw()
 
+func redraw() -> void:
 	for i in Inventory.SLOTS_COUNT:
 		_on_inventory_slot_changed(i)
+	_on_inventory_held_changed()
 
 func _on_slot_gui_input(event: InputEvent, index: int) -> void:
 	if event is InputEventMouseButton and event.is_pressed():

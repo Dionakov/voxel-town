@@ -70,7 +70,7 @@ static func _static_init() -> void:
 		var face_center: Vector3 = Vector3(0.5, 0.5, 0.5) + Vector3(normal) * 0.5
 		var corner_directions: Array[Vector3i] = []
 		for corner: Vector3 in CORNERS:
-			var position: Vector3 = _to_face_space(corner, face as BlockType.Face)
+			var position: Vector3 = to_face_space(corner, face as BlockType.Face)
 			_corner_positions.append(position)
 			corner_directions.append(Vector3i((position - face_center).sign()))
 
@@ -89,7 +89,7 @@ static func _index_offset(offset: Vector3i) -> int:
 	return offset.x * STRIDE_X + offset.y * STRIDE_Y + offset.z * STRIDE_Z
 
 ## Moves a point from the FRONT face's local space to the given face, relative to the block origin.
-static func _to_face_space(local_coords: Vector3, face: BlockType.Face) -> Vector3:
+static func to_face_space(local_coords: Vector3, face: BlockType.Face) -> Vector3:
 	var x: float = local_coords.x
 	var y: float = local_coords.y
 	var z: float = local_coords.z
