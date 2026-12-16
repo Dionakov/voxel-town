@@ -117,7 +117,7 @@ func _handle_input(delta: float) -> void:
 		return
 
 	if Input.is_action_pressed("break_block"):
-		if _block_breaker.update(delta, _looking_at.position, _world.get_block(_looking_at.position), _selected_tool()):
+		if _block_breaker.update(delta, _looking_at.position, _world.get_block(_looking_at.position), selected_tool()):
 			_break_block()
 	else:
 		_block_breaker.reset()
@@ -145,7 +145,13 @@ func _handle_input(delta: float) -> void:
 		else:
 			$EarlyJumpTimer.start()	
 	
-func _selected_tool() -> ToolStats:
+func selected_item() -> ItemDefinition:
+	var selected_slot: ItemStack = inventory.get_selected()
+	if not selected_slot:
+		return null
+	return selected_slot.item
+
+func selected_tool() -> ToolStats:
 	var selected_slot: ItemStack = inventory.get_selected()
 	if not selected_slot or not selected_slot.item.tool:
 		return TOOL_HAND
@@ -165,7 +171,7 @@ func _break_block() -> void:
 	if _looking_at.no_hit:
 		return
 	var block: BlockType = BlockRegistry.get_type(_world.get_block(_looking_at.position))
-	for stack: ItemStack in BreakRules.roll_drops(block, _selected_tool(), _drop_rng):
+	for stack: ItemStack in BreakRules.roll_drops(block, selected_tool(), _drop_rng):
 		var lost: int = inventory.add(stack.item, stack.count)
 		if lost > 0:
 			print("Inventory full: %d %s lost" % [lost, stack.item.display_name])
@@ -175,6 +181,7 @@ func _place_block() -> void:
 	if _looking_at.no_hit:
 		return
 
+	@warning_ignore("shadowed_variable")
 	var selected_item: ItemStack = inventory.get_selected()
 	if not selected_item or not selected_item.placeable_block():
 		return

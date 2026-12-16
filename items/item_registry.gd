@@ -15,6 +15,8 @@ static func _static_init() -> void:
 	for item: ItemDefinition in items_array:
 		assert(items.get(item.id) == null, "Cannot register item %s because id %s is already taken" % [item.display_name, item.id])
 		items.set(item.id, item)
+		if item.tool:
+			item.mesh = ToolMesher.mesh_texture(item.icon)
 
 	for block: BlockType in BlockRegistry.block_types:
 		for drop: Drop in block.drops:

@@ -17,11 +17,13 @@
 [ext_resource type="Material" uid="uid://emtg4mtata77" path="res://world/sky_material.tres" id="6_ycdy4"]
 [ext_resource type="Script" uid="uid://dlkpfju5juulx" path="res://world/player_chunk_outline.gd" id="7_5vw27"]
 [ext_resource type="Resource" uid="uid://b38jiggiqeohe" path="res://items/leaves.tres" id="7_getpj"]
-[ext_resource type="Resource" uid="uid://bcra253571i7c" path="res://items/stone_axe.tres" id="8_1u8w0"]
+[ext_resource type="Resource" uid="uid://dfh1lktgopygx" path="res://items/stone_axe.tres" id="8_1u8w0"]
 [ext_resource type="Script" uid="uid://bsn1x1mda23kj" path="res://world/target_block_outline.gd" id="8_5vw27"]
-[ext_resource type="Resource" uid="uid://bxubwdojtnyby" path="res://items/stone_pickaxe.tres" id="9_0odxb"]
+[ext_resource type="Resource" uid="uid://d2jx2o7p20pqf" path="res://items/stone_pickaxe.tres" id="9_0odxb"]
 [ext_resource type="PackedScene" uid="uid://bgtjm0mg8y82e" path="res://ui/hotbar.tscn" id="13_yaehf"]
 [ext_resource type="PackedScene" uid="uid://cdc8cleetxldn" path="res://ui/bag_screen.tscn" id="14_074og"]
+[ext_resource type="BoxMesh" uid="uid://d0rnb38g7403e" path="res://player/hand_mesh.tres" id="17_lswn8"]
+[ext_resource type="Script" uid="uid://b8k5xf1t08lpm" path="res://player/right_hand.gd" id="18_a6jrf"]
 [ext_resource type="Script" uid="uid://d3qsao6kguebd" path="res://blocks/break_crack.gd" id="21_getpj"]
 [ext_resource type="Shader" uid="uid://crsnnq8j72wnj" path="res://blocks/break_crack.gdshader" id="21_ryguw"]
 [ext_resource type="Shader" uid="uid://caos6jsdf4nhh" path="res://blocks/break_particles.gdshader" id="25_0odxb"]
@@ -141,15 +143,16 @@ particles_anim_loop = false
 material = SubResource("StandardMaterial3D_gitch")
 size = Vector2(0.1, 0.1)
 
-[node name="Main" type="Node3D" unique_id=1307158870 node_paths=PackedStringArray("world", "player", "world_environment")]
+[node name="Main" type="Node3D" unique_id=1307158870 node_paths=PackedStringArray("world", "player", "right_hand", "world_environment")]
 script = ExtResource("1_272bh")
 world = NodePath("World")
 player = NodePath("Player")
+right_hand = NodePath("FirstPersonCamera/Camera3D/HandAnchor/RightHand")
 spawn_column = Vector2i(6, 6)
 starting_items = Array[ExtResource("2_2cqfq")]([ExtResource("3_yaehf"), ExtResource("4_074og"), ExtResource("5_cegan"), ExtResource("6_82xsv"), ExtResource("7_getpj"), ExtResource("8_1u8w0"), ExtResource("9_0odxb")])
 world_environment = NodePath("World/WorldEnvironment")
+world_name = "dec16"
 start_fresh = true
-new_world_seed = 4930490
 
 [node name="DaySky" type="Node" parent="." unique_id=1809507548 node_paths=PackedStringArray("clock", "env")]
 script = ExtResource("2_efxa6")
@@ -197,6 +200,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 [node name="FirstPersonCamera" parent="." unique_id=1077249198 node_paths=PackedStringArray("target") instance=ExtResource("4_4c57u")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.725765, 0)
 target = NodePath("../Player/PlayerEyes")
+
+[node name="HandAnchor" type="Node3D" parent="FirstPersonCamera/Camera3D" parent_id_path=PackedInt32Array(1077249198, 1004064852) index="0" unique_id=1832628038]
+transform = Transform3D(0.8452619, -0.053071734, -0.53171015, 0, 0.9950555, -0.09931974, 0.5343523, 0.08395119, 0.84108245, 0.5, -0.365, -0.545)
+
+[node name="RightHand" type="MeshInstance3D" parent="FirstPersonCamera/Camera3D/HandAnchor" unique_id=1380368621 node_paths=PackedStringArray("player")]
+transform = Transform3D(-0.4564322, 0.085260645, 0.88566375, 0.24853842, 0.96799314, 0.034899496, -0.8543409, 0.23605071, -0.46301377, 0, 0, 0)
+mesh = ExtResource("17_lswn8")
+script = ExtResource("18_a6jrf")
+player = NodePath("../../../../Player")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=759323310]
 
@@ -293,3 +305,5 @@ wait_time = 0.25
 [connection signal="new_look_target" from="Player" to="BreakCrack" method="_on_player_new_look_target"]
 [connection signal="sprint_end" from="Player" to="FirstPersonCamera" method="_on_player_sprint_end"]
 [connection signal="sprint_start" from="Player" to="FirstPersonCamera" method="_on_player_sprint_start"]
+
+[editable path="FirstPersonCamera"]

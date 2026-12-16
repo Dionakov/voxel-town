@@ -35,7 +35,10 @@ float ao_brightness(float level) {
 }
 
 void fragment() {
-	ALBEDO = texture(block_textures, vec3(UV, float(texture_layer))).rgb;
+	vec4 texture_color = texture(block_textures, vec3(UV, float(texture_layer)));
+	ALBEDO = texture_color.rgb;
+	ALPHA = texture_color.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	float ao = ao_brightness(ambient_occlusion_level);
 	if (ao_enabled) {
 		AO = ao;

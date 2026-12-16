@@ -9,6 +9,7 @@ var corner_transform: ScreenshotTransform = preload("res://debug/screenshot_corn
 
 @export var world: World
 @export var player: Player
+@export var right_hand: RightHand
 ## Column (x, z) where the player starts and respawns. The height comes from the terrain.
 @export var spawn_column: Vector2i = Vector2i.ZERO
 @export var starting_items: Array[ItemDefinition]
@@ -76,10 +77,11 @@ func _load_or_create_world() -> void:
 	player.inventory = Inventory.new()
 	player.inventory.selected_slot_changed.connect(func(_old: int, _new: int): $DebugUi.refresh_selected_item())
 	player.inventory.selected_slot_changed.connect(func(_old: int, _new: int): player._block_breaker.reset())
+	player.inventory.selected_slot_changed.connect(right_hand.on_inventory_selected_slot_changed)
 	player.inventory.slot_changed.connect(func(_index: int): $DebugUi.refresh_selected_item())
 	$HUD/Hotbar.bind(player.inventory)
 	$HUD/BagScreen.bind(player.inventory)
-
+	right_hand.on_inventory_selected_slot_changed(0, 0)
 	if state == null:
 		world.setup(new_world_seed if new_world_seed != 0 else randi(), {})
 		_spawn_position = world.get_spawn_position(spawn_column)
