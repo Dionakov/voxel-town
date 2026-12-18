@@ -264,8 +264,9 @@ player = NodePath("../Player")
 time_of_day = NodePath("../TimeOfDay")
 sun_and_moon = NodePath("../DaySky/SunPivot/SunAndMoon")
 
-[node name="PlayerChunkOutline" type="MeshInstance3D" parent="." unique_id=753571070]
+[node name="PlayerChunkOutline" type="MeshInstance3D" parent="." unique_id=753571070 node_paths=PackedStringArray("player")]
 script = ExtResource("7_5vw27")
+player = NodePath("../Player")
 metadata/_custom_type_script = "uid://bsn1x1mda23kj"
 
 [node name="TargetBlockOutline" type="MeshInstance3D" parent="." unique_id=407859084]
@@ -299,7 +300,6 @@ wait_time = 0.25
 [connection signal="biome_changed" from="Player" to="DebugUi" method="_on_player_biome_changed"]
 [connection signal="block_breaker_progress_changed" from="Player" to="BreakCrack" method="_on_player_block_breaker_progress_changed"]
 [connection signal="chunk_position_changed" from="Player" to="." method="_on_player_chunk_position_changed"]
-[connection signal="chunk_position_changed" from="Player" to="PlayerChunkOutline" method="_on_player_chunk_position_changed"]
 [connection signal="new_look_target" from="Player" to="DebugUi" method="_on_player_new_look_target"]
 [connection signal="new_look_target" from="Player" to="TargetBlockOutline" method="_on_player_new_look_target"]
 [connection signal="new_look_target" from="Player" to="BreakCrack" method="_on_player_new_look_target"]
