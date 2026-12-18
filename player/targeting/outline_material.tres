@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://lk438vx71x1"]
+
+[ext_resource type="Shader" uid="uid://bcagtl6rdeh2m" path="res://player/targeting/player_target.gdshader" id="1_r05jm"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_r05jm")

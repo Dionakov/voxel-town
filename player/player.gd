@@ -1,6 +1,6 @@
 class_name Player extends CharacterBody3D
 
-const TOOL_HAND: ToolStats = preload("res://items/tool_hand.tres")
+const TOOL_HAND: ToolStats = preload("res://items/tools/tool_hand.tres")
 
 signal new_look_target(target: VoxelRaycast.Hit)
 signal chunk_position_changed(old: Vector3i, new: Vector3i)

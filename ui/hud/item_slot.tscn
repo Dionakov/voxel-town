@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://dktocl6b83o04"]
+
+[ext_resource type="Script" uid="uid://5ta6nto5x47l" path="res://ui/hud/item_slot.gd" id="1_m0q4r"]
+[ext_resource type="Texture2D" uid="uid://dix1ne4hbk1oh" path="res://items/icons/block_tiles.png" id="3_c1ndx"]
+[ext_resource type="LabelSettings" uid="uid://sfxa4ep1rywi" path="res://ui/theme/stack_label_settings.tres" id="3_gpwhp"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gpwhp"]
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.8, 0.8, 0.8, 0.22352941)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1eokp"]
+atlas = ExtResource("3_c1ndx")
+region = Rect2(384, 512, 128, 128)
+
+[node name="ItemSlot" type="PanelContainer" unique_id=1597533120]
+custom_minimum_size = Vector2(56, 56)
+custom_maximum_size = Vector2(56, 56)
+offset_right = 40.0
+offset_bottom = 40.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+theme_override_styles/panel = SubResource("StyleBoxFlat_gpwhp")
+script = ExtResource("1_m0q4r")
+
+[node name="Icon" type="TextureRect" parent="." unique_id=1197514801]
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_1eokp")
+
+[node name="Count" type="Label" parent="." unique_id=1213531150]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+text = "100"
+label_settings = ExtResource("3_gpwhp")

@@ -1,0 +1,29 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://emtg4mtata77"]
+
+[ext_resource type="Shader" uid="uid://bvnp8x25pxq1" path="res://world/environment/sky.gdshader" id="1_g6bi1"]
+
+[resource]
+shader = ExtResource("1_g6bi1")
+shader_parameter/sun_direction = Vector3(1, 0.04, 0)
+shader_parameter/moon_direction = Vector3(0.12, 0.845, 0)
+shader_parameter/star_color = Color(0.44656646, 0.6014523, 0.9984254, 1)
+shader_parameter/min_star_strength = 0.215
+shader_parameter/sun_color = Color(1, 1, 0, 1)
+shader_parameter/sun_color_horizon = Color(1, 0.51383984, 0.3208331, 1)
+shader_parameter/sunset_color = Color(0.93227863, 0.30842882, 0.3591083, 1)
+shader_parameter/sun_inner_radius = 1.565
+shader_parameter/sun_outer_radius = 3.915
+shader_parameter/sun_glow_strength = 2.39
+shader_parameter/moon_color = Color(0.8645821, 0.9102683, 1, 1)
+shader_parameter/moon_inner_radius = 2.56
+shader_parameter/moon_outer_radius = 3.0
+shader_parameter/moon_glow_strength = 0.22
+shader_parameter/zenith_color = Color(0.2, 0.4, 0.9, 1)
+shader_parameter/horizon_color = Color(0.4202846, 0.642965, 0.82430786, 1)
+shader_parameter/ground_bottom_color = Color(0.11098569, 0.23102945, 0.3270692, 1)
+shader_parameter/ground_horizon_color = Color(0.26980016, 0.47942847, 0.6490596, 1)
+shader_parameter/sky_rotation = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
+shader_parameter/star_density = 117.93
+shader_parameter/star_threshold = 0.011
+shader_parameter/star_size = 0.135
+shader_parameter/radiance_cubemap_adjust_ratio = 0.0

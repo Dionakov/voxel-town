@@ -1,7 +1,0 @@
-[gd_resource type="LabelSettings" format=3 uid="uid://sfxa4ep1rywi"]
-
-[ext_resource type="FontFile" uid="uid://drdskopsfop1e" path="res://ui/fonts/PixeloidSans.otf" id="1_p73ni"]
-
-[resource]
-font = ExtResource("1_p73ni")
-font_size = 18

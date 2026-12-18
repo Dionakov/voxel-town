@@ -1,7 +1,0 @@
-[gd_scene format=3 uid="uid://djokhn27cr160"]
-
-[ext_resource type="Script" uid="uid://bsn1x1mda23kj" path="res://world/target_block_outline.gd" id="1_021cn"]
-
-[node name="TargetBlockOutline" type="MeshInstance3D" unique_id=753571070]
-script = ExtResource("1_021cn")
-metadata/_custom_type_script = "uid://bsn1x1mda23kj"

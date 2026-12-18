@@ -1,9 +1,9 @@
 @tool
 class_name BlockRegistry extends Object
 
-const TILES: CompressedTexture2DArray = preload("res://blocks/spritesheet_tiles.png")
+const TILES: CompressedTexture2DArray = preload("res://blocks/textures/spritesheet_tiles.png")
 
-static var base_dir: String = "res://blocks"
+static var base_dir: String = "res://blocks/data"
 
 static var block_types: Array[BlockType]
 ## properties per block id (1 or 0), so hot loops (mesher, enclosed check) skip the resource lookup.

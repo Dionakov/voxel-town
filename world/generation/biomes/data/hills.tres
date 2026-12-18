@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SnowyTop" format=3 uid="uid://cw4qx03o7avhd"]
+
+[ext_resource type="Resource" uid="uid://khueesof7mbl" path="res://blocks/data/dirt.tres" id="1_qs1kq"]
+[ext_resource type="Script" uid="uid://ck0k4j2kvv3fb" path="res://world/generation/biomes/snowy_top.gd" id="2_kc4na"]
+[ext_resource type="Resource" uid="uid://n44ham6qah0q" path="res://blocks/data/grass.tres" id="4_h68sp"]
+
+[sub_resource type="Curve" id="Curve_i76xa"]
+_limits = [64.0, 90.0, -0.86, 0.79]
+_data = [Vector2(-0.86, 64), 0.0, 4.8853564, 0, 0, Vector2(-0.03921634, 77.15789), 26.21375, 26.21375, 0, 0, Vector2(0.37679726, 86.52631), 4.255456, 4.255456, 0, 0, Vector2(0.79, 90), 6.657489, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_kc4na"]
+seed = 2132684971
+frequency = 0.0121
+fractal_octaves = 4
+
+[resource]
+script = ExtResource("2_kc4na")
+height_threshold = 83
+name = "Hills"
+height_curve = SubResource("Curve_i76xa")
+surface_block = ExtResource("4_h68sp")
+below_block = ExtResource("1_qs1kq")
+below_block_layers = 3
+height_noise = SubResource("FastNoiseLite_kc4na")
+tree_density = 0.2
+metadata/_custom_type_script = "uid://r7yhetl2kvkw"

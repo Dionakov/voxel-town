@@ -1,7 +1,7 @@
 @tool
 class_name ItemRegistry extends Object
 
-static var base_dir: String = "res://items"
+static var base_dir: String = "res://items/data"
 
 static var items: Dictionary[StringName, ItemDefinition]
 
