@@ -171,6 +171,9 @@ func _break_block() -> void:
 	if _looking_at.no_hit:
 		return
 	var block: BlockType = BlockRegistry.get_type(_world.get_block(_looking_at.position))
+	# Nodes never break (11.4 mines them in cycles instead).
+	if BlockRegistry.is_node_part(block.id):
+		return
 	for stack: ItemStack in BreakRules.roll_drops(block, selected_tool(), _drop_rng):
 		var lost: int = inventory.add(stack.item, stack.count)
 		if lost > 0:

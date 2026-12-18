@@ -20,6 +20,9 @@ const NODE_FILLER_ID: int = 8
 var air_count: int
 ## True when every padding block is opaque: nothing inside can be seen, so there is nothing to mesh.
 var is_enclosed: bool
+## Local positions of the resource node anchors inside the chunk (not the padding): the chunk
+## that owns the anchor shows the boulder. Set by the generator, never changed after.
+var node_anchors: Array[Vector3i] = []
 
 static func coords_to_index(coords: Vector3i) -> int:
 	return coords.y + 1 + ((coords.x + 1) * DATA_SIZE) + ((coords.z + 1) * DATA_SIZE * DATA_SIZE);
@@ -38,7 +41,9 @@ func _init(all_blocks: PackedByteArray, air_count: int, is_enclosed: bool):
 	self.is_enclosed = is_enclosed
 
 func duplicate() -> ChunkData:
-	return ChunkData.new(blocks.duplicate(), air_count, is_enclosed)
+	var copy: ChunkData = ChunkData.new(blocks.duplicate(), air_count, is_enclosed)
+	copy.node_anchors = node_anchors.duplicate()
+	return copy
 
 func is_empty() -> bool:
 	return air_count == ChunkData.CHUNK_BLOCK_COUNT

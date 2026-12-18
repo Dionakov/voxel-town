@@ -37,8 +37,12 @@ static func apply_edits(data: ChunkData, edits_around: Dictionary[Vector3i, Dict
 		for index: int in chunk_edits:
 			# The neighbor's local x = 15 is this chunk's x = -1.
 			var local_position: Vector3i = edit_index_to_local(index) + offset_blocks
-			if local_position == local_position.clampi(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE - 1):
-				data.set_block(local_position, chunk_edits[index])
+			if ChunkData.are_coords_out_of_bounds(local_position):
+				continue
+			# Nodes are permanent: an old edit where a node now stands is dropped.
+			if BlockRegistry.is_node_part(data.get_block(local_position)):
+				continue
+			data.set_block(local_position, chunk_edits[index])
 
 ## The whole store, for saving. Don't modify it.
 func get_edits() -> Dictionary[Vector3i, Dictionary]:
@@ -121,8 +125,8 @@ func get_block(block_position: Vector3i) -> int:
 		return ChunkData.AIR_ID
 	return entry.data.get_block(WorldCoords.block_to_local(block_position))
 
-## Returns false (and changes nothing) if the block's chunk isn't loaded.
-## That's normal gameplay (e.g. building above the world), not an error.
+## Returns false (and changes nothing) if the block's chunk isn't loaded, or if the block is
+## part of a resource node. That's normal gameplay (e.g. building above the world), not an error.
 func set_block(block_position: Vector3i, block_id: int) -> bool:
 	var chunk_position: Vector3i = WorldCoords.block_to_chunk(block_position)
 	var entry: ChunkEntry = _entries.get(chunk_position)
@@ -130,8 +134,12 @@ func set_block(block_position: Vector3i, block_id: int) -> bool:
 		return false
 
 	var local_position: Vector3i = WorldCoords.block_to_local(block_position)
-	if entry.data.get_block(local_position) == block_id:
+	var current_id: int = entry.data.get_block(local_position)
+	if current_id == block_id:
 		return true
+	# Nodes are permanent: nothing replaces them.
+	if BlockRegistry.is_node_part(current_id):
+		return false
 
 	_edit(entry, local_position, block_id)
 	_store_edit(chunk_position, local_position, block_id)

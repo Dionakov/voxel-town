@@ -11,6 +11,10 @@ const MAX_TRUNK_HEIGHT: int = 6
 const MAX_TREE_HEIGHT: int = MAX_TRUNK_HEIGHT + 1
 const TREE_REACH: int = ChunkData.PAD_SIZE + CANOPY_RADIUS
 
+## 11.2: one hard-coded node, its footprint across four chunks. 11.5 replaces it.
+const TEST_NODE_COLUMN: Vector2i = Vector2i(15, 15)
+const TEST_NODE_BLOCK_ID: int = 13 # Copper node - Normal
+
 class TreePlan:
 	var base: Vector3i
 	var trunk_height: int
@@ -91,10 +95,11 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 	var chunk_start: Vector3i = chunk_position * ChunkData.CHUNK_SIZE
 	var chunk_end: Vector3i = (chunk_position + Vector3i.ONE) * ChunkData.CHUNK_SIZE - Vector3i.ONE
 
-	# Chunk is above highest tree: just air
+	# Chunk is above highest tree: just air. A node's top layer is at the surface, lower than a tree.
 	if chunk_start.y > MAX_HEIGHT + ChunkData.PAD_SIZE + MAX_TREE_HEIGHT:
 		return empty_chunk
-	# Chunk max is below sea level - layers count other than stone: just stone
+	# Chunk max is below sea level - layers count other than stone: just stone. A node's bottom
+	# layer replaces the top ground block, which is never stone this low.
 	if chunk_end.y < MIN_HEIGHT - ChunkData.PAD_SIZE:
 		return stone_chunk
 
@@ -118,11 +123,46 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 				var solid_count: int = clampi(terrain_height - chunk_start.y, 0, ChunkData.CHUNK_SIZE)
 				air_count += ChunkData.CHUNK_SIZE - solid_count
 
+	# Nodes before trees: they overwrite the terrain, and trees only write over air.
+	var node_anchors: Array[Vector3i] = []
+	air_count -= _place_nodes(blocks, chunk_start, node_anchors)
 	air_count -= _place_trees(blocks, chunk_start)
 
 	var data: ChunkData = ChunkData.new(blocks, air_count, false)
+	data.node_anchors = node_anchors
 	data.is_enclosed = ChunkData.compute_is_enclosed(data)
 	return data
+
+## Writes every node touching the chunk, and lists the anchors inside it in node_anchors.
+## Returns how many air blocks inside the chunk were filled.
+func _place_nodes(blocks: PackedByteArray, chunk_start: Vector3i, node_anchors: Array[Vector3i]) -> int:
+	var anchor: Vector3i = _get_node_anchor(TEST_NODE_COLUMN)
+	var local_anchor: Vector3i = anchor - chunk_start
+	if ChunkData.is_inside_chunk(local_anchor):
+		node_anchors.append(local_anchor)
+	return _put_node(blocks, local_anchor, TEST_NODE_BLOCK_ID)
+
+## The anchor of a node whose footprint starts at this column: on the lowest of its columns'
+## surfaces, one block down (the bottom layer replaces the top ground blocks).
+func _get_node_anchor(column: Vector2i) -> Vector3i:
+	var ground: int = MAX_HEIGHT + 1
+	for dz: int in NodeFootprint.SIZE.z:
+		for dx: int in NodeFootprint.SIZE.x:
+			ground = mini(ground, get_surface_height(column.x + dx, column.y + dz))
+	return Vector3i(column.x, ground - 1, column.y)
+
+## Force-writes the footprint (whatever was there), inside the 18³ array only: the anchor block
+## at local_anchor, fillers elsewhere. Returns how many air blocks inside the chunk it filled.
+func _put_node(blocks: PackedByteArray, local_anchor: Vector3i, block_id: int) -> int:
+	var filled: int = 0
+	for cell: Vector3i in NodeFootprint.get_cells(local_anchor):
+		if ChunkData.are_coords_out_of_bounds(cell):
+			continue
+		var index: int = ChunkData.coords_to_index(cell)
+		if blocks[index] == ChunkData.AIR_ID and ChunkData.is_inside_chunk(cell):
+			filled += 1
+		blocks[index] = block_id if cell == local_anchor else ChunkData.NODE_FILLER_ID
+	return filled
 
 func _place_trees(blocks: PackedByteArray, chunk_start: Vector3i) -> int:
 	var first_cell: Vector2i = _get_tree_cell(Vector2i(chunk_start.x, chunk_start.z) - Vector2i.ONE * TREE_REACH)
