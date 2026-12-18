@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://dqpgvty0fha1"]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_sh8qi"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="2_cvj4w"]
+
+[resource]
+script = ExtResource("2_cvj4w")
+id = 8
+name = "Resource node"
+is_solid = true
+particle_color = Color(0.8566162, 0.47003174, 0.30851236, 1.0000101)
+is_chunk_meshed = false
+metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

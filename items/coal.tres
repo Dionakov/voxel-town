@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://cx0f2lj2eu7f"]
+
+[ext_resource type="Texture2D" uid="uid://cc5bpf1rjpuw8" path="res://items/icons/coal.png" id="1_oevel"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="2_a3t63"]
+
+[resource]
+script = ExtResource("2_a3t63")
+id = &"coal"
+display_name = "Coal"
+icon = ExtResource("1_oevel")
+metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

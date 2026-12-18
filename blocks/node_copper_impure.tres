@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://c6tbg4trkqgvr"]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_6gjed"]
+[ext_resource type="Script" uid="uid://b82oexr8mwuyg" path="res://blocks/resource_node_type.gd" id="2_d78jl"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="3_ag5ee"]
+
+[sub_resource type="Resource" id="Resource_2w334"]
+script = ExtResource("1_6gjed")
+item_id = &"copper_ore"
+metadata/_custom_type_script = "uid://b5wwij3urg65k"
+
+[sub_resource type="Resource" id="Resource_y5d4m"]
+script = ExtResource("2_d78jl")
+kind = &"copper"
+crystal_color = Color(0.84851414, 0.42957932, 0.25728515, 1)
+rock_layer = 39
+metadata/_custom_type_script = "uid://b82oexr8mwuyg"
+
+[resource]
+script = ExtResource("3_ag5ee")
+id = 12
+name = "Copper node - Impure"
+is_solid = true
+hardness = 4.0
+face_texture_layers = Dictionary[int, int]({
+0: 21,
+1: 21,
+2: 21,
+3: 21,
+4: 21,
+5: 21
+})
+particle_color = Color(0.5583332, 0.62634957, 0.60881084, 1.0000101)
+drops = Array[ExtResource("1_6gjed")]([SubResource("Resource_2w334")])
+tool_kind = 1
+needs_tool = true
+resource_node = SubResource("Resource_y5d4m")
+is_chunk_meshed = false
+metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://bbe13nnhn3llp"]
+
+[ext_resource type="Texture2D" uid="uid://c5wf3c1mxgi0a" path="res://items/icons/iron_ore.png" id="1_ri5q5"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="1_vgbwb"]
+
+[resource]
+script = ExtResource("1_vgbwb")
+id = &"iron_ore"
+display_name = "Iron ore"
+icon = ExtResource("1_ri5q5")
+metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

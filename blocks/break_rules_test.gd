@@ -26,6 +26,12 @@ static func run_all() -> int:
 	_run_test("_test_leaves_drop_sticks_about_one_in_five", _test_leaves_drop_sticks_about_one_in_five)
 	_run_test("_test_count_range_and_zero_count", _test_count_range_and_zero_count)
 	_run_test("_test_same_seed_same_rolls", _test_same_seed_same_rolls)
+	_run_test("_test_node_hardness_from_purity", _test_node_hardness_from_purity)
+	_run_test("_test_node_cycle_seconds", _test_node_cycle_seconds)
+	_run_test("_test_node_by_hand_drops_nothing", _test_node_by_hand_drops_nothing)
+	_run_test("_test_node_with_pickaxe_drops_one_ore", _test_node_with_pickaxe_drops_one_ore)
+	_run_test("_test_registered_anchors", _test_registered_anchors)
+	_run_test("_test_registered_filler", _test_registered_filler)
 	return _failures
 
 
@@ -135,6 +141,101 @@ static func _test_same_seed_same_rolls() -> bool:
 		second.append(str(_describe(BreakRules.roll_drops(leaves, _tool(NONE, 1.0), rng_b))))
 	_check("same seed, same rolls", first, second)
 	return true
+
+
+static func _test_node_hardness_from_purity() -> bool:
+	_check_float("impure node hardness", 8.0, _node_block(ResourceNodeType.Purity.IMPURE).hardness)
+	_check_float("normal node hardness", 4.0, _node_block(ResourceNodeType.Purity.NORMAL).hardness)
+	_check_float("pure node hardness", 2.0, _node_block(ResourceNodeType.Purity.PURE).hardness)
+	return true
+
+
+# Design 11, decision 11: seconds per ore, so 2 s = 30 ore/min.
+static func _test_node_cycle_seconds() -> bool:
+	var stone_pickaxe: ToolStats = _item_tool("stone_pickaxe")
+	var steel_pickaxe: ToolStats = _item_tool("steel_pickaxe")
+	var expected: Dictionary[String, Array] = {
+		"node_iron_impure.tres": [4.0, 2.0],
+		"node_iron_normal.tres": [2.0, 1.0],
+		"node_iron_pure.tres": [1.0, 0.5],
+	}
+	for file: String in expected:
+		var node: BlockType = _registered(file)
+		_check_float(file + " with a stone pickaxe", expected[file][0], BreakRules.break_seconds(node, stone_pickaxe))
+		_check_float(file + " with a steel pickaxe", expected[file][1], BreakRules.break_seconds(node, steel_pickaxe))
+	return true
+
+
+static func _test_node_by_hand_drops_nothing() -> bool:
+	var node: BlockType = _registered("node_iron_normal.tres")
+	_check("node by hand", [], _describe(BreakRules.roll_drops(node, _hand(), _rng())))
+	_check("node with an axe", [], _describe(BreakRules.roll_drops(node, _item_tool("stone_axe"), _rng())))
+	_check("node by hand cannot harvest", false, BreakRules.can_harvest(node, _hand()))
+	return true
+
+
+static func _test_node_with_pickaxe_drops_one_ore() -> bool:
+	var rng: RandomNumberGenerator = _rng()
+	for file: String in ["node_iron_normal.tres", "node_copper_pure.tres", "node_coal_impure.tres", "node_limestone_normal.tres"]:
+		var node: BlockType = _registered(file)
+		var ore: StringName = node.drops[0].item_id
+		_check(file + " with a pickaxe", ["%s x1" % ore], _describe(BreakRules.roll_drops(node, _item_tool("stone_pickaxe"), rng)))
+	return true
+
+
+static func _test_registered_anchors() -> bool:
+	var anchors: Array[BlockType] = []
+	var names: Dictionary[String, bool] = {}
+	for type: BlockType in BlockRegistry.block_types:
+		if type.resource_node == null:
+			continue
+		anchors.append(type)
+		names[type.name] = true
+		var label: String = type.resource_path.get_file()
+		_check_float(label + " hardness from purity", type.resource_node.hardness(), type.hardness)
+		_check(label + " needs a pickaxe", [true, PICKAXE], [type.needs_tool, type.tool_kind])
+		_check(label + " is a solid, see-through, unmeshed node part", [true, false, false, true],
+			[type.is_solid, type.is_opaque, type.is_chunk_meshed, BlockRegistry.is_node_part(type.id)])
+		_check(label + " drops its ore once, always", [1, 1, 1, 1.0],
+			[type.drops.size(), type.drops[0].min_count, type.drops[0].max_count, type.drops[0].chance])
+		_check(label + " drops a non-block item", true, ItemRegistry.get_item(type.drops[0].item_id).block == null)
+	_check("12 anchors", 12, anchors.size())
+	_check("anchor names are unique", 12, names.size())
+	return true
+
+
+static func _test_registered_filler() -> bool:
+	var filler: BlockType = BlockRegistry.get_type(ChunkData.NODE_FILLER_ID)
+	_check("filler is a solid, see-through, unmeshed node part", [true, false, false, true],
+		[filler.is_solid, filler.is_opaque, filler.is_chunk_meshed, BlockRegistry.is_node_part(filler.id)])
+	_check("filler has no drops and no resource", [0, null], [filler.drops.size(), filler.resource_node])
+	_check("ordinary blocks are not node parts", false, BlockRegistry.is_node_part(ChunkData.STONE_ID))
+	return true
+
+
+static func _node_block(purity: ResourceNodeType.Purity) -> BlockType:
+	var resource_node: ResourceNodeType = ResourceNodeType.new()
+	resource_node.kind = &"iron"
+	resource_node.purity = purity
+	var block: BlockType = _block(resource_node.hardness(), PICKAXE, true, [_drop(&"iron_ore", 1, 1, 1.0)])
+	block.resource_node = resource_node
+	return block
+
+
+static func _registered(file: String) -> BlockType:
+	for type: BlockType in BlockRegistry.block_types:
+		if type.resource_path.get_file() == file:
+			return type
+	_fail("_registered", "no block type in %s" % file)
+	return null
+
+
+static func _item_tool(item_id: StringName) -> ToolStats:
+	return ItemRegistry.get_item(item_id).tool
+
+
+static func _hand() -> ToolStats:
+	return load("res://items/tool_hand.tres")
 
 
 static func _drop(item_id: StringName, min_count: int, max_count: int, chance: float) -> Drop:

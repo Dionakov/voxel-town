@@ -18,6 +18,8 @@ class_name BlockType extends Resource
 @export var drops: Array[Drop] = []
 @export var tool_kind: ToolStats.Kind
 @export var needs_tool: bool
+@export var resource_node: ResourceNodeType = null
+@export var is_chunk_meshed: bool = true
 
 enum Face {
 	TOP,

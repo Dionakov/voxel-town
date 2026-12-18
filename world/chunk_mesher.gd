@@ -141,6 +141,7 @@ func build_arrays() -> Array:
 	# Locals: much faster than members or static lookups in the hot loop.
 	var blocks: PackedByteArray = _chunk_data.blocks
 	var opaque: PackedByteArray = BlockRegistry.get_opaque_table()
+	var chunk_meshed: PackedByteArray = BlockRegistry.get_chunk_meshed_table()
 	var face_layers: PackedInt32Array = BlockRegistry.get_face_layer_table()
 	var neighbor_offsets: PackedInt32Array = _neighbor_offsets
 
@@ -152,7 +153,7 @@ func build_arrays() -> Array:
 			for y: int in ChunkData.CHUNK_SIZE:
 				var index: int = column_index + y
 				var block_id: int = blocks[index]
-				if block_id == ChunkData.AIR_ID:
+				if block_id == ChunkData.AIR_ID or chunk_meshed[block_id] == 0:
 					continue
 				for face: int in FACE_COUNT:
 					# Face culling: hidden behind an opaque block.

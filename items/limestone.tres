@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://bx1xf7v71xdq6"]
+
+[ext_resource type="Texture2D" uid="uid://bfajc01qw68dn" path="res://items/icons/limestone.png" id="1_ogknq"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="2_jmm6w"]
+
+[resource]
+script = ExtResource("2_jmm6w")
+id = &"limestone"
+display_name = "Limestone"
+icon = ExtResource("1_ogknq")
+metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

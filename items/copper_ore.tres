@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://bsnhh4uxyg7j3"]
+
+[ext_resource type="Texture2D" uid="uid://y6a03mg11r4x" path="res://items/icons/copper_ore.png" id="1_8rn27"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="2_n88tj"]
+
+[resource]
+script = ExtResource("2_n88tj")
+id = &"copper_ore"
+display_name = "Copper ore"
+icon = ExtResource("1_8rn27")
+metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

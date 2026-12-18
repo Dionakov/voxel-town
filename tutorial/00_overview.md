@@ -206,6 +206,11 @@ From Part 5 on, parts are written as **tutorials**: you read a little, do a
 little, check, and move on. There is no separate "concepts" chapter to read
 first. (Parts 1–4 use the older layout, concepts first, then steps.)
 
+From Part 11 on, the **game design decisions** of a part are listed first in
+`tutorial/design/NN_name.md` and validated before the part is written: the
+game comes first, the learning second. When the part and its design file
+disagree, the design file wins.
+
 1. **Goal**: what you'll have at the end, and why it matters for the game.
 2. **What you'll learn**: 3–5 bullets. The one hard idea is named.
 3. **Where you are**: what your code does today, what the part changes,
@@ -311,7 +316,7 @@ res://
 - [x] Part 7: Fog and the final look
 - [x] Part 8: Saving and loading (without 8.6: versions come in Part 11)
 - [x] Part 9: Items and inventory
-- [ ] Part 10: Gathering and tools (10.1 done)
+- [x] Part 10: Gathering and tools
 - [ ] Part 11: Resource nodes
 - [ ] Part 12: Crafting by hand
 - [ ] Part 13: The first workshop

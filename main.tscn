@@ -7,19 +7,19 @@
 [ext_resource type="Script" uid="uid://bm7na3qnyg4in" path="res://world/time_of_day.gd" id="2_kek77"]
 [ext_resource type="Script" uid="uid://bnasxjs0w5hcc" path="res://sun_and_moon.gd" id="3_4c57u"]
 [ext_resource type="PackedScene" uid="uid://4b4sjn03raar" path="res://player/player.tscn" id="3_kek77"]
-[ext_resource type="Resource" uid="uid://csurxaij3y51u" path="res://items/dirt.tres" id="3_yaehf"]
 [ext_resource type="PackedScene" uid="uid://crjdi872j8vlc" path="res://player/first_person_camera.tscn" id="4_4c57u"]
-[ext_resource type="Resource" uid="uid://dwn7emngrrwjy" path="res://items/sand.tres" id="4_074og"]
 [ext_resource type="Resource" uid="uid://c3ih448uwq22o" path="res://items/stone.tres" id="5_cegan"]
 [ext_resource type="Script" uid="uid://bjcmyvbywdm2u" path="res://loading_screen.gd" id="5_efxa6"]
-[ext_resource type="Resource" uid="uid://bgawsslvanaby" path="res://items/log.tres" id="6_82xsv"]
+[ext_resource type="Resource" uid="uid://bbe13nnhn3llp" path="res://items/iron_ore.tres" id="6_a6jrf"]
 [ext_resource type="PackedScene" uid="uid://dhbs6t2fp0bw4" path="res://debug/debug_ui.tscn" id="6_dg77c"]
 [ext_resource type="Material" uid="uid://emtg4mtata77" path="res://world/sky_material.tres" id="6_ycdy4"]
 [ext_resource type="Script" uid="uid://dlkpfju5juulx" path="res://world/player_chunk_outline.gd" id="7_5vw27"]
-[ext_resource type="Resource" uid="uid://b38jiggiqeohe" path="res://items/leaves.tres" id="7_getpj"]
+[ext_resource type="Resource" uid="uid://bsnhh4uxyg7j3" path="res://items/copper_ore.tres" id="7_xuqvo"]
 [ext_resource type="Resource" uid="uid://dfh1lktgopygx" path="res://items/stone_axe.tres" id="8_1u8w0"]
 [ext_resource type="Script" uid="uid://bsn1x1mda23kj" path="res://world/target_block_outline.gd" id="8_5vw27"]
+[ext_resource type="Resource" uid="uid://cx0f2lj2eu7f" path="res://items/coal.tres" id="8_qsp4k"]
 [ext_resource type="Resource" uid="uid://d2jx2o7p20pqf" path="res://items/stone_pickaxe.tres" id="9_0odxb"]
+[ext_resource type="Resource" uid="uid://bx1xf7v71xdq6" path="res://items/limestone.tres" id="9_kq58d"]
 [ext_resource type="PackedScene" uid="uid://bgtjm0mg8y82e" path="res://ui/hotbar.tscn" id="13_yaehf"]
 [ext_resource type="PackedScene" uid="uid://cdc8cleetxldn" path="res://ui/bag_screen.tscn" id="14_074og"]
 [ext_resource type="BoxMesh" uid="uid://d0rnb38g7403e" path="res://player/hand_mesh.tres" id="17_lswn8"]
@@ -149,7 +149,7 @@ world = NodePath("World")
 player = NodePath("Player")
 right_hand = NodePath("FirstPersonCamera/Camera3D/HandAnchor/RightHand")
 spawn_column = Vector2i(6, 6)
-starting_items = Array[ExtResource("2_2cqfq")]([ExtResource("3_yaehf"), ExtResource("4_074og"), ExtResource("5_cegan"), ExtResource("6_82xsv"), ExtResource("7_getpj"), ExtResource("8_1u8w0"), ExtResource("9_0odxb")])
+starting_items = Array[ExtResource("2_2cqfq")]([ExtResource("5_cegan"), ExtResource("8_1u8w0"), ExtResource("9_0odxb"), ExtResource("6_a6jrf"), ExtResource("7_xuqvo"), ExtResource("8_qsp4k"), ExtResource("9_kq58d")])
 world_environment = NodePath("World/WorldEnvironment")
 world_name = "dec16"
 start_fresh = true

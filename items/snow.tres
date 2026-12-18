@@ -1,12 +1,25 @@
-[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://ck5qwkmq5y73w"]
+[gd_resource type="Resource" script_class="ItemDefinition" format=4 uid="uid://ck5qwkmq5y73w"]
 
 [ext_resource type="Resource" uid="uid://b1dwkuhlcqaje" path="res://blocks/snow.tres" id="1_30h6x"]
 [ext_resource type="Texture2D" uid="uid://dix1ne4hbk1oh" path="res://items/icons/block_tiles.png" id="2_wc1nx"]
 [ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="3_j715q"]
+[ext_resource type="Material" uid="uid://dopoj2qdueopk" path="res://world/chunk_material.tres" id="3_ytioa"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1eokp"]
 atlas = ExtResource("2_wc1nx")
 region = Rect2(384, 640, 128, 128)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_gneil"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAEBCAABAQAAAAAAAAAAAAABAQgAAQEAAAIA/AAAAAAAAQEIAAEBAAAAAAAAAgD8AAEBCAABAQAAAgD8AAAAAAABAQgAAQEAAAIA/AACAPwAAQEIAAEBAAAAAAAAAgD8AAEBCAABAQAAAAAAAAAAAAABAQgAAQEAAAIA/AAAAAAAAQEIAAEBAAAAAAAAAgD8AAEBCAABAQAAAgD8AAAAAAABAQgAAQEAAAIA/AACAPwAAQEIAAEBAAAAAAAAAgD8AAEBCAABAQAAAAAAAAAAAAABAQgAAQEAAAIA/AAAAAAAAQEIAAEBAAAAAAAAAgD8AAEBCAABAQAAAgD8AAAAAAABAQgAAQEAAAIA/AACAPwAAQEIAAEBAAAAAAAAAgD8AAEBCAABAQAAAAAAAAAAAAABAQgAAQEAAAIA/AAAAAAAAQEIAAEBAAAAAAAAAgD8AAEBCAABAQAAAgD8AAAAAAABAQgAAQEAAAIA/AACAPwAAQEIAAEBAAAAAAAAAgD8AAEBCAABAQAAAAAAAAAAAAABAQgAAQEAAAIA/AAAAAAAAQEIAAEBAAAAAAAAAgD8AAEBCAABAQAAAgD8AAAAAAABAQgAAQEAAAIA/AACAPwAAQEIAAEBAAAAAAAAAgD8AAEBCAABAQAAAAAAAAAAAAABAQgAAQEAAAIA/AAAAAAAAQEIAAEBAAAAAAAAAgD8AAEBCAABAQAAAgD8AAAAAAABAQgAAQEAAAIA/AACAPwAAQEIAAEBA"),
+"format": 34359738423,
+"material": ExtResource("3_ytioa"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/")
+}]
 
 [resource]
 script = ExtResource("3_j715q")
@@ -14,4 +27,5 @@ id = &"snow"
 display_name = "Snow"
 icon = SubResource("AtlasTexture_1eokp")
 block = ExtResource("1_30h6x")
+mesh = SubResource("ArrayMesh_gneil")
 metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

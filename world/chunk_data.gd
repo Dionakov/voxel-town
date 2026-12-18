@@ -13,6 +13,7 @@ const DIRT_ID: int = 2
 const GRASS_ID: int = 3
 const LOG_ID: int = 6
 const LEAVES_ID: int = 7
+const NODE_FILLER_ID: int = 8
 
 @export var blocks: PackedByteArray
 ## Number of air blocks inside the chunk (padding not included). Kept up to date by set_block().
