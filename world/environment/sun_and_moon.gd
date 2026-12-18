@@ -37,7 +37,6 @@ func _process(_delta: float) -> void:
 func get_direction_to_light() -> Vector3:
 	return global_basis.z
 
-## Unit vector toward the sun, day or night.
 func get_sun_direction() -> Vector3:
 	return get_direction_to_light() if is_daytime else -get_direction_to_light()
 

@@ -51,7 +51,6 @@ func _jump_velocity() -> float:
 	return sqrt(2 * gravity * jump_height)
 
 func _physics_process(delta: float) -> void:
-	# Look direction raycast
 	var new_looking_at: VoxelRaycast.Hit = VoxelRaycast.raycast(camera.global_position, -camera.global_basis.z, reach, func(hit_position: Vector3i) -> bool:
 		return _world.is_solid(hit_position) if _world else false
 	)
@@ -88,7 +87,6 @@ func _handle_input(delta: float) -> void:
 	# Updated every tick, even without the mouse, so a missed press/release edge can't leave it stuck
 	_set_sprinting(can_move and Input.is_action_pressed("sprint"))
 
-	# Movement
 	var input_direction: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var camera_forward: Vector3 = -camera.global_basis.z
 	camera_forward.y = 0.0

@@ -3,8 +3,8 @@ extends Node3D
 
 @export var target: Node3D
 @export var mouse_sensitivity: float = 0.003   # radians turned per pixel of mouse movement
-@export var lowest_angle_degrees: float = -89.0  # looking down from above
-@export var highest_angle_degrees: float = 89.0  # looking up from below
+@export var lowest_angle_degrees: float = -89.0
+@export var highest_angle_degrees: float = 89.0
 @export var fov: float = 75
 @export var sprint_fov: float = 85
 @export var fov_transition_speed: float = 80

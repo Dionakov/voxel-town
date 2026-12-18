@@ -1,6 +1,4 @@
 class_name World extends Node3D
-## The voxel world as the rest of the game sees it: blocks (get_block, set_block, is_solid),
-## biomes, and whether the area around the focus (the player's chunk) is ready.
 ## The work is delegated:
 ## - ChunkMap: the chunk entries, and block access across chunks
 ## - ChunkStreamer: which chunks should exist around the focus
@@ -8,17 +6,15 @@ class_name World extends Node3D
 ## - ChunkPresenter (the "Chunks" child): finished jobs -> meshes, collision and nodes
 ## World doesn't know the player: Main gives it a focus with start() and set_focus_chunk().
 
-## World height in chunks: chunk layers 0 to WORLD_HEIGHT - 1.
+## In chunks.
 const WORLD_HEIGHT: int = 8
 
-## The area around the focus isn't ready: no collision under the player yet.
 signal area_loading
 ## The focus chunk and the one below it are ready.
 signal area_ready(world: World)
-## Forwarded from ChunkQueue every second, for the debug overlay.
 signal job_stats(average_duration_us_per_type: Dictionary[ChunkJob.Type, float], completed_per_second_per_type: Dictionary[ChunkJob.Type, float])
 
-## View distance, in chunks.
+## In chunks.
 @export var load_radius: int = 8
 ## Chunks are unloaded this many chunks beyond load_radius (hysteresis: stepping back and forth
 ## across a border doesn't unload and reload a row each time).
@@ -32,7 +28,6 @@ signal job_stats(average_duration_us_per_type: Dictionary[ChunkJob.Type, float],
 ## Main-thread time per frame for applying finished jobs (add_child, first use of collision).
 ## At least one result is applied per frame.
 @export var apply_budget_usec: int = 2000
-## Main-thread time per frame for scanning the view circle after a border crossing.
 @export var scan_budget_usec: int = 1500
 
 var is_loading: bool:
@@ -52,7 +47,7 @@ var _map: ChunkMap = ChunkMap.new()
 var _queue: ChunkQueue = ChunkQueue.new()
 var _streamer: ChunkStreamer
 var _presenter: ChunkPresenter
-## The player's chunk. The streamer's center only follows its column.
+## The streamer's center only follows its column.
 var _focus_chunk: Vector3i
 
 func _init() -> void:
@@ -73,24 +68,21 @@ func _exit_tree() -> void:
 	# Running tasks still use our jobs and the generator: wait for them before we're freed.
 	_queue.wait_for_all()
 
-## A new or loaded world: the seed and the player's edits. Call once, before start() and
-## before get_spawn_position() / get_biome().
+## Call once, before start(), get_spawn_position() and get_biome().
 func setup(new_terrain_seed: int, edits: Dictionary[Vector3i, Dictionary]) -> void:
 	terrain_seed = new_terrain_seed
 	terrain_generator = TerrainGenerator.new(terrain_seed)
 	_map.set_edits(edits)
 	_streamer = ChunkStreamer.new(_map, _queue, terrain_generator, load_radius, load_radius + unload_radius_delta, WORLD_HEIGHT)
 
-## The edit store, for saving. Don't modify it.
+## For saving. Don't modify it.
 func get_edits() -> Dictionary[Vector3i, Dictionary]:
 	return _map.get_edits()
 
-## Changes on every edit: compare to tell whether there's something new to save.
 func get_edit_revision() -> int:
 	return _map.get_edit_revision()
 
-## Loads the area around focus_block_position. Behind the loading screen, so the first scan
-## isn't spread over frames.
+## Behind the loading screen, so the first scan isn't spread over frames.
 func start(focus_block_position: Vector3i) -> void:
 	if _streamer == null:
 		push_error("World.start() called before World.setup()")
@@ -100,8 +92,6 @@ func start(focus_block_position: Vector3i) -> void:
 	_streamer.start(_focus_chunk)
 	_streamer.continue_scan(1 << 62)
 
-## Call when the player enters another chunk. Moves the loaded area when the column changes,
-## and raises is_loading when the player outruns the loading.
 func set_focus_chunk(chunk_position: Vector3i) -> void:
 	_focus_chunk = chunk_position
 	var center: Vector3i = _streamer.get_center()
@@ -110,8 +100,7 @@ func set_focus_chunk(chunk_position: Vector3i) -> void:
 	if not _is_area_ready():
 		is_loading = true
 
-## Where the player's feet go to stand on the surface of this column. Uses the generator,
-## not the chunks, so it works before anything is loaded.
+## Uses the generator, not the chunks, so it works before anything is loaded.
 func get_spawn_position(column: Vector2i) -> Vector3i:
 	return Vector3i(column.x, 1 + terrain_generator.get_surface_height(column.x, column.y), column.y)
 
@@ -134,7 +123,6 @@ func is_solid(block_position: Vector3i) -> bool:
 func get_chunk_entry(chunk_position: Vector3i) -> ChunkEntry:
 	return _map.get_entry(chunk_position)
 
-## Cheap: fine to call every frame.
 func get_queue_stats() -> Dictionary:
 	return {
 		"pending": _queue.get_pending_count(),

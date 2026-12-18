@@ -22,4 +22,3 @@ func apply_arrays(arrays: Array) -> void:
 	if not arrays.is_empty():
 		shape.set_faces(arrays[Mesh.ARRAY_VERTEX])
 	$StaticBody3D/CollisionShape3D.shape = shape
-	#mesh.surface_set_material(0, culling_material)

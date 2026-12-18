@@ -27,7 +27,6 @@ func _apply_player_input() -> void:
 
 	apply_central_force(move_direction * speed * mass)
 
-	# Jump only from the water, so you can't jump again in mid-air.
 	if Input.is_action_just_pressed("jump"):
 		# Set the upward speed directly (impulse = mass x change in speed),
 		# so a jump is the same height whether the ball was bobbing up or down.

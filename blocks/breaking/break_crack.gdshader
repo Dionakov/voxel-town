@@ -10,7 +10,6 @@ uniform float shake_start = 0.9;      // final 10%
 uniform float shake_amount = 0.003;   // 3 mm (1 unit = 1 m)
 uniform float shake_rate = 30.0;      // new offset this many times per second
 
-// Generates a pseudo random value between 0.0 and 1.0
 float random(vec2 uv) {
     return fract(sin(dot(uv.xy,
         vec2(12.9898,78.233))) * 43758.5453123);
@@ -38,5 +37,4 @@ void fragment() {
 	float order = 1.0 - step(progress, order_noise);
 	ALBEDO = albedo;
 	ALPHA = edge * order;
-	//ALBEDO = vec3(edges_noise);
 }

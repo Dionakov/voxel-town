@@ -104,7 +104,6 @@ func add(item: ItemDefinition, count: int) -> int:
 	assert(count >= 0)	
 	
 	var remaining: int = count
-	## First, fill existing stacks
 	for i: int in SLOTS_COUNT:
 		if remaining == 0:
 			return 0
@@ -118,7 +117,6 @@ func add(item: ItemDefinition, count: int) -> int:
 			items_added.emit(i, to_add)
 			remaining -= to_add
 
-	## Then, fill empty slots
 	for i: int in SLOTS_COUNT:
 		if remaining == 0:
 			return 0
@@ -152,7 +150,6 @@ func count_of(item: ItemDefinition) -> int:
 			count += slot.count
 	return count
 
-## Changes on every change of slots, selection or held stack: compare it to know whether to save.
 func get_revision() -> int:
 	return _revision
 

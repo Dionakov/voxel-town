@@ -1,15 +1,13 @@
 class_name ThirdPersonCamera
 extends Node3D
-## Follows a target and orbits around it with the mouse.
 ## Scene layout: ThirdPersonCamera (this) > SpringArm3D > Camera3D
 ## This node sits on the target and rotates; the SpringArm3D holds the camera
 ## at a distance behind it and pulls it closer if something is in the way.
-## Esc releases the mouse, clicking the game window captures it again.
 
 @export var target: Node3D
 @export var mouse_sensitivity: float = 0.003   # radians turned per pixel of mouse movement
-@export var lowest_angle_degrees: float = -70.0  # looking down from above
-@export var highest_angle_degrees: float = 15.0  # looking up from below
+@export var lowest_angle_degrees: float = -70.0
+@export var highest_angle_degrees: float = 15.0
 @export var follow_smoothing: float = 12.0  # higher = camera sticks closer to the target
 
 var horizontal_angle: float = 0.0  # left/right turn (yaw), in radians

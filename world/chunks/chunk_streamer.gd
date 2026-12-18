@@ -1,7 +1,5 @@
 class_name ChunkStreamer extends RefCounted
-## Decides which chunks should exist around a center chunk: loads the view circle nearest
-## first, unloads beyond the unload radius (hysteresis: stepping back and forth across a
-## border doesn't unload and reload a row each time). Doesn't touch nodes or block data.
+## Doesn't touch nodes or block data.
 
 var _map: ChunkMap
 var _queue: ChunkQueue
@@ -16,7 +14,6 @@ var _unload_column_offsets: Array[Vector2i] = []
 ## Progress of the scan of the view circle: next column offset index, -1 when done.
 var _scan_index: int = -1
 var _scan_layers: Array[int] = []
-## Waiting jobs found by the scan so far, nearest first.
 var _scan_jobs: Array[ChunkJob] = []
 
 func _init(map: ChunkMap, queue: ChunkQueue, generator: TerrainGenerator, load_radius: int, unload_radius: int, world_height: int) -> void:
@@ -89,7 +86,6 @@ func _unload_ring(old_center: Vector3i, new_center: Vector3i) -> void:
 		for layer: int in _world_height:
 			_map.remove(Vector3i(column.x, layer, column.y))
 
-## Chunk layers ordered from the center's layer outward.
 func _get_layers_by_distance(center_y: int) -> Array[int]:
 	var layers: Array[int] = []
 	layers.assign(range(_world_height))

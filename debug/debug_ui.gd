@@ -53,7 +53,6 @@ func _process(delta: float) -> void:
 	if visible:
 		_update_text()
 
-## Every second, publishes the longest frame of that second, then starts a new window.
 ## FPS is an average and hides a single slow frame; this number shows it.
 func _track_worst_frame(delta: float) -> void:
 	_worst_frame_seconds_in_window = maxf(_worst_frame_seconds_in_window, delta)

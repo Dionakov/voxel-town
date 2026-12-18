@@ -4,9 +4,9 @@ class_name ChunkData extends RefCounted
 const CHUNK_SIZE: int = 16
 const PAD_SIZE: int = 1 # number of rows/cols of blocks around the chunk belonging to neighbors, per side par axis
 const DATA_SIZE: int = CHUNK_SIZE + 2 * PAD_SIZE
-const CHUNK_BLOCK_COUNT: int = CHUNK_SIZE * CHUNK_SIZE * CHUNK_SIZE # number of blocks belonging to the chunk
-const DATA_BLOCK_COUNT: int = DATA_SIZE * DATA_SIZE * DATA_SIZE # number of blocks including neighboring chunks
-const NEIGHBOR_BLOCK_COUNT: int = DATA_BLOCK_COUNT - CHUNK_BLOCK_COUNT # number of blocks belonging to the neighbors
+const CHUNK_BLOCK_COUNT: int = CHUNK_SIZE * CHUNK_SIZE * CHUNK_SIZE
+const DATA_BLOCK_COUNT: int = DATA_SIZE * DATA_SIZE * DATA_SIZE
+const NEIGHBOR_BLOCK_COUNT: int = DATA_BLOCK_COUNT - CHUNK_BLOCK_COUNT
 const AIR_ID: int = 0
 const STONE_ID: int = 1
 const DIRT_ID: int = 2

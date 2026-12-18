@@ -25,7 +25,6 @@ var running_jobs: Array[ChunkJob] = []
 var _stats_window_left_seconds: float = STATS_WINDOW_SECONDS
 var _completed_in_window: Array[ChunkJob] = []
 
-## Loads a new chunk. Waits in the queue, nearest first. edits_around: see ChunkMap.get_edits_around().
 func generate_and_mesh_chunk(chunk: ChunkEntry, terrain_generator: TerrainGenerator, edits_around: Dictionary[Vector3i, Dictionary]) -> void:
 	chunk.state = ChunkEntry.State.GENERATING
 	_queue_job(chunk, ChunkJob.GenerateAndMesh.new(terrain_generator, edits_around))
@@ -58,7 +57,6 @@ func wait_for_all() -> void:
 	pending_jobs.clear()
 	_high_priority_pending.clear()
 
-## Takes the next job to run, skipping the ones already started or cancelled. Null if none.
 func _pop_next_job() -> ChunkJob:
 	while not _high_priority_pending.is_empty():
 		var job: ChunkJob = _high_priority_pending.pop_front()

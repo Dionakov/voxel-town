@@ -1,7 +1,4 @@
 class_name Main extends Node3D
-## Wires the game together: loads or creates the world, puts the player in it, tells the world
-## where the player is, respawns a player who fell out, sets the fog from the view distance,
-## and saves (quicksave, autosave, on quit) through WorldSave.
 
 var hillside_transform: ScreenshotTransform = preload("res://debug/screenshot_hillside.tres")
 var horizon_transform: ScreenshotTransform = preload("res://debug/screenshot_horizon.tres")
@@ -10,10 +7,8 @@ var corner_transform: ScreenshotTransform = preload("res://debug/screenshot_corn
 @export var world: World
 @export var player: Player
 @export var right_hand: RightHand
-## Column (x, z) where the player starts and respawns. The height comes from the terrain.
 @export var spawn_column: Vector2i = Vector2i.ZERO
 @export var starting_items: Array[ItemDefinition]
-## Respawn when the player's chunk is below this layer (they fell out of the world).
 @export var respawn_below_chunk_y: int = -20
 @export var world_environment: WorldEnvironment
 
@@ -35,7 +30,6 @@ var _spawn_position: Vector3i
 var _world_save: WorldSave
 ## False when a save exists but couldn't be read: never overwrite it with a new world.
 var _can_save: bool = true
-## State at the last save, to skip autosaves when nothing changed.
 var _saved_edit_revision: int = -1
 var _saved_inventory_revision: int = -1
 var _saved_player_position: Vector3

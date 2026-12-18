@@ -53,7 +53,6 @@ static func raycast(start: Vector3, direction: Vector3, max_distance: float, hit
 
 	for i: int in MAX_ITERATIONS:
 		var closest_direction: int = distance_to_next.min_axis_index()
-		# check if beyond reach
 		if distance_to_next[closest_direction] > max_distance:
 			return Hit.build_no_hit()
 

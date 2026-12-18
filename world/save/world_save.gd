@@ -8,7 +8,6 @@ const WORLDS_DIR: String = "user://worlds"
 const WORLD_FILE: String = "world.json"
 const EDITS_FILE: String = "edits.bin"
 
-## What Main hands over to save, and gets back from load.
 class State:
 	var terrain_seed: int
 	var day: int = 1

@@ -17,7 +17,6 @@ const COLLISION_HALF_SIZE: int = 4
 var shader_material: ShaderMaterial
 ## Color of the block being broken; each burst is emitted with it and keeps it.
 var _burst_color: Color = Color.WHITE
-## Outward normal of the face the player is looking at.
 var _face_normal: Vector3i = Vector3i.BACK
 
 var _world: World

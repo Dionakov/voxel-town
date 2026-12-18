@@ -1,6 +1,5 @@
 @tool
 class_name SpriteMesher extends RefCounted
-## Extrudes a flat item sprite (tools, sticks...) into a thin 3D mesh.
 
 const ALPHA_THRESHOLD: float = 0.5
 const THICKNESS: float = 4.0

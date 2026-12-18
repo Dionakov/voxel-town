@@ -1,6 +1,5 @@
 @abstract class_name ChunkJob extends RefCounted
 
-## GENERATE_AND_MESH loads a chunk; MESH rebuilds it after an edit.
 enum Type { GENERATE_AND_MESH, MESH }
 
 ## Rules: the worker only reads the job's inputs (set before it starts, never changed after)
@@ -9,12 +8,10 @@ enum Type { GENERATE_AND_MESH, MESH }
 
 var type: Type
 var task_id: int = -1
-## Set on the main thread when handed to the pool (or run, without threads).
 var is_started: bool = false
 ## Only position is read on the worker (it never changes). Everything else stays on the main thread.
 var chunk: ChunkEntry
 var chunk_position: Vector3i
-## Player edits: started immediately, ahead of the queue.
 var is_high_priority: bool = false
 ## Debug: sleep at the end of run(), to make races easy to reproduce (see World.artificial_job_delay_ms).
 var artificial_delay_ms: int = 0
@@ -22,7 +19,7 @@ var duration_us: int
 
 # Outputs. Plain data only: the main thread turns them into a mesh, a shape and a node.
 var result_data: ChunkData
-## Surface arrays from ChunkMesher.build_arrays(); empty = nothing to draw.
+## Empty = nothing to draw.
 var result_arrays: Array = []
 ## ChunkEntry.version the result was built from.
 var data_version: int = 0
@@ -44,7 +41,6 @@ func discard() -> void:
 	result_arrays = []
 	result_data = null
 
-## Re-mesh after an edit.
 class MeshNode extends ChunkJob:
 	## Snapshot taken on the main thread when the job is queued.
 	var _data: ChunkData

@@ -1,6 +1,5 @@
 class_name ChunkMap extends RefCounted
-## Every chunk the world knows about, by chunk position, and block access across chunks.
-## Owns the entries and the set of edited chunks waiting for a re-mesh. Main thread only.
+## Main thread only.
 
 var _entries: Dictionary[Vector3i, ChunkEntry] = {}
 
@@ -9,9 +8,7 @@ var _entries: Dictionary[Vector3i, ChunkEntry] = {}
 ## copies in the neighbors' padding are derived from it. The inner dictionaries are never
 ## modified in place (copy, change, replace), so a job can hold them without a Mutex.
 var _edits: Dictionary[Vector3i, Dictionary] = {}
-## Incremented on every recorded edit: tells the autosave whether anything changed.
 var _edit_revision: int = 0
-## Edited chunks waiting for a re-mesh. A set, so nobody scans every entry each frame.
 var _dirty: Dictionary[ChunkEntry, bool] = {}
 
 ## Edit index: 0..4095 over the 16³ chunk. Not ChunkData.coords_to_index(), which indexes the
@@ -27,8 +24,7 @@ static func edit_index_to_local(index: int) -> Vector3i:
 	var z: int = index / (ChunkData.CHUNK_SIZE * ChunkData.CHUNK_SIZE)
 	return Vector3i(x, y, z)
 
-## Applies to data (the 18³ array of the chunk at offset zero) its own edits and the neighbors'
-## edits that fall in its padding. edits_around comes from get_edits_around().
+## Also applies the neighbors' edits that fall in data's padding.
 ## Pure function on its arguments: safe on a worker. data must be the caller's own copy.
 static func apply_edits(data: ChunkData, edits_around: Dictionary[Vector3i, Dictionary]) -> void:
 	for offset: Vector3i in edits_around:
@@ -44,11 +40,11 @@ static func apply_edits(data: ChunkData, edits_around: Dictionary[Vector3i, Dict
 				continue
 			data.set_block(local_position, chunk_edits[index])
 
-## The whole store, for saving. Don't modify it.
+## For saving. Don't modify it.
 func get_edits() -> Dictionary[Vector3i, Dictionary]:
 	return _edits
 
-## Replaces the store (loading). Call before any chunk is queued.
+## Call before any chunk is queued.
 func set_edits(edits: Dictionary[Vector3i, Dictionary]) -> void:
 	_edits = edits
 	_edit_revision += 1
@@ -56,8 +52,8 @@ func set_edits(edits: Dictionary[Vector3i, Dictionary]) -> void:
 func get_edit_revision() -> int:
 	return _edit_revision
 
-## The edits a chunk needs: its own and its 26 neighbors', by offset. References to the inner
-## dictionaries, not copies: they're never modified in place, so this is a valid snapshot.
+## References to the inner dictionaries, not copies: they're never modified in place, so this
+## is a valid snapshot.
 func get_edits_around(chunk_position: Vector3i) -> Dictionary[Vector3i, Dictionary]:
 	var edits_around: Dictionary[Vector3i, Dictionary] = {}
 	if _edits.is_empty():
@@ -92,14 +88,11 @@ func get_entries() -> Array[ChunkEntry]:
 	entries.assign(_entries.values())
 	return entries
 
-## Creates the entry of a chunk that isn't loaded yet. The caller queues its job.
 func add(chunk_position: Vector3i) -> ChunkEntry:
 	var entry: ChunkEntry = ChunkEntry.new(chunk_position)
 	_entries[chunk_position] = entry
 	return entry
 
-## Forgets a chunk: frees its node and marks it unloaded, so its waiting jobs are skipped
-## and the results of its running jobs are dropped.
 func remove(chunk_position: Vector3i) -> void:
 	var entry: ChunkEntry = _entries.get(chunk_position)
 	if entry == null:
@@ -137,15 +130,13 @@ func set_block(block_position: Vector3i, block_id: int) -> bool:
 	var current_id: int = entry.data.get_block(local_position)
 	if current_id == block_id:
 		return true
-	# Nodes are permanent: nothing replaces them.
 	if BlockRegistry.is_node_part(current_id):
 		return false
 
 	_edit(entry, local_position, block_id)
 	_store_edit(chunk_position, local_position, block_id)
 
-	# The block is also in the padding of every neighbor touching it: 1 on a face, 3 on an edge,
-	# 7 on a corner. Diagonal neighbors don't matter for face culling but will for ambient occlusion.
+	# The block is also in the padding of every neighbor touching it: 1 on a face, 3 on an edge, 7 on a corner.
 	for offset: Vector3i in _get_neighbor_offsets(local_position):
 		var neighbor: ChunkEntry = _entries.get(chunk_position + offset)
 		# Missing: above/below the world or not loaded. The store has the edit for when it loads.
@@ -183,8 +174,7 @@ func _edit(entry: ChunkEntry, local_position: Vector3i, block_id: int) -> void:
 	entry.set_block(local_position, block_id)
 	_dirty[entry] = true
 
-## Offsets of the neighbor chunks whose padding contains this local position (not including
-## the chunk itself): -1 on an axis where it's at 0, +1 where it's at CHUNK_SIZE - 1.
+## Offsets of the neighbor chunks whose padding contains this local position.
 static func _get_neighbor_offsets(local_position: Vector3i) -> Array[Vector3i]:
 	var offsets_per_axis: Array[PackedInt32Array] = []
 	for axis: int in 3:

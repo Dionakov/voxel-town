@@ -14,7 +14,6 @@ func update(delta: float, target: Vector3i, block_id: int, tool: ToolStats) -> b
 	if not block_type:
 		self.block_type = BlockRegistry.get_type(block_id)
 
-	## New target
 	if self.block_type.id != block_id or self.target != target:
 		self.block_type = BlockRegistry.get_type(block_id)
 		self.target = target

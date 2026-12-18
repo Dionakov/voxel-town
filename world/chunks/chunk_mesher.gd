@@ -1,6 +1,5 @@
 @tool
 class_name ChunkMesher extends RefCounted
-## Builds the surface arrays of one chunk: one quad per visible face, with baked vertex
 
 ## Debug (chunk lab): false = always split quads along the same diagonal (Part 4.3).
 ## Static, so the lab can flip it without threading a parameter through Chunk and the jobs.
@@ -30,7 +29,6 @@ const CORNERS: PackedVector3Array = [
 	Vector3(1, 1, 0),
 	Vector3(1, 0, 0),
 ]
-## UV of each corner. Identical for every face.
 const CORNER_UVS: PackedVector2Array = [
 	Vector2(0, 1),
 	Vector2(0, 0),
@@ -116,8 +114,6 @@ static func vertex_ao(side1: bool, side2: bool, corner: bool) -> int:
 		return 0
 	return 3 - (int(side1) + int(side2) + int(corner))
 
-# State of one build_arrays() call: the chunk being meshed and the output arrays.
-# Each array is one "column" of per-vertex data: index i in each one belongs to vertex i.
 var _chunk_data: ChunkData
 var _vertices: PackedVector3Array = PackedVector3Array()
 var _normals: PackedVector3Array = PackedVector3Array()
@@ -156,7 +152,6 @@ func build_arrays() -> Array:
 				if block_id == ChunkData.AIR_ID or chunk_meshed[block_id] == 0:
 					continue
 				for face: int in FACE_COUNT:
-					# Face culling: hidden behind an opaque block.
 					if opaque[blocks[index + neighbor_offsets[face]]] == 1:
 						continue
 					_add_face(Vector3(x, y, z), index, face, face_layers[block_id * FACE_COUNT + face], blocks, opaque)

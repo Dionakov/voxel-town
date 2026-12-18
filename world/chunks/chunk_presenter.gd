@@ -1,11 +1,9 @@
 class_name ChunkPresenter extends Node3D
-## Turns finished chunk jobs into what's on screen: data, mesh, collision and nodes.
 ## The only place that creates chunk nodes: they're its children. Main thread only.
 
 const CHUNK_SCENE: PackedScene = preload("res://world/chunks/chunk.scn")
 
 var _map: ChunkMap
-## Finished jobs not applied yet (over the frame budget).
 var _waiting: Array[ChunkJob] = []
 
 func _init(map: ChunkMap) -> void:
@@ -24,7 +22,6 @@ func get_waiting_count() -> int:
 func add_results(jobs: Array[ChunkJob]) -> void:
 	_waiting.append_array(jobs)
 
-## Applies finished jobs until budget_usec is spent; the rest waits for the next frame.
 ## At least one is applied per frame.
 func apply(budget_usec: int) -> void:
 	if _waiting.is_empty():
@@ -58,7 +55,7 @@ func _on_chunk_loaded(job: ChunkJob) -> void:
 	if entry.has_stale_edits:
 		_map.apply_late_edits(entry)
 
-## Re-mesh after an edit. Every edit queues its own job, so only the newest result matters.
+## Every edit queues its own job, so only the newest result matters.
 func _on_chunk_remeshed(job: ChunkJob) -> void:
 	var entry: ChunkEntry = job.chunk
 	if job.data_version <= entry.meshed_version:

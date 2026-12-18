@@ -1,5 +1,4 @@
 class_name ChunkEntry extends RefCounted
-# Manages the state of a Chunk
 
 enum State { 
 	# Initial state: its GenerateAndMesh job is waiting or running. No data yet.
@@ -41,7 +40,7 @@ func is_generating() -> bool:
 func has_data() -> bool:
 	return data != null
 
-## First load: data and mesh arrive together. new_node is null when there is nothing to draw.
+## new_node is null when there is nothing to draw.
 func loaded(chunk_data: ChunkData, new_node: Chunk) -> void:
 	data = chunk_data
 	meshed(new_node, version)
@@ -71,7 +70,6 @@ func set_block(local_position: Vector3i, block_id: int) -> void:
 	data.set_block(local_position, block_id)
 	version += 1
 
-## Replaces the data with an edited copy made by the caller.
 func replace_data(new_data: ChunkData) -> void:
 	data = new_data
 	version += 1

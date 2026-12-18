@@ -54,7 +54,6 @@ void sky() {
 	COLOR += sunset_color * sunset_mask;
 
 	if (!AT_CUBEMAP_PASS) {
-		// Stars
 		// The cell only picks WHERE a star goes; the star itself is a round dot of
 		// fixed angular size, so every star looks the same whatever the cube/sphere slice.
 		if (EYEDIR.y > 0.0) {
@@ -74,7 +73,6 @@ void sky() {
 			}
 		} 
 
-		// Sun
 		float eye_sun_angle_cos = dot(EYEDIR, sun_direction);
 		float outer_radius = max(sun_outer_radius, sun_inner_radius);
 		float sun_disk = smoothstep(cos(radians(outer_radius)), cos(radians(sun_inner_radius)), eye_sun_angle_cos);
@@ -84,7 +82,6 @@ void sky() {
 		COLOR += sun_color_final * sun_glow * sun_glow_strength;
 		COLOR = mix(COLOR, sun_color_final, sun_disk);
 
-		// Moon
 		float eye_moon_angle_cos = dot(EYEDIR, moon_direction);
 		outer_radius = max(moon_outer_radius, moon_inner_radius);
 		float moon_disk = smoothstep(cos(radians(outer_radius)), cos(radians(moon_inner_radius)), eye_moon_angle_cos);

@@ -6,7 +6,7 @@ const TILES: CompressedTexture2DArray = preload("res://blocks/textures/spriteshe
 static var base_dir: String = "res://blocks/data"
 
 static var block_types: Array[BlockType]
-## properties per block id (1 or 0), so hot loops (mesher, enclosed check) skip the resource lookup.
+## Properties per block id (1 or 0), so hot loops (mesher, enclosed check) skip the resource lookup.
 static var _opaque_by_id: PackedByteArray
 static var _chunk_meshed_by_id: PackedByteArray
 static var _node_part_by_id: PackedByteArray
@@ -43,10 +43,8 @@ static func _static_init() -> void:
 		for face: BlockType.Face in type.face_texture_layers:
 			_face_layers[type.id * FACE_COUNT + face] = type.face_texture_layers[face]
 
-## Computes and sets certain fields to avoid doing it by hand
 static func _enrich_blocks() -> void:
 	var start_time: int = Time.get_ticks_usec()
-	## Compute particle color as average color
 	for block in block_types:
 		block.particle_color = _compute_avg_color(block)
 		if block.resource_node:

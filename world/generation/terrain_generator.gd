@@ -27,7 +27,6 @@ var _seed: int
 ## Own copies of the noises: setting this generator's seed must not change the shared
 ## resources, or two generators (game, terrain lab, tests) would overwrite each other's seed.
 var _biome_noise: FastNoiseLite
-## Height noise per biome id.
 var _height_noises: Array[FastNoiseLite] = []
 
 static var empty_chunk: ChunkData
@@ -64,7 +63,6 @@ func _get_surface_height_for(biome_value: float, block_x: int, block_z: int) -> 
 		return roundi(_get_biome_height(upper_biome, block_x, block_z))
 	return roundi(lerpf(_get_biome_height(lower_biome, block_x, block_z), _get_biome_height(upper_biome, block_x, block_z), weight))
 
-## Noise with the biome's height curve applied.
 func _get_biome_height(biome: BiomeDefinition, block_x: int, block_z: int) -> float:
 	var raw_height_noise: float = _height_noises[biome.id].get_noise_2d(block_x, block_z)
 	return biome.height_curve.sample(raw_height_noise)
@@ -105,7 +103,6 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 
 	var blocks := PackedByteArray()
 
-	# Number of air blocks, not including neighbors
 	var air_count: int = 0
 	var data_range = range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE)
 	for z in data_range:
@@ -117,8 +114,8 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 			var biome: BiomeDefinition = BiomeRegistry.get_biome_by_value(roundi(biome_value))
 			blocks.append_array(biome.generate(terrain_height, chunk_start.y, block_x, block_z))
 
-			# not a neighbor column
-			if x == clampi(x, 0, ChunkData.CHUNK_SIZE - 1) and z == clampi(z, 0, ChunkData.CHUNK_SIZE - 1):
+			var is_inner_column: bool = x == clampi(x, 0, ChunkData.CHUNK_SIZE - 1) and z == clampi(z, 0, ChunkData.CHUNK_SIZE - 1)
+			if is_inner_column:
 				# Blocks below the surface are solid: count them inside this chunk's 16 layers only.
 				var solid_count: int = clampi(terrain_height - chunk_start.y, 0, ChunkData.CHUNK_SIZE)
 				air_count += ChunkData.CHUNK_SIZE - solid_count
