@@ -1,6 +1,7 @@
 shader_type spatial;
 
-uniform sampler2DArray block_textures : source_color, filter_nearest_mipmap;
+// Repeat: blocks only use UVs 0..1, boulders go past 1.
+uniform sampler2DArray block_textures : source_color, filter_nearest_mipmap, repeat_enable;
 uniform float face_shading_ratio_top = 1.0;
 uniform float face_shading_ratio_left_right = 0.8;
 uniform float face_shading_ratio_front_back = 0.6;
@@ -16,13 +17,21 @@ varying flat int texture_layer;
 // Interpolated on purpose: the gradient across the face is the whole point.
 varying float ambient_occlusion_level; // 0..3
 // flat: the 3 vertices of a triangle share it, so no interpolation error in the comparisons below.
-// Chunks never rotate: model space == world space.
 varying flat vec3 world_space_normal;
+varying flat float tint_variation;
+
+float hash13(vec3 p) {
+	p = fract(p * 0.1031);
+	p += dot(p, p.zyx + 31.32);
+	return fract((p.x + p.y) * p.z);
+}
 
 void vertex() {
 	texture_layer = int(UV2.x);
-	world_space_normal = NORMAL;
+	// Chunks never rotate, but boulders do.
+	world_space_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	ambient_occlusion_level = UV2.y;
+	tint_variation = 1.0 - (hash13(VERTEX) / 15.0);
 }
 
 // Maps an interpolated level (0..3) onto ao_curve, linearly between its 4 points.
@@ -36,7 +45,7 @@ float ao_brightness(float level) {
 
 void fragment() {
 	vec4 texture_color = texture(block_textures, vec3(UV, float(texture_layer)));
-	ALBEDO = texture_color.rgb;
+	ALBEDO = texture_color.rgb * tint_variation;
 	ALPHA = texture_color.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	float ao = ao_brightness(ambient_occlusion_level);
