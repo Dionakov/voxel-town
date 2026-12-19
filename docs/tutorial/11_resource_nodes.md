@@ -88,11 +88,11 @@ data, like blocks and items.
 
 ```
 side view of one node, footprint 2×2×2         block types
-                                                 anchor: "Iron node · Pure"
-      ┌────┬────┐   ← filler  filler   (air)     filler: "Node filler"
+												 anchor: "Iron node · Pure"
+	  ┌────┬────┐   ← filler  filler   (air)     filler: "Node filler"
   ────┼────┼────┼────  ground level              (one shared by every node)
-      │ A  │    │   ← anchor  filler   (ground)
-      └────┴────┘
+	  │ A  │    │   ← anchor  filler   (ground)
+	  └────┴────┘
 ```
 
 - The **anchor** is the node itself: its block type says iron, pure. It
@@ -150,7 +150,7 @@ that must agree should be one number.
 6. `BlockRegistry`:
    - `_enrich_blocks()` sets an anchor's `hardness` from its purity.
    - Two new per-id tables like `_opaque_by_id`: chunk-meshed, and
-     node part (anchor or filler). `is_node_part(id)` reads the second.
+	 node part (anchor or filler). `is_node_part(id)` reads the second.
 7. `ChunkMesher.build_arrays()`: skip blocks that aren't chunk-meshed, next
    to the air test (a table read, no resource lookup in the hot loop).
 8. Tests in `blocks/breaking/break_rules_test.gd`: a normal node with a stone
@@ -185,12 +185,12 @@ trick as 10.1.3's single tree).
 
 ```
 generator (worker)  writes anchor + fillers into the 18³ array, wherever
-                    they fall (padding included), and lists the anchors
-                    that are INSIDE this chunk in ChunkData.node_anchors
+					they fall (padding included), and lists the anchors
+					that are INSIDE this chunk in ChunkData.node_anchors
 ChunkMap            refuses set_block() on node parts; apply_edits() skips
-                    edits that land on them
+					edits that land on them
 ChunkPresenter      for each anchor in node_anchors, adds a boulder
-                    (model + StaticBody3D box) as a child of the chunk node
+					(model + StaticBody3D box) as a child of the chunk node
 ```
 
 - **Where it sits.** Footprint columns `x..x+1`, `z..z+1`. Ground height =
@@ -272,15 +272,20 @@ pure before you even look at the name.
 **How it works.** Built once in code, cached, shared:
 
 ```
-one rock body (same for every node)        + crystals (per anchor block type)
-  3 boxes, overlapping:                       count:  impure 2, normal 4, pure 7
-    big   1.9 × 1.1 × 1.7                     color:  ResourceNodeType.crystal_color
-    two smaller ones on top, offset           pure:   a slight glow (emission)
-  every corner jittered ±0.15
-  (seeded RNG: same rock every time)        each crystal: a thin box (0.14 × 0.5)
-  flat shading: one normal per triangle       with its top 4 corners pulled to a
-                                              point, tilted outwards, on the rock
+one rock body (same shape for every node)  + crystals (per anchor block type)
+  a "lathe": rings of 8 points, stacked       count:  impure 2, normal 4, pure 7
+	y 0.0   the footprint's square × 1.08     color:  ResourceNodeType.crystal_color
+	y 0.5   the footprint's square × 1.02     pure:   a slight glow (emission)
+	y 0.95  between square and round, r 1.0
+	y 1.3   almost round, r 0.75            each crystal: a thin square prism
+	apex    y 1.6, a bit off-center           (0.1–0.18 wide, 0.4–0.65 tall), its
+  radius ±10 %, height ±0.07                  top pulled to a point, sunk into the
+  (seeded RNG: same rock every time)          rock, tilted outwards
+  flat shading: one normal per triangle
 ```
+
+The "footprint's square" ring has radius `1 / max(|cos θ|, |sin θ|)`: 1 on
+the sides, 1.41 on the diagonals, so its 8 points sit on the 2×2 square.
 
 - **Same art rules as the blocks.** The rock uses the chunk material with
   `ChunkMesher`'s vertex layout (UV in blocks, UV2 = texture layer and AO
@@ -288,8 +293,12 @@ one rock body (same for every node)        + crystals (per anchor block type)
   on the triangle's main axis (x/y for a front face, x/z for a top face…),
   in meters: 16 texels per meter, like every block. UVs go past 1, so the
   texture must repeat.
-- **Contact shadow for free.** Rock vertices near the model's base get AO
-  level 1 instead of 3: the chunk shader darkens them like a corner.
+- **Contact shadow for free.** A rock vertex's AO level grows with its
+  height, from 0 at the base to 3 at 0.8: the chunk shader darkens the
+  bottom like a corner.
+- **The chunk shader assumed chunks never rotate**: its face shading reads
+  `NORMAL` as a world normal. A rotated boulder needs
+  `normalize(mat3(MODEL_MATRIX) * NORMAL)` (same result for chunks).
 - **Crystals** are a second surface with a `StandardMaterial3D`: flat
   color, a bit glossy (roughness ~0.3), emission for pure. Fog and sun come
   from the `Environment` for every spatial material, so both surfaces fade
@@ -299,7 +308,10 @@ one rock body (same for every node)        + crystals (per anchor block type)
 - **Sunk half a block.** The model's origin is the center of its base, at
   `anchor + Vector3(1, 0.5, 1)`: the bottom half-block of the rock is in
   the ground, and the rock's base must cover the whole 2×2 at ground level,
-  or you'd see the pit the bottom fillers leave.
+  or you'd see the pit the bottom fillers leave. That's why the two lowest
+  rings are the square itself, and their jitter only pushes them **out**.
+  The collision box moves with it: its center is now at
+  `Vector3(0, 0.5, 0)` in the boulder.
 
 **Your turn**
 
@@ -308,25 +320,35 @@ one rock body (same for every node)        + crystals (per anchor block type)
    with a static cache `Dictionary[int, ArrayMesh]` by block id. Build it
    with `SurfaceTool` (`set_normal()`, `set_uv()`, `set_uv2()`, then
    `add_vertex()`), one call to `commit(mesh)` per surface.
-2. Rock: 3 jittered boxes, each face split in 2 triangles, the normal from
-   `(b - a).cross(c - a).normalized()`. Mind the winding: Godot's front
-   faces are **clockwise**; if the rock looks inside out, swap two
-   vertices.
+2. Rock: the rings, a quad between each pair of rings per sector (2
+   triangles), a fan to the apex. Normal from the cross product of two
+   edges. Mind the winding: Godot's front faces are **clockwise** seen
+   from outside. Rather than getting every quad's order right by hand,
+   give each triangle a point inside the shape and swap two vertices when
+   the cross product points toward it.
 3. Crystals: positions and tilts from a fixed-seed RNG, the same for every
-   boulder, so a pure node has the 4 crystals of a normal one plus 3.
-4. Materials: the rock surface uses `chunk_material.tres`; one crystal
-   material per anchor type, cached. If the rock texture looks smeared at
-   the edges, add `repeat_enable` to the `block_textures` uniform hint in
-   `chunk.gdshader` (blocks only use 0..1, they don't change).
-5. `Boulder`: replace the `BoxMesh` with `BoulderMesher.mesh_boulder()`,
-   the rotation from the anchor's hash. The collision box stays 2×2×2.
+   boulder, so a pure node has the 4 crystals of a normal one plus 3. To
+   put a crystal **on** the rock, cast a ray down through the rock's
+   triangles (`Geometry3D.ray_intersects_triangle()`) and keep the highest
+   hit. Spread them with the golden angle (2.4 rad) around the top.
+4. Materials: the rock surface uses `chunk_material.tres`; the crystals a
+   `StandardMaterial3D` per anchor type (cached with the mesh). Add
+   `repeat_enable` to the `block_textures` uniform hint in `chunk.gdshader`
+   (blocks only use 0..1, they don't change), and the `MODEL_MATRIX` normal.
+5. `Boulder`: takes the anchor's `BlockType` (`ChunkPresenter` reads it
+   from the chunk data), replaces the `BoxMesh` with
+   `BoulderMesher.mesh_boulder()`, rotation from the anchor's hash. The
+   collision box stays 2×2×2.
+6. A lab scene (`dev/labs/boulder_lab.tscn`): the 12 anchors in a grid on
+   a flat ground at surface height. Much faster than walking to the test
+   node for every tweak.
 
 **Check:**
 - Walk around the boulder at noon, at sunset and at night: it's lit like
   the terrain, the rock texture has the same pixel size as the blocks
   around it, no hole at the base.
-- Change the test node to each purity: 2, 4, 7 crystals; the pure one
-  glows a little.
+- In the boulder lab: 2, 4, 7 crystals per row; the pure ones glow a
+  little (not coal: black light is no light).
 - Far away, it fades into the fog with the hills behind it.
 
 <details><summary>Stuck?</summary>
@@ -349,8 +371,8 @@ a block that refuses to break.
 ```
 hold break on any block of the footprint
   target = NodeFootprint.find_anchor(hit)   (a filler resolves to the anchor:
-                                             moving across the boulder doesn't
-                                             reset the progress)
+											 moving across the boulder doesn't
+											 reset the progress)
   BlockBreaker counts to break_seconds(anchor, tool)
   done → roll the anchor's drops, restart the count (don't set air)
 ```
@@ -602,13 +624,13 @@ warning enough?
 - [ ] Twelve node anchors and one filler, with hardness from purity, ore
       items with icons, tested in `BreakRules`
 - [ ] Nodes are boulders that fit the world's look, with crystals that
-      show the resource and the purity
+	  show the resource and the purity
 - [ ] Nodes are permanent: no edit, save or system can replace them
 - [ ] Mining loops forever, with tremble, pop and the HUD name
 - [ ] Placement is deterministic, weighted by biome and distance, with a
-      starter set and no trees in the way
+	  starter set and no trees in the way
 - [ ] Saves carry `format_version` and `generator_version`, old saves
-      load
+	  load
 - [ ] Everything committed
 
 **Next:** Part 12, Crafting by hand. When you're done (or stuck), write

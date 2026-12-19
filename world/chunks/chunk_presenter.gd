@@ -81,4 +81,5 @@ func _build_node(entry: ChunkEntry, arrays: Array, data: ChunkData) -> Chunk:
 func _add_boulders(entry: ChunkEntry) -> void:
 	var chunk_origin: Vector3i = entry.position * ChunkData.CHUNK_SIZE
 	for local_anchor: Vector3i in entry.data.node_anchors:
-		entry.node.add_child(Boulder.new(chunk_origin + local_anchor, local_anchor))
+		var block: BlockType = BlockRegistry.get_type(entry.data.get_block(local_anchor))
+		entry.node.add_child(Boulder.new(chunk_origin + local_anchor, local_anchor, block))

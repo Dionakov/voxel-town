@@ -22,7 +22,7 @@ script = ExtResource("3_aeysj")
 id = 20
 name = "Limestone node - Pure"
 is_solid = true
-hardness = 4.0
+hardness = 2.0
 face_texture_layers = Dictionary[int, int]({
 0: 82,
 1: 82,

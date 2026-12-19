@@ -13,7 +13,7 @@ const TREE_REACH: int = ChunkData.PAD_SIZE + CANOPY_RADIUS
 
 ## 11.2: one hard-coded node, its footprint across four chunks. 11.5 replaces it.
 const TEST_NODE_COLUMN: Vector2i = Vector2i(15, 15)
-const TEST_NODE_BLOCK_ID: int = 13 # Copper node - Normal
+const TEST_NODE_BLOCK_ID: int = 14 # Copper node - Pure
 
 class TreePlan:
 	var base: Vector3i

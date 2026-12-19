@@ -22,7 +22,7 @@ script = ExtResource("3_oacx1")
 id = 14
 name = "Copper node - Pure"
 is_solid = true
-hardness = 4.0
+hardness = 2.0
 face_texture_layers = Dictionary[int, int]({
 0: 21,
 1: 21,

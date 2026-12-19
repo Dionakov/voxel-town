@@ -21,7 +21,7 @@ script = ExtResource("2_rb5cp")
 id = 9
 name = "Iron node - Impure"
 is_solid = true
-hardness = 4.0
+hardness = 8.0
 face_texture_layers = Dictionary[int, int]({
 0: 2,
 1: 2,
