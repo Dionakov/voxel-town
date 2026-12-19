@@ -10,6 +10,8 @@ static var block_types: Array[BlockType]
 static var _opaque_by_id: PackedByteArray
 static var _chunk_meshed_by_id: PackedByteArray
 static var _node_part_by_id: PackedByteArray
+static var _shape_by_id: PackedByteArray
+static var _plant_layers_by_id: Array[PackedInt32Array]
 ## Texture layer per block id and face (block_id * FACE_COUNT + face), same reason.
 static var _face_layers: PackedInt32Array
 
@@ -34,12 +36,21 @@ static func _static_init() -> void:
 	_chunk_meshed_by_id.resize(block_types.size())
 	_node_part_by_id = PackedByteArray()
 	_node_part_by_id.resize(block_types.size())
+	_shape_by_id = PackedByteArray()
+	_shape_by_id.resize(block_types.size())
+	_plant_layers_by_id = []
+	_plant_layers_by_id.resize(block_types.size())
 	_face_layers = PackedInt32Array()
 	_face_layers.resize(block_types.size() * FACE_COUNT)
 	for type: BlockType in block_types:
 		_opaque_by_id[type.id] = 1 if type.is_opaque else 0
 		_chunk_meshed_by_id[type.id] = 1 if type.is_chunk_meshed else 0
 		_node_part_by_id[type.id] = 1 if type.resource_node or type.id == ChunkData.NODE_FILLER_ID else 0
+		_shape_by_id[type.id] = type.shape
+		var plant_layers: PackedInt32Array = PackedInt32Array(type.plant_texture_layers)
+		if plant_layers.is_empty():
+			plant_layers.append(type.face_texture_layers[BlockType.Face.TOP])
+		_plant_layers_by_id[type.id] = plant_layers
 		for face: BlockType.Face in type.face_texture_layers:
 			_face_layers[type.id * FACE_COUNT + face] = type.face_texture_layers[face]
 
@@ -102,6 +113,21 @@ static func get_node_part_table() -> PackedByteArray:
 	if not _node_part_by_id:
 		_static_init()
 	return _node_part_by_id
+
+static func is_plant(id: int) -> bool:
+	return get_shape_table()[id] == BlockType.Shape.CROSS
+
+## Hot loops (mesher): index it with the block id, values are BlockType.Shape.
+static func get_shape_table() -> PackedByteArray:
+	if not _shape_by_id:
+		_static_init()
+	return _shape_by_id
+
+## The texture layers a CROSS block picks from. Never empty.
+static func get_plant_layers(id: int) -> PackedInt32Array:
+	if not _plant_layers_by_id:
+		_static_init()
+	return _plant_layers_by_id[id]
 
 ## Hot loops (mesher): index it with block_id * FACE_COUNT + face.
 static func get_face_layer_table() -> PackedInt32Array:

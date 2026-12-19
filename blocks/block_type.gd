@@ -20,6 +20,17 @@ class_name BlockType extends Resource
 @export var needs_tool: bool
 @export var resource_node: ResourceNodeType = null
 @export var is_chunk_meshed: bool = true
+@export var shape: Shape = Shape.CUBE
+## CROSS only: one is picked per block from its position. Empty = the TOP face layer.
+@export var plant_texture_layers: Array[int] = []
+## Placing a block while aiming at this one replaces it instead of placing next to it.
+@export var is_replaceable: bool = false
+
+enum Shape {
+	CUBE,
+	## Two crossed quads (tall grass): no collision, sways in the wind.
+	CROSS,
+}
 
 enum Face {
 	TOP,

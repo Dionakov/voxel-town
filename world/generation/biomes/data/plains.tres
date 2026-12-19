@@ -3,6 +3,7 @@
 [ext_resource type="Resource" uid="uid://khueesof7mbl" path="res://blocks/data/dirt.tres" id="1_51ga8"]
 [ext_resource type="Script" uid="uid://r7yhetl2kvkw" path="res://world/generation/biomes/biome_definition.gd" id="2_ls2ag"]
 [ext_resource type="Resource" uid="uid://n44ham6qah0q" path="res://blocks/data/grass.tres" id="3_r855j"]
+[ext_resource type="Resource" uid="uid://der0wic6fkb55" path="res://blocks/data/tall_grass.tres" id="4_tgrs"]
 
 [sub_resource type="Curve" id="Curve_h68sp"]
 _limits = [64.0, 90.0, -0.86, 0.79]
@@ -25,4 +26,6 @@ below_block = ExtResource("1_51ga8")
 below_block_layers = 2
 height_noise = SubResource("FastNoiseLite_51ga8")
 tree_density = 0.1
+ground_plant = ExtResource("4_tgrs")
+ground_plant_density = 0.3
 metadata/_custom_type_script = "uid://r7yhetl2kvkw"

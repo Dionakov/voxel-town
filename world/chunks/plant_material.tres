@@ -1,0 +1,29 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c8cd3pai4grln"]
+
+[ext_resource type="Shader" uid="uid://tuq6r5s366y3" path="res://world/chunks/plant.gdshader" id="1_plant"]
+[ext_resource type="CompressedTexture2DArray" uid="uid://3vuis5opgsrp" path="res://blocks/textures/spritesheet_tiles.png" id="2_tiles"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_wind"]
+frequency = 0.02
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_wind"]
+width = 128
+height = 128
+noise = SubResource("FastNoiseLite_wind")
+seamless = true
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_plant")
+shader_parameter/block_textures = ExtResource("2_tiles")
+shader_parameter/wind_noise = SubResource("NoiseTexture2D_wind")
+shader_parameter/wind_direction = Vector2(1, 0.3)
+shader_parameter/wind_speed = 0.275
+shader_parameter/wind_strength = 0.25
+shader_parameter/gust_scale = 1.0
+shader_parameter/calm_sway = 0.0
+shader_parameter/flutter_strength = 0.135
+shader_parameter/flutter_speed = 0.955
+shader_parameter/base_darkness = 0.55
+shader_parameter/fade_start = 92.0
+shader_parameter/fade_end = 104.0

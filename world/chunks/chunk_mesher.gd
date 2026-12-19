@@ -7,6 +7,17 @@ static var quad_flip_enabled: bool = true
 
 const FACE_COUNT: int = 6
 
+## Indexes of build_arrays()' result. Each surface has its own material.
+const SURFACE_BLOCKS: int = 0
+const SURFACE_PLANTS: int = 1
+const SURFACE_COUNT: int = 2
+
+const PLANT_HALF_WIDTH: float = 0.6
+const PLANT_MAX_OFFSET: float = 0.2
+const PLANT_MIN_HEIGHT: float = 0.7
+const PLANT_MAX_HEIGHT: float = 1.0
+const PLANT_MAX_TWIST: float = PI / 8.0
+
 ## Indexed by BlockType.Face.
 const FACE_NORMALS: Array[Vector3i] = [
 	Vector3i(0, 1, 0),  # TOP
@@ -115,29 +126,44 @@ static func vertex_ao(side1: bool, side2: bool, corner: bool) -> int:
 	return 3 - (int(side1) + int(side2) + int(corner))
 
 var _chunk_data: ChunkData
+## The plants' random look comes from their world position, not the local one: otherwise every
+## chunk would repeat the same pattern.
+var _chunk_origin: Vector3i
 var _vertices: PackedVector3Array = PackedVector3Array()
 var _normals: PackedVector3Array = PackedVector3Array()
 var _uvs: PackedVector2Array = PackedVector2Array()
 ## x: texture layer, y: AO level (0..3).
 var _uvs2: PackedVector2Array = PackedVector2Array()
+var _plant_vertices: PackedVector3Array = PackedVector3Array()
+var _plant_normals: PackedVector3Array = PackedVector3Array()
+var _plant_uvs: PackedVector2Array = PackedVector2Array()
+## x: texture layer, y: random 0..1 per plant (wind phase).
+var _plant_uvs2: PackedVector2Array = PackedVector2Array()
 var quads: int = 0
 
-func _init(chunk_data: ChunkData) -> void:
+func _init(chunk_data: ChunkData, chunk_position: Vector3i = Vector3i.ZERO) -> void:
 	_chunk_data = chunk_data
+	_chunk_origin = chunk_position * ChunkData.CHUNK_SIZE
 
 ## Pure data, safe on a worker thread: no Resource or server calls.
-## Returns the surface arrays (indexed by Mesh.ARRAY_*), or an empty Array when there is nothing to draw.
+## Returns one entry per surface (SURFACE_*): its arrays indexed by Mesh.ARRAY_*, or an empty
+## Array when it has nothing. Returns an empty Array when no surface has anything to draw.
 func build_arrays() -> Array:
 	quads = 0
 	_vertices.clear()
 	_normals.clear()
 	_uvs.clear()
 	_uvs2.clear()
+	_plant_vertices.clear()
+	_plant_normals.clear()
+	_plant_uvs.clear()
+	_plant_uvs2.clear()
 
 	# Locals: much faster than members or static lookups in the hot loop.
 	var blocks: PackedByteArray = _chunk_data.blocks
 	var opaque: PackedByteArray = BlockRegistry.get_opaque_table()
 	var chunk_meshed: PackedByteArray = BlockRegistry.get_chunk_meshed_table()
+	var shapes: PackedByteArray = BlockRegistry.get_shape_table()
 	var face_layers: PackedInt32Array = BlockRegistry.get_face_layer_table()
 	var neighbor_offsets: PackedInt32Array = _neighbor_offsets
 
@@ -151,21 +177,66 @@ func build_arrays() -> Array:
 				var block_id: int = blocks[index]
 				if block_id == ChunkData.AIR_ID or chunk_meshed[block_id] == 0:
 					continue
+				if shapes[block_id] == BlockType.Shape.CROSS:
+					_add_plant(Vector3i(x, y, z), block_id)
+					continue
 				for face: int in FACE_COUNT:
 					if opaque[blocks[index + neighbor_offsets[face]]] == 1:
 						continue
 					_add_face(Vector3(x, y, z), index, face, face_layers[block_id * FACE_COUNT + face], blocks, opaque)
 
-	if _vertices.is_empty():
+	if _vertices.is_empty() and _plant_vertices.is_empty():
 		return []
 
+	var surfaces: Array = []
+	surfaces.resize(SURFACE_COUNT)
+	surfaces[SURFACE_BLOCKS] = _to_surface_arrays(_vertices, _normals, _uvs, _uvs2)
+	surfaces[SURFACE_PLANTS] = _to_surface_arrays(_plant_vertices, _plant_normals, _plant_uvs, _plant_uvs2)
+	return surfaces
+
+static func _to_surface_arrays(vertices: PackedVector3Array, normals: PackedVector3Array, uvs: PackedVector2Array, uvs2: PackedVector2Array) -> Array:
+	if vertices.is_empty():
+		return []
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = _vertices
-	arrays[Mesh.ARRAY_NORMAL] = _normals
-	arrays[Mesh.ARRAY_TEX_UV] = _uvs
-	arrays[Mesh.ARRAY_TEX_UV2] = _uvs2
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = uvs2
 	return arrays
+
+## Two quads crossed in an X, with a random texture, offset, height and twist per block.
+func _add_plant(local: Vector3i, block_id: int) -> void:
+	var random: int = hash(_chunk_origin + local)
+	var layers: PackedInt32Array = BlockRegistry.get_plant_layers(block_id)
+	var layer: int = layers[random % layers.size()]
+	var offset_x: float = (_random_unit(random, 4) - 0.5) * 2.0 * PLANT_MAX_OFFSET
+	var offset_z: float = (_random_unit(random, 12) - 0.5) * 2.0 * PLANT_MAX_OFFSET
+	var height: float = lerpf(PLANT_MIN_HEIGHT, PLANT_MAX_HEIGHT, _random_unit(random, 20))
+	var twist: float = (_random_unit(random, 28) - 0.5) * 2.0 * PLANT_MAX_TWIST
+	var phase: float = _random_unit(random, 36)
+
+	var base_center: Vector3 = Vector3(local) + Vector3(0.5 + offset_x, 0.0, 0.5 + offset_z)
+	var up: Vector3 = Vector3(0.0, height, 0.0)
+	for quad: int in 2:
+		var angle: float = PI / 4.0 + twist + quad * PI / 2.0
+		var half_width: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * PLANT_HALF_WIDTH
+		var corners: Array[Vector3] = [
+			base_center - half_width,
+			base_center - half_width + up,
+			base_center + half_width + up,
+			base_center + half_width,
+		]
+		for corner: int in TRIANGLES_DIAGONAL_02:
+			_plant_vertices.append(corners[corner])
+			# Up, not the quad's own normal: lit like the ground under it, from every side.
+			_plant_normals.append(Vector3.UP)
+			_plant_uvs.append(CORNER_UVS[corner])
+			_plant_uvs2.append(Vector2(layer, phase))
+
+## 0..1 from 8 bits of a hash.
+static func _random_unit(random: int, shift: int) -> float:
+	return ((random >> shift) & 0xFF) / 255.0
 
 func _add_face(block_origin: Vector3, index: int, face: int, layer: int, blocks: PackedByteArray, opaque: PackedByteArray) -> void:
 	# Read the 8 blocks around the face's air neighbor once: the 4 corners share them.
@@ -200,10 +271,17 @@ func _add_face(block_origin: Vector3, index: int, face: int, layer: int, blocks:
 func build_mesh() -> ArrayMesh:
 	return ChunkMesher.arrays_to_mesh(build_arrays())
 
-static func arrays_to_mesh(arrays: Array) -> ArrayMesh:
+## Skips empty surfaces: a surface's index in the mesh isn't its SURFACE_* index. materials,
+## when given, is indexed by SURFACE_*.
+static func arrays_to_mesh(surfaces: Array, materials: Array[Material] = []) -> ArrayMesh:
 	var arr_mesh: ArrayMesh = ArrayMesh.new()
-	if not arrays.is_empty():
+	for kind: int in surfaces.size():
+		var arrays: Array = surfaces[kind]
+		if arrays.is_empty():
+			continue
 		arr_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		if kind < materials.size():
+			arr_mesh.surface_set_material(arr_mesh.get_surface_count() - 1, materials[kind])
 	return arr_mesh
 
 func get_vertex_count() -> int:

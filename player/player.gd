@@ -52,7 +52,7 @@ func _jump_velocity() -> float:
 
 func _physics_process(delta: float) -> void:
 	var new_looking_at: VoxelRaycast.Hit = VoxelRaycast.raycast(camera.global_position, -camera.global_basis.z, reach, func(hit_position: Vector3i) -> bool:
-		return _world.is_solid(hit_position) if _world else false
+		return _world.is_targetable(hit_position) if _world else false
 	)
 
 	if not _looking_at.equals(new_looking_at):
@@ -187,14 +187,18 @@ func _place_block() -> void:
 	if not selected_item or not selected_item.placeable_block():
 		return
 
+	var target: Vector3i = _looking_at.get_neighbor_position()
+	if BlockRegistry.get_type(_world.get_block(_looking_at.position)).is_replaceable:
+		target = _looking_at.position
+
 	var player_size: Vector3 = $CollisionShape3D.shape.size
 	var player_aabb: AABB = AABB($CollisionShape3D.global_position - player_size / 2.0, player_size)
-	var block_candidate_aabb: AABB = AABB(Vector3(_looking_at.get_neighbor_position()), Vector3.ONE)
+	var block_candidate_aabb: AABB = AABB(Vector3(target), Vector3.ONE)
 
 	if player_aabb.intersects(block_candidate_aabb):
 		return
 
-	if _world.set_block(_looking_at.get_neighbor_position(), selected_item.placeable_block().id):
+	if _world.set_block(target, selected_item.placeable_block().id):
 		inventory.remove_from_slot(inventory.selected_slot, 1)
 
 

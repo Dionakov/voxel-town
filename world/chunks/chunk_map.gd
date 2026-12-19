@@ -149,6 +149,10 @@ func set_block(block_position: Vector3i, block_id: int) -> bool:
 		# local 0 seen from the -1 neighbor is its padding at 16; local 15 from the +1 neighbor is -1.
 		_edit(neighbor, local_position - offset * ChunkData.CHUNK_SIZE, block_id)
 
+	var above: Vector3i = block_position + Vector3i.UP
+	if BlockRegistry.is_plant(get_block(above)) and not BlockRegistry.get_type(block_id).is_solid:
+		set_block(above, ChunkData.AIR_ID)
+
 	return true
 
 ## Copy, change, replace: a job may hold the previous dictionary.

@@ -104,6 +104,9 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 	var blocks := PackedByteArray()
 
 	var air_count: int = 0
+	# Picked with the columns, written last: trees and nodes may take the spot.
+	var plant_cells: Array[Vector3i] = []
+	var plant_ids: PackedByteArray = PackedByteArray()
 	var data_range = range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE)
 	for z in data_range:
 		for x in data_range:
@@ -113,6 +116,11 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 			var terrain_height: int = _get_surface_height_for(biome_value, block_x, block_z)
 			var biome: BiomeDefinition = BiomeRegistry.get_biome_by_value(roundi(biome_value))
 			blocks.append_array(biome.generate(terrain_height, chunk_start.y, block_x, block_z))
+			var plant_y: int = terrain_height - chunk_start.y
+			if biome.ground_plant and plant_y == clampi(plant_y, 0, ChunkData.CHUNK_SIZE) \
+					and _roll_ground_plant(block_x, block_z) < biome.ground_plant_density:
+				plant_cells.append(Vector3i(x, plant_y, z))
+				plant_ids.append(biome.ground_plant.id)
 
 			var is_inner_column: bool = x == clampi(x, 0, ChunkData.CHUNK_SIZE - 1) and z == clampi(z, 0, ChunkData.CHUNK_SIZE - 1)
 			if is_inner_column:
@@ -124,6 +132,7 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 	var node_anchors: Array[Vector3i] = []
 	air_count -= _place_nodes(blocks, chunk_start, node_anchors)
 	air_count -= _place_trees(blocks, chunk_start)
+	air_count -= _place_ground_plants(blocks, plant_cells, plant_ids)
 
 	var data: ChunkData = ChunkData.new(blocks, air_count, false)
 	data.node_anchors = node_anchors
@@ -203,6 +212,22 @@ func _place_leaf_layer(blocks: PackedByteArray, local_center: Vector3i, radius: 
 	for z: int in range(-radius, radius + 1):
 		for x: int in range(-radius, radius + 1):
 			filled += int(_put_block(blocks, local_center + Vector3i(x, 0, z), ChunkData.LEAVES_ID))
+	return filled
+
+## 0..1, fixed per column and seed.
+func _roll_ground_plant(block_x: int, block_z: int) -> float:
+	return (hash(Vector4i(block_x, block_z, _seed, 0x9a55)) & 0xFFFF) / 65536.0
+
+## Only on air above a grass block: a tree trunk or a node may have taken the spot.
+## Returns how many air blocks inside the chunk it filled.
+func _place_ground_plants(blocks: PackedByteArray, cells: Array[Vector3i], plant_ids: PackedByteArray) -> int:
+	var filled: int = 0
+	for i: int in cells.size():
+		var index: int = ChunkData.coords_to_index(cells[i])
+		if blocks[index] != ChunkData.AIR_ID or blocks[index - ChunkMesher.STRIDE_Y] != ChunkData.GRASS_ID:
+			continue
+		blocks[index] = plant_ids[i]
+		filled += int(ChunkData.is_inside_chunk(cells[i]))
 	return filled
 
 func _put_block(blocks: PackedByteArray, local: Vector3i, block_id: int) -> bool:

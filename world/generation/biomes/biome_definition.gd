@@ -10,6 +10,10 @@ class_name BiomeDefinition extends Resource
 @export var below_block_layers: int
 @export var height_noise: FastNoiseLite = load("res://world/generation/terrain_height_noise.tres")
 @export var tree_density: float
+## Grows on top of surface_block, where the generator leaves air. Null = none.
+@export var ground_plant: BlockType
+## Chance per surface block, 0..1.
+@export_range(0.0, 1.0) var ground_plant_density: float
 
 var column_templates: Array[PackedByteArray]
 

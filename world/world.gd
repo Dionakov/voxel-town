@@ -128,6 +128,11 @@ func set_block(block_position: Vector3i, block_id: int) -> bool:
 func is_solid(block_position: Vector3i) -> bool:
 	return BlockRegistry.get_type(get_block(block_position)).is_solid
 
+## What the player can aim at: solid blocks and plants.
+func is_targetable(block_position: Vector3i) -> bool:
+	var block_id: int = get_block(block_position)
+	return BlockRegistry.get_type(block_id).is_solid or BlockRegistry.is_plant(block_id)
+
 ## Debug and tests: the entry at this chunk position, or null.
 func get_chunk_entry(chunk_position: Vector3i) -> ChunkEntry:
 	return _map.get_entry(chunk_position)
