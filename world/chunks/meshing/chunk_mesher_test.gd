@@ -23,16 +23,15 @@ func _test_vertex_ao() -> void:
 	}
 	var failures: int = 0
 	for blocks: Array in expected:
-		var level: int = ChunkMesher.vertex_ao(blocks[0], blocks[1], blocks[2])
+		var level: int = FaceAo.vertex_ao(blocks[0], blocks[1], blocks[2])
 		if level != expected[blocks]:
 			failures += 1
 			printerr("vertex_ao%s = %d, expected %d" % [blocks, level, expected[blocks]])
 	print("vertex_ao: %s" % ("all 8 combinations pass" if failures == 0 else "%d FAILED" % failures))
 
 func _build_and_print(data: ChunkData, test_case: String) -> void:
-	var mesher: ChunkMesher = ChunkMesher.new(data)
-	var mesh: ArrayMesh = mesher.build_mesh()
-	var quads: float = mesh.get_faces().size() / 6.0
+	var block_arrays: Array = ChunkMesher.build(data).blocks
+	var quads: float = 0.0 if block_arrays.is_empty() else block_arrays[Mesh.ARRAY_VERTEX].size() / 6.0
 
 	print(test_case, " chunk has %.0f faces" % quads)
 

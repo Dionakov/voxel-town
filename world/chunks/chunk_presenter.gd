@@ -50,7 +50,7 @@ func _apply(job: ChunkJob) -> void:
 ## the mesh shown until then is the job's.
 func _on_chunk_loaded(job: ChunkJob) -> void:
 	var entry: ChunkEntry = job.chunk
-	entry.loaded(job.result_data, _build_node(entry, job.result_arrays, job.result_data))
+	entry.loaded(job.result_data, _build_node(entry, job.result_surfaces, job.result_data))
 	_add_boulders(entry)
 	if entry.has_stale_edits:
 		_map.apply_late_edits(entry)
@@ -62,19 +62,19 @@ func _on_chunk_remeshed(job: ChunkJob) -> void:
 		# An older mesh arriving after a newer one: showing it would bring back an edited block.
 		job.discard()
 		return
-	entry.meshed(_build_node(entry, job.result_arrays, entry.data), job.data_version)
+	entry.meshed(_build_node(entry, job.result_surfaces, entry.data), job.data_version)
 
-## Returns the node showing these arrays, or null when there is nothing to draw. A chunk with
+## Returns the node showing these surfaces, or null when there is nothing to draw. A chunk with
 ## node anchors always gets one: its boulders live under it. An edit reuses the node that's
 ## already shown: no free + instantiate, no flicker, and the boulders stay.
-func _build_node(entry: ChunkEntry, arrays: Array, data: ChunkData) -> Chunk:
-	if arrays.is_empty() and data.node_anchors.is_empty():
+func _build_node(entry: ChunkEntry, surfaces: ChunkSurfaces, data: ChunkData) -> Chunk:
+	if surfaces.is_empty() and data.node_anchors.is_empty():
 		return null
 	var chunk_node: Chunk = entry.node
 	if chunk_node == null:
 		chunk_node = CHUNK_SCENE.instantiate()
 		add_child(chunk_node)
-	chunk_node.apply_arrays(arrays)
+	chunk_node.apply_surfaces(surfaces)
 	return chunk_node
 
 ## One boulder per anchor, under the chunk node: freed with it when the chunk unloads.

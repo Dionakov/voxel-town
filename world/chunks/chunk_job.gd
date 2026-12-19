@@ -19,8 +19,7 @@ var duration_us: int
 
 # Outputs. Plain data only: the main thread turns them into a mesh, a shape and a node.
 var result_data: ChunkData
-## ChunkMesher.build_arrays()' surfaces. Empty = nothing to draw.
-var result_arrays: Array = []
+var result_surfaces: ChunkSurfaces = ChunkSurfaces.new()
 ## ChunkEntry.version the result was built from.
 var data_version: int = 0
 
@@ -38,7 +37,7 @@ func is_cancelled() -> bool:
 
 ## For a result that will never be applied. Results are plain data, so there's nothing to free.
 func discard() -> void:
-	result_arrays = []
+	result_surfaces = null
 	result_data = null
 
 class MeshNode extends ChunkJob:
@@ -51,9 +50,9 @@ class MeshNode extends ChunkJob:
 		data_version = version
 
 	func run() -> void:
-		# The edit may have made the chunk empty or enclosed: no arrays = remove the old node.
+		# The edit may have made the chunk empty or enclosed: no surfaces = remove the old node.
 		if _data.needs_mesh():
-			result_arrays = ChunkMesher.new(_data, chunk_position).build_arrays()
+			result_surfaces = ChunkMesher.build(_data, chunk_position)
 
 ## Loads a chunk: generates and meshes in one go. Possible because the generator also fills the
 ## padding, so no neighbor has to be loaded first. Chunks with nothing to draw are only generated.
@@ -75,4 +74,4 @@ class GenerateAndMesh extends ChunkJob:
 			result_data = result_data.duplicate()
 			ChunkMap.apply_edits(result_data, edits_around)
 		if result_data.needs_mesh():
-			result_arrays = ChunkMesher.new(result_data, chunk_position).build_arrays()
+			result_surfaces = ChunkMesher.build(result_data, chunk_position)

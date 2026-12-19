@@ -14,6 +14,10 @@ const GRASS_ID: int = 3
 const LOG_ID: int = 6
 const LEAVES_ID: int = 7
 const NODE_FILLER_ID: int = 8
+## Index step in blocks for +1 on each axis (see coords_to_index()).
+const STRIDE_Y: int = 1
+const STRIDE_X: int = DATA_SIZE
+const STRIDE_Z: int = DATA_SIZE * DATA_SIZE
 
 @export var blocks: PackedByteArray
 ## Number of air blocks inside the chunk (padding not included). Kept up to date by set_block().
@@ -26,6 +30,10 @@ var node_anchors: Array[Vector3i] = []
 
 static func coords_to_index(coords: Vector3i) -> int:
 	return coords.y + 1 + ((coords.x + 1) * DATA_SIZE) + ((coords.z + 1) * DATA_SIZE * DATA_SIZE);
+
+## How far apart, in blocks, two blocks offset by this many blocks are.
+static func index_offset(offset: Vector3i) -> int:
+	return offset.x * STRIDE_X + offset.y * STRIDE_Y + offset.z * STRIDE_Z
 
 static func are_coords_out_of_bounds(coords: Vector3i) -> bool:
 	return coords != coords.clampi(-PAD_SIZE, CHUNK_SIZE + PAD_SIZE - 1)

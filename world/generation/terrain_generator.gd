@@ -224,7 +224,7 @@ func _place_ground_plants(blocks: PackedByteArray, cells: Array[Vector3i], plant
 	var filled: int = 0
 	for i: int in cells.size():
 		var index: int = ChunkData.coords_to_index(cells[i])
-		if blocks[index] != ChunkData.AIR_ID or blocks[index - ChunkMesher.STRIDE_Y] != ChunkData.GRASS_ID:
+		if blocks[index] != ChunkData.AIR_ID or blocks[index - ChunkData.STRIDE_Y] != ChunkData.GRASS_ID:
 			continue
 		blocks[index] = plant_ids[i]
 		filled += int(ChunkData.is_inside_chunk(cells[i]))

@@ -21,22 +21,28 @@ func _init() -> void:
 	add_child(_plants)
 
 
-## Main thread only. Builds the arrays too; the World builds them on workers and calls apply_arrays().
+## Main thread only. Builds the arrays too; the World builds them on workers and calls apply_surfaces().
 func rebuild(chunk_data: ChunkData, chunk_position: Vector3i = Vector3i.ZERO) -> void:
-	apply_arrays(ChunkMesher.new(chunk_data, chunk_position).build_arrays())
+	apply_surfaces(ChunkMesher.build(chunk_data, chunk_position))
 
-## Main thread only: creates the mesh and the collision shape from the surfaces built by ChunkMesher.
+## Main thread only: creates the meshes and the collision shape from the surfaces built by ChunkMesher.
 ## (mesh.create_trimesh_shape() would read the mesh back from the RenderingServer, a call that
 ## waits for the main thread: from a worker, that's a deadlock when the main thread waits for it.)
-func apply_arrays(surfaces: Array) -> void:
-	var block_arrays: Array = [] if surfaces.is_empty() else surfaces[ChunkMesher.SURFACE_BLOCKS]
-	var plant_arrays: Array = [] if surfaces.is_empty() else surfaces[ChunkMesher.SURFACE_PLANTS]
-	mesh = ChunkMesher.arrays_to_mesh([block_arrays], [block_material])
-	_plants.mesh = ChunkMesher.arrays_to_mesh([plant_arrays], [plant_material]) if not plant_arrays.is_empty() else null
+func apply_surfaces(surfaces: ChunkSurfaces) -> void:
+	mesh = _to_mesh(surfaces.blocks, block_material)
+	_plants.mesh = _to_mesh(surfaces.plants, plant_material)
 
 	# Blocks only: plants don't collide. The mesh isn't indexed: every 3 vertices are already
 	# one collision triangle.
 	var shape: ConcavePolygonShape3D = ConcavePolygonShape3D.new()
-	if not block_arrays.is_empty():
-		shape.set_faces(block_arrays[Mesh.ARRAY_VERTEX])
+	if not surfaces.blocks.is_empty():
+		shape.set_faces(surfaces.blocks[Mesh.ARRAY_VERTEX])
 	$StaticBody3D/CollisionShape3D.shape = shape
+
+static func _to_mesh(arrays: Array, material: Material) -> ArrayMesh:
+	if arrays.is_empty():
+		return null
+	var array_mesh: ArrayMesh = ArrayMesh.new()
+	array_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	array_mesh.surface_set_material(0, material)
+	return array_mesh

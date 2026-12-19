@@ -17,7 +17,7 @@ const BORDER_NEIGHBOR_OFFSETS: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(0,
 @export var quad_flip_enabled: bool = true:
 	set(value):
 		quad_flip_enabled = value
-		ChunkMesher.quad_flip_enabled = value
+		CubeEmitter.quad_flip_enabled = value
 		_rebuild()
 @export var chunk: Chunk
 @export_tool_button("Rebuild shapes") var rebuild_shapes: Callable = _build_shapes_and_rebuild
