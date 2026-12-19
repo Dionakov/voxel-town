@@ -4,7 +4,8 @@ class_name World extends Node3D
 ## - ChunkStreamer: which chunks should exist around the focus
 ## - ChunkQueue: the jobs, run on worker threads
 ## - ChunkPresenter (the "Chunks" child): finished jobs -> meshes, collision and nodes
-## World doesn't know the player: Main gives it a focus with start() and set_focus_chunk().
+## World doesn't know the player: Main gives it a focus with start(), set_focus_chunk() and
+## set_focus_direction().
 
 ## In chunks.
 const WORLD_HEIGHT: int = 8
@@ -19,6 +20,9 @@ signal job_stats(average_duration_us_per_type: Dictionary[ChunkJob.Type, float],
 ## Chunks are unloaded this many chunks beyond load_radius (hysteresis: stepping back and forth
 ## across a border doesn't unload and reload a row each time).
 @export var unload_radius_delta: int = 2
+## How much the look direction reorders loading: a chunk straight behind loads with chunks
+## (1 + this) times farther ahead. 0 = nearest first.
+@export_range(0.0, 3.0, 0.1) var look_direction_weight: float = 1.0
 
 @export_group("Debug")
 ## Off: chunk jobs run on the main thread. Use it to tell a race from an ordinary logic bug.
@@ -73,7 +77,7 @@ func setup(new_terrain_seed: int, edits: Dictionary[Vector3i, Dictionary]) -> vo
 	terrain_seed = new_terrain_seed
 	terrain_generator = TerrainGenerator.new(terrain_seed)
 	_map.set_edits(edits)
-	_streamer = ChunkStreamer.new(_map, _queue, terrain_generator, load_radius, load_radius + unload_radius_delta, WORLD_HEIGHT)
+	_streamer = ChunkStreamer.new(_map, _queue, terrain_generator, load_radius, load_radius + unload_radius_delta, WORLD_HEIGHT, look_direction_weight)
 
 ## For saving. Don't modify it.
 func get_edits() -> Dictionary[Vector3i, Dictionary]:
@@ -99,6 +103,11 @@ func set_focus_chunk(chunk_position: Vector3i) -> void:
 		_streamer.move_to(chunk_position)
 	if not _is_area_ready():
 		is_loading = true
+
+## Chunks in front of direction load first. Cheap to call every frame.
+func set_focus_direction(direction: Vector3) -> void:
+	if _streamer != null:
+		_streamer.set_look_direction(direction)
 
 ## Uses the generator, not the chunks, so it works before anything is loaded.
 func get_spawn_position(column: Vector2i) -> Vector3i:

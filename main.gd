@@ -42,6 +42,8 @@ func _ready() -> void:
 	_update_fog()
 	_load_or_create_world()
 	world.area_ready.connect(_on_first_area_ready, CONNECT_ONE_SHOT)
+	# The camera's transform is only updated in its _process: build the direction from the angle.
+	world.set_focus_direction(Vector3.FORWARD.rotated(Vector3.UP, _first_person_camera.horizontal_angle))
 	world.start(WorldCoords.world_to_block(player.position))
 
 	# Save on quit: we handle the close request ourselves.
@@ -143,6 +145,11 @@ func _on_first_area_ready(_world: World) -> void:
 		feet += Vector3i.UP
 	player.respawn(Vector3(player.position.x, feet.y, player.position.z))
 
+
+func _process(_delta: float) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera != null:
+		world.set_focus_direction(-camera.global_basis.z)
 
 func _on_player_chunk_position_changed(_old: Vector3i, new: Vector3i) -> void:
 	if new.y < respawn_below_chunk_y:

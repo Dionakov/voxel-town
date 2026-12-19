@@ -1,30 +1,41 @@
 class_name ChunkStreamer extends RefCounted
 ## Doesn't touch nodes or block data.
 
+const LOOK_SECTORS: int = 16
+const SECTOR_ANGLE: float = TAU / LOOK_SECTORS
+
 var _map: ChunkMap
 var _queue: ChunkQueue
 var _generator: TerrainGenerator
 var _world_height: int
 var _unload_radius: int
+
 var _center: Vector3i
-## Column offsets (dx, dz) inside the view circle, nearest first. They never change, so they're
-## sorted once instead of on every border crossing.
+var _is_started: bool = false
+## Column offsets (dx, dz) inside the view circle, cheapest first for the current look sector.
+## The offsets never change, so each sector's order is sorted once, the first time it's needed.
 var _view_column_offsets: Array[Vector2i] = []
+var _view_column_offsets_per_sector: Dictionary[int, Array] = {}
+var _unsorted_view_column_offsets: Array[Vector2i] = []
+var _look_weight: float
+var _sector: int = 0
 var _unload_column_offsets: Array[Vector2i] = []
 ## Progress of the scan of the view circle: next column offset index, -1 when done.
 var _scan_index: int = -1
 var _scan_layers: Array[int] = []
 var _scan_jobs: Array[ChunkJob] = []
 
-func _init(map: ChunkMap, queue: ChunkQueue, generator: TerrainGenerator, load_radius: int, unload_radius: int, world_height: int) -> void:
+## look_weight: a column straight behind costs (1 + look_weight) times its distance, one straight
+## ahead just its distance. 0 = nearest first, whatever the look direction.
+func _init(map: ChunkMap, queue: ChunkQueue, generator: TerrainGenerator, load_radius: int, unload_radius: int, world_height: int, look_weight: float) -> void:
 	_map = map
 	_queue = queue
 	_generator = generator
 	_world_height = world_height
 	_unload_radius = unload_radius
-	_view_column_offsets = _get_column_offsets_in_circle(load_radius)
-	_view_column_offsets.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		return a.length_squared() < b.length_squared())
+	_look_weight = look_weight
+	_unsorted_view_column_offsets = _get_column_offsets_in_circle(load_radius)
+	_view_column_offsets = _get_view_column_offsets(_sector)
 	_unload_column_offsets = _get_column_offsets_in_circle(unload_radius)
 
 func get_center() -> Vector3i:
@@ -36,7 +47,23 @@ func is_scanning() -> bool:
 ## First center: nothing is loaded yet, so there's nothing to unload.
 func start(center_chunk: Vector3i) -> void:
 	_center = center_chunk
+	_is_started = true
 	_begin_scan()
+
+## Only the horizontal part of direction counts: chunks are loaded by column. Snapped to one of
+## LOOK_SECTORS directions, and the sector only changes once the look is well past its edge, so
+## turning a little doesn't restart the scan every frame.
+func set_look_direction(direction: Vector3) -> void:
+	var horizontal: Vector2 = Vector2(direction.x, direction.z)
+	if horizontal.length_squared() < 0.0001:
+		return
+	var angle: float = horizontal.angle()
+	if absf(angle_difference(angle, _sector * SECTOR_ANGLE)) <= SECTOR_ANGLE * 0.75:
+		return
+	_sector = posmod(roundi(angle / SECTOR_ANGLE), LOOK_SECTORS)
+	_view_column_offsets = _get_view_column_offsets(_sector)
+	if _is_started:
+		_begin_scan()
 
 ## Moves the loaded area. Unloading is immediate (cheap: one ring of columns); loading is a
 ## scan of the view circle, spread over frames by continue_scan().
@@ -47,7 +74,7 @@ func move_to(new_center: Vector3i) -> void:
 
 ## Visits up to budget_usec worth of columns, queuing a GenerateAndMesh job for every chunk
 ## not loaded yet. When the whole circle is visited, the queue is replaced by the waiting jobs
-## found, nearest first: the ones of chunks that left the circle are dropped.
+## found, cheapest first: the ones of chunks that left the circle are dropped.
 func continue_scan(budget_usec: int) -> void:
 	if _scan_index < 0:
 		return
@@ -91,6 +118,29 @@ func _get_layers_by_distance(center_y: int) -> Array[int]:
 	layers.assign(range(_world_height))
 	layers.sort_custom(func(a: int, b: int) -> bool: return absi(a - center_y) < absi(b - center_y))
 	return layers
+
+func _get_view_column_offsets(sector: int) -> Array[Vector2i]:
+	if _view_column_offsets_per_sector.has(sector):
+		var cached: Array[Vector2i] = []
+		cached.assign(_view_column_offsets_per_sector[sector])
+		return cached
+	var look: Vector2 = Vector2.from_angle(sector * SECTOR_ANGLE)
+	var cost_by_offset: Dictionary[Vector2i, float] = {}
+	for offset: Vector2i in _unsorted_view_column_offsets:
+		cost_by_offset[offset] = _get_look_cost(offset, look)
+	var sorted: Array[Vector2i] = _unsorted_view_column_offsets.duplicate()
+	sorted.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return cost_by_offset[a] < cost_by_offset[b])
+	_view_column_offsets_per_sector[sector] = sorted
+	return sorted
+
+## The distance, stretched by up to (1 + _look_weight) as the column turns away from look:
+## alignment goes from 1 (straight ahead) to -1 (straight behind).
+func _get_look_cost(offset: Vector2i, look: Vector2) -> float:
+	var distance: float = Vector2(offset).length()
+	if distance == 0.0:
+		return 0.0
+	var alignment: float = Vector2(offset).dot(look) / distance
+	return distance * (1.0 + _look_weight * (1.0 - alignment) * 0.5)
 
 static func _get_column_offsets_in_circle(radius: int) -> Array[Vector2i]:
 	var offsets: Array[Vector2i] = []
