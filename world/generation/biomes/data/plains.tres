@@ -18,7 +18,7 @@ fractal_octaves = 4
 [resource]
 script = ExtResource("2_ls2ag")
 id = 1
-biome_value = 1
+biome_value = 2
 name = "Plains"
 height_curve = SubResource("Curve_h68sp")
 surface_block = ExtResource("3_r855j")

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="MountainBiome" format=3]
+
+[ext_resource type="Resource" uid="uid://khueesof7mbl" path="res://blocks/data/dirt.tres" id="1_dirt"]
+[ext_resource type="Script" uid="uid://cun0f2mtm45nv" path="res://world/generation/biomes/mountain_biome.gd" id="2_mtn"]
+[ext_resource type="Resource" uid="uid://n44ham6qah0q" path="res://blocks/data/grass.tres" id="3_grass"]
+
+[sub_resource type="Curve" id="Curve_height"]
+_limits = [64.0, 128.0, -0.4, 0.9]
+_data = [Vector2(-0.4, 83), 0.0, 20.0, 0, 0, Vector2(0.1, 93), 30.0, 30.0, 0, 0, Vector2(0.35, 104), 48.0, 48.0, 0, 0, Vector2(0.6, 118), 47.0, 47.0, 0, 0, Vector2(0.85, 128), 20.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="Curve" id="Curve_rise"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2, 0), 0.0, 0.0, 0, 0, Vector2(0.6, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_mtn"]
+seed = 2132684974
+frequency = 0.005
+fractal_type = 2
+fractal_octaves = 4
+
+[resource]
+script = ExtResource("2_mtn")
+rock_height_threshold = 96
+height_threshold = 111
+id = 3
+biome_value = 0
+name = "Mountains"
+height_curve = SubResource("Curve_height")
+rise_curve = SubResource("Curve_rise")
+edge_height = 80.0
+surface_block = ExtResource("3_grass")
+below_block = ExtResource("1_dirt")
+below_block_layers = 3
+height_noise = SubResource("FastNoiseLite_mtn")
+tree_density = 0.12
+metadata/_custom_type_script = "uid://r7yhetl2kvkw"

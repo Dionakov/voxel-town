@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="SnowyTop" format=3 uid="uid://cw4qx03o7avhd"]
+[gd_resource type="Resource" script_class="BiomeDefinition" format=3 uid="uid://cw4qx03o7avhd"]
 
 [ext_resource type="Resource" uid="uid://khueesof7mbl" path="res://blocks/data/dirt.tres" id="1_qs1kq"]
-[ext_resource type="Script" uid="uid://ck0k4j2kvv3fb" path="res://world/generation/biomes/snowy_top.gd" id="2_kc4na"]
+[ext_resource type="Script" uid="uid://r7yhetl2kvkw" path="res://world/generation/biomes/biome_definition.gd" id="2_kc4na"]
 [ext_resource type="Resource" uid="uid://n44ham6qah0q" path="res://blocks/data/grass.tres" id="4_h68sp"]
 
 [sub_resource type="Curve" id="Curve_i76xa"]
@@ -16,7 +16,7 @@ fractal_octaves = 4
 
 [resource]
 script = ExtResource("2_kc4na")
-height_threshold = 83
+biome_value = 1
 name = "Hills"
 height_curve = SubResource("Curve_i76xa")
 surface_block = ExtResource("4_h68sp")

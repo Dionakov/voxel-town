@@ -7,8 +7,8 @@ class_name World extends Node3D
 ## World doesn't know the player: Main gives it a focus with start(), set_focus_chunk() and
 ## set_focus_direction().
 
-## In chunks.
-const WORLD_HEIGHT: int = 8
+## In chunks. Covers TerrainGenerator.MAX_HEIGHT plus a tree on top.
+const WORLD_HEIGHT: int = 9
 
 signal area_loading
 ## The focus chunk and the one below it are ready.

@@ -1,8 +1,11 @@
 @tool
 class_name TerrainGenerator extends RefCounted
 
-const MAX_HEIGHT: int = 90
+const MAX_HEIGHT: int = 128
 const MIN_HEIGHT: int = 64
+## The biome noise rarely goes near -1 or 1, where the first and last biomes are: stretching it
+## gives them a fair share, and a core (clamped to the end) where they're fully themselves.
+const BIOME_NOISE_STRETCH: float = 1.4
 
 const TREE_CELL_SIZE: int = 8
 const CANOPY_RADIUS: int = 2
@@ -57,15 +60,14 @@ func _get_surface_height_for(biome_value: float, block_x: int, block_z: int) -> 
 	var lower_biome: BiomeDefinition = BiomeRegistry.get_biome_by_value(floori(biome_value))
 	# Far from a border only one biome counts: skip the other noise.
 	if weight == 0.0:
-		return roundi(_get_biome_height(lower_biome, block_x, block_z))
+		return roundi(_get_biome_height(lower_biome, biome_value, block_x, block_z))
 	var upper_biome: BiomeDefinition = BiomeRegistry.get_biome_by_value(ceili(biome_value))
 	if weight == 1.0:
-		return roundi(_get_biome_height(upper_biome, block_x, block_z))
-	return roundi(lerpf(_get_biome_height(lower_biome, block_x, block_z), _get_biome_height(upper_biome, block_x, block_z), weight))
+		return roundi(_get_biome_height(upper_biome, biome_value, block_x, block_z))
+	return roundi(lerpf(_get_biome_height(lower_biome, biome_value, block_x, block_z), _get_biome_height(upper_biome, biome_value, block_x, block_z), weight))
 
-func _get_biome_height(biome: BiomeDefinition, block_x: int, block_z: int) -> float:
-	var raw_height_noise: float = _height_noises[biome.id].get_noise_2d(block_x, block_z)
-	return biome.height_curve.sample(raw_height_noise)
+func _get_biome_height(biome: BiomeDefinition, biome_value: float, block_x: int, block_z: int) -> float:
+	return biome.get_height(_height_noises[biome.id].get_noise_2d(block_x, block_z), biome_value)
 
 func get_biomes(block_x: int, block_z: int) -> Array[BiomeDefinition]:
 	var biome_value: float = get_biome_value(block_x, block_z)
@@ -75,7 +77,8 @@ func get_biome(block_x: int, block_z: int) -> BiomeDefinition:
 	return BiomeRegistry.get_biome_by_value(roundi(get_biome_value(block_x, block_z)))
 
 func get_biome_value(block_x: int, block_z: int) -> float:
-	var biome_noise_value: float = (_biome_noise.get_noise_2d(block_x, block_z) + 1) / 2
+	var stretched_noise: float = clampf(_biome_noise.get_noise_2d(block_x, block_z) * BIOME_NOISE_STRETCH, -1.0, 1.0)
+	var biome_noise_value: float = (stretched_noise + 1) / 2
 	biome_noise_value *= BiomeRegistry.biomes.size() - 1
 	return biome_noise_value
 
@@ -193,9 +196,12 @@ func _plan_tree(cell: Vector2i) -> TreePlan:
 	var trunk_height: int = rng.randi_range(MIN_TRUNK_HEIGHT, MAX_TRUNK_HEIGHT)
 
 	var column: Vector2i = cell * TREE_CELL_SIZE + Vector2i(offset_x, offset_z)
-	if roll >= get_biome(column.x, column.y).tree_density:
+	var biome: BiomeDefinition = get_biome(column.x, column.y)
+	if roll >= biome.tree_density:
 		return null
 	var base: Vector3i = Vector3i(column.x, get_surface_height(column.x, column.y), column.y)
+	if not biome.allows_tree_at(base.y):
+		return null
 	return TreePlan.new(base, trunk_height)
 
 func _place_tree(blocks: PackedByteArray, local_base: Vector3i, trunk_height: int) -> int:
