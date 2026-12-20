@@ -12,6 +12,8 @@ uniform bool ao_enabled = true;
 uniform bool show_ao_only = false;
 
 uniform vec4 ao_curve = vec4(0.45, 0.65, 0.85, 1.0);   // brightness for levels 0..3
+// Below 1 only for the held block: pulls it towards the camera so it draws in front of walls.
+uniform float z_clip_scale = 1.0;
 
 varying flat int texture_layer;
 // Interpolated on purpose: the gradient across the face is the whole point.
@@ -32,6 +34,7 @@ void vertex() {
 	world_space_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	ambient_occlusion_level = UV2.y;
 	tint_variation = 1.0 - (hash13(VERTEX) / 15.0);
+	Z_CLIP_SCALE = z_clip_scale;
 }
 
 // Maps an interpolated level (0..3) onto ao_curve, linearly between its 4 points.

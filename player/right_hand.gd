@@ -49,10 +49,14 @@ func on_inventory_selected_slot_changed(_old: int, _new: int) -> void:
 	scale = Vector3.ONE * (BLOCK_SCALE if selected_item and selected_item.block else 1.0)
 	if not selected_item:
 		mesh = HAND_MESH
-		return
-
-	if not selected_item.mesh:
+	elif not selected_item.mesh:
 		mesh = null
-		return
+	else:
+		mesh = selected_item.mesh
+	_use_viewmodel_materials()
 
-	mesh = selected_item.mesh
+func _use_viewmodel_materials() -> void:
+	if not mesh:
+		return
+	for surface: int in mesh.get_surface_count():
+		set_surface_override_material(surface, ViewmodelMaterials.for_material(mesh.surface_get_material(surface)))
