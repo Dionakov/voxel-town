@@ -28,7 +28,7 @@
 [ext_resource type="Shader" uid="uid://crsnnq8j72wnj" path="res://blocks/breaking/break_crack.gdshader" id="21_ryguw"]
 [ext_resource type="Shader" uid="uid://caos6jsdf4nhh" path="res://blocks/breaking/break_particles.gdshader" id="25_0odxb"]
 [ext_resource type="Script" uid="uid://cgb4p1dawmspv" path="res://player/block_interactor.gd" id="26_blkin"]
-[ext_resource type="Script" uid="uid://b4n3y5gbneeby" path="res://player/hand_bob.gd" id="27_handbob"]
+[ext_resource type="Script" uid="uid://b4n3y5gbneeby" path="res://player/hand_anchor.gd" id="27_handbob"]
 
 [sub_resource type="Gradient" id="Gradient_ycdy4"]
 offsets = PackedFloat32Array(0.14887218, 0.24064171, 0.5, 0.7433155, 0.837594)
@@ -213,6 +213,8 @@ target = NodePath("../Player/PlayerEyes")
 transform = Transform3D(0.8452619, -0.053071734, -0.53171015, 0, 0.9950555, -0.09931974, 0.5343523, 0.08395119, 0.84108245, 0.5, -0.365, -0.48)
 script = ExtResource("27_handbob")
 player = NodePath("../../../Player")
+stride_length = 3.0
+fov_compensation = 0.842
 
 [node name="RightHand" type="MeshInstance3D" parent="FirstPersonCamera/Camera3D/HandAnchor" unique_id=1380368621 node_paths=PackedStringArray("player", "block_interactor")]
 transform = Transform3D(-0.4564322, 0.085260645, 0.88566375, 0.24853842, 0.96799314, 0.034899496, -0.8543409, 0.23605071, -0.46301377, 0, 0, 0)
