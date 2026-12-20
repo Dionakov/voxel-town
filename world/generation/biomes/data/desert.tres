@@ -19,6 +19,7 @@ id = 2
 biome_value = 3
 name = "Desert"
 height_curve = SubResource("Curve_h68sp")
+edge_height = null
 surface_block = ExtResource("1_hu2ys")
 below_block = ExtResource("1_hu2ys")
 below_block_layers = 2

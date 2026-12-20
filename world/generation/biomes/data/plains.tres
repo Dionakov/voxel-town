@@ -21,6 +21,7 @@ id = 1
 biome_value = 2
 name = "Plains"
 height_curve = SubResource("Curve_h68sp")
+edge_height = null
 surface_block = ExtResource("3_r855j")
 below_block = ExtResource("1_51ga8")
 below_block_layers = 2

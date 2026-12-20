@@ -19,6 +19,7 @@ script = ExtResource("2_kc4na")
 biome_value = 1
 name = "Hills"
 height_curve = SubResource("Curve_i76xa")
+edge_height = null
 surface_block = ExtResource("4_h68sp")
 below_block = ExtResource("1_qs1kq")
 below_block_layers = 3
