@@ -1,0 +1,11 @@
+#!/bin/bash
+# Blocks the commit when a test fails.
+# Enable once per clone:  git config core.hooksPath dev/git-hooks
+# Skip once:              git commit --no-verify
+# Tests run against the working tree, not only the staged changes.
+
+echo "pre-commit: running tests..."
+if ! "$(git rev-parse --show-toplevel)/dev/run_tests.sh"; then
+	echo "pre-commit: commit aborted. Bypass with --no-verify." >&2
+	exit 1
+fi
