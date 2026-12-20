@@ -5,3 +5,9 @@
 
 # gdUnit4 test reports
 /reports/
+
+# Personal editor tooling, installed locally (ziva_agent is proprietary: never commit it)
+/addons/ziva_agent/
+/addons/ziva_installer/
+/addons/godot_vim/
+/addons/terminal/

@@ -1,0 +1,96 @@
+# Voxel Town
+
+A first-person voxel game in **Godot 4.7** (GDScript). You start alone in an endless block world and harvest it by hand. The plan is to grow into towns of villagers and factories that run themselves.
+
+![A hillside with trees, mountains in the distance](docs/images/readme_world.jpg)
+
+> **Status:** early, work in progress. The world, player, day/night cycle, saving, items, tools and resource nodes are done. Villagers, crafting and machines come next (see the [roadmap](docs/tutorial/00_overview.md#roadmap)).
+
+## The game
+
+Voxel Town borrows from three games and tries to keep them in balance:
+
+| Branch | Inspiration | What it takes |
+|---|---|---|
+| Exploration | Minecraft | An infinite generated world with biomes, mining, building and caves |
+| Town | Towns | Villagers with names and needs, jobs, buildings |
+| Automation | Satisfactory | Machines, logistics, production chains, tiered unlocks |
+
+Each branch feeds the other two, so when you get tired of one, progressing in another still moves you forward. The full design, with its pillars, progression and open questions, is in [`DESIGN.md`](DESIGN.md).
+
+## What's implemented
+
+- **Endless chunked world**: 16×16×16 chunks are generated and meshed on worker threads, then streamed in and out around the player (`world/chunks/`: `ChunkMap`, `ChunkStreamer`, `ChunkPresenter`).
+- **Meshing**: one mesh per chunk with hidden-face culling, baked per-vertex ambient occlusion, a block texture array and cross-shaped plants that sway in a wind shader (`world/chunks/meshing/`).
+- **Terrain generation**: noise-based biomes (mountains, hills, plains, desert) with trees, ground plants and resource nodes placed deterministically from the seed (`world/generation/`).
+- **Player**: first- and third-person cameras, walking, sprinting and flying. Blocks are picked with a DDA voxel raycast (`world/voxel_raycast.gd`).
+- **Look**: a custom sky shader, a sun and moon driven by the time of day, fog and tonemapping (`world/environment/`).
+- **Saving**: the seed plus only the blocks you changed, saved in per-system sections (`world/save/`).
+- **Items**: data-driven `Resource` definitions, an inventory with a hotbar and a bag, generated item icons and meshes (`items/`).
+- **Gathering**: breaking a block takes time and depends on the tool, with drops defined as data (`blocks/breaking/`).
+
+## Running it
+
+1. Install [Godot 4.7](https://godotengine.org/download) (standard build, not .NET).
+2. Clone the repo and open `project.godot`.
+3. Press **F5**.
+
+### Controls
+
+| Action | Key |
+|---|---|
+| Move / jump / sprint | WASD / Space / Shift |
+| Break / place block | Left / right mouse |
+| Hotbar | 1–9, mouse wheel |
+| Inventory | E |
+| Fly mode (up / down) | F (Space / Ctrl) |
+| Debug overlay | F3 |
+| Chunk outlines | O |
+| Quicksave | F5 (in game) |
+| Time: faster / advance / freeze | Numpad 7 / 8 / 9 |
+
+## Tests
+
+Unit and snapshot tests use [gdUnit4](https://github.com/MikeSchulze/gdUnit4) and sit next to the code they test (`*_test.gd`).
+
+```sh
+make test                      # every suite (headless)
+make test TESTS=res://items    # one folder or file
+make snapshots                 # re-record terrain and mesh snapshot baselines
+make hooks                     # run the tests before every commit
+```
+
+`dev/run_tests.sh` looks for Godot in `/Applications`. Set `GODOT_BIN` if yours is installed somewhere else.
+
+The snapshot tests save the generated terrain and the chunk meshes for fixed seeds. That's how the refactors of the generator and the mesher were checked to change nothing.
+
+Known issue: `dev/tests/world_race_test.tscn` predates the gdUnit4 migration and currently fails.
+
+## Project layout
+
+Folders are organized by game feature, not by file type:
+
+```
+world/      chunks/ (data, meshing, streaming), generation/, environment/, save/
+blocks/     block types, registry, breaking rules
+items/      item definitions, inventory, tools, item meshing
+player/     player, cameras, block targeting
+ui/         HUD, screens, theme
+debug/      in-game debug tools
+dev/        labs, benchmarks, whole-game tests (never shipped)
+docs/       tutorial/, design/, notes/
+```
+
+## The tutorial
+
+I'm also writing this game as a long-form tutorial for building it from scratch, in [`docs/tutorial/`](docs/tutorial/00_overview.md). From Part 11 on, each part's design decisions are written up first in [`docs/design/`](docs/design/).
+
+Each part was written against the code as it was at the time. Later refactors (the mesher and terrain generator split, the block registry) haven't been carried back into the earlier parts, so file names and structure in older parts may differ from the current code.
+
+## Third-party
+
+- [gdUnit4](https://github.com/MikeSchulze/gdUnit4) (MIT), in `addons/gdUnit4/`.
+
+## License
+
+[MIT](LICENSE) © Roch Dionnet
