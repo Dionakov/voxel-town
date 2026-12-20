@@ -19,6 +19,8 @@ class_name BiomeDefinition extends Resource
 ## Chance per surface block, 0..1.
 @export_range(0.0, 1.0) var ground_plant_density: float
 
+## One 18-block column (padding included) per local surface height, from -PAD_SIZE to
+## _get_all_stone_height(): get_column() copies them instead of building every column.
 var column_templates: Array[PackedByteArray]
 
 func build_column_templates() -> void:
@@ -26,14 +28,21 @@ func build_column_templates() -> void:
 
 func _build_column_templates_with(surface_id: int, below_id: int) -> Array[PackedByteArray]:
 	var templates: Array[PackedByteArray] = []
-	for g in range(-ChunkData.PAD_SIZE, _get_all_stone_height() + 1):
-		var col := PackedByteArray()
-		col.resize(ChunkData.DATA_SIZE)
-		var d: int = maxi(g - 1, -ChunkData.PAD_SIZE)
-		var s: int = maxi(d - below_block_layers, -ChunkData.PAD_SIZE)
-		for y in range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE):
-			col[y + ChunkData.PAD_SIZE] = ChunkData.STONE_ID if y < s else (below_id if y < d else (surface_id if y < g else ChunkData.AIR_ID))
-		templates.append(col)
+	for surface_height: int in range(-ChunkData.PAD_SIZE, _get_all_stone_height() + 1):
+		var surface_bottom: int = maxi(surface_height - 1, -ChunkData.PAD_SIZE)
+		var below_bottom: int = maxi(surface_bottom - below_block_layers, -ChunkData.PAD_SIZE)
+		var column: PackedByteArray = PackedByteArray()
+		column.resize(ChunkData.DATA_SIZE)
+		for y: int in range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE):
+			var block_id: int = ChunkData.AIR_ID
+			if y < below_bottom:
+				block_id = ChunkData.STONE_ID
+			elif y < surface_bottom:
+				block_id = below_id
+			elif y < surface_height:
+				block_id = surface_id
+			column[y + ChunkData.PAD_SIZE] = block_id
+		templates.append(column)
 	return templates
 
 ## at_biome_value: the column's biome value, which tells how deep inside this biome it is.
@@ -47,12 +56,15 @@ func get_height(raw_height_noise: float, at_biome_value: float) -> float:
 func allows_tree_at(_surface_height: int) -> bool:
 	return true
 
-func generate(world_height: int, chunk_start_height: int, block_x: int, block_z: int) -> PackedByteArray:
-	var g: int = clampi(world_height - chunk_start_height, -ChunkData.PAD_SIZE, _get_all_stone_height())
-	return _get_column_templates(world_height, block_x, block_z)[g + ChunkData.PAD_SIZE]
+## The column's 18 blocks inside the chunk starting at chunk_start_y, padding included. Shared:
+## copy it before changing it.
+func get_column(surface_height: int, chunk_start_y: int, block_x: int, block_z: int) -> PackedByteArray:
+	var local_surface: int = clampi(surface_height - chunk_start_y, -ChunkData.PAD_SIZE, _get_all_stone_height())
+	return _get_column_templates(surface_height, block_x, block_z)[local_surface + ChunkData.PAD_SIZE]
 
-func _get_column_templates(_world_height: int, _block_x: int, _block_z: int) -> Array[PackedByteArray]:
+func _get_column_templates(_surface_height: int, _block_x: int, _block_z: int) -> Array[PackedByteArray]:
 	return column_templates
 
+## The lowest local surface height at which the whole column is stone.
 func _get_all_stone_height() -> int:
 	return ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE + below_block_layers + 1

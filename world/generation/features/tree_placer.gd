@@ -1,0 +1,71 @@
+@tool
+class_name TreePlacer extends RefCounted
+## At most one tree per CELL_SIZE² cell of columns. Its spot and size depend on the seed and the
+## cell only, so every chunk a tree reaches draws the same tree.
+
+const CELL_SIZE: int = 8
+const CANOPY_RADIUS: int = 2
+const MIN_TRUNK_HEIGHT: int = 4
+const MAX_TRUNK_HEIGHT: int = 6
+## Above the surface: the top leaf layer sits on the trunk.
+const MAX_HEIGHT: int = MAX_TRUNK_HEIGHT + 1
+## How far from its column a tree can write into a chunk's data, padding included.
+const REACH: int = ChunkData.PAD_SIZE + CANOPY_RADIUS
+
+class TreePlan:
+	var base: Vector3i
+	var trunk_height: int
+
+	func _init(tree_base: Vector3i, tree_trunk_height: int) -> void:
+		base = tree_base
+		trunk_height = tree_trunk_height
+
+var _seed: int
+var _shape: TerrainShape
+
+func _init(noise_seed: int, shape: TerrainShape) -> void:
+	_seed = noise_seed
+	_shape = shape
+
+func place(canvas: ChunkCanvas, chunk_start: Vector3i) -> void:
+	var chunk_corner: Vector2i = Vector2i(chunk_start.x, chunk_start.z)
+	var first_cell: Vector2i = _get_cell(chunk_corner - Vector2i.ONE * REACH)
+	var last_cell: Vector2i = _get_cell(chunk_corner + Vector2i.ONE * (ChunkData.CHUNK_SIZE - 1 + REACH))
+	for cell_z: int in range(first_cell.y, last_cell.y + 1):
+		for cell_x: int in range(first_cell.x, last_cell.x + 1):
+			var tree: TreePlan = _plan(Vector2i(cell_x, cell_z))
+			if tree:
+				_draw(canvas, tree.base - chunk_start, tree.trunk_height)
+
+func _get_cell(column: Vector2i) -> Vector2i:
+	return Vector2i(floori(column.x / float(CELL_SIZE)), floori(column.y / float(CELL_SIZE)))
+
+func _plan(cell: Vector2i) -> TreePlan:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash(Vector3i(cell.x, cell.y, _seed))
+	# Every roll is made, tree or not: the draws must not shift from one cell to the next.
+	var roll: float = rng.randf()
+	var offset_x: int = rng.randi_range(0, CELL_SIZE - 1)
+	var offset_z: int = rng.randi_range(0, CELL_SIZE - 1)
+	var trunk_height: int = rng.randi_range(MIN_TRUNK_HEIGHT, MAX_TRUNK_HEIGHT)
+
+	var column: Vector2i = cell * CELL_SIZE + Vector2i(offset_x, offset_z)
+	var biome: BiomeDefinition = _shape.get_biome(column.x, column.y)
+	if roll >= biome.tree_density:
+		return null
+	var base: Vector3i = Vector3i(column.x, _shape.get_surface_height(column.x, column.y), column.y)
+	if not biome.allows_tree_at(base.y):
+		return null
+	return TreePlan.new(base, trunk_height)
+
+func _draw(canvas: ChunkCanvas, local_base: Vector3i, trunk_height: int) -> void:
+	for y: int in trunk_height:
+		canvas.put_over_air(local_base + Vector3i(0, y, 0), ChunkData.LOG_ID)
+	_draw_leaf_layer(canvas, local_base + Vector3i(0, trunk_height - 2, 0), CANOPY_RADIUS)
+	_draw_leaf_layer(canvas, local_base + Vector3i(0, trunk_height - 1, 0), CANOPY_RADIUS)
+	_draw_leaf_layer(canvas, local_base + Vector3i(0, trunk_height, 0), CANOPY_RADIUS - 1)
+
+func _draw_leaf_layer(canvas: ChunkCanvas, local_center: Vector3i, radius: int) -> void:
+	for z: int in range(-radius, radius + 1):
+		for x: int in range(-radius, radius + 1):
+			canvas.put_over_air(local_center + Vector3i(x, 0, z), ChunkData.LEAVES_ID)

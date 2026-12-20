@@ -17,7 +17,7 @@ func _regenerate() -> void:
 		for y in size.y:
 			var height: int = terrain_generator.get_surface_height(x, y)
 			var color: Color = biome_colors.get(terrain_generator.get_biome(x, y))
-			var height_ratio = (float(height) - TerrainGenerator.MIN_HEIGHT) / (TerrainGenerator.MAX_HEIGHT - TerrainGenerator.MIN_HEIGHT)
+			var height_ratio = (float(height) - TerrainShape.MIN_HEIGHT) / (TerrainShape.MAX_HEIGHT - TerrainShape.MIN_HEIGHT)
 			color.a = height_ratio
 			terrain_image.set_pixel(x, y, color)
 

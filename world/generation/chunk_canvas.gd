@@ -1,0 +1,45 @@
+@tool
+class_name ChunkCanvas extends RefCounted
+## A chunk's 18³ blocks while features are drawn over the terrain. Writes outside the 18³ array
+## are dropped, so a feature can be drawn whole from any chunk it touches. Keeps air_count (the
+## chunk's own air blocks, padding excluded) in step with the writes.
+
+var blocks: PackedByteArray
+var air_count: int
+
+func _init(terrain_blocks: PackedByteArray, terrain_air_count: int) -> void:
+	blocks = terrain_blocks
+	air_count = terrain_air_count
+
+func get_block(local: Vector3i) -> int:
+	return ChunkData.AIR_ID if ChunkData.are_coords_out_of_bounds(local) else blocks[ChunkData.coords_to_index(local)]
+
+## Writes over air only, except that a log replaces leaves: a trunk goes through another tree's canopy.
+func put_over_air(local: Vector3i, block_id: int) -> void:
+	assert(block_id != ChunkData.AIR_ID, "Block id may not be air")
+	if ChunkData.are_coords_out_of_bounds(local):
+		return
+	var index: int = ChunkData.coords_to_index(local)
+	match blocks[index]:
+		ChunkData.AIR_ID:
+			blocks[index] = block_id
+			if ChunkData.is_inside_chunk(local):
+				air_count -= 1
+		ChunkData.LEAVES_ID when block_id == ChunkData.LOG_ID:
+			blocks[index] = block_id
+
+## Writes whatever was there.
+func force_put(local: Vector3i, block_id: int) -> void:
+	assert(block_id != ChunkData.AIR_ID, "Block id may not be air")
+	if ChunkData.are_coords_out_of_bounds(local):
+		return
+	var index: int = ChunkData.coords_to_index(local)
+	if blocks[index] == ChunkData.AIR_ID and ChunkData.is_inside_chunk(local):
+		air_count -= 1
+	blocks[index] = block_id
+
+func to_chunk_data(node_anchors: Array[Vector3i]) -> ChunkData:
+	var data: ChunkData = ChunkData.new(blocks, air_count, false)
+	data.node_anchors = node_anchors
+	data.is_enclosed = ChunkData.compute_is_enclosed(data)
+	return data

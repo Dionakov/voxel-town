@@ -48,6 +48,14 @@ func _init(all_blocks: PackedByteArray, air_count: int, is_enclosed: bool):
 	self.air_count = air_count
 	self.is_enclosed = is_enclosed
 
+static func filled_with(block_id: int) -> ChunkData:
+	var all_blocks: PackedByteArray = PackedByteArray()
+	all_blocks.resize(DATA_BLOCK_COUNT)
+	all_blocks.fill(block_id)
+	var data: ChunkData = ChunkData.new(all_blocks, CHUNK_BLOCK_COUNT if block_id == AIR_ID else 0, false)
+	data.is_enclosed = compute_is_enclosed(data)
+	return data
+
 func duplicate() -> ChunkData:
 	var copy: ChunkData = ChunkData.new(blocks.duplicate(), air_count, is_enclosed)
 	copy.node_anchors = node_anchors.duplicate()

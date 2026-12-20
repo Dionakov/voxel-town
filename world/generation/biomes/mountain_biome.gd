@@ -13,6 +13,6 @@ func build_column_templates() -> void:
 func allows_tree_at(surface_height: int) -> bool:
 	return surface_height < rock_height_threshold - 4
 
-func _get_column_templates(world_height: int, block_x: int, block_z: int) -> Array[PackedByteArray]:
+func _get_column_templates(surface_height: int, block_x: int, block_z: int) -> Array[PackedByteArray]:
 	var wobbled_threshold: float = roundf(rock_height_threshold + sin((block_x - block_z) / 70.0) * 4)
-	return _rock_column_templates if world_height >= wobbled_threshold else column_templates
+	return _rock_column_templates if surface_height >= wobbled_threshold else column_templates
