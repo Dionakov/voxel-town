@@ -27,6 +27,7 @@
 [ext_resource type="Script" uid="uid://d3qsao6kguebd" path="res://blocks/breaking/break_crack.gd" id="21_getpj"]
 [ext_resource type="Shader" uid="uid://crsnnq8j72wnj" path="res://blocks/breaking/break_crack.gdshader" id="21_ryguw"]
 [ext_resource type="Shader" uid="uid://caos6jsdf4nhh" path="res://blocks/breaking/break_particles.gdshader" id="25_0odxb"]
+[ext_resource type="Script" uid="uid://cgb4p1dawmspv" path="res://player/block_interactor.gd" id="26_blkin"]
 
 [sub_resource type="Gradient" id="Gradient_ycdy4"]
 offsets = PackedFloat32Array(0.14887218, 0.24064171, 0.5, 0.7433155, 0.837594)
@@ -198,6 +199,11 @@ first_person_camera = NodePath("../FirstPersonCamera")
 [node name="PlayerEyes" type="Node3D" parent="Player" unique_id=1751977035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 
+[node name="BlockInteractor" type="Node" parent="Player" unique_id=1517202311 node_paths=PackedStringArray("player", "world")]
+script = ExtResource("26_blkin")
+player = NodePath("..")
+world = NodePath("../../World")
+
 [node name="FirstPersonCamera" parent="." unique_id=1077249198 node_paths=PackedStringArray("target") instance=ExtResource("4_4c57u")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.725765, 0)
 target = NodePath("../Player/PlayerEyes")
@@ -205,11 +211,12 @@ target = NodePath("../Player/PlayerEyes")
 [node name="HandAnchor" type="Node3D" parent="FirstPersonCamera/Camera3D" parent_id_path=PackedInt32Array(1077249198, 1004064852) index="0" unique_id=1832628038]
 transform = Transform3D(0.8452619, -0.053071734, -0.53171015, 0, 0.9950555, -0.09931974, 0.5343523, 0.08395119, 0.84108245, 0.5, -0.365, -0.48)
 
-[node name="RightHand" type="MeshInstance3D" parent="FirstPersonCamera/Camera3D/HandAnchor" unique_id=1380368621 node_paths=PackedStringArray("player")]
+[node name="RightHand" type="MeshInstance3D" parent="FirstPersonCamera/Camera3D/HandAnchor" unique_id=1380368621 node_paths=PackedStringArray("player", "block_interactor")]
 transform = Transform3D(-0.4564322, 0.085260645, 0.88566375, 0.24853842, 0.96799314, 0.034899496, -0.8543409, 0.23605071, -0.46301377, 0, 0, 0)
 mesh = ExtResource("17_lswn8")
 script = ExtResource("18_a6jrf")
 player = NodePath("../../../../Player")
+block_interactor = NodePath("../../../../Player/BlockInteractor")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=759323310]
 
@@ -299,11 +306,11 @@ wait_time = 0.25
 [connection signal="area_ready" from="World" to="DebugUi" method="_on_world_loaded"]
 [connection signal="area_ready" from="World" to="BreakCrack" method="_on_world_loaded"]
 [connection signal="biome_changed" from="Player" to="DebugUi" method="_on_player_biome_changed"]
-[connection signal="block_breaker_progress_changed" from="Player" to="BreakCrack" method="_on_player_block_breaker_progress_changed"]
 [connection signal="chunk_position_changed" from="Player" to="." method="_on_player_chunk_position_changed"]
-[connection signal="new_look_target" from="Player" to="DebugUi" method="_on_player_new_look_target"]
-[connection signal="new_look_target" from="Player" to="TargetBlockOutline" method="_on_player_new_look_target"]
-[connection signal="new_look_target" from="Player" to="BreakCrack" method="_on_player_new_look_target"]
+[connection signal="break_progress_changed" from="Player/BlockInteractor" to="BreakCrack" method="_on_block_interactor_break_progress_changed"]
+[connection signal="target_changed" from="Player/BlockInteractor" to="DebugUi" method="_on_block_interactor_target_changed"]
+[connection signal="target_changed" from="Player/BlockInteractor" to="TargetBlockOutline" method="_on_block_interactor_target_changed"]
+[connection signal="target_changed" from="Player/BlockInteractor" to="BreakCrack" method="_on_block_interactor_target_changed"]
 [connection signal="sprint_end" from="Player" to="FirstPersonCamera" method="_on_player_sprint_end"]
 [connection signal="sprint_start" from="Player" to="FirstPersonCamera" method="_on_player_sprint_start"]
 

@@ -3,6 +3,7 @@ class_name RightHand extends MeshInstance3D
 const HAND_MESH: Mesh = preload("res://player/hand_mesh.tres")
 
 @export var player: Player
+@export var block_interactor: BlockInteractor
 
 const SWING_OFFSET := Vector3(-0.1, 0.0, -0.1)
 const SWING_ROLL_DEGREES := -10.0
@@ -20,7 +21,7 @@ func _ready() -> void:
 	_rest_rotation_degrees = rotation_degrees
 
 func _process(_delta: float) -> void:
-	if Input.is_action_pressed("break_block"):
+	if block_interactor.is_breaking:
 		# Start a new swing each time the previous one finishes, as long as the button is held.
 		if not _swing or not _swing.is_running():
 			_start_swing()

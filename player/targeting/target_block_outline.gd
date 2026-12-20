@@ -10,7 +10,7 @@ func _ready() -> void:
 	hide()
 
 
-func _on_player_new_look_target(target: VoxelRaycast.Hit) -> void:
+func _on_block_interactor_target_changed(target: VoxelRaycast.Hit) -> void:
 	hide()
 	if target.no_hit:
 		return

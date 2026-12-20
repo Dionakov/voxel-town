@@ -92,7 +92,7 @@ func refresh_selected_item() -> void:
 		_selected_item = "%s x%s" % [selected_stack.item.display_name, selected_stack.count]
 
 
-func _on_player_new_look_target(target: VoxelRaycast.Hit) -> void:
+func _on_block_interactor_target_changed(target: VoxelRaycast.Hit) -> void:
 	if not _world:
 		return
 	if target.no_hit:

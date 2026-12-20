@@ -2,32 +2,29 @@ class_name BlockBreaker extends RefCounted
 
 signal progress_changed(position: Vector3i, ratio: float, block_type: BlockType)
 
-var block_type: BlockType
-var target: Vector3i
-var elapsed_time: float
-var target_time: float
+var _block_type: BlockType
+var _target: Vector3i
+var _tool: ToolStats
+var _elapsed_seconds: float = 0.0
+var _break_seconds: float = 0.0
 
-@warning_ignore("shadowed_variable")
-func update(delta: float, target: Vector3i, block_id: int, tool: ToolStats) -> bool:
-	elapsed_time += delta
-
-	if not block_type:
-		self.block_type = BlockRegistry.get_type(block_id)
-
-	if self.block_type.id != block_id or self.target != target:
-		self.block_type = BlockRegistry.get_type(block_id)
-		self.target = target
-		self.elapsed_time = 0
-		self.target_time = BreakRules.break_seconds(self.block_type, tool)
-
-	if block_id != -1:
-		progress_changed.emit(self.target, elapsed_time / target_time, block_type)
-		return elapsed_time >= target_time
-
-	return false
-	
+## Returns true once the block is broken. Starts over when the target, its block or the tool changes.
+func update(delta: float, target: Vector3i, block_type: BlockType, tool: ToolStats) -> bool:
+	if block_type != _block_type or target != _target or tool != _tool:
+		_block_type = block_type
+		_target = target
+		_tool = tool
+		_elapsed_seconds = 0.0
+		_break_seconds = BreakRules.break_seconds(block_type, tool)
+	_elapsed_seconds += delta
+	var ratio: float = 1.0 if _break_seconds <= 0.0 else minf(_elapsed_seconds / _break_seconds, 1.0)
+	progress_changed.emit(_target, ratio, _block_type)
+	return _elapsed_seconds >= _break_seconds
 
 func reset() -> void:
-	block_type = null
-	elapsed_time = 0
-	progress_changed.emit(self.target, 0, null)
+	if _block_type == null:
+		return
+	_block_type = null
+	_tool = null
+	_elapsed_seconds = 0.0
+	progress_changed.emit(_target, 0.0, null)

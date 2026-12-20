@@ -63,13 +63,13 @@ func _update_collision(center: Vector3i) -> void:
 	_particle_material.set_shader_parameter("collision_enabled", true)
 
 
-func _on_player_new_look_target(target: VoxelRaycast.Hit) -> void:
+func _on_block_interactor_target_changed(target: VoxelRaycast.Hit) -> void:
 	if not target.no_hit:
 		_face_normal = target.normal
 
 
 @warning_ignore("shadowed_variable_base_class")
-func _on_player_block_breaker_progress_changed(position: Vector3i, progress: float, block_type: BlockType) -> void:
+func _on_block_interactor_break_progress_changed(position: Vector3i, progress: float, block_type: BlockType) -> void:
 	shader_material.set_shader_parameter("progress", progress)
 	global_position = Vector3(position) + Vector3(0.5, 0.5, 0.5)
 

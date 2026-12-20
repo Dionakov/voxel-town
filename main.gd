@@ -78,7 +78,6 @@ func _load_or_create_world() -> void:
 
 	player.inventory = Inventory.new()
 	player.inventory.selected_slot_changed.connect(func(_old: int, _new: int): $DebugUi.refresh_selected_item())
-	player.inventory.selected_slot_changed.connect(func(_old: int, _new: int): player._block_breaker.reset())
 	player.inventory.selected_slot_changed.connect(right_hand.on_inventory_selected_slot_changed)
 	player.inventory.slot_changed.connect(func(_index: int): $DebugUi.refresh_selected_item())
 	$HUD/Hotbar.bind(player.inventory)
