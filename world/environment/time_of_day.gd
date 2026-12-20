@@ -15,6 +15,14 @@ const DEBUG_ADVANCE_TIME_DELTA: float = 1.0 / 24
 @export var speed_multiplier: float = 1
 @export var is_frozen: bool = false
 
+## For the save: plain data.
+func export_data() -> Dictionary:
+	return {"day": day, "time_of_day": time_of_day}
+
+func import_data(data: Dictionary) -> void:
+	day = int(data.get("day", 1))
+	time_of_day = float(data.get("time_of_day", 0.0))
+
 func get_formatted_time() -> String:
 	var scaled_time: float = time_of_day * 24
 	var hours: int = floori(scaled_time)

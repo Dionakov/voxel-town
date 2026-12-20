@@ -1,25 +1,22 @@
 class_name WorldSave extends RefCounted
 ## Knows the save files and their formats; nothing else does. One folder per world:
-## - world.json: seed, day and time, player, block palette. JSON: readable when something's wrong.
+## - world.json: seed, block palette, and one section per saved system. JSON: readable when
+##   something's wrong.
 ## - edits.bin: the edit store (ChunkMap), with FileAccess.store_var(). Never objects.
 ## The world is the generator plus the edits: chunks are never saved.
 
 const WORLDS_DIR: String = "user://worlds"
 const WORLD_FILE: String = "world.json"
 const EDITS_FILE: String = "edits.bin"
+const SEED_KEY: String = "seed"
+const BLOCKS_KEY: String = "blocks"
 
 class State:
 	var terrain_seed: int
-	var day: int = 1
-	var time_of_day: float = 0.0
-	var player_position: Vector3
-	var horizontal_angle: float = 0.0
-	var vertical_angle: float = 0.0
-	var is_fly_mode: bool = false
 	## Chunk position -> {edit index -> block id}, see ChunkMap.
 	var edits: Dictionary[Vector3i, Dictionary] = {}
-	## Inventory.export_data(): item ids and counts. Empty for saves from before Part 9.
-	var inventory: Dictionary = {}
+	## Section name -> what that system's export_data() returned: plain data only.
+	var sections: Dictionary[String, Dictionary] = {}
 
 var _folder: String
 
@@ -41,20 +38,13 @@ func write(state: State) -> bool:
 		push_error("Can't create %s: %s" % [_folder, error_string(error)])
 		return false
 
-	var world: Dictionary = {
-		"seed": state.terrain_seed,
-		"day": state.day,
-		"time_of_day": state.time_of_day,
-		"player": {
-			"position": [state.player_position.x, state.player_position.y, state.player_position.z],
-			"horizontal_angle": state.horizontal_angle,
-			"vertical_angle": state.vertical_angle,
-			"is_fly_mode": state.is_fly_mode,
-		},
-		# Block names in id order: ids come from the .tres files and may change, names don't.
-		"blocks": _get_block_names(),
-		"inventory": state.inventory,
-	}
+	var world: Dictionary = {}
+	for section_name: String in state.sections:
+		assert(section_name != SEED_KEY and section_name != BLOCKS_KEY, "Reserved save key: %s" % section_name)
+		world[section_name] = state.sections[section_name]
+	world[SEED_KEY] = state.terrain_seed
+	# Block names in id order: ids are assigned at startup and may change, names don't.
+	world[BLOCKS_KEY] = _get_block_names()
 	var world_path: String = _folder.path_join(WORLD_FILE)
 	var edits_path: String = _folder.path_join(EDITS_FILE)
 	if not _write_safely(world_path, func(file: FileAccess) -> void: file.store_string(JSON.stringify(world, "\t"))):
@@ -81,21 +71,24 @@ func read() -> State:
 		push_error("Can't read %s in %s" % [EDITS_FILE, _folder])
 		return null
 
-	# JSON numbers are all floats: convert back.
+	_move_to_sections(world)
 	var state: State = State.new()
-	state.terrain_seed = int(world.get("seed", 0))
-	state.day = int(world.get("day", 1))
-	state.time_of_day = float(world.get("time_of_day", 0.0))
-	var player: Dictionary = world.get("player", {})
-	var position: Array = player.get("position", [0, 0, 0])
-	state.player_position = Vector3(position[0], position[1], position[2])
-	state.horizontal_angle = float(player.get("horizontal_angle", 0.0))
-	state.vertical_angle = float(player.get("vertical_angle", 0.0))
-	state.is_fly_mode = bool(player.get("is_fly_mode", false))
-	state.edits = _remap_edits(edits, world.get("blocks", []))
-	var inventory: Variant = world.get("inventory", {})
-	state.inventory = inventory if inventory is Dictionary else {}
+	# JSON numbers are all floats: each section's import_data() converts its own.
+	state.terrain_seed = int(world.get(SEED_KEY, 0))
+	state.edits = _remap_edits(edits, world.get(BLOCKS_KEY, []))
+	for key: String in world:
+		if key != SEED_KEY and key != BLOCKS_KEY and world[key] is Dictionary:
+			state.sections[key] = world[key]
 	return state
+
+## Saves from before sections kept the time at the top level and the camera angles in "player".
+static func _move_to_sections(world: Dictionary) -> void:
+	if world.has("time"):
+		return
+	world["time"] = {"day": world.get("day", 1), "time_of_day": world.get("time_of_day", 0.0)}
+	var player: Variant = world.get("player", {})
+	if player is Dictionary:
+		world["camera"] = {"horizontal_angle": player.get("horizontal_angle", 0.0), "vertical_angle": player.get("vertical_angle", 0.0)}
 
 ## Saved id -> current id, by name. A block that no longer exists becomes air.
 static func _remap_edits(saved_edits: Dictionary, saved_block_names: Array) -> Dictionary[Vector3i, Dictionary]:

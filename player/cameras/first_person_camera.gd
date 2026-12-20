@@ -20,6 +20,14 @@ func _ready() -> void:
 	$Camera3D.fov = _target_fov
 	global_position = target.global_position
 
+## For the save: plain data.
+func export_data() -> Dictionary:
+	return {"horizontal_angle": horizontal_angle, "vertical_angle": vertical_angle}
+
+func import_data(data: Dictionary) -> void:
+	horizontal_angle = float(data.get("horizontal_angle", 0.0))
+	vertical_angle = float(data.get("vertical_angle", 0.0))
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		# screen_relative: real mouse movement, unaffected by window scaling

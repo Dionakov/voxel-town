@@ -17,12 +17,12 @@ signal sprint_end
 @export var late_jump_seconds: float = 0.1
 @export var early_jump_seconds: float = 0.1
 @export var first_person_camera: FirstPersonCamera
+@export var world: World
 
 var camera: Camera3D
 var is_frozen: bool = false
 var inventory: Inventory
 
-var _world: World
 var _previous_is_on_floor: bool = false
 var _is_sprinting: bool = false
 var _chunk_position: Vector3i
@@ -37,6 +37,18 @@ func respawn(spawn_position: Vector3) -> void:
 	position = spawn_position
 	_chunk_position = WorldCoords.world_to_chunk(position)
 	reset_physics_interpolation()
+
+## For the save: plain data.
+func export_data() -> Dictionary:
+	return {"position": [position.x, position.y, position.z], "is_fly_mode": is_fly_mode}
+
+func import_data(data: Dictionary) -> void:
+	var saved_position: Variant = data.get("position")
+	if saved_position is Array and saved_position.size() == 3:
+		respawn(Vector3(saved_position[0], saved_position[1], saved_position[2]))
+	else:
+		push_warning("Player: unreadable saved position %s, not moved" % [saved_position])
+	is_fly_mode = bool(data.get("is_fly_mode", false))
 
 ## Not frozen by loading, and the mouse isn't freed by a menu.
 func can_act() -> bool:
@@ -69,11 +81,10 @@ func _physics_process(delta: float) -> void:
 		chunk_position_changed.emit(_chunk_position, new_chunk_position)
 		_chunk_position = new_chunk_position
 
-	if _world:
-		var new_biome: BiomeDefinition = _world.get_biome(WorldCoords.world_to_block(position))
-		if new_biome != _biome:
-			biome_changed.emit(_biome, new_biome)
-			_biome = new_biome
+	var new_biome: BiomeDefinition = world.get_biome(WorldCoords.world_to_block(position))
+	if new_biome != _biome:
+		biome_changed.emit(_biome, new_biome)
+		_biome = new_biome
 
 func _handle_input(delta: float) -> void:
 	var can_move: bool = can_act()
@@ -151,6 +162,5 @@ func _on_world_loading() -> void:
 	is_frozen = true
 
 
-func _on_world_loaded(world: World) -> void:
-	self._world = world
+func _on_world_loaded(_loaded_world: World) -> void:
 	is_frozen = false

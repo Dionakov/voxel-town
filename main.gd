@@ -77,9 +77,7 @@ func _load_or_create_world() -> void:
 			push_error("Couldn't load world '%s': playing a new world, saving disabled so the save isn't overwritten" % world_name)
 
 	player.inventory = Inventory.new()
-	player.inventory.selected_slot_changed.connect(func(_old: int, _new: int): $DebugUi.refresh_selected_item())
 	player.inventory.selected_slot_changed.connect(right_hand.on_inventory_selected_slot_changed)
-	player.inventory.slot_changed.connect(func(_index: int): $DebugUi.refresh_selected_item())
 	$HUD/Hotbar.bind(player.inventory)
 	$HUD/BagScreen.bind(player.inventory)
 	right_hand.on_inventory_selected_slot_changed(0, 0)
@@ -90,22 +88,25 @@ func _load_or_create_world() -> void:
 		print("New world '%s', seed %d" % [world_name, world.terrain_seed])
 		for starting_item: ItemDefinition in starting_items:
 			player.inventory.add(starting_item, starting_item.max_stack)
-		$DebugUi.refresh_selected_item()
 		return
 
 	world.setup(state.terrain_seed, state.edits)
 	_spawn_position = world.get_spawn_position(spawn_column)
-	_time_of_day.day = state.day
-	_time_of_day.time_of_day = state.time_of_day
-	player.respawn(state.player_position)
-	player.is_fly_mode = state.is_fly_mode
-	_first_person_camera.horizontal_angle = state.horizontal_angle
-	_first_person_camera.vertical_angle = state.vertical_angle
-	player.inventory.import_data(state.inventory)
-	_saved_inventory_revision = player.inventory.get_revision()
-	_saved_edit_revision = world.get_edit_revision()
-	_saved_player_position = state.player_position
+	var saved_parts: Dictionary[String, Object] = _get_saved_parts()
+	for section_name: String in saved_parts:
+		if state.sections.has(section_name):
+			saved_parts[section_name].import_data(state.sections[section_name])
+	_mark_saved()
 	print("Loaded world '%s', seed %d, %d edited chunks" % [world_name, state.terrain_seed, state.edits.size()])
+
+## Each part saves its own section of the world file, with export_data() and import_data().
+func _get_saved_parts() -> Dictionary[String, Object]:
+	return {
+		"player": player,
+		"camera": _first_person_camera,
+		"time": _time_of_day,
+		"inventory": player.inventory,
+	}
 
 func save_world() -> bool:
 	if not _can_save:
@@ -113,20 +114,19 @@ func save_world() -> bool:
 		return false
 	var state: WorldSave.State = WorldSave.State.new()
 	state.terrain_seed = world.terrain_seed
-	state.day = _time_of_day.day
-	state.time_of_day = _time_of_day.time_of_day
-	state.player_position = player.position
-	state.is_fly_mode = player.is_fly_mode
-	state.horizontal_angle = _first_person_camera.horizontal_angle
-	state.vertical_angle = _first_person_camera.vertical_angle
 	state.edits = world.get_edits()
-	state.inventory = player.inventory.export_data()
+	var saved_parts: Dictionary[String, Object] = _get_saved_parts()
+	for section_name: String in saved_parts:
+		state.sections[section_name] = saved_parts[section_name].export_data()
 	if not _world_save.write(state):
 		return false
+	_mark_saved()
+	return true
+
+func _mark_saved() -> void:
 	_saved_edit_revision = world.get_edit_revision()
 	_saved_inventory_revision = player.inventory.get_revision()
 	_saved_player_position = player.position
-	return true
 
 func _on_autosave_timeout() -> void:
 	var has_moved: bool = player.position.distance_to(_saved_player_position) > 1.0
@@ -172,8 +172,8 @@ func _update_fog() -> void:
 
 func _teleport_player(screenshot_transform: ScreenshotTransform) -> void:
 	player.respawn(screenshot_transform.global_position)
-	$FirstPersonCamera.vertical_angle = screenshot_transform.rotation.x
-	$FirstPersonCamera.horizontal_angle = screenshot_transform.rotation.y
+	_first_person_camera.vertical_angle = screenshot_transform.rotation.x
+	_first_person_camera.horizontal_angle = screenshot_transform.rotation.y
 	world.set_focus_chunk(WorldCoords.world_to_chunk(screenshot_transform.global_position))
 
 func _input(event: InputEvent) -> void:

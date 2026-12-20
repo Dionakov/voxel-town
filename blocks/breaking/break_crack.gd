@@ -8,6 +8,7 @@ const FACE_OFFSET: float = 0.51
 const COLLISION_SIZE: int = 8
 const COLLISION_HALF_SIZE: int = 4
 
+@export var world: World
 @export var particle_speed_min: float = 1.0
 @export var particle_speed_max: float = 2.0
 
@@ -19,7 +20,6 @@ var shader_material: ShaderMaterial
 var _burst_color: Color = Color.WHITE
 var _face_normal: Vector3i = Vector3i.BACK
 
-var _world: World
 var _particle_material: ShaderMaterial
 ## One R8 image per z slice; reused on every rebuild.
 var _collision_images: Array[Image] = []
@@ -41,22 +41,16 @@ func _ready() -> void:
 	_particle_material.set_shader_parameter("solid_blocks", _collision_texture)
 
 
-func _on_world_loaded(world: World) -> void:
-	_world = world
-
-
 ## Uploads which blocks around center are solid, for the particle shader's collisions.
 ## 512 lookups: only call it when the target or the blocks around it change.
 func _update_collision(center: Vector3i) -> void:
-	if not _world:
-		return
 	_collision_center = center
 	var origin: Vector3i = center - Vector3i.ONE * COLLISION_HALF_SIZE
 	for z: int in COLLISION_SIZE:
 		var image: Image = _collision_images[z]
 		for y: int in COLLISION_SIZE:
 			for x: int in COLLISION_SIZE:
-				var solid: bool = _world.is_solid(origin + Vector3i(x, y, z))
+				var solid: bool = world.is_solid(origin + Vector3i(x, y, z))
 				image.set_pixel(x, y, Color.RED if solid else Color.BLACK)
 	_collision_texture.update(_collision_images)
 	_particle_material.set_shader_parameter("solid_origin", origin)

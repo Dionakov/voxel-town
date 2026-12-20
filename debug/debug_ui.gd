@@ -29,29 +29,31 @@ var _player_biome: String = "Unknown"
 var _player_target: String = "None"
 
 @export var player: Player
+@export var world: World
 @export var time_of_day: TimeOfDay
 @export var sun_and_moon: SunAndMoon
 
-var _world: World
 ## Longest frame seen in the current 1-second window, and how much of the window has passed.
 var _worst_frame_seconds_in_window: float = 0.0
 var _window_elapsed_seconds: float = 0.0
 
 func _ready() -> void:
+	world.job_stats.connect(_on_world_job_stats)
 	_update_text()
 
 func _process(delta: float) -> void:
-	self._fps = round(Engine.get_frames_per_second())
+	_track_worst_frame(delta)
+	if not visible:
+		return
+	_fps = roundi(Engine.get_frames_per_second())
 	if time_of_day:
 		_time = time_of_day.get_formatted_time()
 	if sun_and_moon:
 		_sun_elevation = roundi(rad_to_deg(asin(sun_and_moon.get_sun_elevation())))
-	if _world:
-		var queue_stats: Dictionary = _world.get_queue_stats()
-		_chunk_jobs = "%d pending, %d running, %d to apply" % [queue_stats.pending, queue_stats.running, queue_stats.waiting_to_apply]
-	_track_worst_frame(delta)
-	if visible:
-		_update_text()
+	var queue_stats: Dictionary = world.get_queue_stats()
+	_chunk_jobs = "%d pending, %d running, %d to apply" % [queue_stats.pending, queue_stats.running, queue_stats.waiting_to_apply]
+	_selected_item = _describe_selected_item()
+	_update_text()
 
 ## FPS is an average and hides a single slow frame; this number shows it.
 func _track_worst_frame(delta: float) -> void:
@@ -75,39 +77,27 @@ func _update_text() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_debug"):
 		visible = not visible
-	elif event.is_action_pressed("debug_print_chunks") and _world:
+	elif event.is_action_pressed("debug_print_chunks"):
 		_print_chunk_counts()
 
 ## Walks every chunk entry, so only on demand (C key).
 func _print_chunk_counts() -> void:
-	var counts: Dictionary = _world.count_chunks()
+	var counts: Dictionary = world.count_chunks()
 	print("Chunk entries: %d (with data: %d, with a node: %d), per state: %s" % [counts.entries, counts.with_data, counts.with_node, counts.states])
-	print("Jobs: ", _world.get_queue_stats()) 
+	print("Jobs: ", world.get_queue_stats())
 
-func refresh_selected_item() -> void:
-	var selected_stack: ItemStack = player.inventory.get_selected()
+func _describe_selected_item() -> String:
+	var selected_stack: ItemStack = player.inventory.get_selected() if player.inventory else null
 	if not selected_stack:
-		_selected_item = "Empty"
-	else:
-		_selected_item = "%s x%s" % [selected_stack.item.display_name, selected_stack.count]
+		return "Empty"
+	return "%s x%s" % [selected_stack.item.display_name, selected_stack.count]
 
 
 func _on_block_interactor_target_changed(target: VoxelRaycast.Hit) -> void:
-	if not _world:
-		return
 	if target.no_hit:
 		_player_target = "None"
 		return
-		
-	_player_target = "%s at %s, normal %s, distance %.2f" % [BlockRegistry.get_type(_world.get_block(target.position)).name, target.position, target.normal, target.distance]
-
-
-func _on_world_loaded(world: World) -> void:
-	if _world == world:
-		return
-	
-	_world = world
-	_world.job_stats.connect(_on_world_job_stats)
+	_player_target = "%s at %s, normal %s, distance %.2f" % [BlockRegistry.get_type(world.get_block(target.position)).name, target.position, target.normal, target.distance]
 
 func _on_world_job_stats(average_duration_us_per_type: Dictionary[ChunkJob.Type, float], completed_per_second_per_type: Dictionary[ChunkJob.Type, float]) -> void:
 	_average_job_duration = ""

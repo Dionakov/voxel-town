@@ -191,10 +191,11 @@ load_radius = 32
 [node name="WorldEnvironment" type="WorldEnvironment" parent="World" unique_id=1720596223]
 environment = SubResource("Environment_e7lfn")
 
-[node name="Player" parent="." unique_id=830868569 node_paths=PackedStringArray("first_person_camera") instance=ExtResource("3_kek77")]
+[node name="Player" parent="." unique_id=830868569 node_paths=PackedStringArray("first_person_camera", "world") instance=ExtResource("3_kek77")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.725765, 0)
 sprint_speed_relative = 3.0
 first_person_camera = NodePath("../FirstPersonCamera")
+world = NodePath("../World")
 
 [node name="PlayerEyes" type="Node3D" parent="Player" unique_id=1751977035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
@@ -266,9 +267,10 @@ grow_horizontal = 2
 grow_vertical = 2
 text = "Loading terrain..."
 
-[node name="DebugUi" parent="." unique_id=448114654 node_paths=PackedStringArray("player", "time_of_day", "sun_and_moon") instance=ExtResource("6_dg77c")]
+[node name="DebugUi" parent="." unique_id=448114654 node_paths=PackedStringArray("player", "world", "time_of_day", "sun_and_moon") instance=ExtResource("6_dg77c")]
 visible = false
 player = NodePath("../Player")
+world = NodePath("../World")
 time_of_day = NodePath("../TimeOfDay")
 sun_and_moon = NodePath("../DaySky/SunPivot/SunAndMoon")
 
@@ -281,11 +283,12 @@ metadata/_custom_type_script = "uid://bsn1x1mda23kj"
 script = ExtResource("8_5vw27")
 metadata/_custom_type_script = "uid://bsn1x1mda23kj"
 
-[node name="BreakCrack" type="MeshInstance3D" parent="." unique_id=744425035]
+[node name="BreakCrack" type="MeshInstance3D" parent="." unique_id=744425035 node_paths=PackedStringArray("world")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0)
 top_level = true
 mesh = SubResource("BoxMesh_ryguw")
 script = ExtResource("21_getpj")
+world = NodePath("../World")
 metadata/_custom_type_script = "uid://d3qsao6kguebd"
 
 [node name="ParticlesEmitter" type="GPUParticles3D" parent="BreakCrack" unique_id=717396347]
@@ -303,8 +306,6 @@ wait_time = 0.25
 [connection signal="area_loading" from="World" to="LoadingScreen" method="_on_world_loading"]
 [connection signal="area_ready" from="World" to="Player" method="_on_world_loaded"]
 [connection signal="area_ready" from="World" to="LoadingScreen" method="_on_world_loaded"]
-[connection signal="area_ready" from="World" to="DebugUi" method="_on_world_loaded"]
-[connection signal="area_ready" from="World" to="BreakCrack" method="_on_world_loaded"]
 [connection signal="biome_changed" from="Player" to="DebugUi" method="_on_player_biome_changed"]
 [connection signal="chunk_position_changed" from="Player" to="." method="_on_player_chunk_position_changed"]
 [connection signal="break_progress_changed" from="Player/BlockInteractor" to="BreakCrack" method="_on_block_interactor_break_progress_changed"]
