@@ -9,7 +9,6 @@ item_id = &"sand"
 
 [resource]
 script = ExtResource("1_gu23y")
-id = 4
 name = "Sand"
 is_solid = true
 is_opaque = true
@@ -22,6 +21,5 @@ face_texture_layers = Dictionary[int, int]({
 4: 57,
 5: 57
 })
-particle_color = Color(0.9012792, 0.83919567, 0.70267963, 1.0000101)
 drops = Array[ExtResource("1_bbtcx")]([SubResource("Resource_yu6yg")])
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

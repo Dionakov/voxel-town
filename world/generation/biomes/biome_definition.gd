@@ -34,9 +34,9 @@ func _build_column_templates_with(surface_id: int, below_id: int) -> Array[Packe
 		var column: PackedByteArray = PackedByteArray()
 		column.resize(ChunkData.DATA_SIZE)
 		for y: int in range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE):
-			var block_id: int = ChunkData.AIR_ID
+			var block_id: int = BlockRegistry.AIR_ID
 			if y < below_bottom:
-				block_id = ChunkData.STONE_ID
+				block_id = BlockRegistry.STONE_ID
 			elif y < surface_bottom:
 				block_id = below_id
 			elif y < surface_height:

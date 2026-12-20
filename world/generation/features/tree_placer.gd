@@ -60,7 +60,7 @@ func _plan(cell: Vector2i) -> TreePlan:
 
 func _draw(canvas: ChunkCanvas, local_base: Vector3i, trunk_height: int) -> void:
 	for y: int in trunk_height:
-		canvas.put_over_air(local_base + Vector3i(0, y, 0), ChunkData.LOG_ID)
+		canvas.put_over_air(local_base + Vector3i(0, y, 0), BlockRegistry.LOG_ID)
 	_draw_leaf_layer(canvas, local_base + Vector3i(0, trunk_height - 2, 0), CANOPY_RADIUS)
 	_draw_leaf_layer(canvas, local_base + Vector3i(0, trunk_height - 1, 0), CANOPY_RADIUS)
 	_draw_leaf_layer(canvas, local_base + Vector3i(0, trunk_height, 0), CANOPY_RADIUS - 1)
@@ -68,4 +68,4 @@ func _draw(canvas: ChunkCanvas, local_base: Vector3i, trunk_height: int) -> void
 func _draw_leaf_layer(canvas: ChunkCanvas, local_center: Vector3i, radius: int) -> void:
 	for z: int in range(-radius, radius + 1):
 		for x: int in range(-radius, radius + 1):
-			canvas.put_over_air(local_center + Vector3i(x, 0, z), ChunkData.LEAVES_ID)
+			canvas.put_over_air(local_center + Vector3i(x, 0, z), BlockRegistry.LEAVES_ID)

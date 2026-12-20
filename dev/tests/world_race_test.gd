@@ -43,17 +43,17 @@ func _run() -> void:
 func _test_edit_during_job() -> void:
 	var block_position: Vector3i = WorldCoords.world_to_block(_player.global_position) + Vector3i.DOWN
 	var chunk: ChunkEntry = _world.get_chunk_entry(WorldCoords.block_to_chunk(block_position))
-	_world.set_block(block_position, ChunkData.AIR_ID)
-	_check("data changes immediately", _world.get_block(block_position) == ChunkData.AIR_ID)
+	_world.set_block(block_position, BlockRegistry.AIR_ID)
+	_check("data changes immediately", _world.get_block(block_position) == BlockRegistry.AIR_ID)
 	_check("chunk stays READY while re-meshing (still solid for raycast/physics)", chunk.is_ready())
 
 	# Second edit while the first re-mesh job is still sleeping.
 	await get_tree().create_timer(0.1).timeout
 	var second_position: Vector3i = block_position + Vector3i.DOWN
-	_world.set_block(second_position, ChunkData.AIR_ID)
+	_world.set_block(second_position, BlockRegistry.AIR_ID)
 
 	await get_tree().create_timer(JOB_DELAY_MS * 3 / 1000.0).timeout
-	_check("both edits kept in the data", _world.get_block(block_position) == ChunkData.AIR_ID and _world.get_block(second_position) == ChunkData.AIR_ID)
+	_check("both edits kept in the data", _world.get_block(block_position) == BlockRegistry.AIR_ID and _world.get_block(second_position) == BlockRegistry.AIR_ID)
 	_check("shown mesh is the latest version (v%d == v%d)" % [chunk.meshed_version, chunk.version], chunk.meshed_version == chunk.version)
 
 func _wait_for_neighbors_of_player_chunk() -> void:
@@ -66,13 +66,13 @@ func _test_corner_edit_updates_neighbors() -> void:
 	var chunk_position: Vector3i = WorldCoords.world_to_chunk(_player.global_position)
 	# Local (0, 5, 0): touches the -X, -Z and -X-Z neighbors.
 	var block_position: Vector3i = chunk_position * ChunkData.CHUNK_SIZE + Vector3i(0, 5, 0)
-	_world.set_block(block_position, ChunkData.DIRT_ID)
+	_world.set_block(block_position, BlockRegistry.DIRT_ID)
 	for offset: Vector3i in [Vector3i(-1, 0, 0), Vector3i(0, 0, -1), Vector3i(-1, 0, -1)]:
 		var neighbor: ChunkEntry = _world.get_chunk_entry(chunk_position + offset)
 		if neighbor == null or not neighbor.has_data():
 			continue
 		var padding_position: Vector3i = Vector3i(0, 5, 0) - offset * ChunkData.CHUNK_SIZE
-		_check("neighbor %s padding %s updated" % [offset, padding_position], neighbor.data.get_block(padding_position) == ChunkData.DIRT_ID)
+		_check("neighbor %s padding %s updated" % [offset, padding_position], neighbor.data.get_block(padding_position) == BlockRegistry.DIRT_ID)
 
 func _test_leave_and_come_back() -> void:
 	var here: Vector3i = WorldCoords.world_to_chunk(_player.global_position)
@@ -106,7 +106,7 @@ func _test_edits_survive_unload() -> void:
 	# Local (15, 6, 15): touches the +X, +Z and +X+Z neighbors.
 	var local_position: Vector3i = Vector3i(15, 6, 15)
 	var block_position: Vector3i = here * ChunkData.CHUNK_SIZE + local_position
-	_world.set_block(block_position, ChunkData.DIRT_ID)
+	_world.set_block(block_position, BlockRegistry.DIRT_ID)
 
 	_world.set_focus_chunk(here + Vector3i(100, 0, 0))
 	_check("chunk unloaded", _world.get_chunk_entry(here) == null)
@@ -115,10 +115,10 @@ func _test_edits_survive_unload() -> void:
 	if not await _wait_for_data(here, offsets):
 		_check("chunks reloaded in time", false)
 		return
-	_check("edit back after reload", _world.get_block(block_position) == ChunkData.DIRT_ID)
+	_check("edit back after reload", _world.get_block(block_position) == BlockRegistry.DIRT_ID)
 	for offset: Vector3i in offsets.slice(1):
 		var padding_position: Vector3i = local_position - offset * ChunkData.CHUNK_SIZE
-		_check("reloaded neighbor %s padding %s has the edit" % [offset, padding_position], _world.get_chunk_entry(here + offset).data.get_block(padding_position) == ChunkData.DIRT_ID)
+		_check("reloaded neighbor %s padding %s has the edit" % [offset, padding_position], _world.get_chunk_entry(here + offset).data.get_block(padding_position) == BlockRegistry.DIRT_ID)
 
 ## Part 8.3: an edit on the border of a loaded chunk and a generating one. The generating one's
 ## job snapshot is older than the edit: its padding must still get it.
@@ -143,7 +143,7 @@ func _test_border_edit_next_to_generating_chunk() -> void:
 				for axis: int in 3:
 					if offset[axis] != 0:
 						local_position[axis] = 15 if offset[axis] > 0 else 0
-				var block_id: int = ChunkData.DIRT_ID if loaded.data.get_block(local_position) != ChunkData.DIRT_ID else ChunkData.STONE_ID
+				var block_id: int = BlockRegistry.DIRT_ID if loaded.data.get_block(local_position) != BlockRegistry.DIRT_ID else BlockRegistry.STONE_ID
 				_world.set_block(far_away * ChunkData.CHUNK_SIZE + local_position, block_id)
 				_check("generating neighbor marked stale", generating.has_stale_edits)
 				while not generating.is_ready() or generating.meshed_version != generating.version:

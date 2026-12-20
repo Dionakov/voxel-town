@@ -101,7 +101,7 @@ static func _test_stone_with_pickaxe_drops_one_stone() -> bool:
 
 
 static func _test_grass_drops_dirt() -> bool:
-	var grass: BlockType = BlockRegistry.get_type(ChunkData.GRASS_ID)
+	var grass: BlockType = BlockRegistry.get_type(BlockRegistry.GRASS_ID)
 	_check("grass by hand", ["dirt x1"], _describe(BreakRules.roll_drops(grass, _tool(NONE, 1.0), _rng())))
 	return true
 
@@ -144,9 +144,9 @@ static func _test_same_seed_same_rolls() -> bool:
 
 
 static func _test_node_hardness_from_purity() -> bool:
-	_check_float("impure node hardness", 8.0, _node_block(ResourceNodeType.Purity.IMPURE).hardness)
-	_check_float("normal node hardness", 4.0, _node_block(ResourceNodeType.Purity.NORMAL).hardness)
-	_check_float("pure node hardness", 2.0, _node_block(ResourceNodeType.Purity.PURE).hardness)
+	_check_float("impure node hardness", 8.0, _node_block(ResourceNodeType.Purity.IMPURE).get_hardness())
+	_check_float("normal node hardness", 4.0, _node_block(ResourceNodeType.Purity.NORMAL).get_hardness())
+	_check_float("pure node hardness", 2.0, _node_block(ResourceNodeType.Purity.PURE).get_hardness())
 	return true
 
 
@@ -192,7 +192,6 @@ static func _test_registered_anchors() -> bool:
 		anchors.append(type)
 		names[type.name] = true
 		var label: String = type.resource_path.get_file()
-		_check_float(label + " hardness from purity", type.resource_node.hardness(), type.hardness)
 		_check(label + " needs a pickaxe", [true, PICKAXE], [type.needs_tool, type.tool_kind])
 		_check(label + " is a solid, see-through, unmeshed node part", [true, false, false, true],
 			[type.is_solid, type.is_opaque, type.is_chunk_meshed, BlockRegistry.is_node_part(type.id)])
@@ -205,11 +204,11 @@ static func _test_registered_anchors() -> bool:
 
 
 static func _test_registered_filler() -> bool:
-	var filler: BlockType = BlockRegistry.get_type(ChunkData.NODE_FILLER_ID)
+	var filler: BlockType = BlockRegistry.get_type(BlockRegistry.NODE_FILLER_ID)
 	_check("filler is a solid, see-through, unmeshed node part", [true, false, false, true],
 		[filler.is_solid, filler.is_opaque, filler.is_chunk_meshed, BlockRegistry.is_node_part(filler.id)])
 	_check("filler has no drops and no resource", [0, null], [filler.drops.size(), filler.resource_node])
-	_check("ordinary blocks are not node parts", false, BlockRegistry.is_node_part(ChunkData.STONE_ID))
+	_check("ordinary blocks are not node parts", false, BlockRegistry.is_node_part(BlockRegistry.STONE_ID))
 	return true
 
 
@@ -217,7 +216,7 @@ static func _node_block(purity: ResourceNodeType.Purity) -> BlockType:
 	var resource_node: ResourceNodeType = ResourceNodeType.new()
 	resource_node.kind = &"iron"
 	resource_node.purity = purity
-	var block: BlockType = _block(resource_node.hardness(), PICKAXE, true, [_drop(&"iron_ore", 1, 1, 1.0)])
+	var block: BlockType = _block(0.0, PICKAXE, true, [_drop(&"iron_ore", 1, 1, 1.0)])
 	block.resource_node = resource_node
 	return block
 

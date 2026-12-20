@@ -9,7 +9,6 @@ item_id = &"stone"
 
 [resource]
 script = ExtResource("1_ev6vt")
-id = 1
 name = "Stone"
 is_solid = true
 is_opaque = true
@@ -22,7 +21,6 @@ face_texture_layers = Dictionary[int, int]({
 4: 39,
 5: 39
 })
-particle_color = Color(0.5333254, 0.6381073, 0.64593285, 1.0000101)
 drops = Array[ExtResource("1_gitch")]([SubResource("Resource_vks8y")])
 tool_kind = 1
 needs_tool = true

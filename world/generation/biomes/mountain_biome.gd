@@ -8,7 +8,7 @@ var _rock_column_templates: Array[PackedByteArray]
 
 func build_column_templates() -> void:
 	super.build_column_templates()
-	_rock_column_templates = _build_column_templates_with(ChunkData.STONE_ID, ChunkData.STONE_ID)
+	_rock_column_templates = _build_column_templates_with(BlockRegistry.STONE_ID, BlockRegistry.STONE_ID)
 
 func allows_tree_at(surface_height: int) -> bool:
 	return surface_height < rock_height_threshold - 4

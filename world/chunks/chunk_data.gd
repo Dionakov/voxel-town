@@ -7,13 +7,6 @@ const DATA_SIZE: int = CHUNK_SIZE + 2 * PAD_SIZE
 const CHUNK_BLOCK_COUNT: int = CHUNK_SIZE * CHUNK_SIZE * CHUNK_SIZE
 const DATA_BLOCK_COUNT: int = DATA_SIZE * DATA_SIZE * DATA_SIZE
 const NEIGHBOR_BLOCK_COUNT: int = DATA_BLOCK_COUNT - CHUNK_BLOCK_COUNT
-const AIR_ID: int = 0
-const STONE_ID: int = 1
-const DIRT_ID: int = 2
-const GRASS_ID: int = 3
-const LOG_ID: int = 6
-const LEAVES_ID: int = 7
-const NODE_FILLER_ID: int = 8
 ## Index step in blocks for +1 on each axis (see coords_to_index()).
 const STRIDE_Y: int = 1
 const STRIDE_X: int = DATA_SIZE
@@ -52,7 +45,7 @@ static func filled_with(block_id: int) -> ChunkData:
 	var all_blocks: PackedByteArray = PackedByteArray()
 	all_blocks.resize(DATA_BLOCK_COUNT)
 	all_blocks.fill(block_id)
-	var data: ChunkData = ChunkData.new(all_blocks, CHUNK_BLOCK_COUNT if block_id == AIR_ID else 0, false)
+	var data: ChunkData = ChunkData.new(all_blocks, CHUNK_BLOCK_COUNT if block_id == BlockRegistry.AIR_ID else 0, false)
 	data.is_enclosed = compute_is_enclosed(data)
 	return data
 
@@ -83,7 +76,7 @@ static func compute_is_enclosed(chunk_data: ChunkData) -> bool:
 
 func get_block(coords: Vector3i) -> int:
 	if are_coords_out_of_bounds(coords):
-		return AIR_ID
+		return BlockRegistry.AIR_ID
 	
 	return blocks[coords_to_index(coords)]
 
@@ -99,9 +92,9 @@ func set_block(coords: Vector3i, block_id: int) -> void:
 	blocks[index] = block_id
 
 	if is_inside_chunk(coords):
-		if previous_block_id == AIR_ID:
+		if previous_block_id == BlockRegistry.AIR_ID:
 			air_count -= 1
-		elif block_id == AIR_ID:
+		elif block_id == BlockRegistry.AIR_ID:
 			air_count += 1
 	else:
 		# Only the padding decides is_enclosed.

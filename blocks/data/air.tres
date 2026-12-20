@@ -6,5 +6,4 @@
 [resource]
 script = ExtResource("1_xvvux")
 name = "Air"
-particle_color = Color(0.8566162, 0.47003174, 0.30851236, 1.0000101)
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

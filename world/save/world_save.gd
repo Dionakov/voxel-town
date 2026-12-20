@@ -106,7 +106,7 @@ static func _remap_edits(saved_edits: Dictionary, saved_block_names: Array) -> D
 	for saved_name: String in saved_block_names:
 		if not current_id_by_name.has(saved_name):
 			push_warning("Saved block '%s' doesn't exist anymore: loaded as air" % saved_name)
-		current_ids.append(current_id_by_name.get(saved_name, ChunkData.AIR_ID))
+		current_ids.append(current_id_by_name.get(saved_name, BlockRegistry.AIR_ID))
 
 	var edits: Dictionary[Vector3i, Dictionary] = {}
 	for chunk_position: Vector3i in saved_edits:
@@ -114,7 +114,7 @@ static func _remap_edits(saved_edits: Dictionary, saved_block_names: Array) -> D
 		var chunk_edits: Dictionary = {}
 		for index: int in saved_chunk_edits:
 			var saved_id: int = saved_chunk_edits[index]
-			chunk_edits[index] = current_ids[saved_id] if saved_id < current_ids.size() else ChunkData.AIR_ID
+			chunk_edits[index] = current_ids[saved_id] if saved_id < current_ids.size() else BlockRegistry.AIR_ID
 		edits[chunk_position] = chunk_edits
 	return edits
 

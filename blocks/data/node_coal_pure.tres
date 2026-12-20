@@ -19,10 +19,8 @@ metadata/_custom_type_script = "uid://b82oexr8mwuyg"
 
 [resource]
 script = ExtResource("3_rwf0s")
-id = 17
 name = "Coal node - Pure"
 is_solid = true
-hardness = 2.0
 face_texture_layers = Dictionary[int, int]({
 0: 3,
 1: 3,
@@ -31,7 +29,6 @@ face_texture_layers = Dictionary[int, int]({
 4: 3,
 5: 3
 })
-particle_color = Color(0.5042426, 0.592756, 0.59938693, 1.0000101)
 drops = Array[ExtResource("1_66msm")]([SubResource("Resource_2w334")])
 tool_kind = 1
 needs_tool = true

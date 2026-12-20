@@ -17,7 +17,7 @@ func pick(biome: BiomeDefinition, local_surface: Vector3i, block_x: int, block_z
 
 func place(canvas: ChunkCanvas, spots: Dictionary[Vector3i, int]) -> void:
 	for spot: Vector3i in spots:
-		if canvas.get_block(spot + Vector3i.DOWN) == ChunkData.GRASS_ID:
+		if canvas.get_block(spot + Vector3i.DOWN) == BlockRegistry.GRASS_ID:
 			canvas.put_over_air(spot, spots[spot])
 
 ## 0..1, fixed per column and seed.

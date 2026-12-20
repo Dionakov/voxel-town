@@ -10,7 +10,6 @@ chance = 0.2
 
 [resource]
 script = ExtResource("1_y775q")
-id = 7
 name = "Leaves"
 is_solid = true
 hardness = 0.2
@@ -22,6 +21,5 @@ face_texture_layers = Dictionary[int, int]({
 4: 76,
 5: 76
 })
-particle_color = Color(0.123283416, 0.543948, 0.30030808, 0.7769025)
 drops = Array[ExtResource("1_k7miq")]([SubResource("Resource_gyvp3")])
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

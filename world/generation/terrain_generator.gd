@@ -8,8 +8,8 @@ const HIGHEST_BLOCK: int = TerrainShape.MAX_HEIGHT + ChunkData.PAD_SIZE + TreePl
 ## else. A node's bottom layer replaces the top ground block, never stone this low.
 const LOWEST_NON_STONE: int = TerrainShape.MIN_HEIGHT - ChunkData.PAD_SIZE
 
-static var empty_chunk: ChunkData = ChunkData.filled_with(ChunkData.AIR_ID)
-static var stone_chunk: ChunkData = ChunkData.filled_with(ChunkData.STONE_ID)
+static var empty_chunk: ChunkData = ChunkData.filled_with(BlockRegistry.AIR_ID)
+static var stone_chunk: ChunkData = ChunkData.filled_with(BlockRegistry.STONE_ID)
 
 var _shape: TerrainShape
 var _nodes: NodePlacer

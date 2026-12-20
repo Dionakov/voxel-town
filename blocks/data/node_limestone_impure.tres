@@ -18,10 +18,8 @@ metadata/_custom_type_script = "uid://b82oexr8mwuyg"
 
 [resource]
 script = ExtResource("3_dah4b")
-id = 18
 name = "Limestone node - Impure"
 is_solid = true
-hardness = 8.0
 face_texture_layers = Dictionary[int, int]({
 0: 82,
 1: 82,
@@ -30,7 +28,6 @@ face_texture_layers = Dictionary[int, int]({
 4: 82,
 5: 82
 })
-particle_color = Color(0.5612611, 0.66007584, 0.6673139, 1.0000101)
 drops = Array[ExtResource("1_qw7hu")]([SubResource("Resource_2w334")])
 tool_kind = 1
 needs_tool = true

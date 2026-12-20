@@ -3,17 +3,18 @@ extends Node3D
 ## The flat ground stands where the terrain's surface would be.
 
 const SPACING: int = 4
-const PURITY_COUNT: int = 3
-const FIRST_ANCHOR_ID: int = 9
-const LAST_ANCHOR_ID: int = 20
 
 func _ready() -> void:
-	for id: int in range(FIRST_ANCHOR_ID, LAST_ANCHOR_ID + 1):
-		var column: int = (id - FIRST_ANCHOR_ID) % PURITY_COUNT
-		@warning_ignore("integer_division")
-		var row: int = (id - FIRST_ANCHOR_ID) / PURITY_COUNT
+	var kinds: Array[StringName] = []
+	for type: BlockType in BlockRegistry.block_types:
+		if type.resource_node == null:
+			continue
+		if not type.resource_node.kind in kinds:
+			kinds.append(type.resource_node.kind)
+		var column: int = type.resource_node.purity
+		var row: int = kinds.find(type.resource_node.kind)
 		var local_anchor: Vector3i = Vector3i((column - 1) * SPACING - 1, -1, -row * SPACING)
-		add_child(Boulder.new(Vector3i(id, 0, 0), local_anchor, BlockRegistry.get_type(id)))
+		add_child(Boulder.new(Vector3i(type.id, 0, 0), local_anchor, type))
 	add_child(_ground())
 	add_child(_sun())
 	add_child(_environment())

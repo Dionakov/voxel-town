@@ -1,10 +1,17 @@
 @tool
 class_name BlockType extends Resource
 
-@export var id: int
+## Assigned by BlockRegistry at startup, never saved: saves name blocks, not ids.
+var id: int = -1
+## The file name without extension, assigned by BlockRegistry. Stable, unlike id.
+var key: StringName
+## The average color of the faces, computed by BlockRegistry.
+var particle_color: Color = Color.GRAY
+
 @export var name: String
 @export var is_solid: bool
 @export var is_opaque: bool
+## Ignored by resource nodes: their purity decides (get_hardness()).
 @export var hardness: float
 @export var face_texture_layers: Dictionary[Face, int] = {
 	Face.TOP: 0,
@@ -14,7 +21,6 @@ class_name BlockType extends Resource
 	Face.LEFT: 0,
 	Face.RIGHT: 0
 }
-@export var particle_color: Color = Color.GRAY
 @export var drops: Array[Drop] = []
 @export var tool_kind: ToolStats.Kind
 @export var needs_tool: bool
@@ -40,3 +46,6 @@ enum Face {
 	LEFT,
 	RIGHT
 }
+
+func get_hardness() -> float:
+	return resource_node.hardness() if resource_node else hardness

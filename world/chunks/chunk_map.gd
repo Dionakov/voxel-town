@@ -115,7 +115,7 @@ func get_block(block_position: Vector3i) -> int:
 	var entry: ChunkEntry = _entries.get(WorldCoords.block_to_chunk(block_position))
 	# Data is what counts, not the mesh: a chunk being re-meshed after an edit is still solid.
 	if entry == null or not entry.has_data():
-		return ChunkData.AIR_ID
+		return BlockRegistry.AIR_ID
 	return entry.data.get_block(WorldCoords.block_to_local(block_position))
 
 ## Returns false (and changes nothing) if the block's chunk isn't loaded, or if the block is
@@ -151,7 +151,7 @@ func set_block(block_position: Vector3i, block_id: int) -> bool:
 
 	var above: Vector3i = block_position + Vector3i.UP
 	if BlockRegistry.is_plant(get_block(above)) and not BlockRegistry.get_type(block_id).is_solid:
-		set_block(above, ChunkData.AIR_ID)
+		set_block(above, BlockRegistry.AIR_ID)
 
 	return true
 

@@ -31,7 +31,7 @@ static func build(chunk_data: ChunkData, chunk_position: Vector3i = Vector3i.ZER
 			for y: int in ChunkData.CHUNK_SIZE:
 				var index: int = column_index + y
 				var block_id: int = blocks[index]
-				if block_id == ChunkData.AIR_ID or chunk_meshed[block_id] == 0:
+				if block_id == BlockRegistry.AIR_ID or chunk_meshed[block_id] == 0:
 					continue
 				if shapes[block_id] == BlockType.Shape.CROSS:
 					plants.add_plant(Vector3i(x, y, z), block_id)

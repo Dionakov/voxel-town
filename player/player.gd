@@ -176,7 +176,7 @@ func _break_block() -> void:
 		var lost: int = inventory.add(stack.item, stack.count)
 		if lost > 0:
 			print("Inventory full: %d %s lost" % [lost, stack.item.display_name])
-	_world.set_block(_looking_at.position, ChunkData.AIR_ID)
+	_world.set_block(_looking_at.position, BlockRegistry.AIR_ID)
 
 func _place_block() -> void:
 	if _looking_at.no_hit:
