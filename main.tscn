@@ -26,6 +26,7 @@
 [ext_resource type="Script" uid="uid://b8k5xf1t08lpm" path="res://player/right_hand.gd" id="18_a6jrf"]
 [ext_resource type="Script" uid="uid://d3qsao6kguebd" path="res://blocks/breaking/break_crack.gd" id="21_getpj"]
 [ext_resource type="Shader" uid="uid://crsnnq8j72wnj" path="res://blocks/breaking/break_crack.gdshader" id="21_ryguw"]
+[ext_resource type="Shader" uid="uid://ytdd5a8pcemf" path="res://ui/screens/loading.gdshader" id="24_kq58d"]
 [ext_resource type="Shader" uid="uid://caos6jsdf4nhh" path="res://blocks/breaking/break_particles.gdshader" id="25_0odxb"]
 [ext_resource type="Script" uid="uid://cgb4p1dawmspv" path="res://player/block_interactor.gd" id="26_blkin"]
 [ext_resource type="Script" uid="uid://b4n3y5gbneeby" path="res://player/hand_anchor.gd" id="27_handbob"]
@@ -87,6 +88,11 @@ adjustment_enabled = true
 adjustment_brightness = 0.95
 adjustment_contrast = 0.84
 adjustment_saturation = 1.17
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e7lfn"]
+shader = ExtResource("24_kq58d")
+shader_parameter/appear_progress = 0.0
+shader_parameter/density = 71.0
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_0odxb"]
 noise_type = 2
@@ -248,12 +254,16 @@ color = Color(0, 0, 0, 1)
 
 [node name="LoadingScreen" type="CanvasLayer" parent="." unique_id=115895035]
 layer = 6
+visible = false
 script = ExtResource("5_efxa6")
 
 [node name="ColorRect" type="ColorRect" parent="LoadingScreen" unique_id=1896264866]
+material = SubResource("ShaderMaterial_e7lfn")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -1.0
+offset_right = -1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
