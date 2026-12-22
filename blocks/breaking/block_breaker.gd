@@ -17,9 +17,17 @@ func update(delta: float, target: Vector3i, block_type: BlockType, tool: ToolSta
 		_elapsed_seconds = 0.0
 		_break_seconds = BreakRules.break_seconds(block_type, tool)
 	_elapsed_seconds += delta
-	var ratio: float = 1.0 if _break_seconds <= 0.0 else minf(_elapsed_seconds / _break_seconds, 1.0)
-	progress_changed.emit(_target, ratio, _block_type)
+	progress_changed.emit(_target, get_ratio(), _block_type)
 	return _elapsed_seconds >= _break_seconds
+
+## 0..1, how far the current block or cycle is.
+func get_ratio() -> float:
+	return 1.0 if _break_seconds <= 0.0 else minf(_elapsed_seconds / _break_seconds, 1.0)
+
+## Same target, next cycle (resource nodes). Keeps the time past the end of the last one, so the
+## rate doesn't depend on the tick length.
+func start_next_cycle() -> void:
+	_elapsed_seconds = maxf(_elapsed_seconds - _break_seconds, 0.0)
 
 func reset() -> void:
 	if _block_type == null:

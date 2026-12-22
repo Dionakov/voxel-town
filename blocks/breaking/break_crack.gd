@@ -1,6 +1,8 @@
 class_name BreakCrack extends MeshInstance3D
 
 const BURST_SIZE: int = 2
+## When a resource node gives its ore.
+const ORE_BURST_SIZE: int = 6
 ## How far outside the block center particles spawn (0.5 = on the face), so they don't clip into it.
 const FACE_OFFSET: float = 0.51
 ## Side of the box of blocks uploaded to the particle shader for collisions, centered on the target.
@@ -19,6 +21,7 @@ var shader_material: ShaderMaterial
 ## Color of the block being broken; each burst is emitted with it and keeps it.
 var _burst_color: Color = Color.WHITE
 var _face_normal: Vector3i = Vector3i.BACK
+var _target_position: Vector3i
 
 var _particle_material: ShaderMaterial
 ## One R8 image per z slice; reused on every rebuild.
@@ -31,7 +34,7 @@ var _last_progress: float = 0.0
 func _ready() -> void:
 	top_level = true
 	shader_material = (mesh as BoxMesh).material as ShaderMaterial
-	_timer.timeout.connect(_emit_burst)
+	_timer.timeout.connect(func() -> void: _emit_burst(BURST_SIZE, _burst_color))
 	shader_material.set_shader_parameter("progress", 0.0)
 
 	for z: int in COLLISION_SIZE:
@@ -60,11 +63,17 @@ func _update_collision(center: Vector3i) -> void:
 func _on_block_interactor_target_changed(target: VoxelRaycast.Hit) -> void:
 	if not target.no_hit:
 		_face_normal = target.normal
+		_target_position = target.position
 
 
 @warning_ignore("shadowed_variable_base_class")
 func _on_block_interactor_break_progress_changed(position: Vector3i, progress: float, block_type: BlockType) -> void:
-	shader_material.set_shader_parameter("progress", progress)
+	# A resource node shakes instead (Boulder): the crack cube fits a block. Its progress is about
+	# the anchor, underground: the particles leave from the block that's aimed at.
+	var is_node: bool = block_type != null and block_type.resource_node != null
+	if is_node:
+		position = _target_position
+	shader_material.set_shader_parameter("progress", 0.0 if is_node else progress)
 	global_position = Vector3(position) + Vector3(0.5, 0.5, 0.5)
 
 	if block_type:
@@ -84,16 +93,20 @@ func _on_block_interactor_break_progress_changed(position: Vector3i, progress: f
 		_timer.stop()
 
 
-func _emit_burst() -> void:
+func _on_block_interactor_node_mined(block_type: BlockType) -> void:
+	_emit_burst(ORE_BURST_SIZE, block_type.resource_node.crystal_color)
+
+
+func _emit_burst(size: int, color: Color) -> void:
 	var normal: Vector3 = Vector3(_face_normal)
 	# The face spans the two axes other than the normal's axis.
 	var normal_axis: int = _face_normal.abs().max_axis_index()
-	for i: int in BURST_SIZE:
+	for i: int in size:
 		var local_pos: Vector3 = normal * FACE_OFFSET
 		for axis: int in 3:
 			if axis != normal_axis:
 				local_pos[axis] = randf_range(-0.5, 0.5)
 		var xform: Transform3D = Transform3D(Basis(), global_position + local_pos)
 		var velocity: Vector3 = normal * randf_range(particle_speed_min, particle_speed_max)
-		_particles.emit_particle(xform, velocity, _burst_color, Color.WHITE,
+		_particles.emit_particle(xform, velocity, color, Color.WHITE,
 			GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY | GPUParticles3D.EMIT_FLAG_COLOR)

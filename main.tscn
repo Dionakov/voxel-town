@@ -284,8 +284,9 @@ script = ExtResource("7_5vw27")
 player = NodePath("../Player")
 metadata/_custom_type_script = "uid://bsn1x1mda23kj"
 
-[node name="TargetBlockOutline" type="MeshInstance3D" parent="." unique_id=407859084]
+[node name="TargetBlockOutline" type="MeshInstance3D" parent="." unique_id=407859084 node_paths=PackedStringArray("world")]
 script = ExtResource("8_5vw27")
+world = NodePath("../World")
 metadata/_custom_type_script = "uid://bsn1x1mda23kj"
 
 [node name="BreakCrack" type="MeshInstance3D" parent="." unique_id=744425035 node_paths=PackedStringArray("world")]
@@ -316,6 +317,7 @@ wait_time = 0.25
 [connection signal="sprint_end" from="Player" to="FirstPersonCamera" method="_on_player_sprint_end"]
 [connection signal="sprint_start" from="Player" to="FirstPersonCamera" method="_on_player_sprint_start"]
 [connection signal="break_progress_changed" from="Player/BlockInteractor" to="BreakCrack" method="_on_block_interactor_break_progress_changed"]
+[connection signal="node_mined" from="Player/BlockInteractor" to="BreakCrack" method="_on_block_interactor_node_mined"]
 [connection signal="target_changed" from="Player/BlockInteractor" to="DebugUi" method="_on_block_interactor_target_changed"]
 [connection signal="target_changed" from="Player/BlockInteractor" to="TargetBlockOutline" method="_on_block_interactor_target_changed"]
 [connection signal="target_changed" from="Player/BlockInteractor" to="BreakCrack" method="_on_block_interactor_target_changed"]
