@@ -37,6 +37,7 @@ var _climate_noise: FastNoiseLite
 var _height_noises: Array[FastNoiseLite] = []
 var _biome_ids_by_cell: PackedInt32Array
 var _rivers: RiverCarver
+var _lakes: LakeCarver
 
 func _init(noise_seed: int) -> void:
 	_biome_ids_by_cell = BiomeRegistry.build_grid(LANDFORM_COUNT, CLIMATE_COUNT)
@@ -50,6 +51,7 @@ func _init(noise_seed: int) -> void:
 		height_noise.seed = noise_seed + 1 + biome.id
 		_height_noises[biome.id] = height_noise
 	_rivers = RiverCarver.new(noise_seed)
+	_lakes = LakeCarver.new(noise_seed)
 	_move_to_a_good_start(noise_seed)
 
 ## x: the surface height, y: the biome id. Both at once, because they share the slow noises.
@@ -57,6 +59,7 @@ func sample(block_x: int, block_z: int) -> Vector2i:
 	var landform: float = _get_landform(block_x, block_z)
 	var climate: float = _get_climate(block_x, block_z)
 	var height: float = _rivers.carve(_get_height(landform, climate, block_x, block_z), block_x, block_z)
+	height = _lakes.carve(height, block_x, block_z)
 	return Vector2i(roundi(height), _get_biome_id(landform, climate, block_x, block_z))
 
 func get_biome(block_x: int, block_z: int) -> BiomeDefinition:
@@ -123,6 +126,7 @@ func _move_to_a_good_start(noise_seed: int) -> void:
 		_landform_noise.offset = shift
 		_climate_noise.offset = shift
 		_rivers.move_noise(shift)
+		_lakes.move_noise(shift)
 		for height_noise: FastNoiseLite in _height_noises:
 			if height_noise:
 				height_noise.offset = shift
