@@ -21,7 +21,7 @@ const MAX_TURN_PER_STEP: float = 0.22
 const LOWEST_FLOOR: float = 10.0
 const NODE_FLOOR_DEPTH: float = 3.0
 ## How far a cave can reach from its entrance: the longest tunnel, a fork and its chamber.
-const MAX_REACH: int = int((MAX_STEPS + FORK_STEPS) * STEP_BLOCKS + CHAMBER_RADIUS) + 1
+const MAX_REACH: int = int((MAX_STEPS + FORK_STEPS) * STEP_BLOCKS + CAVERN_RADIUS * 3.0) + 1
 ## Under a river, the roof is at least this thick.
 const ROOF_UNDER_WATER: int = 4
 const MIN_BLOCKS_TO_CENTER: float = 90.0
@@ -37,6 +37,21 @@ const FROZEN_THEME: ChamberTheme = preload("res://world/generation/features/cham
 ## Under volcanic land.
 const VOLCANIC_THEME: ChamberTheme = preload("res://world/generation/features/chambers/magma.tres")
 const VOLCANIC_BIOME: String = "Volcanic land"
+## A great cavern takes the place of the chamber at the end of the longest tunnels.
+const CAVERN_CHANCE: float = 0.4
+const CAVERN_MAX_FLOOR_Y: float = 38.0
+const CAVERN_RADIUS: float = 12.0
+const CAVERN_BUBBLES: int = 4
+const CAVERN_FLOOR_DEPTH: float = 5.0
+const CAVERN_NODES: int = 3
+const PILLAR_CELL_SIZE: int = 7
+const PILLAR_CHANCE: float = 0.75
+## Pillars get wider towards the floor and the roof. Broken ones have a gap in the middle.
+const PILLAR_WAIST: float = 0.9
+const BROKEN_PILLAR_WAIST: float = -0.9
+const PILLAR_WIDENING: float = 2.4
+const MIN_BLOCKS_PILLAR_TO_NODE: int = 2
+const TIP_BLOCK: BlockType = preload("res://blocks/data/glow_crystal.tres")
 const LINING_THICKNESS: float = 1.5
 ## The last bubbles of a tunnel get the lining of its chamber: a hint of what comes.
 const LINED_TUNNEL_BUBBLES: int = 7
@@ -53,6 +68,8 @@ class Bubble:
 	## Null for plain tunnels.
 	var theme: ChamberTheme
 	var is_chamber: bool = false
+	## Its floor has a lake, and pillars of rock hold up its roof.
+	var is_cavern: bool = false
 
 	func _init(bubble_center: Vector3, bubble_radius: float, bubble_floor_y: float) -> void:
 		center = bubble_center
@@ -107,6 +124,50 @@ func dig(canvas: ChunkCanvas, chunk_start: Vector3i, plan: ColumnPlan) -> void:
 func get_cave(cell: Vector2i) -> CavePlan:
 	return _plans.get_plan(cell)
 
+## After the nodes: pillars go around them.
+func draw_pillars(canvas: ChunkCanvas, chunk_start: Vector3i, plan: ColumnPlan) -> void:
+	for bubble: Bubble in plan.cave_bubbles:
+		if not bubble.is_cavern:
+			continue
+		var floor_y: int = int(bubble.floor_y) - 1
+		var roof_y: int = ceili(bubble.center.y + bubble.radius)
+		var first_y: int = maxi(floor_y, chunk_start.y - ChunkData.PAD_SIZE)
+		var last_y: int = mini(roof_y, chunk_start.y + ChunkData.CHUNK_SIZE)
+		if first_y > last_y:
+			continue
+		var block_id: int = bubble.theme.lining.id if bubble.theme.lining else BlockRegistry.STONE_ID
+		for index: int in plan.heights.size():
+			var block: Vector2i = plan.to_block(index)
+			if Vector2(block).distance_to(Vector2(bubble.center.x, bubble.center.z)) < bubble.radius:
+				_draw_pillar_column(canvas, chunk_start, plan, block, Vector4i(first_y, last_y, floor_y, roof_y), block_id)
+
+## heights: first and last y to draw, floor and roof of the cavern.
+func _draw_pillar_column(canvas: ChunkCanvas, chunk_start: Vector3i, plan: ColumnPlan, block: Vector2i, heights: Vector4i, block_id: int) -> void:
+	var cell: Vector2i = Vector2i((Vector2(block) / PILLAR_CELL_SIZE).floor())
+	var random: int = hash(Vector4i(cell.x, cell.y, _seed, _SALT + 1))
+	if (random & 0xFF) / 256.0 >= PILLAR_CHANCE:
+		return
+	# Off the edges of the cell, so that a pillar never leaves it.
+	var middle: Vector2i = cell * PILLAR_CELL_SIZE + Vector2i(2 + (random >> 8) % 3, 2 + (random >> 16) % 3)
+	if plan.cave_nodes.any(func(node: NodePlacer.NodePlan) -> bool: return node.is_footprint_within(MIN_BLOCKS_PILLAR_TO_NODE, middle)):
+		return
+	var from_middle: float = Vector2(block - middle).length()
+	var waist: float = BROKEN_PILLAR_WAIST if (random >> 24) % 3 > 0 else PILLAR_WAIST
+	for y: int in range(heights.x, heights.y + 1):
+		var from_waist: float = absf(inverse_lerp(heights.z, heights.w, y) * 2.0 - 1.0)
+		var radius: float = waist + PILLAR_WIDENING * from_waist * from_waist
+		if from_middle > radius:
+			continue
+		var is_tip: bool = waist < 0.0 and radius < 0.5
+		canvas.put_over_air(Vector3i(block.x, y, block.y) - chunk_start, TIP_BLOCK.id if is_tip else block_id)
+
+static func _is_lake(block: Vector2i) -> bool:
+	return sin(block.x * 0.21) + sin(block.y * 0.24) + sin((block.x + block.y) * 0.13) > 0.9
+
+static func _fill_lake(canvas: ChunkCanvas, ground: Vector3i, block_id: int) -> void:
+	if canvas.get_block(ground + Vector3i.UP) == BlockRegistry.AIR_ID and BlockRegistry.is_opaque(canvas.get_block(ground)):
+		canvas.force_put(ground, block_id)
+
 ## After the nodes: decor goes where they left room.
 func decorate_chambers(canvas: ChunkCanvas, chunk_start: Vector3i, plan: ColumnPlan) -> void:
 	for bubble: Bubble in plan.cave_bubbles:
@@ -119,7 +180,10 @@ func decorate_chambers(canvas: ChunkCanvas, chunk_start: Vector3i, plan: ColumnP
 			var from_center: float = Vector2(block.x + 0.5, block.y + 0.5).distance_to(Vector2(bubble.center.x, bubble.center.z))
 			if from_center >= bubble.radius:
 				continue
-			_decorate_floor(canvas, Vector3i(local.x, floor_y, local.y), bubble.theme, from_center, hash(Vector4i(block.x, block.y, _seed, _SALT)))
+			if bubble.is_cavern and _is_lake(block):
+				_fill_lake(canvas, Vector3i(local.x, floor_y - 1, local.y), bubble.theme.pool_block.id)
+			else:
+				_decorate_floor(canvas, Vector3i(local.x, floor_y, local.y), bubble.theme, from_center, hash(Vector4i(block.x, block.y, _seed, _SALT)))
 
 static func _decorate_floor(canvas: ChunkCanvas, on_floor: Vector3i, theme: ChamberTheme, from_center: float, random: int) -> void:
 	var ground: Vector3i = on_floor + Vector3i.DOWN
@@ -209,7 +273,28 @@ func _add_tunnel(plan: CavePlan, rng: RandomNumberGenerator, start: Vector3, sta
 		if position.y < LOWEST_FLOOR + CHAMBER_RADIUS:
 			descent = 0.0
 		position += Vector3(cos(heading), -descent, sin(heading)) * STEP_BLOCKS
-	_add_chamber(plan, rng, position)
+	if position.y - CAVERN_FLOOR_DEPTH < CAVERN_MAX_FLOOR_Y and rng.randf() < CAVERN_CHANCE:
+		_add_cavern(plan, rng, position, heading)
+	else:
+		_add_chamber(plan, rng, position)
+
+## Overlapping bubbles in a row, with one flat floor.
+func _add_cavern(plan: CavePlan, rng: RandomNumberGenerator, entrance: Vector3, start_heading: float) -> void:
+	var floor_y: float = maxf(floorf(entrance.y - CAVERN_FLOOR_DEPTH), LOWEST_FLOOR - 2.0)
+	var theme: ChamberTheme = _pick_theme(_shape.get_biome(roundi(entrance.x), roundi(entrance.z)), rng)
+	var heading: float = start_heading
+	var center: Vector3 = Vector3(entrance.x, floor_y + CAVERN_FLOOR_DEPTH, entrance.z)
+	for index: int in CAVERN_BUBBLES:
+		var cavern: Bubble = Bubble.new(center, CAVERN_RADIUS * rng.randf_range(0.8, 1.0), floor_y)
+		cavern.is_chamber = true
+		cavern.is_cavern = true
+		cavern.theme = theme
+		plan.bubbles.append(cavern)
+		if index < CAVERN_NODES:
+			var side: Vector2 = Vector2.from_angle(heading + PI / 2.0) * 5.0 * (1.0 if index % 2 == 0 else -1.0)
+			plan.nodes.append(_nodes.plan_cave_node(Vector3i(roundi(center.x + side.x), int(floor_y) - 1, roundi(center.z + side.y)), rng))
+		heading += rng.randf_range(-0.7, 0.7)
+		center += Vector3(cos(heading), 0.0, sin(heading)) * CAVERN_RADIUS * 0.6
 
 func _add_chamber(plan: CavePlan, rng: RandomNumberGenerator, center: Vector3) -> void:
 	var floor_y: float = floorf(center.y - NODE_FLOOR_DEPTH)

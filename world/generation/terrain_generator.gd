@@ -78,6 +78,7 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 	var node_anchors: Array[Vector3i] = _nodes.draw_and_get_anchors_in_chunk(canvas, chunk_start, plan.nodes)
 	_caves.dig(canvas, chunk_start, plan)
 	node_anchors.append_array(_nodes.draw_and_get_anchors_in_chunk(canvas, chunk_start, plan.cave_nodes))
+	_caves.draw_pillars(canvas, chunk_start, plan)
 	_caves.decorate_chambers(canvas, chunk_start, plan)
 	_ground_patches.draw(canvas, chunk_start.y, plan)
 	_old_roads.draw(canvas, chunk_start.y, plan)
