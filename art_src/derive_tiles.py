@@ -78,6 +78,19 @@ def flower(petals, heart):
     return result
 
 
+def apples_on(image):
+    """Square apples with a light corner, in the leaves."""
+    result = image.copy()
+    pixels = result.load()
+    for left, top in ((14, 22), (78, 10), (46, 60), (94, 74), (10, 92)):
+        for y in range(18):
+            for x in range(18):
+                if (x in (0, 17)) and (y in (0, 17)):
+                    continue
+                pixels[left + x, top + y] = ((250, 130, 100) if x in (3, 4, 5) and y in (3, 4, 5) else (231, 66, 48)) + (255,)
+    return result
+
+
 def add_moss(image, seed_layer):
     """Green patches where another tile has its light spots."""
     result = image.copy()
@@ -114,6 +127,7 @@ DERIVED = [
     recolor(tile(68), hue=0.0, saturation=0.0, value=0.45),  # 109 basalt
     recolor(tile(36), hue=0.30, saturation=0.9, value=0.72),  # 110 reeds
     recolor(tile(57), hue=0.075, saturation=2.6, value=0.86),  # 111 terracotta
+    apples_on(tile(76)),  # 112 apple tree leaves
 ]
 
 row_count = KENNEY_ROWS + -(-len(DERIVED) // COLUMNS)
