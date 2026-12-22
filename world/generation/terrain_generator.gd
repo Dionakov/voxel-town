@@ -18,7 +18,7 @@ var _ground_plants: GroundPlantPlacer
 
 func _init(noise_seed: int) -> void:
 	_shape = TerrainShape.new(noise_seed)
-	_nodes = NodePlacer.new(_shape)
+	_nodes = NodePlacer.new(noise_seed, _shape)
 	_trees = TreePlacer.new(noise_seed, _shape)
 	_ground_plants = GroundPlantPlacer.new(noise_seed)
 	# Rebuilt here rather than once so the terrain lab picks up edited biomes. They don't
@@ -32,6 +32,10 @@ func get_surface_height(block_x: int, block_z: int) -> int:
 func get_biome(block_x: int, block_z: int) -> BiomeDefinition:
 	return _shape.get_biome(block_x, block_z)
 
+## The anchor of the nearest resource node.
+func find_nearest_node(block_x: int, block_z: int) -> Vector3i:
+	return _nodes.find_nearest(Vector2i(block_x, block_z)).anchor
+
 ## May return the shared empty_chunk or stone_chunk: duplicate it before editing it.
 func generate(chunk_position: Vector3i) -> ChunkData:
 	var chunk_start: Vector3i = chunk_position * ChunkData.CHUNK_SIZE
@@ -44,8 +48,9 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 	var canvas: ChunkCanvas = _fill_columns(chunk_start, plant_spots)
 	# Nodes first: they overwrite the terrain, and trees only write over air. Plants last, on
 	# the spots trees and nodes left.
-	var node_anchors: Array[Vector3i] = _nodes.place(canvas, chunk_start)
-	_trees.place(canvas, chunk_start)
+	var nodes: Array[NodePlacer.NodePlan] = _nodes.plan_near_chunk(chunk_start, TreePlacer.REACH + TreePlacer.NODE_CLEARANCE)
+	var node_anchors: Array[Vector3i] = _nodes.place(canvas, chunk_start, nodes)
+	_trees.place(canvas, chunk_start, nodes)
 	_ground_plants.place(canvas, plant_spots)
 	return canvas.to_chunk_data(node_anchors)
 
