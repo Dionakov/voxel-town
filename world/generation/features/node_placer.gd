@@ -21,7 +21,10 @@ const FAR_BLOCKS_FROM_CENTER: float = 1000.0
 
 ## A cave has a node found nowhere else, rather than a rich one of the common ores.
 const CAVE_ONLY_KIND_CHANCE: float = 0.4
-const CAVE_PURE_CHANCE: float = 0.6
+const CAVE_PURE_CHANCE_AT_TOP: float = 0.3
+const CAVE_PURE_CHANCE_AT_BOTTOM: float = 1.0
+const CAVE_TOP_Y: float = 64.0
+const CAVE_BOTTOM_Y: float = 20.0
 
 const _CELL_SALT: int = 0x0de5
 const _STARTER_SALT: int = 0x57a7
@@ -91,11 +94,13 @@ func draw_and_get_anchors_in_chunk(canvas: ChunkCanvas, chunk_start: Vector3i, n
 			canvas.force_put(cell, node.block_id if cell == local_anchor else BlockRegistry.NODE_FILLER_ID)
 	return local_anchors
 
-## Richer than on the surface: never impure.
+## Richer than on the surface: never impure, and the deeper the better.
 func plan_cave_node(anchor: Vector3i, rng: RandomNumberGenerator) -> NodePlan:
 	var kinds: Array[StringName] = _cave_kinds if rng.randf() < CAVE_ONLY_KIND_CHANCE else _surface_kinds
 	var kind: StringName = kinds[rng.randi_range(0, kinds.size() - 1)]
-	var purity: int = ResourceNodeType.Purity.PURE if rng.randf() < CAVE_PURE_CHANCE else ResourceNodeType.Purity.NORMAL
+	var depth: float = clampf(inverse_lerp(CAVE_TOP_Y, CAVE_BOTTOM_Y, anchor.y), 0.0, 1.0)
+	var pure_chance: float = lerpf(CAVE_PURE_CHANCE_AT_TOP, CAVE_PURE_CHANCE_AT_BOTTOM, depth)
+	var purity: int = ResourceNodeType.Purity.PURE if rng.randf() < pure_chance else ResourceNodeType.Purity.NORMAL
 	return NodePlan.new(anchor, _block_ids_by_kind_and_purity[kind][purity])
 
 func plan_node_or_null(cell: Vector2i) -> NodePlan:
