@@ -76,7 +76,7 @@ static func fill_two_block_wide_tunnel() -> ChunkData:
 	data = fill_x(9, BlockRegistry.STONE_ID, data)
 	return data
 
-## Shapes that cross the chunk border (Part 4.4): build the lab chunk at Vector3i.ZERO and its
+## Shapes that cross the chunk border: build the lab chunk at Vector3i.ZERO and its
 ## +X, +Z and +X+Z neighbors from the same shape, then check the AO is continuous across the seams.
 static func fill_border_crossing(chunk_position: Vector3i = Vector3i.ZERO) -> ChunkData:
 	return fill_world_shape(_border_crossing_shape, chunk_position)

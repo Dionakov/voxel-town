@@ -2,7 +2,7 @@
 class_name CubeEmitter extends SurfaceEmitter
 ## Block faces with ambient occlusion. UV2: x = texture layer, y = AO level (0..3).
 
-## Debug (chunk lab): false = always split quads along the same diagonal (Part 4.3).
+## Debug (chunk lab): false = always split quads along the same diagonal.
 ## Static, so the lab can flip it without threading a parameter through Chunk and the jobs.
 static var quad_flip_enabled: bool = true
 

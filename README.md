@@ -4,7 +4,7 @@ A first-person voxel game in **Godot 4.7** (GDScript). You start alone in an end
 
 ![A hillside with trees, mountains in the distance](docs/images/readme_world.jpg)
 
-> **Status:** early, work in progress. The world, player, day/night cycle, saving, items, tools and resource nodes are done. Villagers, crafting and machines come next (see the [roadmap](docs/tutorial/00_overview.md#roadmap)).
+> **Status:** early, work in progress. The world, player, day/night cycle, saving, items and tools are done. Resource nodes are partly done. A small town prototype comes next.
 
 ## The game
 
@@ -22,7 +22,7 @@ Each branch feeds the other two, so when you get tired of one, progressing in an
 
 - **Endless chunked world**: 16×16×16 chunks are generated and meshed on worker threads, then streamed in and out around the player (`world/chunks/`: `ChunkMap`, `ChunkStreamer`, `ChunkPresenter`).
 - **Meshing**: one mesh per chunk with hidden-face culling, baked per-vertex ambient occlusion, a block texture array and cross-shaped plants that sway in a wind shader (`world/chunks/meshing/`).
-- **Terrain generation**: noise-based biomes (mountains, hills, plains, desert) with trees, ground plants and resource nodes placed deterministically from the seed (`world/generation/`).
+- **Terrain generation**: noise-based biomes (mountains, hills, plains, desert) with trees and ground plants placed deterministically from the seed (`world/generation/`). Resource nodes have their blocks and models, but only one test node is placed so far.
 - **Player**: first- and third-person cameras, walking, sprinting and flying. Blocks are picked with a DDA voxel raycast (`world/voxel_raycast.gd`).
 - **Look**: a custom sky shader, a sun and moon driven by the time of day, fog and tonemapping (`world/environment/`).
 - **Saving**: the seed plus only the blocks you changed, saved in per-system sections (`world/save/`).
@@ -78,14 +78,12 @@ player/     player, cameras, block targeting
 ui/         HUD, screens, theme
 debug/      in-game debug tools
 dev/        labs, benchmarks, whole-game tests (never shipped)
-docs/       tutorial/, design/, notes/
+docs/       conventions.md, design/, notes/
 ```
 
-## The tutorial
+## Working on the project
 
-I'm also writing this game as a long-form tutorial for building it from scratch, in [`docs/tutorial/`](docs/tutorial/00_overview.md). From Part 11 on, each part's design decisions are written up first in [`docs/design/`](docs/design/).
-
-Each part was written against the code as it was at the time. Later refactors (the mesher and terrain generator split, the block registry) haven't been carried back into the earlier parts, so file names and structure in older parts may differ from the current code.
+Milestones and tasks are planned outside this repository. Code and folder rules are in [`docs/conventions.md`](docs/conventions.md), and design decisions are in [`DESIGN.md`](DESIGN.md) and [`docs/design/`](docs/design/).
 
 ## Third-party
 

@@ -1,6 +1,6 @@
 extends Node
-## Part 3.5 race test: runs main.tscn with a 300 ms delay on every chunk job, so edits and
-## unloads land while jobs are running. Part 8: edits survive unloading, and border edits next
+## Race test: runs main.tscn with a 300 ms delay on every chunk job, so edits and
+## unloads land while jobs are running. Also: edits survive unloading, and border edits next
 ## to a generating chunk reach its padding. Run this scene (F6) and read the output.
 
 const MAIN_SCENE: PackedScene = preload("res://main.tscn")
@@ -99,7 +99,7 @@ func _test_leave_and_come_back() -> void:
 			stale_nodes += 1
 	_check("every shown node belongs to a current entry", stale_nodes == 0)
 
-## Part 8.2: an edit on a corner comes back after its chunks unload and reload, padding included.
+## An edit on a corner comes back after its chunks unload and reload, padding included.
 func _test_edits_survive_unload() -> void:
 	var here: Vector3i = WorldCoords.world_to_chunk(_player.global_position)
 	await _wait_for_data(here, [Vector3i.ZERO])
@@ -120,7 +120,7 @@ func _test_edits_survive_unload() -> void:
 		var padding_position: Vector3i = local_position - offset * ChunkData.CHUNK_SIZE
 		_check("reloaded neighbor %s padding %s has the edit" % [offset, padding_position], _world.get_chunk_entry(here + offset).data.get_block(padding_position) == BlockRegistry.DIRT_ID)
 
-## Part 8.3: an edit on the border of a loaded chunk and a generating one. The generating one's
+## An edit on the border of a loaded chunk and a generating one. The generating one's
 ## job snapshot is older than the edit: its padding must still get it.
 func _test_border_edit_next_to_generating_chunk() -> void:
 	# Move the player too: left behind in unloaded chunks, they'd fall and pull the focus back.
