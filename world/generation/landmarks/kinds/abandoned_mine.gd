@@ -22,7 +22,9 @@ func fits(column: Vector2i, shape: TerrainShape) -> bool:
 	var direction: Vector2i = _get_uphill(column, shape)
 	for distance: int in range(6, reach + 1, 3):
 		var above: Vector2i = column + direction * distance
-		if shape.get_surface_height(above.x, above.y) - ground < mini(least_rise, 3 + distance / 3):
+		@warning_ignore("integer_division")
+		var rise_needed: int = mini(least_rise, 3 + distance / 3)
+		if shape.get_surface_height(above.x, above.y) - ground < rise_needed:
 			return false
 	var front: Vector2i = column - direction * 4
 	return absi(shape.get_surface_height(front.x, front.y) - ground) <= 2
@@ -62,6 +64,7 @@ func _draw_room(plan: LandmarkPlan, direction: Vector2i, rng: RandomNumberGenera
 	plan.node_anchors.append(plan.origin + _to_offset(direction, (GALLERY_LENGTH + reach) / 2, 0, floor_y - 1))
 
 static func _get_floor(distance: int) -> int:
+	@warning_ignore("integer_division")
 	return -maxi(distance, 0) / FLOOR_BLOCKS_PER_STEP_DOWN
 
 static func _to_offset(direction: Vector2i, distance: int, side: int, y: int) -> Vector3i:
