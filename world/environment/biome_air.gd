@@ -5,7 +5,7 @@ class_name BiomeAir extends Node3D
 const CHECK_SECONDS: float = 0.5
 const AREA: Vector3 = Vector3(16, 8, 16)
 ## Follows the player in steps, because each move renders the collider again.
-const COLLIDER_STEP: float = 8.0
+const COLLIDER_STEP: float = 2.0
 ## Deeper under the surface than this, the air is empty.
 const MAX_DEPTH: int = 4
 const NIGHT_END: float = 0.23
