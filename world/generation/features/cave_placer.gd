@@ -158,7 +158,7 @@ func draw_pillars(canvas: ChunkCanvas, chunk_start: Vector3i, plan: ColumnPlan) 
 				var radius: float = pillar.get_radius(inverse_lerp(floor_y, roof_y, y))
 				if Vector2(column - pillar.middle).length() <= radius:
 					var is_tip: bool = pillar.is_broken and radius < TIP_RADIUS
-					canvas.put_over_air(Vector3i(column.x, y, column.y) - chunk_start, TIP_BLOCK.id if is_tip else rock_id)
+					canvas.put_over_air(Vector3i(column.x, y, column.y) - chunk_start, TIP_BLOCK.get_id() if is_tip else rock_id)
 
 func _get_pillar_or_null(column: Vector2i, nodes: Array[NodePlacer.NodePlan]) -> Pillar:
 	var cell: Vector2i = Vector2i((Vector2(column) / PILLAR_CELL_SIZE).floor())
