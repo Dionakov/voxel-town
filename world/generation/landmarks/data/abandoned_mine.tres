@@ -6,7 +6,7 @@
 script = ExtResource("1_landmark")
 name = "Abandoned mine"
 biomes = Array[String](["Hills", "Mountains", "Mesa", "Red canyon", "Ice peaks", "Pine forest"])
-weight = 4.0
+weight = 5.0
 reach = 24
 max_ground_rise = 40
 is_built_by_people = true

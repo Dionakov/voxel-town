@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_landmark")
 name = "Volcano"
+weight = 12.0
 biomes = Array[String](["Volcanic land"])
 reach = 22
-max_ground_rise = 14
+max_ground_rise = 22

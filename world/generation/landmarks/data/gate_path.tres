@@ -6,7 +6,7 @@
 script = ExtResource("1_landmark")
 name = "Path of gates"
 biomes = Array[String](["Blossom grove", "High plateau", "Birch meadow"])
-weight = 2.5
+weight = 1.0
 reach = 17
 max_ground_rise = 6
 is_built_by_people = true

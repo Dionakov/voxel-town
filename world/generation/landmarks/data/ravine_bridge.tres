@@ -6,6 +6,6 @@
 script = ExtResource("1_landmark")
 name = "Hanging bridge"
 biomes = Array[String](["Mountains", "Ice peaks", "Mesa", "Volcanic land", "High plateau", "Hills", "Red canyon", "Pine forest", "Autumn forest", "Snowy forest"])
-weight = 3.0
+weight = 1.5
 reach = 16
 is_built_by_people = true
