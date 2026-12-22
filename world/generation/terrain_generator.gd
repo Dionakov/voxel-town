@@ -13,6 +13,7 @@ var _caves: CavePlacer
 var _landmarks: LandmarkPlacer
 var _trees: TreePlacer
 var _ground_plants: GroundPlantPlacer
+var _forage: ForagePlacer
 var _plans: PlanCache = PlanCache.new(MAX_COLUMN_PLANS, _plan_column)
 
 func _init(noise_seed: int) -> void:
@@ -22,6 +23,7 @@ func _init(noise_seed: int) -> void:
 	_landmarks = LandmarkPlacer.new(noise_seed, _shape, _nodes)
 	_trees = TreePlacer.new(noise_seed, _shape)
 	_ground_plants = GroundPlantPlacer.new(noise_seed)
+	_forage = ForagePlacer.new(noise_seed, _shape)
 	# Rebuilt here rather than once so the terrain lab picks up edited biomes. They don't
 	# depend on the seed, so rebuilding them on the shared biomes is harmless.
 	for biome: BiomeDefinition in BiomeRegistry.biomes:
@@ -65,6 +67,7 @@ func _plan_column(column_start: Vector2i) -> ColumnPlan:
 	_landmarks.add_landmarks_to(plan)
 	plan.trees = _trees.plan_trees_near_chunk(column_start, plan.nodes, plan.cave_bubbles, plan.landmarks)
 	plan.ground_plants = _ground_plants.plan_plants(plan)
+	_forage.add_patches_to(plan)
 	return plan
 
 ## The layers just under the surface, a node's bottom layer and caves are something else than stone.

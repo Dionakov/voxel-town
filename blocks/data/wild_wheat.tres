@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="2_block"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+item_id = &"wheat"
+
+[sub_resource type="Resource" id="Resource_drop1"]
+script = ExtResource("1_drop")
+item_id = &"wheat_seeds"
+min_count = 1
+max_count = 2
+chance = 0.5
+
+[resource]
+script = ExtResource("2_block")
+name = "Wild wheat"
+hardness = 0.05
+face_texture_layers = Dictionary[int, int]({
+0: 18,
+1: 18,
+2: 18,
+3: 18,
+4: 18,
+5: 18
+})
+drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0"), SubResource("Resource_drop1")])
+shape = 1
+plant_texture_layers = Array[int]([18, 18, 27])
+is_replaceable = true
