@@ -28,7 +28,7 @@ func test_low_ground_is_flooded_up_to_the_water_level() -> void:
 	var generator: TerrainGenerator = TerrainGenerator.new(42)
 	var water_layer: int = floori(RiverCarver.WATER_LEVEL / float(ChunkData.CHUNK_SIZE))
 	var flooded_count: int = 0
-	for chunk_x: int in range(-8, 8):
+	for chunk_x: int in range(-60, 60, 4):
 		var chunk_position: Vector3i = Vector3i(chunk_x, water_layer, 0)
 		var data: ChunkData = generator.generate(chunk_position)
 		for x: int in ChunkData.CHUNK_SIZE:
