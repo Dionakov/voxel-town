@@ -25,6 +25,8 @@ class_name BiomeDefinition extends Resource
 @export_range(0.0, 1.0) var patch_threshold: float = 0.35
 ## Replaces the ground under water and at its edge.
 @export var shore_block: BlockType = preload("res://blocks/data/sand.tres")
+## Optional. Grows along the water.
+@export var bank_plant: BlockType = preload("res://blocks/data/reeds.tres")
 ## Water freezes over: the top block is ice.
 @export var is_frozen: bool = false
 @export var height_noise: FastNoiseLite = load("res://world/generation/terrain_height_noise.tres")
