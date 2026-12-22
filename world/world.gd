@@ -137,6 +137,16 @@ func find_nearest_node_anchor(block_position: Vector3i) -> Vector3i:
 func is_solid(block_position: Vector3i) -> bool:
 	return BlockRegistry.get_type(get_block(block_position)).is_solid
 
+func is_water(block_position: Vector3i) -> bool:
+	return get_block(block_position) == BlockRegistry.WATER_ID
+
+## Water doesn't flow, but it fills a hole dug beside or below it.
+func get_block_left_by_digging(block_position: Vector3i) -> int:
+	for direction: Vector3i in [Vector3i.UP, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]:
+		if is_water(block_position + direction):
+			return BlockRegistry.WATER_ID
+	return BlockRegistry.AIR_ID
+
 ## What the player can aim at: solid blocks and plants.
 func is_targetable(block_position: Vector3i) -> bool:
 	var block_id: int = get_block(block_position)

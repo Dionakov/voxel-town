@@ -22,3 +22,23 @@ func test_every_grid_cell_has_a_biome() -> void:
 	var grid: PackedInt32Array = BiomeRegistry.build_grid(TerrainShape.LANDFORM_COUNT, TerrainShape.CLIMATE_COUNT)
 	assert_int(grid.size()).is_equal(TerrainShape.LANDFORM_COUNT * TerrainShape.CLIMATE_COUNT)
 	assert_bool(grid.has(-1)).is_false()
+
+
+func test_low_ground_is_flooded_up_to_the_water_level() -> void:
+	var generator: TerrainGenerator = TerrainGenerator.new(42)
+	var water_layer: int = floori(RiverCarver.WATER_LEVEL / float(ChunkData.CHUNK_SIZE))
+	var flooded_count: int = 0
+	for chunk_x: int in range(-60, 60, 4):
+		var chunk_position: Vector3i = Vector3i(chunk_x, water_layer, 0)
+		var data: ChunkData = generator.generate(chunk_position)
+		for x: int in ChunkData.CHUNK_SIZE:
+			var surface: Vector3i = Vector3i(x, posmod(RiverCarver.WATER_LEVEL - 1, ChunkData.CHUNK_SIZE), 0)
+			var block: Vector3i = WorldCoords.chunk_to_block(chunk_position) + surface
+			if generator.get_surface_height(block.x, block.z) >= RiverCarver.WATER_LEVEL:
+				continue
+			var block_id: int = data.get_block(surface)
+			if BlockRegistry.is_node_part(block_id):
+				continue
+			flooded_count += 1
+			assert_int(block_id).is_equal(BlockRegistry.WATER_ID)
+	assert_int(flooded_count).is_greater(0)

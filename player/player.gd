@@ -14,6 +14,11 @@ signal sprint_end
 @export var air_acceleration: float = 15
 @export var is_fly_mode: bool = false
 @export var flight_vertical_speed: float = 4.3
+@export var swim_speed_relative: float = 0.6
+@export var swim_rise_speed: float = 3.5
+## Enough to get out over a bank 2 blocks above the feet.
+@export var swim_climb_height: float = 2.1
+@export var sink_speed: float = 2.0
 @export var late_jump_seconds: float = 0.1
 @export var early_jump_seconds: float = 0.1
 @export var first_person_camera: FirstPersonCamera
@@ -63,8 +68,17 @@ func selected_item() -> ItemDefinition:
 	var selected_stack: ItemStack = inventory.get_selected()
 	return selected_stack.item if selected_stack else null
 
-func _jump_velocity() -> float:
-	return sqrt(2 * gravity * jump_height)
+## Water reaches the hips.
+func is_swimming() -> bool:
+	return world.is_water(WorldCoords.world_to_block(position + Vector3.UP * 0.8))
+
+func _get_swim_vertical_velocity(is_rising: bool, delta: float) -> float:
+	if is_rising and is_on_wall():
+		return _jump_velocity(swim_climb_height)
+	return move_toward(velocity.y, swim_rise_speed if is_rising else -sink_speed, 2.0 * gravity * delta)
+
+func _jump_velocity(height: float = jump_height) -> float:
+	return sqrt(2 * gravity * height)
 
 func _physics_process(delta: float) -> void:
 	_handle_input(delta)
@@ -101,11 +115,15 @@ func _handle_input(delta: float) -> void:
 	var move_direction: Vector3 = camera_right * input_direction.x - camera_forward * input_direction.y
 
 	var target_horizontal_velocity: Vector3 = move_direction * walk_speed * (sprint_speed_relative if _is_sprinting else 1.0)
+	if is_swimming() and not is_fly_mode:
+		target_horizontal_velocity *= swim_speed_relative
 	if not can_move:
 		target_horizontal_velocity = Vector3.ZERO
 	var target_vertical_velocity: float
 	if is_fly_mode:
 		target_vertical_velocity = move_toward(velocity.y, Input.get_axis("fly_lower", "fly_higher") * flight_vertical_speed, ground_acceleration * delta)
+	elif is_swimming():
+		target_vertical_velocity = _get_swim_vertical_velocity(can_move and Input.is_action_pressed("jump"), delta)
 	else:
 		target_vertical_velocity = velocity.y - gravity * delta
 	target_vertical_velocity = 0.0 if is_frozen else target_vertical_velocity

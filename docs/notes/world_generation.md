@@ -107,3 +107,30 @@ the center, and tries again until it likes it: open plains around, other biomes 
 
 **Numbers to play with:** `LANDFORM_JITTER`, `START_VARIETY_RADIUS`, and `frequency` in
 `biome_noise.tres` and `climate_noise.tres`. Look at the result with `world_tour.sh map`.
+
+
+## 4. Water, rivers, lakes and ravines
+
+**Water never flows.** It is a block placed by the generator, always up to `WATER_LEVEL` (63). In
+`TerrainGenerator._fill_columns`, a column whose surface is lower gets water on top, and sand or
+clay as its bed. When the player digs next to water, `World.get_block_left_by_digging` puts water in
+the hole instead of air.
+
+**Carvers change heights.** Each takes the height of the ground and returns a new one. `sample`
+calls them one after the other:
+
+| Carver | Where it cuts |
+|---|---|
+| `RiverCarver` | Where a noise is close to 0. Those places form long winding lines that never end |
+| `LakeCarver` | Where a noise is high. Those places are blobs. Where it is even higher, an island rises |
+| `RavineCarver` | Close to 0 again, but only in high ground, and only where a second noise allows it. So ravines have two ends |
+
+A river through a mountain cuts a valley, and the valley is wider when the ground is higher
+(`VALLEY_WIDENING_PER_BLOCK`). Otherwise its sides would be cliffs.
+
+**Drawing it.** Water has its own mesh and shader, because see-through things are drawn after
+the rest. `WaterEmitter` skips the faces between two water blocks, and puts the surface at 0.85 of
+a block so that banks show. Its shader is more see-through when you look straight down.
+
+**Starter ores stay dry.** `NodePlacer` treats a flooded spot as very steep ground, and draws the
+whole starter layout again, up to 60 times, until the three ores are out of the water.

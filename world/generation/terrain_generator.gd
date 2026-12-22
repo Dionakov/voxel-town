@@ -3,6 +3,9 @@ class_name TerrainGenerator extends RefCounted
 ## Builds a chunk's blocks: the biome columns, then the features drawn over them.
 
 const MAX_COLUMN_PLANS: int = 64
+const CLAY: BlockType = preload("res://blocks/data/clay.tres")
+## The lower, the more clay under water.
+const CLAY_NOISE_THRESHOLD: float = 0.3
 
 static var empty_chunk: ChunkData = ChunkData.filled_with(BlockRegistry.AIR_ID)
 static var stone_chunk: ChunkData = ChunkData.filled_with(BlockRegistry.STONE_ID)
@@ -11,10 +14,13 @@ var _shape: TerrainShape
 var _nodes: NodePlacer
 var _trees: TreePlacer
 var _ground_plants: GroundPlantPlacer
+var _clay_noise: FastNoiseLite = FastNoiseLite.new()
 var _plans: PlanCache = PlanCache.new(MAX_COLUMN_PLANS, _plan_column)
 
 func _init(noise_seed: int) -> void:
 	_shape = TerrainShape.new(noise_seed)
+	_clay_noise.seed = noise_seed - 3
+	_clay_noise.frequency = 0.05
 	_nodes = NodePlacer.new(noise_seed, _shape)
 	_trees = TreePlacer.new(noise_seed, _shape)
 	_ground_plants = GroundPlantPlacer.new(noise_seed)
@@ -36,7 +42,7 @@ func find_nearest_node_anchor(block_x: int, block_z: int) -> Vector3i:
 func generate(chunk_position: Vector3i) -> ChunkData:
 	var chunk_start: Vector3i = chunk_position * ChunkData.CHUNK_SIZE
 	var plan: ColumnPlan = _plans.get_plan(Vector2i(chunk_start.x, chunk_start.z))
-	var highest_block: int = plan.max_height + TreePlacer.MAX_HEIGHT
+	var highest_block: int = maxi(plan.max_height, RiverCarver.WATER_LEVEL) + TreePlacer.MAX_HEIGHT
 	if chunk_start.y > highest_block + ChunkData.PAD_SIZE:
 		return empty_chunk
 	if chunk_start.y + ChunkData.CHUNK_SIZE < _get_lowest_non_stone(plan):
@@ -76,6 +82,18 @@ func _fill_columns(plan: ColumnPlan, chunk_start_y: int) -> ChunkCanvas:
 			biome_id = plan.biome_ids[index]
 			biome = BiomeRegistry.get_biome(biome_id)
 		blocks.append_array(biome.get_column(surface_height, chunk_start_y, block.x, block.y))
+		if surface_height <= RiverCarver.WATER_LEVEL:
+			var is_clay: bool = _clay_noise.get_noise_2d(block.x, block.y) > CLAY_NOISE_THRESHOLD
+			var bed_id: int = CLAY.get_id() if is_clay else biome.shore_block.id
+			_add_water(blocks, index * ChunkData.DATA_SIZE, surface_height, chunk_start_y, bed_id)
+			surface_height = RiverCarver.WATER_LEVEL
 		if not ColumnPlan.is_padding(index):
 			air_count += ChunkData.CHUNK_SIZE - clampi(surface_height - chunk_start_y, 0, ChunkData.CHUNK_SIZE)
 	return ChunkCanvas.new(blocks, air_count)
+
+## column_first_index: where the column, padding included, starts in blocks.
+static func _add_water(blocks: PackedByteArray, column_first_index: int, surface_height: int, chunk_start_y: int, bed_id: int) -> void:
+	var first_y: int = maxi(surface_height - 1, chunk_start_y - ChunkData.PAD_SIZE)
+	var last_y: int = mini(RiverCarver.WATER_LEVEL - 1, chunk_start_y + ChunkData.CHUNK_SIZE)
+	for y: int in range(first_y, last_y + 1):
+		blocks[column_first_index + y - chunk_start_y + ChunkData.PAD_SIZE] = bed_id if y < surface_height else BlockRegistry.WATER_ID

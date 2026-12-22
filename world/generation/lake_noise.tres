@@ -1,0 +1,6 @@
+[gd_resource type="FastNoiseLite" format=3]
+
+[resource]
+frequency = 0.0024
+fractal_octaves = 4
+fractal_gain = 0.4
