@@ -15,7 +15,7 @@ I tried this for each biome, the landmarks and the two reverts: the game still g
 "Needs" lists ideas that must stay for this one to work.
 
 **Speed.** Generating one 16×16 column of the world (9 chunks), then building its meshes, took
-**8.9 + 3.8 ms** before this branch. It now takes **6.3 + 6.9 ms**. The cost given for an idea is what
+**8.9 + 3.8 ms** before this branch. It now takes **6.3 + 6.5 ms**. The cost given for an idea is what
 it adds to the generation. Measured on a cloud machine without a graphics card, so frame rate
 still has to be checked on a real one.
 
@@ -38,30 +38,34 @@ Old test worlds will look different, because the terrain rules changed.
 | 8 | Autumn forest | Yes | none | 5 | `92b0a88` |
 | 9 | Savanna | Yes | none | 5 | `12aaac2` |
 | 10 | Snowfield and snowy forest | Yes | none | 5 | `e059dbf` |
-| 11 | Ice peaks | Yes | none | 2, 18 | `49c2893` |
-| 12 | Frozen lake | Yes | none | 10, 18 | `f73596c` |
-| 13 | Marsh | Yes | none | 7, 18 | `6e4488c` |
+| 11 | Ice peaks | Yes | none | 2, 19 | `49c2893` |
+| 12 | Frozen lake | Yes | none | 10, 19 | `f73596c` |
+| 13 | Marsh | Yes | none | 7, 19 | `6e4488c` |
 | 14 | Red canyon and mesa | Yes | none | 2 | `ef6b9af` |
 | 15 | Blossom grove | Yes | none | 5 | `5e2fba9` |
-| 16 | Jungle | Yes | none | 5 | `7411e97` |
-| 17 | Volcanic land and volcanoes | Yes | none | 2, 26 | `237a738`, `dfad798` |
-| 18 | Rivers and swimming | Yes | under 0.1 ms | 2 | `e607958`, `b1c8323` |
-| 19 | Cactus and dead bushes in the desert | Yes | none | 14 | `5a33ebb` |
-| 20 | Apple trees | Yes | none | 5 | `1265e9d` |
-| 21 | Wild wheat | Yes | under 0.1 ms |  | `b5ba605` |
-| 22 | Clay under water | Yes | none | 18 | `5f43cdd` |
-| 23 | Caves that lead somewhere | Yes | +1.5 ms | 18 | `d010c95` |
-| 24 | Gold and crystals only in caves | Yes | none | 23 | `9042ca9` |
-| 25 | Chamber themes | Yes | +0.1 ms | 23 | `42e4a08` |
-| 26 | Landmark system | Yes | about +1 ms, all landmarks | 18 | `8b0e1cf` |
-| 27 | Ruined houses and stone circles | Yes | none | 26 | `838e64f` |
-| 28 | Giant oaks | Yes | none | 26 | `48af63e` |
-| 29 | Rock arches | Yes | none | 14, 26 | `c3a6790` |
-| 30 | Oases | Yes | none | 13, 18, 26 | `29a7301` |
-| 31 | Ice spikes | Maybe | none | 18, 26 | `7000ca3` |
-| 32 | Broken bridges | Yes | none | 18, 26, 27 | `9f5a445` |
-| 33 | Lost villages | Yes | none | 26, 27 | `5cbfbe6` |
-| 34 | Overgrown farms | Yes | none | 26, 21 | `b3512ec` |
+| 16 | Jungle | Yes | none | 5 | `7411e97`, `2c88589` |
+| 17 | Volcanic land and volcanoes | Yes | none | 2, 28 | `237a738`, `dfad798` |
+| 18 | Magma glows at night | Yes | none | 17 | `9980603` |
+| 19 | Rivers and swimming | Yes | under 0.1 ms | 2 | `e607958`, `b1c8323` |
+| 20 | Cactus and dead bushes in the desert | Yes | none | 14 | `5a33ebb` |
+| 21 | Large lakes | Yes | about 0.1 ms | 2 | `57210e3` |
+| 22 | Apple trees | Yes | none | 5 | `1265e9d` |
+| 23 | Wild wheat | Yes | under 0.1 ms |  | `b5ba605` |
+| 24 | Clay under water | Yes | none | 19 | `5f43cdd` |
+| 25 | Caves that lead somewhere | Yes | +1.5 ms | 19 | `d010c95` |
+| 26 | Gold and crystals only in caves | Yes | none | 25 | `9042ca9` |
+| 27 | Chamber themes | Yes | +0.1 ms | 25 | `42e4a08` |
+| 28 | Landmark system | Yes | about +1 ms, all landmarks | 19 | `8b0e1cf` |
+| 29 | Ruined houses and stone circles | Yes | none | 28 | `838e64f` |
+| 30 | Giant oaks | Yes | none | 28 | `48af63e` |
+| 31 | Rock arches | Yes | none | 14, 28 | `c3a6790` |
+| 32 | Oases | Yes | none | 13, 19, 28 | `29a7301` |
+| 33 | Ice spikes | Maybe | none | 19, 28 | `7000ca3` |
+| 34 | Broken bridges | Yes | none | 19, 28, 29 | `9f5a445` |
+| 35 | Lost villages | Yes | none | 28, 29 | `5cbfbe6` |
+| 36 | Overgrown farms | Yes | none | 28, 23 | `b3512ec` |
+| 37 | Sky islands | Maybe | none | 28, 18 | `112cfce` |
+| 38 | Jungle temples and desert pyramids | Yes | none | 28, 37, 29, 16 | `2c88589` |
 
 ## Groundwork
 
@@ -197,9 +201,17 @@ Warm mountains of dark basalt split by glowing cracks, with some cones up to 30 
 
 ![Volcanic land and volcanoes](images/world_ideas/volcanic.jpg)
 
+### 18. Magma glows at night
+
+Any block can now be marked as glowing: it stays bright at night. It does not light the blocks around it.
+
+**Opinion:** keep. Costs nothing and makes nights worth looking at.
+
+![Magma glows at night](images/world_ideas/glow.jpg)
+
 ## Water
 
-### 18. Rivers and swimming
+### 19. Rivers and swimming
 
 Rivers wind through every biome at one water level. They cut valleys through hills and mountains, which gives roads a natural way through, and they need a bridge to cross on foot. They freeze in the cold. You can swim, dive and climb out. Water does not flow, but it fills a hole dug right beside it.
 
@@ -207,7 +219,7 @@ Rivers wind through every biome at one water level. They cut valleys through hil
 
 ![Rivers and swimming](images/world_ideas/rivers.jpg)
 
-### 19. Cactus and dead bushes in the desert
+### 20. Cactus and dead bushes in the desert
 
 The desert was bare. Both use Kenney tiles as they are.
 
@@ -215,9 +227,17 @@ The desert was bare. Both use Kenney tiles as they are.
 
 ![Cactus and dead bushes in the desert](images/world_ideas/desert.jpg)
 
+### 21. Large lakes
+
+Lakes 100 to 300 blocks wide at the level of the rivers, often with an island in the middle. They freeze in the cold.
+
+**Opinion:** keep. An island town that needs a long bridge is a goal in itself.
+
+![Large lakes](images/world_ideas/lake.jpg)
+
 ## Things to gather
 
-### 20. Apple trees
+### 22. Apple trees
 
 One tree in four in plains and hills. Breaking the leaves often gives an apple, the first food of tier 1. The apple icon is from Kenney, the leaves tile is edited.
 
@@ -225,13 +245,13 @@ One tree in four in plains and hills. Breaking the leaves often gives an apple, 
 
 ![Apple trees](images/world_ideas/gathering.jpg)
 
-### 21. Wild wheat
+### 23. Wild wheat
 
 Patches in plains, birch meadows and blossom groves that give wheat and seeds, so a farm can start. New plants that grow in patches need only one data file. See the picture above.
 
 **Opinion:** keep.
 
-### 22. Clay under water
+### 24. Clay under water
 
 Darker patches of clay on river beds and lake floors. It gives a reason to go to the water, and could become bricks. The tile is edited.
 
@@ -241,7 +261,7 @@ Darker patches of clay on river beds and lake floors. It gives a reason to go to
 
 ## Underground
 
-### 23. Caves that lead somewhere
+### 25. Caves that lead somewhere
 
 About one cave per 190 blocks. Each opens on the surface, winds down at a slope you can walk, sometimes forks, and always ends in a chamber with a normal or pure node. None opens within 90 blocks of the start.
 
@@ -249,13 +269,13 @@ About one cave per 190 blocks. Each opens on the surface, winds down at a slope 
 
 ![Caves that lead somewhere](images/world_ideas/caves.jpg)
 
-### 24. Gold and crystals only in caves
+### 26. Gold and crystals only in caves
 
 Gold ore, red crystal and blue crystal nodes never appear on the surface. Only cave chambers hold them, so caves give something nothing else does. They can be mined, but no recipe uses them yet.
 
 **Opinion:** keep, or change which ores are cave-only.
 
-### 25. Chamber themes
+### 27. Chamber themes
 
 Each chamber has a look of its own: mushroom garden, pool, ice and others.
 
@@ -267,13 +287,13 @@ Each chamber has a look of its own: mushroom garden, pool, ice and others.
 
 ## Landmarks
 
-### 26. Landmark system
+### 28. Landmark system
 
 Places one large feature at most per 144×144 cell, on flat dry ground, away from ore nodes and from the start. A new landmark is one script and one data file.
 
 **Opinion:** keep. Every landmark below needs it, and it is the natural way to add more.
 
-### 27. Ruined houses and stone circles
+### 29. Ruined houses and stone circles
 
 Crumbling brick walls around a plank floor, and rings of standing stones. They bring planks, stone bricks and mossy bricks, which players can also build with. The mossy brick is edited.
 
@@ -281,7 +301,7 @@ Crumbling brick walls around a plank floor, and rings of standing stones. They b
 
 ![Ruined houses and stone circles](images/world_ideas/landmarks_buildings.jpg)
 
-### 28. Giant oaks
+### 30. Giant oaks
 
 Rare huge trees in the forests, visible from far away.
 
@@ -289,7 +309,7 @@ Rare huge trees in the forests, visible from far away.
 
 ![Giant oaks](images/world_ideas/landmarks_trees.jpg)
 
-### 29. Rock arches
+### 31. Rock arches
 
 Natural stone arches in the mountains, and red ones in the canyon.
 
@@ -297,7 +317,7 @@ Natural stone arches in the mountains, and red ones in the canyon.
 
 ![Rock arches](images/world_ideas/landmarks_arches.jpg)
 
-### 30. Oases
+### 32. Oases
 
 A pond, grass and palms in the middle of the desert. The picture also shows ice spikes.
 
@@ -305,13 +325,13 @@ A pond, grass and palms in the middle of the desert. The picture also shows ice 
 
 ![Oases](images/world_ideas/landmarks_oasis.jpg)
 
-### 31. Ice spikes
+### 33. Ice spikes
 
 Clusters of tall ice spikes in frozen flat land.
 
 **Opinion:** pretty, but the weakest of the landmarks.
 
-### 32. Broken bridges
+### 34. Broken bridges
 
 Old stone bridges over rivers with the middle fallen in. Three to five blocks fix one.
 
@@ -319,7 +339,7 @@ Old stone bridges over rivers with the middle fallen in. Three to five blocks fi
 
 ![Broken bridges](images/world_ideas/bridge.jpg)
 
-### 33. Lost villages
+### 35. Lost villages
 
 Four ruined houses around a well, joined by worn gravel paths. The picture also shows an overgrown farm.
 
@@ -327,8 +347,26 @@ Four ruined houses around a well, joined by worn gravel paths. The picture also 
 
 ![Lost villages](images/world_ideas/village.jpg)
 
-### 34. Overgrown farms
+### 36. Overgrown farms
 
 A fenced field of wild wheat with a water channel.
 
 **Opinion:** keep. It shows the player what a farm looks like before they build one.
+
+### 37. Sky islands
+
+Rare pieces of ground 30 blocks up, with a tree and a new glowing crystal underneath. Nothing leads up there, so the player has to build the way. The crystal tile is edited.
+
+**Opinion:** fun and easy to spot, but it is the only thing in the world that ignores gravity. Drop it if you want a down-to-earth world.
+
+![Sky islands](images/world_ideas/sky_island.jpg)
+
+### 38. Jungle temples and desert pyramids
+
+Stepped pyramids with a doorway on each side and a room lit by glowing crystals.
+
+**Opinion:** keep. The room is the right place for a secret later, such as an alternate recipe.
+
+![Jungle temples and desert pyramids](images/world_ideas/temple.jpg)
+
+![Jungle temples and desert pyramids](images/world_ideas/pyramid.jpg)
