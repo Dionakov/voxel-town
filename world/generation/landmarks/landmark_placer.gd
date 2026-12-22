@@ -43,7 +43,12 @@ func add_landmarks_to(plan: ColumnPlan) -> void:
 			var reach: int = landmark.landmark.reach
 			if center != center.clamp(first - Vector2i.ONE * reach, last + Vector2i.ONE * reach):
 				continue
-			var blocks: Dictionary[Vector3i, int] = get_landmark_or_null(Vector2i(cell_x, cell_z)).blocks
+			var drawn: LandmarkPlan = get_landmark_or_null(Vector2i(cell_x, cell_z))
+			for anchor: Vector3i in drawn.node_anchors:
+				var node_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+				node_rng.seed = hash(anchor)
+				plan.cave_nodes.append(_nodes.plan_cave_node(anchor, node_rng))
+			var blocks: Dictionary[Vector3i, int] = drawn.blocks
 			for block: Vector3i in blocks:
 				var column: Vector2i = Vector2i(block.x, block.z)
 				if column == column.clamp(first, last):

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AbandonedMine" format=3]
+
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/abandoned_mine.gd" id="1_landmark"]
+
+[resource]
+script = ExtResource("1_landmark")
+name = "Abandoned mine"
+biomes = Array[String](["Hills", "Mountains", "Mesa", "Red canyon", "Ice peaks", "Pine forest"])
+weight = 2.0
+reach = 24
+max_ground_rise = 40
+is_built_by_people = true
