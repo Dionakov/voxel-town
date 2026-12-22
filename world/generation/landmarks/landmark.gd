@@ -21,6 +21,10 @@ const HIGHEST_GROUND: int = 112
 func stands_in_water() -> bool:
 	return false
 
+## Lets it move from the spot that was picked to a better one nearby.
+func find_center(column: Vector2i, _shape: TerrainShape) -> Vector2i:
+	return column
+
 func fits(column: Vector2i, shape: TerrainShape) -> bool:
 	var center_height: int = shape.get_surface_height(column.x, column.y)
 	var lowest: int = center_height

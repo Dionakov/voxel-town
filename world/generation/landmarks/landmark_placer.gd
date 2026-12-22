@@ -104,7 +104,12 @@ func _plan_site(cell: Vector2i) -> LandmarkPlan:
 		if is_river_cell != (ground < RiverCarver.WATER_LEVEL):
 			continue
 		var landmark: Landmark = _pick_landmark_or_null(_shape.get_biome(column.x, column.y).name, is_river_cell, rng.randf())
-		if landmark == null or Vector2(column).length() < MIN_BLOCKS_TO_CENTER or not _fits(landmark, column):
+		if landmark == null:
+			continue
+		# In its own cell, or chunks far from the cell would miss it.
+		column = landmark.find_center(column, _shape).clamp(cell * CELL_SIZE, (cell + Vector2i.ONE) * CELL_SIZE - Vector2i.ONE)
+		ground = _shape.get_surface_height(column.x, column.y)
+		if Vector2(column).length() < MIN_BLOCKS_TO_CENTER or not _fits(landmark, column):
 			continue
 		return LandmarkPlan.new(landmark, Vector3i(column.x, ground, column.y))
 	return nothing

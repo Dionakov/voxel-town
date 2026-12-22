@@ -29,6 +29,10 @@ func move_noise(shift: Vector3) -> void:
 	_path_noise.offset = shift
 	_opening_noise.offset = shift
 
+## Whether high ground would be cut to the floor here.
+func is_open_at(block_x: int, block_z: int) -> bool:
+	return absf(_path_noise.get_noise_2d(block_x, block_z)) < FLOOR_HALF_WIDTH and _opening_noise.get_noise_2d(block_x, block_z) > OPENING_END
+
 func carve(height: float, block_x: int, block_z: int) -> float:
 	if height <= LOWEST_GROUND:
 		return height

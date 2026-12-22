@@ -71,6 +71,10 @@ func get_biome(block_x: int, block_z: int) -> BiomeDefinition:
 func get_surface_height(block_x: int, block_z: int) -> int:
 	return sample(block_x, block_z).x
 
+## Cheap: skips the height of the ground, so some low ground passes for a ravine.
+func is_in_ravine(block_x: int, block_z: int) -> bool:
+	return _ravines.is_open_at(block_x, block_z)
+
 ## 0 .. LANDFORM_COUNT - 1. The integer part picks the rows, the fraction blends them.
 func _get_landform(block_x: int, block_z: int) -> float:
 	var stretched_noise: float = clampf(_landform_noise.get_noise_2d(block_x, block_z) * LANDFORM_NOISE_STRETCH, -1.0, 1.0)
