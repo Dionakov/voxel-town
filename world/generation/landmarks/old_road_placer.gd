@@ -50,8 +50,12 @@ class Road:
 	func is_near(point: Vector2, distance: float) -> bool:
 		return Geometry2D.get_closest_point_to_segment(point, start, start + direction * length).distance_to(point) < distance
 
+class CellRoads:
+	var roads: Array[Road] = []
+
 var _seed: int
 var _landmarks: LandmarkPlacer
+var _roads_around: PlanCache = PlanCache.new(64, _plan_roads_around)
 
 func _init(noise_seed: int, landmarks: LandmarkPlacer) -> void:
 	_seed = noise_seed
@@ -60,11 +64,21 @@ func _init(noise_seed: int, landmarks: LandmarkPlacer) -> void:
 func add_roads_to(plan: ColumnPlan) -> void:
 	var center: Vector2 = Vector2(plan.start) + Vector2.ONE * ChunkData.CHUNK_SIZE / 2.0
 	var cell: Vector2i = Vector2i((center / LandmarkPlacer.CELL_SIZE).floor())
+	var around: CellRoads = _roads_around.get_plan(cell)
+	for road: Road in around.roads:
+		if road.is_near(center, BEND + HALF_WIDTH + ChunkData.CHUNK_SIZE):
+			plan.roads.append(road)
+			_wear_ground(plan, road)
+
+## Every road that may cross the cell.
+func _plan_roads_around(cell: Vector2i) -> CellRoads:
+	var around: CellRoads = CellRoads.new()
 	for cell_z: int in range(cell.y - 2, cell.y + 3):
 		for cell_x: int in range(cell.x - 2, cell.x + 3):
-			_add_roads_from(Vector2i(cell_x, cell_z), plan, center)
+			_add_roads_from(Vector2i(cell_x, cell_z), around.roads)
+	return around
 
-func _add_roads_from(cell: Vector2i, plan: ColumnPlan, center: Vector2) -> void:
+func _add_roads_from(cell: Vector2i, roads: Array[Road]) -> void:
 	var from: LandmarkPlan = _landmarks.get_site_or_null(cell)
 	if from == null or not from.landmark.is_built_by_people:
 		return
@@ -73,9 +87,8 @@ func _add_roads_from(cell: Vector2i, plan: ColumnPlan, center: Vector2) -> void:
 		if to == null or not to.landmark.is_built_by_people:
 			continue
 		var road: Road = Road.new(from, to)
-		if road.length <= MAX_LENGTH and road.is_near(center, BEND + HALF_WIDTH + ChunkData.CHUNK_SIZE):
-			plan.roads.append(road)
-			_wear_ground(plan, road)
+		if road.length <= MAX_LENGTH:
+			roads.append(road)
 
 func _wear_ground(plan: ColumnPlan, road: Road) -> void:
 	for index: int in plan.heights.size():
