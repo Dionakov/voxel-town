@@ -1,4 +1,4 @@
-# Part 11 – Resource nodes: design decisions
+# Resource nodes: design decisions
 
 Edit freely. For each decision: leave **Proposal** as is to accept, or rewrite it /
 add a note under **Your call**. ★ = shapes the game most.
@@ -19,7 +19,7 @@ add a note under **Your call**. ★ = shapes the game most.
 
 **Why:** a model reads as "a place, not a building material" (fits decision 2).
 Keeping blocks underneath means the raycast, saves, mining loop, `BreakRules`,
-pathfinding (Part 17) and miners (Part 27, sitting on the anchor) all work unchanged.
+pathfinding and miners (sitting on the anchor) all work unchanged.
 **Cost:** about one extra step compared to a plain block.
 **Alternatives:** one plain node block in a stone mound (cheapest); a free object
 with no blocks under it (special cases everywhere, avoid).
@@ -52,23 +52,23 @@ land on a node's footprint are ignored. You can build around and over it.
 
 ### 3. ★ Ore only from nodes
 **Proposal:** **no finite ore veins** in ordinary stone (DESIGN.md: no finite ores).
-**Alternatives:** rare finite ore in caves as a small exploration bonus (Part 24).
+**Alternatives:** rare finite ore in caves as a small exploration bonus.
 **Your call:**
 
 ---
 
 ## B. Resources
 
-### 4. ★ Which nodes in Part 11
+### 4. ★ Which nodes come first
 **Proposal:**
 
 | Node | Gives | Used for |
 |---|---|---|
-| Iron | iron ore | first ingots (Part 13) |
-| Copper | copper ore | wires / parts (Part 12+) |
+| Iron | iron ore | first ingots |
+| Copper | copper ore | wires / parts |
 | Coal | coal | furnace fuel |
 
-Gold, quartz/diamond, red crystal (on the tile sheet) are kept for caves (Part 24).
+Gold, quartz/diamond, red crystal (on the tile sheet) are kept for caves.
 **Why coal:** otherwise the furnace burns logs, and automation would eat forests
 (the wasteland problem).
 **Open:** a **limestone** node (stone-based tier materials like concrete, so tiers never
@@ -103,7 +103,7 @@ Purity shows on the model through **crystal count**: impure 1–2, normal 3–4,
 
 ### 8. ★ What purity changes
 **Proposal:** purity changes **mining speed**: time per ore = base ÷ purity. Becomes
-items/minute for machines later (Part 29).
+items/minute for machines later.
 **Alternatives:** purity changes the ore count per cycle.
 **Your call:**
 
@@ -175,7 +175,7 @@ spawn (impure or normal), so no seed is unplayable.
 **Your call:**
 
 ### 17. Underground
-**Proposal:** no underground nodes until caves (Part 24).
+**Proposal:** no underground nodes until caves.
 **Your call:**
 
 ---

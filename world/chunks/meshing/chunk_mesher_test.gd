@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 const STONE = BlockRegistry.STONE_ID
 
 
-## Part 4, C2: [side1, side2, corner] -> AO level.
+## [side1, side2, corner] -> AO level.
 func test_vertex_ao(side1: bool, side2: bool, corner: bool, expected: int, test_parameters: Array = [
 	[false, false, false, 3],
 	[true, false, false, 2],

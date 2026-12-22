@@ -5,7 +5,7 @@ class_name ChunkLab extends Node3D
 enum TestShape { NORMAL, SINGLE_BLOCK, FULL, CHECKERBOARD, ONE_BLOCK_ON_FLOOR, ONE_BLOCK_STEP, INSIDE_CORNER, ONE_BLOCK_PIT, TWO_BLOCK_WIDE_TUNNEL, BORDER_CROSSING }
 
 const CHUNK_SCENE: PackedScene = preload("res://world/chunks/chunk.scn")
-## Chunks drawn next to the lab chunk for BORDER_CROSSING, so its seams can be checked (Part 4.4).
+## Chunks drawn next to the lab chunk for BORDER_CROSSING, so its seams can be checked.
 const BORDER_NEIGHBOR_OFFSETS: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(1, 0, 1)]
 
 @export var debug_ui: DebugUi
@@ -13,7 +13,7 @@ const BORDER_NEIGHBOR_OFFSETS: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(0,
 	set(value):
 		test_shape = value
 		_rebuild()
-## Part 4.3: off = every quad is cut along the same diagonal, to compare.
+## Off = every quad is cut along the same diagonal, to compare.
 @export var quad_flip_enabled: bool = true:
 	set(value):
 		quad_flip_enabled = value
