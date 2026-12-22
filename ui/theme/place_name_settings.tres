@@ -1,0 +1,9 @@
+[gd_resource type="LabelSettings" format=3]
+
+[ext_resource type="FontFile" uid="uid://drdskopsfop1e" path="res://ui/theme/fonts/PixeloidSans.otf" id="1_font"]
+
+[resource]
+font = ExtResource("1_font")
+font_size = 45
+outline_size = 10
+outline_color = Color(0, 0, 0, 0.55)

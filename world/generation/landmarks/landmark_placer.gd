@@ -63,6 +63,17 @@ func get_landmark_or_null(cell: Vector2i) -> LandmarkPlan:
 		return null
 	return _plans.get_plan(cell)
 
+## Null when no landmark covers the column.
+func find_at(column: Vector2i) -> LandmarkPlan:
+	var first_cell: Vector2i = Vector2i((Vector2(column - Vector2i.ONE * MAX_REACH) / CELL_SIZE).floor())
+	var last_cell: Vector2i = Vector2i((Vector2(column + Vector2i.ONE * MAX_REACH) / CELL_SIZE).floor())
+	for cell_z: int in range(first_cell.y, last_cell.y + 1):
+		for cell_x: int in range(first_cell.x, last_cell.x + 1):
+			var site: LandmarkPlan = get_site_or_null(Vector2i(cell_x, cell_z))
+			if site and site.is_near(column):
+				return site
+	return null
+
 func get_site_or_null(cell: Vector2i) -> LandmarkPlan:
 	var site: LandmarkPlan = _sites.get_plan(cell)
 	return site if site.landmark else null

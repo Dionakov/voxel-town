@@ -30,6 +30,8 @@
 [ext_resource type="Script" uid="uid://cgb4p1dawmspv" path="res://player/block_interactor.gd" id="26_blkin"]
 [ext_resource type="Script" path="res://ui/hud/water_overlay.gd" id="28_water"]
 [ext_resource type="Script" uid="uid://b4n3y5gbneeby" path="res://player/hand_anchor.gd" id="27_handbob"]
+[ext_resource type="Script" path="res://ui/hud/place_name.gd" id="29_place"]
+[ext_resource type="LabelSettings" path="res://ui/theme/place_name_settings.tres" id="30_place"]
 
 [sub_resource type="Gradient" id="Gradient_ycdy4"]
 offsets = PackedFloat32Array(0.14887218, 0.24064171, 0.5, 0.7433155, 0.837594)
@@ -238,6 +240,19 @@ mouse_filter = 2
 color = Color(0.08, 0.3, 0.6, 0.45)
 script = ExtResource("28_water")
 world = NodePath("../../World")
+
+[node name="PlaceName" type="Label" parent="HUD" node_paths=PackedStringArray("world", "player")]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 90.0
+offset_bottom = 150.0
+grow_horizontal = 2
+mouse_filter = 2
+label_settings = ExtResource("30_place")
+horizontal_alignment = 1
+script = ExtResource("29_place")
+world = NodePath("../../World")
+player = NodePath("../../Player")
 
 [node name="Crosshair" type="ColorRect" parent="HUD" unique_id=436898240]
 anchors_preset = 8
