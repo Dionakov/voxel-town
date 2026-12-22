@@ -58,8 +58,9 @@ func _read_biome_colors() -> void:
 	_ice_color = _get_tile_color(sheet, BlockRegistry.get_type(BlockRegistry.ICE_ID))
 	for biome: BiomeDefinition in BiomeRegistry.biomes:
 		var color: Color = _get_tile_color(sheet, biome.surface_block)
-		if biome.tree_density > 0.0:
-			color = color.lerp(_get_tile_color(sheet, biome.tree_species[0].leaves_block), biome.tree_density * LEAVES_TINT)
+		var leaves: BlockType = biome.tree_species[0].leaves_block
+		if leaves:
+			color = color.lerp(_get_tile_color(sheet, leaves), biome.tree_density * LEAVES_TINT)
 		_color_by_biome_id[biome.id] = color
 
 
