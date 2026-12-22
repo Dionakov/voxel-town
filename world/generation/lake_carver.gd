@@ -5,10 +5,10 @@ class_name LakeCarver extends RefCounted
 const BED_HEIGHT: float = 57.0
 const ISLAND_HEIGHT: float = 67.0
 ## In noise units: the ground starts to slope down, reaches the bed, then rises to an island.
-const SHORE_START: float = 0.42
-const SHORE_END: float = 0.55
-const ISLAND_START: float = 0.64
-const ISLAND_END: float = 0.72
+const SHORE_START: float = 0.37
+const SHORE_END: float = 0.47
+const ISLAND_START: float = 0.58
+const ISLAND_END: float = 0.66
 
 var _noise: FastNoiseLite
 
