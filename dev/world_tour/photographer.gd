@@ -1,6 +1,6 @@
 extends SceneTree
 ## Loads the game once per seed and saves pictures from chosen spots. Started by world_tour.sh photos.
-## Arguments: plan .json, output folder. Plan: {"load_radius": 10, "time_of_day": 0.4, "shots": [
+## Arguments: plan .json, output folder. Plan: {"load_radius": 10, "time_of_day": 0.4, "hud": false, "shots": [
 ##   {"name", "seed", "at": [x, z], "above_ground": 12, "yaw": degrees, "pitch": degrees}]}
 ## "y" instead of "above_ground" gives an exact height, e.g. inside a cave.
 
@@ -42,7 +42,7 @@ func _start_game(world_seed: int) -> Main:
 	root.add_child(game)
 	await process_frame
 	game.player.is_fly_mode = true
-	game.get_node("HUD").hide()
+	game.get_node("HUD").visible = _plan.get("hud", false)
 	game.right_hand.hide()
 	return game
 
