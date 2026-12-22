@@ -7,11 +7,19 @@ const POOL_RADIUS: float = 3.5
 
 func fits(column: Vector2i, shape: TerrainShape) -> bool:
 	var top: int = shape.get_surface_height(column.x, column.y)
-	if top > HIGHEST_GROUND:
+	if top > HIGHEST_GROUND or not _is_steep_around(column, top, shape):
 		return false
 	var path: Array[Vector2i] = _follow_slope(column, shape)
 	var bottom: int = shape.get_surface_height(path[-1].x, path[-1].y)
 	return top - bottom >= LEAST_DROP and bottom > RiverCarver.WATER_LEVEL
+
+## Rules out most places before the slow walk down the slope.
+func _is_steep_around(column: Vector2i, top: int, shape: TerrainShape) -> bool:
+	for direction: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var edge: Vector2i = column + direction * (reach - 8)
+		if top - shape.get_surface_height(edge.x, edge.y) >= LEAST_DROP:
+			return true
+	return false
 
 func draw(plan: LandmarkPlan, _rng: RandomNumberGenerator, shape: TerrainShape) -> void:
 	var spring: Vector2i = Vector2i(plan.origin.x, plan.origin.z)
