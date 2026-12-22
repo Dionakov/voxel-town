@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FishingHut" format=3]
+
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/fishing_hut.gd" id="1_landmark"]
+
+[resource]
+script = ExtResource("1_landmark")
+name = "Ice fishing hut"
+biomes = Array[String](["Frozen lake", "Snowfield", "Snowy forest"])
+weight = 3.0
+reach = 6
+max_ground_rise = 0
