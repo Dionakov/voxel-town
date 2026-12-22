@@ -1,8 +1,9 @@
 extends SceneTree
-## Generates and meshes whole chunk columns scattered over several worlds, as streaming does.
+## Generates and meshes patches of whole chunk columns in several worlds, as streaming does.
 
 const SEEDS: Array[int] = [1, 42, 3293283]
-const COLUMNS_PER_SEED: int = 60
+const PATCHES_PER_SEED: int = 5
+const PATCH_SIDE: int = 4
 const SPREAD_CHUNKS: int = 150
 
 
@@ -15,8 +16,13 @@ func _initialize() -> void:
 		var generator: TerrainGenerator = TerrainGenerator.new(world_seed)
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		rng.seed = 7
-		for column_index: int in COLUMNS_PER_SEED:
-			var column: Vector2i = Vector2i(rng.randi_range(-SPREAD_CHUNKS, SPREAD_CHUNKS), rng.randi_range(-SPREAD_CHUNKS, SPREAD_CHUNKS))
+		var columns: Array[Vector2i] = []
+		for patch_index: int in PATCHES_PER_SEED:
+			var corner: Vector2i = Vector2i(rng.randi_range(-SPREAD_CHUNKS, SPREAD_CHUNKS), rng.randi_range(-SPREAD_CHUNKS, SPREAD_CHUNKS))
+			for index: int in PATCH_SIDE * PATCH_SIDE:
+				@warning_ignore("integer_division")
+				columns.append(corner + Vector2i(index % PATCH_SIDE, index / PATCH_SIDE))
+		for column: Vector2i in columns:
 			for layer: int in World.WORLD_HEIGHT:
 				var chunk_position: Vector3i = Vector3i(column.x, layer, column.y)
 				var start_usec: int = Time.get_ticks_usec()
@@ -31,7 +37,7 @@ func _initialize() -> void:
 				generate_usec += generated_usec - start_usec
 				mesh_usec += done_usec - generated_usec
 				slowest_usec = maxi(slowest_usec, done_usec - start_usec)
-	var column_count: int = SEEDS.size() * COLUMNS_PER_SEED
+	var column_count: int = SEEDS.size() * PATCHES_PER_SEED * PATCH_SIDE * PATCH_SIDE
 	print("COST per column of %d chunks: generate %.2f ms, mesh %.2f ms, %d triangles; slowest chunk %.1f ms" % [
 		World.WORLD_HEIGHT, generate_usec / 1000.0 / column_count, mesh_usec / 1000.0 / column_count, triangle_count / column_count, slowest_usec / 1000.0])
 	quit()
