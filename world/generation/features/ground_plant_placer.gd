@@ -12,7 +12,7 @@ func _init(noise_seed: int) -> void:
 func plan_plants(plan: ColumnPlan) -> Dictionary[int, int]:
 	var plants: Dictionary[int, int] = {}
 	for index: int in plan.biome_ids.size():
-		var biome: BiomeDefinition = BiomeRegistry.biomes[plan.biome_ids[index]]
+		var biome: BiomeDefinition = BiomeRegistry.get_biome(plan.biome_ids[index])
 		if biome.ground_plant == null:
 			continue
 		var block: Vector2i = plan.to_block(index)

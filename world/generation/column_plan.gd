@@ -21,9 +21,9 @@ func _init(column_start: Vector2i, shape: TerrainShape) -> void:
 	biome_ids.resize(ChunkData.DATA_SIZE * ChunkData.DATA_SIZE)
 	for index: int in heights.size():
 		var block: Vector2i = to_block(index)
-		var biome_value: float = shape.get_biome_value(block.x, block.y)
-		heights[index] = shape.get_surface_height_at(biome_value, block.x, block.y)
-		biome_ids[index] = shape.get_biome_at(biome_value).id
+		var height_and_biome: Vector2i = shape.sample(block.x, block.y)
+		heights[index] = height_and_biome.x
+		biome_ids[index] = height_and_biome.y
 	var sorted_heights: PackedInt32Array = heights.duplicate()
 	sorted_heights.sort()
 	min_height = sorted_heights[0]

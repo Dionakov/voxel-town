@@ -2,54 +2,128 @@
 class_name TerrainShape extends RefCounted
 ## Where the biomes are and how high the ground is, for any column of the world.
 ## A column's surface height is the y of its first air block.
+##
+## Biomes sit on a grid: the landform (mountains, hills, plains, lowlands) changes every ~100
+## blocks, the climate (frozen, cool, mild, warm, hot) much more slowly. Each biome claims cells.
 
 const MAX_HEIGHT: int = 128
 const MIN_HEIGHT: int = 64
-## The biome noise rarely goes near -1 or 1, where the first and last biomes are: stretching it
-## gives them a fair share, and a core (clamped to the end) where they're fully themselves.
-const BIOME_NOISE_STRETCH: float = 1.4
+const LANDFORM_COUNT: int = 4
+const CLIMATE_COUNT: int = 5
+## A noise rarely goes near -1 or 1, where the first and last biomes are: stretching it gives them
+## a fair share, and a core (clamped to the end) where they're fully themselves.
+const LANDFORM_NOISE_STRETCH: float = 1.4
+const CLIMATE_NOISE_STRETCH: float = 1.5
+
+const _START_SALT: int = 0x57a4
+const STARTS_TRIED: int = 200
+const START_TRY_DISTANCE: float = 100_000.0
+## The world center is at least this far from any other biome, but another one is within reach.
+const START_CLEAR_RADIUS: int = 24
+const START_VARIETY_RADIUS: int = 160
+const MIN_BIOMES_NEAR_START: int = 3
 
 ## Own copies of the noises: setting this generator's seed must not change the shared
 ## resources, or two generators (game, terrain lab, tests) would overwrite each other's seed.
-var _biome_noise: FastNoiseLite
+var _landform_noise: FastNoiseLite
+var _climate_noise: FastNoiseLite
+## Indexed by biome id.
 var _height_noises: Array[FastNoiseLite] = []
+var _biome_ids_by_cell: PackedInt32Array
 
 func _init(noise_seed: int) -> void:
-	_biome_noise = (load("res://world/generation/biome_noise.tres") as FastNoiseLite).duplicate()
-	_biome_noise.seed = noise_seed
-	_height_noises.resize(BiomeRegistry.biomes.size())
+	_biome_ids_by_cell = BiomeRegistry.build_grid(LANDFORM_COUNT, CLIMATE_COUNT)
+	_landform_noise = (load("res://world/generation/biome_noise.tres") as FastNoiseLite).duplicate()
+	_landform_noise.seed = noise_seed
+	_climate_noise = (load("res://world/generation/climate_noise.tres") as FastNoiseLite).duplicate()
+	_climate_noise.seed = noise_seed - 1
+	_height_noises.resize(BiomeRegistry.biomes[-1].id + 1)
 	for biome: BiomeDefinition in BiomeRegistry.biomes:
 		var height_noise: FastNoiseLite = biome.height_noise.duplicate()
 		height_noise.seed = noise_seed + 1 + biome.id
 		_height_noises[biome.id] = height_noise
+	_move_to_a_good_start(noise_seed)
 
-## 0 .. biome count - 1. The integer part picks the biomes, the fraction blends them.
-func get_biome_value(block_x: int, block_z: int) -> float:
-	var stretched_noise: float = clampf(_biome_noise.get_noise_2d(block_x, block_z) * BIOME_NOISE_STRETCH, -1.0, 1.0)
-	return (stretched_noise + 1) / 2 * (BiomeRegistry.biomes.size() - 1)
+## x: the surface height, y: the biome id. Both at once, because they share the slow noises.
+func sample(block_x: int, block_z: int) -> Vector2i:
+	var landform: float = _get_landform(block_x, block_z)
+	var climate: float = _get_climate(block_x, block_z)
+	return Vector2i(roundi(_get_height(landform, climate, block_x, block_z)), _get_biome_id(landform, climate))
 
 func get_biome(block_x: int, block_z: int) -> BiomeDefinition:
-	return get_biome_at(get_biome_value(block_x, block_z))
-
-func get_biome_at(biome_value: float) -> BiomeDefinition:
-	return BiomeRegistry.get_biome_by_value(roundi(biome_value))
+	return BiomeRegistry.get_biome(_get_biome_id(_get_landform(block_x, block_z), _get_climate(block_x, block_z)))
 
 func get_surface_height(block_x: int, block_z: int) -> int:
-	return get_surface_height_at(get_biome_value(block_x, block_z), block_x, block_z)
+	return roundi(_get_height(_get_landform(block_x, block_z), _get_climate(block_x, block_z), block_x, block_z))
 
-## Takes the biome value so a caller that already has it doesn't sample the biome noise again.
-func get_surface_height_at(biome_value: float, block_x: int, block_z: int) -> int:
-	var weight: float = smoothstep(0.4, 0.6, biome_value - floorf(biome_value))
-	var lower_biome: BiomeDefinition = BiomeRegistry.get_biome_by_value(floori(biome_value))
-	# Far from a border only one biome counts: skip the other noise.
+## 0 .. LANDFORM_COUNT - 1. The integer part picks the rows, the fraction blends them.
+func _get_landform(block_x: int, block_z: int) -> float:
+	var stretched_noise: float = clampf(_landform_noise.get_noise_2d(block_x, block_z) * LANDFORM_NOISE_STRETCH, -1.0, 1.0)
+	return (stretched_noise + 1.0) / 2.0 * (LANDFORM_COUNT - 1)
+
+func _get_climate(block_x: int, block_z: int) -> float:
+	var stretched_noise: float = clampf(_climate_noise.get_noise_2d(block_x, block_z) * CLIMATE_NOISE_STRETCH, -1.0, 1.0)
+	return (stretched_noise + 1.0) / 2.0 * (CLIMATE_COUNT - 1)
+
+func _get_biome_id(landform: float, climate: float) -> int:
+	return _biome_ids_by_cell[roundi(landform) * CLIMATE_COUNT + roundi(climate)]
+
+## Blends the biomes of the 4 cells around, sharply: far from a border only one counts.
+func _get_height(landform: float, climate: float, block_x: int, block_z: int) -> float:
+	var weight: float = smoothstep(0.4, 0.6, landform - floorf(landform))
 	if weight == 0.0:
-		return roundi(_get_biome_height(lower_biome, biome_value, block_x, block_z))
-	var upper_biome: BiomeDefinition = BiomeRegistry.get_biome_by_value(ceili(biome_value))
+		return _get_row_height(floori(landform), landform, climate, block_x, block_z)
 	if weight == 1.0:
-		return roundi(_get_biome_height(upper_biome, biome_value, block_x, block_z))
-	var lower_height: float = _get_biome_height(lower_biome, biome_value, block_x, block_z)
-	var upper_height: float = _get_biome_height(upper_biome, biome_value, block_x, block_z)
-	return roundi(lerpf(lower_height, upper_height, weight))
+		return _get_row_height(ceili(landform), landform, climate, block_x, block_z)
+	return lerpf(
+		_get_row_height(floori(landform), landform, climate, block_x, block_z),
+		_get_row_height(ceili(landform), landform, climate, block_x, block_z),
+		weight)
 
-func _get_biome_height(biome: BiomeDefinition, biome_value: float, block_x: int, block_z: int) -> float:
-	return biome.get_height(_height_noises[biome.id].get_noise_2d(block_x, block_z), biome_value)
+func _get_row_height(row: int, landform: float, climate: float, block_x: int, block_z: int) -> float:
+	var colder_id: int = _biome_ids_by_cell[row * CLIMATE_COUNT + floori(climate)]
+	var warmer_id: int = _biome_ids_by_cell[row * CLIMATE_COUNT + ceili(climate)]
+	var weight: float = smoothstep(0.4, 0.6, climate - floorf(climate))
+	if weight == 0.0 or colder_id == warmer_id:
+		return _get_biome_height(colder_id, landform, block_x, block_z)
+	if weight == 1.0:
+		return _get_biome_height(warmer_id, landform, block_x, block_z)
+	return lerpf(
+		_get_biome_height(colder_id, landform, block_x, block_z),
+		_get_biome_height(warmer_id, landform, block_x, block_z),
+		weight)
+
+func _get_biome_height(biome_id: int, landform: float, block_x: int, block_z: int) -> float:
+	return BiomeRegistry.get_biome(biome_id).get_height(_height_noises[biome_id].get_noise_2d(block_x, block_z), landform)
+
+## Noises are 0 at their origin for every seed, so every world used to start on the same border
+## between the middle biomes. Shifts the noises until the world center is a good place to settle.
+func _move_to_a_good_start(noise_seed: int) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash(Vector2i(noise_seed, _START_SALT))
+	for start_index: int in STARTS_TRIED:
+		var shift: Vector3 = Vector3(
+			roundf(rng.randf_range(-START_TRY_DISTANCE, START_TRY_DISTANCE)),
+			roundf(rng.randf_range(-START_TRY_DISTANCE, START_TRY_DISTANCE)),
+			0.0)
+		_landform_noise.offset = shift
+		_climate_noise.offset = shift
+		for height_noise: FastNoiseLite in _height_noises:
+			if height_noise:
+				height_noise.offset = shift
+		if _is_center_a_good_start():
+			return
+	push_warning("No good start found for seed %d" % noise_seed)
+
+func _is_center_a_good_start() -> bool:
+	if not get_biome(0, 0).is_good_start:
+		return false
+	var nearby_biomes: Dictionary[BiomeDefinition, bool] = {}
+	for step: int in 8:
+		var direction: Vector2 = Vector2.from_angle(step * TAU / 8.0)
+		var close: Vector2i = Vector2i(direction * START_CLEAR_RADIUS)
+		if not get_biome(close.x, close.y).is_good_start:
+			return false
+		var far: Vector2i = Vector2i(direction * START_VARIETY_RADIUS)
+		nearby_biomes[get_biome(far.x, far.y)] = true
+	return nearby_biomes.size() >= mini(MIN_BIOMES_NEAR_START, BiomeRegistry.biomes.size())

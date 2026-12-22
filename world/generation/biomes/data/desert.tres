@@ -16,7 +16,7 @@ fractal_octaves = 4
 [resource]
 script = ExtResource("2_gjq7k")
 id = 2
-biome_value = 3
+landform = 3
 name = "Desert"
 height_curve = SubResource("Curve_h68sp")
 edge_height = null

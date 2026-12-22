@@ -67,7 +67,7 @@ func _fill_columns(plan: ColumnPlan, chunk_start_y: int) -> ChunkCanvas:
 	for index: int in plan.heights.size():
 		var surface_height: int = plan.heights[index]
 		var block: Vector2i = plan.to_block(index)
-		blocks.append_array(BiomeRegistry.biomes[plan.biome_ids[index]].get_column(surface_height, chunk_start_y, block.x, block.y))
+		blocks.append_array(BiomeRegistry.get_biome(plan.biome_ids[index]).get_column(surface_height, chunk_start_y, block.x, block.y))
 		if not ColumnPlan.is_padding(index):
 			air_count += ChunkData.CHUNK_SIZE - clampi(surface_height - chunk_start_y, 0, ChunkData.CHUNK_SIZE)
 	return ChunkCanvas.new(blocks, air_count)
