@@ -5,6 +5,7 @@ const TOOL_HAND: ToolStats = preload("res://items/tools/tool_hand.tres")
 
 signal target_changed(target: VoxelRaycast.Hit)
 signal break_progress_changed(position: Vector3i, progress: float, block_type: BlockType)
+signal node_gave_ore(block_type: BlockType)
 
 @export var player: Player
 @export var world: World
@@ -15,6 +16,7 @@ var is_breaking: bool = false
 
 var _target: VoxelRaycast.Hit = VoxelRaycast.Hit.build_no_hit()
 var _breaker: BlockBreaker = BlockBreaker.new()
+var _shaken_boulder: Boulder
 var _drop_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -25,11 +27,13 @@ func _physics_process(delta: float) -> void:
 	var can_act: bool = player.can_act()
 	is_breaking = can_act and Input.is_action_pressed("break_block")
 	if is_breaking and not _target.no_hit:
-		var block_type: BlockType = BlockRegistry.get_type(world.get_block(_target.position))
-		if _breaker.update(delta, _target.position, block_type, _get_selected_tool()):
-			_break_block(block_type)
+		var node_anchor: Variant = world.find_node_anchor(_target.position)
+		if node_anchor != null:
+			_mine_node(delta, node_anchor)
+		else:
+			_break_block(delta)
 	else:
-		_breaker.reset()
+		_stop_breaking()
 	if can_act and Input.is_action_just_pressed("place_block"):
 		_place_block()
 
@@ -46,16 +50,53 @@ func _get_selected_tool() -> ToolStats:
 		return TOOL_HAND
 	return item.tool
 
-func _break_block(block_type: BlockType) -> void:
-	# Nodes never break (11.4 mines them in cycles instead).
-	if BlockRegistry.is_node_part(block_type.id):
+func _break_block(delta: float) -> void:
+	_stop_shaking_boulder()
+	var block_type: BlockType = BlockRegistry.get_type(world.get_block(_target.position))
+	if not _breaker.update(delta, _target.position, block_type, _get_selected_tool()):
 		return
-	for stack: ItemStack in BreakRules.roll_drops(block_type, _get_selected_tool(), _drop_rng):
+	_collect_drops(block_type)
+	world.set_block(_target.position, BlockRegistry.AIR_ID)
+	_breaker.reset()
+
+## Breaks the anchor rather than the aimed block: sweeping across the boulder must not restart the cycle.
+func _mine_node(delta: float, anchor: Vector3i) -> void:
+	var block_type: BlockType = BlockRegistry.get_type(world.get_block(anchor))
+	var boulder: Boulder = world.find_boulder(anchor)
+	var is_cycle_done: bool = _breaker.update(delta, anchor, block_type, _get_selected_tool())
+	_shake_boulder(boulder, _breaker.get_progress_ratio())
+	if not is_cycle_done:
+		return
+	_breaker.start_next_cycle()
+	var gave_ore: bool = _collect_drops(block_type)
+	if gave_ore:
+		node_gave_ore.emit(block_type)
+		if boulder:
+			boulder.pop()
+
+func _stop_breaking() -> void:
+	_breaker.reset()
+	_stop_shaking_boulder()
+
+func _shake_boulder(boulder: Boulder, progress_ratio: float) -> void:
+	if boulder != _shaken_boulder:
+		_stop_shaking_boulder()
+	_shaken_boulder = boulder
+	if boulder:
+		boulder.shake(progress_ratio)
+
+func _stop_shaking_boulder() -> void:
+	if is_instance_valid(_shaken_boulder):
+		_shaken_boulder.stop_shaking()
+	_shaken_boulder = null
+
+func _collect_drops(block_type: BlockType) -> bool:
+	var stacks: Array[ItemStack] = BreakRules.roll_drops(block_type, _get_selected_tool(), _drop_rng)
+	for stack: ItemStack in stacks:
 		var lost: int = player.inventory.add(stack.item, stack.count)
 		if lost > 0:
 			print("Inventory full: %d %s lost" % [lost, stack.item.display_name])
-	world.set_block(_target.position, BlockRegistry.AIR_ID)
-	_breaker.reset()
+	return not stacks.is_empty()
 
 func _place_block() -> void:
 	if _target.no_hit:

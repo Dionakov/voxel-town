@@ -26,6 +26,8 @@ const RINGS: Array[Dictionary] = [
 	{ y = 0.95, round_radius = 1.0, squareness = 0.6, scale = 1.0, shift = Vector2(-0.1, 0.05), covers_ground = false },
 	{ y = 1.3, round_radius = 0.75, squareness = 0.2, scale = 1.0, shift = Vector2(0.05, -0.05), covers_ground = false },
 ]
+## The skirt fills the gap under the rock where the ground beside the node is lower.
+const SKIRT_BOTTOM_Y: float = -0.5
 const APEX: Vector3 = Vector3(0.15, 1.6, -0.1)
 const RADIUS_JITTER: float = 0.1
 const HEIGHT_JITTER: float = 0.07
@@ -94,6 +96,10 @@ static func _rock_triangles() -> PackedVector3Array:
 		rings.append(points)
 
 	var triangles: PackedVector3Array = PackedVector3Array()
+	var skirt_drop: Vector3 = Vector3(0.0, SKIRT_BOTTOM_Y - RINGS[0].y, 0.0)
+	for sector: int in SECTORS:
+		var next: int = (sector + 1) % SECTORS
+		_add_quad(triangles, rings[0][sector] + skirt_drop, rings[0][next] + skirt_drop, rings[0][next], rings[0][sector], _ring_center(0) + skirt_drop / 2.0)
 	for ring: int in rings.size() - 1:
 		var inside: Vector3 = _ring_center(ring).lerp(_ring_center(ring + 1), 0.5)
 		for sector: int in SECTORS:

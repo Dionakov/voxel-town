@@ -25,4 +25,10 @@ below_block = ExtResource("1_qs1kq")
 below_block_layers = 3
 height_noise = SubResource("FastNoiseLite_kc4na")
 tree_density = 0.2
+weight_by_node_kind = Dictionary[StringName, int]({
+&"coal": 25,
+&"iron": 25,
+&"copper": 25,
+&"limestone": 25
+})
 metadata/_custom_type_script = "uid://r7yhetl2kvkw"

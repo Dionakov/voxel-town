@@ -4,6 +4,8 @@ var hillside_transform: ScreenshotTransform = preload("res://debug/screenshot_hi
 var horizon_transform: ScreenshotTransform = preload("res://debug/screenshot_horizon.tres")
 var corner_transform: ScreenshotTransform = preload("res://debug/screenshot_corner.tres")
 
+const NODE_VIEW_DISTANCE: int = NodeFootprint.SIZE.z - 1 + TreePlacer.NODE_CLEARANCE
+
 @export var world: World
 @export var player: Player
 @export var right_hand: RightHand
@@ -176,6 +178,15 @@ func _teleport_player(screenshot_transform: ScreenshotTransform) -> void:
 	_first_person_camera.horizontal_angle = screenshot_transform.rotation.y
 	world.set_focus_chunk(WorldCoords.world_to_chunk(screenshot_transform.global_position))
 
+func _teleport_in_front_of_nearest_node() -> void:
+	var anchor: Vector3i = world.find_nearest_node_anchor(WorldCoords.world_to_block(player.position))
+	var feet: Vector3i = world.get_spawn_position(Vector2i(anchor.x + 1, anchor.z + NODE_VIEW_DISTANCE))
+	player.respawn(feet)
+	_first_person_camera.horizontal_angle = 0.0
+	var eyes_to_boulder: Vector3 = Vector3(anchor + NodeFootprint.SIZE / 2) - (Vector3(feet) + $Player/PlayerEyes.position)
+	_first_person_camera.vertical_angle = atan2(eyes_to_boulder.y, NODE_VIEW_DISTANCE)
+	world.set_focus_chunk(WorldCoords.world_to_chunk(player.position))
+
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_teleport_hillside"):
 		_teleport_hillside.call()
@@ -183,5 +194,7 @@ func _input(event: InputEvent) -> void:
 		_teleport_horizon.call()
 	if event.is_action_pressed("debug_teleport_corner"):
 		_teleport_corner.call()
+	if event.is_action_pressed("debug_teleport_node"):
+		_teleport_in_front_of_nearest_node()
 	if event.is_action_pressed("debug_quicksave"):
 		save_world()

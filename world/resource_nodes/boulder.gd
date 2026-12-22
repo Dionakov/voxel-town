@@ -6,7 +6,14 @@ class_name Boulder extends Node3D
 const COLLISION_LAYER: int = 1
 const MODEL_ORIGIN: Vector3 = Vector3(1.0, 0.5, 1.0)
 
+const MIN_SHAKE_METERS: float = 0.003
+const MAX_SHAKE_METERS: float = 0.015
+const POP_SCALE: float = 1.06
+const POP_SECONDS: float = 0.12
+
 var anchor: Vector3i
+var _model: MeshInstance3D
+var _pop: Tween
 
 ## local_anchor: the anchor's position inside the chunk (the parent chunk node is at the chunk's origin).
 func _init(world_anchor: Vector3i, local_anchor: Vector3i, block: BlockType) -> void:
@@ -14,10 +21,12 @@ func _init(world_anchor: Vector3i, local_anchor: Vector3i, block: BlockType) -> 
 	name = "Boulder"
 	position = Vector3(local_anchor) + MODEL_ORIGIN
 
-	var mesh_instance: MeshInstance3D = MeshInstance3D.new()
-	mesh_instance.mesh = BoulderMesher.mesh_boulder(block)
-	mesh_instance.rotation.y = posmod(hash(world_anchor), 4) * PI / 2.0
-	add_child(mesh_instance)
+	_model = MeshInstance3D.new()
+	_model.mesh = BoulderMesher.mesh_boulder(block)
+	_model.rotation.y = posmod(hash(world_anchor), 4) * PI / 2.0
+	# Interpolation would smooth the shake away.
+	_model.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(_model)
 
 	var body: StaticBody3D = StaticBody3D.new()
 	body.collision_layer = COLLISION_LAYER
@@ -29,3 +38,17 @@ func _init(world_anchor: Vector3i, local_anchor: Vector3i, block: BlockType) -> 
 	shape.position = Vector3(NodeFootprint.SIZE) / 2.0 - MODEL_ORIGIN
 	body.add_child(shape)
 	add_child(body)
+
+func shake(progress_ratio: float) -> void:
+	var direction: Vector3 = Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0))
+	_model.position = direction * lerpf(MIN_SHAKE_METERS, MAX_SHAKE_METERS, progress_ratio)
+
+func stop_shaking() -> void:
+	_model.position = Vector3.ZERO
+
+func pop() -> void:
+	if _pop:
+		_pop.kill()
+	_model.scale = Vector3.ONE * POP_SCALE
+	_pop = create_tween()
+	_pop.tween_property(_model, "scale", Vector3.ONE, POP_SECONDS)

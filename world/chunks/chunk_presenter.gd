@@ -77,6 +77,15 @@ func _build_node(entry: ChunkEntry, surfaces: ChunkSurfaces, data: ChunkData) ->
 	chunk_node.apply_surfaces(surfaces)
 	return chunk_node
 
+func find_boulder(anchor: Vector3i) -> Boulder:
+	var entry: ChunkEntry = _map.get_entry(WorldCoords.block_to_chunk(anchor))
+	if entry == null or entry.node == null:
+		return null
+	for child: Node in entry.node.get_children():
+		if child is Boulder and child.anchor == anchor:
+			return child
+	return null
+
 ## One boulder per anchor, under the chunk node: freed with it when the chunk unloads.
 func _add_boulders(entry: ChunkEntry) -> void:
 	var chunk_origin: Vector3i = entry.position * ChunkData.CHUNK_SIZE

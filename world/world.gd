@@ -125,6 +125,15 @@ func get_block(block_position: Vector3i) -> int:
 func set_block(block_position: Vector3i, block_id: int) -> bool:
 	return _map.set_block(block_position, block_id)
 
+func find_node_anchor(block_position: Vector3i) -> Variant:
+	return NodeFootprint.find_anchor(block_position, get_block)
+
+func find_boulder(anchor: Vector3i) -> Boulder:
+	return _presenter.find_boulder(anchor)
+
+func find_nearest_node_anchor(block_position: Vector3i) -> Vector3i:
+	return terrain_generator.find_nearest_node_anchor(block_position.x, block_position.z)
+
 func is_solid(block_position: Vector3i) -> bool:
 	return BlockRegistry.get_type(get_block(block_position)).is_solid
 

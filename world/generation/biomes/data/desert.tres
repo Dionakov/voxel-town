@@ -24,4 +24,10 @@ surface_block = ExtResource("1_hu2ys")
 below_block = ExtResource("1_hu2ys")
 below_block_layers = 2
 height_noise = SubResource("FastNoiseLite_hu2ys")
+weight_by_node_kind = Dictionary[StringName, int]({
+&"coal": 25,
+&"iron": 25,
+&"copper": 25,
+&"limestone": 25
+})
 metadata/_custom_type_script = "uid://r7yhetl2kvkw"
