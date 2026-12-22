@@ -3,6 +3,8 @@ class_name StrataBiome extends BiomeDefinition
 ## Colored rock layers that run level across the whole biome, cut into terraces.
 
 const LOWEST_STRATUM: int = 64
+## Not World.WORLD_HEIGHT: the biomes load while World itself is loading.
+const HIGHEST_STRATUM: int = 160
 ## From LOWEST_STRATUM up, repeated.
 const STRATA: Array[StringName] = [
 	&"red_rock", &"red_rock", &"terracotta", &"red_rock", &"red_rock", &"red_rock", &"terracotta",
@@ -20,7 +22,7 @@ var _rock_by_y: PackedByteArray
 func build_column_templates() -> void:
 	super.build_column_templates()
 	_rock_by_y = PackedByteArray()
-	for y: int in World.WORLD_HEIGHT * ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE:
+	for y: int in HIGHEST_STRATUM + 1:
 		var is_stratum: bool = y >= LOWEST_STRATUM
 		_rock_by_y.append(BlockRegistry.get_by_key(STRATA[(y - LOWEST_STRATUM) % STRATA.size()]).id if is_stratum else BlockRegistry.STONE_ID)
 

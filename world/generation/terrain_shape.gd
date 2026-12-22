@@ -15,6 +15,10 @@ const CLIMATE_COUNT: int = 5
 const LANDFORM_NOISE_STRETCH: float = 1.4
 const CLIMATE_NOISE_STRETCH: float = 1.9
 
+## Mixes the blocks of two biomes along their border, instead of a clean line.
+const LANDFORM_JITTER: float = 0.06
+const CLIMATE_JITTER: float = 0.03
+
 const _START_SALT: int = 0x57a4
 const STARTS_TRIED: int = 400
 const START_TRY_DISTANCE: float = 100_000.0
@@ -53,10 +57,10 @@ func sample(block_x: int, block_z: int) -> Vector2i:
 	var landform: float = _get_landform(block_x, block_z)
 	var climate: float = _get_climate(block_x, block_z)
 	var height: float = _rivers.carve(_get_height(landform, climate, block_x, block_z), block_x, block_z)
-	return Vector2i(roundi(height), _get_biome_id(landform, climate))
+	return Vector2i(roundi(height), _get_biome_id(landform, climate, block_x, block_z))
 
 func get_biome(block_x: int, block_z: int) -> BiomeDefinition:
-	return BiomeRegistry.get_biome(_get_biome_id(_get_landform(block_x, block_z), _get_climate(block_x, block_z)))
+	return BiomeRegistry.get_biome(_get_biome_id(_get_landform(block_x, block_z), _get_climate(block_x, block_z), block_x, block_z))
 
 func get_surface_height(block_x: int, block_z: int) -> int:
 	return sample(block_x, block_z).x
@@ -70,8 +74,13 @@ func _get_climate(block_x: int, block_z: int) -> float:
 	var stretched_noise: float = clampf(_climate_noise.get_noise_2d(block_x, block_z) * CLIMATE_NOISE_STRETCH, -1.0, 1.0)
 	return (stretched_noise + 1.0) / 2.0 * (CLIMATE_COUNT - 1)
 
-func _get_biome_id(landform: float, climate: float) -> int:
-	return _biome_ids_by_cell[roundi(landform) * CLIMATE_COUNT + roundi(climate)]
+func _get_biome_id(landform: float, climate: float, block_x: int, block_z: int) -> int:
+	var random: int = hash(Vector2i(block_x, block_z))
+	var landform_jitter: float = ((random & 0xFF) / 255.0 - 0.5) * LANDFORM_JITTER
+	var climate_jitter: float = (((random >> 8) & 0xFF) / 255.0 - 0.5) * CLIMATE_JITTER
+	var row: int = clampi(roundi(landform + landform_jitter), 0, LANDFORM_COUNT - 1)
+	var column: int = clampi(roundi(climate + climate_jitter), 0, CLIMATE_COUNT - 1)
+	return _biome_ids_by_cell[row * CLIMATE_COUNT + column]
 
 ## Blends the biomes of the 4 cells around, sharply: far from a border only one counts.
 func _get_height(landform: float, climate: float, block_x: int, block_z: int) -> float:
