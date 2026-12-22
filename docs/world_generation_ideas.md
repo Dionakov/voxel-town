@@ -31,7 +31,7 @@ If a revert stops on `terrain_generator_snapshot.json`, keep either version: `ma
 "Needs" lists ideas that must stay for this one to work.
 
 **Speed.** Generating one 16×16 column of the world (9 chunks), then building its meshes, took
-**8.8 + 3.7 ms** before this branch. It now takes **6.5 + 5.1 ms**. The cost given for an idea is what
+**8.8 + 3.7 ms** before this branch. It now takes **6.7 + 5.3 ms**. The cost given for an idea is what
 it adds to the generation. Measured on a cloud machine without a graphics card, so frame rate
 still has to be checked on a real one.
 
@@ -47,7 +47,7 @@ Old test worlds will look different, because the terrain rules changed.
 | 1 | Plan each column once | Yes | 9.2 → 3.0 ms |  | `7631f14` |
 | 2 | Biomes by climate, and a better start | Yes | +0.2 ms |  | `dd1eea8`, `1fbe684` |
 | 3 | Mixed borders between biomes | Yes | none |  | `2853958` |
-| 4 | Place names on screen | Yes | none | 44 | `025829f` |
+| 4 | Place names on screen | Yes | none | 45 | `025829f` |
 | 5 | Snow, petals and fireflies in the air | Yes | graphics card only | 14, 19, 21, 17 | `b2ff3ed` |
 | 6 | A sky for each biome | Yes | none | 5, 14, 19, 21, 17 | `8de4a43` |
 | 7 | Faster chunks and meshes | Yes | -3 ms |  | `e5a7410`, `1c98740`, `a26637c` |
@@ -64,10 +64,10 @@ Old test worlds will look different, because the terrain rules changed.
 | 18 | Red canyon and mesa | Yes | none | 2 | `ef6b9af` |
 | 19 | Blossom grove | Yes | none | 9 | `5e2fba9` |
 | 20 | Jungle | Yes | none | 9 | `7411e97`, `2c88589` |
-| 21 | Volcanic land and volcanoes | Yes | none | 2, 44 | `237a738`, `dfad798` |
+| 21 | Volcanic land and volcanoes | Yes | none | 2, 45 | `237a738`, `dfad798` |
 | 22 | Magma glows at night | Yes | none | 21 | `9980603` |
 | 23 | High plateau | Yes | none | 2, 11, 29 | `2bb90a7` |
-| 24 | Fields of flowers | Yes | none | 35 | `28b5233` |
+| 24 | Fields of flowers | Yes | none | 36 | `28b5233` |
 | 25 | Reeds along the water | Yes | none | 31, 17 | `8907a10` |
 | 26 | Patches of bare ground | Yes | about 0.2 ms | 9, 11, 13, 14, 18, 17, 20 | `0f351f6` |
 | 27 | Ravines | Yes | about 0.1 ms |  | `d5563b7` |
@@ -77,48 +77,49 @@ Old test worlds will look different, because the terrain rules changed.
 | 31 | Rivers and swimming | Yes | under 0.1 ms | 2 | `e607958`, `b1c8323` |
 | 32 | Cactus and dead bushes in the desert | Yes | none | 18 | `5a33ebb` |
 | 33 | Large lakes | Yes | about 0.1 ms | 2 | `57210e3` |
-| 34 | Apple trees | Yes | none | 9 | `1265e9d` |
-| 35 | Wild wheat | Yes | under 0.1 ms |  | `b5ba605` |
-| 36 | Clay under water | Yes | none | 31 | `5f43cdd` |
-| 37 | Caves that lead somewhere | Yes | +1.5 ms | 31 | `d010c95` |
-| 38 | Gold and crystals only in caves | Yes | none | 37 | `9042ca9` |
-| 39 | Great caverns | Yes | none | 37, 42, 43 | `3e367de` |
-| 40 | Richer ore deeper down | Yes | none | 37 | `1146492` |
-| 41 | Darker stone deep underground | Yes | none, a little faster |  | `c52ccd3` |
-| 42 | Chamber themes | Yes | +0.1 ms | 37 | `42e4a08` |
-| 43 | Glowing chambers | Yes | none | 42, 22, 53 | `542ce3f` |
-| 44 | Landmark system | Yes | about +1 ms, all landmarks | 31 | `8b0e1cf` |
-| 45 | Ruined houses and stone circles | Yes | none | 44 | `838e64f` |
-| 46 | Giant oaks | Yes | none | 44 | `48af63e` |
-| 47 | Rock arches | Yes | none | 18, 44 | `c3a6790` |
-| 48 | Oases | Yes | none | 17, 31, 44 | `29a7301` |
-| 49 | Ice spikes | Maybe | none | 31, 44 | `7000ca3` |
-| 50 | Broken bridges | Yes | none | 31, 44, 45 | `9f5a445` |
-| 51 | Lost villages | Yes | none | 44, 45 | `5cbfbe6` |
-| 52 | Overgrown farms | Yes | none | 44, 35 | `b3512ec` |
-| 53 | Sky islands | Maybe | none | 44, 22 | `112cfce` |
-| 54 | Jungle temples and desert pyramids | Yes | none | 44, 53, 45, 20 | `2c88589` |
-| 55 | Old roads | Yes | +0.3 ms | 44, 45 | `2466be0` |
-| 56 | Sinkholes | Yes | none | 44, 31 | `10b3315` |
-| 57 | Watchtowers | Yes | none | 44, 45 | `50675d3` |
-| 58 | Shipwrecks | Yes | none | 44, 31, 33, 45 | `49e0b8f` |
-| 59 | Rock spires | Yes | none | 44, 18 | `ea47b2a` |
-| 60 | Igloo camps | Maybe | none | 44, 14 | `e6b7a82` |
-| 61 | Mountain streams | Yes | none | 44, 31 | `65e07fe` |
-| 62 | Abandoned mines | Yes | none | 44 | `3ecd5d5` |
-| 63 | Hot springs | Yes | none | 44, 14 | `635bb25` |
-| 64 | Giant mushrooms | Yes | none | 44 | `e54e20e` |
-| 65 | Fallen stars | Yes | none | 44, 21, 62 | `12781e3` |
-| 66 | Paths of red gates | Yes | none | 44, 19, 45 | `a57fd68` |
-| 67 | Stilt huts | Yes | none | 44, 17, 20 | `31ed490` |
-| 68 | Termite mounds | Yes | none | 44, 13 | `481f6d2` |
-| 69 | Old forges | Yes | none | 44, 21, 45 | `87f9dbe` |
-| 70 | Coral reefs | Maybe | none | 44, 33 | `13e978a` |
-| 71 | Sunken temples | Yes | none | 44, 33, 45, 58 | `930473d` |
-| 72 | Hanging bridges | Yes | none | 44, 27 | `45f698d` |
-| 73 | Giant bones | Yes | none | 44, 14 | `43f7695` |
-| 74 | Old windmills | Yes | none | 44, 45 | `639971d` |
-| 75 | Ice fishing huts | Yes | none | 44, 16 | `1f78ff5` |
+| 34 | Lakes with ragged shores | Yes | about 0.1 ms | 33 | `93b7b4d` |
+| 35 | Apple trees | Yes | none | 9 | `1265e9d` |
+| 36 | Wild wheat | Yes | under 0.1 ms |  | `b5ba605` |
+| 37 | Clay under water | Yes | none | 31 | `5f43cdd` |
+| 38 | Caves that lead somewhere | Yes | +1.5 ms | 31 | `d010c95` |
+| 39 | Gold and crystals only in caves | Yes | none | 38 | `9042ca9` |
+| 40 | Great caverns | Yes | none | 38, 43, 44 | `3e367de` |
+| 41 | Richer ore deeper down | Yes | none | 38 | `1146492` |
+| 42 | Darker stone deep underground | Yes | none, a little faster |  | `c52ccd3` |
+| 43 | Chamber themes | Yes | +0.1 ms | 38 | `42e4a08` |
+| 44 | Glowing chambers | Yes | none | 43, 22, 54 | `542ce3f` |
+| 45 | Landmark system | Yes | about +1 ms, all landmarks | 31 | `8b0e1cf` |
+| 46 | Ruined houses and stone circles | Yes | none | 45 | `838e64f` |
+| 47 | Giant oaks | Yes | none | 45 | `48af63e` |
+| 48 | Rock arches | Yes | none | 18, 45 | `c3a6790` |
+| 49 | Oases | Yes | none | 17, 31, 45 | `29a7301` |
+| 50 | Ice spikes | Maybe | none | 31, 45 | `7000ca3` |
+| 51 | Broken bridges | Yes | none | 31, 45, 46 | `9f5a445` |
+| 52 | Lost villages | Yes | none | 45, 46 | `5cbfbe6` |
+| 53 | Overgrown farms | Yes | none | 45, 36 | `b3512ec` |
+| 54 | Sky islands | Maybe | none | 45, 22 | `112cfce` |
+| 55 | Jungle temples and desert pyramids | Yes | none | 45, 54, 46, 20 | `2c88589` |
+| 56 | Old roads | Yes | +0.3 ms | 45, 46 | `2466be0` |
+| 57 | Sinkholes | Yes | none | 45, 31 | `10b3315` |
+| 58 | Watchtowers | Yes | none | 45, 46 | `50675d3` |
+| 59 | Shipwrecks | Yes | none | 45, 31, 33, 46 | `49e0b8f` |
+| 60 | Rock spires | Yes | none | 45, 18 | `ea47b2a` |
+| 61 | Igloo camps | Maybe | none | 45, 14 | `e6b7a82` |
+| 62 | Mountain streams | Yes | none | 45, 31 | `65e07fe` |
+| 63 | Abandoned mines | Yes | none | 45 | `3ecd5d5` |
+| 64 | Hot springs | Yes | none | 45, 14 | `635bb25` |
+| 65 | Giant mushrooms | Yes | none | 45 | `e54e20e` |
+| 66 | Fallen stars | Yes | none | 45, 21, 63 | `12781e3` |
+| 67 | Paths of red gates | Yes | none | 45, 19, 46 | `a57fd68` |
+| 68 | Stilt huts | Yes | none | 45, 17, 20 | `31ed490` |
+| 69 | Termite mounds | Yes | none | 45, 13 | `481f6d2` |
+| 70 | Old forges | Yes | none | 45, 21, 46 | `87f9dbe` |
+| 71 | Coral reefs | Maybe | none | 45, 33 | `13e978a` |
+| 72 | Sunken temples | Yes | none | 45, 33, 46, 59 | `930473d` |
+| 73 | Hanging bridges | Yes | none | 45, 27 | `45f698d` |
+| 74 | Giant bones | Yes | none | 45, 14 | `43f7695` |
+| 75 | Old windmills | Yes | none | 45, 46 | `639971d` |
+| 76 | Ice fishing huts | Yes | none | 45, 16 | `1f78ff5` |
 
 ## Groundwork
 
@@ -386,7 +387,15 @@ Lakes 100 to 300 blocks wide at the level of the rivers, often with an island in
 
 ## Things to gather
 
-### 34. Apple trees
+### 34. Lakes with ragged shores
+
+Lakes were round, often with a round island. They now have bays, headlands and islands of every shape. The two pictures are worlds of 2400 blocks seen from above; the red square is the start.
+
+**Opinion:** keep.
+
+![Lakes with ragged shores](images/world_ideas/map.jpg)
+
+### 35. Apple trees
 
 One tree in four in plains and hills. Breaking the leaves often gives an apple, the first food of tier 1. The apple icon is from Kenney, the leaves tile is edited.
 
@@ -394,13 +403,13 @@ One tree in four in plains and hills. Breaking the leaves often gives an apple, 
 
 ![Apple trees](images/world_ideas/gathering.jpg)
 
-### 35. Wild wheat
+### 36. Wild wheat
 
 Patches in plains, birch meadows and blossom groves that give wheat and seeds, so a farm can start. New plants that grow in patches need only one data file. See the picture above.
 
 **Opinion:** keep.
 
-### 36. Clay under water
+### 37. Clay under water
 
 Darker patches of clay on river beds and lake floors. It gives a reason to go to the water, and could become bricks. The tile is edited.
 
@@ -410,7 +419,7 @@ Darker patches of clay on river beds and lake floors. It gives a reason to go to
 
 ## Underground
 
-### 37. Caves that lead somewhere
+### 38. Caves that lead somewhere
 
 About one cave per 190 blocks. Each opens on the surface, winds down at a slope you can walk, sometimes forks, and always ends in a chamber with a normal or pure node. None opens within 90 blocks of the start.
 
@@ -418,13 +427,13 @@ About one cave per 190 blocks. Each opens on the surface, winds down at a slope 
 
 ![Caves that lead somewhere](images/world_ideas/caves.jpg)
 
-### 38. Gold and crystals only in caves
+### 39. Gold and crystals only in caves
 
 Gold ore, red crystal and blue crystal nodes never appear on the surface. Only cave chambers hold them, so caves give something nothing else does. They can be mined, but no recipe uses them yet.
 
 **Opinion:** keep, or change which ores are cave-only.
 
-### 39. Great caverns
+### 40. Great caverns
 
 Some deep tunnels open into a hall about 50 blocks long, with pillars, a lake, glowing tips and three ore nodes. About one every 450 blocks.
 
@@ -432,13 +441,13 @@ Some deep tunnels open into a hall about 50 blocks long, with pillars, a lake, g
 
 ![Great caverns](images/world_ideas/cavern.jpg)
 
-### 40. Richer ore deeper down
+### 41. Richer ore deeper down
 
 Near the surface, 3 out of 10 cave nodes are pure. At the bottom, all of them are.
 
 **Opinion:** keep. It gives a reason to go deep. Surface nodes and the starter ores follow your rules as before.
 
-### 41. Darker stone deep underground
+### 42. Darker stone deep underground
 
 Below y 48 the stone slowly turns darker, so you can tell how deep you are. A third of the chambers are down there.
 
@@ -446,7 +455,7 @@ Below y 48 the stone slowly turns darker, so you can tell how deep you are. A th
 
 ![Darker stone deep underground](images/world_ideas/deep_stone.jpg)
 
-### 42. Chamber themes
+### 43. Chamber themes
 
 Each chamber has a look of its own: mushroom garden, pool, ice and others.
 
@@ -456,7 +465,7 @@ Each chamber has a look of its own: mushroom garden, pool, ice and others.
 
 ![Chamber themes](images/world_ideas/chambers2.jpg)
 
-### 43. Glowing chambers
+### 44. Glowing chambers
 
 Two more cave chambers: dark rock set with glowing crystals, and, under volcanic land only, a ring of magma around the node.
 
@@ -466,13 +475,13 @@ Two more cave chambers: dark rock set with glowing crystals, and, under volcanic
 
 ## Landmarks
 
-### 44. Landmark system
+### 45. Landmark system
 
 Places one large feature at most per 144×144 cell, on flat dry ground, away from ore nodes and from the start. A new landmark is one script and one data file.
 
 **Opinion:** keep. Every landmark below needs it, and it is the natural way to add more.
 
-### 45. Ruined houses and stone circles
+### 46. Ruined houses and stone circles
 
 Crumbling brick walls around a plank floor, and rings of standing stones. They bring planks, stone bricks and mossy bricks, which players can also build with. The mossy brick is edited.
 
@@ -480,7 +489,7 @@ Crumbling brick walls around a plank floor, and rings of standing stones. They b
 
 ![Ruined houses and stone circles](images/world_ideas/landmarks_buildings.jpg)
 
-### 46. Giant oaks
+### 47. Giant oaks
 
 Rare huge trees in the forests, visible from far away.
 
@@ -488,7 +497,7 @@ Rare huge trees in the forests, visible from far away.
 
 ![Giant oaks](images/world_ideas/landmarks_trees.jpg)
 
-### 47. Rock arches
+### 48. Rock arches
 
 Natural stone arches in the mountains, and red ones in the canyon.
 
@@ -496,7 +505,7 @@ Natural stone arches in the mountains, and red ones in the canyon.
 
 ![Rock arches](images/world_ideas/landmarks_arches.jpg)
 
-### 48. Oases
+### 49. Oases
 
 A pond, grass and palms in the middle of the desert. The picture also shows ice spikes.
 
@@ -504,13 +513,13 @@ A pond, grass and palms in the middle of the desert. The picture also shows ice 
 
 ![Oases](images/world_ideas/landmarks_oasis.jpg)
 
-### 49. Ice spikes
+### 50. Ice spikes
 
 Clusters of tall ice spikes in frozen flat land.
 
 **Opinion:** pretty, but the weakest of the landmarks.
 
-### 50. Broken bridges
+### 51. Broken bridges
 
 Old stone bridges over rivers with the middle fallen in. Three to five blocks fix one.
 
@@ -518,7 +527,7 @@ Old stone bridges over rivers with the middle fallen in. Three to five blocks fi
 
 ![Broken bridges](images/world_ideas/bridge.jpg)
 
-### 51. Lost villages
+### 52. Lost villages
 
 Four ruined houses around a well, joined by worn gravel paths. The picture also shows an overgrown farm.
 
@@ -526,13 +535,13 @@ Four ruined houses around a well, joined by worn gravel paths. The picture also 
 
 ![Lost villages](images/world_ideas/village.jpg)
 
-### 52. Overgrown farms
+### 53. Overgrown farms
 
 A fenced field of wild wheat with a water channel.
 
 **Opinion:** keep. It shows the player what a farm looks like before they build one.
 
-### 53. Sky islands
+### 54. Sky islands
 
 Rare pieces of ground 30 blocks up, with a tree and a new glowing crystal underneath. Nothing leads up there, so the player has to build the way. The crystal tile is edited.
 
@@ -540,7 +549,7 @@ Rare pieces of ground 30 blocks up, with a tree and a new glowing crystal undern
 
 ![Sky islands](images/world_ideas/sky_island.jpg)
 
-### 54. Jungle temples and desert pyramids
+### 55. Jungle temples and desert pyramids
 
 Stepped pyramids with a doorway on each side and a room lit by glowing crystals.
 
@@ -550,7 +559,7 @@ Stepped pyramids with a doorway on each side and a room lit by glowing crystals.
 
 ![Jungle temples and desert pyramids](images/world_ideas/pyramid.jpg)
 
-### 55. Old roads
+### 56. Old roads
 
 Worn gravel roads that wind between villages, ruins, farms, bridges, temples and pyramids less than 280 blocks apart. They stop at the water. Finding one leads you to the next place.
 
@@ -558,7 +567,7 @@ Worn gravel roads that wind between villages, ruins, farms, bridges, temples and
 
 ![Old roads](images/world_ideas/road.jpg)
 
-### 56. Sinkholes
+### 57. Sinkholes
 
 Round holes 16 to 26 blocks deep with a pool at the bottom, hanging leaves, and a ledge that winds down along the wall.
 
@@ -566,7 +575,7 @@ Round holes 16 to 26 blocks deep with a pool at the bottom, hanging leaves, and 
 
 ![Sinkholes](images/world_ideas/sinkhole.jpg)
 
-### 57. Watchtowers
+### 58. Watchtowers
 
 Round ruined towers, 13 to 19 blocks high, with a wooden staircase inside and a view from the top. Old roads lead to them.
 
@@ -574,7 +583,7 @@ Round ruined towers, 13 to 19 blocks high, with a wooden staircase inside and a 
 
 ![Watchtowers](images/world_ideas/tower.jpg)
 
-### 58. Shipwrecks
+### 59. Shipwrecks
 
 Wooden ships sunk in lakes, with the mast above the water.
 
@@ -582,7 +591,7 @@ Wooden ships sunk in lakes, with the mast above the water.
 
 ![Shipwrecks](images/world_ideas/shipwreck.jpg)
 
-### 59. Rock spires
+### 60. Rock spires
 
 Thin towers of layered rock with a wider cap, in the canyon and the mesa.
 
@@ -590,7 +599,7 @@ Thin towers of layered rock with a wider cap, in the canyon and the mesa.
 
 ![Rock spires](images/world_ideas/spires.jpg)
 
-### 60. Igloo camps
+### 61. Igloo camps
 
 Three snow houses around an old fire pit, in the snowy biomes.
 
@@ -598,7 +607,7 @@ Three snow houses around an old fire pit, in the snowy biomes.
 
 ![Igloo camps](images/world_ideas/igloos.jpg)
 
-### 61. Mountain streams
+### 62. Mountain streams
 
 A spring on a steep slope whose water falls from ledge to ledge into a pool. The water stands still, like all water here.
 
@@ -606,7 +615,7 @@ A spring on a steep slope whose water falls from ledge to ledge into a pool. The
 
 ![Mountain streams](images/world_ideas/stream.jpg)
 
-### 62. Abandoned mines
+### 63. Abandoned mines
 
 A gallery held up by wooden frames goes into a hillside and ends at a rich ore node. Any landmark can now hold ore nodes.
 
@@ -614,7 +623,7 @@ A gallery held up by wooden frames goes into a hillside and ends at a rich ore n
 
 ![Abandoned mines](images/world_ideas/mine.jpg)
 
-### 63. Hot springs
+### 64. Hot springs
 
 Warm pools with glowing magma below, in a ring of green in the snow.
 
@@ -622,7 +631,7 @@ Warm pools with glowing magma below, in a ring of green in the snow.
 
 ![Hot springs](images/world_ideas/hot_spring.jpg)
 
-### 64. Giant mushrooms
+### 65. Giant mushrooms
 
 Groups of mushrooms as tall as trees, in marshes and forests. Two new blocks: mushroom cap and mushroom stem, from unused tiles of the sheet.
 
@@ -630,7 +639,7 @@ Groups of mushrooms as tall as trees, in marshes and forests. Two new blocks: mu
 
 ![Giant mushrooms](images/world_ideas/giant_mushrooms.jpg)
 
-### 65. Fallen stars
+### 66. Fallen stars
 
 A crater of burnt rock with embers, glowing crystals and a rich ore node in the middle.
 
@@ -638,7 +647,7 @@ A crater of burnt rock with embers, glowing crystals and a rich ore node in the 
 
 ![Fallen stars](images/world_ideas/fallen_star.jpg)
 
-### 66. Paths of red gates
+### 67. Paths of red gates
 
 A paved path under a row of red gates, up to a glowing stone. In the pink groves, birch meadows and on the plateau.
 
@@ -646,7 +655,7 @@ A paved path under a row of red gates, up to a glowing stone. In the pink groves
 
 ![Paths of red gates](images/world_ideas/gates.jpg)
 
-### 67. Stilt huts
+### 68. Stilt huts
 
 Two wooden huts above the ground, joined by a boardwalk.
 
@@ -654,7 +663,7 @@ Two wooden huts above the ground, joined by a boardwalk.
 
 ![Stilt huts](images/world_ideas/stilt_huts.jpg)
 
-### 68. Termite mounds
+### 69. Termite mounds
 
 Pointed towers of hard earth in the savanna.
 
@@ -662,7 +671,7 @@ Pointed towers of hard earth in the savanna.
 
 ![Termite mounds](images/world_ideas/termites.jpg)
 
-### 69. Old forges
+### 70. Old forges
 
 A roofless workshop whose furnace still burns, under a tall chimney you see from far away.
 
@@ -670,7 +679,7 @@ A roofless workshop whose furnace still burns, under a tall chimney you see from
 
 ![Old forges](images/world_ideas/forge.jpg)
 
-### 70. Coral reefs
+### 71. Coral reefs
 
 Colorful shapes on the bed of warm lakes and rivers. Three new blocks: red, blue and orange coral, from unused tiles.
 
@@ -678,7 +687,7 @@ Colorful shapes on the bed of warm lakes and rivers. Three new blocks: red, blue
 
 ![Coral reefs](images/world_ideas/coral.jpg)
 
-### 71. Sunken temples
+### 72. Sunken temples
 
 Rows of pillars on a stone floor under a lake, some of them still above the water.
 
@@ -686,7 +695,7 @@ Rows of pillars on a stone floor under a lake, some of them still above the wate
 
 ![Sunken temples](images/world_ideas/sunken_temple.jpg)
 
-### 72. Hanging bridges
+### 73. Hanging bridges
 
 A wooden bridge that sags across a ravine, with a few planks missing. Old roads lead to it.
 
@@ -694,7 +703,7 @@ A wooden bridge that sags across a ravine, with a few planks missing. Old roads 
 
 ![Hanging bridges](images/world_ideas/hanging_bridge.jpg)
 
-### 73. Giant bones
+### 74. Giant bones
 
 The half buried skeleton of a huge animal, in deserts, savannas and snow.
 
@@ -702,7 +711,7 @@ The half buried skeleton of a huge animal, in deserts, savannas and snow.
 
 ![Giant bones](images/world_ideas/bones.jpg)
 
-### 74. Old windmills
+### 75. Old windmills
 
 A round stone tower with a red roof, whose sails no longer turn.
 
@@ -710,7 +719,7 @@ A round stone tower with a red roof, whose sails no longer turn.
 
 ![Old windmills](images/world_ideas/windmill.jpg)
 
-### 75. Ice fishing huts
+### 76. Ice fishing huts
 
 A small wooden hut on a frozen lake, with a hole in the ice beside it.
 
