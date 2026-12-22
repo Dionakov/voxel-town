@@ -51,3 +51,15 @@ func _find_caves(noise_seed: int, cells_around: int) -> Array[CavePlacer.CavePla
 
 func _get_block(generator: TerrainGenerator, block: Vector3i) -> int:
 	return generator.generate(WorldCoords.block_to_chunk(block)).get_block(WorldCoords.block_to_local(block))
+
+
+func test_cave_only_kinds_are_never_on_the_surface() -> void:
+	for biome: BiomeDefinition in BiomeRegistry.biomes:
+		for kind: StringName in biome.weight_by_node_kind:
+			assert_bool(BlockRegistry.get_node_block(kind, ResourceNodeType.Purity.PURE).resource_node.is_cave_only).is_false()
+	var cave_only_count: int = 0
+	for cave: CavePlacer.CavePlan in _find_caves(42, 8):
+		for node: NodePlacer.NodePlan in cave.nodes:
+			if BlockRegistry.get_type(node.block_id).resource_node.is_cave_only:
+				cave_only_count += 1
+	assert_int(cave_only_count).is_greater(0)

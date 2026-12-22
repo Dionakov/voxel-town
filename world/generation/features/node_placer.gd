@@ -19,6 +19,8 @@ const CENTER_WEIGHT_BY_PURITY: PackedFloat32Array = [50.0, 40.0, 10.0]
 const FAR_WEIGHT_BY_PURITY: PackedFloat32Array = [20.0, 45.0, 35.0]
 const FAR_BLOCKS_FROM_CENTER: float = 1000.0
 
+## A cave has a node found nowhere else, rather than a rich one of the common ores.
+const CAVE_ONLY_KIND_CHANCE: float = 0.4
 const CAVE_PURE_CHANCE: float = 0.6
 
 const _CELL_SALT: int = 0x0de5
@@ -43,6 +45,8 @@ class NodePlan:
 var _seed: int
 var _shape: TerrainShape
 var _block_ids_by_kind_and_purity: Dictionary[StringName, PackedInt32Array] = {}
+var _surface_kinds: Array[StringName] = []
+var _cave_kinds: Array[StringName] = []
 var _starters: Array[NodePlan] = []
 
 func _init(noise_seed: int, shape: TerrainShape) -> void:
@@ -54,6 +58,9 @@ func _init(noise_seed: int, shape: TerrainShape) -> void:
 		var block_ids: PackedInt32Array = _block_ids_by_kind_and_purity.get(type.resource_node.kind, PackedInt32Array([0, 0, 0]))
 		block_ids[type.resource_node.purity] = type.id
 		_block_ids_by_kind_and_purity[type.resource_node.kind] = block_ids
+		var kinds: Array[StringName] = _cave_kinds if type.resource_node.is_cave_only else _surface_kinds
+		if not kinds.has(type.resource_node.kind):
+			kinds.append(type.resource_node.kind)
 	_starters = _plan_starters_around_center()
 
 func get_starters() -> Array[NodePlan]:
@@ -86,7 +93,7 @@ func draw_and_get_anchors_in_chunk(canvas: ChunkCanvas, chunk_start: Vector3i, n
 
 ## Richer than on the surface: never impure.
 func plan_cave_node(anchor: Vector3i, rng: RandomNumberGenerator) -> NodePlan:
-	var kinds: Array[StringName] = _block_ids_by_kind_and_purity.keys()
+	var kinds: Array[StringName] = _cave_kinds if rng.randf() < CAVE_ONLY_KIND_CHANCE else _surface_kinds
 	var kind: StringName = kinds[rng.randi_range(0, kinds.size() - 1)]
 	var purity: int = ResourceNodeType.Purity.PURE if rng.randf() < CAVE_PURE_CHANCE else ResourceNodeType.Purity.NORMAL
 	return NodePlan.new(anchor, _block_ids_by_kind_and_purity[kind][purity])
