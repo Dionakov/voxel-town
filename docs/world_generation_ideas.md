@@ -2,6 +2,8 @@
 
 Everything here was built on one branch while Roch was away. Nothing is on master.
 
+![Twelve of the ideas](images/world_ideas/overview.jpg)
+
 What each biome offers and lacks, now and maybe later: [design/biomes.md](design/biomes.md).
 
 **Short on time?** Answer these three questions and skip the rest:
