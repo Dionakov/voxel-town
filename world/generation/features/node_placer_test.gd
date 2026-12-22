@@ -149,7 +149,7 @@ func test_trees_keep_clear_of_nodes_and_dont_move() -> void:
 		var no_nodes: Array[NodePlacer.NodePlan] = []
 		for node: NodePlacer.NodePlan in _plan_square_of_cells_around_center(placer, 6):
 			var chunk_start: Vector3i = WorldCoords.chunk_to_block(WorldCoords.block_to_chunk(node.anchor))
-			var nodes: Array[NodePlacer.NodePlan] = placer.plan_nodes_near_chunk(chunk_start, TreePlacer.REACH + TreePlacer.NODE_CLEARANCE)
+			var nodes: Array[NodePlacer.NodePlan] = placer.plan_nodes_near_chunk(Vector2i(chunk_start.x, chunk_start.z), TreePlacer.REACH + TreePlacer.NODE_CLEARANCE)
 			var trunks: Array[Vector2i] = _find_trunk_columns(trees, chunk_start, nodes)
 			for trunk: Vector2i in _find_trunk_columns(trees, chunk_start, no_nodes):
 				var is_clear: bool = nodes.all(func(near: NodePlacer.NodePlan) -> bool: return not near.is_footprint_within(3, trunk))
@@ -221,6 +221,8 @@ func _offsets_around() -> Array[Vector3i]:
 	return offsets
 
 
+## Plants in the padding don't count: a chunk can't tell if the ground under them was dug, and
+## its meshes don't need them.
 func _count_mismatches(a: ChunkData, b: ChunkData, chunks_from_a_to_b: Vector3i) -> int:
 	var count: int = 0
 	var stored: Array = range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE)
@@ -229,9 +231,15 @@ func _count_mismatches(a: ChunkData, b: ChunkData, chunks_from_a_to_b: Vector3i)
 			for z: int in stored:
 				var in_a: Vector3i = Vector3i(x, y, z)
 				var in_b: Vector3i = in_a - chunks_from_a_to_b * ChunkData.CHUNK_SIZE
-				if not ChunkData.are_coords_out_of_bounds(in_b) and a.get_block(in_a) != b.get_block(in_b):
+				if ChunkData.are_coords_out_of_bounds(in_b):
+					continue
+				if _plant_to_air(a.get_block(in_a)) != _plant_to_air(b.get_block(in_b)):
 					count += 1
 	return count
+
+
+func _plant_to_air(block_id: int) -> int:
+	return BlockRegistry.AIR_ID if BlockRegistry.get_type(block_id).shape == BlockType.Shape.CROSS else block_id
 
 
 func _find_trunk_columns(trees: TreePlacer, chunk_start: Vector3i, nodes: Array[NodePlacer.NodePlan]) -> Array[Vector2i]:
@@ -242,7 +250,7 @@ func _find_trunk_columns(trees: TreePlacer, chunk_start: Vector3i, nodes: Array[
 		var air: PackedByteArray = PackedByteArray()
 		air.resize(ChunkData.DATA_BLOCK_COUNT)
 		var canvas: ChunkCanvas = ChunkCanvas.new(air, ChunkData.CHUNK_BLOCK_COUNT)
-		trees.place(canvas, layer_start, nodes)
+		trees.draw(canvas, layer_start, trees.plan_trees_near_chunk(Vector2i(chunk_start.x, chunk_start.z), nodes))
 		var index: int = canvas.blocks.find(BlockRegistry.LOG_ID)
 		while index >= 0:
 			@warning_ignore("integer_division")

@@ -28,15 +28,20 @@ func _init(noise_seed: int, shape: TerrainShape) -> void:
 	_seed = noise_seed
 	_shape = shape
 
-func place(canvas: ChunkCanvas, chunk_start: Vector3i, nearby_nodes: Array[NodePlacer.NodePlan]) -> void:
-	var chunk_corner: Vector2i = Vector2i(chunk_start.x, chunk_start.z)
+func plan_trees_near_chunk(chunk_corner: Vector2i, nearby_nodes: Array[NodePlacer.NodePlan]) -> Array[TreePlan]:
+	var trees: Array[TreePlan] = []
 	var first_cell: Vector2i = _get_cell(chunk_corner - Vector2i.ONE * REACH)
 	var last_cell: Vector2i = _get_cell(chunk_corner + Vector2i.ONE * (ChunkData.CHUNK_SIZE - 1 + REACH))
 	for cell_z: int in range(first_cell.y, last_cell.y + 1):
 		for cell_x: int in range(first_cell.x, last_cell.x + 1):
 			var tree: TreePlan = _plan(Vector2i(cell_x, cell_z))
 			if tree and not _is_near_node(tree, nearby_nodes):
-				_draw(canvas, tree.base - chunk_start, tree.trunk_height)
+				trees.append(tree)
+	return trees
+
+func draw(canvas: ChunkCanvas, chunk_start: Vector3i, trees: Array[TreePlan]) -> void:
+	for tree: TreePlan in trees:
+		_draw_tree(canvas, tree.base - chunk_start, tree.trunk_height)
 
 func _get_cell(column: Vector2i) -> Vector2i:
 	return Vector2i(floori(column.x / float(CELL_SIZE)), floori(column.y / float(CELL_SIZE)))
@@ -65,7 +70,9 @@ func _is_near_node(tree: TreePlan, nearby_nodes: Array[NodePlacer.NodePlan]) -> 
 			return true
 	return false
 
-func _draw(canvas: ChunkCanvas, local_base: Vector3i, trunk_height: int) -> void:
+func _draw_tree(canvas: ChunkCanvas, local_base: Vector3i, trunk_height: int) -> void:
+	if local_base.y >= ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE or local_base.y + MAX_HEIGHT < -ChunkData.PAD_SIZE:
+		return
 	for y: int in trunk_height:
 		canvas.put_over_air(local_base + Vector3i(0, y, 0), BlockRegistry.LOG_ID)
 	_draw_leaf_layer(canvas, local_base + Vector3i(0, trunk_height - 2, 0), CANOPY_RADIUS)

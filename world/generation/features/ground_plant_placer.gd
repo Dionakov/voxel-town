@@ -1,24 +1,32 @@
 @tool
 class_name GroundPlantPlacer extends RefCounted
-## Small plants (tall grass) on the biome's surface block. Spots are picked while the columns
-## are filled and drawn last, where trees and nodes left air above grass.
+## Small plants (tall grass) on the biome's surface block, drawn last: where trees and nodes left
+## air above grass.
 
 var _seed: int
 
 func _init(noise_seed: int) -> void:
 	_seed = noise_seed
 
-## biome must have a ground_plant. local_surface: the column's first air block, in chunk coordinates.
-func pick(biome: BiomeDefinition, local_surface: Vector3i, block_x: int, block_z: int, spots: Dictionary[Vector3i, int]) -> void:
-	if local_surface.y != clampi(local_surface.y, 0, ChunkData.CHUNK_SIZE):
-		return
-	if _roll(block_x, block_z) < biome.ground_plant_density:
-		spots[local_surface] = biome.ground_plant.id
+## Block id by column index (see ColumnPlan).
+func plan_plants(plan: ColumnPlan) -> Dictionary[int, int]:
+	var plants: Dictionary[int, int] = {}
+	for index: int in plan.biome_ids.size():
+		var biome: BiomeDefinition = BiomeRegistry.get_biome(plan.biome_ids[index])
+		var block: Vector2i = plan.to_block(index)
+		if biome.ground_plant and _roll(block.x, block.y) < biome.ground_plant_density:
+			plants[index] = biome.ground_plant.id
+	return plants
 
-func place(canvas: ChunkCanvas, spots: Dictionary[Vector3i, int]) -> void:
-	for spot: Vector3i in spots:
+func draw(canvas: ChunkCanvas, chunk_start_y: int, plan: ColumnPlan) -> void:
+	for index: int in plan.ground_plants:
+		var local_y: int = plan.heights[index] - chunk_start_y
+		if local_y != clampi(local_y, 0, ChunkData.CHUNK_SIZE):
+			continue
+		var column: Vector2i = ColumnPlan.to_local(index)
+		var spot: Vector3i = Vector3i(column.x, local_y, column.y)
 		if canvas.get_block(spot + Vector3i.DOWN) == BlockRegistry.GRASS_ID:
-			canvas.put_over_air(spot, spots[spot])
+			canvas.put_over_air(spot, plan.ground_plants[index])
 
 ## 0..1, fixed per column and seed.
 func _roll(block_x: int, block_z: int) -> float:

@@ -34,7 +34,8 @@ res://
   common/              small helpers used everywhere (utils.gd)
   world/               World facade, coordinates, voxel raycast
     chunks/            chunk data, mesher, map, streamer, presenter, chunk shader
-    generation/        terrain generator, noises, biomes/ (biomes/data/: biome .tres)
+    generation/        terrain generator, noises, biomes/ (biomes/data/: biome .tres),
+                       features/ (nodes, trees, plants)
     environment/       time of day, sun and moon, sky
     resource_nodes/    boulders and their footprint
     save/              world saves
