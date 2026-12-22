@@ -21,6 +21,7 @@ face_texture_layers = Dictionary[int, int]({
 4: 23,
 5: 23
 })
+glows = true
 drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
 tool_kind = 1
 needs_tool = true
