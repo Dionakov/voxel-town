@@ -128,6 +128,7 @@ DERIVED = [
     recolor(tile(36), hue=0.30, saturation=0.9, value=0.72),  # 110 reeds
     recolor(tile(57), hue=0.075, saturation=2.6, value=0.86),  # 111 terracotta
     apples_on(tile(76)),  # 112 apple tree leaves
+    recolor(tile(54), hue=0.47, saturation=2.2, value=0.97),  # 113 glow crystal
 ]
 
 row_count = KENNEY_ROWS + -(-len(DERIVED) // COLUMNS)

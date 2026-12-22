@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkyIsland" format=3]
+
+[ext_resource type="Script" path="res://world/generation/landmarks/sky_island.gd" id="1_landmark"]
+
+[resource]
+script = ExtResource("1_landmark")
+name = "Sky island"
+biomes = Array[String](["Plains", "Birch meadow", "Blossom grove", "Savanna"])
+weight = 0.2
+reach = 11
+max_ground_rise = 6
