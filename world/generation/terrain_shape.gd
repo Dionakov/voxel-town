@@ -13,7 +13,7 @@ const CLIMATE_COUNT: int = 5
 ## A noise rarely goes near -1 or 1, where the first and last biomes are: stretching it gives them
 ## a fair share, and a core (clamped to the end) where they're fully themselves.
 const LANDFORM_NOISE_STRETCH: float = 1.4
-const CLIMATE_NOISE_STRETCH: float = 1.5
+const CLIMATE_NOISE_STRETCH: float = 1.9
 
 const _START_SALT: int = 0x57a4
 const STARTS_TRIED: int = 400
