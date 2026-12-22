@@ -317,7 +317,7 @@ wait_time = 0.25
 [connection signal="sprint_end" from="Player" to="FirstPersonCamera" method="_on_player_sprint_end"]
 [connection signal="sprint_start" from="Player" to="FirstPersonCamera" method="_on_player_sprint_start"]
 [connection signal="break_progress_changed" from="Player/BlockInteractor" to="BreakCrack" method="_on_block_interactor_break_progress_changed"]
-[connection signal="node_mined" from="Player/BlockInteractor" to="BreakCrack" method="_on_block_interactor_node_mined"]
+[connection signal="node_gave_ore" from="Player/BlockInteractor" to="BreakCrack" method="_on_block_interactor_node_gave_ore"]
 [connection signal="target_changed" from="Player/BlockInteractor" to="DebugUi" method="_on_block_interactor_target_changed"]
 [connection signal="target_changed" from="Player/BlockInteractor" to="TargetBlockOutline" method="_on_block_interactor_target_changed"]
 [connection signal="target_changed" from="Player/BlockInteractor" to="BreakCrack" method="_on_block_interactor_target_changed"]

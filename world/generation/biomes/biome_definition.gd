@@ -14,9 +14,8 @@ class_name BiomeDefinition extends Resource
 @export var below_block_layers: int
 @export var height_noise: FastNoiseLite = load("res://world/generation/terrain_height_noise.tres")
 @export var tree_density: float
-## Resource node kind -> how common it is here, relative to the others. Empty = no nodes.
 ## Reordering the kinds changes the nodes of existing worlds.
-@export var node_weights: Dictionary[StringName, int] = {}
+@export var weight_by_node_kind: Dictionary[StringName, int] = {}
 ## Grows on top of surface_block, where the generator leaves air. Null = none.
 @export var ground_plant: BlockType
 ## Chance per surface block, 0..1.

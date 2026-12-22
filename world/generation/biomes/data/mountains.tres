@@ -34,7 +34,7 @@ below_block = ExtResource("1_dirt")
 below_block_layers = 3
 height_noise = SubResource("FastNoiseLite_mtn")
 tree_density = 0.12
-node_weights = Dictionary[StringName, int]({
+weight_by_node_kind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,

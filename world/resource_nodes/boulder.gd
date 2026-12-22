@@ -6,14 +6,12 @@ class_name Boulder extends Node3D
 const COLLISION_LAYER: int = 1
 const MODEL_ORIGIN: Vector3 = Vector3(1.0, 0.5, 1.0)
 
-## Mining shakes the model by up to this much, more as the cycle nears its end.
-const MIN_SHAKE: float = 0.003
-const MAX_SHAKE: float = 0.015
+const MIN_SHAKE_METERS: float = 0.003
+const MAX_SHAKE_METERS: float = 0.015
 const POP_SCALE: float = 1.06
 const POP_SECONDS: float = 0.12
 
 var anchor: Vector3i
-## Shaken and scaled alone: the collision never moves.
 var _model: MeshInstance3D
 var _pop: Tween
 
@@ -41,15 +39,13 @@ func _init(world_anchor: Vector3i, local_anchor: Vector3i, block: BlockType) -> 
 	body.add_child(shape)
 	add_child(body)
 
-## ratio: how far the mining cycle is, 0..1. 0 puts the model back in place.
-func set_mining_progress(ratio: float) -> void:
-	if ratio <= 0.0:
-		_model.position = Vector3.ZERO
-		return
+func shake(progress_ratio: float) -> void:
 	var direction: Vector3 = Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0))
-	_model.position = direction * lerpf(MIN_SHAKE, MAX_SHAKE, ratio)
+	_model.position = direction * lerpf(MIN_SHAKE_METERS, MAX_SHAKE_METERS, progress_ratio)
 
-## A quick punch when a mining cycle gives its ore.
+func stop_shaking() -> void:
+	_model.position = Vector3.ZERO
+
 func pop() -> void:
 	if _pop:
 		_pop.kill()

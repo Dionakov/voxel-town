@@ -11,7 +11,6 @@ const MAX_TRUNK_HEIGHT: int = 6
 const MAX_HEIGHT: int = MAX_TRUNK_HEIGHT + 1
 ## How far from its column a tree can write into a chunk's data, padding included.
 const REACH: int = ChunkData.PAD_SIZE + CANOPY_RADIUS
-## No trunk within this many blocks of a resource node.
 const NODE_CLEARANCE: int = 3
 
 class TreePlan:
@@ -29,15 +28,14 @@ func _init(noise_seed: int, shape: TerrainShape) -> void:
 	_seed = noise_seed
 	_shape = shape
 
-## nodes: at least the ones within NODE_CLEARANCE of a trunk that reaches this chunk.
-func place(canvas: ChunkCanvas, chunk_start: Vector3i, nodes: Array[NodePlacer.NodePlan]) -> void:
+func place(canvas: ChunkCanvas, chunk_start: Vector3i, nearby_nodes: Array[NodePlacer.NodePlan]) -> void:
 	var chunk_corner: Vector2i = Vector2i(chunk_start.x, chunk_start.z)
 	var first_cell: Vector2i = _get_cell(chunk_corner - Vector2i.ONE * REACH)
 	var last_cell: Vector2i = _get_cell(chunk_corner + Vector2i.ONE * (ChunkData.CHUNK_SIZE - 1 + REACH))
 	for cell_z: int in range(first_cell.y, last_cell.y + 1):
 		for cell_x: int in range(first_cell.x, last_cell.x + 1):
 			var tree: TreePlan = _plan(Vector2i(cell_x, cell_z))
-			if tree and not _is_near_node(tree, nodes):
+			if tree and not _is_near_node(tree, nearby_nodes):
 				_draw(canvas, tree.base - chunk_start, tree.trunk_height)
 
 func _get_cell(column: Vector2i) -> Vector2i:
@@ -61,9 +59,9 @@ func _plan(cell: Vector2i) -> TreePlan:
 		return null
 	return TreePlan.new(base, trunk_height)
 
-func _is_near_node(tree: TreePlan, nodes: Array[NodePlacer.NodePlan]) -> bool:
-	for node: NodePlacer.NodePlan in nodes:
-		if node.is_column_within(Vector2i(tree.base.x, tree.base.z), NODE_CLEARANCE):
+func _is_near_node(tree: TreePlan, nearby_nodes: Array[NodePlacer.NodePlan]) -> bool:
+	for node: NodePlacer.NodePlan in nearby_nodes:
+		if node.is_footprint_within(NODE_CLEARANCE, Vector2i(tree.base.x, tree.base.z)):
 			return true
 	return false
 

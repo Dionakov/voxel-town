@@ -26,8 +26,7 @@ const RINGS: Array[Dictionary] = [
 	{ y = 0.95, round_radius = 1.0, squareness = 0.6, scale = 1.0, shift = Vector2(-0.1, 0.05), covers_ground = false },
 	{ y = 1.3, round_radius = 0.75, squareness = 0.2, scale = 1.0, shift = Vector2(0.05, -0.05), covers_ground = false },
 ]
-## The lowest ring goes straight down to here, the bottom of the footprint. Usually underground;
-## it fills the gap where the ground beside the node is lower.
+## The skirt fills the gap under the rock where the ground beside the node is lower.
 const SKIRT_BOTTOM_Y: float = -0.5
 const APEX: Vector3 = Vector3(0.15, 1.6, -0.1)
 const RADIUS_JITTER: float = 0.1

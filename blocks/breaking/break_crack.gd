@@ -1,7 +1,6 @@
 class_name BreakCrack extends MeshInstance3D
 
 const BURST_SIZE: int = 2
-## When a resource node gives its ore.
 const ORE_BURST_SIZE: int = 6
 ## How far outside the block center particles spawn (0.5 = on the face), so they don't clip into it.
 const FACE_OFFSET: float = 0.51
@@ -68,10 +67,9 @@ func _on_block_interactor_target_changed(target: VoxelRaycast.Hit) -> void:
 
 @warning_ignore("shadowed_variable_base_class")
 func _on_block_interactor_break_progress_changed(position: Vector3i, progress: float, block_type: BlockType) -> void:
-	# A resource node shakes instead (Boulder): the crack cube fits a block. Its progress is about
-	# the anchor, underground: the particles leave from the block that's aimed at.
 	var is_node: bool = block_type != null and block_type.resource_node != null
 	if is_node:
+		# position is the anchor, underground: particles would be hidden there.
 		position = _target_position
 	shader_material.set_shader_parameter("progress", 0.0 if is_node else progress)
 	global_position = Vector3(position) + Vector3(0.5, 0.5, 0.5)
@@ -93,7 +91,7 @@ func _on_block_interactor_break_progress_changed(position: Vector3i, progress: f
 		_timer.stop()
 
 
-func _on_block_interactor_node_mined(block_type: BlockType) -> void:
+func _on_block_interactor_node_gave_ore(block_type: BlockType) -> void:
 	_emit_burst(ORE_BURST_SIZE, block_type.resource_node.crystal_color)
 
 

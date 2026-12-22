@@ -1,5 +1,4 @@
 class_name TargetBlockOutline extends MeshInstance3D
-## Around the aimed block, or around the whole resource node it's part of.
 
 @export var world: World
 @export var material: Material = preload("res://player/targeting/outline_material.tres")

@@ -125,17 +125,14 @@ func get_block(block_position: Vector3i) -> int:
 func set_block(block_position: Vector3i, block_id: int) -> bool:
 	return _map.set_block(block_position, block_id)
 
-## The anchor of the resource node this block is part of, or null.
 func find_node_anchor(block_position: Vector3i) -> Variant:
 	return NodeFootprint.find_anchor(block_position, get_block)
 
-## The model of the node with this anchor. Null if it isn't loaded.
-func get_boulder(anchor: Vector3i) -> Boulder:
-	return _presenter.get_boulder(anchor)
+func find_boulder(anchor: Vector3i) -> Boulder:
+	return _presenter.find_boulder(anchor)
 
-## The anchor of the nearest resource node. Like get_spawn_position(), works before anything is loaded.
-func find_nearest_node(block_position: Vector3i) -> Vector3i:
-	return terrain_generator.find_nearest_node(block_position.x, block_position.z)
+func find_nearest_node_anchor(block_position: Vector3i) -> Vector3i:
+	return terrain_generator.find_nearest_node_anchor(block_position.x, block_position.z)
 
 func is_solid(block_position: Vector3i) -> bool:
 	return BlockRegistry.get_type(get_block(block_position)).is_solid

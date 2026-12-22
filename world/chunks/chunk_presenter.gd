@@ -77,8 +77,7 @@ func _build_node(entry: ChunkEntry, surfaces: ChunkSurfaces, data: ChunkData) ->
 	chunk_node.apply_surfaces(surfaces)
 	return chunk_node
 
-## Null if the anchor's chunk isn't loaded.
-func get_boulder(anchor: Vector3i) -> Boulder:
+func find_boulder(anchor: Vector3i) -> Boulder:
 	var entry: ChunkEntry = _map.get_entry(WorldCoords.block_to_chunk(anchor))
 	if entry == null or entry.node == null:
 		return null
