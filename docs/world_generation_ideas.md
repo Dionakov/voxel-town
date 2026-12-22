@@ -25,6 +25,7 @@ What each biome offers and lacks, now and maybe later: [design/biomes.md](design
 - The rest (climate, rivers, lakes, caves, roads): tell Claude, because later ideas were built on top.
 
 I tried this for almost every biome and landmark, one at a time, and for the reverts: the game still generates and its tests pass.
+If a revert stops on `terrain_generator_snapshot.json`, keep either version: `make snapshots` writes it again.
 "Needs" lists ideas that must stay for this one to work.
 
 **Speed.** Generating one 16×16 column of the world (9 chunks), then building its meshes, took
@@ -109,6 +110,8 @@ Old test worlds will look different, because the terrain rules changed.
 | 66 | Stilt huts | Yes | none | 43, 16, 19 | `31ed490` |
 | 67 | Termite mounds | Yes | none | 43, 12 | `481f6d2` |
 | 68 | Old forges | Yes | none | 43, 20, 44 | `87f9dbe` |
+| 69 | Coral reefs | Maybe | none | 43, 32 | `13e978a` |
+| 70 | Sunken temples | Yes | none | 43, 32, 44, 57 | `930473d` |
 
 ## Groundwork
 
@@ -649,3 +652,19 @@ A roofless workshop whose furnace still burns, under a tall chimney you see from
 **Opinion:** keep. It hints at the industry to come.
 
 ![Old forges](images/world_ideas/forge.jpg)
+
+### 69. Coral reefs
+
+Colorful shapes on the bed of warm lakes and rivers. Three new blocks: red, blue and orange coral, from unused tiles.
+
+**Opinion:** pretty when you swim, but water tints the colors a lot. Fine to drop.
+
+![Coral reefs](images/world_ideas/coral.jpg)
+
+### 70. Sunken temples
+
+Rows of pillars on a stone floor under a lake, some of them still above the water.
+
+**Opinion:** keep. It gives large lakes something to look at from the shore.
+
+![Sunken temples](images/world_ideas/sunken_temple.jpg)
