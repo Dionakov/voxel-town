@@ -34,7 +34,7 @@ func find_nearest_node_anchor(block_x: int, block_z: int) -> Vector3i:
 func generate(chunk_position: Vector3i) -> ChunkData:
 	var chunk_start: Vector3i = chunk_position * ChunkData.CHUNK_SIZE
 	var plan: ColumnPlan = _plans.get_plan(Vector2i(chunk_start.x, chunk_start.z))
-	if chunk_start.y > plan.max_height + ChunkData.PAD_SIZE + TreePlacer.MAX_HEIGHT:
+	if chunk_start.y > maxi(plan.max_height, RiverCarver.WATER_LEVEL) + ChunkData.PAD_SIZE + TreePlacer.MAX_HEIGHT:
 		return empty_chunk
 	if chunk_start.y + ChunkData.CHUNK_SIZE < _get_lowest_non_stone(plan):
 		return stone_chunk
@@ -67,7 +67,24 @@ func _fill_columns(plan: ColumnPlan, chunk_start_y: int) -> ChunkCanvas:
 	for index: int in plan.heights.size():
 		var surface_height: int = plan.heights[index]
 		var block: Vector2i = plan.to_block(index)
-		blocks.append_array(BiomeRegistry.get_biome(plan.biome_ids[index]).get_column(surface_height, chunk_start_y, block.x, block.y))
+		var biome: BiomeDefinition = BiomeRegistry.get_biome(plan.biome_ids[index])
+		var column_first_index: int = blocks.size()
+		blocks.append_array(biome.get_column(surface_height, chunk_start_y, block.x, block.y))
+		if surface_height <= RiverCarver.WATER_LEVEL:
+			_add_water(blocks, column_first_index, surface_height, chunk_start_y, biome)
+			surface_height = RiverCarver.WATER_LEVEL
 		if not ColumnPlan.is_padding(index):
 			air_count += ChunkData.CHUNK_SIZE - clampi(surface_height - chunk_start_y, 0, ChunkData.CHUNK_SIZE)
 	return ChunkCanvas.new(blocks, air_count)
+
+## column_first_index: where the column, padding included, starts in blocks.
+static func _add_water(blocks: PackedByteArray, column_first_index: int, surface_height: int, chunk_start_y: int, biome: BiomeDefinition) -> void:
+	var first_y: int = maxi(surface_height - 1, chunk_start_y - ChunkData.PAD_SIZE)
+	var last_y: int = mini(RiverCarver.WATER_LEVEL - 1, chunk_start_y + ChunkData.CHUNK_SIZE)
+	for y: int in range(first_y, last_y + 1):
+		var block_id: int = BlockRegistry.WATER_ID
+		if y < surface_height:
+			block_id = biome.shore_block.id
+		elif biome.is_frozen and y == RiverCarver.WATER_LEVEL - 1:
+			block_id = BlockRegistry.ICE_ID
+		blocks[column_first_index + y - chunk_start_y + ChunkData.PAD_SIZE] = block_id

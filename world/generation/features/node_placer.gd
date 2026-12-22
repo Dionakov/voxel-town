@@ -129,13 +129,16 @@ func find_nearest(column: Vector2i) -> NodePlan:
 		ring += 1
 	return nearest
 
+## Water counts as the steepest ground.
 static func pick_first_flat_or_flattest_spot(spots: Array[Vector2i], get_surface_height: Callable) -> Vector2i:
 	var flattest: Vector2i = spots[0]
-	var smallest_rise: int = TerrainShape.MAX_HEIGHT
+	var smallest_rise: int = 2 * TerrainShape.MAX_HEIGHT
 	for spot: Vector2i in spots:
 		var heights: PackedInt32Array = _get_footprint_heights(spot, get_surface_height)
 		heights.sort()
 		var rise: int = heights[-1] - heights[0]
+		if heights[0] <= RiverCarver.WATER_LEVEL:
+			rise += TerrainShape.MAX_HEIGHT
 		if rise <= MAX_FOOTPRINT_GROUND_RISE:
 			return spot
 		if rise < smallest_rise:

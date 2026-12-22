@@ -61,7 +61,7 @@ func _plan(cell: Vector2i) -> TreePlan:
 	if roll >= biome.tree_density:
 		return null
 	var base: Vector3i = Vector3i(column.x, _shape.get_surface_height(column.x, column.y), column.y)
-	if not biome.allows_tree_at(base.y):
+	if base.y <= RiverCarver.WATER_LEVEL or not biome.allows_tree_at(base.y):
 		return null
 	var species: TreeSpecies = biome.tree_species[species_roll % biome.tree_species.size()]
 	return TreePlan.new(base, species, roundi(lerpf(species.min_trunk_height, species.max_trunk_height, height_roll)))

@@ -19,6 +19,10 @@ class_name BiomeDefinition extends Resource
 @export var surface_block: BlockType
 @export var below_block: BlockType
 @export var below_block_layers: int
+## Replaces the ground under water and at its edge.
+@export var shore_block: BlockType = preload("res://blocks/data/sand.tres")
+## Water freezes over: the top block is ice.
+@export var is_frozen: bool = false
 @export var height_noise: FastNoiseLite = load("res://world/generation/terrain_height_noise.tres")
 ## Chance per 8×8 block cell, 0..1.
 @export var tree_density: float
