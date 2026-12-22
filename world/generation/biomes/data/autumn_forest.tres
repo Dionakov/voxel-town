@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="BiomeDefinition" format=3]
+
+[ext_resource type="Script" path="res://world/generation/biomes/biome_definition.gd" id="1_biome_definition"]
+[ext_resource type="Resource" path="res://blocks/data/grass.tres" id="2_grass"]
+[ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="3_dirt"]
+[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="4_tree_species"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/autumn_oak.tres" id="5_autumn_oak"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/oak.tres" id="6_oak"]
+[ext_resource type="Script" path="res://blocks/block_type.gd" id="7_block_type"]
+[ext_resource type="Resource" path="res://blocks/data/tall_grass.tres" id="8_tall_grass"]
+[ext_resource type="Resource" path="res://blocks/data/mushroom_red.tres" id="9_mushroom_red"]
+[ext_resource type="Resource" path="res://blocks/data/mushroom_brown.tres" id="10_mushroom_brown"]
+
+[sub_resource type="Curve" id="Curve_height"]
+_limits = [64.0, 90.0, -0.86, 0.79]
+_data = [Vector2(-0.86, 64), 0.0, 4.885, 0, 0, Vector2(-0.0392, 77.158), 26.21, 26.21, 0, 0, Vector2(0.3768, 86.526), 4.255, 4.255, 0, 0, Vector2(0.79, 90), 6.657, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_height"]
+frequency = 0.0121
+fractal_octaves = 4
+
+[resource]
+script = ExtResource("1_biome_definition")
+id = 7
+landform = 1
+climates = Array[int]([3])
+name = "Autumn forest"
+height_curve = SubResource("Curve_height")
+surface_block = ExtResource("2_grass")
+below_block = ExtResource("3_dirt")
+below_block_layers = 3
+height_noise = SubResource("FastNoiseLite_height")
+tree_density = 0.65
+tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_autumn_oak"), ExtResource("5_autumn_oak"), ExtResource("5_autumn_oak"), ExtResource("6_oak")])
+weight_by_node_kind = Dictionary[StringName, int]({
+&"coal": 25,
+&"iron": 25,
+&"copper": 25,
+&"limestone": 25
+})
+ground_plants = Dictionary[ExtResource("7_block_type"), float]({
+ExtResource("8_tall_grass"): 0.1,
+ExtResource("9_mushroom_red"): 0.01,
+ExtResource("10_mushroom_brown"): 0.01
+})
