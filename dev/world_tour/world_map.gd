@@ -5,6 +5,7 @@ extends SceneTree
 const TILES_PATH: String = "res://blocks/textures/spritesheet_tiles.png"
 const TILES_PER_ROW: int = 9
 const SHADE_PER_BLOCK_OF_SLOPE: float = 0.12
+const LEAVES_TINT: float = 0.7
 const MARKER_RADIUS_PIXELS: int = 4
 
 var _color_by_biome_id: Dictionary[int, Color] = {}
@@ -45,15 +46,29 @@ func _initialize() -> void:
 	quit()
 
 
-## Read from the .png: a headless run has no texture data.
+## The surface, tinted by the leaves of wooded biomes.
 func _read_biome_colors() -> void:
+	# From the .png: a headless run has no texture data.
 	var sheet: Image = Image.load_from_file(ProjectSettings.globalize_path(TILES_PATH))
+	for biome: BiomeDefinition in BiomeRegistry.biomes:
+		var color: Color = _get_tile_color(sheet, biome.surface_block)
+		if biome.tree_density > 0.0:
+			color = color.lerp(_get_tile_color(sheet, biome.tree_species[0].leaves_block), biome.tree_density * LEAVES_TINT)
+		_color_by_biome_id[biome.id] = color
+
+
+func _get_tile_color(sheet: Image, block: BlockType) -> Color:
 	@warning_ignore("integer_division")
 	var tile_size: int = sheet.get_width() / TILES_PER_ROW
-	for biome: BiomeDefinition in BiomeRegistry.biomes:
-		var layer: int = biome.surface_block.face_texture_layers[BlockType.Face.TOP]
-		@warning_ignore("integer_division")
-		var tile: Image = sheet.get_region(Rect2i(Vector2i(layer % TILES_PER_ROW, layer / TILES_PER_ROW) * tile_size, Vector2i.ONE * tile_size))
-		tile.convert(Image.FORMAT_RGB8)
-		tile.resize(1, 1, Image.INTERPOLATE_LANCZOS)
-		_color_by_biome_id[biome.id] = tile.get_pixel(0, 0)
+	var layer: int = block.face_texture_layers[BlockType.Face.TOP]
+	@warning_ignore("integer_division")
+	var tile: Image = sheet.get_region(Rect2i(Vector2i(layer % TILES_PER_ROW, layer / TILES_PER_ROW) * tile_size, Vector2i.ONE * tile_size))
+	var sum: Color = Color.BLACK
+	var opaque_count: int = 0
+	for y: int in range(0, tile_size, 4):
+		for x: int in range(0, tile_size, 4):
+			var pixel: Color = tile.get_pixel(x, y)
+			if pixel.a > 0.5:
+				sum += pixel
+				opaque_count += 1
+	return Color(sum.r / opaque_count, sum.g / opaque_count, sum.b / opaque_count)
