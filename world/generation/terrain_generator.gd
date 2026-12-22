@@ -7,8 +7,14 @@ const CLAY: BlockType = preload("res://blocks/data/clay.tres")
 ## The lower, the more clay under water.
 const CLAY_NOISE_THRESHOLD: float = 0.3
 
+const DEEP_STONE: BlockType = preload("res://blocks/data/dark_stone.tres")
+## Below this layer of chunks everything is deep stone; the layer itself mixes both stones.
+const DEEP_STONE_CHUNK_Y: int = 2
+
 static var empty_chunk: ChunkData = ChunkData.filled_with(BlockRegistry.AIR_ID)
 static var stone_chunk: ChunkData = ChunkData.filled_with(BlockRegistry.STONE_ID)
+static var deep_stone_chunk: ChunkData = ChunkData.filled_with(DEEP_STONE.get_id())
+static var mixed_stone_chunk: ChunkData = _mix_stones()
 
 var _shape: TerrainShape
 var _nodes: NodePlacer
@@ -52,7 +58,7 @@ func find_landmark_or_null(block_x: int, block_z: int) -> LandmarkPlan:
 func find_nearest_node_anchor(block_x: int, block_z: int) -> Vector3i:
 	return _nodes.find_nearest(Vector2i(block_x, block_z)).anchor
 
-## May return the shared empty_chunk or stone_chunk: duplicate it before editing it.
+## May return the shared empty_chunk or a chunk of stone: duplicate it before editing it.
 func generate(chunk_position: Vector3i) -> ChunkData:
 	var chunk_start: Vector3i = chunk_position * ChunkData.CHUNK_SIZE
 	var plan: ColumnPlan = _plans.get_plan(Vector2i(chunk_start.x, chunk_start.z))
@@ -60,9 +66,13 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 	if chunk_start.y > highest_block + ChunkData.PAD_SIZE:
 		return empty_chunk
 	if chunk_start.y + ChunkData.CHUNK_SIZE < _get_lowest_non_stone(plan):
-		return stone_chunk
+		return _get_solid_chunk(chunk_position.y)
 
-	var canvas: ChunkCanvas = _fill_columns(plan, chunk_start.y)
+	var canvas: ChunkCanvas
+	if chunk_position.y <= DEEP_STONE_CHUNK_Y:
+		canvas = ChunkCanvas.new(_get_solid_chunk(chunk_position.y).blocks.duplicate(), 0)
+	else:
+		canvas = _fill_columns(plan, chunk_start.y)
 	# Nodes first: caves are dug around them, and trees only write over air. Plants last, on
 	# the spots trees and nodes left.
 	var node_anchors: Array[Vector3i] = _nodes.draw_and_get_anchors_in_chunk(canvas, chunk_start, plan.nodes)
@@ -75,6 +85,22 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 	_trees.draw(canvas, chunk_start, plan.trees)
 	_ground_plants.draw(canvas, chunk_start.y, plan)
 	return canvas.to_chunk_data(node_anchors)
+
+static func _get_solid_chunk(chunk_y: int) -> ChunkData:
+	if chunk_y > DEEP_STONE_CHUNK_Y:
+		return stone_chunk
+	return mixed_stone_chunk if chunk_y == DEEP_STONE_CHUNK_Y else deep_stone_chunk
+
+## The pattern repeats from chunk to chunk, so that the paddings agree. Deeper is darker.
+static func _mix_stones() -> ChunkData:
+	var chunk: ChunkData = ChunkData.filled_with(BlockRegistry.STONE_ID)
+	for x: int in range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE):
+		for y: int in range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE):
+			for z: int in range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE):
+				var random: int = hash(Vector3i(posmod(x, ChunkData.CHUNK_SIZE), y, posmod(z, ChunkData.CHUNK_SIZE)))
+				if (random & 0xFFFF) / 65536.0 >= (y + 1.0) / ChunkData.CHUNK_SIZE:
+					chunk.blocks[ChunkData.coords_to_index(Vector3i(x, y, z))] = DEEP_STONE.get_id()
+	return chunk
 
 func _plan_column(column_start: Vector2i) -> ColumnPlan:
 	var plan: ColumnPlan = ColumnPlan.new(column_start, _shape)
