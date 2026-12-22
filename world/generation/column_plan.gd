@@ -19,6 +19,8 @@ var landmarks: Array[LandmarkPlan] = []
 ## The blocks of those landmarks in this column, by world position.
 var landmark_blocks: Dictionary[Vector3i, int] = {}
 var highest_landmark_block: int = 0
+## Block id by column index, instead of the surface block.
+var ground_patches: Dictionary[int, int] = {}
 var roads: Array[OldRoadPlacer.Road] = []
 ## Column indices whose surface block is an old road.
 var road_columns: Dictionary[int, bool] = {}

@@ -19,6 +19,10 @@ class_name BiomeDefinition extends Resource
 @export var surface_block: BlockType
 @export var below_block: BlockType
 @export var below_block_layers: int
+## Optional. Replaces surface_block in patches.
+@export var patch_block: BlockType
+## The lower, the more patches: 0 covers half the biome.
+@export_range(0.0, 1.0) var patch_threshold: float = 0.35
 ## Replaces the ground under water and at its edge.
 @export var shore_block: BlockType = preload("res://blocks/data/sand.tres")
 ## Water freezes over: the top block is ice.

@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://blocks/data/tall_grass.tres" id="8_tall_grass"]
 [ext_resource type="Resource" path="res://blocks/data/mushroom_brown.tres" id="9_mushroom_brown"]
 [ext_resource type="Resource" path="res://blocks/data/mushroom_red.tres" id="10_mushroom_red"]
+[ext_resource type="Resource" path="res://blocks/data/grass.tres" id="patch"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [60.5, 67.0, -0.86, 0.79]
@@ -29,6 +30,8 @@ climates = Array[int]([1])
 name = "Marsh"
 height_curve = SubResource("Curve_height")
 surface_block = ExtResource("2_moss")
+patch_block = ExtResource("patch")
+patch_threshold = 0.3
 below_block = ExtResource("3_mud")
 below_block_layers = 3
 height_noise = SubResource("FastNoiseLite_height")
