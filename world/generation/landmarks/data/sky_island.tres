@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="SkyIsland" format=3]
 
-[ext_resource type="Script" path="res://world/generation/landmarks/sky_island.gd" id="1_landmark"]
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/sky_island.gd" id="1_landmark"]
 
 [resource]
 script = ExtResource("1_landmark")

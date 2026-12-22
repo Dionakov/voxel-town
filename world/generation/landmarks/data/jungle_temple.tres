@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="StepPyramid" format=3]
 
-[ext_resource type="Script" path="res://world/generation/landmarks/step_pyramid.gd" id="1_landmark"]
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/step_pyramid.gd" id="1_landmark"]
 [ext_resource type="Resource" path="res://blocks/data/stone_bricks.tres" id="2_walls"]
 [ext_resource type="Resource" path="res://blocks/data/mossy_stone_bricks.tres" id="3_worn"]
 

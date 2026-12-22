@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="RockArch" format=3]
 
-[ext_resource type="Script" path="res://world/generation/landmarks/rock_arch.gd" id="1_landmark"]
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/rock_arch.gd" id="1_landmark"]
 [ext_resource type="Resource" path="res://blocks/data/stone.tres" id="rock"]
 
 [resource]

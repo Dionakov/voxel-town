@@ -4,7 +4,7 @@ class_name ForagePlacer extends RefCounted
 
 const CELL_SIZE: int = 24
 const MAX_PATCH_RADIUS: int = 8
-const KINDS_DIR: String = "res://world/generation/features/forage"
+const KINDS_DIR: String = "res://world/generation/features/forage/data"
 const _SALT: int = 0xf0a6
 
 class Patch:
