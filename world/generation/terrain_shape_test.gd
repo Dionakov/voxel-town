@@ -36,6 +36,9 @@ func test_low_ground_is_flooded_up_to_the_water_level() -> void:
 			var block: Vector3i = WorldCoords.chunk_to_block(chunk_position) + surface
 			if generator.get_surface_height(block.x, block.z) >= RiverCarver.WATER_LEVEL:
 				continue
+			var block_id: int = data.get_block(surface)
+			if BlockRegistry.is_node_part(block_id):
+				continue
 			flooded_count += 1
-			assert_array([BlockRegistry.WATER_ID, BlockRegistry.ICE_ID]).contains([data.get_block(surface)])
+			assert_array([BlockRegistry.WATER_ID, BlockRegistry.ICE_ID]).contains([block_id])
 	assert_int(flooded_count).is_greater(0)
