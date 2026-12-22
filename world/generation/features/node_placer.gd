@@ -12,6 +12,7 @@ const STARTER_KINDS: Array[StringName] = [&"iron", &"copper", &"coal"]
 ## The design says 30 to 80: this leaves room for rounding and for the rest of the footprint.
 const STARTER_MIN_BLOCKS_FROM_CENTER: float = 32.0
 const STARTER_MAX_BLOCKS_FROM_CENTER: float = 78.0
+const STARTER_LAYOUTS_TRIED: int = 60
 const STARTER_ANGLE_JITTER: float = deg_to_rad(20.0)
 const MIN_BLOCKS_TO_STARTER: float = 8.0
 
@@ -188,6 +189,14 @@ static func get_weight_by_purity(distance_from_center: float) -> PackedFloat32Ar
 func _plan_starters_around_center() -> Array[NodePlan]:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(_seed, _STARTER_SALT))
+	var starters: Array[NodePlan] = []
+	for layout_index: int in STARTER_LAYOUTS_TRIED:
+		starters = _plan_starter_layout(rng)
+		if starters.all(func(starter: NodePlan) -> bool: return starter.anchor.y >= RiverCarver.WATER_LEVEL - 1):
+			break
+	return starters
+
+func _plan_starter_layout(rng: RandomNumberGenerator) -> Array[NodePlan]:
 	var starters: Array[NodePlan] = []
 	var angle_between_starters: float = TAU / STARTER_KINDS.size()
 	var first_angle: float = rng.randf_range(0.0, TAU)
