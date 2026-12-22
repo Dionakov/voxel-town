@@ -46,11 +46,12 @@ const CAVERN_FLOOR_DEPTH: float = 5.0
 const CAVERN_NODES: int = 3
 const PILLAR_CELL_SIZE: int = 7
 const PILLAR_CHANCE: float = 0.75
-## Pillars get wider towards the floor and the roof. Broken ones have a gap in the middle.
 const PILLAR_WAIST: float = 0.9
 const BROKEN_PILLAR_WAIST: float = -0.9
 const PILLAR_WIDENING: float = 2.4
 const MIN_BLOCKS_PILLAR_TO_NODE: int = 2
+## Where a broken pillar is thinner than this, it glows.
+const TIP_RADIUS: float = 0.5
 const TIP_BLOCK: BlockType = preload("res://blocks/data/glow_crystal.tres")
 const LINING_THICKNESS: float = 1.5
 ## The last bubbles of a tunnel get the lining of its chamber: a hint of what comes.
@@ -78,6 +79,16 @@ class Bubble:
 
 	func contains(block: Vector3i) -> bool:
 		return block.y >= floor_y and (Vector3(block) + Vector3.ONE * 0.5).distance_squared_to(center) < radius * radius
+
+## Wider towards the floor and the roof. A broken one has a gap in the middle.
+class Pillar:
+	var middle: Vector2i
+	var is_broken: bool
+
+	## up: 0 at the floor of the cavern, 1 at its roof.
+	func get_radius(up: float) -> float:
+		var from_waist: float = absf(up * 2.0 - 1.0)
+		return (BROKEN_PILLAR_WAIST if is_broken else PILLAR_WAIST) + PILLAR_WIDENING * from_waist * from_waist
 
 class CavePlan extends RefCounted:
 	var bubbles: Array[Bubble] = []
@@ -135,31 +146,32 @@ func draw_pillars(canvas: ChunkCanvas, chunk_start: Vector3i, plan: ColumnPlan) 
 		var last_y: int = mini(roof_y, chunk_start.y + ChunkData.CHUNK_SIZE)
 		if first_y > last_y:
 			continue
-		var block_id: int = bubble.theme.lining.id if bubble.theme.lining else BlockRegistry.STONE_ID
+		var rock_id: int = bubble.theme.lining.id if bubble.theme.lining else BlockRegistry.STONE_ID
 		for index: int in plan.heights.size():
-			var block: Vector2i = plan.to_block(index)
-			if Vector2(block).distance_to(Vector2(bubble.center.x, bubble.center.z)) < bubble.radius:
-				_draw_pillar_column(canvas, chunk_start, plan, block, Vector4i(first_y, last_y, floor_y, roof_y), block_id)
+			var column: Vector2i = plan.to_block(index)
+			if Vector2(column).distance_to(Vector2(bubble.center.x, bubble.center.z)) >= bubble.radius:
+				continue
+			var pillar: Pillar = _get_pillar_or_null(column, plan.cave_nodes)
+			if pillar == null:
+				continue
+			for y: int in range(first_y, last_y + 1):
+				var radius: float = pillar.get_radius(inverse_lerp(floor_y, roof_y, y))
+				if Vector2(column - pillar.middle).length() <= radius:
+					var is_tip: bool = pillar.is_broken and radius < TIP_RADIUS
+					canvas.put_over_air(Vector3i(column.x, y, column.y) - chunk_start, TIP_BLOCK.id if is_tip else rock_id)
 
-## heights: first and last y to draw, floor and roof of the cavern.
-func _draw_pillar_column(canvas: ChunkCanvas, chunk_start: Vector3i, plan: ColumnPlan, block: Vector2i, heights: Vector4i, block_id: int) -> void:
-	var cell: Vector2i = Vector2i((Vector2(block) / PILLAR_CELL_SIZE).floor())
+func _get_pillar_or_null(column: Vector2i, nodes: Array[NodePlacer.NodePlan]) -> Pillar:
+	var cell: Vector2i = Vector2i((Vector2(column) / PILLAR_CELL_SIZE).floor())
 	var random: int = hash(Vector4i(cell.x, cell.y, _seed, _SALT + 1))
 	if (random & 0xFF) / 256.0 >= PILLAR_CHANCE:
-		return
+		return null
+	var pillar: Pillar = Pillar.new()
 	# Off the edges of the cell, so that a pillar never leaves it.
-	var middle: Vector2i = cell * PILLAR_CELL_SIZE + Vector2i(2 + (random >> 8) % 3, 2 + (random >> 16) % 3)
-	if plan.cave_nodes.any(func(node: NodePlacer.NodePlan) -> bool: return node.is_footprint_within(MIN_BLOCKS_PILLAR_TO_NODE, middle)):
-		return
-	var from_middle: float = Vector2(block - middle).length()
-	var waist: float = BROKEN_PILLAR_WAIST if (random >> 24) % 3 > 0 else PILLAR_WAIST
-	for y: int in range(heights.x, heights.y + 1):
-		var from_waist: float = absf(inverse_lerp(heights.z, heights.w, y) * 2.0 - 1.0)
-		var radius: float = waist + PILLAR_WIDENING * from_waist * from_waist
-		if from_middle > radius:
-			continue
-		var is_tip: bool = waist < 0.0 and radius < 0.5
-		canvas.put_over_air(Vector3i(block.x, y, block.y) - chunk_start, TIP_BLOCK.id if is_tip else block_id)
+	pillar.middle = cell * PILLAR_CELL_SIZE + Vector2i(2 + (random >> 8) % 3, 2 + (random >> 16) % 3)
+	pillar.is_broken = (random >> 24) % 3 > 0
+	if nodes.any(func(node: NodePlacer.NodePlan) -> bool: return node.is_footprint_within(MIN_BLOCKS_PILLAR_TO_NODE, pillar.middle)):
+		return null
+	return pillar
 
 static func _is_lake(block: Vector2i) -> bool:
 	return sin(block.x * 0.21) + sin(block.y * 0.24) + sin((block.x + block.y) * 0.13) > 0.9
