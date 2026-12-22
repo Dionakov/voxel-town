@@ -80,3 +80,30 @@ returned. Below `lowest_non_stone`, the shared `stone_chunk`. Neither needs its 
 
 The arrays are flat. For column `x, z` in the chunk, the index is `(x + 1) + (z + 1) * 18`. The
 `+ 1` is the padding. `to_local` and `to_block` go the other way.
+
+
+## 3. Where biomes are: landform and climate
+
+![From two noises to a world](../images/world_generation/layers.png)
+
+Biomes used to sit on one line, so mountains only ever touched hills. They now sit on a grid,
+in `TerrainShape`:
+
+- The **landform** noise picks the row: mountains, hills, plains, lowlands. It changes every 100 blocks or so.
+- The **climate** noise picks the column: frozen, cool, mild, warm, hot. It changes much more slowly, so a cold region holds several landforms.
+
+`BiomeRegistry.build_grid` fills the grid from the biome files. A biome lists the `climates` it
+claims in its `landform` row. One biome per row claims none: it is the fallback for every free cell.
+
+**Heights blend, biomes don't.** Near a border the heights of both biomes are mixed (`_get_height`
+across landforms, `_get_row_height` across climates), so there is no cliff. `smoothstep(0.4, 0.6, …)`
+keeps the mix narrow, and away from a border only one noise is computed. The blocks can't blend, so
+`_get_biome_id` shifts each column by a tiny random amount (the *jitter*), which mixes the two
+grounds along the line.
+
+**A good start.** Godot's noises are 0 at their origin for every seed, so every world used to start on
+the same border. `_move_to_a_good_start` slides all the noises together to a random place, checks
+the center, and tries again until it likes it: open plains around, other biomes within 160 blocks.
+
+**Numbers to play with:** `LANDFORM_JITTER`, `START_VARIETY_RADIUS`, and `frequency` in
+`biome_noise.tres` and `climate_noise.tres`. Look at the result with `world_tour.sh map`.
