@@ -116,6 +116,9 @@ Old test worlds will look different, because the terrain rules changed.
 | 70 | Coral reefs | Maybe | none | 44, 33 | `13e978a` |
 | 71 | Sunken temples | Yes | none | 44, 33, 45, 58 | `930473d` |
 | 72 | Hanging bridges | Yes | none | 44, 27 | `45f698d` |
+| 73 | Giant bones | Yes | none | 44, 14 | `43f7695` |
+| 74 | Old windmills | Yes | none | 44, 45 | `639971d` |
+| 75 | Ice fishing huts | Yes | none | 44, 16 | `1f78ff5` |
 
 ## Groundwork
 
@@ -690,3 +693,27 @@ A wooden bridge that sags across a ravine, with a few planks missing. Old roads 
 **Opinion:** keep. It shows the player what to do with a ravine. If you drop ravines, delete this one too.
 
 ![Hanging bridges](images/world_ideas/hanging_bridge.jpg)
+
+### 73. Giant bones
+
+The half buried skeleton of a huge animal, in deserts, savannas and snow.
+
+**Opinion:** keep. It tells a story without a word, in biomes that have few landmarks.
+
+![Giant bones](images/world_ideas/bones.jpg)
+
+### 74. Old windmills
+
+A round stone tower with a red roof, whose sails no longer turn.
+
+**Opinion:** keep. It announces a machine the town could build one day.
+
+![Old windmills](images/world_ideas/windmill.jpg)
+
+### 75. Ice fishing huts
+
+A small wooden hut on a frozen lake, with a hole in the ice beside it.
+
+**Opinion:** keep. The frozen lake was the emptiest biome.
+
+![Ice fishing huts](images/world_ideas/fishing_hut.jpg)
