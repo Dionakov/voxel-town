@@ -9,6 +9,8 @@
 [ext_resource type="Resource" path="res://blocks/data/tall_grass.tres" id="7_tall_grass"]
 [ext_resource type="Resource" path="res://blocks/data/mushroom_brown.tres" id="8_mushroom_brown"]
 [ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="patch"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/fallen_log.tres" id="add_fallen_log"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/boulder.tres" id="add_boulder"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [64.0, 90.0, -0.86, 0.79]
@@ -33,7 +35,7 @@ below_block = ExtResource("3_dirt")
 below_block_layers = 3
 height_noise = SubResource("FastNoiseLite_height")
 tree_density = 0.8
-tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_pine")])
+tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_pine"), ExtResource("5_pine"), ExtResource("5_pine"), ExtResource("5_pine"), ExtResource("add_fallen_log"), ExtResource("add_boulder")])
 weight_by_node_kind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,

@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://blocks/data/mushroom_red.tres" id="9_mushroom_red"]
 [ext_resource type="Resource" path="res://blocks/data/mushroom_brown.tres" id="10_mushroom_brown"]
 [ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="patch"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/fallen_log.tres" id="add_fallen_log"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [64.0, 90.0, -0.86, 0.79]
@@ -35,7 +36,7 @@ below_block = ExtResource("3_dirt")
 below_block_layers = 3
 height_noise = SubResource("FastNoiseLite_height")
 tree_density = 0.65
-tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_autumn_oak"), ExtResource("5_autumn_oak"), ExtResource("5_autumn_oak"), ExtResource("6_oak")])
+tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_autumn_oak"), ExtResource("5_autumn_oak"), ExtResource("5_autumn_oak"), ExtResource("6_oak"), ExtResource("add_fallen_log")])
 weight_by_node_kind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,

@@ -66,7 +66,18 @@ func _plan(cell: Vector2i) -> TreePlan:
 	if base.y <= RiverCarver.WATER_LEVEL or not biome.allows_tree_at(base.y):
 		return null
 	var species: TreeSpecies = biome.tree_species[species_roll % biome.tree_species.size()]
-	return TreePlan.new(base, species, roundi(lerpf(species.min_trunk_height, species.max_trunk_height, height_roll)))
+	var trunk_height: int = roundi(lerpf(species.min_trunk_height, species.max_trunk_height, height_roll))
+	if species.canopy == TreeSpecies.Canopy.FALLEN and not _is_level(base, _get_fallen_step(trunk_height), trunk_height):
+		return null
+	return TreePlan.new(base, species, trunk_height)
+
+## Even trunks lie along x, odd ones along z.
+static func _get_fallen_step(trunk_height: int) -> Vector3i:
+	return Vector3i.RIGHT if trunk_height % 2 == 0 else Vector3i.BACK
+
+func _is_level(base: Vector3i, step: Vector3i, length: int) -> bool:
+	return range(1, length).all(func(index: int) -> bool:
+		return _shape.get_surface_height(base.x + step.x * index, base.z + step.z * index) == base.y)
 
 func _is_near_node(tree: TreePlan, nearby_nodes: Array[NodePlacer.NodePlan]) -> bool:
 	for node: NodePlacer.NodePlan in nearby_nodes:
@@ -77,6 +88,14 @@ func _is_near_node(tree: TreePlan, nearby_nodes: Array[NodePlacer.NodePlan]) -> 
 func _draw_tree(canvas: ChunkCanvas, local_base: Vector3i, species: TreeSpecies, trunk_height: int) -> void:
 	if local_base.y >= ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE or local_base.y + MAX_HEIGHT < -ChunkData.PAD_SIZE:
 		return
+	match species.canopy:
+		TreeSpecies.Canopy.BOULDER:
+			_draw_boulder(canvas, local_base, trunk_height, species.log_block.id)
+			return
+		TreeSpecies.Canopy.FALLEN:
+			for step: int in trunk_height:
+				canvas.put_over_air(local_base + _get_fallen_step(trunk_height) * step, species.log_block.id)
+			return
 	for y: int in trunk_height:
 		canvas.put_over_air(local_base + Vector3i(0, y, 0), species.log_block.id)
 	var top: Vector3i = local_base + Vector3i(0, trunk_height, 0)
@@ -108,6 +127,14 @@ func _draw_tree(canvas: ChunkCanvas, local_base: Vector3i, species: TreeSpecies,
 			for strand: Vector2i in [Vector2i(3, 1), Vector2i(-3, 0), Vector2i(1, -3), Vector2i(-1, 3)]:
 				for layers_down: int in range(3, 6 + posmod(strand.x + trunk_height, 3)):
 					canvas.put_over_air(top + Vector3i(strand.x, -layers_down, strand.y), leaves_id)
+
+func _draw_boulder(canvas: ChunkCanvas, local_base: Vector3i, size: int, block_id: int) -> void:
+	var radius: float = size + 0.4
+	for y: int in range(-size, size + 1):
+		for z: int in range(-size, size + 1):
+			for x: int in range(-size, size + 1):
+				if Vector3(x, y * 1.3 + 0.6, z).length() < radius:
+					canvas.put_over_air(local_base + Vector3i(x, y, z), block_id)
 
 func _draw_leaf_square(canvas: ChunkCanvas, local_center: Vector3i, radius: int, leaves_id: int) -> void:
 	for z: int in range(-radius, radius + 1):

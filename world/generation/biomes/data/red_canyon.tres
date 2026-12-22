@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="sp"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/cactus.tres" id="cactus"]
 [ext_resource type="Resource" path="res://blocks/data/terracotta.tres" id="patch"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/red_boulder.tres" id="add_red_boulder"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [66.0, 98.0, -0.86, 0.79]
@@ -32,7 +33,7 @@ below_block = ExtResource("2_red_sand")
 below_block_layers = 2
 height_noise = SubResource("FastNoiseLite_height")
 tree_density = 0.06
-tree_species = Array[ExtResource("sp")]([ExtResource("cactus")])
+tree_species = Array[ExtResource("sp")]([ExtResource("cactus"), ExtResource("cactus"), ExtResource("cactus"), ExtResource("cactus"), ExtResource("add_red_boulder")])
 weight_by_node_kind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,

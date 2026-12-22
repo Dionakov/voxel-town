@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://blocks/data/flower_yellow.tres" id="9_flower_yellow"]
 [ext_resource type="Resource" path="res://blocks/data/flower_blue.tres" id="10_flower_blue"]
 [ext_resource type="Resource" path="res://blocks/data/flower_red.tres" id="11_flower_red"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/fallen_birch.tres" id="add_fallen_birch"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [64.0, 71.14, -0.86, 0.79]
@@ -33,7 +34,7 @@ below_block = ExtResource("3_dirt")
 below_block_layers = 3
 height_noise = SubResource("FastNoiseLite_height")
 tree_density = 0.22
-tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_birch")])
+tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_birch"), ExtResource("5_birch"), ExtResource("5_birch"), ExtResource("5_birch"), ExtResource("add_fallen_birch")])
 weight_by_node_kind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
