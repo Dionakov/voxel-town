@@ -16,12 +16,14 @@ const LANDFORM_NOISE_STRETCH: float = 1.4
 const CLIMATE_NOISE_STRETCH: float = 1.5
 
 const _START_SALT: int = 0x57a4
-const STARTS_TRIED: int = 200
+const STARTS_TRIED: int = 400
 const START_TRY_DISTANCE: float = 100_000.0
 ## The world center is at least this far from any other biome, but another one is within reach.
 const START_CLEAR_RADIUS: int = 24
 const START_VARIETY_RADIUS: int = 160
 const MIN_BIOMES_NEAR_START: int = 3
+## Wood is the first thing the player needs.
+const WOODED_TREE_DENSITY: float = 0.5
 
 ## Own copies of the noises: setting this generator's seed must not change the shared
 ## resources, or two generators (game, terrain lab, tests) would overwrite each other's seed.
@@ -126,4 +128,6 @@ func _is_center_a_good_start() -> bool:
 			return false
 		var far: Vector2i = Vector2i(direction * START_VARIETY_RADIUS)
 		nearby_biomes[get_biome(far.x, far.y)] = true
+	if not nearby_biomes.keys().any(func(biome: BiomeDefinition) -> bool: return biome.tree_density >= WOODED_TREE_DENSITY):
+		return false
 	return nearby_biomes.size() >= mini(MIN_BIOMES_NEAR_START, BiomeRegistry.biomes.size())

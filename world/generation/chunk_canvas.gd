@@ -14,19 +14,20 @@ func _init(terrain_blocks: PackedByteArray, terrain_air_count: int) -> void:
 func get_block(local: Vector3i) -> int:
 	return BlockRegistry.AIR_ID if ChunkData.are_coords_out_of_bounds(local) else blocks[ChunkData.coords_to_index(local)]
 
-## Writes over air only, except that a log replaces leaves: a trunk goes through another tree's canopy.
+## Writes over air only, except that an opaque block replaces a see-through one: a trunk goes
+## through another tree's canopy.
 func put_over_air(local: Vector3i, block_id: int) -> void:
 	assert(block_id != BlockRegistry.AIR_ID, "Block id may not be air")
 	if ChunkData.are_coords_out_of_bounds(local):
 		return
 	var index: int = ChunkData.coords_to_index(local)
-	match blocks[index]:
-		BlockRegistry.AIR_ID:
-			blocks[index] = block_id
-			if ChunkData.is_inside_chunk(local):
-				air_count -= 1
-		BlockRegistry.LEAVES_ID when block_id == BlockRegistry.LOG_ID:
-			blocks[index] = block_id
+	var current_id: int = blocks[index]
+	if current_id == BlockRegistry.AIR_ID:
+		blocks[index] = block_id
+		if ChunkData.is_inside_chunk(local):
+			air_count -= 1
+	elif BlockRegistry.is_opaque(block_id) and not BlockRegistry.is_opaque(current_id) and not BlockRegistry.is_node_part(current_id):
+		blocks[index] = block_id
 
 ## Writes whatever was there.
 func force_put(local: Vector3i, block_id: int) -> void:

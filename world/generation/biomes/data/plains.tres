@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://r7yhetl2kvkw" path="res://world/generation/biomes/biome_definition.gd" id="2_ls2ag"]
 [ext_resource type="Resource" uid="uid://n44ham6qah0q" path="res://blocks/data/grass.tres" id="3_r855j"]
 [ext_resource type="Resource" uid="uid://der0wic6fkb55" path="res://blocks/data/tall_grass.tres" id="4_tgrs"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="5_block"]
 
 [sub_resource type="Curve" id="Curve_h68sp"]
 _limits = [64.0, 90.0, -0.86, 0.79]
@@ -34,6 +35,7 @@ weight_by_node_kind = Dictionary[StringName, int]({
 &"copper": 25,
 &"limestone": 25
 })
-ground_plant = ExtResource("4_tgrs")
-ground_plant_density = 0.3
+ground_plants = Dictionary[ExtResource("5_block"), float]({
+ExtResource("4_tgrs"): 0.3
+})
 metadata/_custom_type_script = "uid://r7yhetl2kvkw"

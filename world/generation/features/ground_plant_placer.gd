@@ -1,7 +1,7 @@
 @tool
 class_name GroundPlantPlacer extends RefCounted
-## Small plants (tall grass) on the biome's surface block, drawn last: where trees and nodes left
-## air above grass.
+## Small plants on the biome's surface block, drawn last: where trees and nodes left
+## air above it.
 
 var _seed: int
 
@@ -13,11 +13,15 @@ func plan_plants(plan: ColumnPlan) -> Dictionary[int, int]:
 	var plants: Dictionary[int, int] = {}
 	for index: int in plan.biome_ids.size():
 		var biome: BiomeDefinition = BiomeRegistry.get_biome(plan.biome_ids[index])
-		if biome.ground_plant == null:
+		if biome.ground_plants.is_empty():
 			continue
 		var block: Vector2i = plan.to_block(index)
-		if _roll(block.x, block.y) < biome.ground_plant_density:
-			plants[index] = biome.ground_plant.id
+		var roll: float = _roll(block.x, block.y)
+		for plant: BlockType in biome.ground_plants:
+			roll -= biome.ground_plants[plant]
+			if roll < 0.0:
+				plants[index] = plant.id
+				break
 	return plants
 
 func draw(canvas: ChunkCanvas, chunk_start_y: int, plan: ColumnPlan) -> void:
@@ -27,7 +31,7 @@ func draw(canvas: ChunkCanvas, chunk_start_y: int, plan: ColumnPlan) -> void:
 			continue
 		var column: Vector2i = ColumnPlan.to_local(index)
 		var spot: Vector3i = Vector3i(column.x, local_y, column.y)
-		if canvas.get_block(spot + Vector3i.DOWN) == BlockRegistry.GRASS_ID:
+		if canvas.get_block(spot + Vector3i.DOWN) == BiomeRegistry.get_biome(plan.biome_ids[index]).surface_block.id:
 			canvas.put_over_air(spot, plan.ground_plants[index])
 
 ## 0..1, fixed per column and seed.
