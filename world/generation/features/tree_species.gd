@@ -12,6 +12,8 @@ enum Canopy {
 	FLAT,
 	## A bare trunk, such as a cactus.
 	NONE,
+	## Two very wide layers on a tall trunk, with strands of leaves hanging from them.
+	HANGING,
 }
 
 @export var log_block: BlockType
