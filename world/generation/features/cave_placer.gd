@@ -31,8 +31,12 @@ const THEMES: Array[ChamberTheme] = [
 	preload("res://world/generation/features/chambers/pool.tres"),
 	preload("res://world/generation/features/chambers/dark.tres"),
 	preload("res://world/generation/features/chambers/dark_pool.tres"),
+	preload("res://world/generation/features/chambers/crystal.tres"),
 ]
 const FROZEN_THEME: ChamberTheme = preload("res://world/generation/features/chambers/ice.tres")
+## Under volcanic land.
+const VOLCANIC_THEME: ChamberTheme = preload("res://world/generation/features/chambers/magma.tres")
+const VOLCANIC_BIOME: String = "Volcanic land"
 const LINING_THICKNESS: float = 1.5
 ## The last bubbles of a tunnel get the lining of its chamber: a hint of what comes.
 const LINED_TUNNEL_BUBBLES: int = 7
@@ -122,7 +126,7 @@ static func _decorate_floor(canvas: ChunkCanvas, on_floor: Vector3i, theme: Cham
 	if canvas.get_block(on_floor) != BlockRegistry.AIR_ID or not BlockRegistry.is_opaque(canvas.get_block(ground)):
 		return
 	if theme.has_pool and from_center > POOL_INNER_RADIUS and from_center < POOL_OUTER_RADIUS:
-		canvas.force_put(ground, BlockRegistry.WATER_ID)
+		canvas.force_put(ground, theme.pool_block.id)
 		return
 	var roll: float = (random & 0xFFFF) / 65536.0
 	for plant: BlockType in theme.floor_plants:
@@ -143,7 +147,11 @@ func _line_bubble(canvas: ChunkCanvas, chunk_start: Vector3i, bubble: Bubble) ->
 		for x: int in range(first.x, last.x + 1):
 			for y: int in range(first.y, last.y + 1):
 				if Vector3(x, y, z).distance_squared_to(local_center) < outer_radius * outer_radius:
-					canvas.replace_rock(Vector3i(x, y, z), bubble.theme.lining.id)
+					var is_gem: bool = bubble.theme.gem and _roll_block(chunk_start + Vector3i(x, y, z)) < bubble.theme.gem_chance
+					canvas.replace_rock(Vector3i(x, y, z), bubble.theme.gem.id if is_gem else bubble.theme.lining.id)
+
+func _roll_block(block: Vector3i) -> float:
+	return (hash(Vector4i(block.x, block.y, block.z, _seed)) & 0xFFFF) / 65536.0
 
 func _dig_bubble(canvas: ChunkCanvas, chunk_start: Vector3i, bubble: Bubble, plan: ColumnPlan) -> void:
 	var local_center: Vector3 = bubble.center - Vector3(chunk_start) - Vector3.ONE * 0.5
@@ -207,10 +215,16 @@ func _add_chamber(plan: CavePlan, rng: RandomNumberGenerator, center: Vector3) -
 	var floor_y: float = floorf(center.y - NODE_FLOOR_DEPTH)
 	var chamber: Bubble = Bubble.new(center, CHAMBER_RADIUS, floor_y)
 	chamber.is_chamber = true
-	chamber.theme = FROZEN_THEME if _shape.get_biome(roundi(center.x), roundi(center.z)).is_frozen else THEMES[rng.randi_range(0, THEMES.size() - 1)]
+	chamber.theme = _pick_theme(_shape.get_biome(roundi(center.x), roundi(center.z)), rng)
 	for bubble: Bubble in plan.bubbles.slice(-LINED_TUNNEL_BUBBLES):
 		if not bubble.is_chamber:
 			bubble.theme = chamber.theme
 	plan.bubbles.append(chamber)
 	var anchor: Vector3i = Vector3i(roundi(center.x), int(floor_y) - 1, roundi(center.z))
 	plan.nodes.append(_nodes.plan_cave_node(anchor, rng))
+
+static func _pick_theme(biome: BiomeDefinition, rng: RandomNumberGenerator) -> ChamberTheme:
+	var theme: ChamberTheme = THEMES[rng.randi_range(0, THEMES.size() - 1)]
+	if biome.is_frozen:
+		return FROZEN_THEME
+	return VOLCANIC_THEME if biome.name == VOLCANIC_BIOME else theme
