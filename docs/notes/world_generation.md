@@ -1,0 +1,64 @@
+# How the world is generated
+
+A guide to `world/generation/`, in the order the code was reviewed. Each chapter came with its own
+pull request, so the chapter and the code it explains can be read side by side.
+
+```mermaid
+flowchart LR
+    seed([seed]) --> shape[TerrainShape<br>height and biome<br>of any column]
+    shape --> plan[ColumnPlan<br>what the 9 stacked<br>chunks share]
+    plan --> canvas[ChunkCanvas<br>the blocks of<br>one chunk]
+    canvas --> mesh[ChunkMesher<br>triangles]
+```
+
+Three rules explain most of the code:
+
+1. **The world is a function.** The same seed and position always give the same block. Nothing is
+   remembered, so chunks can be built in any order, on any thread, and thrown away.
+2. **A chunk never asks its neighbor.** A tree on a chunk's edge is planned by both chunks, each
+   draws the part it can see, and they agree because both used rule 1.
+3. **Plan once, draw many times.** Deciding *what* is there is slow and doesn't depend on the
+   layer. It is done once per column of 9 chunks. Drawing is done for each chunk.
+
+Words used everywhere:
+
+| Word | Meaning |
+|---|---|
+| Block column | One x and z, from the bottom to the top of the world |
+| Chunk | 16×16×16 blocks |
+| Chunk column | The 9 chunks stacked at one place |
+| Padding | One extra block on every side of a chunk (18×18×18 stored), so a chunk can tell which of its faces are hidden without asking its neighbor |
+| Surface height | The y of the first air block. The top ground block is one lower |
+| Noise | A smooth random function of x and z, from about -1 to 1. `frequency` sets how fast it changes |
+| Cell | A square of the world that holds at most one of something: a tree, a node, a cave, a landmark |
+
+A slice through a finished world:
+
+![A slice through the world, with the chunk grid](../images/world_generation/section.png)
+
+## 1. Tools to look at worlds, and faster meshes
+
+**Look at worlds.** `dev/world_tour/world_tour.sh` has three commands:
+
+- `map 42 1200 map.png` draws a world from above in a few seconds. The numbers are the seed and the size in blocks.
+- `photos plan.json folder` opens the game and takes pictures from chosen spots.
+- `cost` measures how long columns take to generate and mesh. Run it before and after a change.
+
+**Faster meshes.** `ChunkMesher` turns blocks into triangles, and only faces that touch something
+see-through are drawn. Most blocks are buried, so most of the work was finding out that there was
+nothing to draw.
+
+`_find_visible_blocks` answers that for a whole column of blocks at once. It turns each column into
+one number, where bit `y` is 1 if the block at height `y` is opaque. A block is buried when it is
+opaque and so are its 6 neighbors:
+
+```
+around  = left & right & front & back      (4 other columns, same bit)
+buried  = around & (here >> 1) & (here << 1)      (the block above, the block below)
+visible = here & ~buried
+```
+
+Three `&` operations handle 18 blocks each time, instead of 6 lookups per block.
+
+The other two speedups use the same idea of doing more per step. `CubeEmitter` appends the 6
+normals of a face as one array. `ChunkData.compute_is_enclosed` first checks for "all stone".

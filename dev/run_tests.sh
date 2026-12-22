@@ -30,7 +30,7 @@ for path in "${@:-res://}"; do
 	suites+=(-a "$path")
 done
 
-log="$(mktemp -t gdunit)"
+log="$(mktemp -t gdunit.XXXXXX)"
 trap 'rm -f "$log"' EXIT
 
 # -c runs every test instead of stopping at the first failure.
