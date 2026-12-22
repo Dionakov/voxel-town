@@ -56,7 +56,7 @@ func _plan_column(column_start: Vector2i) -> ColumnPlan:
 
 ## The layers just under the surface, and a node's bottom layer, are something else than stone.
 static func _get_lowest_non_stone(plan: ColumnPlan) -> int:
-	var lowest: int = plan.min_height - BiomeRegistry.max_layers_over_stone
+	var lowest: int = plan.lowest_non_stone
 	for node: NodePlacer.NodePlan in plan.nodes:
 		lowest = mini(lowest, node.anchor.y)
 	return lowest

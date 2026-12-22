@@ -8,7 +8,8 @@ var start: Vector2i
 ## Index: (x + PAD_SIZE) + (z + PAD_SIZE) * DATA_SIZE, with x and z local to the chunk.
 var heights: PackedInt32Array = PackedInt32Array()
 var biome_ids: PackedByteArray = PackedByteArray()
-var min_height: int
+## Every block below this y is stone, nodes aside.
+var lowest_non_stone: int = TerrainShape.MAX_HEIGHT
 var max_height: int
 var nodes: Array[NodePlacer.NodePlan] = []
 var trees: Array[TreePlacer.TreePlan] = []
@@ -24,10 +25,8 @@ func _init(column_start: Vector2i, shape: TerrainShape) -> void:
 		var height_and_biome: Vector2i = shape.sample(block.x, block.y)
 		heights[index] = height_and_biome.x
 		biome_ids[index] = height_and_biome.y
-	var sorted_heights: PackedInt32Array = heights.duplicate()
-	sorted_heights.sort()
-	min_height = sorted_heights[0]
-	max_height = sorted_heights[-1]
+		max_height = maxi(max_height, height_and_biome.x)
+		lowest_non_stone = mini(lowest_non_stone, BiomeRegistry.get_biome(height_and_biome.y).get_lowest_non_stone(height_and_biome.x))
 
 func to_block(index: int) -> Vector2i:
 	return start + to_local(index)

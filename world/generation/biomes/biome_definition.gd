@@ -67,6 +67,10 @@ func get_height(raw_height_noise: float, at_landform: float) -> float:
 	var core: float = clampf(1.0 - absf(at_landform - landform) * 2.0, 0.0, 1.0)
 	return lerpf(edge_height, height, rise_curve.sample(core))
 
+## Everything below this y is stone.
+func get_lowest_non_stone(surface_height: int) -> int:
+	return surface_height - 1 - below_block_layers
+
 func allows_tree_at(_surface_height: int) -> bool:
 	return true
 

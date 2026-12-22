@@ -6,7 +6,6 @@ static var base_dir: String = "res://world/generation/biomes/data"
 static var biomes: Array[BiomeDefinition]
 ## Indexed by id: null where no biome has that id.
 static var _biomes_by_id: Array[BiomeDefinition]
-static var max_layers_over_stone: int
 
 static func _static_init() -> void:
 	biomes = []
@@ -20,7 +19,6 @@ static func _static_init() -> void:
 	for biome: BiomeDefinition in biomes:
 		assert(_biomes_by_id[biome.id] == null, "Cannot register biome %s because id %s is already taken" % [biome.name, biome.id])
 		_biomes_by_id[biome.id] = biome
-		max_layers_over_stone = maxi(max_layers_over_stone, 1 + biome.below_block_layers)
 
 static func get_biome(id: int) -> BiomeDefinition:
 	return _biomes_by_id[id]

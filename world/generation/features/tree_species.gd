@@ -10,6 +10,8 @@ enum Canopy {
 	COLUMN,
 	## One wide flat layer and a smaller one on top.
 	FLAT,
+	## A bare trunk, such as a cactus.
+	NONE,
 }
 
 @export var log_block: BlockType
