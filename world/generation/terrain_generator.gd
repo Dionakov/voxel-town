@@ -2,18 +2,22 @@
 class_name TerrainGenerator extends RefCounted
 ## Builds a chunk's blocks: the biome columns, then the features drawn over them.
 
+const MAX_COLUMN_PLANS: int = 64
+
 static var empty_chunk: ChunkData = ChunkData.filled_with(BlockRegistry.AIR_ID)
 static var stone_chunk: ChunkData = ChunkData.filled_with(BlockRegistry.STONE_ID)
 
 var _shape: TerrainShape
 var _nodes: NodePlacer
+var _caves: CavePlacer
 var _trees: TreePlacer
 var _ground_plants: GroundPlantPlacer
-var _plans: ColumnPlanCache = ColumnPlanCache.new(_plan_column)
+var _plans: PlanCache = PlanCache.new(MAX_COLUMN_PLANS, _plan_column)
 
 func _init(noise_seed: int) -> void:
 	_shape = TerrainShape.new(noise_seed)
 	_nodes = NodePlacer.new(noise_seed, _shape)
+	_caves = CavePlacer.new(noise_seed, _shape, _nodes)
 	_trees = TreePlacer.new(noise_seed, _shape)
 	_ground_plants = GroundPlantPlacer.new(noise_seed)
 	# Rebuilt here rather than once so the terrain lab picks up edited biomes. They don't
@@ -40,9 +44,11 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 		return stone_chunk
 
 	var canvas: ChunkCanvas = _fill_columns(plan, chunk_start.y)
-	# Nodes first: they overwrite the terrain, and trees only write over air. Plants last, on
+	# Nodes first: caves are dug around them, and trees only write over air. Plants last, on
 	# the spots trees and nodes left.
 	var node_anchors: Array[Vector3i] = _nodes.draw_and_get_anchors_in_chunk(canvas, chunk_start, plan.nodes)
+	_caves.dig(canvas, chunk_start, plan)
+	node_anchors.append_array(_nodes.draw_and_get_anchors_in_chunk(canvas, chunk_start, plan.cave_nodes))
 	_trees.draw(canvas, chunk_start, plan.trees)
 	_ground_plants.draw(canvas, chunk_start.y, plan)
 	return canvas.to_chunk_data(node_anchors)
@@ -50,15 +56,20 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 func _plan_column(column_start: Vector2i) -> ColumnPlan:
 	var plan: ColumnPlan = ColumnPlan.new(column_start, _shape)
 	plan.nodes = _nodes.plan_nodes_near_chunk(column_start, TreePlacer.REACH + TreePlacer.NODE_CLEARANCE)
-	plan.trees = _trees.plan_trees_near_chunk(column_start, plan.nodes)
+	_caves.add_caves_to(plan)
+	plan.trees = _trees.plan_trees_near_chunk(column_start, plan.nodes, plan.cave_bubbles)
 	plan.ground_plants = _ground_plants.plan_plants(plan)
 	return plan
 
-## The layers just under the surface, and a node's bottom layer, are something else than stone.
+## The layers just under the surface, a node's bottom layer and caves are something else than stone.
 static func _get_lowest_non_stone(plan: ColumnPlan) -> int:
 	var lowest: int = plan.lowest_non_stone
 	for node: NodePlacer.NodePlan in plan.nodes:
 		lowest = mini(lowest, node.anchor.y)
+	for node: NodePlacer.NodePlan in plan.cave_nodes:
+		lowest = mini(lowest, node.anchor.y)
+	for bubble: CavePlacer.Bubble in plan.cave_bubbles:
+		lowest = mini(lowest, floori(bubble.center.y - bubble.radius))
 	return lowest
 
 func _fill_columns(plan: ColumnPlan, chunk_start_y: int) -> ChunkCanvas:

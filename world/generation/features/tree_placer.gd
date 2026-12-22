@@ -28,14 +28,14 @@ func _init(noise_seed: int, shape: TerrainShape) -> void:
 	_seed = noise_seed
 	_shape = shape
 
-func plan_trees_near_chunk(chunk_corner: Vector2i, nearby_nodes: Array[NodePlacer.NodePlan]) -> Array[TreePlan]:
+func plan_trees_near_chunk(chunk_corner: Vector2i, nearby_nodes: Array[NodePlacer.NodePlan], caves: Array[CavePlacer.Bubble] = []) -> Array[TreePlan]:
 	var trees: Array[TreePlan] = []
 	var first_cell: Vector2i = _get_cell(chunk_corner - Vector2i.ONE * REACH)
 	var last_cell: Vector2i = _get_cell(chunk_corner + Vector2i.ONE * (ChunkData.CHUNK_SIZE - 1 + REACH))
 	for cell_z: int in range(first_cell.y, last_cell.y + 1):
 		for cell_x: int in range(first_cell.x, last_cell.x + 1):
 			var tree: TreePlan = _plan(Vector2i(cell_x, cell_z))
-			if tree and not _is_near_node(tree, nearby_nodes):
+			if tree and not _is_near_node(tree, nearby_nodes) and not CavePlacer.is_dug(tree.base + Vector3i.DOWN, caves):
 				trees.append(tree)
 	return trees
 

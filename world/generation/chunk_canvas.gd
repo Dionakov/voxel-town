@@ -39,6 +39,15 @@ func force_put(local: Vector3i, block_id: int) -> void:
 		air_count -= 1
 	blocks[index] = block_id
 
+## Leaves air, except in the blocks of resource nodes.
+func dig(local: Vector3i) -> void:
+	var index: int = ChunkData.coords_to_index(local)
+	if blocks[index] == BlockRegistry.AIR_ID or BlockRegistry.is_node_part(blocks[index]):
+		return
+	blocks[index] = BlockRegistry.AIR_ID
+	if ChunkData.is_inside_chunk(local):
+		air_count += 1
+
 func to_chunk_data(node_anchors: Array[Vector3i]) -> ChunkData:
 	var data: ChunkData = ChunkData.new(blocks, air_count, false)
 	data.node_anchors = node_anchors

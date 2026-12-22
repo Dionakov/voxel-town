@@ -13,6 +13,8 @@ var lowest_non_stone: int = TerrainShape.MAX_HEIGHT
 var max_height: int
 var nodes: Array[NodePlacer.NodePlan] = []
 var trees: Array[TreePlacer.TreePlan] = []
+var cave_bubbles: Array[CavePlacer.Bubble] = []
+var cave_nodes: Array[NodePlacer.NodePlan] = []
 ## Block id by column index, on top of the surface block.
 var ground_plants: Dictionary[int, int] = {}
 
@@ -27,6 +29,9 @@ func _init(column_start: Vector2i, shape: TerrainShape) -> void:
 		biome_ids[index] = height_and_biome.y
 		max_height = maxi(max_height, height_and_biome.x)
 		lowest_non_stone = mini(lowest_non_stone, BiomeRegistry.get_biome(height_and_biome.y).get_lowest_non_stone(height_and_biome.x))
+
+func get_height(local_x: int, local_z: int) -> int:
+	return heights[local_x + ChunkData.PAD_SIZE + (local_z + ChunkData.PAD_SIZE) * ChunkData.DATA_SIZE]
 
 func to_block(index: int) -> Vector2i:
 	return start + to_local(index)
