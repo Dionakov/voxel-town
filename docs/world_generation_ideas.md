@@ -115,6 +115,7 @@ Old test worlds will look different, because the terrain rules changed.
 | 69 | Old forges | Yes | none | 44, 21, 45 | `87f9dbe` |
 | 70 | Coral reefs | Maybe | none | 44, 33 | `13e978a` |
 | 71 | Sunken temples | Yes | none | 44, 33, 45, 58 | `930473d` |
+| 72 | Hanging bridges | Yes | none | 44, 27 | `45f698d` |
 
 ## Groundwork
 
@@ -681,3 +682,11 @@ Rows of pillars on a stone floor under a lake, some of them still above the wate
 **Opinion:** keep. It gives large lakes something to look at from the shore.
 
 ![Sunken temples](images/world_ideas/sunken_temple.jpg)
+
+### 72. Hanging bridges
+
+A wooden bridge that sags across a ravine, with a few planks missing. Old roads lead to it.
+
+**Opinion:** keep. It shows the player what to do with a ravine. If you drop ravines, delete this one too.
+
+![Hanging bridges](images/world_ideas/hanging_bridge.jpg)
