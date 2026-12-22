@@ -100,6 +100,7 @@ Milestones and tasks are planned outside this repository. Code and folder rules 
 ## Third-party
 
 - [gdUnit4](https://github.com/MikeSchulze/gdUnit4) (MIT), in `addons/gdUnit4/`.
+- [Voxel Pack](https://kenney.nl/assets/voxel-pack) by Kenney (CC0): block textures and item icons. `stick.png` and `limestone.png` in `items/icons/` are edited from its fishing rod and coal.
 
 ## License
 
