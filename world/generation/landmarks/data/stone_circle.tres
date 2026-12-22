@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_landmark")
 name = "Stone circle"
-biomes = Array[String](["Plains", "Hills", "Birch meadow", "Snowfield", "Savanna"])
+biomes = Array[String](["High plateau", "Plains", "Hills", "Birch meadow", "Snowfield", "Savanna"])
 weight = 0.6
 reach = 9
 max_ground_rise = 3

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_landmark")
 name = "Watchtower"
-biomes = Array[String](["Hills", "Plains", "Pine forest", "Autumn forest", "Savanna", "Mountains", "Snowy forest"])
+biomes = Array[String](["High plateau", "Hills", "Plains", "Pine forest", "Autumn forest", "Savanna", "Mountains", "Snowy forest"])
 weight = 0.4
 reach = 5
 max_ground_rise = 6

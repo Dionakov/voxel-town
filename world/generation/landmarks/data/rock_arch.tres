@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_landmark")
 name = "Rock arch"
-biomes = Array[String](["Mountains", "Hills", "Savanna"])
+biomes = Array[String](["High plateau", "Mountains", "Hills", "Savanna"])
 weight = 0.7
 reach = 13
 max_ground_rise = 12

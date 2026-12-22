@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_landmark")
 name = "Mountain stream"
-biomes = Array[String](["Mountains", "Hills", "Pine forest", "Autumn forest"])
+biomes = Array[String](["High plateau", "Mountains", "Hills", "Pine forest", "Autumn forest"])
 weight = 4.0
 reach = 24

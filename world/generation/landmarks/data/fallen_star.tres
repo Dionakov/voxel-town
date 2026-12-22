@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_landmark")
 name = "Fallen star"
-biomes = Array[String](["Plains", "Savanna", "Desert", "Snowfield", "Birch meadow", "Hills", "Marsh"])
+biomes = Array[String](["High plateau", "Plains", "Savanna", "Desert", "Snowfield", "Birch meadow", "Hills", "Marsh"])
 weight = 0.3
 reach = 13
 max_ground_rise = 4
