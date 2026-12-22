@@ -149,7 +149,7 @@ func test_trees_keep_clear_of_nodes_and_dont_move() -> void:
 		var no_nodes: Array[NodePlacer.NodePlan] = []
 		for node: NodePlacer.NodePlan in _plan_square_of_cells_around_center(placer, 6):
 			var chunk_start: Vector3i = WorldCoords.chunk_to_block(WorldCoords.block_to_chunk(node.anchor))
-			var nodes: Array[NodePlacer.NodePlan] = placer.plan_nodes_near_chunk(chunk_start, TreePlacer.REACH + TreePlacer.NODE_CLEARANCE)
+			var nodes: Array[NodePlacer.NodePlan] = placer.plan_nodes_near_chunk(Vector2i(chunk_start.x, chunk_start.z), TreePlacer.REACH + TreePlacer.NODE_CLEARANCE)
 			var trunks: Array[Vector2i] = _find_trunk_columns(trees, chunk_start, nodes)
 			for trunk: Vector2i in _find_trunk_columns(trees, chunk_start, no_nodes):
 				var is_clear: bool = nodes.all(func(near: NodePlacer.NodePlan) -> bool: return not near.is_footprint_within(3, trunk))
@@ -242,7 +242,7 @@ func _find_trunk_columns(trees: TreePlacer, chunk_start: Vector3i, nodes: Array[
 		var air: PackedByteArray = PackedByteArray()
 		air.resize(ChunkData.DATA_BLOCK_COUNT)
 		var canvas: ChunkCanvas = ChunkCanvas.new(air, ChunkData.CHUNK_BLOCK_COUNT)
-		trees.place(canvas, layer_start, nodes)
+		trees.draw(canvas, layer_start, trees.plan_trees_near_chunk(Vector2i(chunk_start.x, chunk_start.z), nodes))
 		var index: int = canvas.blocks.find(BlockRegistry.LOG_ID)
 		while index >= 0:
 			@warning_ignore("integer_division")
