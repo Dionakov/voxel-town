@@ -49,5 +49,9 @@ enum Face {
 	RIGHT
 }
 
+## For a preloaded constant: GDScript reads CONSTANT.id while compiling, before it's assigned.
+func get_id() -> int:
+	return id
+
 func get_hardness() -> float:
 	return resource_node.hardness() if resource_node else hardness

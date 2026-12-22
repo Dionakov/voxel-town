@@ -15,6 +15,10 @@ var nodes: Array[NodePlacer.NodePlan] = []
 var trees: Array[TreePlacer.TreePlan] = []
 var cave_bubbles: Array[CavePlacer.Bubble] = []
 var cave_nodes: Array[NodePlacer.NodePlan] = []
+var landmarks: Array[LandmarkPlan] = []
+## The blocks of those landmarks in this column, by world position.
+var landmark_blocks: Dictionary[Vector3i, int] = {}
+var highest_landmark_block: int = 0
 ## Block id by column index, on top of the surface block.
 var ground_plants: Dictionary[int, int] = {}
 

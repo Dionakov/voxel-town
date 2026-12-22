@@ -10,6 +10,7 @@ static var stone_chunk: ChunkData = ChunkData.filled_with(BlockRegistry.STONE_ID
 var _shape: TerrainShape
 var _nodes: NodePlacer
 var _caves: CavePlacer
+var _landmarks: LandmarkPlacer
 var _trees: TreePlacer
 var _ground_plants: GroundPlantPlacer
 var _plans: PlanCache = PlanCache.new(MAX_COLUMN_PLANS, _plan_column)
@@ -18,6 +19,7 @@ func _init(noise_seed: int) -> void:
 	_shape = TerrainShape.new(noise_seed)
 	_nodes = NodePlacer.new(noise_seed, _shape)
 	_caves = CavePlacer.new(noise_seed, _shape, _nodes)
+	_landmarks = LandmarkPlacer.new(noise_seed, _shape, _nodes)
 	_trees = TreePlacer.new(noise_seed, _shape)
 	_ground_plants = GroundPlantPlacer.new(noise_seed)
 	# Rebuilt here rather than once so the terrain lab picks up edited biomes. They don't
@@ -38,7 +40,8 @@ func find_nearest_node_anchor(block_x: int, block_z: int) -> Vector3i:
 func generate(chunk_position: Vector3i) -> ChunkData:
 	var chunk_start: Vector3i = chunk_position * ChunkData.CHUNK_SIZE
 	var plan: ColumnPlan = _plans.get_plan(Vector2i(chunk_start.x, chunk_start.z))
-	if chunk_start.y > maxi(plan.max_height, RiverCarver.WATER_LEVEL) + ChunkData.PAD_SIZE + TreePlacer.MAX_HEIGHT:
+	var highest_block: int = maxi(maxi(plan.max_height, RiverCarver.WATER_LEVEL) + TreePlacer.MAX_HEIGHT, plan.highest_landmark_block)
+	if chunk_start.y > highest_block + ChunkData.PAD_SIZE:
 		return empty_chunk
 	if chunk_start.y + ChunkData.CHUNK_SIZE < _get_lowest_non_stone(plan):
 		return stone_chunk
@@ -50,6 +53,7 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 	_caves.dig(canvas, chunk_start, plan)
 	node_anchors.append_array(_nodes.draw_and_get_anchors_in_chunk(canvas, chunk_start, plan.cave_nodes))
 	_caves.decorate_chambers(canvas, chunk_start, plan)
+	_landmarks.draw(canvas, chunk_start, plan)
 	_trees.draw(canvas, chunk_start, plan.trees)
 	_ground_plants.draw(canvas, chunk_start.y, plan)
 	return canvas.to_chunk_data(node_anchors)
@@ -58,7 +62,8 @@ func _plan_column(column_start: Vector2i) -> ColumnPlan:
 	var plan: ColumnPlan = ColumnPlan.new(column_start, _shape)
 	plan.nodes = _nodes.plan_nodes_near_chunk(column_start, TreePlacer.REACH + TreePlacer.NODE_CLEARANCE)
 	_caves.add_caves_to(plan)
-	plan.trees = _trees.plan_trees_near_chunk(column_start, plan.nodes, plan.cave_bubbles)
+	_landmarks.add_landmarks_to(plan)
+	plan.trees = _trees.plan_trees_near_chunk(column_start, plan.nodes, plan.cave_bubbles, plan.landmarks)
 	plan.ground_plants = _ground_plants.plan_plants(plan)
 	return plan
 
