@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RockArch" format=3]
+
+[ext_resource type="Script" path="res://world/generation/landmarks/rock_arch.gd" id="1_landmark"]
+[ext_resource type="Resource" path="res://blocks/data/red_rock.tres" id="rock"]
+
+[resource]
+script = ExtResource("1_landmark")
+name = "Red arch"
+biomes = Array[String](["Red canyon", "Mesa", "Desert"])
+weight = 1.5
+reach = 13
+max_ground_rise = 12
+rock = ExtResource("rock")
