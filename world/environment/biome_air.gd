@@ -1,6 +1,6 @@
 class_name BiomeAir extends Node3D
-## Fills the air around the player with the effect of the biome they stand in. Nothing falls
-## through a roof: the collider, which looks at the blocks from above, stops it.
+## Fills the air around the player with the effect of the biome they stand in, and tints the sky.
+## Nothing falls through a roof: the collider, which looks at the blocks from above, stops it.
 
 const CHECK_SECONDS: float = 0.5
 const AREA: Vector3 = Vector3(16, 8, 16)
@@ -8,24 +8,29 @@ const AREA: Vector3 = Vector3(16, 8, 16)
 const COLLIDER_STEP: float = 2.0
 ## Deeper under the surface than this, the air is empty.
 const MAX_DEPTH: int = 4
+const SKY_CHANGE_PER_SECOND: float = 0.4
 const NIGHT_END: float = 0.23
 const NIGHT_START: float = 0.77
 
 @export var world: World
 @export var player: Player
 @export var time_of_day: TimeOfDay
+@export var day_sky: DaySky
 
 @onready var _collider: GPUParticlesCollisionHeightField3D = $Collider
 
 var _emitters: Dictionary[AirEffect, GPUParticles3D] = {}
 var _seconds_since_check: float = CHECK_SECONDS
+var _sky_tint: Color = Color.TRANSPARENT
 
 func _process(delta: float) -> void:
 	_seconds_since_check += delta
+	day_sky.tint = day_sky.tint.lerp(_sky_tint, minf(delta * SKY_CHANGE_PER_SECOND, 1.0))
 	if world.is_loading or _seconds_since_check < CHECK_SECONDS:
 		return
 	_seconds_since_check = 0.0
 	_collider.global_position = player.position.snapped(Vector3.ONE * COLLIDER_STEP)
+	_sky_tint = world.get_biome(WorldCoords.world_to_block(player.position)).sky_tint
 	var current: AirEffect = _get_effect_or_null()
 	if current and not _emitters.has(current):
 		_emitters[current] = _create_emitter(current)
@@ -63,6 +68,10 @@ func _create_emitter(effect: AirEffect) -> GPUParticles3D:
 	look.albedo_color = effect.color
 	look.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	look.billboard_keep_scale = true
+	# One right in front of the eyes would hide the view.
+	look.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+	look.distance_fade_min_distance = 1.0
+	look.distance_fade_max_distance = 3.0
 	if effect.glow > 0.0:
 		look.emission_enabled = true
 		look.emission = effect.color

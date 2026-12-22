@@ -24,6 +24,7 @@ fractal_octaves = 3
 
 [resource]
 script = ExtResource("1_strata_biome")
+sky_tint = Color(1, 0.65, 0.45, 0.4)
 air_effect = ExtResource("air")
 step_height = 7
 id = 15
