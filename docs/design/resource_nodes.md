@@ -142,21 +142,31 @@ Later machines must beat the steel pickaxe on a normal node: a first miner aroun
 
 ### 12. ★ Density
 **Proposal:** grid cells like trees, own seed offset. Cells of **48×48 blocks, 35%
-get a node**: about one node every ~80 blocks, a given type every ~140. Random spot in
-the cell, on the surface.
-**Your call:**
+get a node**: about one node every ~80 blocks, a given type every ~160. Random spot in
+the cell, on the surface, at least 4 blocks inside it, so nodes are at least 8 blocks
+apart.
+**Your call:** yes, and avoid steep ground (12b).
+
+### 12b. Steep ground
+**Decision:** a node sits on the lowest of its four columns, so where the ground rises
+2 blocks or more across them, dirt or stone would end up on top of the boulder. Each
+cell draws **four spots** and uses the first where the ground rises 1 block at most, or
+the flattest if none does. Always draw all four, so every chunk agrees.
+
+Simulated share of partly buried nodes:
+
+| Biome | One spot | Four spots |
+|---|---|---|
+| Mountains | 27% | 3% |
+| Hills | 13% | 0.1% |
+| Plains | 5% | under 0.1% |
+| Desert | 3% | under 0.1% |
 
 ### 13. Biome weights
-**Proposal:**
-
-| Biome | Coal | Iron | Copper |
-|---|---|---|---|
-| Plains | 50 | 35 | 15 |
-| Hills | 25 | 45 | 30 |
-| Desert | 20 | 25 | 55 |
-
-So exploring biomes pays.
-**Your call:**
+**Decision:** for now, coal, iron, copper and limestone are **equally common in every
+biome** (25% each). Weights stay as data on each biome, all set to the same value.
+**Later:** once world generation has more biomes and blocks, give each biome its own
+mix, so exploring biomes pays.
 
 ### 14. ★ Purity vs. distance
 **Proposal:** purity improves away from spawn. Near spawn impure 50 / normal 40 /
@@ -167,7 +177,16 @@ never forced).
 ### 15. ★ Starter guarantee
 **Proposal:** one iron, one copper and one coal node always placed 30–80 blocks from
 spawn (impure or normal), so no seed is unplayable.
-**Your call:**
+**Your call:** the player must be able to complete the early game without traveling
+too long.
+
+How that rule applies:
+- Any ore needed up to tier 3 is guaranteed within 80 blocks of the world center.
+- The three nodes are spread around the center: one every 120°, ±20°.
+- They follow the steep ground rule (12b). A random node closer than 8 blocks to one of
+  them is skipped.
+- **Limestone** is placed in the world but not guaranteed, because nothing uses it yet.
+  It joins the set if a recipe up to tier 3 needs it.
 
 ### 16. Trees and nodes
 **Proposal:** no tree trunk within 3 blocks of a node. Trees elsewhere unchanged
