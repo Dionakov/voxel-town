@@ -8,10 +8,14 @@ Everything here was built on one branch while Roch was away. Nothing is on maste
 - A landmark: delete its file in `world/generation/landmarks/data/`. If a landmark lives only in a biome you drop, delete it too.
 - A cave chamber theme: remove its line from `THEMES` in `cave_placer.gd`.
 - Mixed borders: set the two `JITTER` numbers in `terrain_shape.gd` to 0.
-- Cactus and dead bushes, cave-only gems: `git revert` their commit.
-- The rest (climate, rivers, caves): tell Claude, because later ideas were built on top.
+- Wild wheat: delete its file in `world/generation/features/forage/data/`.
+- Clay: set `CLAY_NOISE_THRESHOLD` in `terrain_generator.gd` to 1.
+- Patches of bare ground: remove `patch_block` from the biomes in `world/generation/biomes/data/`.
+- Place names: delete the `PlaceName` node in `main.tscn`.
+- Cactus and dead bushes, cave-only gems, the glow of magma: `git revert` their commit.
+- The rest (climate, rivers, lakes, caves, roads): tell Claude, because later ideas were built on top.
 
-I tried this for each biome, the landmarks and the two reverts: the game still generates and its tests pass.
+I tried this for almost every biome and landmark, one at a time, and for the reverts: the game still generates and its tests pass.
 "Needs" lists ideas that must stay for this one to work.
 
 **Speed.** Generating one 16×16 column of the world (9 chunks), then building its meshes, took
