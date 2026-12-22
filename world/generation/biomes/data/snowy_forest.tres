@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BiomeDefinition" format=3]
+
+[ext_resource type="Script" path="res://world/generation/biomes/biome_definition.gd" id="1_biome_definition"]
+[ext_resource type="Resource" path="res://blocks/data/snowy_dirt.tres" id="2_snowy_dirt"]
+[ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="3_dirt"]
+[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="4_tree_species"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/snowy_pine.tres" id="5_snowy_pine"]
+
+[sub_resource type="Curve" id="Curve_height"]
+_limits = [64.0, 90.0, -0.86, 0.79]
+_data = [Vector2(-0.86, 64), 0.0, 4.885, 0, 0, Vector2(-0.0392, 77.158), 26.21, 26.21, 0, 0, Vector2(0.3768, 86.526), 4.255, 4.255, 0, 0, Vector2(0.79, 90), 6.657, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_height"]
+frequency = 0.0121
+fractal_octaves = 4
+
+[resource]
+script = ExtResource("1_biome_definition")
+id = 10
+landform = 1
+climates = Array[int]([0])
+name = "Snowy forest"
+height_curve = SubResource("Curve_height")
+surface_block = ExtResource("2_snowy_dirt")
+below_block = ExtResource("3_dirt")
+below_block_layers = 3
+height_noise = SubResource("FastNoiseLite_height")
+tree_density = 0.7
+tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_snowy_pine")])
+weight_by_node_kind = Dictionary[StringName, int]({
+&"coal": 25,
+&"iron": 25,
+&"copper": 25,
+&"limestone": 25
+})
