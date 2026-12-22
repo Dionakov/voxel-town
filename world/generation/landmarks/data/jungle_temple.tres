@@ -14,3 +14,4 @@ biomes = Array[String](["Jungle"])
 weight = 1.0
 reach = 12
 max_ground_rise = 5
+is_built_by_people = true

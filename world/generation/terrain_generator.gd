@@ -14,6 +14,7 @@ var _shape: TerrainShape
 var _nodes: NodePlacer
 var _caves: CavePlacer
 var _landmarks: LandmarkPlacer
+var _old_roads: OldRoadPlacer
 var _trees: TreePlacer
 var _ground_plants: GroundPlantPlacer
 var _forage: ForagePlacer
@@ -27,6 +28,7 @@ func _init(noise_seed: int) -> void:
 	_nodes = NodePlacer.new(noise_seed, _shape)
 	_caves = CavePlacer.new(noise_seed, _shape, _nodes)
 	_landmarks = LandmarkPlacer.new(noise_seed, _shape, _nodes)
+	_old_roads = OldRoadPlacer.new(noise_seed, _landmarks)
 	_trees = TreePlacer.new(noise_seed, _shape)
 	_ground_plants = GroundPlantPlacer.new(noise_seed)
 	_forage = ForagePlacer.new(noise_seed, _shape)
@@ -61,6 +63,7 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 	_caves.dig(canvas, chunk_start, plan)
 	node_anchors.append_array(_nodes.draw_and_get_anchors_in_chunk(canvas, chunk_start, plan.cave_nodes))
 	_caves.decorate_chambers(canvas, chunk_start, plan)
+	_old_roads.draw(canvas, chunk_start.y, plan)
 	_landmarks.draw(canvas, chunk_start, plan)
 	_trees.draw(canvas, chunk_start, plan.trees)
 	_ground_plants.draw(canvas, chunk_start.y, plan)
@@ -71,7 +74,9 @@ func _plan_column(column_start: Vector2i) -> ColumnPlan:
 	plan.nodes = _nodes.plan_nodes_near_chunk(column_start, TreePlacer.REACH + TreePlacer.NODE_CLEARANCE)
 	_caves.add_caves_to(plan)
 	_landmarks.add_landmarks_to(plan)
+	_old_roads.add_roads_to(plan)
 	plan.trees = _trees.plan_trees_near_chunk(column_start, plan.nodes, plan.cave_bubbles, plan.landmarks)
+	plan.trees = plan.trees.filter(func(tree: TreePlacer.TreePlan) -> bool: return not OldRoadPlacer.is_on_road(Vector2i(tree.base.x, tree.base.z), plan.roads))
 	plan.ground_plants = _ground_plants.plan_plants(plan)
 	_forage.add_patches_to(plan)
 	return plan

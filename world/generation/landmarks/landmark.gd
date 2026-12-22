@@ -8,6 +8,8 @@ const HIGHEST_GROUND: int = 112
 @export var name: String
 ## Names of the biomes it can stand in.
 @export var biomes: Array[String] = []
+## Old roads join those.
+@export var is_built_by_people: bool = false
 ## How often it's picked, compared with the others that fit the biome.
 @export var weight: float = 1.0
 ## Blocks from the center to the farthest block it may write.

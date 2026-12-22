@@ -15,7 +15,9 @@ const _SALT: int = 0x1a4d
 var _seed: int
 var _shape: TerrainShape
 var _nodes: NodePlacer
-var _plans: PlanCache = PlanCache.new(64, _plan_cell)
+## Where each landmark stands, without its blocks: cheap, for whoever needs many cells.
+var _sites: PlanCache = PlanCache.new(512, _plan_site)
+var _plans: PlanCache = PlanCache.new(64, _plan_landmark)
 
 func _init(noise_seed: int, shape: TerrainShape, nodes: NodePlacer) -> void:
 	_seed = noise_seed
@@ -30,7 +32,7 @@ func add_landmarks_to(plan: ColumnPlan) -> void:
 	var last: Vector2i = plan.start + Vector2i.ONE * (ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE - 1)
 	for cell_z: int in range(first_cell.y, last_cell.y + 1):
 		for cell_x: int in range(first_cell.x, last_cell.x + 1):
-			var landmark: LandmarkPlan = get_landmark_or_null(Vector2i(cell_x, cell_z))
+			var landmark: LandmarkPlan = get_site_or_null(Vector2i(cell_x, cell_z))
 			if landmark == null:
 				continue
 			var center: Vector2i = Vector2i(landmark.origin.x, landmark.origin.z)
@@ -41,10 +43,11 @@ func add_landmarks_to(plan: ColumnPlan) -> void:
 			var reach: int = landmark.landmark.reach
 			if center != center.clamp(first - Vector2i.ONE * reach, last + Vector2i.ONE * reach):
 				continue
-			for block: Vector3i in landmark.blocks:
+			var blocks: Dictionary[Vector3i, int] = get_landmark_or_null(Vector2i(cell_x, cell_z)).blocks
+			for block: Vector3i in blocks:
 				var column: Vector2i = Vector2i(block.x, block.z)
 				if column == column.clamp(first, last):
-					plan.landmark_blocks[block] = landmark.blocks[block]
+					plan.landmark_blocks[block] = blocks[block]
 					plan.highest_landmark_block = maxi(plan.highest_landmark_block, block.y)
 					plan.lowest_non_stone = mini(plan.lowest_non_stone, block.y)
 
@@ -54,12 +57,25 @@ func draw(canvas: ChunkCanvas, chunk_start: Vector3i, plan: ColumnPlan) -> void:
 		if local_y == clampi(local_y, -ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE):
 			canvas.replace(block - chunk_start, plan.landmark_blocks[block])
 
-## The cache can't hold null, so a cell without a landmark has a plan without blocks.
+## The caches can't hold null, so a cell without a landmark has a plan whose landmark is null.
 func get_landmark_or_null(cell: Vector2i) -> LandmarkPlan:
-	var plan: LandmarkPlan = _plans.get_plan(cell)
-	return null if plan.blocks.is_empty() else plan
+	if get_site_or_null(cell) == null:
+		return null
+	return _plans.get_plan(cell)
 
-func _plan_cell(cell: Vector2i) -> LandmarkPlan:
+func get_site_or_null(cell: Vector2i) -> LandmarkPlan:
+	var site: LandmarkPlan = _sites.get_plan(cell)
+	return site if site.landmark else null
+
+func _plan_landmark(cell: Vector2i) -> LandmarkPlan:
+	var site: LandmarkPlan = get_site_or_null(cell)
+	var plan: LandmarkPlan = LandmarkPlan.new(site.landmark, site.origin)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash(site.origin)
+	site.landmark.draw(plan, rng, _shape)
+	return plan
+
+func _plan_site(cell: Vector2i) -> LandmarkPlan:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash(Vector4i(cell.x, cell.y, _seed, _SALT))
 	var nothing: LandmarkPlan = LandmarkPlan.new(null, Vector3i.ZERO)
@@ -74,9 +90,7 @@ func _plan_cell(cell: Vector2i) -> LandmarkPlan:
 		var landmark: Landmark = _pick_landmark_or_null(_shape.get_biome(column.x, column.y).name, is_river_cell, rng.randf())
 		if landmark == null or Vector2(column).length() < MIN_BLOCKS_TO_CENTER or not _fits(landmark, column):
 			continue
-		var plan: LandmarkPlan = LandmarkPlan.new(landmark, Vector3i(column.x, ground, column.y))
-		landmark.draw(plan, rng, _shape)
-		return plan
+		return LandmarkPlan.new(landmark, Vector3i(column.x, ground, column.y))
 	return nothing
 
 func _pick_landmark_or_null(biome_name: String, is_in_water: bool, roll: float) -> Landmark:

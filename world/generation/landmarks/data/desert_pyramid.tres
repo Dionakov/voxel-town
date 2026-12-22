@@ -14,3 +14,4 @@ biomes = Array[String](["Desert"])
 weight = 4.0
 reach = 12
 max_ground_rise = 5
+is_built_by_people = true

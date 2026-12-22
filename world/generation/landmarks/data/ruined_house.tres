@@ -9,3 +9,4 @@ biomes = Array[String](["Plains", "Hills", "Forest", "Birch meadow", "Autumn for
 weight = 1.0
 reach = 7
 max_ground_rise = 3
+is_built_by_people = true

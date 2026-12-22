@@ -8,3 +8,4 @@ name = "Broken bridge"
 biomes = Array[String](["Plains", "Hills", "Forest", "Birch meadow", "Autumn forest", "Pine forest", "Savanna", "Blossom grove", "Jungle", "Snowfield", "Red canyon"])
 weight = 1.0
 reach = 24
+is_built_by_people = true
