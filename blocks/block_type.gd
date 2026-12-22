@@ -36,6 +36,8 @@ enum Shape {
 	CUBE,
 	## Two crossed quads (tall grass): no collision, sways in the wind.
 	CROSS,
+	## Water: no collision, drawn see-through, with a surface a little below the block's top.
+	LIQUID,
 }
 
 enum Face {

@@ -19,7 +19,7 @@ func test_meshes_match_the_baseline() -> void:
 
 static func mesh(data: ChunkData, chunk_position: Vector3i) -> Array:
 	var surfaces: ChunkSurfaces = ChunkMesher.build(data, chunk_position)
-	return [] if surfaces.is_empty() else [surfaces.blocks, surfaces.plants]
+	return [] if surfaces.is_empty() else [surfaces.blocks, surfaces.plants, surfaces.water]
 
 
 static func build_cases() -> Dictionary[String, ChunkData]:
