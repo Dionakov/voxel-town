@@ -15,7 +15,7 @@ I tried this for each biome, the landmarks and the two reverts: the game still g
 "Needs" lists ideas that must stay for this one to work.
 
 **Speed.** Generating one 16×16 column of the world (9 chunks), then building its meshes, took
-**8.9 + 3.8 ms** before this branch. It now takes **6.3 + 7.0 ms**. The cost given for an idea is what
+**8.9 + 3.8 ms** before this branch. It now takes **6.3 + 6.9 ms**. The cost given for an idea is what
 it adds to the generation. Measured on a cloud machine without a graphics card, so frame rate
 still has to be checked on a real one.
 
@@ -44,18 +44,24 @@ Old test worlds will look different, because the terrain rules changed.
 | 14 | Red canyon and mesa | Yes | none | 2 | `ef6b9af` |
 | 15 | Blossom grove | Yes | none | 5 | `5e2fba9` |
 | 16 | Jungle | Yes | none | 5 | `7411e97` |
-| 17 | Volcanic land and volcanoes | Yes | none | 2, 23 | `237a738`, `dfad798` |
+| 17 | Volcanic land and volcanoes | Yes | none | 2, 26 | `237a738`, `dfad798` |
 | 18 | Rivers and swimming | Yes | under 0.1 ms | 2 | `e607958`, `b1c8323` |
 | 19 | Cactus and dead bushes in the desert | Yes | none | 14 | `5a33ebb` |
-| 20 | Caves that lead somewhere | Yes | +1.5 ms | 18 | `d010c95` |
-| 21 | Gold and crystals only in caves | Yes | none | 20 | `9042ca9` |
-| 22 | Chamber themes | Yes | +0.1 ms | 20 | `42e4a08` |
-| 23 | Landmark system | Yes | about +1 ms, all landmarks | 18 | `8b0e1cf` |
-| 24 | Ruined houses and stone circles | Yes | none | 23 | `838e64f` |
-| 25 | Giant oaks | Yes | none | 23 | `48af63e` |
-| 26 | Rock arches | Yes | none | 14, 23 | `c3a6790` |
-| 27 | Oases | Yes | none | 13, 18, 23 | `29a7301` |
-| 28 | Ice spikes | Maybe | none | 18, 23 | `7000ca3` |
+| 20 | Apple trees | Yes | none | 5 | `1265e9d` |
+| 21 | Wild wheat | Yes | under 0.1 ms |  | `b5ba605` |
+| 22 | Clay under water | Yes | none | 18 | `5f43cdd` |
+| 23 | Caves that lead somewhere | Yes | +1.5 ms | 18 | `d010c95` |
+| 24 | Gold and crystals only in caves | Yes | none | 23 | `9042ca9` |
+| 25 | Chamber themes | Yes | +0.1 ms | 23 | `42e4a08` |
+| 26 | Landmark system | Yes | about +1 ms, all landmarks | 18 | `8b0e1cf` |
+| 27 | Ruined houses and stone circles | Yes | none | 26 | `838e64f` |
+| 28 | Giant oaks | Yes | none | 26 | `48af63e` |
+| 29 | Rock arches | Yes | none | 14, 26 | `c3a6790` |
+| 30 | Oases | Yes | none | 13, 18, 26 | `29a7301` |
+| 31 | Ice spikes | Maybe | none | 18, 26 | `7000ca3` |
+| 32 | Broken bridges | Yes | none | 18, 26, 27 | `9f5a445` |
+| 33 | Lost villages | Yes | none | 26, 27 | `5cbfbe6` |
+| 34 | Overgrown farms | Yes | none | 26, 21 | `b3512ec` |
 
 ## Groundwork
 
@@ -209,9 +215,33 @@ The desert was bare. Both use Kenney tiles as they are.
 
 ![Cactus and dead bushes in the desert](images/world_ideas/desert.jpg)
 
+## Things to gather
+
+### 20. Apple trees
+
+One tree in four in plains and hills. Breaking the leaves often gives an apple, the first food of tier 1. The apple icon is from Kenney, the leaves tile is edited.
+
+**Opinion:** keep, or change how the apple drops. Nothing can be eaten yet.
+
+![Apple trees](images/world_ideas/gathering.jpg)
+
+### 21. Wild wheat
+
+Patches in plains, birch meadows and blossom groves that give wheat and seeds, so a farm can start. New plants that grow in patches need only one data file. See the picture above.
+
+**Opinion:** keep.
+
+### 22. Clay under water
+
+Darker patches of clay on river beds and lake floors. It gives a reason to go to the water, and could become bricks. The tile is edited.
+
+**Opinion:** keep, once bricks have a use. Hard to spot from above.
+
+![Clay under water](images/world_ideas/clay.jpg)
+
 ## Underground
 
-### 20. Caves that lead somewhere
+### 23. Caves that lead somewhere
 
 About one cave per 190 blocks. Each opens on the surface, winds down at a slope you can walk, sometimes forks, and always ends in a chamber with a normal or pure node. None opens within 90 blocks of the start.
 
@@ -219,13 +249,13 @@ About one cave per 190 blocks. Each opens on the surface, winds down at a slope 
 
 ![Caves that lead somewhere](images/world_ideas/caves.jpg)
 
-### 21. Gold and crystals only in caves
+### 24. Gold and crystals only in caves
 
 Gold ore, red crystal and blue crystal nodes never appear on the surface. Only cave chambers hold them, so caves give something nothing else does. They can be mined, but no recipe uses them yet.
 
 **Opinion:** keep, or change which ores are cave-only.
 
-### 22. Chamber themes
+### 25. Chamber themes
 
 Each chamber has a look of its own: mushroom garden, pool, ice and others.
 
@@ -237,13 +267,13 @@ Each chamber has a look of its own: mushroom garden, pool, ice and others.
 
 ## Landmarks
 
-### 23. Landmark system
+### 26. Landmark system
 
 Places one large feature at most per 144×144 cell, on flat dry ground, away from ore nodes and from the start. A new landmark is one script and one data file.
 
 **Opinion:** keep. Every landmark below needs it, and it is the natural way to add more.
 
-### 24. Ruined houses and stone circles
+### 27. Ruined houses and stone circles
 
 Crumbling brick walls around a plank floor, and rings of standing stones. They bring planks, stone bricks and mossy bricks, which players can also build with. The mossy brick is edited.
 
@@ -251,7 +281,7 @@ Crumbling brick walls around a plank floor, and rings of standing stones. They b
 
 ![Ruined houses and stone circles](images/world_ideas/landmarks_buildings.jpg)
 
-### 25. Giant oaks
+### 28. Giant oaks
 
 Rare huge trees in the forests, visible from far away.
 
@@ -259,7 +289,7 @@ Rare huge trees in the forests, visible from far away.
 
 ![Giant oaks](images/world_ideas/landmarks_trees.jpg)
 
-### 26. Rock arches
+### 29. Rock arches
 
 Natural stone arches in the mountains, and red ones in the canyon.
 
@@ -267,7 +297,7 @@ Natural stone arches in the mountains, and red ones in the canyon.
 
 ![Rock arches](images/world_ideas/landmarks_arches.jpg)
 
-### 27. Oases
+### 30. Oases
 
 A pond, grass and palms in the middle of the desert. The picture also shows ice spikes.
 
@@ -275,8 +305,30 @@ A pond, grass and palms in the middle of the desert. The picture also shows ice 
 
 ![Oases](images/world_ideas/landmarks_oasis.jpg)
 
-### 28. Ice spikes
+### 31. Ice spikes
 
 Clusters of tall ice spikes in frozen flat land.
 
 **Opinion:** pretty, but the weakest of the landmarks.
+
+### 32. Broken bridges
+
+Old stone bridges over rivers with the middle fallen in. Three to five blocks fix one.
+
+**Opinion:** keep. One of my favorites: it makes the player want a road there.
+
+![Broken bridges](images/world_ideas/bridge.jpg)
+
+### 33. Lost villages
+
+Four ruined houses around a well, joined by worn gravel paths. The picture also shows an overgrown farm.
+
+**Opinion:** keep. A natural place for a second town.
+
+![Lost villages](images/world_ideas/village.jpg)
+
+### 34. Overgrown farms
+
+A fenced field of wild wheat with a water channel.
+
+**Opinion:** keep. It shows the player what a farm looks like before they build one.
