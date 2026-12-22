@@ -20,7 +20,7 @@ const LANDFORM_JITTER: float = 0.06
 const CLIMATE_JITTER: float = 0.03
 
 const _START_SALT: int = 0x57a4
-const STARTS_TRIED: int = 400
+const STARTS_TRIED: int = 4000
 const START_TRY_DISTANCE: float = 100_000.0
 ## The world center is at least this far from any other biome, but another one is within reach.
 const START_CLEAR_RADIUS: int = 24
