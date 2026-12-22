@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://blocks/data/mushroom_red.tres" id="10_mushroom_red"]
 [ext_resource type="Resource" path="res://blocks/data/grass.tres" id="patch"]
 [ext_resource type="Resource" path="res://world/environment/air/fireflies.tres" id="air"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/willow.tres" id="willow"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [60.5, 67.0, -0.86, 0.79]
@@ -38,7 +39,7 @@ below_block = ExtResource("3_mud")
 below_block_layers = 3
 height_noise = SubResource("FastNoiseLite_height")
 tree_density = 0.18
-tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_oak")])
+tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_oak"), ExtResource("willow"), ExtResource("willow"), ExtResource("willow")])
 weight_by_node_kind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
