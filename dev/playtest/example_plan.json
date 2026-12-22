@@ -1,0 +1,17 @@
+{
+	"scene": "res://main.tscn",
+	"duration_ms": 5000,
+	"vsync": false,
+	"properties": {"new_world_seed": 3293283},
+	"inputs": [
+		{"at_ms": 300, "click": [576, 324]},
+		{"at_ms": 500, "action": "toggle_debug"},
+		{"at_ms": 1200, "hold_ms": 1500, "action": "move_forward"},
+		{"at_ms": 3000, "look": [300, 0]},
+		{"at_ms": 3200, "hold_ms": 1300, "action": "break_block"}
+	],
+	"screenshots": [
+		{"at_ms": 1000, "name": "before"},
+		{"at_ms": 4300, "name": "breaking"}
+	]
+}

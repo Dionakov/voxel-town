@@ -66,6 +66,18 @@ The snapshot tests save the generated terrain and the chunk meshes for fixed see
 
 Known issue: `dev/tests/world_race_test.tscn` predates the gdUnit4 migration and currently fails.
 
+## Scripted playtests
+
+`dev/playtest/playtest.sh` runs the game without anyone at the keyboard: it sends timed inputs from a JSON plan, saves screenshots, and prints errors and frame times. It never touches your saved worlds.
+
+```sh
+dev/playtest/playtest.sh                        # the example plan
+dev/playtest/playtest.sh my_plan.json           # your own plan
+dev/playtest/playtest.sh --profile              # also the cost of each script function
+```
+
+The plan format is described at the top of the script. A game window opens and captures the mouse until the run ends.
+
 ## Project layout
 
 Folders are organized by game feature, not by file type:
@@ -77,7 +89,7 @@ items/      item definitions, inventory, tools, item meshing
 player/     player, cameras, block targeting
 ui/         HUD, screens, theme
 debug/      in-game debug tools
-dev/        labs, benchmarks, whole-game tests (never shipped)
+dev/        labs, benchmarks, playtests, whole-game tests (never shipped)
 docs/       conventions.md, design/, notes/
 ```
 

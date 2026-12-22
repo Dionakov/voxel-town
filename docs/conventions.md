@@ -48,7 +48,8 @@ res://
   player/              player, hand; cameras/, targeting/ (aimed-block outline)
   ui/                  hud/, screens/, theme/ (fonts, styles)
   debug/               in-game debug tools (overlay, chunk outline, screenshot spots)
-  dev/                 never runs in the game: labs/, benchmarks/, tests/ (whole-game tests)
+  dev/                 never runs in the game: labs/, benchmarks/, tests/ (whole-game tests),
+                       playtest/ (scripted runs with screenshots and profiling)
   art_src/             art source files (ignored by Godot)
 ```
 
