@@ -3,6 +3,10 @@ class_name ChunkMesher extends Object
 ## Turns a chunk's blocks into mesh arrays. Pure data, safe on a worker thread: no Resource or
 ## server calls.
 
+## Two leaf blocks side by side share one face instead of two: the canopy still looks full, with
+## half the triangles inside it.
+const FACE_INSIDE_LEAVES: PackedByteArray = [1, 0, 1, 0, 1, 0]
+
 ## [face]: index offset, in ChunkData.blocks, of the block in front of the face (its air side).
 static var _neighbor_offsets: PackedInt32Array
 
@@ -42,7 +46,8 @@ static func build(chunk_data: ChunkData, chunk_position: Vector3i = Vector3i.ZER
 					continue
 				var layers_start: int = block_id * CubeFaces.COUNT
 				for face: int in CubeFaces.COUNT:
-					if opaque[blocks[index + neighbor_offsets[face]]] == 0:
+					var neighbor_id: int = blocks[index + neighbor_offsets[face]]
+					if opaque[neighbor_id] == 0 and (neighbor_id != block_id or FACE_INSIDE_LEAVES[face] == 1):
 						cubes.add_face(Vector3(x, y, z), index, face, face_layers[layers_start + face])
 
 	return ChunkSurfaces.new(cubes.to_arrays(), plants.to_arrays(), water.to_arrays())
