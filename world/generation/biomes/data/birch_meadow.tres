@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://blocks/data/flower_blue.tres" id="10_flower_blue"]
 [ext_resource type="Resource" path="res://blocks/data/flower_red.tres" id="11_flower_red"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/fallen_birch.tres" id="add_fallen_birch"]
+[ext_resource type="Resource" path="res://world/environment/air/fireflies.tres" id="air"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [64.0, 71.14, -0.86, 0.79]
@@ -24,6 +25,7 @@ fractal_octaves = 4
 
 [resource]
 script = ExtResource("1_biome_definition")
+air_effect = ExtResource("air")
 id = 5
 landform = 2
 climates = Array[int]([1])

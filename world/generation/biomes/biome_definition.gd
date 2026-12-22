@@ -34,6 +34,8 @@ class_name BiomeDefinition extends Resource
 @export var tree_density: float
 ## List one twice to make it twice as common.
 @export var tree_species: Array[TreeSpecies] = [preload("res://world/generation/features/trees/oak.tres")]
+## Optional. What floats in the air.
+@export var air_effect: AirEffect
 ## Reordering the kinds changes the nodes of existing worlds.
 @export var weight_by_node_kind: Dictionary[StringName, int] = {}
 ## Plants on top of surface_block, where the generator leaves air: chance of each per block, 0..1.

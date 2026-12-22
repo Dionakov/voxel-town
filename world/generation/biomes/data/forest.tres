@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://blocks/data/mushroom_red.tres" id="10_mushroom_red"]
 [ext_resource type="Resource" path="res://blocks/data/moss.tres" id="patch"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/fallen_log.tres" id="add_fallen_log"]
+[ext_resource type="Resource" path="res://world/environment/air/fireflies.tres" id="air"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [64.0, 71.14, -0.86, 0.79]
@@ -24,6 +25,7 @@ fractal_octaves = 4
 
 [resource]
 script = ExtResource("1_biome_definition")
+air_effect = ExtResource("air")
 id = 4
 landform = 3
 climates = Array[int]([2])

@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://blocks/block_type.gd" id="bt"]
 [ext_resource type="Resource" path="res://blocks/data/dead_bush.tres" id="bush"]
 [ext_resource type="Resource" path="res://blocks/data/limestone_block.tres" id="patch"]
+[ext_resource type="Resource" path="res://world/environment/air/dust.tres" id="air"]
 
 [sub_resource type="Curve" id="Curve_h68sp"]
 _limits = [64.0, 80.0, 0.1, 1.0]
@@ -22,6 +23,7 @@ fractal_octaves = 1
 
 [resource]
 script = ExtResource("2_gjq7k")
+air_effect = ExtResource("air")
 id = 2
 landform = 3
 name = "Desert"

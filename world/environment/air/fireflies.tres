@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AirEffect" format=3]
+
+[ext_resource type="Script" path="res://world/environment/air_effect.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+color = Color(0.85, 1, 0.4, 1)
+size = 0.08
+amount = 110
+velocity = Vector3(0.1, 0.05, 0.1)
+wander = 2.0
+lifetime_seconds = 10.0
+glow = 4.0
+is_night_only = true

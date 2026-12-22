@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://blocks/data/basalt.tres" id="2_basalt"]
 [ext_resource type="Script" path="res://blocks/block_type.gd" id="3_block_type"]
 [ext_resource type="Resource" path="res://blocks/data/dead_bush.tres" id="4_dead_bush"]
+[ext_resource type="Resource" path="res://world/environment/air/embers.tres" id="air"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [86.0, 124.0, -0.4, 0.85]
@@ -27,6 +28,7 @@ fractal_type = 2
 
 [resource]
 script = ExtResource("1_volcanic_biome")
+air_effect = ExtResource("air")
 id = 19
 landform = 0
 climates = Array[int]([3])
