@@ -5,10 +5,11 @@ class_name LandmarkPlacer extends RefCounted
 const CELL_SIZE: int = 144
 const LANDMARK_CHANCE: float = 0.7
 const SPOTS_TRIED: int = 6
+## Cells whose landmark must be on a river. They get more tries, because rivers are narrow.
+const RIVER_CELL_SHARE: float = 0.25
+const RIVER_SPOTS_TRIED: int = 24
 const MAX_REACH: int = 24
 const MIN_BLOCKS_TO_CENTER: float = 70.0
-## The world ends at World.WORLD_HEIGHT chunks: leaves room for the tallest landmark.
-const HIGHEST_GROUND: int = 112
 const _SALT: int = 0x1a4d
 
 var _seed: int
@@ -64,32 +65,26 @@ func _plan_cell(cell: Vector2i) -> LandmarkPlan:
 	var nothing: LandmarkPlan = LandmarkPlan.new(null, Vector3i.ZERO)
 	if rng.randf() >= LANDMARK_CHANCE:
 		return nothing
-	for spot_index: int in SPOTS_TRIED:
+	var is_river_cell: bool = rng.randf() < RIVER_CELL_SHARE
+	for spot_index: int in RIVER_SPOTS_TRIED if is_river_cell else SPOTS_TRIED:
 		var column: Vector2i = cell * CELL_SIZE + Vector2i(rng.randi_range(0, CELL_SIZE - 1), rng.randi_range(0, CELL_SIZE - 1))
-		var landmark: Landmark = _pick_landmark_or_null(_shape.get_biome(column.x, column.y).name, rng.randf())
+		var ground: int = _shape.get_surface_height(column.x, column.y)
+		if is_river_cell != (ground < RiverCarver.WATER_LEVEL):
+			continue
+		var landmark: Landmark = _pick_landmark_or_null(_shape.get_biome(column.x, column.y).name, is_river_cell, rng.randf())
 		if landmark == null or Vector2(column).length() < MIN_BLOCKS_TO_CENTER or not _fits(landmark, column):
 			continue
-		var plan: LandmarkPlan = LandmarkPlan.new(landmark, Vector3i(column.x, _shape.get_surface_height(column.x, column.y), column.y))
+		var plan: LandmarkPlan = LandmarkPlan.new(landmark, Vector3i(column.x, ground, column.y))
 		landmark.draw(plan, rng, _shape)
 		return plan
 	return nothing
 
-func _pick_landmark_or_null(biome_name: String, roll: float) -> Landmark:
-	var fitting: Array[Landmark] = LandmarkRegistry.landmarks.filter(func(landmark: Landmark) -> bool: return landmark.biomes.has(biome_name))
+func _pick_landmark_or_null(biome_name: String, is_in_water: bool, roll: float) -> Landmark:
+	var fitting: Array[Landmark] = LandmarkRegistry.landmarks.filter(func(landmark: Landmark) -> bool: return landmark.stands_in_water() == is_in_water and landmark.biomes.has(biome_name))
 	if fitting.is_empty():
 		return null
 	var weights: PackedFloat32Array = PackedFloat32Array(fitting.map(func(landmark: Landmark) -> float: return landmark.weight))
 	return fitting[NodePlacer.pick_weighted_index(weights, roll)]
 
 func _fits(landmark: Landmark, column: Vector2i) -> bool:
-	var center_height: int = _shape.get_surface_height(column.x, column.y)
-	var lowest: int = center_height
-	var highest: int = center_height
-	for step: int in 8:
-		var edge: Vector2i = column + Vector2i((Vector2.from_angle(step * TAU / 8.0) * landmark.reach * 0.8).round())
-		var height: int = _shape.get_surface_height(edge.x, edge.y)
-		lowest = mini(lowest, height)
-		highest = maxi(highest, height)
-	if lowest <= RiverCarver.WATER_LEVEL or highest > HIGHEST_GROUND or highest - lowest > landmark.max_ground_rise:
-		return false
-	return _nodes.plan_nodes_near_chunk(column, landmark.reach + NodeFootprint.SIZE.x).is_empty()
+	return landmark.fits(column, _shape) and _nodes.plan_nodes_near_chunk(column, landmark.reach + NodeFootprint.SIZE.x).is_empty()
