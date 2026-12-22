@@ -1,5 +1,9 @@
 # Pillars and loops: draft for critique
 
+> **Outdated draft, kept for reference.** The approved pillars are in
+> [`DESIGN.md`](../../DESIGN.md), and the current loops are on the Notion page
+> *Pillars and loops*.
+
 A draft built from `DESIGN.md`. Nothing here is decided yet. Edit freely: rewrite
 a proposal, or add a note under **Your call**. Once validated, the pillars and
 loops move into `DESIGN.md`.

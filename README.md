@@ -1,6 +1,6 @@
 # Voxel Town
 
-A first-person voxel game in **Godot 4.7** (GDScript). You start alone in an endless block world and harvest it by hand. The plan is to grow into towns of villagers and factories that run themselves.
+A first-person voxel game in **Godot 4.7** (GDScript). You start alone in an endless block world and harvest it by hand. The plan is to grow into a network of towns, where villagers and machines run the production you design.
 
 ![A hillside with trees, mountains in the distance](docs/images/readme_world.jpg)
 
@@ -8,15 +8,15 @@ A first-person voxel game in **Godot 4.7** (GDScript). You start alone in an end
 
 ## The game
 
-Voxel Town borrows from three games and tries to keep them in balance:
+**The town is the factory.** You design a production system, but its moving parts are people. You start by doing every job yourself, hand the work to villagers, and grow a camp into a town of a hundred or more.
 
-| Branch | Inspiration | What it takes |
-|---|---|---|
-| Exploration | Minecraft | An infinite generated world with biomes, mining, building and caves |
-| Town | Towns | Villagers with names and needs, jobs, buildings |
-| Automation | Satisfactory | Machines, logistics, production chains, tiered unlocks |
+| Inspiration | What it brings |
+|---|---|
+| Towns | Villagers with names and needs, jobs, a growing crowd |
+| Satisfactory | Production chains, tiered unlocks, layouts and bottlenecks |
+| Minecraft | An infinite generated world with biomes, mining, building and caves |
 
-Each branch feeds the other two, so when you get tired of one, progressing in another still moves you forward. The full design, with its pillars, progression and open questions, is in [`DESIGN.md`](DESIGN.md).
+The town leads, and exploration and machines serve it. The design, with its pillars, progression and open questions, is in [`DESIGN.md`](DESIGN.md).
 
 ## What's implemented
 
