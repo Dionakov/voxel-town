@@ -6,7 +6,7 @@
 script = ExtResource("1_landmark")
 name = "Igloos"
 biomes = Array[String](["Snowfield", "Snowy forest"])
-weight = 1.0
+weight = 3.0
 reach = 12
 max_ground_rise = 3
 is_built_by_people = true
