@@ -3,6 +3,11 @@
 [ext_resource type="Resource" uid="uid://cfh55jess5cad" path="res://blocks/data/sand.tres" id="1_hu2ys"]
 [ext_resource type="Script" uid="uid://r7yhetl2kvkw" path="res://world/generation/biomes/biome_definition.gd" id="2_gjq7k"]
 
+[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="sp"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/cactus.tres" id="cactus"]
+[ext_resource type="Script" path="res://blocks/block_type.gd" id="bt"]
+[ext_resource type="Resource" path="res://blocks/data/dead_bush.tres" id="bush"]
+
 [sub_resource type="Curve" id="Curve_h68sp"]
 _limits = [64.0, 90.0, -0.86, 0.79]
 _data = [Vector2(-0.86, 64), 0.0, 0.0, 0, 0, Vector2(0.17753458, 64.5493), 0.0, 0.0, 0, 0, Vector2(0.47005546, 70.95775), 0.0, 0.0, 0, 0, Vector2(0.79, 71.140854), 0.0, 0.0, 0, 0]
@@ -23,6 +28,11 @@ edge_height = null
 surface_block = ExtResource("1_hu2ys")
 below_block = ExtResource("1_hu2ys")
 below_block_layers = 2
+tree_density = 0.12
+tree_species = Array[ExtResource("sp")]([ExtResource("cactus")])
+ground_plants = Dictionary[ExtResource("bt"), float]({
+ExtResource("bush"): 0.012
+})
 height_noise = SubResource("FastNoiseLite_hu2ys")
 weight_by_node_kind = Dictionary[StringName, int]({
 &"coal": 25,
