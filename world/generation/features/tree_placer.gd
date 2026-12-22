@@ -96,6 +96,9 @@ func _draw_tree(canvas: ChunkCanvas, local_base: Vector3i, species: TreeSpecies,
 			_draw_leaf_disc(canvas, top, 1, leaves_id)
 			for layers_down: int in range(1, trunk_height - 3):
 				_draw_leaf_disc(canvas, top + Vector3i(0, -layers_down, 0), 2, leaves_id)
+		TreeSpecies.Canopy.FLAT:
+			_draw_leaf_disc(canvas, top + Vector3i(0, -1, 0), MAX_CANOPY_RADIUS, leaves_id)
+			_draw_leaf_disc(canvas, top, 1, leaves_id)
 
 func _draw_leaf_square(canvas: ChunkCanvas, local_center: Vector3i, radius: int, leaves_id: int) -> void:
 	for z: int in range(-radius, radius + 1):

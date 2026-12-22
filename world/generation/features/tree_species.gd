@@ -8,6 +8,8 @@ enum Canopy {
 	CONE,
 	## A tall narrow column of leaves.
 	COLUMN,
+	## One wide flat layer and a smaller one on top.
+	FLAT,
 }
 
 @export var log_block: BlockType
