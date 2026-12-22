@@ -39,6 +39,12 @@ func force_put(local: Vector3i, block_id: int) -> void:
 		air_count -= 1
 	blocks[index] = block_id
 
+## Opaque blocks only, except those of resource nodes.
+func replace_rock(local: Vector3i, block_id: int) -> void:
+	var index: int = ChunkData.coords_to_index(local)
+	if BlockRegistry.is_opaque(blocks[index]) and not BlockRegistry.is_node_part(blocks[index]):
+		blocks[index] = block_id
+
 ## Leaves air, except in the blocks of resource nodes.
 func dig(local: Vector3i) -> void:
 	var index: int = ChunkData.coords_to_index(local)

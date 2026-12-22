@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ChamberTheme" format=3]
+
+[ext_resource type="Script" path="res://world/generation/features/chamber_theme.gd" id="1_theme"]
+[ext_resource type="Resource" path="res://blocks/data/moss.tres" id="lining"]
+[ext_resource type="Script" path="res://blocks/block_type.gd" id="block"]
+[ext_resource type="Resource" path="res://blocks/data/mushroom_brown.tres" id="mushroom_brown"]
+[ext_resource type="Resource" path="res://blocks/data/mushroom_red.tres" id="mushroom_red"]
+
+[resource]
+script = ExtResource("1_theme")
+lining = ExtResource("lining")
+floor_plants = Dictionary[ExtResource("block"), float]({
+ExtResource("mushroom_brown"): 0.16,
+ExtResource("mushroom_red"): 0.1
+})

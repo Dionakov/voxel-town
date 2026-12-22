@@ -49,6 +49,7 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 	var node_anchors: Array[Vector3i] = _nodes.draw_and_get_anchors_in_chunk(canvas, chunk_start, plan.nodes)
 	_caves.dig(canvas, chunk_start, plan)
 	node_anchors.append_array(_nodes.draw_and_get_anchors_in_chunk(canvas, chunk_start, plan.cave_nodes))
+	_caves.decorate_chambers(canvas, chunk_start, plan)
 	_trees.draw(canvas, chunk_start, plan.trees)
 	_ground_plants.draw(canvas, chunk_start.y, plan)
 	return canvas.to_chunk_data(node_anchors)
@@ -69,7 +70,7 @@ static func _get_lowest_non_stone(plan: ColumnPlan) -> int:
 	for node: NodePlacer.NodePlan in plan.cave_nodes:
 		lowest = mini(lowest, node.anchor.y)
 	for bubble: CavePlacer.Bubble in plan.cave_bubbles:
-		lowest = mini(lowest, floori(bubble.center.y - bubble.radius))
+		lowest = mini(lowest, floori(bubble.center.y - bubble.radius - CavePlacer.LINING_THICKNESS))
 	return lowest
 
 func _fill_columns(plan: ColumnPlan, chunk_start_y: int) -> ChunkCanvas:
