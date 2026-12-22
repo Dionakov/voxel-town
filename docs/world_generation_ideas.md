@@ -31,7 +31,7 @@ If a revert stops on `terrain_generator_snapshot.json`, keep either version: `ma
 "Needs" lists ideas that must stay for this one to work.
 
 **Speed.** Generating one 16×16 column of the world (9 chunks), then building its meshes, took
-**8.8 + 3.7 ms** before this branch. It now takes **6.2 + 5.2 ms**. The cost given for an idea is what
+**8.8 + 3.7 ms** before this branch. It now takes **6.5 + 5.1 ms**. The cost given for an idea is what
 it adds to the generation. Measured on a cloud machine without a graphics card, so frame rate
 still has to be checked on a real one.
 
