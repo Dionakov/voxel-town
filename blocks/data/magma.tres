@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="2_block"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+item_id = &"magma"
+
+[resource]
+script = ExtResource("2_block")
+name = "Magma"
+is_solid = true
+is_opaque = true
+hardness = 3.0
+face_texture_layers = Dictionary[int, int]({
+0: 23,
+1: 23,
+2: 23,
+3: 23,
+4: 23,
+5: 23
+})
+drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+tool_kind = 1
+needs_tool = true
