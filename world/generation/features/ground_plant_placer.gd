@@ -11,12 +11,22 @@ func _init(noise_seed: int) -> void:
 ## Block id by column index (see ColumnPlan).
 func plan_plants(plan: ColumnPlan) -> Dictionary[int, int]:
 	var plants: Dictionary[int, int] = {}
+	var biome_id: int = -1
+	var biome: BiomeDefinition
+	var any_plant_chance: float = 0.0
 	for index: int in plan.biome_ids.size():
-		var biome: BiomeDefinition = BiomeRegistry.get_biome(plan.biome_ids[index])
-		if biome.ground_plants.is_empty():
+		if plan.biome_ids[index] != biome_id:
+			biome_id = plan.biome_ids[index]
+			biome = BiomeRegistry.get_biome(biome_id)
+			any_plant_chance = 0.0
+			for chance: float in biome.ground_plants.values():
+				any_plant_chance += chance
+		if any_plant_chance == 0.0:
 			continue
 		var block: Vector2i = plan.to_block(index)
 		var roll: float = _roll(block.x, block.y)
+		if roll >= any_plant_chance:
+			continue
 		for plant: BlockType in biome.ground_plants:
 			roll -= biome.ground_plants[plant]
 			if roll < 0.0:

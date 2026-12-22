@@ -95,19 +95,27 @@ static func _get_lowest_non_stone(plan: ColumnPlan) -> int:
 func _fill_columns(plan: ColumnPlan, chunk_start_y: int) -> ChunkCanvas:
 	var blocks: PackedByteArray = PackedByteArray()
 	var air_count: int = 0
-	for index: int in plan.heights.size():
-		var surface_height: int = plan.heights[index]
-		var block: Vector2i = plan.to_block(index)
-		var biome: BiomeDefinition = BiomeRegistry.get_biome(plan.biome_ids[index])
-		var column_first_index: int = blocks.size()
-		blocks.append_array(biome.get_column(surface_height, chunk_start_y, block.x, block.y))
-		if surface_height <= RiverCarver.WATER_LEVEL:
-			var is_clay: bool = not biome.is_frozen and _clay_noise.get_noise_2d(block.x, block.y) > CLAY_NOISE_THRESHOLD
-			var bed_id: int = CLAY.get_id() if is_clay else biome.shore_block.id
-			_add_water(blocks, column_first_index, surface_height, chunk_start_y, bed_id, biome.is_frozen)
-			surface_height = RiverCarver.WATER_LEVEL
-		if not ColumnPlan.is_padding(index):
-			air_count += ChunkData.CHUNK_SIZE - clampi(surface_height - chunk_start_y, 0, ChunkData.CHUNK_SIZE)
+	var index: int = -1
+	var biome_id: int = -1
+	var biome: BiomeDefinition
+	for local_z: int in range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE):
+		var is_own_row: bool = local_z >= 0 and local_z < ChunkData.CHUNK_SIZE
+		for local_x: int in range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE):
+			index += 1
+			var surface_height: int = plan.heights[index]
+			var block_x: int = plan.start.x + local_x
+			var block_z: int = plan.start.y + local_z
+			if plan.biome_ids[index] != biome_id:
+				biome_id = plan.biome_ids[index]
+				biome = BiomeRegistry.get_biome(biome_id)
+			blocks.append_array(biome.get_column(surface_height, chunk_start_y, block_x, block_z))
+			if surface_height <= RiverCarver.WATER_LEVEL:
+				var is_clay: bool = not biome.is_frozen and _clay_noise.get_noise_2d(block_x, block_z) > CLAY_NOISE_THRESHOLD
+				var bed_id: int = CLAY.get_id() if is_clay else biome.shore_block.id
+				_add_water(blocks, index * ChunkData.DATA_SIZE, surface_height, chunk_start_y, bed_id, biome.is_frozen)
+				surface_height = RiverCarver.WATER_LEVEL
+			if is_own_row and local_x >= 0 and local_x < ChunkData.CHUNK_SIZE:
+				air_count += ChunkData.CHUNK_SIZE - clampi(surface_height - chunk_start_y, 0, ChunkData.CHUNK_SIZE)
 	return ChunkCanvas.new(blocks, air_count)
 
 ## column_first_index: where the column, padding included, starts in blocks.
