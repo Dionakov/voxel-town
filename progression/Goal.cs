@@ -32,4 +32,5 @@ public enum GoalKind
     Stock,
     /// <summary>Items the villagers made in the last day.</summary>
     MadePerDay,
+    VillagersWithTool,
 }
