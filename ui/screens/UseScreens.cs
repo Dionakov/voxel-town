@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>Opens the screen that goes with the block or the villager the player uses, in whichever town they are.</summary>
+public class UseScreens
+{
+    /// <summary>From a station to craft with it, in blocks.</summary>
+    private const float CraftingReach = 6.0f;
+
+    /// <summary>Something to tell the player, such as about a block without a screen.</summary>
+    public event Action<string>? Said;
+
+    private readonly Towns _towns;
+    private readonly Dictionary<Town, TownScreens> _townScreens = [];
+    private readonly BagScreen _bagScreen;
+    private readonly AskScreen _askScreen = new();
+    private readonly Founder _founder;
+
+    public UseScreens(Screens screens, Towns towns, Founder founder, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items, Progression progression)
+    {
+        _towns = towns;
+        _founder = founder;
+        towns.ForEach(town =>
+        {
+            TownScreens townScreens = new(screens, town, inventory, getPlayerPosition, () => towns.FindAt(WorldCoords.WorldToBlock(getPlayerPosition())) == town, items);
+            townScreens.Said += text => Said?.Invoke(text);
+            _townScreens[town] = townScreens;
+        });
+
+        Crafter crafter = new(inventory, items, station => towns.Fixtures.Find(station).Any(IsInReach));
+        RecipeCatalog recipes = RecipeCatalog.Load();
+        _bagScreen = new BagScreen(inventory, new ItemFacts(recipes.All, items, progression), new CraftingPanel(recipes, crafter, inventory, items, progression));
+        screens.AddChild(_bagScreen);
+        screens.AddChild(_askScreen);
+
+        bool IsInReach(Vector3I position) =>
+            getPlayerPosition().DistanceTo(position + Vector3.One / 2.0f) <= CraftingReach;
+    }
+
+    public void OnVillagerUsed(Villager villager) =>
+        _townScreens[_towns.All.First(town => town.Villagers.All.Contains(villager))].ShowVillager(villager);
+
+    public void OnBlockUsed(Vector3I position, BlockType type)
+    {
+        if (_townScreens[_towns.FindAt(position)].TryToUse(position, type))
+            return;
+        if (type.Key == Town.FlagKey)
+        {
+            AskToFound(position);
+        }
+        else
+        {
+            _bagScreen.Open();
+        }
+    }
+
+    private void AskToFound(Vector3I flag)
+    {
+        if (_founder.ExplainRefusal(flag) is string refusal)
+        {
+            Said?.Invoke(refusal);
+            return;
+        }
+        string pioneers = string.Join(", ", _founder.ListPioneers().Select(villager => villager.Person.Name));
+        _askScreen.Ask(
+            "Found a new town here?",
+            $"{pioneers} will leave their homes and come here now, with their tools. They keep their jobs.\n\nEach town has its own chests, buildings and jobs. You share the money and the recipes. The new town goes {Town.Radius} blocks around the flag, which stays here.",
+            "Found the town",
+            () => Found(flag));
+    }
+
+    private void Found(Vector3I flag)
+    {
+        // Something may have changed while the question was open.
+        if (_founder.ExplainRefusal(flag) is string refusal)
+        {
+            Said?.Invoke(refusal);
+            return;
+        }
+        Town town = _founder.Found(flag);
+        Said?.Invoke($"The {town.Name.ToLower()} is founded. Its people need a chest with food, and homes.");
+    }
+}

@@ -15,6 +15,9 @@ public partial class GameScreen : Control
     /// <summary>The key that opens it. Empty for a screen that a block opens.</summary>
     protected virtual string ToggleAction => "";
 
+    /// <summary>False when that key is for another screen now.</summary>
+    protected virtual bool CanToggle => true;
+
     protected virtual void OnOpened() { }
 
     protected virtual void OnClosed() { }
@@ -30,7 +33,7 @@ public partial class GameScreen : Control
             Close();
             GetViewport().SetInputAsHandled();
         }
-        else if (!Visible && ToggleAction != "" && @event.IsActionPressed(ToggleAction) && !GetParent<Screens>().IsAnyOpen)
+        else if (!Visible && ToggleAction != "" && @event.IsActionPressed(ToggleAction) && CanToggle && !GetParent<Screens>().IsAnyOpen)
         {
             Open();
             GetViewport().SetInputAsHandled();

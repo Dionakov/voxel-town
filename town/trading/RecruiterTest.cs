@@ -15,6 +15,7 @@ public class RecruiterTest
 
     private BlockSketch _blocks = null!;
     private Villagers _villagers = null!;
+    private Purse _purse = null!;
     private Trade _trade = null!;
     private Recruiter _recruiter = null!;
 
@@ -30,13 +31,14 @@ public class RecruiterTest
         VillagerSkins skins = VillagerSkins.Load();
         _villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
         _villagers.Setup(grid, _ => true, skins, AllTraits, TestContent.Items);
-        _trade = new Trade(new PriceBook(), new PeopleMaker(AllTraits, skins, new SeededRandom(1)));
+        _purse = new Purse();
+        _trade = new Trade(new PriceBook(), new PeopleMaker(AllTraits, skins, new SeededRandom(1)), _purse);
         _trade.FillForHire([]);
         _recruiter = new Recruiter(_trade, AllTraits, buildings, _villagers, grid);
 
         _blocks.Fill(new Vector3I(-5, 0, -5), new Vector3I(15, 0, 15), "planks");
         _blocks.Set(TradeCounter, "trade_counter");
-        _trade.Earn(5000);
+        _purse.Earn(5000);
     }
 
     [AfterTest]
@@ -46,7 +48,7 @@ public class RecruiterTest
     public void NobodyComesWithoutAHome()
     {
         AssertThat(_recruiter.Hire(0, TradeCounter)).IsFalse();
-        AssertThat(_trade.Toxels).IsEqual(5000);
+        AssertThat(_purse.Toxels).IsEqual(5000);
     }
 
     [TestCase]
@@ -56,7 +58,7 @@ public class RecruiterTest
         AssertThat(_recruiter.ExplainRefusal(person)).IsEqual("Needs a free bed");
         _blocks.BuildHome(Bed);
         AssertThat(_recruiter.ExplainRefusal(person)).IsNull();
-        _trade.Earn(-_trade.Toxels);
+        _purse.Pay(5000);
         AssertThat(_recruiter.ExplainRefusal(person)).IsEqual("Not enough Toxels");
     }
 
@@ -83,6 +85,6 @@ public class RecruiterTest
         _blocks.BuildHome(Bed + new Vector3I(0, 0, 6));
         AssertThat(_recruiter.Welcome(group, TradeCounter)).IsTrue();
         AssertThat(_villagers.All.Select(villager => villager.Bed).Distinct().Count()).IsEqual(2);
-        AssertThat(_trade.Toxels).IsEqual(5000);
+        AssertThat(_purse.Toxels).IsEqual(5000);
     }
 }

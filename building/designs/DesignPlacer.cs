@@ -4,7 +4,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Holds a see-through copy of a design in front of the player, who turns it, moves it and puts it down as a construction site.</summary>
-public partial class DesignPlacer(World world, Player player, BlockInteractor interactor, ConstructionSites sites) : Node3D
+public partial class DesignPlacer(World world, Player player, BlockInteractor interactor, Towns towns) : Node3D
 {
     /// <summary>In blocks: farther than a hand reaches, to see the whole building.</summary>
     private const double AimDistance = 40.0;
@@ -56,7 +56,7 @@ public partial class DesignPlacer(World world, Player player, BlockInteractor in
         {
             ConstructionSite site = _aimed;
             Stop();
-            sites.Add(site);
+            towns.FindAt(site.Origin).Sites.Add(site);
             Placed?.Invoke(site);
         }
     }
@@ -99,7 +99,7 @@ public partial class DesignPlacer(World world, Player player, BlockInteractor in
             return;
         }
         _ghost.Position = aimed.Origin;
-        _problem = sites.ExplainProblem(aimed);
+        _problem = towns.FindAt(aimed.Origin).Sites.ExplainProblem(aimed);
         _ghost.SetInstanceShaderParameter("tint", _problem == null ? Good : Bad);
         HintChanged?.Invoke($"{_problem ?? $"{KeyNames.Get("place_block")}: build here"}  -  {KeyNames.Get("turn_design")}: turn  -  {KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: height  -  {CancelHint}");
     }

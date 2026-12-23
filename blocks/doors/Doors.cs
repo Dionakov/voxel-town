@@ -18,22 +18,22 @@ public partial class Doors : Node3D
     private readonly FixtureNodes<Door> _doors;
     private World _world = null!;
     private Player _player = null!;
-    private Villagers _villagers = null!;
+    private Towns _towns = null!;
 
     public Doors() => _doors = new FixtureNodes<Door>(this, LowerKey, (position, type) => new Door(position, type, BlockRegistry.GetByKey(UpperKey)));
 
     /// <summary>Call once, before the first frame.</summary>
-    public void Setup(Fixtures fixtures, World world, Player player, Villagers villagers)
+    public void Setup(Towns towns, World world, Player player)
     {
         _world = world;
         _player = player;
-        _villagers = villagers;
-        _doors.Follow(fixtures);
+        _towns = towns;
+        _doors.Follow(towns.Fixtures);
     }
 
     public override void _PhysicsProcess(double _delta)
     {
-        List<Vector3> people = [_player.Position, .. _villagers.Positions];
+        List<Vector3> people = [_player.Position, .. _towns.All.SelectMany(town => town.Villagers.Positions)];
         foreach ((Vector3I position, Door door) in _doors.All)
         {
             door.Visible = _player.Position.DistanceTo(door.Center) < DrawDistance && _world.IsLoaded(position);

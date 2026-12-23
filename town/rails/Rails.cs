@@ -16,15 +16,16 @@ public class Rails
     private static readonly Vector3I[] Heights = [Vector3I.Zero, Vector3I.Up, Vector3I.Down];
 
     private readonly Fixtures _fixtures;
-    private readonly Chests _chests;
+    private readonly Func<Vector3I, Chest?> _findChest;
 
     /// <summary>The rail or the minecart at that position came or went.</summary>
     public event Action<Vector3I>? Changed;
 
-    public Rails(Fixtures fixtures, Chests chests)
+    /// <param name="findChest">In any town. Null where there's none.</param>
+    public Rails(Fixtures fixtures, Func<Vector3I, Chest?> findChest)
     {
         _fixtures = fixtures;
-        _chests = chests;
+        _findChest = findChest;
         fixtures.Added += (position, _) => Report(position);
         fixtures.Removed += Report;
 
@@ -45,11 +46,13 @@ public class Rails
     public static Vector3 GetJoint(Vector3I position, Vector3I link) =>
         new((position.X + link.X + 1) / 2.0f, Math.Max(position.Y, link.Y), (position.Z + link.Z + 1) / 2.0f);
 
+    public Chest? FindChest(Vector3I position) => _findChest(position);
+
     /// <summary>Null if there's none.</summary>
     /// <param name="except">Another one than this.</param>
     public Vector3I? FindChestBeside(Vector3I position, Vector3I? except = null) => Sides
         .Select(side => position + side)
-        .Where(cell => cell != except && _chests.Find(cell) != null)
+        .Where(cell => cell != except && FindChest(cell) != null)
         .Cast<Vector3I?>()
         .FirstOrDefault();
 

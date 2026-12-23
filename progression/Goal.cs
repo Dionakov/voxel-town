@@ -40,4 +40,7 @@ public enum GoalKind
     Foremen,
     /// <summary>That minecarts brought to another chest.</summary>
     GoodsByMinecart,
+    Towns,
+    /// <summary>In every town but the first one.</summary>
+    VillagersInNewTowns,
 }

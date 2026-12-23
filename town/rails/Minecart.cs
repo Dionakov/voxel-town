@@ -7,7 +7,7 @@ namespace VoxelTown;
 
 /// <summary>Brings goods from the chest beside its block to the chest at the other end of the rails, then comes back.</summary>
 /// <param name="home">Where its block is.</param>
-public class Minecart(Vector3I home, Rails rails, Chests chests)
+public class Minecart(Vector3I home, Rails rails)
 {
     /// <summary>In items.</summary>
     public const int Capacity = 60;
@@ -62,13 +62,13 @@ public class Minecart(Vector3I home, Rails rails, Chests chests)
             return "it needs a chest beside it to load from";
         if (rails.FindRoute(home) is not IReadOnlyList<Vector3I> route)
         {
-            Load.MoveTo(chests.Find(ownChest)!);
+            Load.MoveTo(rails.FindChest(ownChest)!);
             return "it needs rails up to another chest";
         }
         Vector3I otherChest = rails.FindChestBeside(route[^1], except: ownChest)!.Value;
-        if (chests.Find(otherChest)!.FreeSpace == 0)
+        if (rails.FindChest(otherChest)!.FreeSpace == 0)
             return "the chest at the other end is full";
-        TakeGoods(chests.Find(ownChest)!);
+        TakeGoods(rails.FindChest(ownChest)!);
         if (Load.IsEmpty)
             return "it waits for goods in the chest beside it, except food and tools";
         _route = route;
@@ -112,7 +112,7 @@ public class Minecart(Vector3I home, Rails rails, Chests chests)
         if (rails.FindChestBeside(end, except: rails.FindChestBeside(home)) is not Vector3I position)
             return;
         int before = Load.Counts.Values.Sum();
-        Load.MoveTo(chests.Find(position)!);
+        Load.MoveTo(rails.FindChest(position)!);
         Unloaded?.Invoke(before - Load.Counts.Values.Sum());
     }
 
@@ -123,7 +123,7 @@ public class Minecart(Vector3I home, Rails rails, Chests chests)
         _isReturning = false;
         if (rails.FindChestBeside(home) is Vector3I ownChest)
         {
-            Load.MoveTo(chests.Find(ownChest)!);
+            Load.MoveTo(rails.FindChest(ownChest)!);
         }
     }
 

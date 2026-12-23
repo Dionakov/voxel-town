@@ -29,6 +29,7 @@ public class WorldSave
     private const string TownKey = "town";
     private const string ProgressionKey = "progression";
     private const string DesignsKey = "designs";
+    private const string NewTownsKey = "new_towns";
 
     private readonly string _folder;
 
@@ -111,6 +112,7 @@ public class WorldSave
         AddSection(TownKey, state.Town?.Export());
         AddSection(ProgressionKey, state.Progression?.Export());
         AddSection(DesignsKey, state.Designs?.Export());
+        AddSection(NewTownsKey, state.NewTowns?.Export());
         return world;
 
         void AddSection(string key, Godot.Collections.Dictionary? section)
@@ -136,7 +138,8 @@ public class WorldSave
             ImportSection(GrowthKey, GrowthState.Import),
             ImportSection(TownKey, TownState.Import),
             ImportSection(ProgressionKey, ProgressionState.Import),
-            ImportSection(DesignsKey, DesignBookState.Import));
+            ImportSection(DesignsKey, DesignBookState.Import),
+            ImportSection(NewTownsKey, NewTownsState.Import));
 
         T? ImportSection<T>(string key, Func<Godot.Collections.Dictionary, T?> import) where T : class
         {

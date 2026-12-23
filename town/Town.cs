@@ -5,9 +5,17 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What people build and own: furniture, buildings, stock, trade. One object per town, so that there can be several.</summary>
+/// <summary>The people and what they build and own: furniture, buildings, stock, trade. One object per town, so that there can be several.</summary>
 public class Town
 {
+    /// <summary>How far a town with a flag goes around it, in blocks.</summary>
+    public const int Radius = 128;
+    public static readonly StringName FlagKey = "town_flag";
+
+    public string Name { get; }
+    /// <summary>The middle of its land. Null for the first town, which has all the land that no other town has.</summary>
+    public Vector3I? Flag { get; }
+    public Villagers Villagers { get; }
     public Fixtures Fixtures { get; }
     public BuildingInspector Buildings { get; }
     public Machines Machines { get; }
@@ -20,39 +28,44 @@ public class Town
     public Trade Trade { get; }
     public Recruiter Recruiter { get; }
     public Arrivals Arrivals { get; }
-    public Rails Rails { get; }
     public Minecarts Minecarts { get; }
 
     /// <summary>The player is back after a while. With how the stock changed meanwhile.</summary>
     public event Action<IReadOnlyDictionary<ItemDefinition, int>>? PlayerCameBack;
 
     private readonly DistantWork _distantWork;
-    private readonly Villagers _villagers;
     private readonly ItemCatalog _items;
 
-    /// <param name="edits">Holds what was built before.</param>
-    /// <param name="isOccupied">Somebody is there, so no block can be.</param>
-    public Town(WorldEdits edits, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Villagers villagers, ItemCatalog items, Traits traits, PeopleMaker peopleMaker)
+    /// <param name="fixtures">The ones of this town.</param>
+    public Town(Country country, Fixtures fixtures, Villagers villagers, string name, Vector3I? flag = null)
     {
-        _villagers = villagers;
+        (IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Rails rails, Purse purse, ItemCatalog items, Traits traits, PeopleMaker peopleMaker) = country;
+        Name = name;
+        Flag = flag;
+        Villagers = villagers;
         _items = items;
-        Fixtures = new Fixtures(edits, blocks.GetBlock);
+        Fixtures = fixtures;
         Buildings = new BuildingInspector(BuildingInspector.LoadTypes(), Fixtures, blocks);
         Machines = new Machines(Machines.LoadTypes(), Fixtures, blocks);
         Sites = new ConstructionSites(blocks, items);
         Chests = new Chests(Fixtures, items);
-        Rails = new Rails(Fixtures, Chests);
-        Minecarts = new Minecarts(Fixtures, Rails, Chests, items);
+        Minecarts = new Minecarts(Fixtures, rails, items);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
         _distantWork = new DistantWork(Production, Chests, Goals, items);
         Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
         Crews = new Crews(Crews.LoadTypes(), villagers, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));
         villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Crews, Production, items, new SeededRandom(GD.Randi()));
-        Trade = new Trade(new PriceBook(), peopleMaker);
+        Trade = new Trade(new PriceBook(), peopleMaker, purse);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
         Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker);
     }
+
+    /// <summary>Never true for the first town.</summary>
+    public bool IsAroundFlag(Vector3I position) => Flag is Vector3I flag && IsAround(position, flag);
+
+    /// <summary>However high or deep.</summary>
+    public static bool IsAround(Vector3I position, Vector3I flag) => new Vector2I(position.X - flag.X, position.Z - flag.Z).Length() <= Radius;
 
     public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState());
 
@@ -88,12 +101,12 @@ public class Town
         {
             Minecarts.Restore(state.Minecarts);
         }
-        Trade.FillForHire(_villagers.All.Select(villager => villager.Person.Name));
+        Trade.FillForHire(Villagers.All.Select(villager => villager.Person.Name));
     }
 
+    /// <summary>Call after its fixtures know it.</summary>
     public void OnBlockChanged(Vector3I position)
     {
-        Fixtures.OnBlockChanged(position);
         Buildings.OnBlockChanged(position);
         Sites.OnBlockChanged(position);
     }
@@ -104,12 +117,14 @@ public class Town
         GoalKind.Fixture => Fixtures.Find(goal.Target).Count,
         GoalKind.Building => Buildings.ListValid(goal.Target).Count(),
         GoalKind.ComfortableBuilding => Buildings.ListComfortable(goal.Target).Count(),
-        GoalKind.Villagers => _villagers.Count,
-        GoalKind.VillagersWithJob => _villagers.All.Count(villager => villager.Worker.Job != Jobs.None),
-        GoalKind.VillagersWithTool => _villagers.All.Count(villager => villager.Worker.Tool != null),
-        GoalKind.VillagersWithCart => _villagers.All.Count(villager => villager.Worker.Cart != null),
+        GoalKind.Villagers => Villagers.Count,
+        GoalKind.VillagersWithJob => Villagers.All.Count(villager => villager.Worker.Job != Jobs.None),
+        GoalKind.VillagersWithTool => Villagers.All.Count(villager => villager.Worker.Tool != null),
+        GoalKind.VillagersWithCart => Villagers.All.Count(villager => villager.Worker.Cart != null),
         GoalKind.Foremen => Crews.CountForemen(),
         GoalKind.GoodsByMinecart => Minecarts.CarriedCount,
+        GoalKind.Towns => 1,
+        GoalKind.VillagersInNewTowns => Flag == null ? 0 : Villagers.Count,
         GoalKind.Stock => Chests.CountOf(_items.Get(goal.Target)),
         GoalKind.MadePerDay => Production.CountMade(goal.Target),
         _ => throw new ArgumentOutOfRangeException(nameof(goal), goal.Kind, "Not something a town has"),
@@ -120,7 +135,9 @@ public class Town
     {
         if (Chests.Find(position) is { IsEmpty: false })
             return "Empty the chest before you break it";
-        return Minecarts.Find(position) is { Load.IsEmpty: false } ? "Wait until the minecart has unloaded" : null;
+        if (Minecarts.Find(position) is { Load.IsEmpty: false })
+            return "Wait until the minecart has unloaded";
+        return position == Flag ? "The town needs its flag" : null;
     }
 
     public void Tick(double delta)
@@ -135,7 +152,7 @@ public class Town
     /// <summary>The last day of production is only forgotten while people work: far away, it is the rate to go on with.</summary>
     private void TickWork(double delta)
     {
-        if (_villagers.Count > 0 && !_villagers.IsAnybodyThere)
+        if (Villagers.Count > 0 && !Villagers.IsAnybodyThere)
         {
             _distantWork.Tick(delta);
             return;

@@ -31,12 +31,10 @@
 [ext_resource type="Resource" path="res://items/data/apple.tres" id="44_apple"]
 
 [ext_resource type="Script" path="res://world/environment/BiomeAir.cs" id="31_air"]
+[ext_resource type="PackedScene" path="res://villagers/villager.tscn" id="33_villager"]
 [ext_resource type="Theme" path="res://ui/theme/game_theme.tres" id="40_theme"]
 [ext_resource type="Script" path="res://ui/hud/HungerBar.cs" id="41_hunger"]
 [ext_resource type="Script" path="res://blocks/doors/Doors.cs" id="42_doors"]
-[ext_resource type="Script" uid="uid://br3xoydas0lam" path="res://villagers/Villagers.cs" id="32_villagers"]
-[ext_resource type="PackedScene" path="res://villagers/villager.tscn" id="33_villager"]
-[ext_resource type="Script" uid="uid://c03eb4cl0c7mn" path="res://debug/DebugVillagers.cs" id="34_debug_villagers"]
 
 [sub_resource type="Gradient" id="Gradient_ycdy4"]
 offsets = PackedFloat32Array(0.14887218, 0.24064171, 0.5, 0.7433155, 0.837594)
@@ -159,6 +157,7 @@ World = NodePath("World")
 Player = NodePath("Player")
 RightHand = NodePath("FirstPersonCamera/Camera3D/HandAnchor/RightHand")
 SpawnColumn = Vector2i(6, 6)
+VillagerScene = ExtResource("33_villager")
 StartingItems = Array[ExtResource("2_2cqfq")]([ExtResource("8_1u8w0"), ExtResource("9_0odxb")])
 WorldEnvironment = NodePath("World/WorldEnvironment")
 WorldName = "core_loop"
@@ -203,10 +202,6 @@ environment = SubResource("Environment_e7lfn")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.725765, 0)
 FirstPersonCamera = NodePath("../FirstPersonCamera")
 World = NodePath("../World")
-
-[node name="Villagers" type="Node3D" parent="."]
-script = ExtResource("32_villagers")
-VillagerScene = ExtResource("33_villager")
 
 [node name="BiomeAir" type="Node3D" parent="." node_paths=PackedStringArray("World", "Player", "TimeOfDay", "DaySky")]
 script = ExtResource("31_air")
@@ -358,12 +353,6 @@ World = NodePath("../World")
 Player = NodePath("../Player")
 PlayerEyes = NodePath("../Player/PlayerEyes")
 Camera = NodePath("../FirstPersonCamera")
-
-[node name="DebugVillagers" type="Node" parent="." node_paths=PackedStringArray("World", "Player", "Villagers")]
-script = ExtResource("34_debug_villagers")
-World = NodePath("../World")
-Player = NodePath("../Player")
-Villagers = NodePath("../Villagers")
 
 [node name="PlayerChunkOutline" type="MeshInstance3D" parent="." unique_id=753571070 node_paths=PackedStringArray("Player")]
 script = ExtResource("7_5vw27")

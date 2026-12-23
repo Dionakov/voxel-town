@@ -72,7 +72,7 @@ public class MinecartsTest
             _town.Blocks.Set(new Vector3I(x, 1, 0), "stone");
             _town.Blocks.Set(new Vector3I(x, 2, 0), Rails.BlockKey);
         }
-        AssertThat(_town.Town.Rails.FindRoute(Home)!.Max(cell => cell.Y)).IsEqual(2);
+        AssertThat(_town.Towns.Rails.FindRoute(Home)!.Max(cell => cell.Y)).IsEqual(2);
     }
 
     [TestCase]

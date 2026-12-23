@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
 [ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+[ext_resource type="Script" path="res://crafting/Recipe.cs" id="3_recipe"]
+[ext_resource type="Resource" path="res://crafting/data/town_flag.tres" id="r_town_flag"]
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
@@ -27,4 +29,5 @@ script = ExtResource("2_stage")
 Name = "Rails"
 Order = 10
 Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2")])
-Reward = "Far mines are now part of your town."
+UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_town_flag")])
+Reward = "You can now make a town flag, to start a second town."

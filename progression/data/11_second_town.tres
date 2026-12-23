@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Stage" format=3]
+
+[ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
+[ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+
+[sub_resource type="Resource" id="Resource_goal0"]
+script = ExtResource("1_goal")
+Text = "Found a town, 200 blocks or more from your homes"
+Kind = 12
+Count = 2
+
+[sub_resource type="Resource" id="Resource_goal1"]
+script = ExtResource("1_goal")
+Text = "Have 8 villagers in new towns"
+Kind = 13
+Count = 8
+
+[resource]
+script = ExtResource("2_stage")
+Name = "A second town"
+Order = 11
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1")])
+Reward = "Your towns now grow side by side."

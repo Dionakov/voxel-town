@@ -3,13 +3,13 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>The town's money, its prices, and the people for hire.</summary>
-public class Trade(PriceBook prices, PeopleMaker peopleMaker)
+/// <summary>What the town pays for goods, and the people for hire.</summary>
+public class Trade(PriceBook prices, PeopleMaker peopleMaker, Purse purse)
 {
     /// <summary>One of each, so there is always somebody at the ordinary price.</summary>
     private static readonly TraitKind[] ForHireKinds = [TraitKind.Ordinary, TraitKind.Drawback, TraitKind.Talent];
 
-    public int Toxels { get; private set; }
+    public int Toxels => purse.Toxels;
     public PriceBook Prices { get; } = prices;
     public IReadOnlyList<Person> ForHire => _forHire;
 
@@ -19,7 +19,7 @@ public class Trade(PriceBook prices, PeopleMaker peopleMaker)
 
     public void Restore(TradeState state)
     {
-        Toxels = state.Toxels;
+        purse.Restore(state.Toxels);
         Prices.Restore(state.PriceRatios);
         _forHire.Clear();
         _forHire.AddRange(state.ForHire.Take(ForHireKinds.Length));
@@ -35,22 +35,20 @@ public class Trade(PriceBook prices, PeopleMaker peopleMaker)
         }
     }
 
-    public void Earn(int toxels) => Toxels += toxels;
-
     /// <summary>Returns what they bring.</summary>
     public int Sell(ItemDefinition item, int count)
     {
         int earned = Prices.Sell(item, count);
-        Earn(earned);
+        purse.Earn(earned);
         return earned;
     }
 
-    public bool CanPay(Trait trait) => Toxels >= trait.Cost;
+    public bool CanPay(Trait trait) => purse.CanPay(trait.Cost);
 
     /// <summary>Somebody of the same kind takes the place of who leaves. Check CanPay() first.</summary>
     public Person Hire(int index, Trait trait, IEnumerable<string> townNames)
     {
-        Toxels -= trait.Cost;
+        purse.Pay(trait.Cost);
         Person hired = _forHire[index];
         _forHire[index] = MakePerson(index, townNames.Append(hired.Name));
         return hired;

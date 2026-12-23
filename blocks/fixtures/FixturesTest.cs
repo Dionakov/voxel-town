@@ -46,6 +46,30 @@ public class FixturesTest
     }
 
     [TestCase]
+    public void APartFollowsOnlyItsPlaces()
+    {
+        Vector3I east = new(5, 0, 0);
+        Vector3I west = new(-5, 0, 0);
+        _blocks.Set(east, "bed");
+        Fixtures part = _fixtures.CreatePart(position => position.X > 0);
+        _blocks.Set(west, "bed");
+        _blocks.Set(east + Vector3I.Up, "table");
+        AssertThat(part.All.Select(entry => entry.Key)).ContainsExactlyInAnyOrder(east, east + Vector3I.Up);
+        _blocks.RemoveBlock(east);
+        AssertThat(part.All.Select(entry => entry.Key)).ContainsExactly(east + Vector3I.Up);
+    }
+
+    [TestCase]
+    public void WhatAPartGivesUpStaysInTheWorld()
+    {
+        _blocks.Set(Spot, "bed");
+        Fixtures part = _fixtures.CreatePart(_ => true);
+        part.GiveUp(_ => true);
+        AssertThat(part.All.Any()).IsFalse();
+        AssertThat(_fixtures.Find("bed")).ContainsExactly(Spot);
+    }
+
+    [TestCase]
     public void FixturesOfALoadedWorldAreKnownFromTheStart()
     {
         BlockId bed = BlockRegistry.GetByKey("bed").Id;

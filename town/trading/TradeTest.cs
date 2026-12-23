@@ -12,12 +12,14 @@ public class TradeTest
     private static readonly ItemDefinition Log = TestContent.Items.Get("log");
     private static readonly Traits AllTraits = Traits.Load();
 
+    private Purse _purse = null!;
     private Trade _trade = null!;
 
     [BeforeTest]
     public void BeforeTest()
     {
-        _trade = CreateTrade();
+        _purse = new Purse();
+        _trade = CreateTrade(_purse);
         _trade.FillForHire([]);
     }
 
@@ -53,7 +55,7 @@ public class TradeTest
         Person hired = _trade.ForHire[0];
         Trait trait = AllTraits.Find(hired.TraitId)!;
         AssertThat(_trade.CanPay(trait)).IsFalse();
-        _trade.Earn(trait.Cost + 5);
+        _purse.Earn(trait.Cost + 5);
         AssertThat(_trade.CanPay(trait)).IsTrue();
         AssertThat(_trade.Hire(0, trait, [])).IsEqual(hired);
         AssertThat(_trade.Toxels).IsEqual(5);
@@ -65,12 +67,12 @@ public class TradeTest
     public void IsTheSameAfterASave()
     {
         _trade.Sell(Log, 10);
-        Trade loaded = CreateTrade();
+        Trade loaded = CreateTrade(new Purse());
         loaded.Restore(TradeState.Import(Json.ParseString(Json.Stringify(_trade.GetState().Export())).AsGodotDictionary()));
         AssertThat(loaded.Toxels).IsEqual(_trade.Toxels);
         AssertThat(loaded.Prices.Quote(Log, 5)).IsEqual(_trade.Prices.Quote(Log, 5));
         AssertThat(loaded.ForHire.SequenceEqual(_trade.ForHire)).IsTrue();
     }
 
-    private static Trade CreateTrade() => new(new PriceBook(), new PeopleMaker(AllTraits, VillagerSkins.Load(), new SeededRandom(1)));
+    private static Trade CreateTrade(Purse purse) => new(new PriceBook(), new PeopleMaker(AllTraits, VillagerSkins.Load(), new SeededRandom(1)), purse);
 }
