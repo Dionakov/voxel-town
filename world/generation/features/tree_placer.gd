@@ -4,21 +4,22 @@ class_name TreePlacer extends RefCounted
 ## cell only, so every chunk a tree reaches draws the same tree.
 
 const CELL_SIZE: int = 8
-const CANOPY_RADIUS: int = 2
-const MIN_TRUNK_HEIGHT: int = 4
-const MAX_TRUNK_HEIGHT: int = 6
-## Above the surface: the top leaf layer sits on the trunk.
-const MAX_HEIGHT: int = MAX_TRUNK_HEIGHT + 1
+## Above the surface, canopy included.
+const MAX_HEIGHT: int = 7
+## Sideways from the base, in blocks.
+const MAX_SPREAD: int = 2
 ## How far from its column a tree can write into a chunk's data, padding included.
-const REACH: int = ChunkData.PAD_SIZE + CANOPY_RADIUS
+const REACH: int = ChunkData.PAD_SIZE + MAX_SPREAD
 const NODE_CLEARANCE: int = 3
 
 class TreePlan:
 	var base: Vector3i
+	var species: TreeSpecies
 	var trunk_height: int
 
-	func _init(tree_base: Vector3i, tree_trunk_height: int) -> void:
+	func _init(tree_base: Vector3i, tree_species: TreeSpecies, tree_trunk_height: int) -> void:
 		base = tree_base
+		species = tree_species
 		trunk_height = tree_trunk_height
 
 var _seed: int
@@ -41,7 +42,7 @@ func plan_trees_near_chunk(chunk_corner: Vector2i, nearby_nodes: Array[NodePlace
 
 func draw(canvas: ChunkCanvas, chunk_start: Vector3i, trees: Array[TreePlan]) -> void:
 	for tree: TreePlan in trees:
-		_draw_tree(canvas, tree.base - chunk_start, tree.trunk_height)
+		_draw_tree(canvas, tree.base - chunk_start, tree.species, tree.trunk_height)
 
 func _get_cell(column: Vector2i) -> Vector2i:
 	return Vector2i(floori(column.x / float(CELL_SIZE)), floori(column.y / float(CELL_SIZE)))
@@ -49,11 +50,9 @@ func _get_cell(column: Vector2i) -> Vector2i:
 func _plan(cell: Vector2i) -> TreePlan:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash(Vector3i(cell.x, cell.y, _seed))
-	# Every roll is made, tree or not: the draws must not shift from one cell to the next.
 	var roll: float = rng.randf()
 	var offset_x: int = rng.randi_range(0, CELL_SIZE - 1)
 	var offset_z: int = rng.randi_range(0, CELL_SIZE - 1)
-	var trunk_height: int = rng.randi_range(MIN_TRUNK_HEIGHT, MAX_TRUNK_HEIGHT)
 
 	var column: Vector2i = cell * CELL_SIZE + Vector2i(offset_x, offset_z)
 	var biome: BiomeDefinition = _shape.get_biome(column.x, column.y)
@@ -62,7 +61,8 @@ func _plan(cell: Vector2i) -> TreePlan:
 	var base: Vector3i = Vector3i(column.x, _shape.get_surface_height(column.x, column.y), column.y)
 	if base.y <= Terrain.WATER_LEVEL or not biome.allows_tree_at(base.y):
 		return null
-	return TreePlan.new(base, trunk_height)
+	var species: TreeSpecies = biome.tree_species
+	return TreePlan.new(base, species, rng.randi_range(species.min_trunk_height, species.max_trunk_height))
 
 func _is_near_node(tree: TreePlan, nearby_nodes: Array[NodePlacer.NodePlan]) -> bool:
 	for node: NodePlacer.NodePlan in nearby_nodes:
@@ -70,18 +70,25 @@ func _is_near_node(tree: TreePlan, nearby_nodes: Array[NodePlacer.NodePlan]) -> 
 			return true
 	return false
 
-func _draw_tree(canvas: ChunkCanvas, local_base: Vector3i, trunk_height: int) -> void:
+func _draw_tree(canvas: ChunkCanvas, local_base: Vector3i, species: TreeSpecies, trunk_height: int) -> void:
 	var is_above_chunk: bool = local_base.y >= ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE
 	var is_below_chunk: bool = local_base.y + MAX_HEIGHT < -ChunkData.PAD_SIZE
 	if is_above_chunk or is_below_chunk:
 		return
-	for y: int in trunk_height:
-		canvas.put_over_air(local_base + Vector3i(0, y, 0), BlockRegistry.LOG_ID)
-	_draw_leaf_layer(canvas, local_base + Vector3i(0, trunk_height - 2, 0), CANOPY_RADIUS)
-	_draw_leaf_layer(canvas, local_base + Vector3i(0, trunk_height - 1, 0), CANOPY_RADIUS)
-	_draw_leaf_layer(canvas, local_base + Vector3i(0, trunk_height, 0), CANOPY_RADIUS - 1)
+	_draw_trunk(canvas, local_base, trunk_height, species.log_block.id)
+	_draw_canopy(canvas, local_base + Vector3i.UP * trunk_height, species.leaves_block.id)
 
-func _draw_leaf_layer(canvas: ChunkCanvas, local_center: Vector3i, radius: int) -> void:
+func _draw_trunk(canvas: ChunkCanvas, local_base: Vector3i, length: int, log_id: int) -> void:
+	for index: int in length:
+		canvas.put_over_air(local_base + Vector3i.UP * index, log_id)
+
+## top: just above the trunk.
+func _draw_canopy(canvas: ChunkCanvas, top: Vector3i, leaves_id: int) -> void:
+	_draw_leaf_square(canvas, top + Vector3i.DOWN * 2, 2, leaves_id)
+	_draw_leaf_square(canvas, top + Vector3i.DOWN, 2, leaves_id)
+	_draw_leaf_square(canvas, top, 1, leaves_id)
+
+func _draw_leaf_square(canvas: ChunkCanvas, local_center: Vector3i, radius: int, leaves_id: int) -> void:
 	for z: int in range(-radius, radius + 1):
 		for x: int in range(-radius, radius + 1):
-			canvas.put_over_air(local_center + Vector3i(x, 0, z), BlockRegistry.LEAVES_ID)
+			canvas.put_over_air(local_center + Vector3i(x, 0, z), leaves_id)

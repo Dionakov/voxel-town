@@ -23,6 +23,7 @@ class_name BiomeDefinition extends Resource
 @export var shore_block: BlockType = preload("res://blocks/data/sand.tres")
 @export var height_noise: FastNoiseLite = load("res://world/generation/terrain_height_noise.tres")
 @export var tree_density: float
+@export var tree_species: TreeSpecies = preload("res://world/generation/features/trees/oak.tres")
 ## Reordering the kinds changes the nodes of existing worlds.
 @export var weight_by_node_kind: Dictionary[StringName, int] = {}
 ## Grows on top of surface_block, where the generator leaves air. Null = none.
