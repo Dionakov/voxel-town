@@ -29,12 +29,16 @@ public sealed record NewTownState(Vector3I Flag, VillagersState Villagers, TownS
     }
 }
 
-/// <summary>Every town but the first one.</summary>
-public sealed record NewTownsState(IReadOnlyList<NewTownState> Towns)
+/// <summary>Every town but the first one, and the goods between all of them.</summary>
+public sealed record NewTownsState(IReadOnlyList<NewTownState> Towns, ShipmentsState Shipments)
 {
-    public Godot.Collections.Dictionary Export() =>
-        new() { ["list"] = new Godot.Collections.Array(Towns.Select(town => (Variant)town.Export())) };
+    public Godot.Collections.Dictionary Export() => new()
+    {
+        ["list"] = new Godot.Collections.Array(Towns.Select(town => (Variant)town.Export())),
+        ["shipments"] = Shipments.Export(),
+    };
 
-    public static NewTownsState Import(Godot.Collections.Dictionary data) =>
-        new(data.GetValueOrDefault("list", new Godot.Collections.Array()).Select(NewTownState.Import).OfType<NewTownState>().ToList());
+    public static NewTownsState Import(Godot.Collections.Dictionary data) => new(
+        data.GetValueOrDefault("list", new Godot.Collections.Array()).Select(NewTownState.Import).OfType<NewTownState>().ToList(),
+        ShipmentsState.Import(data.GetValueOrDefault("shipments", new Godot.Collections.Dictionary())));
 }
