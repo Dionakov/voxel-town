@@ -11,7 +11,7 @@ static func _static_init() -> void:
 	biomes = []
 	biomes.assign(Array(ResourceLoader.list_directory(base_dir)) \
 		.filter(func(file: String): return file.ends_with(".tres")) \
-		.map(func(file: String): return ResourceLoader.load(base_dir + "/" + file, "BiomeDefinition")))
+		.map(func(file: String): return ResourceLoader.load(base_dir + "/" + file)))
 	biomes.sort_custom(func(a: BiomeDefinition, b: BiomeDefinition) -> bool: return a.id < b.id)
 
 	_biomes_by_id = []
