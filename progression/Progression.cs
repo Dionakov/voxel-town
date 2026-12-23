@@ -70,7 +70,16 @@ public class Progression(IReadOnlyList<Stage> stages, Func<Goal, int> count)
                 _metGoals.Add(index);
             }
         }
-        if (_metGoals.Count < stage.Goals.Length)
+        if (_metGoals.Count == stage.Goals.Length)
+        {
+            FinishStage();
+        }
+    }
+
+    /// <summary>Without waiting for its goals.</summary>
+    public void FinishStage()
+    {
+        if (CurrentStage is not Stage stage)
             return;
         _stageIndex += 1;
         _metGoals.Clear();

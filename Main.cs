@@ -146,6 +146,7 @@ public partial class Main : Node3D
         TownScreens screens = new(GetNode("HUD"), _town, villagers, Player, items, _progression);
         Messages messages = new();
         GetNode("HUD").AddChild(messages);
+        AddChild(new DebugTown(_town, _progression, Player.Inventory, items, messages));
         GetNode("HUD").AddChild(new GoalsPanel(_progression, _town.Trade));
         _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
