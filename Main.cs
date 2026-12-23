@@ -46,8 +46,9 @@ public partial class Main : Node3D
         _timeOfDay = GetNode<TimeOfDay>("TimeOfDay");
         _firstPersonCamera = GetNode<FirstPersonCamera>("FirstPersonCamera");
         ItemCatalog items = ItemCatalog.Load();
-        GetNode<BlockInteractor>("Player/BlockInteractor").Setup(items);
-        GetNode<Villagers>("Villagers").Setup(World);
+        Villagers villagers = GetNode<Villagers>("Villagers");
+        villagers.Setup(World);
+        GetNode<BlockInteractor>("Player/BlockInteractor").Setup(items, villagers);
         // Children are ready before their parent: everything exists, nothing has started.
         WireTargetChanged();
         UpdateFog();
