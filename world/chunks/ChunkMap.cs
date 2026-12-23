@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -91,16 +92,7 @@ public class ChunkMap
         ChunkEntry? entry = _entries.GetValueOrDefault(chunkPosition);
         if (entry == null || !entry.HasData() || entry.Data.IsEmpty())
             return [];
-        List<Vector3I> positions = [];
-        Vector3I corner = WorldCoords.ChunkToBlock(chunkPosition);
-        entry.Data.Foreach((local, block) =>
-        {
-            if (wanted.Contains(block))
-            {
-                positions.Add(corner + local);
-            }
-        });
-        return positions;
+        return entry.Data.ListBlocks(wanted).Select(local => WorldCoords.ChunkToBlock(chunkPosition) + local).ToList();
     }
 
     /// <summary>
