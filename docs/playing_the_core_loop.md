@@ -13,6 +13,7 @@ Tick `StartFresh` on the Main node for a new world each time.
 | E | Bag and recipes |
 | T | Town: jobs and stock goals, the crews, the villagers, the buildings |
 | P | Designs: save the building you look at, place a copy, follow the construction sites |
+| M | Map: the town from above, to place designs on it |
 | R, up and down arrows | While placing a design: turn it, raise it, lower it |
 | H | Every key |
 | Esc | Close a screen, or pause: save, quit, settings |
@@ -42,6 +43,13 @@ Tick `StartFresh` on the Main node for a new world each time.
 2. Press P, choose "Home 1", change the planks into stone bricks if you like, and "Place it".
 3. Aim at the ground nearby and right click.
 4. Press V a few times, then T, and give those people the job of builder. Press K to go faster.
+
+## The map
+
+1. Press M. Move with the walking keys and zoom with the wheel. The world goes on while you look.
+2. White names are buildings that work, red ones miss something. Dots are people: yellow ones have nothing to do.
+3. Click a saved design, aim with the mouse and right click to have it built there. R turns it, left click cancels.
+4. Only what is loaded shows, and nothing higher than 120 blocks above you.
 
 ## Finding the slow point
 
@@ -197,6 +205,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | Land around a town flag | 128 blocks | `Radius` in `town/Town.cs` |
 | Goods for a town flag | 20 planks, 30 fiber, 10 nails | `crafting/data/town_flag.tres` |
 | Goods between towns | 40 per load, 3 blocks per second, half of the stock goal stays | `town/shipping/Shipments.cs` |
+| What the map shows | 20 to 240 blocks from top to bottom | `ui/screens/map/MapScreen.cs` |
 | Stage goals | 3, 5, 8, 12, 15, 20, 25, then 35 villagers | `progression/data/` |
 
 ## Taken from drafts that aren't approved

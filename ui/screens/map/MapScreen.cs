@@ -1,0 +1,114 @@
+using System;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>The town from above, to find one's way and to place designs. The world goes on meanwhile.</summary>
+public partial class MapScreen : GameScreen
+{
+    /// <summary>The camera hangs that far above the player, in blocks. Higher ground than that isn't shown.</summary>
+    private const float Height = 120.0f;
+    private const float Depth = 300.0f;
+    /// <summary>How much of the world fits from the top to the bottom of the window, in blocks.</summary>
+    private const float ClosestView = 20.0f;
+    private const float WidestView = 240.0f;
+    private const float FirstView = 70.0f;
+    private const float ZoomStep = 1.15f;
+    /// <summary>In parts of the view per second.</summary>
+    private const float PanSpeed = 0.8f;
+
+    private readonly Towns _towns;
+    private readonly DesignBook _designs;
+    private readonly DesignPlacer _placer;
+    private readonly Func<Vector3> _getPlayerPosition;
+    private readonly Camera3D _camera = new() { Projection = Camera3D.ProjectionType.Orthogonal, Size = FirstView, Far = Depth, RotationDegrees = new Vector3(-90.0f, 0.0f, 0.0f) };
+    private readonly Label _title = Widgets.Text(fontSize: Widgets.TitleFontSize);
+    private readonly Label _hint = Widgets.Text();
+    private readonly HBoxContainer _designButtons = new();
+    private readonly Aim _aim;
+    private Camera3D? _previousCamera;
+
+    protected override string ToggleAction => "toggle_map";
+
+    public MapScreen(Towns towns, DesignBook designs, DesignPlacer placer, Func<Vector3> getPlayerPosition)
+    {
+        _towns = towns;
+        _designs = designs;
+        _placer = placer;
+        _getPlayerPosition = getPlayerPosition;
+        _aim = new Aim(() => Visible, GetMouseRay, Depth);
+        Hide();
+        SetAnchorsPreset(LayoutPreset.FullRect);
+        Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
+        AddChild(_camera);
+        AddChild(new MapLabels(towns, _camera, getPlayerPosition));
+        PanelContainer bar = new();
+        bar.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide, margin: 12);
+        bar.GrowVertical = GrowDirection.Begin;
+        bar.AddChild(new VBoxContainer().Row(new HBoxContainer().Row(_title.Expand(), Widgets.Button("Close", Close)), _hint, _designButtons));
+        AddChild(bar);
+        placer.HintChanged += ShowHint;
+        placer.Placed += _ => ShowHint(null);
+    }
+
+    protected override void OnOpened()
+    {
+        _previousCamera = GetViewport().GetCamera3D();
+        _camera.GlobalPosition = _getPlayerPosition() + Height * Vector3.Up;
+        _camera.Environment = MakeClearAir();
+        _camera.MakeCurrent();
+        _title.Text = _towns.FindAt(WorldCoords.WorldToBlock(_getPlayerPosition())).Name;
+        ShowHint(null);
+        _designButtons.Clear();
+        _designButtons.Row([.. _designs.All.Select(design => Widgets.Button(design.Name, () => _placer.Start(design, _aim)))]);
+    }
+
+    protected override void OnClosed()
+    {
+        _placer.Stop();
+        _previousCamera?.MakeCurrent();
+    }
+
+    /// <summary>The same light, without the mist that hides the horizon.</summary>
+    private Godot.Environment? MakeClearAir()
+    {
+        Godot.Environment? air = (Godot.Environment?)_camera.GetWorld3D().Environment?.Duplicate();
+        if (air != null)
+        {
+            air.FogEnabled = false;
+        }
+        return air;
+    }
+
+    private void ShowHint(string? placing) => _hint.Text = placing ?? (_designs.All.Count == 0
+        ? "Move with the walking keys, zoom with the wheel. Save a building as a design to place it from here."
+        : "Move with the walking keys, zoom with the wheel. Choose a design to place it:");
+
+    public override void _GuiInput(InputEvent @event)
+    {
+        if (@event is not InputEventMouseButton { Pressed: true } click)
+            return;
+        float zoom = click.ButtonIndex switch
+        {
+            MouseButton.WheelUp => 1.0f / ZoomStep,
+            MouseButton.WheelDown => ZoomStep,
+            _ => 1.0f,
+        };
+        _camera.Size = Mathf.Clamp(_camera.Size * zoom, ClosestView, WidestView);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Visible)
+            return;
+        Vector2 move = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
+        _camera.GlobalPosition += _camera.Size * PanSpeed * (float)delta * new Vector3(move.X, 0.0f, move.Y);
+    }
+
+    private (Vector3 From, Vector3 Direction) GetMouseRay()
+    {
+        Vector2 mouse = GetViewport().GetMousePosition();
+        return (_camera.ProjectRayOrigin(mouse), _camera.ProjectRayNormal(mouse));
+    }
+}

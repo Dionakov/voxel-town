@@ -8,6 +8,9 @@ namespace VoxelTown;
 public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, Villagers villagers, WalkGrid grid)
 {
     private const string BedKey = "bed";
+    private const double SecondsBetweenChecks = 2.0;
+
+    private double _secondsToCheck;
 
     /// <summary>Null when every bed of a valid home is taken.</summary>
     public Vector3I? FindFreeBed() => ListFreeBeds().Cast<Vector3I?>().FirstOrDefault();
@@ -15,6 +18,19 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
     /// <summary>The ones of valid homes.</summary>
     public IEnumerable<Vector3I> ListFreeBeds() =>
         buildings.ListValid(BedKey).Except(villagers.All.Select(villager => villager.Bed).OfType<Vector3I>());
+
+    /// <summary>Gives free beds to those who have none: pioneers, and people whose bed was taken away.</summary>
+    public void Tick(double delta)
+    {
+        _secondsToCheck -= delta;
+        if (_secondsToCheck > 0.0)
+            return;
+        _secondsToCheck = SecondsBetweenChecks;
+        foreach (Villager villager in villagers.All.Where(villager => villager.Bed is not Vector3I bed || !buildings.IsThere(bed, BedKey)))
+        {
+            villager.Bed = FindFreeBed();
+        }
+    }
 
     /// <summary>Null if the person can be hired now.</summary>
     public string? ExplainRefusal(Person person)

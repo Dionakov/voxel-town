@@ -3,11 +3,9 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Holds a see-through copy of a design in front of the player, who turns it, moves it and puts it down as a construction site.</summary>
-public partial class DesignPlacer(World world, Player player, BlockInteractor interactor, Towns towns) : Node3D
+/// <summary>Holds a see-through copy of a design where the player aims, who turns it, moves it and puts it down as a construction site.</summary>
+public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor interactor, Towns towns) : Node3D
 {
-    /// <summary>In blocks: farther than a hand reaches, to see the whole building.</summary>
-    private const double AimDistance = 40.0;
     private static readonly Color Good = new(0.45f, 0.8f, 1.0f, 0.75f);
     private static readonly Color Bad = new(1.0f, 0.3f, 0.25f, 0.75f);
 
@@ -16,17 +14,23 @@ public partial class DesignPlacer(World world, Player player, BlockInteractor in
     public event Action<ConstructionSite>? Placed;
 
     private readonly MeshInstance3D _ghost = new() { Visible = false };
+    /// <summary>Null when the player looks at the place.</summary>
+    private Aim? _otherAim;
     private BuildingDesign? _design;
     private int _raise;
     private ConstructionSite? _aimed;
     private string? _problem;
 
+    private Aim Aim => _otherAim ?? playerAim;
+
     private static string CancelHint => $"{KeyNames.Get("break_block")}: cancel";
 
     public override void _Ready() => AddChild(_ghost);
 
-    public void Start(BuildingDesign design)
+    /// <param name="aim">Null to look at the place from where the player stands.</param>
+    public void Start(BuildingDesign design, Aim? aim = null)
     {
+        _otherAim = aim;
         _raise = 0;
         interactor.IsPaused = true;
         Hold(design);
@@ -43,7 +47,7 @@ public partial class DesignPlacer(World world, Player player, BlockInteractor in
 
     public override void _PhysicsProcess(double _delta)
     {
-        if (_design == null || !player.CanAct())
+        if (_design == null || !Aim.CanAct())
             return;
         if (Input.IsActionJustPressed(InputActions.BreakBlock))
         {
@@ -51,7 +55,7 @@ public partial class DesignPlacer(World world, Player player, BlockInteractor in
             return;
         }
         HandleMoveKeys(_design);
-        Aim(_design);
+        PointAt(_design);
         if (Input.IsActionJustPressed(InputActions.PlaceBlock) && _aimed != null && _problem == null)
         {
             ConstructionSite site = _aimed;
@@ -84,10 +88,10 @@ public partial class DesignPlacer(World world, Player player, BlockInteractor in
         _ghost.Mesh = GhostMesher.MeshBlocks(design.Blocks);
     }
 
-    private void Aim(BuildingDesign design)
+    private void PointAt(BuildingDesign design)
     {
-        Camera3D camera = player.Camera;
-        VoxelRaycast.Hit? hit = VoxelRaycast.Raycast(camera.GlobalPosition, -camera.GlobalBasis.Z, AimDistance, world.IsSolid);
+        (Vector3 from, Vector3 direction) = Aim.GetRay();
+        VoxelRaycast.Hit? hit = VoxelRaycast.Raycast(from, direction, Aim.Distance, world.IsSolid);
         ConstructionSite? aimed = hit is VoxelRaycast.Hit ground ? new ConstructionSite(FindOrigin(design, ground.Position), design) : null;
         if (aimed == _aimed)
             return;

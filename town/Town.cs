@@ -159,6 +159,7 @@ public class Town
     public void Tick(double delta)
     {
         Trade.Prices.Tick(delta);
+        Recruiter.Tick(delta);
         TickWork(delta);
         Arrivals.Tick(delta);
         Crews.Tick(delta);

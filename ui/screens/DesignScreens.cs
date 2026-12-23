@@ -23,7 +23,7 @@ public class DesignScreens
         screens.AddChild(designsScreen);
 
         designsScreen.CopyAsked += saveScreen.Show;
-        designsScreen.PlaceAsked += placer.Start;
+        designsScreen.PlaceAsked += design => placer.Start(design);
         saveScreen.Saved += design => say($"{design.Name} is saved. Press {KeyNames.Get("toggle_designs")} to build it again somewhere else");
         placer.HintChanged += hint.Say;
         placer.Placed += site => say($"{site.Design.Name} is planned. Press {KeyNames.Get("toggle_designs")} to follow it");
