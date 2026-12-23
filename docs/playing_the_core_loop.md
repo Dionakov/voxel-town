@@ -91,6 +91,29 @@ Tick `StartFresh` on the Main node for a new world each time.
 - **Outposts.** Resource nodes are often 40 to 80 blocks away. A chest beside one makes a miner go there.
 - **Time to the first villager without debug keys.** Nobody has timed it.
 
+## How long each stage takes
+
+Measured on 2026-12-23 by a script that played three new worlds from the first tree to the last stage, by the
+game's rules and without debug keys. The three worlds gave nearly the same times.
+
+| Stage | Minutes | What takes the time |
+|---|---|---|
+| Settle in | 3 | |
+| Open for trade | 10 to 12 | Wood and stone for the Trade Spot |
+| Camp | 27 or 28 | Making goods to sell for the first three villagers |
+| Village | 44 to 46 | Homes, and 1,000 Toxels per villager |
+| Daily bread | 5 to 9 | Its goals are nearly met when it starts |
+| Smithy | 12 to 17 | The first iron, then a smith |
+| Wheels | 24 to 26 | Villagers and their homes |
+| Comfort | 17 to 21 | Furniture for 8 homes |
+| **In all** | **about 2 h 30** | |
+
+The script never hesitates, looks around or gets lost, and it walks straight to ore that a player has to find
+first, so expect a person to need clearly longer. It chooses in the menus without opening them. It can't tell whether
+a screen is clear, whether a stage is fun, or what the frame rate is.
+
+No stage goal or price was changed after these games: no stage was far too slow or too fast.
+
 ## Numbers that are guesses
 
 | What | Now | Where to change it |
@@ -103,6 +126,9 @@ Tick `StartFresh` on the Main node for a new world each time.
 | Food in an apple, in a bread | 15 and 40 | `Food` in `items/data/` |
 | Goods for one bread | 1 wheat | `crafting/data/flour.tres` and `bread.tres` |
 | Items carried | 8 | `CarryCapacity` in `villagers/people/data/` |
+| Fiber, seeds and other extras kept | 100 of each, villagers throw away the rest | `MaxByproducts` in `town/work/StockGoals.cs` |
+| Rows of trees planted by woodcutters | 5 blocks apart, 12 to 32 from the chest | `town/work/FellTreesTask.cs` |
+| How far villagers look for a way | About 100 blocks around obstacles | `navigation/Pathfinder.cs` |
 | Distance from a chest | 48 blocks | `town/work/TownWork.cs` |
 | Room in a chest | 500 items | `town/storage/Chest.cs` |
 | Default stock goals | 20 to 40 | `DefaultGoal` in `town/work/data/` |

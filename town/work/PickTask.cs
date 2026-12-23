@@ -31,7 +31,7 @@ public partial class PickTask : WorkTask
         for (Vector3I? next = firstPlant; next is Vector3I plant && !worker.Load.IsFull;
             next = work.FindNearest(worker, worker.Walker.Cell, IsRipe, maxDistance: NextPlantDistance))
         {
-            yield return new GoStep(work.ListCellsAround(plant, worker.Walker.Cell, reachSideways: 2, reachUp: 5));
+            yield return new GoStep(plant, work.ListCellsAround(plant, worker.Walker.Cell, reachSideways: 2, reachUp: 5));
             yield return new WorkStep(plant, Seconds / worker.GetToolSpeed(ToolKind));
             BlockType type = BlockRegistry.GetType(work.Blocks.GetBlock(plant));
             if (IsRipe(type))

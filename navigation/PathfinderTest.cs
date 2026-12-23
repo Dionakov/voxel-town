@@ -45,6 +45,15 @@ public partial class PathfinderTest
     }
 
     [TestCase]
+    public void AFarGoalIsWorthALongerSearch()
+    {
+        WalkGrid grid = new(cell => cell.Y == 0 || (cell.X == 50 && cell.Y < 4 && Mathf.Abs(cell.Z) < 40), _ => false, _ => 1.0);
+        Vector3I goal = new(100, 1, 0);
+        AssertThat(new Pathfinder(grid).FindPath(new(0, 1, 0), goal, maxExplored: 4000) == null).IsTrue();
+        AssertThat(new Pathfinder(grid).FindPath(new(0, 1, 0), goal)!.Last()).IsEqual(goal);
+    }
+
+    [TestCase]
     public void WaterIsAvoidedWhenTheWayAroundIsShort()
     {
         AssertThat(CrossesPond(waterDepth: 2)).IsFalse();

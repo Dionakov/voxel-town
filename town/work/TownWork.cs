@@ -23,7 +23,6 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     public ErrandChoice FindErrand(Worker worker, Vector3I? bed)
     {
-        Vector3I cell = worker.Walker.Cell;
         if (worker.Tool != null && worker.GetToolSpeed(goals.GetToolKind(worker.Job)) == 1.0)
         {
             // Of another job: somebody else needs it.
@@ -35,11 +34,11 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         }
         if (!worker.Load.IsEmpty)
         {
-            return chests.FindNearest(cell, (position, chest) => chest.FreeSpace > 0 && IsFree(worker, position)) is Vector3I store
+            return FindChest(worker, chest => chest.FreeSpace > 0) is Vector3I store
                 ? new Errand("Carrying things to a chest", store, PutDown(worker, store), IsShared: true)
                 : ErrandChoice.None("No chest with room in reach");
         }
-        if (worker.Needs.IsHungry && chests.FindNearest(cell, (position, chest) => FindMeal(chest) != null && IsFree(worker, position)) is Vector3I larder)
+        if (worker.Needs.IsHungry && FindChest(worker, chest => FindMeal(chest) != null) is Vector3I larder)
             return new Errand("Eating", larder, Eat(worker, larder), IsShared: true);
         if (worker.Needs.IsTired && bed is Vector3I ownBed && IsFree(worker, ownBed))
             return new Errand("Sleeping", ownBed, Sleep(worker, ownBed));
@@ -54,14 +53,14 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     private Errand? FindToolErrand(Worker worker)
     {
         ToolKind kind = goals.GetToolKind(worker.Job);
-        return kind != ToolKind.None && chests.FindNearest(worker.Walker.Cell, (position, chest) => FindBetterTool(worker, kind, chest) != null && IsFree(worker, position)) is Vector3I toolbox
+        return kind != ToolKind.None && FindChest(worker, chest => FindBetterTool(worker, kind, chest) != null) is Vector3I toolbox
             ? new Errand("Fetching a tool", toolbox, FetchTool(worker, kind, toolbox), IsShared: true)
             : null;
     }
 
     /// <summary>Null when they have a cart, or when there's none to take.</summary>
     private Errand? FindCartErrand(Worker worker) =>
-        worker.Cart == null && worker.Job != Jobs.None && chests.FindNearest(worker.Walker.Cell, (position, chest) => FindCart(chest) != null && IsFree(worker, position)) is Vector3I store
+        worker.Cart == null && worker.Job != Jobs.None && FindChest(worker, chest => FindCart(chest) != null) is Vector3I store
             ? new Errand("Fetching a cart", store, FetchCart(worker, store), IsShared: true)
             : null;
 
@@ -119,6 +118,14 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         return BlockSearch.FindNearest(blocks, center, maxDistance, wanted, position => IsFree(worker, position) && (isGood?.Invoke(position) ?? true));
     }
 
+    /// <summary>The nearest chest that this villager can get to. Null if none will do.</summary>
+    public Vector3I? FindChest(Worker worker, Func<Chest, bool> willDo) =>
+        chests.FindNearest(worker.Walker.Cell, (position, chest) => willDo(chest) && IsFree(worker, position));
+
+    /// <summary>In all the chests that this villager can get to.</summary>
+    public int CountInReach(Worker worker, ItemDefinition item) =>
+        chests.All.Where(entry => IsFree(worker, entry.Key)).Sum(entry => entry.Value.CountOf(item));
+
     public Vector3I? FindStation(Worker worker, StringName blockKey) => ListStations(blockKey)
         .Where(position => IsFree(worker, position))
         .OrderBy(position => (position - worker.Walker.Cell).LengthSquared())
@@ -157,19 +164,19 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     public DigStep Dig(Vector3I target, ToolStats tool, bool keepsDrops = true) =>
         new(target, tool, new BlockDigger(new BlockBreaker(), items, random, blocks.GetBlock), blocks, keepsDrops ? Collect : null);
 
-    /// <summary>Into the worker's hands, and it counts as made.</summary>
+    /// <summary>Into the worker's hands, and it counts as made. What the town has too much of is thrown away.</summary>
     public void Collect(Worker worker, IReadOnlyList<ItemStack> stacks)
     {
-        worker.Load.Add(stacks);
-        foreach (ItemStack stack in stacks)
+        foreach (ItemStack stack in stacks.Where(stack => goals.IsWorthKeeping(stack.Item)))
         {
+            worker.Load.Add(stack.Item, stack.Count);
             production.AddMade(stack.Item.Id, stack.Count);
         }
     }
 
     private IEnumerable<Step> PutDown(Worker worker, Vector3I position)
     {
-        yield return new GoStep(ListCellsAround(position, worker.Walker.Cell));
+        yield return new GoStep(position, ListCellsAround(position, worker.Walker.Cell));
         yield return new WorkStep(position, seconds: 0.5);
         if (chests.Find(position) is Chest chest)
         {
@@ -179,7 +186,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     private IEnumerable<Step> FetchTool(Worker worker, ToolKind kind, Vector3I position)
     {
-        yield return new GoStep(ListCellsAround(position, worker.Walker.Cell));
+        yield return new GoStep(position, ListCellsAround(position, worker.Walker.Cell));
         yield return new WorkStep(position, seconds: 0.5);
         if (chests.Find(position) is Chest chest && FindBetterTool(worker, kind, chest) is ItemDefinition tool)
         {
@@ -190,7 +197,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     private IEnumerable<Step> FetchCart(Worker worker, Vector3I position)
     {
-        yield return new GoStep(ListCellsAround(position, worker.Walker.Cell));
+        yield return new GoStep(position, ListCellsAround(position, worker.Walker.Cell));
         yield return new WorkStep(position, seconds: 0.5);
         if (chests.Find(position) is Chest chest && FindCart(chest) is ItemDefinition cart)
         {
@@ -201,7 +208,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     private IEnumerable<Step> Eat(Worker worker, Vector3I position)
     {
-        yield return new GoStep(ListCellsAround(position, worker.Walker.Cell));
+        yield return new GoStep(position, ListCellsAround(position, worker.Walker.Cell));
         while (chests.Find(position) is Chest chest && FindMeal(chest) is ItemDefinition meal && worker.Needs.Food + meal.Food <= Needs.Max)
         {
             chest.Take(meal, 1);
@@ -213,7 +220,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     private IEnumerable<Step> Sleep(Worker worker, Vector3I bed)
     {
-        yield return new GoStep(ListCellsAround(bed, worker.Walker.Cell));
+        yield return new GoStep(bed, ListCellsAround(bed, worker.Walker.Cell));
         yield return new WorkStep(bed, SleepSeconds, isResting: true);
         worker.Needs.Sleep(isComfortable: buildings.Inspect(bed, BedKey)?.IsComfortable ?? false);
     }

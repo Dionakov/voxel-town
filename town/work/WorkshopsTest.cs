@@ -43,9 +43,40 @@ public class WorkshopsTest
     }
 
     [TestCase]
+    public void AChestOutOfReachDoesNotStopTheWorkshop()
+    {
+        AddChest(new Vector3I(-9, 6, 6), "wheat", 10);
+        _town.AddWorker("Miller");
+        _town.TickFor(seconds: 10.0);
+        AssertThat(Describe()).ContainsExactly("Ada: No wheat in the chests");
+        _town.Give("wheat", 10);
+        _town.TickFor(seconds: 40.0);
+        AssertThat(_town.CountStock("flour")).IsGreater(0);
+    }
+
+    [TestCase]
+    public void TheIngredientsCanBeInSeveralChests()
+    {
+        _town.Blocks.Set(Millstone, "furnace");
+        _town.Blocks.Set(Millstone + 2 * Vector3I.Back, "anvil");
+        AddChest(new Vector3I(6, 1, 6), "iron_ore", 1);
+        AddChest(new Vector3I(6, 1, -6), "iron_ore", 1);
+        AddChest(new Vector3I(-6, 1, -6), "coal", 1);
+        _town.AddWorker("Smith");
+        _town.TickFor(seconds: 60.0);
+        AssertThat(_town.Town.Production.CountMade("iron")).IsEqual(1);
+    }
+
+    [TestCase]
     public void NobodyWorksAtABed()
     {
         AssertThat(_town.Town.Workshops.Describe(Millstone, "bed")).IsEmpty();
+    }
+
+    private void AddChest(Vector3I cell, string itemId, int count)
+    {
+        _town.Blocks.Set(cell, Chests.BlockKey);
+        _town.Town.Chests.Find(cell)!.Add(TestContent.Items.Get(itemId), count);
     }
 
     private IReadOnlyList<string> Describe() => _town.Town.Workshops.Describe(Millstone, "millstone");
