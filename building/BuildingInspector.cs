@@ -22,7 +22,11 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
     public IEnumerable<Vector3I> ListValid(StringName specialBlock) =>
         fixtures.Find(specialBlock).Where(position => Inspect(position, specialBlock)?.IsValid ?? false);
 
-    /// <summary>Null if that block doesn't make a building. A building too far to be loaded is taken as valid.</summary>
+    /// <summary>The positions of the special blocks of comfortable buildings.</summary>
+    public IEnumerable<Vector3I> ListComfortable(StringName specialBlock) =>
+        fixtures.Find(specialBlock).Where(position => Inspect(position, specialBlock)?.IsComfortable ?? false);
+
+    /// <summary>Null if that block doesn't make a building. A building too far to be loaded is taken as valid, but not as comfortable.</summary>
     public BuildingReport? Inspect(Vector3I position, StringName specialBlock)
     {
         if (FindType(specialBlock) is not BuildingType type)
@@ -33,8 +37,9 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
         bool isFullyLoaded = blocks.IsLoaded(position);
         Room? room = Room.Find(position, GetLoadedBlock);
         if (!isFullyLoaded)
-            return new BuildingReport(type, []);
-        BuildingReport report = new(type, ListRules(type, room));
+            return new BuildingReport(type, [], []);
+        HashSet<StringName> present = room == null ? [] : room.Cells.Concat(room.Walls).Select(cell => GetType(cell).Key).ToHashSet();
+        BuildingReport report = new(type, [.. ListRoomRules(room), .. ListBlockRules(type.NeededBlocks, present)], ListBlockRules(type.ComfortBlocks, present).ToList());
         _reports[position] = report;
         return report;
 
@@ -57,17 +62,14 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
             .FirstOrDefault();
     }
 
-    private List<BuildingRule> ListRules(BuildingType type, Room? room)
-    {
-        List<BuildingRule> rules =
-        [
-            new("Closed by walls and a roof", room != null),
-            new("No bare ground on the floor", room != null && room.Floor.All(cell => GetType(cell).Ground == GroundKind.None)),
-        ];
-        HashSet<StringName> present = room == null ? [] : room.Cells.Concat(room.Walls).Select(cell => GetType(cell).Key).ToHashSet();
-        rules.AddRange(type.NeededBlocks.Select(key => new BuildingRule(BlockRegistry.GetByKey(key).Name, present.Contains(key))));
-        return rules;
-    }
+    private IEnumerable<BuildingRule> ListRoomRules(Room? room) =>
+    [
+        new("Closed by walls and a roof", room != null),
+        new("No bare ground on the floor", room != null && room.Floor.All(cell => GetType(cell).Ground == GroundKind.None)),
+    ];
+
+    private static IEnumerable<BuildingRule> ListBlockRules(IEnumerable<StringName> keys, IReadOnlySet<StringName> present) =>
+        keys.Select(key => new BuildingRule(BlockRegistry.GetByKey(key).Name, present.Contains(key)));
 
     private BlockType GetType(Vector3I cell) => BlockRegistry.GetType(blocks.GetBlock(cell));
 }

@@ -29,6 +29,7 @@ public partial class BuildingScreen(BuildingInspector inspector, Workshops works
         [
             Description(report.Type.Description),
             .. report.Rules.Select(rule => Widgets.Text($"{(rule.IsMet ? "OK" : "Missing")}:  {rule.Text}", color: rule.IsMet ? Widgets.Good : Widgets.Bad)),
+            .. report.Comforts.Select(comfort => Widgets.Text($"{(comfort.IsMet ? "OK" : "For comfort")}:  {comfort.Text}", color: comfort.IsMet ? Widgets.Good : Widgets.Muted)),
             Widgets.Text(report.IsValid ? $"Ready to use. Press {KeyNames.Get("toggle_designs")} to save it as a design." : "Not in use until nothing is missing."),
             .. workshops.Describe(_position, _specialBlock).Select(line => Widgets.Paragraph(line)),
         ]);
