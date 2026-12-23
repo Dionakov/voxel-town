@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CoralReef" format=3]
+
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/coral_reef.gd" id="1_landmark"]
+
+[resource]
+script = ExtResource("1_landmark")
+name = "Coral reef"
+biomes = Array[String](["Jungle", "Savanna", "Desert", "Red canyon", "Blossom grove"])
+weight = 5.0
+reach = 14
+clear_radius = 8
