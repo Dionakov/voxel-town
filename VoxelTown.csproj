@@ -3,6 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <!-- A type without ? is never null. Fields and properties set by the scene or in _Ready() say "= null!". -->
     <Nullable>enable</Nullable>
+    <WarningsAsErrors>nullable</WarningsAsErrors>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <!-- Numbers print as 1.5 in every country, like GDScript does. -->
     <InvariantGlobalization>true</InvariantGlobalization>
