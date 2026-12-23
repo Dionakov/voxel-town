@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://items/icons/block_tiles.png" id="1_sheet"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="2_item"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("1_sheet")
+region = Rect2(128, 1408, 128, 128)
+
+[resource]
+script = ExtResource("2_item")
+id = &"flower_blue"
+display_name = "Blue flower"
+icon = SubResource("AtlasTexture_icon")
