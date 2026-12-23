@@ -40,7 +40,16 @@ func add_landmarks_to(plan: ColumnPlan) -> void:
 			if _is_within(plan, center, site.landmark.reach + TreePlacer.REACH):
 				plan.landmarks.append(site)
 			if _is_within(plan, center, site.landmark.reach):
-				_add_blocks(plan, get_landmark_or_null(cell))
+				var landmark: LandmarkPlan = get_landmark_or_null(cell)
+				_add_nodes(plan, landmark)
+				_add_blocks(plan, landmark)
+
+func _add_nodes(plan: ColumnPlan, landmark: LandmarkPlan) -> void:
+	for anchor: Vector3i in landmark.node_anchors:
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = hash(anchor)
+		plan.landmark_nodes.append(_nodes.plan_rich_node(anchor, rng))
+		plan.lowest_non_stone = mini(plan.lowest_non_stone, anchor.y)
 
 func _add_blocks(plan: ColumnPlan, landmark: LandmarkPlan) -> void:
 	for block: Vector3i in landmark.blocks:

@@ -20,6 +20,9 @@ const CENTER_WEIGHT_BY_PURITY: PackedFloat32Array = [50.0, 40.0, 10.0]
 const FAR_WEIGHT_BY_PURITY: PackedFloat32Array = [20.0, 45.0, 35.0]
 const FAR_BLOCKS_FROM_CENTER: float = 1000.0
 
+## The rest of the rich nodes have normal purity.
+const RICH_PURE_CHANCE: float = 0.3
+
 const _CELL_SALT: int = 0x0de5
 const _STARTER_SALT: int = 0x57a7
 
@@ -82,6 +85,13 @@ func draw_and_get_anchors_in_chunk(canvas: ChunkCanvas, chunk_start: Vector3i, n
 		for cell: Vector3i in NodeFootprint.get_cells(local_anchor):
 			canvas.force_put(cell, node.block_id if cell == local_anchor else BlockRegistry.NODE_FILLER_ID)
 	return local_anchors
+
+## For the ore of a landmark: any kind, never impure.
+func plan_rich_node(anchor: Vector3i, rng: RandomNumberGenerator) -> NodePlan:
+	var kinds: Array = _block_ids_by_kind_and_purity.keys()
+	var kind: StringName = kinds[rng.randi_range(0, kinds.size() - 1)]
+	var purity: int = ResourceNodeType.Purity.PURE if rng.randf() < RICH_PURE_CHANCE else ResourceNodeType.Purity.NORMAL
+	return NodePlan.new(anchor, _block_ids_by_kind_and_purity[kind][purity])
 
 func plan_node_or_null(cell: Vector2i) -> NodePlan:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
