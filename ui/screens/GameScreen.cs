@@ -7,6 +7,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class GameScreen : Control
 {
+    private GameScreen? _previous;
+
     /// <summary>The key that opens it. Empty for a screen that a block opens.</summary>
     protected virtual string ToggleAction => "";
 
@@ -39,10 +41,27 @@ public partial class GameScreen : Control
         OnOpened();
     }
 
+    /// <summary>Closing it goes back to the previous screen, which only hides.</summary>
+    public void OpenOver(GameScreen previous)
+    {
+        previous.Hide();
+        _previous = previous;
+        Open();
+    }
+
     public void Close()
     {
         Hide();
-        Input.MouseMode = Input.MouseModeEnum.Captured;
         OnClosed();
+        GameScreen? previous = _previous;
+        _previous = null;
+        if (previous != null)
+        {
+            previous.Open();
+        }
+        else
+        {
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+        }
     }
 }
