@@ -1,9 +1,16 @@
 @tool
 class_name BiomeDefinition extends Resource
 
+## Unique, but gaps are fine: a biome can be removed by deleting its file.
 @export var id: int
-@export var biome_value: int
+## Row of TerrainShape's biome grid, from mountains (0) to lowlands (3).
+@export_range(0, 3) var landform: int
+## Columns of the grid in that row, from frozen (0) to hot (4). Empty = every column no other
+## biome claims: exactly one biome per landform must leave it empty.
+@export var climates: Array[int] = []
 @export var name: String
+## The world center is placed in one of these.
+@export var is_good_start: bool = false
 @export var height_curve: Curve
 ## Optional. How much of height_curve applies, from the biome's border (0) to its core (1);
 ## the rest is edge_height. Lets a tall biome meet a flat one without a cliff. Null = all of it.
@@ -47,12 +54,12 @@ func _build_column_templates_with(surface_id: int, below_id: int) -> Array[Packe
 		templates.append(column)
 	return templates
 
-## at_biome_value: the column's biome value, which tells how deep inside this biome it is.
-func get_height(raw_height_noise: float, at_biome_value: float) -> float:
+## at_landform: the column's landform value, which tells how deep inside this biome it is.
+func get_height(raw_height_noise: float, at_landform: float) -> float:
 	var height: float = height_curve.sample(raw_height_noise)
 	if rise_curve == null:
 		return height
-	var core: float = clampf(1.0 - absf(at_biome_value - biome_value) * 2.0, 0.0, 1.0)
+	var core: float = clampf(1.0 - absf(at_landform - landform) * 2.0, 0.0, 1.0)
 	return lerpf(edge_height, height, rise_curve.sample(core))
 
 ## Everything below this y is stone.

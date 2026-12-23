@@ -17,19 +17,16 @@ func test_chunks_match_the_baseline() -> void:
 		.is_empty()
 
 
-## Spawn area, a starter node (iron, anchor at 35, 66, 7) and a mountain area with rock, snow
-## and the tree line.
+## The world center, then single columns far apart, to meet most biomes.
 static func build_positions() -> Array[Vector3i]:
 	var positions: Array[Vector3i] = []
 	for z: int in range(-2, 2):
 		for x: int in range(-2, 2):
 			for y: int in range(2, 8):
 				positions.append(Vector3i(x, y, z))
-	for y: int in range(3, 6):
-		positions.append(Vector3i(2, y, 0))
-	for z: int in range(5, 9):
-		for x: int in range(-50, -46):
-			for y: int in range(3, 9):
+	for z: int in range(-60, 61, 30):
+		for x: int in range(-60, 61, 30):
+			for y: int in range(1, 9):
 				positions.append(Vector3i(x, y, z))
 	return positions
 
