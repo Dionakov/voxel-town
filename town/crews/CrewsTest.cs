@@ -110,6 +110,20 @@ public class CrewsTest
     }
 
     [TestCase]
+    public void SomebodyKeepsTheirToolForAJobWithoutOne()
+    {
+        CrewType foodCrew = _crews.Types.Single(crew => crew.Jobs.Contains("Farmer"));
+        Villager worker = _town.AddWorker("Farmer");
+        worker.Worker.ChangeTool(TestContent.Items.Get("iron_hoe"));
+        worker.Worker.ChangeJob("Miller", foodCrew.Id);
+        TickFor(seconds: 1.0);
+        AssertThat(worker.Worker.Tool != null).IsTrue();
+        worker.Worker.ChangeJob("Miller");
+        TickFor(seconds: 1.0);
+        AssertThat(worker.Worker.Tool == null).IsTrue();
+    }
+
+    [TestCase]
     public void ASaveKeepsTheCrew()
     {
         WorkerState state = AddMember().Worker.GetState();
