@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="StrataBiome" format=3]
+
+[ext_resource type="Script" path="res://world/generation/biomes/strata_biome.gd" id="1_strata_biome"]
+[ext_resource type="Resource" path="res://blocks/data/red_sand.tres" id="2_red_sand"]
+[ext_resource type="Script" path="res://blocks/block_type.gd" id="3_block_type"]
+[ext_resource type="Resource" path="res://blocks/data/dead_bush.tres" id="4_dead_bush"]
+[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="sp"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/cactus.tres" id="cactus"]
+
+[sub_resource type="Curve" id="Curve_height"]
+_limits = [70.0, 120.0, -0.7, 0.8]
+_data = [Vector2(-0.7, 70), 0.0, 0.0, 0, 0, Vector2(-0.15, 78), 0.0, 0.0, 0, 0, Vector2(0.05, 108), 0.0, 0.0, 0, 0, Vector2(0.8, 120), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_rise"]
+_limits = [0.0, 1.0, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2, 0), 0.0, 0.0, 0, 0, Vector2(0.6, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_height"]
+frequency = 0.008
+fractal_octaves = 3
+
+[resource]
+script = ExtResource("1_strata_biome")
+step_height = 7
+id = 15
+landform = 0
+climates = Array[int]([4])
+name = "Mesa"
+height_curve = SubResource("Curve_height")
+rise_curve = SubResource("Curve_rise")
+edge_height = 88.0
+surface_block = ExtResource("2_red_sand")
+below_block = ExtResource("2_red_sand")
+below_block_layers = 2
+height_noise = SubResource("FastNoiseLite_height")
+tree_density = 0.06
+tree_species = Array[ExtResource("sp")]([ExtResource("cactus")])
+weight_by_node_kind = Dictionary[StringName, int]({
+&"coal": 25,
+&"iron": 25,
+&"copper": 25,
+&"limestone": 25
+})
+ground_plants = Dictionary[ExtResource("3_block_type"), float]({
+ExtResource("4_dead_bush"): 0.015
+})
