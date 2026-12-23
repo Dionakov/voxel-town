@@ -1,0 +1,273 @@
+using System.Collections.Generic;
+using System;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>
+/// The work is delegated:
+/// - ChunkMap: the chunk entries, and block access across chunks
+/// - ChunkStreamer: which chunks should exist around the focus
+/// - ChunkQueue: the jobs, run on worker threads
+/// - ChunkPresenter (the "Chunks" child): finished jobs -> meshes, collision and nodes
+/// World doesn't know the player: Main gives it a focus with Start(), SetFocusChunk() and
+/// SetFocusDirection().
+/// </summary>
+[GlobalClass]
+public partial class World : Node3D
+{
+    /// <summary>In chunks. Covers Terrain.MAX_SURFACE_HEIGHT plus a tree on top.</summary>
+    public const int WorldHeight = 9;
+
+    [Signal]
+    public delegate void AreaLoadingEventHandler();
+    /// <summary>The focus chunk and the one below it are ready.</summary>
+    [Signal]
+    public delegate void AreaReadyEventHandler(World world);
+    public event Action<Dictionary<ChunkJobType, double>, Dictionary<ChunkJobType, double>> JobStats;
+
+    /// <summary>In chunks.</summary>
+    [Export]
+    public int LoadRadius { get; set; } = 8;
+    /// <summary>
+    /// Chunks are unloaded this many chunks beyond LoadRadius (hysteresis: stepping back and forth
+    /// across a border doesn't unload and reload a row each time).
+    /// </summary>
+    [Export]
+    public int UnloadRadiusDelta { get; set; } = 2;
+    /// <summary>
+    /// How much the look direction reorders loading: a chunk straight behind loads with chunks
+    /// (1 + this) times farther ahead. 0 = nearest first.
+    /// </summary>
+    [Export(PropertyHint.Range, "0.0,3.0,0.1")]
+    public double LookDirectionWeight { get; set; } = 1.0;
+
+    [ExportGroup("Debug")]
+    [Export]
+    public bool UseThreads { get; set; } = true; // Off: chunk jobs run on the main thread. Use it to tell a race from an ordinary logic bug.
+    /// <summary>Added at the end of every chunk job, to make races likely (try 300). Keep at 0 to play.</summary>
+    [Export]
+    public int ArtificialJobDelayMs { get; set; }
+    /// <summary>
+    /// Main-thread time per frame for applying finished jobs (add_child, first use of collision).
+    /// At least one result is applied per frame.
+    /// </summary>
+    [Export]
+    public int ApplyBudgetUsec { get; set; } = 2000;
+    [Export]
+    public int ScanBudgetUsec { get; set; } = 1500;
+
+    public bool IsLoading
+    {
+        get;
+        set
+        {
+            if (value == field)
+                return;
+
+            field = value;
+            if (value)
+            {
+                EmitSignal(SignalName.AreaLoading);
+            }
+            else
+            {
+                EmitSignal(SignalName.AreaReady, this);
+            }
+        }
+    }
+
+    public TerrainGenerator TerrainGenerator { get; set; }
+    public int TerrainSeed { get; set; }
+    private readonly ChunkMap _map = new();
+    private readonly ChunkQueue _queue = new();
+    private ChunkStreamer _streamer;
+    private ChunkPresenter _presenter;
+    /// <summary>The streamer's center only follows its column.</summary>
+    private Vector3I _focusChunk;
+
+    public World()
+    {
+        _queue.JobStats += (averageDurationUsPerType, completedPerSecondPerType) =>
+            JobStats?.Invoke(averageDurationUsPerType, completedPerSecondPerType);
+    }
+
+    public override void _Ready()
+    {
+        // Exported values are assigned after the constructor(), so anything that reads them goes here.
+        // The generator waits for Setup(): the seed comes from the save.
+        _queue.UseThreads = UseThreads;
+        _queue.ArtificialDelayMs = ArtificialJobDelayMs;
+        _presenter = new ChunkPresenter(_map);
+        AddChild(_presenter);
+        Performance.AddCustomMonitor("Loaded chunks", Callable.From(() => CountChunks().WithNode));
+        Performance.AddCustomMonitor("Jobs in flight", Callable.From(() => _queue.GetRunningCount()));
+        Performance.AddCustomMonitor("Pending jobs", Callable.From(() => _queue.GetPendingCount()));
+    }
+
+    public override void _ExitTree()
+    {
+        // Running tasks still use our jobs and the generator: wait for them before we're freed.
+        _queue.WaitForAll();
+    }
+
+    /// <summary>Call once, before Start(), GetSpawnPosition() and GetBiome().</summary>
+    public void Setup(int newTerrainSeed, Dictionary<Vector3I, Dictionary<int, int>> edits)
+    {
+        TerrainSeed = newTerrainSeed;
+        TerrainGenerator = new TerrainGenerator(TerrainSeed);
+        _map.SetEdits(edits);
+        _streamer = new ChunkStreamer(_map, _queue, TerrainGenerator, LoadRadius, LoadRadius + UnloadRadiusDelta, WorldHeight, LookDirectionWeight);
+    }
+
+    /// <summary>For saving. Don't modify it.</summary>
+    public Dictionary<Vector3I, Dictionary<int, int>> GetEdits() => _map.GetEdits();
+
+    public int GetEditRevision() => _map.GetEditRevision();
+
+    /// <summary>Behind the loading screen, so the first scan isn't spread over frames.</summary>
+    public void Start(Vector3I focusBlockPosition)
+    {
+        if (_streamer == null)
+        {
+            GD.PushError("World.start() called before World.setup()");
+            return;
+        }
+        _focusChunk = WorldCoords.BlockToChunk(focusBlockPosition);
+        IsLoading = true;
+        _streamer.Start(_focusChunk);
+        _streamer.ContinueScan(1 << 62);
+    }
+
+    public void SetFocusChunk(Vector3I chunkPosition)
+    {
+        _focusChunk = chunkPosition;
+        Vector3I center = _streamer.GetCenter();
+        if (center.X != chunkPosition.X || center.Z != chunkPosition.Z)
+        {
+            _streamer.MoveTo(chunkPosition);
+        }
+        if (!IsAreaReady())
+        {
+            IsLoading = true;
+        }
+    }
+
+    /// <summary>Chunks in front of direction load first. Cheap to call every frame.</summary>
+    public void SetFocusDirection(Vector3 direction)
+    {
+        if (_streamer != null)
+        {
+            _streamer.SetLookDirection(direction);
+        }
+    }
+
+    /// <summary>Uses the generator, not the chunks, so it works before anything is loaded.</summary>
+    public Vector3I GetSpawnPosition(Vector2I column) =>
+        new Vector3I(column.X, 1 + TerrainGenerator.GetSurfaceHeight(column.X, column.Y), column.Y);
+
+    public BiomeDefinition GetBiome(Vector3I blockPosition) =>
+        TerrainGenerator.GetBiome(blockPosition.X, blockPosition.Z);
+
+    /// <summary>Returns air outside the loaded chunks.</summary>
+    public int GetBlock(Vector3I blockPosition) => _map.GetBlock(blockPosition);
+
+    /// <summary>
+    /// Returns false (and changes nothing) if the block's chunk isn't loaded.
+    /// That's normal gameplay (e.g. building above the world), not an error.
+    /// </summary>
+    public bool SetBlock(Vector3I blockPosition, int blockId) => _map.SetBlock(blockPosition, blockId);
+
+    /// <summary>Leaves whatever fills the empty space: air, or water next to water. Returns false like SetBlock().</summary>
+    public bool RemoveBlock(Vector3I blockPosition) => _map.RemoveBlock(blockPosition);
+
+    public Vector3I? FindNodeAnchor(Vector3I blockPosition) => NodeFootprint.FindAnchor(blockPosition, GetBlock);
+
+    public Boulder FindBoulder(Vector3I anchor) => _presenter.FindBoulder(anchor);
+
+    public Vector3I FindNearestNodeAnchor(Vector3I blockPosition) =>
+        TerrainGenerator.FindNearestNodeAnchor(blockPosition.X, blockPosition.Z);
+
+    public bool IsSolid(Vector3I blockPosition) => BlockRegistry.GetType(GetBlock(blockPosition)).IsSolid;
+
+    public bool IsWater(Vector3I blockPosition) => GetBlock(blockPosition) == BlockRegistry.WaterId;
+
+    /// <summary>What the player can aim at: solid blocks and plants.</summary>
+    public bool IsTargetable(Vector3I blockPosition)
+    {
+        int blockId = GetBlock(blockPosition);
+        return BlockRegistry.GetType(blockId).IsSolid || BlockRegistry.IsPlant(blockId);
+    }
+
+    /// <summary>Debug and tests: the entry at this chunk position, or null.</summary>
+    public ChunkEntry GetChunkEntry(Vector3I chunkPosition) => _map.GetEntry(chunkPosition);
+
+    public readonly record struct QueueStats(int Pending, int Running, int WaitingToApply)
+    {
+        public bool IsIdle => Pending + Running + WaitingToApply == 0;
+    }
+
+    public QueueStats GetQueueStats()
+    {
+        return new QueueStats(_queue.GetPendingCount(), _queue.GetRunningCount(), _presenter.GetWaitingCount());
+    }
+
+    public readonly record struct ChunkCounts(int Entries, int WithData, int WithNode, Dictionary<string, int> CountByState);
+
+    /// <summary>Walks every entry: call it on demand, not every frame.</summary>
+    public ChunkCounts CountChunks()
+    {
+        Dictionary<string, int> states = [];
+        int withData = 0;
+        int withNode = 0;
+        foreach (ChunkEntry entry in _map.GetEntries())
+        {
+            string stateName = Enum.GetNames<ChunkState>()[(int)entry.State];
+            states[stateName] = states.GetValueOrDefault(stateName, 0) + 1;
+            if (entry.HasData())
+            {
+                withData += 1;
+            }
+            if (entry.Node != null)
+            {
+                withNode += 1;
+            }
+        }
+        return new ChunkCounts(_map.Size(), withData, withNode, states);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_streamer == null)
+            return;
+        _streamer.ContinueScan(ScanBudgetUsec);
+        _presenter.AddResults(_queue.GetCompleted(delta));
+        _presenter.Apply(ApplyBudgetUsec);
+        foreach (ChunkEntry entry in _map.TakeDirty())
+        {
+            _queue.RemeshChunk(entry);
+        }
+    }
+
+    public override void _PhysicsProcess(double _delta)
+    {
+        if (IsLoading && IsAreaReady())
+        {
+            IsLoading = false;
+        }
+    }
+
+    /// <summary>
+    /// The focus chunk and the one below have collision. Outside the world's layers, the nearest
+    /// layer counts: above the top there's nothing to stand on, below the bottom the player falls
+    /// (and Main respawns them) instead of being frozen.
+    /// </summary>
+    private bool IsAreaReady()
+    {
+        int layer = Mathf.Clamp(_focusChunk.Y, 0, WorldHeight - 1);
+        Vector3I chunkPosition = new Vector3I(_focusChunk.X, layer, _focusChunk.Z);
+        if (!_map.IsReady(chunkPosition))
+            return false;
+        return layer == 0 || _map.IsReady(chunkPosition + Vector3I.Down);
+    }
+}
