@@ -1,10 +1,36 @@
+using System;
 using Godot;
 
 namespace VoxelTown;
 
+/// <summary>Hides the world while it loads, with something useful to read.</summary>
 public partial class LoadingScreen : CanvasLayer
 {
+    private const float TipWidth = 700.0f;
+    private const int Separation = 16;
+    private static readonly Color BackgroundColor = new(0.09f, 0.1f, 0.12f);
+
+    private readonly Label _tip = Widgets.Paragraph("", color: Widgets.Muted);
+
     public int LoadingStartTimeUs { get; set; }
+
+    public override void _Ready()
+    {
+        ColorRect background = new() { Color = BackgroundColor };
+        background.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _tip.CustomMinimumSize = new Vector2(TipWidth, 0.0f);
+        _tip.HorizontalAlignment = HorizontalAlignment.Center;
+        Label title = Widgets.Text("Loading the world...", Widgets.TitleFontSize);
+        title.HorizontalAlignment = HorizontalAlignment.Center;
+        VBoxContainer texts = new VBoxContainer().Row(title, _tip);
+        texts.AddThemeConstantOverride("separation", Separation);
+        CenterContainer center = new() { Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres") };
+        center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        center.AddChild(texts);
+        AddChild(background);
+        AddChild(center);
+        ShowTip();
+    }
 
     /// <summary>No screen opens behind it: pausing the game would stop the loading.</summary>
     public override void _Input(InputEvent @event)
@@ -24,6 +50,25 @@ public partial class LoadingScreen : CanvasLayer
     private void OnWorldLoading()
     {
         LoadingStartTimeUs = (int)(long)Time.GetTicksUsec();
+        ShowTip();
         Show();
     }
+
+    private void ShowTip()
+    {
+        string[] tips = ListTips();
+        _tip.Text = tips[Random.Shared.Next(tips.Length)];
+    }
+
+    private static string[] ListTips() =>
+    [
+        $"Press {KeyNames.Get("toggle_keys")} to see every key.",
+        "Villagers only use what is in a chest. Goods in your bag don't count.",
+        "Right click a villager to see how they are, and to change their job.",
+        $"Press {KeyNames.Get("toggle_town")} to see what your town makes, and what it uses.",
+        "Selling many of the same item lowers its price. It goes back up with time.",
+        "Hungry or tired villagers work more slowly. Keep food in the chests.",
+        $"Save a building as a design with {KeyNames.Get("toggle_designs")}, and villagers can build it again.",
+        "A home is a closed room with a bed, a table, a chair and a door.",
+    ];
 }
