@@ -13,6 +13,8 @@ var lowest_non_stone: int = Terrain.MAX_SURFACE_HEIGHT
 var max_height: int
 var nodes: Array[NodePlacer.NodePlan] = []
 var trees: Array[TreePlacer.TreePlan] = []
+var cave_bubbles: Array[CavePlacer.Bubble] = []
+var cave_nodes: Array[NodePlacer.NodePlan] = []
 ## Block id by column index, instead of the surface block.
 var ground_patches: Dictionary[int, int] = {}
 ## Block id by column index, on top of the surface block.
