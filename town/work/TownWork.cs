@@ -23,7 +23,6 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     public ErrandChoice FindErrand(Worker worker, Vector3I? bed)
     {
-        Vector3I cell = worker.Walker.Cell;
         if (worker.Tool != null && worker.GetToolSpeed(goals.GetToolKind(worker.Job)) == 1.0)
         {
             // Of another job: somebody else needs it.
@@ -35,11 +34,11 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         }
         if (!worker.Load.IsEmpty)
         {
-            return chests.FindNearest(cell, (position, chest) => chest.FreeSpace > 0 && IsFree(worker, position)) is Vector3I store
+            return FindChest(worker, chest => chest.FreeSpace > 0) is Vector3I store
                 ? new Errand("Carrying things to a chest", store, PutDown(worker, store), IsShared: true)
                 : ErrandChoice.None("No chest with room in reach");
         }
-        if (worker.Needs.IsHungry && chests.FindNearest(cell, (position, chest) => FindMeal(chest) != null && IsFree(worker, position)) is Vector3I larder)
+        if (worker.Needs.IsHungry && FindChest(worker, chest => FindMeal(chest) != null) is Vector3I larder)
             return new Errand("Eating", larder, Eat(worker, larder), IsShared: true);
         if (worker.Needs.IsTired && bed is Vector3I ownBed && IsFree(worker, ownBed))
             return new Errand("Sleeping", ownBed, Sleep(worker, ownBed));
@@ -54,14 +53,14 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     private Errand? FindToolErrand(Worker worker)
     {
         ToolKind kind = goals.GetToolKind(worker.Job);
-        return kind != ToolKind.None && chests.FindNearest(worker.Walker.Cell, (position, chest) => FindBetterTool(worker, kind, chest) != null && IsFree(worker, position)) is Vector3I toolbox
+        return kind != ToolKind.None && FindChest(worker, chest => FindBetterTool(worker, kind, chest) != null) is Vector3I toolbox
             ? new Errand("Fetching a tool", toolbox, FetchTool(worker, kind, toolbox), IsShared: true)
             : null;
     }
 
     /// <summary>Null when they have a cart, or when there's none to take.</summary>
     private Errand? FindCartErrand(Worker worker) =>
-        worker.Cart == null && worker.Job != Jobs.None && chests.FindNearest(worker.Walker.Cell, (position, chest) => FindCart(chest) != null && IsFree(worker, position)) is Vector3I store
+        worker.Cart == null && worker.Job != Jobs.None && FindChest(worker, chest => FindCart(chest) != null) is Vector3I store
             ? new Errand("Fetching a cart", store, FetchCart(worker, store), IsShared: true)
             : null;
 
@@ -118,6 +117,14 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         HashSet<BlockId> wanted = BlockRegistry.BlockTypes.Where(isWanted).Select(type => type.Id).ToHashSet();
         return BlockSearch.FindNearest(blocks, center, maxDistance, wanted, position => IsFree(worker, position) && (isGood?.Invoke(position) ?? true));
     }
+
+    /// <summary>The nearest chest that this villager can get to. Null if none will do.</summary>
+    public Vector3I? FindChest(Worker worker, Func<Chest, bool> willDo) =>
+        chests.FindNearest(worker.Walker.Cell, (position, chest) => willDo(chest) && IsFree(worker, position));
+
+    /// <summary>In all the chests that this villager can get to.</summary>
+    public int CountInReach(Worker worker, ItemDefinition item) =>
+        chests.All.Where(entry => IsFree(worker, entry.Key)).Sum(entry => entry.Value.CountOf(item));
 
     public Vector3I? FindStation(Worker worker, StringName blockKey) => ListStations(blockKey)
         .Where(position => IsFree(worker, position))

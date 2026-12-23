@@ -55,6 +55,19 @@ public class WorkshopsTest
     }
 
     [TestCase]
+    public void TheIngredientsCanBeInSeveralChests()
+    {
+        _town.Blocks.Set(Millstone, "furnace");
+        _town.Blocks.Set(Millstone + 2 * Vector3I.Back, "anvil");
+        AddChest(new Vector3I(6, 1, 6), "iron_ore", 1);
+        AddChest(new Vector3I(6, 1, -6), "iron_ore", 1);
+        AddChest(new Vector3I(-6, 1, -6), "coal", 1);
+        _town.AddWorker("Smith");
+        _town.TickFor(seconds: 60.0);
+        AssertThat(_town.Town.Production.CountMade("iron")).IsEqual(1);
+    }
+
+    [TestCase]
     public void NobodyWorksAtABed()
     {
         AssertThat(_town.Town.Workshops.Describe(Millstone, "bed")).IsEmpty();

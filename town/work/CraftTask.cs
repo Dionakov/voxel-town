@@ -25,30 +25,37 @@ public partial class CraftTask : WorkTask
             return ErrandChoice.None(work.ExplainNoStation(worker, Station));
         foreach (Recipe recipe in Recipes)
         {
-            if (work.Chests.FindNearest(worker.Walker.Cell, (position, content) => !worker.OutOfReach.Contains(position) && CountBatches(recipe, work.Items, content.CountOf) > 0) is Vector3I source)
-                return new Errand($"Making {Name.ToLower()}", station, Craft(worker, work, recipe, source, station));
+            if (CountBatches(recipe, work.Items, item => work.CountInReach(worker, item)) > 0)
+                return new Errand($"Making {Name.ToLower()}", station, Craft(worker, work, recipe, station));
         }
         string missing = string.Join(" and ", Recipes[0].Ingredients.Select(ingredient => work.Items.Get(ingredient.ItemId).DisplayName.ToLower()));
         return ErrandChoice.None($"No {missing} in the chests");
     }
 
-    private IEnumerable<Step> Craft(Worker worker, TownWork work, Recipe recipe, Vector3I source, Vector3I station)
+    private IEnumerable<Step> Craft(Worker worker, TownWork work, Recipe recipe, Vector3I station)
     {
-        yield return new GoStep(source, work.ListCellsAround(source, worker.Walker.Cell));
-        if (work.Chests.Find(source) is not Chest chest)
-            yield break;
         // At least one batch, even for somebody who carries little.
-        int batches = Math.Min(CountBatches(recipe, work.Items, chest.CountOf), Math.Max(worker.Load.Capacity / recipe.Ingredients.Sum(ingredient => ingredient.Count), 1));
-        MoveIngredients(recipe, batches, work.Items, (item, count) => worker.Load.Add(item, chest.Take(item, count)));
+        int wanted = Math.Min(CountBatches(recipe, work.Items, item => work.CountInReach(worker, item)), Math.Max(worker.Load.Capacity / recipe.Ingredients.Sum(ingredient => ingredient.Count), 1));
+        while (FindChestWithMissing(worker, work, recipe, wanted) is Vector3I source)
+        {
+            yield return new GoStep(source, work.ListCellsAround(source, worker.Walker.Cell));
+            if (work.Chests.Find(source) is Chest chest)
+            {
+                TakeMissing(worker, work, recipe, wanted, chest);
+            }
+        }
+        int batches = CountBatches(recipe, work.Items, worker.Load.CountOf);
+        if (batches == 0)
+            yield break;
         yield return new GoStep(station, work.ListCellsAround(station, worker.Walker.Cell));
         for (int batch = 0; batch < batches; batch++)
         {
             yield return new WorkStep(station, recipe.Seconds / worker.GetToolSpeed(ToolKind) / work.Machines.GetSpeedRatio(station, Station));
-            MoveIngredients(recipe, 1, work.Items, (item, count) =>
+            foreach (Ingredient ingredient in recipe.Ingredients)
             {
-                worker.Load.Remove(item, count);
-                work.Production.AddUsed(item.Id, count);
-            });
+                worker.Load.Remove(work.Items.Get(ingredient.ItemId), ingredient.Count);
+                work.Production.AddUsed(ingredient.ItemId, ingredient.Count);
+            }
             worker.Load.Add(work.Items.Get(recipe.OutputItemId), recipe.OutputCount);
             work.Production.AddMade(recipe.OutputItemId, recipe.OutputCount);
         }
@@ -57,11 +64,23 @@ public partial class CraftTask : WorkTask
     private static int CountBatches(Recipe recipe, ItemCatalog items, Func<ItemDefinition, int> countOf) =>
         recipe.Ingredients.Min(ingredient => countOf(items.Get(ingredient.ItemId)) / ingredient.Count);
 
-    private static void MoveIngredients(Recipe recipe, int batches, ItemCatalog items, Action<ItemDefinition, int> move)
+    /// <summary>The nearest one. Null once the villager has it all, or if the rest is gone.</summary>
+    private static Vector3I? FindChestWithMissing(Worker worker, TownWork work, Recipe recipe, int batches)
+    {
+        List<ItemDefinition> missing = recipe.Ingredients
+            .Select(ingredient => (Item: work.Items.Get(ingredient.ItemId), Count: ingredient.Count * batches))
+            .Where(wanted => worker.Load.CountOf(wanted.Item) < wanted.Count)
+            .Select(wanted => wanted.Item)
+            .ToList();
+        return work.FindChest(worker, chest => missing.Any(item => chest.CountOf(item) > 0));
+    }
+
+    private static void TakeMissing(Worker worker, TownWork work, Recipe recipe, int batches, Chest chest)
     {
         foreach (Ingredient ingredient in recipe.Ingredients)
         {
-            move(items.Get(ingredient.ItemId), ingredient.Count * batches);
+            ItemDefinition item = work.Items.Get(ingredient.ItemId);
+            worker.Load.Add(item, chest.Take(item, ingredient.Count * batches - worker.Load.CountOf(item)));
         }
     }
 }
