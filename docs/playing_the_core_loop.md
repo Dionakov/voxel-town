@@ -1,0 +1,76 @@
+# Playing the core loop
+
+A guide to the first rough version, to try it and judge it. The design and its reasons are in
+[design/core_loop.md](design/core_loop.md).
+
+`main.tscn` now keeps its world between two runs (world "core_loop") and starts with an axe and a pickaxe.
+Tick `StartFresh` on the Main node for a new world each time.
+
+## Keys
+
+| Key | What it does |
+|---|---|
+| E | Bag and recipes |
+| T | Town: jobs and stock goals |
+| Left click, held | Break. The lowest log fells the whole tree |
+| Right click | Use a block (bench, chest, bed, counter), pick apples or wheat, eat, or place |
+| G | Debug: 1,000 Toxels and building materials |
+| N | Debug: finish the current stage and unlock its recipes |
+| K | Debug: time goes 5 times as fast, and back |
+| V | Debug: add a villager without a home where you look |
+
+## The shortest way through
+
+1. Press G twice. You have a home and a Trade Spot in your bag, except for the walls.
+2. Build a room of planks: floor, walls, roof, a door. Put the bed, the table and a chair inside.
+   Right click on the bed says what is missing. The floor can't be grass or dirt.
+3. Build another room with a door and the trade counter. Right click on the counter to sell and to hire.
+4. Put down the chest and the bench outside. Press T and give the villager a job.
+5. Press K and watch. Walk up to somebody to read what they are doing.
+6. Follow the goals in the corner, or press N to skip them.
+7. For bread: plant wheat seeds on grass, build a room with a millstone and one with an oven, then give out the
+   jobs of farmer, miller and baker.
+
+## What to look at
+
+- **Building by rules.** Is a closed room around one special block clear enough? Is it fun to do by hand?
+- **Watching.** Does a villager's day read well from a distance? Is the item over their head useful or ugly?
+- **Jobs and goals.** One job per villager, and stock goals for the town: enough control, or too much?
+- **The farm, the mill and the bakery.** Do you want to move them closer together? That is what the loop is for.
+- **Outposts.** Resource nodes are often 40 to 80 blocks away. A chest beside one makes a miner go there.
+- **Time to the first villager without debug keys.** Nobody has timed it.
+
+## Numbers that are guesses
+
+| What | Now | Where to change it |
+|---|---|---|
+| Trees grow in | 15 minutes | `GrowSeconds` in `blocks/data/oak_seedling.tres` and `apple_seedling.tres` |
+| Apples grow back in | 10 minutes | `GrowSeconds` in `blocks/data/picked_apple_leaves.tres` |
+| Wheat ripens in | 5 minutes | `GrowSeconds` in the three `*wheat.tres` stages |
+| Player hunger, full to empty | 25 minutes | `player/Hunger.cs` |
+| Villager food and rest, full to empty | 30 and 45 minutes | `villagers/work/Needs.cs` |
+| Food in an apple, in a bread | 15 and 40 | `Food` in `items/data/` |
+| Goods for one bread | 1 wheat | `crafting/data/flour.tres` and `bread.tres` |
+| Items carried | 8 | `CarryCapacity` in `villagers/people/data/` |
+| Distance from a chest | 48 blocks | `town/work/TownWork.cs` |
+| Room in a chest | 500 items | `town/storage/Chest.cs` |
+| Default stock goals | 20 to 40 | `DefaultGoal` in `town/work/data/` |
+| Stage goals | 3 then 5 villagers | `progression/data/` |
+
+## Taken from drafts that aren't approved
+
+- **Trade Spot economy:** most prices, the furniture recipes, falling prices (1% per raw good, 5% per piece of
+  furniture, down to 40%), 1,000 Toxels for a villager, the Trade Spot as a closed room with a door and a counter,
+  4 fiber and 1 or 2 seeds per tree.
+- **Villager needs:** only food and rest, looked after at 40. Nobody dies or leaves.
+- **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 4 seconds to grind or bake.
+- **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
+  the seven traits, and every goal.
+
+## Known limits
+
+- Villagers don't build, and buildings can't be saved as designs.
+- Villagers sit beside their bed to sleep, and swing an empty hand to work.
+- Searching a way that doesn't exist takes about 50 ms, so an unreachable workshop can cause a small stutter
+  once a minute. The town screen then says "Can't get to the millstone".
+- The frame rate with many villagers still has to be checked on the Mac.
