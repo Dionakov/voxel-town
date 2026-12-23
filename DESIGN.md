@@ -154,12 +154,12 @@ Later tiers take the town to 100 villagers or more. The second town comes well a
 - Balancing this may be hard; resource nodes come first.
 - Caves exist to hold secrets and resource nodes.
 
-# The prototype
+# What to check while building
 
-It answers two questions, in this order: is it fun to improve a town by changing its layout, and does a growing crowd feel exciting?
+There is no separate prototype: the real game is built directly. Two things are still checked on the way.
 
-- **In:** a small ready-made area, five named villagers, one chain of farm, mill and bakery with storage. Each job can be done by hand, then assigned. Buildings can be moved and paths laid. Workplaces show their output and what they wait for, and a counter shows bread per day. A button then adds villagers, up to 30, who gather wood and raise a simple house together.
-- **Out:** recruiting, coins, needs, tiers, machines, quirks, saved designs, exploration goals and a second town.
+- **Early, once villagers can walk:** the game runs smoothly with 30 of them.
+- **With the first bread chain:** you spot the slow point without being told, move the mill closer, see bread per day climb, and want to try another layout. A growing crowd feels exciting. If not, change the idea before adding content.
 
 # Endgame
 

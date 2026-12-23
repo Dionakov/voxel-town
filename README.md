@@ -4,7 +4,7 @@ A first-person voxel game in **Godot 4.7** (GDScript). You start alone in an end
 
 ![A hillside with trees, mountains in the distance](docs/images/readme_world.jpg)
 
-> **Status:** early, work in progress. The world, player, day/night cycle, saving, items and tools are done. Resource nodes are partly done. A small town prototype comes next.
+> **Status:** early, work in progress. The world, player, day/night cycle, saving, items and tools are done. Resource nodes are partly done. The path to the first villager comes next.
 
 ## The game
 
