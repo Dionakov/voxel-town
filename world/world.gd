@@ -125,6 +125,10 @@ func get_block(block_position: Vector3i) -> int:
 func set_block(block_position: Vector3i, block_id: int) -> bool:
 	return _map.set_block(block_position, block_id)
 
+## Leaves whatever fills the empty space: air, or water next to water. Returns false like set_block().
+func remove_block(block_position: Vector3i) -> bool:
+	return _map.remove_block(block_position)
+
 func find_node_anchor(block_position: Vector3i) -> Variant:
 	return NodeFootprint.find_anchor(block_position, get_block)
 
@@ -139,13 +143,6 @@ func is_solid(block_position: Vector3i) -> bool:
 
 func is_water(block_position: Vector3i) -> bool:
 	return get_block(block_position) == BlockRegistry.WATER_ID
-
-## Water doesn't flow, but it fills a hole dug beside or below it.
-func get_block_left_by_digging(block_position: Vector3i) -> int:
-	for direction: Vector3i in [Vector3i.UP, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]:
-		if is_water(block_position + direction):
-			return BlockRegistry.WATER_ID
-	return BlockRegistry.AIR_ID
 
 ## What the player can aim at: solid blocks and plants.
 func is_targetable(block_position: Vector3i) -> bool:

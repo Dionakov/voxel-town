@@ -116,8 +116,8 @@ the center, and tries again until it likes it: open plains around, other biomes 
 
 **Water never flows.** It is a block placed by the generator, always up to `WATER_LEVEL` (63). In
 `TerrainGenerator._fill_columns`, a column whose surface is lower gets water on top, and sand or
-clay as its bed. When the player digs next to water, `World.get_block_left_by_digging` puts water in
-the hole instead of air.
+clay as its bed. When a block next to water is removed, `World.remove_block` puts water in its place
+instead of air.
 
 **Carvers change heights.** Each takes the height of the ground and returns a new one. `sample`
 calls them one after the other:

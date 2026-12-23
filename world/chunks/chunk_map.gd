@@ -155,6 +155,16 @@ func set_block(block_position: Vector3i, block_id: int) -> bool:
 
 	return true
 
+func remove_block(block_position: Vector3i) -> bool:
+	return set_block(block_position, _get_block_filling(block_position))
+
+## Water doesn't flow, but it fills an empty space beside or below it.
+func _get_block_filling(empty_position: Vector3i) -> int:
+	for direction: Vector3i in [Vector3i.UP, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]:
+		if get_block(empty_position + direction) == BlockRegistry.WATER_ID:
+			return BlockRegistry.WATER_ID
+	return BlockRegistry.AIR_ID
+
 ## Copy, change, replace: a job may hold the previous dictionary.
 func _store_edit(chunk_position: Vector3i, local_position: Vector3i, block_id: int) -> void:
 	var chunk_edits: Dictionary = (_edits.get(chunk_position, {}) as Dictionary).duplicate()
