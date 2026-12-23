@@ -16,7 +16,6 @@
 [ext_resource type="Script" uid="uid://bsn1x1mda23kj" path="res://player/targeting/TargetBlockOutline.cs" id="8_5vw27"]
 [ext_resource type="Resource" uid="uid://d2jx2o7p20pqf" path="res://items/data/stone_pickaxe.tres" id="9_0odxb"]
 [ext_resource type="PackedScene" uid="uid://bgtjm0mg8y82e" path="res://ui/hud/hotbar.tscn" id="13_yaehf"]
-[ext_resource type="PackedScene" uid="uid://cdc8cleetxldn" path="res://ui/screens/bag_screen.tscn" id="14_074og"]
 [ext_resource type="BoxMesh" uid="uid://d0rnb38g7403e" path="res://player/hand_mesh.tres" id="17_lswn8"]
 [ext_resource type="Script" uid="uid://b8k5xf1t08lpm" path="res://player/RightHand.cs" id="18_a6jrf"]
 [ext_resource type="Script" uid="uid://d3qsao6kguebd" path="res://blocks/breaking/BreakCrack.cs" id="21_getpj"]
@@ -341,8 +340,6 @@ stretch_mode = 5
 layer = 2
 script = ExtResource("43_screens")
 Hud = NodePath("../HUD")
-
-[node name="BagScreen" parent="Screens" unique_id=176909464 instance=ExtResource("14_074og")]
 
 [node name="LoadingScreen" type="CanvasLayer" parent="." unique_id=115895035]
 layer = 6

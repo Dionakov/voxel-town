@@ -27,8 +27,6 @@ public partial class UiLab : Node
             sample.Progression.FinishStage();
         }
         Screens screens = GetNode<Screens>("Screens");
-        BagScreen bag = screens.GetNode<BagScreen>("BagScreen");
-        bag.Bind(sample.Inventory);
         GetNode<Hotbar>("HUD/Hotbar").Bind(sample.Inventory);
         TimeOfDay timeOfDay = new() { Day = 3, DayProgress = 0.6 };
         AddChild(timeOfDay);
@@ -65,7 +63,6 @@ public partial class UiLab : Node
         {
             await IconBaker.BakeBlockIcons(this, sample.Items);
             GetNode<Hotbar>("HUD/Hotbar").Redraw();
-            bag.Redraw();
         }
     }
 

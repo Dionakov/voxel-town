@@ -1,46 +1,72 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The recipes, above the bag.</summary>
-[GlobalClass]
-public partial class CraftingPanel : PanelContainer
+/// <summary>The recipes, grouped by where they are made.</summary>
+public partial class CraftingPanel : VBoxContainer
 {
-    private readonly List<(Recipe Recipe, RecipeRow Row)> _rows = [];
-    private bool _isStale;
-    private Progression _progression = null!;
+    private readonly record struct Group(StringName Station, HBoxContainer Heading, IReadOnlyList<RecipeRow> Rows);
 
-    /// <summary>Call once.</summary>
-    public void Setup(RecipeCatalog recipes, Crafter crafter, Inventory inventory, ItemCatalog items, Progression progression)
+    private readonly Crafter _crafter;
+    private readonly ItemCatalog _items;
+    private readonly Progression _progression;
+    private readonly List<Group> _groups;
+    private readonly Label _nextStage = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
+
+    public CraftingPanel(RecipeCatalog recipes, Crafter crafter, Inventory inventory, ItemCatalog items, Progression progression)
     {
+        _crafter = crafter;
+        _items = items;
         _progression = progression;
-        GridContainer grid = new() { Columns = 2 };
-        grid.AddThemeConstantOverride("h_separation", 24);
-        grid.AddThemeConstantOverride("v_separation", 8);
-        foreach (Recipe recipe in recipes.All)
+        VBoxContainer list = new();
+        list.Row();
+        _groups = recipes.All
+            .GroupBy(recipe => recipe.Station, recipe => new RecipeRow(recipe, crafter, inventory, items))
+            .Select(rows => new Group(rows.Key, new HBoxContainer(), rows.ToList()))
+            .ToList();
+        foreach (Group group in _groups)
         {
-            RecipeRow row = new(recipe, crafter, inventory, items);
-            _rows.Add((recipe, row));
-            grid.AddChild(row);
+            list.Row([group.Heading, .. group.Rows]);
         }
-        ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        scroll.AddChild(grid.Expand());
+        list.AddChild(_nextStage);
+        ScrollContainer scroll = Widgets.Scroll(list);
+        scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
         AddChild(scroll);
-
-        inventory.SlotChanged += _ => _isStale = true;
-        VisibilityChanged += () => _isStale = true;
     }
 
-    public override void _Process(double _delta)
+    public void Refresh()
     {
-        if (!_isStale || !IsVisibleInTree())
-            return;
-        _isStale = false;
-        foreach ((Recipe recipe, RecipeRow row) in _rows)
+        foreach (Group group in _groups)
         {
-            row.Visible = _progression.IsUnlocked(recipe);
-            row.Refresh();
+            foreach (RecipeRow row in group.Rows)
+            {
+                row.Visible = _progression.IsUnlocked(row.Recipe);
+                row.Refresh();
+            }
+            group.Heading.Visible = group.Rows.Any(row => row.Visible);
+            ShowHeading(group);
         }
+        ShowNextStage();
+    }
+
+    private void ShowHeading(Group group)
+    {
+        group.Heading.Clear();
+        string station = group.Station.IsEmpty ? "" : BlockRegistry.GetByKey(group.Station).Name.ToLower();
+        group.Heading.AddChild(Widgets.Text(station == "" ? "By hand" : $"At a {station}", color: Widgets.Muted).Expand());
+        if (!_crafter.IsStationInReach(group.Rows[0].Recipe))
+        {
+            group.Heading.AddChild(Widgets.Text($"Stand next to a {station}", Widgets.SmallFontSize, Widgets.Bad));
+        }
+    }
+
+    private void ShowNextStage()
+    {
+        IEnumerable<string> names = (_progression.CurrentStage?.UnlockedRecipes ?? []).Select(recipe => _items.Get(recipe.OutputItemId).DisplayName.ToLower()).Distinct();
+        string nextNames = string.Join(", ", names);
+        _nextStage.Visible = nextNames != "";
+        _nextStage.Text = $"After \"{_progression.CurrentStage?.Name}\": {nextNames}.";
     }
 }

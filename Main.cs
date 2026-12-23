@@ -95,7 +95,6 @@ public partial class Main : Node3D
     {
         await IconBaker.BakeBlockIcons(this, items);
         GetNode<Hotbar>("HUD/Hotbar").Redraw();
-        GetNode<BagScreen>("Screens/BagScreen").Redraw();
     }
 
     public override void _Notification(int what)
@@ -127,7 +126,6 @@ public partial class Main : Node3D
         Player.Inventory.SelectedSlotChanged += RightHand.OnInventorySelectedSlotChanged;
         Player.Inventory.SlotChanged += RightHand.OnInventorySlotChanged;
         GetNode<Hotbar>("HUD/Hotbar").Bind(Player.Inventory);
-        GetNode<BagScreen>("Screens/BagScreen").Bind(Player.Inventory);
         RightHand.OnInventorySelectedSlotChanged(0, 0);
     }
 
