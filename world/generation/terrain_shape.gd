@@ -134,7 +134,9 @@ func _is_center_a_good_start() -> bool:
 			return false
 		var far: Vector2i = Vector2i(direction * Terrain.START_VARIETY_RADIUS)
 		nearby_biomes[get_biome(far.x, far.y)] = true
-	return nearby_biomes.size() >= mini(Terrain.MIN_BIOMES_NEAR_START, BiomeRegistry.biomes.size())
+	var has_wood_nearby: bool = nearby_biomes.keys().any(func(biome: BiomeDefinition) -> bool: return biome.tree_density >= Terrain.WOODED_TREE_DENSITY)
+	var has_variety_nearby: bool = nearby_biomes.size() >= mini(Terrain.MIN_BIOMES_NEAR_START, BiomeRegistry.biomes.size())
+	return has_wood_nearby and has_variety_nearby
 
 func _is_good_dry_ground(block_x: int, block_z: int) -> bool:
 	return get_biome(block_x, block_z).is_good_start and get_surface_height(block_x, block_z) > Terrain.WATER_LEVEL

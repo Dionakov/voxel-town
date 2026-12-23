@@ -42,6 +42,8 @@ const START_TRY_DISTANCE: float = 100_000.0
 const START_CLEAR_RADIUS: int = 24
 const START_VARIETY_RADIUS: int = 160
 const MIN_BIOMES_NEAR_START: int = 3
+## Wood is the first thing the player needs.
+const WOODED_TREE_DENSITY: float = 0.5
 
 # Rivers. Widths are in noise units, about 1 per 200 blocks.
 
