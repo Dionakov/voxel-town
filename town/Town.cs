@@ -81,6 +81,7 @@ public class Town
     {
         GoalKind.Fixture => Fixtures.Find(goal.Target).Count,
         GoalKind.Building => Buildings.ListValid(goal.Target).Count(),
+        GoalKind.ComfortableBuilding => Buildings.ListComfortable(goal.Target).Count(),
         GoalKind.Villagers => _villagers.Count,
         GoalKind.VillagersWithJob => _villagers.All.Count(villager => villager.Worker.Job != Jobs.None),
         GoalKind.VillagersWithTool => _villagers.All.Count(villager => villager.Worker.Tool != null),
