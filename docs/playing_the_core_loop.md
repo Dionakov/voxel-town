@@ -86,6 +86,6 @@ Tick `StartFresh` on the Main node for a new world each time.
 
 - Furniture always faces the same way, also in a design that was turned.
 - Villagers sit beside their bed to sleep, and swing an empty hand to work.
-- Searching a way that doesn't exist takes about 50 ms, so an unreachable workshop can cause a small stutter
-  once a minute. The town screen then says "Can't get to the millstone".
+- When there's no way to a workshop, villagers give up and the town screen says
+  "Can't get to the millstone".
 - The frame rate with many villagers still has to be checked on the Mac.

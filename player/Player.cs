@@ -118,7 +118,7 @@ public partial class Player : CharacterBody3D
     {
         bool canMove = CanAct();
         // Updated every tick, even without the mouse, so a missed press/release edge can't leave it stuck
-        SetSprinting(canMove && Input.IsActionPressed("sprint"));
+        SetSprinting(canMove && Input.IsActionPressed(InputActions.Sprint));
         UpdateVelocity(canMove, delta);
         if (canMove)
         {
@@ -159,8 +159,8 @@ public partial class Player : CharacterBody3D
         MovementInput input = new(
             canMove ? GetMoveDirection() : Vector3.Zero,
             _isSprinting,
-            canMove && Input.IsActionPressed("jump"),
-            Input.GetAxis("fly_lower", "fly_higher"));
+            canMove && Input.IsActionPressed(InputActions.Jump),
+            Input.GetAxis(InputActions.FlyLower, InputActions.FlyHigher));
         MovementState state = new(Velocity, IsOnFloor(), IsOnWall(), IsFlyMode, IsSwimming());
         Vector3 velocity = GetRules().GetNextVelocity(state, input, delta);
         Velocity = IsFrozen ? velocity with { Y = 0.0f } : velocity;
@@ -169,7 +169,7 @@ public partial class Player : CharacterBody3D
     /// <summary>Horizontal, relative to where the camera looks.</summary>
     private Vector3 GetMoveDirection()
     {
-        Vector2 input = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
+        Vector2 input = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
         Vector3 forward = Flatten(-Camera.GlobalBasis.Z);
         Vector3 right = Flatten(Camera.GlobalBasis.X);
         return right * input.X - forward * input.Y;
@@ -182,17 +182,17 @@ public partial class Player : CharacterBody3D
         // Independent checks: two keys pressed on the same tick are both handled
         for (int hotbarI = 0; hotbarI < Inventory.HotbarSize; hotbarI++)
         {
-            if (Input.IsActionJustPressed($"hotbar_{(hotbarI + 1)}"))
+            if (Input.IsActionJustPressed(InputActions.Hotbar[hotbarI]))
             {
                 Inventory.SelectedSlot = hotbarI;
             }
         }
 
-        if (Input.IsActionJustPressed("hotbar_next"))
+        if (Input.IsActionJustPressed(InputActions.HotbarNext))
         {
             Inventory.NextSelected();
         }
-        else if (Input.IsActionJustPressed("hotbar_previous"))
+        else if (Input.IsActionJustPressed(InputActions.HotbarPrevious))
         {
             Inventory.PreviousSelected();
         }
@@ -200,12 +200,12 @@ public partial class Player : CharacterBody3D
 
     private void HandleMovementKeys()
     {
-        if (Input.IsActionJustPressed("toggle_fly_mode"))
+        if (Input.IsActionJustPressed(InputActions.ToggleFlyMode))
         {
             IsFlyMode = !IsFlyMode;
         }
 
-        if (!IsFlyMode && Input.IsActionJustPressed("jump"))
+        if (!IsFlyMode && Input.IsActionJustPressed(InputActions.Jump))
         {
             if (IsOnFloor() || !GetNode<Timer>("LateJumpTimer").IsStopped())
             {

@@ -62,6 +62,23 @@ public partial class PathfinderTest
         return FindPath(blocks, new(2, 1, 1), new(4, 1, 1)).Any(blocks.Grid.IsWater);
     }
 
+    [TestCase]
+    public void ASearchInSmallPartsFindsTheSameWay()
+    {
+        WalkGrid grid = FlatGround().Grid;
+        (Vector3I start, Vector3I goal) = (new(0, 1, 2), new(3, 1, 2));
+        PathSearch search = new Pathfinder(grid).StartSearch(start, goal);
+        int parts = 0;
+        while (!search.IsOver)
+        {
+            AssertThat(search.Path == null).IsTrue();
+            AssertThat(search.Continue(maxCells: 1)).IsLessEqual(1);
+            parts += 1;
+        }
+        AssertThat(parts).IsGreater(1);
+        AssertThat(search.Path!).ContainsExactly(new Pathfinder(grid).FindPath(start, goal)!);
+    }
+
     private static IReadOnlyList<Vector3I> FindPath(SketchedBlocks blocks, Vector3I start, Vector3I goal) =>
         new Pathfinder(blocks.Grid).FindPath(start, goal)!;
 

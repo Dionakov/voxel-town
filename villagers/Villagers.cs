@@ -10,6 +10,8 @@ namespace VoxelTown;
 public partial class Villagers : Node3D
 {
     private const int FailuresWhenStuck = 5;
+    /// <summary>For all of them together: about 2 ms.</summary>
+    private const int CellsExploredPerTick = 200;
 
     [Export]
     public PackedScene VillagerScene { get; set; } = null!;
@@ -112,9 +114,8 @@ public partial class Villagers : Node3D
     {
         // Unloaded chunks read as air: wait for the ground to come back.
         List<Villager> present = _villagers.Where(villager => _isLoaded(villager.Cell)).ToList();
-        // One search per tick at most: a crowd that gets an order would freeze the game for several frames.
-        present.Find(CanFindPath)?.FindPath();
-        // One errand per tick at most, for the same reason.
+        FindPaths(present);
+        // One errand per tick at most: looking for one is slow.
         if (Work != null && present.Find(villager => villager.Worker.WantsErrand) is Villager idle)
         {
             idle.Worker.Start(Work.FindErrand(idle.Worker, idle.Bed));
@@ -126,6 +127,18 @@ public partial class Villagers : Node3D
                 villager.Worker.Rescue(cell);
             }
             villager.Tick(delta);
+        }
+    }
+
+    /// <summary>One after the other, a little in each tick: a crowd that gets an order, or a place without a way to it, would freeze the game.</summary>
+    private void FindPaths(IEnumerable<Villager> villagers)
+    {
+        int cellsLeft = CellsExploredPerTick;
+        foreach (Villager villager in villagers.Where(CanFindPath))
+        {
+            cellsLeft -= villager.FindPath(cellsLeft);
+            if (cellsLeft <= 0)
+                return;
         }
     }
 

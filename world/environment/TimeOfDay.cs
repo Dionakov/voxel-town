@@ -56,7 +56,7 @@ public partial class TimeOfDay : Node
             return;
 
         double timeOfDayDelta = delta / DayLengthSeconds * SpeedMultiplier;
-        if (Input.IsActionPressed("debug_speed_up_time"))
+        if (Input.IsActionPressed(InputActions.DebugSpeedUpTime))
         {
             timeOfDayDelta *= DebugSpeedUpRatio;
         }

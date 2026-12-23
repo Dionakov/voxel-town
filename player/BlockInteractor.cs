@@ -63,7 +63,7 @@ public partial class BlockInteractor : Node
     {
         UpdateTarget();
         bool canAct = Player.CanAct() && !IsPaused;
-        IsBreaking = canAct && Input.IsActionPressed("break_block");
+        IsBreaking = canAct && Input.IsActionPressed(InputActions.BreakBlock);
         if (IsBreaking && _target is VoxelRaycast.Hit target)
         {
             Dig(delta, target.Position);
@@ -72,7 +72,7 @@ public partial class BlockInteractor : Node
         {
             StopBreaking();
         }
-        if (canAct && Input.IsActionJustPressed("place_block"))
+        if (canAct && Input.IsActionJustPressed(InputActions.PlaceBlock))
         {
             Use();
         }

@@ -45,14 +45,14 @@ public partial class DesignPlacer(World world, Player player, BlockInteractor in
     {
         if (_design == null || !player.CanAct())
             return;
-        if (Input.IsActionJustPressed("break_block"))
+        if (Input.IsActionJustPressed(InputActions.BreakBlock))
         {
             Stop();
             return;
         }
         HandleMoveKeys(_design);
         Aim(_design);
-        if (Input.IsActionJustPressed("place_block") && _aimed != null && _problem == null)
+        if (Input.IsActionJustPressed(InputActions.PlaceBlock) && _aimed != null && _problem == null)
         {
             ConstructionSite site = _aimed;
             Stop();

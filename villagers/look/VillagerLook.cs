@@ -17,7 +17,9 @@ public partial class VillagerLook : Node3D
     [Export]
     public Node3D Model { get; set; } = null!;
 
-    private AnimationPlayer Animations => Model.GetNode<AnimationPlayer>("AnimationPlayer");
+    // Kept here, because asking the engine creates objects on every tick: the garbage collector then stops the game.
+    private AnimationPlayer? _animations;
+    private string _animation = "";
 
     public void Wear(VillagerSkin skin)
     {
@@ -60,9 +62,11 @@ public partial class VillagerLook : Node3D
 
     private void Play(string animation)
     {
-        if (Animations.CurrentAnimation == animation)
+        if (animation == _animation)
             return;
-        Animations.GetAnimation(animation).LoopMode = Animation.LoopModeEnum.Linear;
-        Animations.Play(animation, BlendSeconds);
+        _animation = animation;
+        _animations ??= Model.GetNode<AnimationPlayer>("AnimationPlayer");
+        _animations.GetAnimation(animation).LoopMode = Animation.LoopModeEnum.Linear;
+        _animations.Play(animation, BlendSeconds);
     }
 }
