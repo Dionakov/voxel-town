@@ -22,7 +22,7 @@ func test_starters_are_not_under_water() -> void:
 		var shape: TerrainShape = TerrainShape.new(noise_seed)
 		for starter: NodePlacer.NodePlan in _placer(noise_seed).get_starters():
 			assert_int(shape.get_surface_height(starter.anchor.x, starter.anchor.z)) \
-				.append_failure_message("seed %d" % noise_seed).is_greater_equal(RiverCarver.WATER_LEVEL)
+				.append_failure_message("seed %d" % noise_seed).is_greater_equal(Terrain.WATER_LEVEL)
 
 
 func test_starters_are_spread_around_the_center() -> void:

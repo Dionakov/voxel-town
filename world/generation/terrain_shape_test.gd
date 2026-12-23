@@ -15,26 +15,26 @@ func test_heights_stay_within_bounds() -> void:
 		for sample_index: int in 5000:
 			var column: Vector2i = Vector2i(rng.randi_range(-20000, 20000), rng.randi_range(-20000, 20000))
 			assert_int(shape.sample(column.x, column.y).x).append_failure_message("seed %d, column %s" % [noise_seed, column]) \
-				.is_between(TerrainShape.MIN_HEIGHT, TerrainShape.MAX_HEIGHT)
+				.is_between(Terrain.MIN_SURFACE_HEIGHT, Terrain.MAX_SURFACE_HEIGHT)
 
 
 func test_every_grid_cell_has_a_biome() -> void:
-	var grid: PackedInt32Array = BiomeRegistry.build_grid(TerrainShape.LANDFORM_COUNT, TerrainShape.CLIMATE_COUNT)
-	assert_int(grid.size()).is_equal(TerrainShape.LANDFORM_COUNT * TerrainShape.CLIMATE_COUNT)
+	var grid: PackedInt32Array = BiomeRegistry.build_grid(Terrain.LANDFORM_COUNT, Terrain.CLIMATE_COUNT)
+	assert_int(grid.size()).is_equal(Terrain.LANDFORM_COUNT * Terrain.CLIMATE_COUNT)
 	assert_bool(grid.has(-1)).is_false()
 
 
 func test_low_ground_is_flooded_up_to_the_water_level() -> void:
 	var generator: TerrainGenerator = TerrainGenerator.new(42)
-	var water_layer: int = floori(RiverCarver.WATER_LEVEL / float(ChunkData.CHUNK_SIZE))
+	var water_layer: int = floori(Terrain.WATER_LEVEL / float(ChunkData.CHUNK_SIZE))
 	var flooded_count: int = 0
 	for chunk_x: int in range(-60, 60, 4):
 		var chunk_position: Vector3i = Vector3i(chunk_x, water_layer, 0)
 		var data: ChunkData = generator.generate(chunk_position)
 		for x: int in ChunkData.CHUNK_SIZE:
-			var surface: Vector3i = Vector3i(x, posmod(RiverCarver.WATER_LEVEL - 1, ChunkData.CHUNK_SIZE), 0)
+			var surface: Vector3i = Vector3i(x, posmod(Terrain.WATER_LEVEL - 1, ChunkData.CHUNK_SIZE), 0)
 			var block: Vector3i = WorldCoords.chunk_to_block(chunk_position) + surface
-			if generator.get_surface_height(block.x, block.z) >= RiverCarver.WATER_LEVEL:
+			if generator.get_surface_height(block.x, block.z) >= Terrain.WATER_LEVEL:
 				continue
 			var block_id: int = data.get_block(surface)
 			if BlockRegistry.is_node_part(block_id):

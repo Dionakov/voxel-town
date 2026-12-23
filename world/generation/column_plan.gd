@@ -9,7 +9,7 @@ var start: Vector2i
 var heights: PackedInt32Array = PackedInt32Array()
 var biome_ids: PackedByteArray = PackedByteArray()
 ## Every block below this y is stone, nodes aside.
-var lowest_non_stone: int = TerrainShape.MAX_HEIGHT
+var lowest_non_stone: int = Terrain.MAX_SURFACE_HEIGHT
 var max_height: int
 var nodes: Array[NodePlacer.NodePlan] = []
 var trees: Array[TreePlacer.TreePlan] = []

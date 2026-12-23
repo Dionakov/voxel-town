@@ -7,7 +7,7 @@ class_name World extends Node3D
 ## World doesn't know the player: Main gives it a focus with start(), set_focus_chunk() and
 ## set_focus_direction().
 
-## In chunks. Covers TerrainShape.MAX_HEIGHT plus a tree on top.
+## In chunks. Covers Terrain.MAX_SURFACE_HEIGHT plus a tree on top.
 const WORLD_HEIGHT: int = 9
 
 signal area_loading

@@ -6,31 +6,7 @@ class_name TerrainShape extends RefCounted
 ## Biomes sit on a grid: the landform (mountains, hills, plains, lowlands) changes every ~100
 ## blocks, the climate (frozen, cool, mild, warm, hot) much more slowly. Each biome claims cells.
 
-const MAX_HEIGHT: int = 128
-const MIN_HEIGHT: int = 57
-const LANDFORM_COUNT: int = 4
-const CLIMATE_COUNT: int = 5
-## A noise rarely goes near -1 or 1, where the first and last biomes are: stretching it gives them
-## a fair share, and a core (clamped to the end) where they're fully themselves.
-const LANDFORM_NOISE_STRETCH: float = 1.4
-const CLIMATE_NOISE_STRETCH: float = 1.9
-
-## Mixes the blocks of two biomes along their border, instead of a clean line.
-const LANDFORM_JITTER: float = 0.06
-const CLIMATE_JITTER: float = 0.03
-
-## The heights of two neighboring cells blend between these points on the way from one to the next.
-## The border is halfway, at 0.5. A wider blend makes gentler slopes, a narrower one makes cliffs.
-const BLEND_START: float = 0.4
-const BLEND_END: float = 0.6
-
 const _START_SALT: int = 0x57a4
-const STARTS_TRIED: int = 4000
-const START_TRY_DISTANCE: float = 100_000.0
-## The world center is at least this far from any other biome, but another one is within reach.
-const START_CLEAR_RADIUS: int = 24
-const START_VARIETY_RADIUS: int = 160
-const MIN_BIOMES_NEAR_START: int = 3
 
 ## Own copies of the noises: setting this generator's seed must not change the shared
 ## resources, or two generators (game, terrain lab, tests) would overwrite each other's seed.
@@ -44,7 +20,7 @@ var _lakes: LakeCarver
 var _ravines: RavineCarver
 
 func _init(noise_seed: int) -> void:
-	_biome_ids_by_cell = BiomeRegistry.build_grid(LANDFORM_COUNT, CLIMATE_COUNT)
+	_biome_ids_by_cell = BiomeRegistry.build_grid(Terrain.LANDFORM_COUNT, Terrain.CLIMATE_COUNT)
 	_landform_noise = (load("res://world/generation/biome_noise.tres") as FastNoiseLite).duplicate()
 	_landform_noise.seed = noise_seed
 	_climate_noise = (load("res://world/generation/climate_noise.tres") as FastNoiseLite).duplicate()
@@ -80,26 +56,26 @@ func is_in_ravine(block_x: int, block_z: int) -> bool:
 
 ## 0 .. LANDFORM_COUNT - 1. The integer part picks the rows, the fraction blends them.
 func _get_landform(block_x: int, block_z: int) -> float:
-	var stretched_noise: float = clampf(_landform_noise.get_noise_2d(block_x, block_z) * LANDFORM_NOISE_STRETCH, -1.0, 1.0)
-	return (stretched_noise + 1.0) / 2.0 * (LANDFORM_COUNT - 1)
+	var stretched_noise: float = clampf(_landform_noise.get_noise_2d(block_x, block_z) * Terrain.LANDFORM_NOISE_STRETCH, -1.0, 1.0)
+	return (stretched_noise + 1.0) / 2.0 * (Terrain.LANDFORM_COUNT - 1)
 
 func _get_climate(block_x: int, block_z: int) -> float:
-	var stretched_noise: float = clampf(_climate_noise.get_noise_2d(block_x, block_z) * CLIMATE_NOISE_STRETCH, -1.0, 1.0)
-	return (stretched_noise + 1.0) / 2.0 * (CLIMATE_COUNT - 1)
+	var stretched_noise: float = clampf(_climate_noise.get_noise_2d(block_x, block_z) * Terrain.CLIMATE_NOISE_STRETCH, -1.0, 1.0)
+	return (stretched_noise + 1.0) / 2.0 * (Terrain.CLIMATE_COUNT - 1)
 
 ## The biome of the nearest cell. The jitter moves each column a little, at random and always the
 ## same way, so that near a border some columns fall on the other side.
 func _get_biome_id(landform: float, climate: float, block_x: int, block_z: int) -> int:
 	var column_hash: int = hash(Vector2i(block_x, block_z))
-	var landform_jitter: float = (HashRandom.get_byte_fraction(column_hash, 0) - 0.5) * LANDFORM_JITTER
-	var climate_jitter: float = (HashRandom.get_byte_fraction(column_hash, 1) - 0.5) * CLIMATE_JITTER
-	var row: int = clampi(roundi(landform + landform_jitter), 0, LANDFORM_COUNT - 1)
-	var column: int = clampi(roundi(climate + climate_jitter), 0, CLIMATE_COUNT - 1)
-	return _biome_ids_by_cell[row * CLIMATE_COUNT + column]
+	var landform_jitter: float = (HashRandom.get_byte_fraction(column_hash, 0) - 0.5) * Terrain.LANDFORM_JITTER
+	var climate_jitter: float = (HashRandom.get_byte_fraction(column_hash, 1) - 0.5) * Terrain.CLIMATE_JITTER
+	var row: int = clampi(roundi(landform + landform_jitter), 0, Terrain.LANDFORM_COUNT - 1)
+	var column: int = clampi(roundi(climate + climate_jitter), 0, Terrain.CLIMATE_COUNT - 1)
+	return _biome_ids_by_cell[row * Terrain.CLIMATE_COUNT + column]
 
 ## Blends the biomes of the 4 cells around, sharply: far from a border only one counts.
 func _get_height(landform: float, climate: float, block_x: int, block_z: int) -> float:
-	var weight: float = smoothstep(BLEND_START, BLEND_END, landform - floorf(landform))
+	var weight: float = smoothstep(Terrain.BLEND_START, Terrain.BLEND_END, landform - floorf(landform))
 	if weight == 0.0:
 		return _get_row_height(floori(landform), landform, climate, block_x, block_z)
 	if weight == 1.0:
@@ -110,9 +86,9 @@ func _get_height(landform: float, climate: float, block_x: int, block_z: int) ->
 		weight)
 
 func _get_row_height(row: int, landform: float, climate: float, block_x: int, block_z: int) -> float:
-	var colder_id: int = _biome_ids_by_cell[row * CLIMATE_COUNT + floori(climate)]
-	var warmer_id: int = _biome_ids_by_cell[row * CLIMATE_COUNT + ceili(climate)]
-	var weight: float = smoothstep(BLEND_START, BLEND_END, climate - floorf(climate))
+	var colder_id: int = _biome_ids_by_cell[row * Terrain.CLIMATE_COUNT + floori(climate)]
+	var warmer_id: int = _biome_ids_by_cell[row * Terrain.CLIMATE_COUNT + ceili(climate)]
+	var weight: float = smoothstep(Terrain.BLEND_START, Terrain.BLEND_END, climate - floorf(climate))
 	if weight == 0.0 or colder_id == warmer_id:
 		return _get_biome_height(colder_id, landform, block_x, block_z)
 	if weight == 1.0:
@@ -130,10 +106,10 @@ func _get_biome_height(biome_id: int, landform: float, block_x: int, block_z: in
 func _move_to_a_good_start(noise_seed: int) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(noise_seed, _START_SALT))
-	for start_index: int in STARTS_TRIED:
+	for start_index: int in Terrain.STARTS_TRIED:
 		var shift: Vector3 = Vector3(
-			roundf(rng.randf_range(-START_TRY_DISTANCE, START_TRY_DISTANCE)),
-			roundf(rng.randf_range(-START_TRY_DISTANCE, START_TRY_DISTANCE)),
+			roundf(rng.randf_range(-Terrain.START_TRY_DISTANCE, Terrain.START_TRY_DISTANCE)),
+			roundf(rng.randf_range(-Terrain.START_TRY_DISTANCE, Terrain.START_TRY_DISTANCE)),
 			0.0)
 		_landform_noise.offset = shift
 		_climate_noise.offset = shift
@@ -148,14 +124,14 @@ func _move_to_a_good_start(noise_seed: int) -> void:
 	push_warning("No good start found for seed %d" % noise_seed)
 
 func _is_center_a_good_start() -> bool:
-	if not get_biome(0, 0).is_good_start or get_surface_height(0, 0) <= RiverCarver.WATER_LEVEL:
+	if not get_biome(0, 0).is_good_start or get_surface_height(0, 0) <= Terrain.WATER_LEVEL:
 		return false
 	var nearby_biomes: Dictionary[BiomeDefinition, bool] = {}
 	for step: int in 8:
 		var direction: Vector2 = Vector2.from_angle(step * TAU / 8.0)
-		var close: Vector2i = Vector2i(direction * START_CLEAR_RADIUS)
-		if not get_biome(close.x, close.y).is_good_start or get_surface_height(close.x, close.y) <= RiverCarver.WATER_LEVEL:
+		var close: Vector2i = Vector2i(direction * Terrain.START_CLEAR_RADIUS)
+		if not get_biome(close.x, close.y).is_good_start or get_surface_height(close.x, close.y) <= Terrain.WATER_LEVEL:
 			return false
-		var far: Vector2i = Vector2i(direction * START_VARIETY_RADIUS)
+		var far: Vector2i = Vector2i(direction * Terrain.START_VARIETY_RADIUS)
 		nearby_biomes[get_biome(far.x, far.y)] = true
-	return nearby_biomes.size() >= mini(MIN_BIOMES_NEAR_START, BiomeRegistry.biomes.size())
+	return nearby_biomes.size() >= mini(Terrain.MIN_BIOMES_NEAR_START, BiomeRegistry.biomes.size())

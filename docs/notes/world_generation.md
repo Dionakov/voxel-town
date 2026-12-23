@@ -32,6 +32,9 @@ Words used everywhere:
 | Noise | A smooth random function of x and z, from about -1 to 1. `frequency` sets how fast it changes |
 | Cell | A square of the world that holds at most one of something: a tree, a node, a cave, a landmark |
 
+The numbers that shape the terrain (heights, biome borders, rivers, lakes, ravines) are all in
+`Terrain`.
+
 A slice through a finished world:
 
 ![A slice through the world, with the chunk grid](../images/world_generation/section.png)
