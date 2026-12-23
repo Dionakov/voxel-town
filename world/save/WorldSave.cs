@@ -24,6 +24,7 @@ public class WorldSave
     private const string CameraKey = "camera";
     private const string TimeKey = "time";
     private const string InventoryKey = "inventory";
+    private const string VillagersKey = "villagers";
 
     private readonly string _folder;
 
@@ -101,6 +102,7 @@ public class WorldSave
         AddSection(CameraKey, state.Camera?.Export());
         AddSection(TimeKey, state.Time?.Export());
         AddSection(InventoryKey, state.Inventory?.Export());
+        AddSection(VillagersKey, state.Villagers?.Export());
         return world;
 
         void AddSection(string key, Godot.Collections.Dictionary? section)
@@ -121,7 +123,8 @@ public class WorldSave
             ImportSection(PlayerKey, PlayerState.Import),
             ImportSection(CameraKey, CameraState.Import),
             ImportSection(TimeKey, TimeState.Import),
-            ImportSection(InventoryKey, InventoryState.Import));
+            ImportSection(InventoryKey, InventoryState.Import),
+            ImportSection(VillagersKey, VillagersState.Import));
 
         T? ImportSection<T>(string key, Func<Godot.Collections.Dictionary, T?> import) where T : class
         {

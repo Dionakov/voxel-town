@@ -7,4 +7,5 @@ public sealed record WorldState(
     PlayerState? Player = null,
     CameraState? Camera = null,
     TimeState? Time = null,
-    InventoryState? Inventory = null);
+    InventoryState? Inventory = null,
+    VillagersState? Villagers = null);

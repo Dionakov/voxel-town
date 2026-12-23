@@ -51,4 +51,14 @@ public partial class ChunkMapTest
     {
         AssertThat(_map.RemoveBlock(new Vector3I(100, 5, 5))).IsFalse();
     }
+
+    [TestCase]
+    public void ABlockIsLoadedOnceItsChunkHasData()
+    {
+        Vector3I nextChunk = new(1, 0, 0);
+        _map.Add(nextChunk);
+        AssertThat(_map.IsLoaded(Removed)).IsTrue();
+        AssertThat(_map.IsLoaded(WorldCoords.ChunkToBlock(nextChunk))).AppendFailureMessage("still generating").IsFalse();
+        AssertThat(_map.IsLoaded(new Vector3I(100, 5, 5))).AppendFailureMessage("no chunk").IsFalse();
+    }
 }
