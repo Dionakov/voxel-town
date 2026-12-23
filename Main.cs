@@ -95,7 +95,7 @@ public partial class Main : Node3D
         GetNode<BagScreen>("HUD/BagScreen").Redraw();
     }
 
-    private void Notification(int what)
+    public override void _Notification(int what)
     {
         if (what == Node.NotificationWMCloseRequest)
         {
