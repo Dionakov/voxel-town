@@ -48,7 +48,8 @@ public partial class Villager : Node3D
         _stroll.Center = cell;
     }
 
-    public void FindPath() => _walker.FindPath();
+    /// <inheritdoc cref="Walker.FindPath"/>
+    public int FindPath(int maxCells = int.MaxValue) => _walker.FindPath(maxCells);
 
     public void Tick(double delta)
     {

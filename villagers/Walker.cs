@@ -28,6 +28,8 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
     public bool IsStanding => grid.CanStand(Cell) && Position.Y - Cell.Y < Tolerance;
 
     private readonly Queue<Vector3I> _path = [];
+    /// <summary>Not over yet. Null when there's nothing to look for.</summary>
+    private PathSearch? _search;
     /// <summary>The last cell of the path that was reached.</summary>
     private Vector3I _stepStart = startCell;
     private double _verticalSpeed;
@@ -35,6 +37,7 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
     public void GoTo(Vector3I destination)
     {
         Destination = destination;
+        _search = null;
         _path.Clear();
     }
 
@@ -50,15 +53,34 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
     public void Stop()
     {
         Destination = null;
+        _search = null;
         _path.Clear();
     }
 
-    /// <summary>Call when NeedsPath. Without a way there, the destination is dropped.</summary>
-    public void FindPath()
+    /// <summary>
+    /// Call when NeedsPath, again and again if maxCells is small. Without a way there, the destination is
+    /// dropped. Returns how many cells were explored.
+    /// </summary>
+    public int FindPath(int maxCells = int.MaxValue)
     {
         if (Destination is not Vector3I destination)
-            return;
-        IReadOnlyList<Vector3I>? path = pathfinder.FindPath(Cell, destination);
+            return 0;
+        if (_search?.Start != Cell)
+        {
+            _search = pathfinder.StartSearch(Cell, destination);
+        }
+        PathSearch search = _search;
+        int explored = search.Continue(maxCells);
+        if (search.IsOver)
+        {
+            _search = null;
+            Follow(search.Path);
+        }
+        return explored;
+    }
+
+    private void Follow(IReadOnlyList<Vector3I>? path)
+    {
         if (path == null)
         {
             Destination = null;

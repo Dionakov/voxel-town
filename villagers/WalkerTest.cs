@@ -139,6 +139,26 @@ public partial class WalkerTest
     private static Walker CreateWalker(SketchedBlocks blocks, Vector3I start) =>
         new(blocks.Grid, new Pathfinder(blocks.Grid), new WalkerSpeeds(), start);
 
+    [TestCase]
+    public void ASearchInSmallPartsLeadsThere()
+    {
+        Walker walker = StartWalking(FlatGround(), new(0, 1, 0), new(6, 1, 0));
+        AssertThat(walker.FindPath(maxCells: 1)).IsEqual(1);
+        AssertThat(walker.NeedsPath).IsTrue();
+        WalkUntilArrived(walker);
+        AssertThat(walker.Cell).IsEqual(new Vector3I(6, 1, 0));
+    }
+
+    [TestCase]
+    public void ANewOrderForgetsTheOldSearch()
+    {
+        Walker walker = StartWalking(FlatGround(), new(0, 1, 0), new(6, 1, 0));
+        walker.FindPath(maxCells: 1);
+        walker.GoTo(new(3, 1, 0));
+        WalkUntilArrived(walker);
+        AssertThat(walker.Cell).IsEqual(new Vector3I(3, 1, 0));
+    }
+
     private static Walker StartWalking(SketchedBlocks blocks, Vector3I start, Vector3I destination)
     {
         Walker walker = CreateWalker(blocks, start);
