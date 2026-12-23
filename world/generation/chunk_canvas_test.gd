@@ -49,3 +49,13 @@ func test_replace_rock_keeps_resource_nodes() -> void:
 func test_writes_outside_the_stored_blocks_are_dropped() -> void:
 	_canvas.put_over_air(Vector3i(17, 5, 5), BlockRegistry.STONE_ID)
 	assert_int(_canvas.air_count).is_equal(ChunkData.CHUNK_BLOCK_COUNT)
+
+func test_dig_leaves_air_and_counts_it_but_keeps_resource_nodes() -> void:
+	_canvas.put_over_air(INSIDE, BlockRegistry.STONE_ID)
+	_canvas.dig(INSIDE)
+	_canvas.dig(INSIDE)
+	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.AIR_ID)
+	assert_int(_canvas.air_count).is_equal(ChunkData.CHUNK_BLOCK_COUNT)
+	_canvas.force_put(INSIDE, BlockRegistry.NODE_FILLER_ID)
+	_canvas.dig(INSIDE)
+	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.NODE_FILLER_ID)
