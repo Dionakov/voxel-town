@@ -9,7 +9,7 @@ public partial class ResourceNodeType : Resource
     public const double BaseHardness = 4.0;
 
     [Export]
-    public StringName Kind { get; set; }
+    public StringName Kind { get; set; } = null!;
     [Export]
     public NodePurity Purity { get; set; }
     [Export]

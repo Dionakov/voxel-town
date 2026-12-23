@@ -130,7 +130,7 @@ public static class BlockRegistry
         Color avgColor = Colors.Black;
         for (int face = 0; face < Enum.GetValues<BlockFace>().Length; face++)
         {
-            Image image = Tiles.GetLayerData(block.FaceTextureLayers[(BlockFace)face]);
+            Image? image = Tiles.GetLayerData(block.FaceTextureLayers[(BlockFace)face]);
             // Headless runs have no texture data.
             if (image == null)
                 return block.ParticleColor;
@@ -148,19 +148,8 @@ public static class BlockRegistry
 
     public static BlockType GetType(int id) => BlockTypes[id];
 
-    /// <summary>key: the file name without extension, e.g. &amp;"node_copper_pure". Null if there's no such block.</summary>
-    public static BlockType GetByKey(StringName key) => _typesByKey.GetValueOrDefault(key);
-
-    /// <summary>The anchor block of a resource node. Null if there's no such node.</summary>
-    public static BlockType GetNodeBlock(StringName kind, NodePurity purity)
-    {
-        foreach (BlockType type in BlockTypes)
-        {
-            if (type.ResourceNode != null && type.ResourceNode.Kind == kind && type.ResourceNode.Purity == purity)
-                return type;
-        }
-        return null;
-    }
+    /// <summary>key: the file name without extension, e.g. &amp;"node_copper_pure". Throws if there's no such block.</summary>
+    public static BlockType GetByKey(StringName key) => _typesByKey[key];
 
     public static bool IsOpaque(int id) => _isOpaqueById[id];
 

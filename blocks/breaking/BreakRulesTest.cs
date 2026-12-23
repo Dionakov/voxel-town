@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
@@ -177,7 +178,7 @@ public partial class BreakRulesTest
             Drop drop = type.Drops[0];
             AssertThat(new double[] { drop.MinCount, drop.MaxCount, drop.Chance }).AppendFailureMessage(label + " drops its ore once, always")
                 .ContainsExactly(1, 1, 1);
-            AssertThat(TestContent.Items.Find(drop.ItemId).Block).AppendFailureMessage(label + " drops a non-block item").IsNull();
+            AssertThat(TestContent.Items.Get(drop.ItemId).Block).AppendFailureMessage(label + " drops a non-block item").IsNull();
         }
         AssertThat(Anchors().Count).IsEqual(12);
         AssertThat(names.Count).AppendFailureMessage("anchor names are unique").IsEqual(12);
@@ -226,16 +227,12 @@ public partial class BreakRulesTest
 
     private BlockType Registered(string file)
     {
-        foreach (BlockType type in BlockRegistry.BlockTypes)
-        {
-            if (type.ResourcePath.GetFile() == file)
-                return type;
-        }
-        AssertThat(false).AppendFailureMessage($"no block type in {file}").IsTrue();
-        return null;
+        BlockType? registered = BlockRegistry.BlockTypes.FirstOrDefault(type => type.ResourcePath.GetFile() == file);
+        AssertThat(registered).AppendFailureMessage($"no block type in {file}").IsNotNull();
+        return registered!;
     }
 
-    private ToolStats ItemTool(StringName itemId) => TestContent.Items.Find(itemId).Tool;
+    private ToolStats ItemTool(StringName itemId) => TestContent.Items.Get(itemId).Tool!;
 
     private ToolStats Hand() => GD.Load<ToolStats>("res://items/tools/tool_hand.tres");
 
@@ -265,7 +262,7 @@ public partial class BreakRulesTest
         return descriptions;
     }
 
-    private BlockType Block(double hardness, ToolKind kind, bool needsTool, List<Drop> drops = null)
+    private BlockType Block(double hardness, ToolKind kind, bool needsTool, List<Drop>? drops = null)
     {
         drops ??= [];
         BlockType block = new();

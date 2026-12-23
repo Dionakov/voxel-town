@@ -9,12 +9,12 @@ public partial class BlockType : Resource
     /// <summary>Assigned by BlockRegistry at startup, never saved: saves name blocks, not ids.</summary>
     public int Id { get; set; } = -1;
     /// <summary>The file name without extension, assigned by BlockRegistry. Stable, unlike id.</summary>
-    public StringName Key { get; set; }
+    public StringName Key { get; set; } = null!;
     /// <summary>The average color of the faces, computed by BlockRegistry.</summary>
     public Color ParticleColor { get; set; } = Colors.Gray;
 
     [Export]
-    public string Name { get; set; }
+    public string Name { get; set; } = null!;
     [Export]
     public bool IsSolid { get; set; }
     [Export]
@@ -42,7 +42,7 @@ public partial class BlockType : Resource
     [Export]
     public bool NeedsTool { get; set; }
     [Export]
-    public ResourceNodeType ResourceNode { get; set; }
+    public ResourceNodeType? ResourceNode { get; set; }
     [Export]
     public bool IsChunkMeshed { get; set; } = true;
     [Export]

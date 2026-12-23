@@ -23,7 +23,7 @@ public partial class BlockBreakerTest
             int stepsPastOneMinute = Mathf.CeilToInt(60.0 / tick + 0.5);
             for (int step = 0; step < stepsPastOneMinute; step++)
             {
-                if (breaker.Update(tick, Vector3I.Zero, BlockRegistry.GetByKey(blockKey), TestContent.Items.Find(itemId).Tool))
+                if (breaker.Update(tick, Vector3I.Zero, BlockRegistry.GetByKey(blockKey), TestContent.Items.Get(itemId).Tool!))
                 {
                     cycles += 1;
                     breaker.StartNextCycle();
@@ -38,7 +38,7 @@ public partial class BlockBreakerTest
     {
         BlockBreaker breaker = new();
         BlockType node = BlockRegistry.GetByKey("node_iron_normal");
-        ToolStats pickaxe = TestContent.Items.Find("stone_pickaxe").Tool;
+        ToolStats pickaxe = TestContent.Items.Get("stone_pickaxe").Tool!;
         breaker.Update(1.0, Vector3I.Zero, node, pickaxe);
         AssertThat(breaker.GetProgressRatio()).IsEqualApprox(0.5, 0.001);
         breaker.Update(0.5, Vector3I.One, node, pickaxe);

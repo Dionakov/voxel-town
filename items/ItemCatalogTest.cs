@@ -38,7 +38,7 @@ public partial class ItemCatalogTest
             foreach (Drop drop in block.Drops)
             {
                 string label = $"{block.Key} drops {drop.ItemId}";
-                ItemDefinition item = TestContent.Items.Find(drop.ItemId);
+                ItemDefinition? item = TestContent.Items.Find(drop.ItemId);
                 AssertThat(item).AppendFailureMessage(label + ": no such item").IsNotNull();
                 if (item == null)
                     continue;

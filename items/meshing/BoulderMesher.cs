@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Collections.Generic;
 using System;
 using Godot;
@@ -57,6 +58,7 @@ public static class BoulderMesher
     {
         if (!_meshesById.ContainsKey(block.Id))
         {
+            Debug.Assert(block.ResourceNode != null, $"{block.Name} isn't a resource node");
             _meshesById[block.Id] = Build(block.ResourceNode);
         }
         return _meshesById[block.Id];
