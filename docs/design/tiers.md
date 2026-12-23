@@ -1,0 +1,53 @@
+# After the bakery: the next tiers
+
+Edit freely. This is the plan for the first rough version of what comes after bread. The approved design
+gives the tiers, their goods and what they unlock (DESIGN.md, "Progression"). **Guess** marks how this version
+fills the gaps, and nobody has approved those yet. Numbers live in `.tres` files.
+
+Each step below is playable by itself, so it can be tried, changed or dropped without the next ones.
+
+## 1. Village, finished: see the slow point and fix it
+
+- Path blocks, made of cut stone or gravel. People walk faster on them and choose them. **Guess:** 1.5 times as fast.
+- The town screen shows what was made and used in the last day, such as bread per day.
+- Looking at a workshop shows who works there, or what it waits for.
+- Tier 2 is done when the town makes as much bread as it eats, for one day. **Guess:** with 8 villagers.
+
+## 2. Smithy: iron, nails and tools
+
+- A smithy is a closed room around a furnace, with a door. It turns iron ore and coal into iron.
+- An anvil turns iron into nails and tools. **Guess:** the anvil stands in the same smithy.
+- The player smelts by hand first, then gives the job to a smith.
+- Tools go into a chest. Villagers fetch the one for their job, and work faster from then on. Tools never wear out.
+- **Guess:** better tools make work twice as fast, as the steel pickaxe already does. This is how a new good speeds up an old chain.
+
+## 3. Water wheel and carts
+
+- A water wheel is a crafted block that touches water. Millstones near it grind faster. One miller then does
+  the work of several, and nobody loses a job. **Guess:** 3 times as fast, within 8 blocks.
+- A cart is gear, like a tool: who has one carries more. **Guess:** 24 items instead of 8.
+- Both need nails.
+
+## 4. Comfort: tier 3
+
+- A lamp, a cupboard and a rug make a home comfortable. The home's rules don't change: comfort comes on top.
+- Who sleeps in a comfortable home rests longer on one night's sleep. Nobody is punished without it.
+- Tier 3 is done when most of the town has a comfortable home and iron tools. **Guess:** 12 villagers.
+
+## 5. A town that grows by itself
+
+- Small groups arrive when there are free homes and food. The player says yes or no; nobody comes unasked.
+- The Trade Spot stays the way to pick one person.
+- This needs villagers who build saved designs, because nobody wants to build 15 homes by hand.
+
+## 6. Later, once the first five have been played
+
+- Minecarts on rails, crews with a foreman, a town map.
+- A second town. The biggest step: distant towns keep their last steady rate, so step 1's counts come first.
+
+## Left out on purpose
+
+- Caves, until they are designed.
+- Power, belts, trains and fighting: the design puts them later.
+- Water as a need and happiness: they wait for a decision on villager needs.
+- Copper. It can still be sold.
