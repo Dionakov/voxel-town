@@ -44,6 +44,30 @@ public class BlockDiggerTest
         BlockDigger.DugBlock dug = _digger.Dig(seconds * 0.6, Dirt, BlockInteractor.ToolHand).Finished!;
         AssertThat(dug.Position).IsEqual(Dirt);
         AssertThat(dug.Drops.Single().Item.Id.ToString()).IsEqual("dirt");
+        AssertThat(dug.ToRemove).ContainsExactly(Dirt);
+    }
+
+    [TestCase]
+    public void ATreeTakesAsLongAsAllItsLogsThenFallsWhole()
+    {
+        Vector3I[] logs = [new(5, 1, 5), new(5, 2, 5), new(5, 3, 5)];
+        Vector3I[] leaves = Enumerable.Range(4, Tree.MinLeaves).Select(y => new Vector3I(5, y, 5)).ToArray();
+        SetAll(logs, BlockId.Log);
+        SetAll(leaves, BlockId.Leaves);
+        double secondsPerLog = BreakRules.BreakSeconds(BlockRegistry.GetType(BlockId.Log), BlockInteractor.ToolHand);
+
+        AssertThat(_digger.Dig(secondsPerLog * 2.9, logs[0], BlockInteractor.ToolHand).Finished).IsNull();
+        BlockDigger.DugBlock dug = _digger.Dig(secondsPerLog * 0.2, logs[0], BlockInteractor.ToolHand).Finished!;
+        AssertThat(dug.ToRemove.ToHashSet().SetEquals(logs.Concat(leaves))).IsTrue();
+        AssertThat(dug.Drops.Single(stack => stack.Item.Id == "log").Count).IsEqual(logs.Length);
+    }
+
+    private void SetAll(IEnumerable<Vector3I> cells, BlockId block)
+    {
+        foreach (Vector3I cell in cells)
+        {
+            _blocks[cell] = block;
+        }
     }
 
     [TestCase]

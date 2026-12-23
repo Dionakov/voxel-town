@@ -30,16 +30,19 @@ public partial class BlockInteractor : Node
     private VoxelRaycast.Hit? _target;
     private Villagers _villagers = null!;
     private BlockDigger _digger = null!;
+    private ItemCatalog _items = null!;
+    private readonly SeededRandom _random = new(GD.Randi());
     private Boulder? _shakenBoulder;
 
     /// <summary>Call once, before the first frame.</summary>
     public void Setup(ItemCatalog items, Villagers villagers)
     {
+        _items = items;
         _villagers = villagers;
         BlockBreaker breaker = new();
         breaker.ProgressChanged += (position, progress, blockType) =>
             EmitSignal(SignalName.BreakProgressChanged, position, progress, blockType!); // Godot signals take null.
-        _digger = new BlockDigger(breaker, items, new SeededRandom(GD.Randi()), World.GetBlock);
+        _digger = new BlockDigger(breaker, items, _random, World.GetBlock);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -57,8 +60,39 @@ public partial class BlockInteractor : Node
         }
         if (canAct && Input.IsActionJustPressed("place_block"))
         {
-            PlaceBlock();
+            Use();
         }
+    }
+
+    private void Use()
+    {
+        if (_target is VoxelRaycast.Hit hit && Pick(hit.Position))
+            return;
+        if (Player.SelectedItem() is ItemDefinition { Food: > 0.0 } meal)
+        {
+            Eat(meal);
+            return;
+        }
+        PlaceBlock();
+    }
+
+    private void Eat(ItemDefinition meal)
+    {
+        if (Player.Hunger.Eat(meal.Food))
+        {
+            Player.Inventory.RemoveFromSlot(Player.Inventory.SelectedSlot, 1);
+        }
+    }
+
+    /// <summary>Returns false if there's nothing to pick there.</summary>
+    private bool Pick(Vector3I position)
+    {
+        BlockType type = BlockRegistry.GetType(World.GetBlock(position));
+        if (type.PickDrops.Length == 0)
+            return false;
+        CollectDrops(BreakRules.RollDrops(type.PickDrops, _items, _random));
+        World.SetBlock(position, BlockRegistry.GetByKey(type.PickedBlock).Id);
+        return true;
     }
 
     private void UpdateTarget()
@@ -88,11 +122,11 @@ public partial class BlockInteractor : Node
         if (progress.Finished is not BlockDigger.DugBlock dug)
             return;
         CollectDrops(dug.Drops);
-        if (progress.NodeAnchor == null)
+        foreach (Vector3I removed in dug.ToRemove)
         {
-            World.RemoveBlock(dug.Position);
+            World.RemoveBlock(removed);
         }
-        else if (dug.Drops.Count > 0)
+        if (progress.NodeAnchor != null && dug.Drops.Count > 0)
         {
             EmitSignal(SignalName.NodeGaveOre, dug.Type.ResourceNode!);
             boulder?.Pop();
@@ -148,7 +182,7 @@ public partial class BlockInteractor : Node
             return;
 
         Vector3I target = PlaceRules.ChoosePosition(hit, World.GetBlock);
-        if (Player.OverlapsBlock(target) || _villagers.OverlapsBlock(target))
+        if (!PlaceRules.CanStandThere(item.Block, target, World.GetBlock) || Player.OverlapsBlock(target) || _villagers.OverlapsBlock(target))
             return;
         if (World.SetBlock(target, item.Block.Id))
         {

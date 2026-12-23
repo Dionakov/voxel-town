@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/apple_tree.tres" id="3_species"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"apple_seeds"
+
+[resource]
+script = ExtResource("2_block")
+Name = "Apple tree seedling"
+Hardness = 0.05
+FaceTextureLayers = Dictionary[int, int]({
+0: 60,
+1: 60,
+2: 60,
+3: 60,
+4: 60,
+5: 60
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 1
+NeedsSoil = true
+GrowSeconds = 900.0
+GrowsIntoTree = ExtResource("3_species")

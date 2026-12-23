@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
@@ -44,13 +46,14 @@ public class WorldSaveTest
     [TestCase]
     public void EveryPartComesBack()
     {
-        PlayerState player = new(new Vector3(1.5f, 70.25f, -3), IsFlyMode: true);
+        PlayerState player = new(new Vector3(1.5f, 70.25f, -3), IsFlyMode: true, Food: 42.5);
         CameraState camera = new(1.25, -0.5);
         TimeState time = new(12, 0.75);
         InventoryState inventory = new([new SavedStack("stone", 5), null, new SavedStack("dirt", 100)], new SavedStack("log", 1), 4);
         VillagersState villagers = new([new VillagerState(new(1, 64, 2), new(5, 64, 5)), new VillagerState(new(3, 64, 4), new(9, 64, 9), Destination: new(9, 64, 9))]);
+        GrowthState growth = new(new Dictionary<Vector3I, double> { [new(7, 65, -7)] = 12.5 });
 
-        _save.Write(new WorldState(42, WorldEdits.None, player, camera, time, inventory, villagers));
+        _save.Write(new WorldState(42, WorldEdits.None, player, camera, time, inventory, villagers, growth));
         WorldState loaded = _save.Read()!;
 
         AssertThat(loaded.Player).IsEqual(player);
@@ -60,6 +63,7 @@ public class WorldSaveTest
         AssertThat(loaded.Inventory.Held).IsEqual(inventory.Held);
         AssertThat(loaded.Inventory.SelectedSlot).IsEqual(4);
         AssertThat(loaded.Villagers!.Villagers).ContainsExactly(villagers.Villagers);
+        AssertThat(loaded.Growth!.SecondsLeft.Single()).IsEqual(growth.SecondsLeft.Single());
     }
 
     [TestCase]

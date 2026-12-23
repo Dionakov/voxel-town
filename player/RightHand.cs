@@ -68,7 +68,7 @@ public partial class RightHand : MeshInstance3D
     public void OnInventorySelectedSlotChanged(int _old, int _new)
     {
         ItemDefinition? selectedItem = Player.SelectedItem();
-        Scale = Vector3.One * (float)(selectedItem != null && selectedItem.Block != null ? BlockScale : 1.0);
+        Scale = Vector3.One * (float)(selectedItem != null && selectedItem.LooksLikeBlock ? BlockScale : 1.0);
         Mesh = selectedItem == null ? HandMesh : selectedItem.Mesh;
         UseViewmodelMaterials();
     }

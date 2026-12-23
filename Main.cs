@@ -36,6 +36,7 @@ public partial class Main : Node3D
 
     private Vector3I _spawnPosition;
     private GameSaver _saver = null!;
+    private Growth _growth = null!;
 
     private TimeOfDay _timeOfDay = null!;
     private FirstPersonCamera _firstPersonCamera = null!;
@@ -48,6 +49,8 @@ public partial class Main : Node3D
         Villagers villagers = GetNode<Villagers>("Villagers");
         villagers.Setup(new WalkGrid(World.IsSolid, World.IsWater), World.IsLoaded, VillagerSkins.Load());
         GetNode<BlockInteractor>("Player/BlockInteractor").Setup(items, villagers);
+        _growth = new Growth(World, cell => Player.OverlapsBlock(cell) || villagers.OverlapsBlock(cell), new SeededRandom(GD.Randi()));
+        World.BlockChanged += _growth.OnBlockChanged;
         // Children are ready before their parent: everything exists, nothing has started.
         WireTargetChanged();
         UpdateFog();
@@ -109,7 +112,7 @@ public partial class Main : Node3D
         {
             GD.PushError($"Couldn't load world '{WorldName}': playing a new world, saving disabled so the save isn't overwritten");
         }
-        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers) { IsEnabled = !hasSave || state != null };
+        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers, _growth) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
         WorldEdits edits = state?.Edits ?? WorldEdits.None;
@@ -162,6 +165,14 @@ public partial class Main : Node3D
         if (camera != null)
         {
             World.SetFocusDirection(-camera.GlobalBasis.Z);
+        }
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (!World.IsLoading)
+        {
+            _growth.Tick(delta);
         }
     }
 

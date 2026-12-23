@@ -14,7 +14,7 @@ namespace VoxelTown;
 /// SetFocusDirection().
 /// </summary>
 [GlobalClass]
-public partial class World : Node3D
+public partial class World : Node3D, IBlockSpace
 {
     /// <summary>In chunks. Covers Terrain.MAX_SURFACE_HEIGHT plus a tree on top.</summary>
     public const int WorldHeight = 9;
@@ -24,6 +24,8 @@ public partial class World : Node3D
     /// <summary>The focus chunk and the one below it are ready.</summary>
     [Signal]
     public delegate void AreaReadyEventHandler(World world);
+    /// <summary>With the position of a block that is now another one. Loading a chunk doesn't count.</summary>
+    public event Action<Vector3I>? BlockChanged;
     public event Action<IReadOnlyDictionary<ChunkJobType, double>, IReadOnlyDictionary<ChunkJobType, double>>? JobStats;
 
     /// <summary>In chunks.</summary>
@@ -89,6 +91,7 @@ public partial class World : Node3D
     {
         _queue.JobStats += (averageDurationUsPerType, completedPerSecondPerType) =>
             JobStats?.Invoke(averageDurationUsPerType, completedPerSecondPerType);
+        _map.BlockChanged += position => BlockChanged?.Invoke(position);
     }
 
     public override void _Ready()

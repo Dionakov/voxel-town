@@ -24,7 +24,7 @@ public static class IconBaker
         Dictionary<ItemDefinition, SubViewport> viewports = [];
         foreach (ItemDefinition item in items.All)
         {
-            if (item.Block != null && item.Mesh != null)
+            if (item.LooksLikeBlock && item.Mesh != null)
             {
                 SubViewport viewport = CreateViewport(item.Mesh, environment);
                 parent.AddChild(viewport);

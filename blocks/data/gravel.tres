@@ -22,3 +22,4 @@ FaceTextureLayers = Dictionary[int, int]({
 5: 86
 })
 Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Ground = 1

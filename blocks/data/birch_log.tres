@@ -22,4 +22,5 @@ FaceTextureLayers = Dictionary[int, int]({
 5: 72
 })
 Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+IsTrunk = true
 ToolKind = 2

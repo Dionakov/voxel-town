@@ -8,4 +8,5 @@ public sealed record WorldState(
     CameraState? Camera = null,
     TimeState? Time = null,
     InventoryState? Inventory = null,
-    VillagersState? Villagers = null);
+    VillagersState? Villagers = null,
+    GrowthState? Growth = null);

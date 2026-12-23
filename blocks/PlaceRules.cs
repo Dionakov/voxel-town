@@ -11,4 +11,7 @@ public static class PlaceRules
         bool isReplaceable = BlockRegistry.GetType(getBlock(aimed.Position)).IsReplaceable;
         return isReplaceable ? aimed.Position : aimed.GetNeighborPosition();
     }
+
+    public static bool CanStandThere(BlockType block, Vector3I position, Func<Vector3I, BlockId> getBlock) =>
+        !block.NeedsSoil || BlockRegistry.GetType(getBlock(position + Vector3I.Down)).Ground == GroundKind.Soil;
 }

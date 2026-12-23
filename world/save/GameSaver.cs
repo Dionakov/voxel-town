@@ -3,7 +3,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Gathers what every system wants to keep and writes it to the world's save.</summary>
-public class GameSaver(WorldSave save, World world, Player player, FirstPersonCamera camera, TimeOfDay timeOfDay, Villagers villagers)
+public class GameSaver(WorldSave save, World world, Player player, FirstPersonCamera camera, TimeOfDay timeOfDay, Villagers villagers, Growth growth)
 {
     /// <summary>What tells that there's something new to save.</summary>
     private readonly record struct Progress(WorldEdits Edits, int InventoryRevision, int VillagersRevision, Vector3 PlayerPosition);
@@ -38,6 +38,10 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
         {
             villagers.Restore(state.Villagers);
         }
+        if (state.Growth != null)
+        {
+            growth.Restore(state.Growth);
+        }
         _saved = GetProgress(state.Edits);
     }
 
@@ -64,7 +68,14 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
     }
 
     private WorldState GetState() => new(
-        world.TerrainGenerator.Seed, world.Edits, player.GetState(), camera.GetState(), timeOfDay.GetState(), player.Inventory.GetState(), villagers.GetState());
+        world.TerrainGenerator.Seed,
+        world.Edits,
+        player.GetState(),
+        camera.GetState(),
+        timeOfDay.GetState(),
+        player.Inventory.GetState(),
+        villagers.GetState(),
+        growth.GetState());
 
     private bool HasChanged()
     {
