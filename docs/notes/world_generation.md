@@ -223,3 +223,23 @@ to clear a room. `put_support` goes down to the real ground, so nothing floats o
 
 **To add a landmark:** write a script in `kinds/` that extends `Landmark`, and a file in `data/` that uses
 it. Nothing else needs to change, because the registry loads the folder.
+
+
+## 8. More landmarks
+
+Twenty-eight more, all built with the tools of chapter 7. You don't need to read them all. These show
+something new:
+
+| Kind | What to look at |
+|---|---|
+| `lake_landmark.gd` | A base class for what stands on a lake bed: shipwrecks, reefs, sunken temples |
+| `abandoned_mine.gd` | Looks in four directions for a hillside to dig into. `node_anchors` puts an ore node at the end |
+| `ravine_bridge.gd` | `find_center` lets it leave the picked spot: it looks around for a ravine narrow enough to cross |
+| `mountain_stream.gd` | Walks downhill one step at a time to find where the water goes |
+| `sinkhole.gd` | A ledge that winds down along the wall |
+| `step_pyramid.gd` | One script, two landmarks: the jungle temple and the desert pyramid only differ by their file |
+
+The rest are shapes: read one when you meet it in the game and wonder how it's made.
+
+**`weight` keeps things fair.** A landmark that only fits a rare biome gets a high weight, so that it is
+still found. A test looks for every kind in three worlds.

@@ -58,6 +58,7 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 	# Nodes first: they overwrite the terrain, and trees only write over air. Plants last, on
 	# the spots trees and nodes left.
 	var node_anchors: Array[Vector3i] = _nodes.draw_and_get_anchors_in_chunk(canvas, chunk_start, plan.nodes)
+	node_anchors.append_array(_nodes.draw_and_get_anchors_in_chunk(canvas, chunk_start, plan.landmark_nodes))
 	_ground_patches.draw(canvas, chunk_start.y, plan)
 	_old_roads.draw(canvas, chunk_start.y, plan)
 	_landmarks.draw(canvas, chunk_start, plan)

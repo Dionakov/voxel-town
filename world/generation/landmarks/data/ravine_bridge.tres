@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RavineBridge" format=3]
+
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/ravine_bridge.gd" id="1_landmark"]
+
+[resource]
+script = ExtResource("1_landmark")
+name = "Hanging bridge"
+biomes = Array[String](["Mountains", "Ice peaks", "Mesa", "Volcanic land", "High plateau", "Hills", "Red canyon", "Pine forest", "Autumn forest", "Snowy forest"])
+weight = 1.5
+reach = 16
+is_built_by_people = true

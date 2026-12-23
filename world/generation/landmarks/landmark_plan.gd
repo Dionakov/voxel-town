@@ -6,6 +6,8 @@ var landmark: Landmark
 ## The first air block above the ground, at the center.
 var origin: Vector3i
 var blocks: Dictionary[Vector3i, int] = {}
+## Rich ore nodes, by the lowest corner of each. The blocks above don't cover them.
+var node_anchors: Array[Vector3i] = []
 
 func _init(planned_landmark: Landmark, center: Vector3i) -> void:
 	landmark = planned_landmark

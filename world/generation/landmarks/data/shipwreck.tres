@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Shipwreck" format=3]
+
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/shipwreck.gd" id="1_landmark"]
+
+[resource]
+script = ExtResource("1_landmark")
+name = "Shipwreck"
+biomes = Array[String](["Plains", "Hills", "Forest", "Birch meadow", "Autumn forest", "Pine forest", "Savanna", "Blossom grove", "Jungle", "Marsh", "Mountains", "Red canyon"])
+weight = 1.2
+reach = 10
+max_ground_rise = 2

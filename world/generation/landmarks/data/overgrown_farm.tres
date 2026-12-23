@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="OvergrownFarm" format=3]
+
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/overgrown_farm.gd" id="1_landmark"]
+
+[resource]
+script = ExtResource("1_landmark")
+name = "Overgrown farm"
+biomes = Array[String](["Plains", "Birch meadow", "Blossom grove"])
+weight = 0.8
+reach = 8
+max_ground_rise = 2
+is_built_by_people = true

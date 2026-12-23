@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GiantMushrooms" format=3]
+
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/giant_mushrooms.gd" id="1_landmark"]
+
+[resource]
+script = ExtResource("1_landmark")
+name = "Giant mushrooms"
+biomes = Array[String](["Marsh", "Forest", "Pine forest", "Autumn forest"])
+weight = 2.0
+reach = 12
+max_ground_rise = 4

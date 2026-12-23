@@ -267,3 +267,19 @@ func _find_trunk_columns(trees: TreePlacer, chunk_start: Vector3i, nodes: Array[
 				trunks.append(column)
 			index = canvas.blocks.find(BlockRegistry.LOG_ID, index + 1)
 	return trunks
+
+
+func test_rich_nodes_are_never_impure_and_of_every_kind() -> void:
+	var placer: NodePlacer = _placer(1)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 1
+	var kinds: Dictionary[StringName, bool] = {}
+	var pure_count: int = 0
+	for roll_index: int in 500:
+		var node_type: ResourceNodeType = _node_type(placer.plan_rich_node(Vector3i.ZERO, rng))
+		kinds[node_type.kind] = true
+		assert_int(node_type.purity).is_not_equal(ResourceNodeType.Purity.IMPURE)
+		if node_type.purity == ResourceNodeType.Purity.PURE:
+			pure_count += 1
+	assert_array(kinds.keys()).contains_exactly_in_any_order([&"coal", &"copper", &"iron", &"limestone"])
+	assert_float(pure_count / 500.0).is_equal_approx(NodePlacer.RICH_PURE_CHANCE, 0.07)
