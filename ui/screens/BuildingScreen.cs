@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -9,11 +10,11 @@ public partial class BuildingScreen(BuildingInspector inspector, Workshops works
     private Vector3I _position;
     private StringName _specialBlock = "";
 
-    public void Show(Vector3I position, StringName specialBlock)
+    /// <summary>Call it before opening.</summary>
+    public void Choose(Vector3I position, StringName specialBlock)
     {
         _position = position;
         _specialBlock = specialBlock;
-        Open();
     }
 
     protected override void Refresh()
@@ -27,18 +28,17 @@ public partial class BuildingScreen(BuildingInspector inspector, Workshops works
         Content.Clear();
         Content.Row(
         [
-            Description(report.Type.Description),
-            .. report.Rules.Select(rule => Widgets.Text($"{(rule.IsMet ? "OK" : "Missing")}:  {rule.Text}", color: rule.IsMet ? Widgets.Good : Widgets.Bad)),
-            .. report.Comforts.Select(comfort => Widgets.Text($"{(comfort.IsMet ? "OK" : "For comfort")}:  {comfort.Text}", color: comfort.IsMet ? Widgets.Good : Widgets.Muted)),
-            Widgets.Text(report.IsValid ? $"Ready to use. Press {KeyNames.Get("toggle_designs")} to save it as a design." : "Not in use until nothing is missing."),
+            Widgets.Paragraph(report.Type.Description, color: Widgets.Muted),
+            .. report.Rules.Select(rule => Widgets.CheckLine(rule.Text, rule.IsMet)),
+            report.IsValid
+                ? Widgets.Paragraph($"Ready to use. Press {KeyNames.Get("toggle_designs")} to save it as a design.")
+                : Widgets.Paragraph("Not in use until every box above is checked.", color: Widgets.Bad),
+            .. ListComforts(report),
             .. workshops.Describe(_position, _specialBlock).Select(line => Widgets.Paragraph(line)),
         ]);
     }
 
-    private static Label Description(string text)
-    {
-        Label label = Widgets.Text(text, color: Widgets.Muted);
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        return label;
-    }
+    private static IEnumerable<Control> ListComforts(BuildingReport report) => report.Comforts.Count == 0
+        ? []
+        : [Widgets.Text("For comfort", color: Widgets.Muted), .. report.Comforts.Select(comfort => Widgets.CheckLine(comfort.Text, comfort.IsMet))];
 }

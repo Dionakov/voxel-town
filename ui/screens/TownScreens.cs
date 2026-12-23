@@ -48,7 +48,8 @@ public class TownScreens
         }
         else if (_town.Buildings.FindType(type.Key) != null)
         {
-            _buildingScreen.Show(position, type.Key);
+            _buildingScreen.Choose(position, type.Key);
+            _buildingScreen.Open();
         }
         else if (type.Key == Chests.BlockKey)
         {
