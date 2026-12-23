@@ -1,6 +1,7 @@
 @tool
 class_name RavineCarver extends RefCounted
 ## Dry cracks with steep walls through high ground: walk around, or build a bridge.
+## Like rivers, they follow the lines where a noise crosses 0.
 
 const FLOOR_HEIGHT: float = 66.0
 const MAX_DEPTH: float = 28.0

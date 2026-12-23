@@ -23,6 +23,8 @@ func move_noise(shift: Vector3) -> void:
 	_noise.offset = shift
 
 func carve(height: float, block_x: int, block_z: int) -> float:
+	# The noise is negative on one bank and positive on the other: without its sign, it grows with
+	# the distance to the middle.
 	var from_middle: float = absf(_noise.get_noise_2d(block_x, block_z))
 	if from_middle < RIVER_HALF_WIDTH:
 		var middle_to_bank: float = from_middle / RIVER_HALF_WIDTH
