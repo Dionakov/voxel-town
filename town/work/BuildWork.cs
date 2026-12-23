@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>What builders do: clear the ground of a site, bring blocks from a chest, and put them from the ground up.</summary>
+public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Claims claims, ItemCatalog items)
+{
+    private const int CellsPerClearing = 12;
+    private const double SecondsPerBlock = 0.5;
+    private const double ToolSpeed = 2.0;
+    /// <summary>Sideways, in blocks. Any height will do: there are no ladders yet.</summary>
+    private const int Reach = 3;
+
+    public ErrandChoice FindErrand(Worker worker, TownWork work)
+    {
+        List<ErrandChoice> choices = [];
+        foreach (ConstructionSite site in sites.All.OrderBy(site => (site.Center - worker.Walker.Cell).LengthSquared()))
+        {
+            ErrandChoice choice = FindErrand(worker, work, site);
+            if (choice.Errand != null)
+                return choice;
+            choices.Add(choice);
+        }
+        return choices.Count > 0 ? choices[0] : ErrandChoice.None("Nothing to build");
+    }
+
+    private ErrandChoice FindErrand(Worker worker, TownWork work, ConstructionSite site)
+    {
+        string name = site.Design.Name;
+        if (!chests.All.Keys.Any(chest => chest.DistanceTo(site.Center) <= TownWork.WorkDistance))
+            return ErrandChoice.None($"No chest near {name}");
+        if (!site.Cells.All(entry => blocks.IsLoaded(entry.Key)))
+            return ErrandChoice.None($"{name} is too far away");
+
+        List<Vector3I> toClear = site.Cells.Select(entry => entry.Key).Where(cell => site.NeedsClearing(cell, blocks.GetBlock)).ToList();
+        if (toClear.Count > 0)
+        {
+            List<Vector3I> next = ListFree(worker, toClear).OrderByDescending(cell => cell.Y).ThenBy(DistanceToWorker).Take(CellsPerClearing).ToList();
+            return next.Count > 0
+                ? new Errand($"Clearing the ground for {name}", next[0], Clear(worker, work, site, next), IsShared: true)
+                : ErrandChoice.None($"Waiting for the ground of {name}");
+        }
+
+        List<Vector3I> toPlace = ListNextToPlace(site);
+        List<Vector3I> free = ListFree(worker, toPlace).OrderBy(cell => cell.Y).ThenBy(DistanceToWorker).ToList();
+        if (free.Count == 0)
+            return ErrandChoice.None($"Others are finishing {name}");
+        foreach (ItemDefinition item in free.Select(cell => GetItem(site, cell)).Distinct())
+        {
+            if (chests.FindNearest(worker.Walker.Cell, (position, content) => content.CountOf(item) > 0 && !worker.OutOfReach.Contains(position)) is Vector3I source)
+            {
+                List<Vector3I> next = TakeWhatIsThere(site, free, chests.Find(source)!, worker.Load.Capacity);
+                return new Errand($"Building {name}", next[0], Build(worker, work, site, next, source), IsShared: true);
+            }
+        }
+        string missing = string.Join(" and ", free.Select(cell => GetItem(site, cell).DisplayName.ToLower()).Distinct());
+        return ErrandChoice.None($"No {missing} in the chests for {name}");
+
+        float DistanceToWorker(Vector3I cell) => (cell - worker.Walker.Cell).LengthSquared();
+    }
+
+    /// <summary>Walls first, then the furniture, and the doors last: until then everybody walks in and out.</summary>
+    private List<Vector3I> ListNextToPlace(ConstructionSite site) => site.Cells
+        .Where(entry => site.NeedsBlock(entry.Key, blocks.GetBlock))
+        .GroupBy(entry => entry.Value.IsBarrier ? 2 : entry.Value.IsFixture ? 1 : 0, entry => entry.Key)
+        .MinBy(stage => stage.Key)?.ToList() ?? [];
+
+    private IEnumerable<Vector3I> ListFree(Worker worker, IEnumerable<Vector3I> cells) =>
+        cells.Where(cell => !claims.IsTaken(cell) && !worker.OutOfReach.Contains(cell));
+
+    private List<Vector3I> TakeWhatIsThere(ConstructionSite site, IEnumerable<Vector3I> cells, Chest chest, int capacity)
+    {
+        Dictionary<ItemDefinition, int> left = chest.Counts.ToDictionary();
+        List<Vector3I> taken = [];
+        foreach (Vector3I cell in cells)
+        {
+            ItemDefinition item = GetItem(site, cell);
+            if (left.GetValueOrDefault(item) > 0 && taken.Count < capacity)
+            {
+                left[item] -= 1;
+                taken.Add(cell);
+            }
+        }
+        return taken;
+    }
+
+    private IEnumerable<Step> Clear(Worker worker, TownWork work, ConstructionSite site, List<Vector3I> cells)
+    {
+        using Claims.Hold hold = claims.TakeAll(cells);
+        foreach (Vector3I cell in cells)
+        {
+            // One tree can fill several cells, and another villager can fell it first.
+            if (!IsStillPlanned(site) || !site.NeedsClearing(cell, blocks.GetBlock))
+                continue;
+            if (!IsInReach(worker.Walker.Cell, cell))
+            {
+                yield return new GoStep(ListCellsToStand(site, cell, worker.Walker.Cell));
+            }
+            BlockType type = BlockRegistry.GetType(blocks.GetBlock(cell));
+            yield return work.Dig(cell, new ToolStats { Kind = type.ToolKind, Speed = ToolSpeed }, keepsDrops: type.Ground == GroundKind.None);
+        }
+    }
+
+    private IEnumerable<Step> Build(Worker worker, TownWork work, ConstructionSite site, List<Vector3I> cells, Vector3I source)
+    {
+        using Claims.Hold hold = claims.TakeAll(cells);
+        yield return new GoStep(work.ListCellsAround(source, worker.Walker.Cell));
+        if (chests.Find(source) is not Chest chest)
+            yield break;
+        foreach (ItemDefinition item in cells.Select(cell => GetItem(site, cell)))
+        {
+            worker.Load.Add(item, chest.Take(item, 1));
+        }
+        foreach (Vector3I cell in cells)
+        {
+            if (!CanPlace(worker, site, cell))
+                continue;
+            if (!IsInReach(worker.Walker.Cell, cell))
+            {
+                yield return new GoStep(ListCellsToStand(site, cell, worker.Walker.Cell));
+            }
+            yield return new WorkStep(cell, SecondsPerBlock);
+            if (CanPlace(worker, site, cell) && !IsAnybodyIn(site, cell))
+            {
+                worker.Load.Remove(GetItem(site, cell), 1);
+                Place(site.Find(cell)!, cell);
+            }
+        }
+    }
+
+    private bool CanPlace(Worker worker, ConstructionSite site, Vector3I cell) =>
+        IsStillPlanned(site) && site.NeedsBlock(cell, blocks.GetBlock) && worker.Load.CountOf(GetItem(site, cell)) > 0;
+
+    private bool IsStillPlanned(ConstructionSite site) => sites.All.Contains(site);
+
+    private bool IsAnybodyIn(ConstructionSite site, Vector3I cell) =>
+        site.Find(cell)!.IsSolid && isOccupied(cell);
+
+    private void Place(BlockType type, Vector3I cell)
+    {
+        blocks.SetBlock(cell, type.Id);
+        if (PairedBlocks.FindOtherHalf(cell, type) is Vector3I otherHalf)
+        {
+            blocks.SetBlock(otherHalf, BlockRegistry.GetByKey(type.OtherHalf).Id);
+        }
+    }
+
+    private ItemDefinition GetItem(ConstructionSite site, Vector3I cell) => items.FindFor(site.Find(cell)!)!;
+
+    private static bool IsInReach(Vector3I feet, Vector3I target)
+    {
+        Vector3I offset = (target - feet) with { Y = 0 };
+        return offset.LengthSquared() <= Reach * Reach && !IsInBody(feet, target);
+    }
+
+    private static bool IsInBody(Vector3I feet, Vector3I target) => target == feet || target == feet + Vector3I.Up;
+
+    /// <summary>Best first: near the villager, on their level rather than on top of a wall, and not where a wall will be.</summary>
+    private List<Vector3I> ListCellsToStand(ConstructionSite site, Vector3I target, Vector3I from)
+    {
+        BlockBox around = new(target with { Y = site.Origin.Y - 2 } - new Vector3I(Reach, 0, Reach), target with { Y = site.Box.Last.Y + 1 } + new Vector3I(Reach, 0, Reach));
+        return around.Cells
+            .Where(cell => IsInReach(cell, target) && grid.CanStand(cell) && !grid.IsWater(cell))
+            .OrderBy(cell => site.Find(cell) is { IsSolid: true } || site.Find(cell + Vector3I.Up) is { IsSolid: true })
+            .ThenBy(cell => ((cell - from) with { Y = 0 }).Length() + 4 * Math.Abs(cell.Y - from.Y))
+            .ToList();
+    }
+}

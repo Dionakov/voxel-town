@@ -1,0 +1,113 @@
+using System.Collections.Generic;
+using System.Linq;
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+namespace VoxelTown;
+
+/// <summary>Real villagers who build a copy of a home.</summary>
+[TestSuite]
+[RequireGodotRuntime]
+public class BuildWorkTest
+{
+    private static readonly Vector3I SiteOrigin = new(6, 0, 4);
+
+    private TestTown _town = null!;
+
+    [BeforeTest]
+    public void BeforeTest() => _town = new TestTown();
+
+    [AfterTest]
+    public void AfterTest() => _town.Free();
+
+    [TestCase]
+    public void ABuilderBuildsAHomeInTheGround()
+    {
+        PlanHome();
+        GiveMaterials();
+        _town.AddWorker(Jobs.Builder);
+        _town.TickUntil(IsBuilt, maxSeconds: 600.0);
+        AssertThat(IsBuilt()).IsTrue();
+        AssertThat(_town.Town.Buildings.ListValid("bed").Contains(SiteOrigin + Vector3I.One)).IsTrue();
+        _town.TickFor(seconds: 30.0);
+        AssertThat(_town.CountStock("planks")).IsEqual(4);
+        AssertThat(_town.CountStock("dirt")).IsEqual(0);
+    }
+
+    [TestCase]
+    public void SeveralBuildersShareTheWork()
+    {
+        PlanHome();
+        GiveMaterials();
+        for (int count = 0; count < 4; count++)
+        {
+            _town.AddWorker(Jobs.Builder);
+        }
+        _town.TickUntil(IsBuilt, maxSeconds: 200.0);
+        AssertThat(IsBuilt()).IsTrue();
+    }
+
+    [TestCase]
+    public void AHillAndATreeMakeRoom()
+    {
+        _town.Blocks.FillNaturally(SiteOrigin + new Vector3I(0, 1, 0), SiteOrigin + new Vector3I(8, 1, 8), "dirt");
+        _town.Blocks.FillNaturally(SiteOrigin + new Vector3I(2, 2, 0), SiteOrigin + new Vector3I(8, 2, 8), "stone");
+        Vector3I log = SiteOrigin + new Vector3I(1, 2, 1);
+        _town.Blocks.FillNaturally(log, log + 3 * Vector3I.Up, "log");
+        _town.Blocks.FillNaturally(log + new Vector3I(-1, 4, -1), log + new Vector3I(1, 4, 1), "leaves");
+        PlanHome();
+        GiveMaterials();
+        _town.AddWorker(Jobs.Builder);
+        _town.TickUntil(IsBuilt, maxSeconds: 900.0);
+        AssertThat(IsBuilt()).IsTrue();
+        AssertThat(_town.Blocks.GetKey(log + 4 * Vector3I.Up)).IsEqual("air");
+        _town.TickFor(seconds: 30.0);
+        AssertThat(_town.CountStock("log")).IsEqual(4);
+    }
+
+    [TestCase]
+    public void SaysWhatIsMissing()
+    {
+        Villager builder = _town.AddWorker(Jobs.Builder);
+        _town.TickFor(seconds: 1.0);
+        AssertThat(builder.Worker.Status).IsEqual("Nothing to build");
+        PlanHome();
+        _town.TickFor(seconds: 60.0);
+        AssertThat(builder.Worker.Status).IsEqual("No planks in the chests for Home 1");
+    }
+
+    [TestCase]
+    public void ACancelledSiteGivesTheBlocksBack()
+    {
+        ConstructionSite site = PlanHome();
+        GiveMaterials();
+        Villager builder = _town.AddWorker(Jobs.Builder);
+        _town.TickUntil(() => builder.Worker.Load.CountOf(TestContent.Items.Get("planks")) > 0, maxSeconds: 120.0);
+        _town.Town.Sites.Cancel(site);
+        _town.TickFor(seconds: 30.0);
+        AssertThat(_town.CountStock("planks")).IsEqual(100);
+        AssertThat(_town.Claims.IsTaken(SiteOrigin)).IsFalse();
+    }
+
+    private bool IsBuilt() => _town.Town.Sites.All.Count == 0;
+
+    private ConstructionSite PlanHome()
+    {
+        Vector3I bed = new(-15, 1, -15);
+        _town.Blocks.BuildHome(bed);
+        BlockBox box = new(bed - Vector3I.One, bed + 3 * Vector3I.One);
+        ConstructionSite site = new(SiteOrigin, new DesignCopier(_town.Blocks, TestContent.Items).CopyBox("Home 1", "bed", box).Design);
+        AssertThat(_town.Town.Sites.ExplainProblem(site)).IsNull();
+        _town.Town.Sites.Add(site);
+        return site;
+    }
+
+    private void GiveMaterials()
+    {
+        foreach ((string itemId, int count) in new Dictionary<string, int> { ["planks"] = 100, ["bed"] = 1, ["table"] = 1, ["chair"] = 1, ["door"] = 1 })
+        {
+            _town.Give(itemId, count);
+        }
+    }
+}

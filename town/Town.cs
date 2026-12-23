@@ -19,7 +19,8 @@ public class Town
     private readonly ItemCatalog _items;
 
     /// <param name="edits">Holds what was built before.</param>
-    public Town(WorldEdits edits, IBlockSpace blocks, WalkGrid grid, Villagers villagers, ItemCatalog items, Traits traits, PeopleMaker peopleMaker)
+    /// <param name="isOccupied">Somebody is there, so no block can be.</param>
+    public Town(WorldEdits edits, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Villagers villagers, ItemCatalog items, Traits traits, PeopleMaker peopleMaker)
     {
         _villagers = villagers;
         _items = items;
@@ -28,7 +29,8 @@ public class Town
         Sites = new ConstructionSites(blocks, items);
         Chests = new Chests(Fixtures, items);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
-        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Chests, Goals, villagers.Claims, items, new SeededRandom(GD.Randi()));
+        BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
+        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Chests, Goals, villagers.Claims, building, items, new SeededRandom(GD.Randi()));
         Trade = new Trade(new PriceBook(), peopleMaker);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
     }

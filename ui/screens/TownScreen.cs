@@ -58,7 +58,7 @@ public partial class TownScreen : PanelScreen
 
     private void ChangeJob(Worker worker, int offset)
     {
-        List<string> jobs = [Jobs.None, Jobs.Any, .. _goals.Trades];
+        List<string> jobs = _goals.Jobs.ToList();
         worker.ChangeJob(jobs[Mathf.PosMod(jobs.IndexOf(worker.Job) + offset, jobs.Count)]);
         RefreshSoon();
     }

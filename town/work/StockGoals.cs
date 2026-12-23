@@ -15,14 +15,15 @@ public class StockGoals
     private readonly Dictionary<string, int> _goals;
 
     public IReadOnlyList<WorkTask> Tasks { get; }
-    /// <summary>The trades, in the order of their tasks.</summary>
-    public IReadOnlyList<string> Trades => Tasks.Select(task => task.Job).Distinct().ToList();
+    /// <summary>What the player can choose for a villager: the special jobs, then the trades in the order of their tasks.</summary>
+    public IReadOnlyList<string> Jobs { get; }
 
     public StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog items)
     {
         Tasks = tasks.OrderBy(task => task.Order).ToList();
         _chests = chests;
         _items = items;
+        Jobs = [VoxelTown.Jobs.None, VoxelTown.Jobs.Any, VoxelTown.Jobs.Builder, .. Tasks.Select(task => task.Job).Distinct()];
         _goals = Tasks.ToDictionary(task => task.Id, task => task.DefaultGoal);
     }
 
@@ -40,7 +41,7 @@ public class StockGoals
     /// <summary>The tasks below their goal, the emptiest stock first.</summary>
     /// <param name="job">A trade, or Jobs.Any for all of them.</param>
     public List<WorkTask> ListTasksToDo(string job) => Tasks
-        .Where(task => (job == Jobs.Any || task.Job == job) && CountStock(task) < GetGoal(task))
+        .Where(task => (job == VoxelTown.Jobs.Any || task.Job == job) && CountStock(task) < GetGoal(task))
         .OrderBy(task => (double)CountStock(task) / GetGoal(task))
         .ToList();
 

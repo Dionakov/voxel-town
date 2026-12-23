@@ -6,7 +6,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Finds what each villager does next: put down what they carry, then their needs, then their job.</summary>
-public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Chests chests, StockGoals goals, Claims claims, ItemCatalog items, SeededRandom random)
+public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Chests chests, StockGoals goals, Claims claims, BuildWork building, ItemCatalog items, SeededRandom random)
 {
     /// <summary>From a chest, in blocks.</summary>
     public const int WorkDistance = 48;
@@ -41,6 +41,12 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         List<Vector3I> workplaces = ListWorkplaces(worker.Walker.Cell);
         if (workplaces.Count == 0)
             return ErrandChoice.None("Needs a chest to work");
+        if (worker.Job is Jobs.Builder or Jobs.Any)
+        {
+            ErrandChoice toBuild = building.FindErrand(worker, this);
+            if (toBuild.Errand != null || worker.Job == Jobs.Builder)
+                return toBuild;
+        }
         List<WorkTask> tasks = goals.ListTasksToDo(worker.Job);
         if (tasks.Count == 0)
             return ErrandChoice.None("Every stock goal is reached");
@@ -111,8 +117,8 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
          orderby (cell - origin).LengthSquared()
          select cell).ToList();
 
-    public DigStep Dig(Vector3I target, ToolStats tool) =>
-        new(target, tool, new BlockDigger(new BlockBreaker(), items, random, blocks.GetBlock), blocks);
+    public DigStep Dig(Vector3I target, ToolStats tool, bool keepsDrops = true) =>
+        new(target, tool, new BlockDigger(new BlockBreaker(), items, random, blocks.GetBlock), blocks, keepsDrops);
 
     private IEnumerable<Step> PutDown(Worker worker, Vector3I position)
     {
