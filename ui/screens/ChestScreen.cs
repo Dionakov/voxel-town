@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System;
 using System.Linq;
 using Godot;
 
@@ -7,21 +7,43 @@ namespace VoxelTown;
 /// <summary>Moves items between the bag and a chest.</summary>
 public partial class ChestScreen : PanelScreen
 {
-    private const int SmallAmount = 10;
+    private const float HeadingHeight = 34.0f;
 
     private readonly Chests _chests;
     private readonly Inventory _inventory;
-    private readonly VBoxContainer _bagItems = new();
-    private readonly VBoxContainer _chestItems = new();
+    private readonly RowList<ItemDefinition, StackRow> _bagRows;
+    private readonly RowList<ItemDefinition, StackRow> _chestRows;
+    private readonly Button _putSameKinds;
+    private readonly Button _putEverything;
+    private readonly Label _emptyBag = Widgets.Paragraph("Nothing to put in the chest.", Widgets.SmallFontSize, Widgets.Muted);
+    private readonly Label _emptyChest = Widgets.Paragraph("Empty. Villagers take what they need from chests, and bring here what they make.", Widgets.SmallFontSize, Widgets.Muted);
+    private readonly Label _space = Widgets.Text();
+    private Chest _chest = null!;
+    private ChestMoves _moves = null!;
     private Vector3I _position;
 
-    public ChestScreen(Chests chests, Inventory inventory) : base(new Vector2(860.0f, 460.0f))
+    public ChestScreen(Chests chests, Inventory inventory) : base(new Vector2(960.0f, 540.0f))
     {
         _chests = chests;
         _inventory = inventory;
+        Title = "Chest";
+        _putSameKinds = Widgets.Button("Put the same kinds", () => Move(() => _moves.PutSameKinds()));
+        _putEverything = Widgets.Button("Put everything", () => Move(() => _moves.PutEverything()));
+        VBoxContainer bag = new VBoxContainer().Row();
+        VBoxContainer content = new VBoxContainer().Row();
+        _bagRows = new RowList<ItemDefinition, StackRow>(
+            bag,
+            item => new StackRow(item, "Put", inventory.CountOf, count => Move(() => _moves.Put(item, count))),
+            row => row.Refresh());
+        _chestRows = new RowList<ItemDefinition, StackRow>(
+            content,
+            item => new StackRow(item, "Take", shown => _chest.CountOf(shown), count => Move(() => _moves.Take(item, count))),
+            row => row.Refresh());
         HBoxContainer columns = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
-        columns.Row(Widgets.Scroll(_bagItems), new VSeparator(), Widgets.Scroll(_chestItems));
-        Content.AddChild(columns);
+        Content.AddChild(columns.Row(
+            CreateColumn(new HBoxContainer().Row(Widgets.Text("In your bag", color: Widgets.Muted).Expand(), _putSameKinds, _putEverything), _emptyBag, bag),
+            new VSeparator(),
+            CreateColumn(new HBoxContainer().Row(Widgets.Text("In the chest", color: Widgets.Muted).Expand(), _space), _emptyChest, content)));
     }
 
     public void Show(Vector3I position)
@@ -37,39 +59,33 @@ public partial class ChestScreen : PanelScreen
             Close();
             return;
         }
-        Title = $"Chest  -  {Chest.Capacity - chest.FreeSpace} of {Chest.Capacity}";
-        _bagItems.Clear();
-        _bagItems.Row([Widgets.Text("In your bag", color: Widgets.Muted), .. ListBag().Select(item => CreateRow(item, _inventory.CountOf(item), "Put", count => Put(chest, item, count)))]);
-        _chestItems.Clear();
-        _chestItems.Row([Widgets.Text("In the chest", color: Widgets.Muted), .. chest.Counts.OrderBy(entry => entry.Key.DisplayName).Select(entry => CreateRow(entry.Key, entry.Value, "Take", count => Take(chest, entry.Key, count)))]);
-    }
-
-    private IEnumerable<ItemDefinition> ListBag() => _inventory.ListItems().Where(item => item.Tool == null);
-
-    private static Control CreateRow(ItemDefinition item, int count, string verb, System.Action<int> move)
-    {
-        HBoxContainer row = new HBoxContainer().Row(Widgets.Icon(item.Icon, 36), Widgets.Text($"{item.DisplayName} ×{count}").Expand());
-        if (count > SmallAmount)
+        if (chest != _chest)
         {
-            row.AddChild(Widgets.Button($"{verb} {SmallAmount}", () => move(SmallAmount)));
+            _chest = chest;
+            _moves = new ChestMoves(_inventory, chest);
         }
-        row.AddChild(Widgets.Button($"{verb} all", () => move(count)));
-        return row;
+        ItemDefinition[] bag = _moves.ListBag().ToArray();
+        _bagRows.Show(bag);
+        _chestRows.Show(chest.Counts.Keys.OrderBy(item => item.DisplayName));
+        _emptyBag.Visible = bag.Length == 0;
+        _emptyChest.Visible = chest.IsEmpty;
+        _putEverything.Disabled = bag.Length == 0 || chest.FreeSpace == 0;
+        _putSameKinds.Disabled = chest.FreeSpace == 0 || !bag.Any(item => chest.CountOf(item) > 0);
+        _space.Text = chest.FreeSpace == 0 ? "Full" : $"{Chest.Capacity - chest.FreeSpace} of {Chest.Capacity}";
+        _space.AddThemeColorOverride("font_color", chest.FreeSpace == 0 ? Widgets.Bad : Widgets.Muted);
     }
 
-    private void Put(Chest chest, ItemDefinition item, int count)
+    private static VBoxContainer CreateColumn(HBoxContainer heading, Label emptyText, VBoxContainer rows)
     {
-        int available = Mathf.Min(count, _inventory.CountOf(item));
-        int leftover = chest.Add(item, available);
-        _inventory.Remove(item, available - leftover);
-        RefreshSoon();
+        heading.CustomMinimumSize = new Vector2(0.0f, HeadingHeight);
+        ScrollContainer scroll = Widgets.Scroll(rows);
+        scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
+        return new VBoxContainer().Row(heading, emptyText, scroll).Expand();
     }
 
-    private void Take(Chest chest, ItemDefinition item, int count)
+    private void Move(Action move)
     {
-        int taken = chest.Take(item, count);
-        int leftover = _inventory.Add(item, taken);
-        chest.Add(item, leftover);
-        RefreshSoon();
+        move();
+        Refresh();
     }
 }
