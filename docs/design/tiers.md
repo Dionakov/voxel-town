@@ -79,10 +79,15 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
   later a road or rails should make trips faster, and people should carry the goods.
 - People move for good to a free bed in the other town.
 
-## 11. Later
+## 11. A town map
+
+- The world itself, seen straight from above, so it needs no drawing of its own and is always right.
+- Designs are placed on it with the mouse, by the same rules as from the ground.
+- Later: whole districts at once, and stock or work shown on the map.
+
+## 12. Later
 
 - Roads that villagers build between towns.
-- A town map.
 
 ## Left out on purpose
 
