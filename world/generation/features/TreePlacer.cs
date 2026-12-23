@@ -35,18 +35,19 @@ public class TreePlacer
         _shape = shape;
     }
 
-    public List<TreePlan> PlanTreesNearChunk(Vector2I chunkCorner, List<NodePlan> nearbyNodes, List<LandmarkPlan> landmarks = null)
+    public List<TreePlan> PlanTreesNearChunk(Vector2I chunkCorner, List<NodePlan> nearbyNodes, List<LandmarkPlan> nearbyLandmarks, List<OldRoad> nearbyRoads)
     {
-        landmarks ??= [];
         List<TreePlan> trees = [];
         Vector2I firstColumn = chunkCorner - Vector2I.One * Reach;
         Vector2I lastColumn = chunkCorner + Vector2I.One * (ChunkData.ChunkSize - 1 + Reach);
         foreach (Vector2I cell in Grid.GetCells(firstColumn, lastColumn))
         {
             TreePlan tree = Plan(cell);
-            if (tree == null || IsNearNode(tree, nearbyNodes))
-                continue;
-            if (!landmarks.Any(landmark => landmark.IsNear(tree.Column)))
+            bool isFree = tree != null
+                && !nearbyNodes.Any(node => node.IsFootprintWithin(NodeClearance, tree.Column))
+                && !nearbyLandmarks.Any(landmark => landmark.IsNear(tree.Column))
+                && !nearbyRoads.Any(road => road.Covers(tree.Column));
+            if (isFree)
             {
                 trees.Add(tree);
             }
@@ -54,7 +55,7 @@ public class TreePlacer
         return trees;
     }
 
-    public void Draw(ChunkCanvas canvas, Vector3I chunkStart, List<TreePlan> trees)
+    public void Draw(ChunkCanvas canvas, Vector3I chunkStart, IReadOnlyList<TreePlan> trees)
     {
         foreach (TreePlan tree in trees)
         {
@@ -92,16 +93,6 @@ public class TreePlacer
     private bool IsLevel(Vector3I @base, Vector3I step, int length)
     {
         return Enumerable.Range(1, length - 1).All(index => _shape.GetSurfaceHeight(@base.X + step.X * index, @base.Z + step.Z * index) == @base.Y);
-    }
-
-    private bool IsNearNode(TreePlan tree, List<NodePlan> nearbyNodes)
-    {
-        foreach (NodePlan node in nearbyNodes)
-        {
-            if (node.IsFootprintWithin(NodeClearance, tree.Column))
-                return true;
-        }
-        return false;
     }
 
     private void DrawTree(ChunkCanvas canvas, Vector3I localBase, TreeSpecies species, int trunkHeight)

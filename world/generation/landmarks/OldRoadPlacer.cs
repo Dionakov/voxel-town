@@ -34,78 +34,60 @@ public class OldRoadPlacer
         _landmarks = landmarks;
     }
 
-    public void AddRoadsTo(ColumnPlan plan)
+    public List<OldRoad> FindRoadsNear(Vector2I chunkCorner)
     {
-        Vector2 center = (Vector2)plan.Start + Vector2.One * ChunkData.ChunkSize / 2.0f;
-        Vector2I cell = LandmarkPlacer.Grid.GetCell((Vector2I)center);
-        foreach (OldRoad road in _roadsAround.GetPlan(cell))
-        {
-            if (road.IsNear(center, OldRoad.Bend + OldRoad.HalfWidth + ChunkData.ChunkSize))
-            {
-                plan.Roads.Add(road);
-                WearGround(plan, road);
-            }
-        }
+        Vector2 center = (Vector2)chunkCorner + Vector2.One * ChunkData.ChunkSize / 2.0f;
+        return _roadsAround.GetPlan(LandmarkPlacer.Grid.GetCell((Vector2I)center))
+            .Where(road => road.IsNear(center, OldRoad.Bend + OldRoad.HalfWidth + ChunkData.ChunkSize))
+            .ToList();
+    }
+
+    /// <summary>The indices of the columns whose surface is gravel.</summary>
+    public HashSet<int> PlanGravel(ColumnGround ground, List<OldRoad> roads) =>
+        Enumerable.Range(0, ColumnGround.ColumnCount)
+            .Where(index => ground.Heights[index] > Terrain.WaterLevel + 1)
+            .Where(index => roads.Any(road => IsGravelLeft(road, ground.ToBlock(index))))
+            .ToHashSet();
+
+    private bool IsGravelLeft(OldRoad road, Vector2I block)
+    {
+        double fromMiddle = road.GetDistanceFromMiddle(block);
+        return fromMiddle < OldRoad.HalfWidth
+            && Roll(block) < Mathf.Lerp(CoverMiddle, CoverEdge, fromMiddle / OldRoad.HalfWidth);
     }
 
     /// <summary>Every road that may cross the cell.</summary>
-    private List<OldRoad> PlanRoadsAround(Vector2I cell)
+    private List<OldRoad> PlanRoadsAround(Vector2I cell) =>
+        (from z in Enumerable.Range(cell.Y - 2, 5)
+         from x in Enumerable.Range(cell.X - 2, 5)
+         from road in PlanRoadsFrom(new Vector2I(x, z))
+         select road).ToList();
+
+    private IEnumerable<OldRoad> PlanRoadsFrom(Vector2I cell)
     {
-        List<OldRoad> roads = [];
-        for (int cellZ = cell.Y - 2; cellZ < cell.Y + 3; cellZ++)
-        {
-            for (int cellX = cell.X - 2; cellX < cell.X + 3; cellX++)
-            {
-                AddRoadsFrom(new Vector2I(cellX, cellZ), roads);
-            }
-        }
-        return roads;
+        LandmarkPlan from = GetBuiltSiteOrNull(cell);
+        if (from == null)
+            return [];
+        return NeighborCells.Select(neighbor => GetBuiltSiteOrNull(cell + neighbor))
+            .Where(to => to != null)
+            .Select(to => new OldRoad(from, to))
+            .Where(road => road.Length <= MaxLength);
     }
 
-    private void AddRoadsFrom(Vector2I cell, List<OldRoad> roads)
+    private LandmarkPlan GetBuiltSiteOrNull(Vector2I cell)
     {
-        LandmarkPlan from = _landmarks.GetSiteOrNull(cell);
-        if (from == null || !from.Landmark.IsBuiltByPeople)
-            return;
-        foreach (Vector2I neighbor in NeighborCells)
-        {
-            LandmarkPlan to = _landmarks.GetSiteOrNull(cell + neighbor);
-            if (to == null || !to.Landmark.IsBuiltByPeople)
-                continue;
-            OldRoad road = new(from, to);
-            if (road.Length <= MaxLength)
-            {
-                roads.Add(road);
-            }
-        }
+        LandmarkPlan site = _landmarks.GetSiteOrNull(cell);
+        return site != null && site.Landmark.IsBuiltByPeople ? site : null;
     }
 
-    private void WearGround(ColumnPlan plan, OldRoad road)
+    public void Draw(ChunkCanvas canvas, int chunkStartY, ColumnGround ground, IReadOnlySet<int> gravelColumns)
     {
-        for (int index = 0; index < plan.Heights.Length; index++)
+        foreach (int index in gravelColumns)
         {
-            if (plan.Heights[index] <= Terrain.WaterLevel + 1)
-                continue;
-            Vector2I block = plan.ToBlock(index);
-            double fromMiddle = road.GetDistanceFromMiddle(block);
-            if (fromMiddle < OldRoad.HalfWidth && Roll(block) < Mathf.Lerp(CoverMiddle, CoverEdge, fromMiddle / OldRoad.HalfWidth))
-            {
-                plan.RoadColumns[index] = true;
-            }
-        }
-    }
-
-    public static bool IsOnRoad(Vector2I block, List<OldRoad> roads) =>
-        roads.Any(road => road.Covers(block));
-
-    public void Draw(ChunkCanvas canvas, int chunkStartY, ColumnPlan plan)
-    {
-        foreach (int index in plan.RoadColumns.Keys)
-        {
-            int localY = plan.Heights[index] - 1 - chunkStartY;
+            int localY = ground.Heights[index] - 1 - chunkStartY;
             if (localY != Mathf.Clamp(localY, -ChunkData.PadSize, ChunkData.ChunkSize))
                 continue;
-            Vector2I column = ColumnPlan.ToLocal(index);
+            Vector2I column = ColumnGround.ToLocal(index);
             canvas.ReplaceRock(new Vector3I(column.X, localY, column.Y), Gravel.Id);
         }
     }

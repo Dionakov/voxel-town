@@ -36,72 +36,48 @@ public class LandmarkPlacer
         _landmarks = landmarks;
     }
 
-    /// <summary>
-    /// Fills the plan's landmarks: those near enough to keep its trees away, and the blocks of those that
-    /// reach into it.
-    /// </summary>
-    public void AddLandmarksTo(ColumnPlan plan)
+    /// <summary>The landmarks near enough to keep the trees of this ground away.</summary>
+    public List<LandmarkPlan> FindSitesNear(ColumnGround ground) =>
+        FindSitesWithin(ground, TreePlacer.Reach).ToList();
+
+    /// <summary>What the landmarks around put on this ground.</summary>
+    public LandmarkPieces PlanPieces(ColumnGround ground)
     {
-        int margin = MaxReach + TreePlacer.Reach;
-        Vector2I firstColumn = plan.Start - Vector2I.One * margin;
-        Vector2I lastColumn = plan.Start + Vector2I.One * (ChunkData.ChunkSize + margin);
-        foreach (Vector2I cell in Grid.GetCells(firstColumn, lastColumn))
+        List<LandmarkPlan> landmarks = FindSitesWithin(ground, 0)
+            .Select(site => GetLandmarkOrNull(Grid.GetCell(site.Column)))
+            .ToList();
+        Dictionary<Vector3I, int> blocks = [];
+        foreach ((Vector3I block, int blockId) in landmarks.SelectMany(landmark => landmark.Blocks))
         {
-            LandmarkPlan site = GetSiteOrNull(cell);
-            if (site == null)
-                continue;
-            if (IsWithin(plan, site.Column, site.Landmark.Reach + TreePlacer.Reach))
+            if (ground.IsWithin(0, new Vector2I(block.X, block.Z)))
             {
-                plan.Landmarks.Add(site);
-            }
-            if (IsWithin(plan, site.Column, site.Landmark.Reach))
-            {
-                LandmarkPlan landmark = GetLandmarkOrNull(cell);
-                AddNodes(plan, landmark);
-                AddBlocks(plan, landmark);
+                blocks[block] = blockId;
             }
         }
+        List<NodePlan> nodes = landmarks.SelectMany(landmark => landmark.NodeAnchors)
+            .Select(anchor => _nodes.PlanRichNode(anchor, new SeededRandom((uint)GD.Hash(anchor))))
+            .ToList();
+        return new LandmarkPieces(blocks, nodes);
     }
 
-    private void AddNodes(ColumnPlan plan, LandmarkPlan landmark)
+    /// <summary>The landmarks whose blocks come at most that many blocks away from the ground.</summary>
+    private IEnumerable<LandmarkPlan> FindSitesWithin(ColumnGround ground, int distance)
     {
-        foreach (Vector3I anchor in landmark.NodeAnchors)
-        {
-            SeededRandom rng = new((uint)GD.Hash(anchor));
-            plan.LandmarkNodes.Add(_nodes.PlanRichNode(anchor, rng));
-            plan.LowestNonStone = Mathf.Min(plan.LowestNonStone, anchor.Y);
-        }
+        Vector2I margin = Vector2I.One * (MaxReach + ChunkData.PadSize + distance);
+        Vector2I lastColumn = ground.Start + Vector2I.One * (ChunkData.ChunkSize - 1) + margin;
+        return Grid.GetCells(ground.Start - margin, lastColumn)
+            .Select(GetSiteOrNull)
+            .Where(site => site != null && ground.IsWithin(site.Landmark.Reach + distance, site.Column));
     }
 
-    private void AddBlocks(ColumnPlan plan, LandmarkPlan landmark)
+    public void Draw(ChunkCanvas canvas, Vector3I chunkStart, LandmarkPieces pieces)
     {
-        foreach (Vector3I block in landmark.Blocks.Keys)
+        foreach ((Vector3I block, int blockId) in pieces.Blocks)
         {
-            if (IsWithin(plan, new Vector2I(block.X, block.Z), 0))
+            Vector3I local = block - chunkStart;
+            if (!ChunkData.AreCoordsOutOfBounds(local))
             {
-                plan.LandmarkBlocks[block] = landmark.Blocks[block];
-                plan.HighestLandmarkBlock = Mathf.Max(plan.HighestLandmarkBlock, block.Y);
-                plan.LowestNonStone = Mathf.Min(plan.LowestNonStone, block.Y);
-            }
-        }
-    }
-
-    /// <summary>Whether the column is in the plan's chunk, padding included, or at most that many blocks away.</summary>
-    private static bool IsWithin(ColumnPlan plan, Vector2I column, int distance)
-    {
-        Vector2I first = plan.Start - Vector2I.One * (ChunkData.PadSize + distance);
-        Vector2I last = plan.Start + Vector2I.One * (ChunkData.ChunkSize + ChunkData.PadSize - 1 + distance);
-        return column == column.Clamp(first, last);
-    }
-
-    public void Draw(ChunkCanvas canvas, Vector3I chunkStart, ColumnPlan plan)
-    {
-        foreach (Vector3I block in plan.LandmarkBlocks.Keys)
-        {
-            int localY = block.Y - chunkStart.Y;
-            if (localY == Mathf.Clamp(localY, -ChunkData.PadSize, ChunkData.ChunkSize))
-            {
-                canvas.Replace(block - chunkStart, plan.LandmarkBlocks[block]);
+                canvas.Replace(local, blockId);
             }
         }
     }

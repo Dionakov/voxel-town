@@ -72,7 +72,7 @@ public class NodePlacer
         return candidates.Where(node => node.Column == node.Column.Clamp(firstColumn, lastColumn)).ToList();
     }
 
-    public List<Vector3I> DrawAndGetAnchorsInChunk(ChunkCanvas canvas, Vector3I chunkStart, List<NodePlan> nodes)
+    public List<Vector3I> DrawAndGetAnchorsInChunk(ChunkCanvas canvas, Vector3I chunkStart, IEnumerable<NodePlan> nodes)
     {
         List<Vector3I> localAnchors = [];
         foreach (NodePlan node in nodes)

@@ -15,17 +15,15 @@ public partial class ForagePlacerTest
     {
         TerrainShape shape = new(1, TestContent.World.Biomes);
         ForagePlacer placer = new(1, shape, [GrowsInEveryCell()]);
-        ColumnPlan west = new(Vector2I.Zero, shape);
-        ColumnPlan east = new(new Vector2I(ChunkData.ChunkSize, 0), shape);
-        placer.AddPatchesTo(west);
-        placer.AddPatchesTo(east);
-        AssertThat(west.GroundPlants).IsNotEmpty();
+        Dictionary<int, int> west = placer.PlanPlants(new ColumnGround(Vector2I.Zero, shape));
+        Dictionary<int, int> east = placer.PlanPlants(new ColumnGround(new Vector2I(ChunkData.ChunkSize, 0), shape));
+        AssertThat(west).IsNotEmpty();
         foreach (int z in ChunkData.CoordsWithPadding)
         {
             foreach (int xInEast in new int[] { -1, 0 })
             {
-                bool inWest = west.GroundPlants.ContainsKey(ColumnPlan.ToIndex(ChunkData.ChunkSize + xInEast, z));
-                bool inEast = east.GroundPlants.ContainsKey(ColumnPlan.ToIndex(xInEast, z));
+                bool inWest = west.ContainsKey(ColumnGround.ToIndex(ChunkData.ChunkSize + xInEast, z));
+                bool inEast = east.ContainsKey(ColumnGround.ToIndex(xInEast, z));
                 AssertThat(inWest).AppendFailureMessage($"x {xInEast}, z {z}").IsEqual(inEast);
             }
         }

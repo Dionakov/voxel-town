@@ -25,21 +25,21 @@ public partial class GroundPlantPlacerTest
     [TestCase]
     public void ABankIsDryOrFlushGroundBesideLowerWater()
     {
-        ColumnPlan plan = new(Vector2I.Zero, new(1, TestContent.World.Biomes));
-        Array.Fill(plan.Heights, Terrain.WaterLevel);
-        plan.Heights[ColumnPlan.ToIndex(5, 5)] = Terrain.WaterLevel - 1;
-        AssertThat(GroundPlantPlacer.IsNextToWater(plan, ColumnPlan.ToIndex(6, 5))).IsTrue();
-        AssertThat(GroundPlantPlacer.IsNextToWater(plan, ColumnPlan.ToIndex(5, 4))).IsTrue();
-        AssertThat(GroundPlantPlacer.IsNextToWater(plan, ColumnPlan.ToIndex(5, 5))).IsFalse();
-        AssertThat(GroundPlantPlacer.IsNextToWater(plan, ColumnPlan.ToIndex(8, 5))).IsFalse();
+        ColumnGround ground = new(Vector2I.Zero, new(1, TestContent.World.Biomes));
+        Array.Fill(ground.Heights, Terrain.WaterLevel);
+        ground.Heights[ColumnGround.ToIndex(5, 5)] = Terrain.WaterLevel - 1;
+        AssertThat(GroundPlantPlacer.IsNextToWater(ground, ColumnGround.ToIndex(6, 5))).IsTrue();
+        AssertThat(GroundPlantPlacer.IsNextToWater(ground, ColumnGround.ToIndex(5, 4))).IsTrue();
+        AssertThat(GroundPlantPlacer.IsNextToWater(ground, ColumnGround.ToIndex(5, 5))).IsFalse();
+        AssertThat(GroundPlantPlacer.IsNextToWater(ground, ColumnGround.ToIndex(8, 5))).IsFalse();
     }
 
     [TestCase]
     public void HighGroundBesideWaterIsNoBank()
     {
-        ColumnPlan plan = new(Vector2I.Zero, new(1, TestContent.World.Biomes));
-        Array.Fill(plan.Heights, Terrain.WaterLevel + 2);
-        plan.Heights[ColumnPlan.ToIndex(5, 5)] = Terrain.WaterLevel - 1;
-        AssertThat(GroundPlantPlacer.IsNextToWater(plan, ColumnPlan.ToIndex(6, 5))).IsFalse();
+        ColumnGround ground = new(Vector2I.Zero, new(1, TestContent.World.Biomes));
+        Array.Fill(ground.Heights, Terrain.WaterLevel + 2);
+        ground.Heights[ColumnGround.ToIndex(5, 5)] = Terrain.WaterLevel - 1;
+        AssertThat(GroundPlantPlacer.IsNextToWater(ground, ColumnGround.ToIndex(6, 5))).IsFalse();
     }
 }

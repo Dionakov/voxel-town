@@ -1,68 +1,34 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
 /// <summary>
-/// What the 9 chunks stacked at one place share: the ground under each block column (padding
-/// included) and the features standing on it. Built once, read by every layer, never changed after.
+/// What the 9 chunks stacked at one place share: the ground and the features standing on it. Built once,
+/// read by every layer, never changed after.
 /// </summary>
-public class ColumnPlan
+/// <param name="Ground">The indices below are its column indices.</param>
+/// <param name="GroundPatches">Block id by column index, instead of the surface block.</param>
+/// <param name="RoadColumns">Column indices whose surface block is an old road.</param>
+/// <param name="GroundPlants">Block id by column index, on top of the surface block.</param>
+public record ColumnPlan(
+    ColumnGround Ground,
+    IReadOnlyList<NodePlan> Nodes,
+    LandmarkPieces Landmarks,
+    IReadOnlyDictionary<int, int> GroundPatches,
+    IReadOnlySet<int> RoadColumns,
+    IReadOnlyList<TreePlan> Trees,
+    IReadOnlyDictionary<int, int> GroundPlants)
 {
-    /// <summary>Lowest corner of the chunk, in blocks. The padding starts one block before it.</summary>
-    public Vector2I Start { get; set; }
-    /// <summary>Index: (x + PadSize) + (z + PadSize) * DataSize, with x and z local to the chunk.</summary>
-    public int[] Heights { get; set; } = [];
-    public BiomeDefinition[] Biomes { get; set; } = [];
-    /// <summary>Every block below this y is stone, nodes aside.</summary>
-    public int LowestNonStone { get; set; } = Terrain.MaxSurfaceHeight;
-    public int MaxHeight { get; set; }
-    public List<NodePlan> Nodes { get; set; } = [];
-    public List<TreePlan> Trees { get; set; } = [];
-    public List<LandmarkPlan> Landmarks { get; set; } = [];
-    /// <summary>The blocks of those landmarks in this column, by world position.</summary>
-    public Dictionary<Vector3I, int> LandmarkBlocks { get; set; } = [];
-    public int HighestLandmarkBlock { get; set; }
-    public List<NodePlan> LandmarkNodes { get; set; } = [];
-    /// <summary>Block id by column index, instead of the surface block.</summary>
-    public Dictionary<int, int> GroundPatches { get; set; } = [];
-    public List<OldRoad> Roads { get; set; } = [];
-    /// <summary>Column indices whose surface block is an old road.</summary>
-    public Dictionary<int, bool> RoadColumns { get; set; } = [];
-    /// <summary>Block id by column index, on top of the surface block.</summary>
-    public Dictionary<int, int> GroundPlants { get; set; } = [];
+    /// <summary>Every block below this y is stone.</summary>
+    public int LowestNonStone { get; } = Nodes.Concat(Landmarks.Nodes).Select(node => node.Anchor.Y)
+        .Concat(Landmarks.Blocks.Keys.Select(block => block.Y))
+        .Append(Ground.GetLowestNonStone())
+        .Min();
 
-    public ColumnPlan(Vector2I columnStart, TerrainShape shape)
-    {
-        Start = columnStart;
-        Heights = new int[ChunkData.DataSize * ChunkData.DataSize];
-        Biomes = new BiomeDefinition[ChunkData.DataSize * ChunkData.DataSize];
-        for (int index = 0; index < Heights.Length; index++)
-        {
-            Vector2I block = ToBlock(index);
-            TerrainShape.Column column = shape.Sample(block.X, block.Y);
-            Heights[index] = column.SurfaceHeight;
-            Biomes[index] = column.Biome;
-            MaxHeight = Mathf.Max(MaxHeight, column.SurfaceHeight);
-            LowestNonStone = Mathf.Min(LowestNonStone, column.Biome.GetLowestNonStone(column.SurfaceHeight));
-        }
-    }
-
-    public int GetHeight(int localX, int localZ) => Heights[ToIndex(localX, localZ)];
-
-    public static int ToIndex(int localX, int localZ) =>
-        localX + ChunkData.PadSize + (localZ + ChunkData.PadSize) * ChunkData.DataSize;
-
-    public Vector2I ToBlock(int index) => Start + ToLocal(index);
-
-    public static Vector2I ToLocal(int index)
-    {
-        return new Vector2I(index % ChunkData.DataSize, index / ChunkData.DataSize) - Vector2I.One * ChunkData.PadSize;
-    }
-
-    public static bool IsPadding(int index)
-    {
-        Vector2I local = ToLocal(index);
-        return local != local.Clamp(0, ChunkData.ChunkSize - 1);
-    }
+    /// <summary>Every block above this y is air.</summary>
+    public int HighestBlock { get; } = Landmarks.Blocks.Keys.Select(block => block.Y)
+        .Append(Mathf.Max(Ground.Heights.Max(), Terrain.WaterLevel) + TreePlacer.MaxHeight)
+        .Max();
 }

@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>At most one patch per CELL_SIZE² cell. It replaces the biome's own ground plants there.</summary>
+/// <summary>At most one patch per CellSize² cell. It replaces the biome's own ground plants there.</summary>
 public class ForagePlacer
 {
     public const int CellSize = 24;
@@ -27,38 +27,40 @@ public class ForagePlacer
         _kinds = kinds;
     }
 
-    /// <summary>Block id by column index (see ColumnPlan), added to plan.ground_plants.</summary>
-    public void AddPatchesTo(ColumnPlan plan)
+    /// <summary>Block id by column index (see ColumnGround).</summary>
+    public Dictionary<int, int> PlanPlants(ColumnGround ground)
     {
+        Dictionary<int, int> plants = [];
         Vector2I margin = Vector2I.One * (MaxPatchRadius + ChunkData.PadSize);
-        Vector2I lastColumn = plan.Start + Vector2I.One * (ChunkData.ChunkSize - 1) + margin;
-        foreach (Vector2I cell in Grid.GetCells(plan.Start - margin, lastColumn))
+        Vector2I lastColumn = ground.Start + Vector2I.One * (ChunkData.ChunkSize - 1) + margin;
+        foreach (Vector2I cell in Grid.GetCells(ground.Start - margin, lastColumn))
         {
             ForagePatch patch = _patches.GetPlan(cell);
             if (patch.Kind != null)
             {
-                AddPatch(plan, patch);
+                AddPatch(plants, ground, patch);
             }
         }
+        return plants;
     }
 
-    private void AddPatch(ColumnPlan plan, ForagePatch patch)
+    private void AddPatch(Dictionary<int, int> plants, ColumnGround ground, ForagePatch patch)
     {
         int radius = patch.Kind.PatchRadius;
-        Vector2I first = (patch.Center - Vector2I.One * radius - plan.Start).Clamp(-ChunkData.PadSize, ChunkData.ChunkSize + ChunkData.PadSize);
-        Vector2I last = (patch.Center + Vector2I.One * radius - plan.Start).Clamp(-ChunkData.PadSize - 1, ChunkData.ChunkSize);
+        Vector2I first = (patch.Center - Vector2I.One * radius - ground.Start).Clamp(-ChunkData.PadSize, ChunkData.ChunkSize + ChunkData.PadSize);
+        Vector2I last = (patch.Center + Vector2I.One * radius - ground.Start).Clamp(-ChunkData.PadSize - 1, ChunkData.ChunkSize);
         for (int localZ = first.Y; localZ < last.Y + 1; localZ++)
         {
             for (int localX = first.X; localX < last.X + 1; localX++)
             {
-                Vector2I block = plan.Start + new Vector2I(localX, localZ);
+                Vector2I block = ground.Start + new Vector2I(localX, localZ);
                 double fromCenter = (double)((Vector2)(block - patch.Center)).Length() / radius;
                 double roll = HashRandom.GetFraction((uint)GD.Hash(new Vector4I(block.X, block.Y, _seed, Salt)));
                 // Thins out slowly, then faster towards the edge. Negative, so nothing, in the corners.
                 double densityHere = patch.Kind.Density * (1.0 - Math.Pow(fromCenter, 2));
                 if (roll < densityHere)
                 {
-                    plan.GroundPlants[ColumnPlan.ToIndex(localX, localZ)] = patch.Kind.Block.Id;
+                    plants[ColumnGround.ToIndex(localX, localZ)] = patch.Kind.Block.Id;
                 }
             }
         }

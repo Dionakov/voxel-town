@@ -379,7 +379,7 @@ public partial class NodePlacerTest
             Vector3I layerStart = new Vector3I(chunkStart.X, layer * ChunkData.ChunkSize, chunkStart.Z);
             byte[] air = new byte[ChunkData.DataBlockCount];
             ChunkCanvas canvas = new(air, ChunkData.ChunkBlockCount);
-            trees.Draw(canvas, layerStart, trees.PlanTreesNearChunk(new Vector2I(chunkStart.X, chunkStart.Z), nodes));
+            trees.Draw(canvas, layerStart, trees.PlanTreesNearChunk(new Vector2I(chunkStart.X, chunkStart.Z), nodes, [], []));
             int index = Array.IndexOf(canvas.Blocks, (byte)BlockRegistry.LogId);
             while (index >= 0)
             {
