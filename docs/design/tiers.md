@@ -71,9 +71,17 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - **Guess:** 200 blocks from homes, and 128 blocks of land around the flag. The first town has all the other land, so
   an outpost can become a town: what is around the flag goes to the new town.
 
-## 10. Later
+## 10. Towns that trade
 
-- Towns that trade, and people who move from one to the other.
+- A town orders goods, and the town that has the most to spare sends them. Both need a Trade Spot, so the player builds
+  that first, as in the first town.
+- **Guess:** the trips are only counted. The design wants villagers to build the road and towns to trade over it, so
+  later a road or rails should make trips faster, and people should carry the goods.
+- People move for good to a free bed in the other town.
+
+## 11. Later
+
+- Roads that villagers build between towns.
 - A town map.
 
 ## Left out on purpose

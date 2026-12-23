@@ -98,6 +98,14 @@ Tick `StartFresh` on the Main node for a new world each time.
    new town, and the rest to the first one. Money, recipes, designs and goals are for all towns together.
 5. Rails can lead from one town to the other: a minecart then brings goods across.
 
+## Towns that trade
+
+1. Build a Trade Spot in the second town too: both sides need one.
+2. Press T in the town that needs something, open the Orders tab and press + on an item.
+3. The town with the most to spare sends up to 40 at once. Each town keeps half of its own stock goal, and whatever it
+   ordered itself. Nobody is seen on the way: the trip only takes the time of the walk.
+4. To move somebody to the other town, right click on them. They need a free bed there, and arrive at once.
+
 ## Far away
 
 When you are so far that the world around your people isn't loaded (about 500 blocks), they stand still, and the chests
@@ -142,7 +150,8 @@ game's rules and without debug keys. The three worlds gave nearly the same times
 | Crews | 19 to 33 | Homes for 20 villagers |
 | Rails | not measured to the end | |
 | A second town | not measured | |
-| **In all, without the last three** | **about 2 h 30** | |
+| Towns that trade | not measured | |
+| **In all, without the last four** | **about 2 h 30** | |
 
 The script never hesitates, looks around or gets lost, and it walks straight to ore that a player has to find
 first, so expect a person to need clearly longer. It chooses in the menus without opening them. It can't tell whether
@@ -187,7 +196,8 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | A new town | 200 blocks from homes, 8 villagers before, 4 of them leave | `town/Founder.cs` |
 | Land around a town flag | 128 blocks | `Radius` in `town/Town.cs` |
 | Goods for a town flag | 20 planks, 30 fiber, 10 nails | `crafting/data/town_flag.tres` |
-| Stage goals | 3, 5, 8, 12, 15, 20, then 25 villagers | `progression/data/` |
+| Goods between towns | 40 per load, 3 blocks per second, half of the stock goal stays | `town/shipping/Shipments.cs` |
+| Stage goals | 3, 5, 8, 12, 15, 20, 25, then 35 villagers | `progression/data/` |
 
 ## Taken from drafts that aren't approved
 
@@ -198,11 +208,11 @@ No stage goal or price was changed after these games: no stage was far too slow 
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 4 seconds to grind or bake.
 - **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
   the seven traits, the smithy and all it makes, the water wheel, the cart, the lamp, the
-  cupboard, the rug, the small groups, the crews and what a foreman does, the rails and minecarts, how a second town starts, and every goal.
+  cupboard, the rug, the small groups, the crews and what a foreman does, the rails and minecarts, how a second town starts and what towns send each other, and every goal.
 
 ## Known limits
 
-- People can't move from one town to another after the founding, and a town can't be given up.
+- A town can't be given up. Goods between towns travel unseen, and nobody has to carry them.
 - The light of a lamp goes through walls.
 - Minecarts drive through people and through each other, and only stop at the first chest on their way.
 - Furniture always faces the same way, also in a design that was turned.
