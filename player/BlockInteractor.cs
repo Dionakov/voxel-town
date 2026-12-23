@@ -147,11 +147,7 @@ public partial class BlockInteractor : Node
         if (item == null || item.Block == null)
             return;
 
-        Vector3I target = hit.GetNeighborPosition();
-        if (BlockRegistry.GetType(World.GetBlock(hit.Position)).IsReplaceable)
-        {
-            target = hit.Position;
-        }
+        Vector3I target = PlaceRules.ChoosePosition(hit, World.GetBlock);
         if (Player.OverlapsBlock(target) || _villagers.OverlapsBlock(target))
             return;
         if (World.SetBlock(target, item.Block.Id))
