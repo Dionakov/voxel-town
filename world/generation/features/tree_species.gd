@@ -14,6 +14,10 @@ enum Canopy {
 	NONE,
 	## Two very wide layers on a tall trunk, with strands of leaves hanging from them.
 	HANGING,
+	## No trunk: a lump of log_block half sunk in the ground, wider with the trunk height.
+	BOULDER,
+	## No leaves: the trunk lies on the ground.
+	FALLEN,
 }
 
 @export var log_block: BlockType

@@ -35,6 +35,18 @@ func test_strands_hang_under_a_hanging_canopy() -> void:
 	for strand: Vector2i in TreePlacer.HANGING_STRANDS:
 		assert_bool(cells.has(BASE + Vector3i(strand.x, TRUNK_HEIGHT - 5, strand.y))).append_failure_message(str(strand)).is_true()
 
+func test_a_boulder_is_half_sunk_in_the_ground() -> void:
+	var cells: Array[Vector3i] = _draw_and_get_cells(_species(TreeSpecies.Canopy.BOULDER), 2)
+	assert_bool(cells.has(BASE + Vector3i.DOWN)).is_true()
+	assert_bool(cells.has(BASE + Vector3i.UP)).is_true()
+
+func test_a_fallen_trunk_lies_on_the_ground() -> void:
+	for length: int in [4, 5]:
+		var cells: Array[Vector3i] = _draw_and_get_cells(_species(TreeSpecies.Canopy.FALLEN), length)
+		assert_array(cells).has_size(length)
+		for cell: Vector3i in cells:
+			assert_int(cell.y).is_equal(BASE.y)
+
 static func _species(canopy: TreeSpecies.Canopy) -> TreeSpecies:
 	var species: TreeSpecies = TreeSpecies.new()
 	species.canopy = canopy
