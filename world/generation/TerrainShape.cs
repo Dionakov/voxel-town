@@ -1,0 +1,177 @@
+using System.Collections.Generic;
+using System.Linq;
+using System;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>
+/// Where the biomes are and how high the ground is, for any column of the world.
+/// A column's surface height is the y of its first air block.
+///
+/// Biomes sit on a grid: the landform (mountains, hills, plains, lowlands) changes every ~100
+/// blocks, the climate (frozen, cool, mild, warm, hot) much more slowly. Each biome claims cells.
+/// </summary>
+public class TerrainShape
+{
+    private const int StartSalt = 0x57a4;
+
+    /// <summary>
+    /// Own copies of the noises: setting this generator's seed must not change the shared
+    /// resources, or two generators (game, terrain lab, tests) would overwrite each other's seed.
+    /// </summary>
+    private FastNoiseLite _landformNoise;
+    private FastNoiseLite _climateNoise;
+    /// <summary>Indexed by biome id.</summary>
+    private FastNoiseLite[] _heightNoises = [];
+    private int[] _biomeIdsByCell = [];
+    private RiverCarver _rivers;
+    private LakeCarver _lakes;
+    private RavineCarver _ravines;
+
+    public TerrainShape(int noiseSeed)
+    {
+        _biomeIdsByCell = BiomeRegistry.BuildGrid(Terrain.LandformCount, Terrain.ClimateCount);
+        _landformNoise = (FastNoiseLite)(GD.Load<Resource>("res://world/generation/biome_noise.tres") as FastNoiseLite).Duplicate();
+        _landformNoise.Seed = noiseSeed;
+        _climateNoise = (FastNoiseLite)(GD.Load<Resource>("res://world/generation/climate_noise.tres") as FastNoiseLite).Duplicate();
+        _climateNoise.Seed = noiseSeed - 1;
+        _heightNoises = new FastNoiseLite[BiomeRegistry.Biomes[^1].Id + 1];
+        foreach (BiomeDefinition biome in BiomeRegistry.Biomes)
+        {
+            FastNoiseLite heightNoise = (FastNoiseLite)biome.HeightNoise.Duplicate();
+            heightNoise.Seed = noiseSeed + 1 + biome.Id;
+            _heightNoises[biome.Id] = heightNoise;
+        }
+        _rivers = new RiverCarver(noiseSeed);
+        _lakes = new LakeCarver(noiseSeed);
+        _ravines = new RavineCarver(noiseSeed);
+        MoveToAGoodStart(noiseSeed);
+    }
+
+    /// <summary>x: the surface height, y: the biome id. Both at once, because they share the slow noises.</summary>
+    public Vector2I Sample(int blockX, int blockZ)
+    {
+        double landform = GetLandform(blockX, blockZ);
+        double climate = GetClimate(blockX, blockZ);
+        double height = _rivers.Carve(GetHeight(landform, climate, blockX, blockZ), blockX, blockZ);
+        height = _lakes.Carve(height, blockX, blockZ);
+        height = _ravines.Carve(height, blockX, blockZ);
+        return new Vector2I(Rounding.RoundToInt(height), GetBiomeId(landform, climate, blockX, blockZ));
+    }
+
+    public BiomeDefinition GetBiome(int blockX, int blockZ) =>
+        BiomeRegistry.GetBiome(GetBiomeId(GetLandform(blockX, blockZ), GetClimate(blockX, blockZ), blockX, blockZ));
+
+    public int GetSurfaceHeight(int blockX, int blockZ) => Sample(blockX, blockZ).X;
+
+    /// <summary>Cheap: skips the height of the ground, so some low ground passes for a ravine.</summary>
+    public bool IsInRavine(int blockX, int blockZ) => _ravines.IsOpenAt(blockX, blockZ);
+
+    /// <summary>0 .. LandformCount - 1. The integer part picks the rows, the fraction blends them.</summary>
+    private double GetLandform(int blockX, int blockZ)
+    {
+        double stretchedNoise = Mathf.Clamp(_landformNoise.GetNoise2D(blockX, blockZ) * Terrain.LandformNoiseStretch, -1.0, 1.0);
+        return (stretchedNoise + 1.0) / 2.0 * (Terrain.LandformCount - 1);
+    }
+
+    private double GetClimate(int blockX, int blockZ)
+    {
+        double stretchedNoise = Mathf.Clamp(_climateNoise.GetNoise2D(blockX, blockZ) * Terrain.ClimateNoiseStretch, -1.0, 1.0);
+        return (stretchedNoise + 1.0) / 2.0 * (Terrain.ClimateCount - 1);
+    }
+
+    /// <summary>
+    /// The biome of the nearest cell. The jitter moves each column a little, at random and always the
+    /// same way, so that near a border some columns fall on the other side.
+    /// </summary>
+    private int GetBiomeId(double landform, double climate, int blockX, int blockZ)
+    {
+        long columnHash = (uint)GD.Hash(new Vector2I(blockX, blockZ));
+        double landformJitter = (HashRandom.GetByteFraction(columnHash, 0) - 0.5) * Terrain.LandformJitter;
+        double climateJitter = (HashRandom.GetByteFraction(columnHash, 1) - 0.5) * Terrain.ClimateJitter;
+        int row = Mathf.Clamp(Rounding.RoundToInt(landform + landformJitter), 0, Terrain.LandformCount - 1);
+        int column = Mathf.Clamp(Rounding.RoundToInt(climate + climateJitter), 0, Terrain.ClimateCount - 1);
+        return _biomeIdsByCell[row * Terrain.ClimateCount + column];
+    }
+
+    /// <summary>Blends the biomes of the 4 cells around, sharply: far from a border only one counts.</summary>
+    private double GetHeight(double landform, double climate, int blockX, int blockZ)
+    {
+        double weight = Mathf.SmoothStep(Terrain.BlendStart, Terrain.BlendEnd, landform - Mathf.Floor(landform));
+        if (weight == 0.0)
+            return GetRowHeight(Mathf.FloorToInt(landform), landform, climate, blockX, blockZ);
+        if (weight == 1.0)
+            return GetRowHeight(Mathf.CeilToInt(landform), landform, climate, blockX, blockZ);
+        return Mathf.Lerp(GetRowHeight(Mathf.FloorToInt(landform), landform, climate, blockX, blockZ), GetRowHeight(Mathf.CeilToInt(landform), landform, climate, blockX, blockZ), weight);
+    }
+
+    private double GetRowHeight(int row, double landform, double climate, int blockX, int blockZ)
+    {
+        int colderId = _biomeIdsByCell[row * Terrain.ClimateCount + Mathf.FloorToInt(climate)];
+        int warmerId = _biomeIdsByCell[row * Terrain.ClimateCount + Mathf.CeilToInt(climate)];
+        double weight = Mathf.SmoothStep(Terrain.BlendStart, Terrain.BlendEnd, climate - Mathf.Floor(climate));
+        if (weight == 0.0 || colderId == warmerId)
+            return GetBiomeHeight(colderId, landform, blockX, blockZ);
+        if (weight == 1.0)
+            return GetBiomeHeight(warmerId, landform, blockX, blockZ);
+        return Mathf.Lerp(GetBiomeHeight(colderId, landform, blockX, blockZ), GetBiomeHeight(warmerId, landform, blockX, blockZ), weight);
+    }
+
+    private double GetBiomeHeight(int biomeId, double landform, int blockX, int blockZ) =>
+        BiomeRegistry.GetBiome(biomeId).GetHeight(_heightNoises[biomeId].GetNoise2D(blockX, blockZ), landform);
+
+    /// <summary>
+    /// Noises are 0 at their origin for every seed, so every world used to start on the same border
+    /// between the middle biomes. Shifts the noises until the world center is a good place to settle.
+    /// </summary>
+    private void MoveToAGoodStart(int noiseSeed)
+    {
+        RandomNumberGenerator rng = new();
+        rng.Seed = (uint)GD.Hash(new Vector2I(noiseSeed, StartSalt));
+        for (int startIndex = 0; startIndex < Terrain.StartsTried; startIndex++)
+        {
+            Vector3 shift = new Vector3(
+                (float)Rounding.Round((double)rng.RandfRange((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
+                (float)Rounding.Round((double)rng.RandfRange((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
+                0.0f);
+            _landformNoise.Offset = shift;
+            _climateNoise.Offset = shift;
+            _rivers.MoveNoise(shift);
+            _lakes.MoveNoise(shift);
+            _ravines.MoveNoise(shift);
+            foreach (FastNoiseLite heightNoise in _heightNoises)
+            {
+                if (heightNoise != null)
+                {
+                    heightNoise.Offset = shift;
+                }
+            }
+            if (IsCenterAGoodStart())
+                return;
+        }
+        GD.PushWarning($"No good start found for seed {noiseSeed}");
+    }
+
+    private bool IsCenterAGoodStart()
+    {
+        if (!IsGoodDryGround(0, 0))
+            return false;
+        Dictionary<BiomeDefinition, bool> nearbyBiomes = [];
+        for (int step = 0; step < 8; step++)
+        {
+            Vector2 direction = Vector2.FromAngle((float)(step * Math.Tau / 8.0));
+            Vector2I close = (Vector2I)(direction * Terrain.StartClearRadius);
+            if (!IsGoodDryGround(close.X, close.Y))
+                return false;
+            Vector2I far = (Vector2I)(direction * Terrain.StartVarietyRadius);
+            nearbyBiomes[GetBiome(far.X, far.Y)] = true;
+        }
+        bool hasWoodNearby = nearbyBiomes.Keys.Any(biome => biome.TreeDensity >= Terrain.WoodedTreeDensity);
+        bool hasVarietyNearby = nearbyBiomes.Count >= Mathf.Min(Terrain.MinBiomesNearStart, BiomeRegistry.Biomes.Count);
+        return hasWoodNearby && hasVarietyNearby;
+    }
+
+    private bool IsGoodDryGround(int blockX, int blockZ) =>
+        GetBiome(blockX, blockZ).IsGoodStart && GetSurfaceHeight(blockX, blockZ) > Terrain.WaterLevel;
+}
