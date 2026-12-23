@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://27tqdhatvl42"]
 
-[ext_resource type="Script" uid="uid://bet72ip62ijwo" path="res://dev/labs/ball.gd" id="1_4ifxn"]
+[ext_resource type="Script" uid="uid://bet72ip62ijwo" path="res://dev/labs/Ball.cs" id="1_4ifxn"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_kikj5"]
 

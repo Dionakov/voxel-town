@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c7ja6nxeuj8n5"]
 
-[ext_resource type="Script" uid="uid://d1blmhoospg0a" path="res://dev/labs/terrain_lab.gd" id="1_gprfn"]
-[ext_resource type="Script" uid="uid://r7yhetl2kvkw" path="res://world/generation/biomes/biome_definition.gd" id="2_3jc7q"]
+[ext_resource type="Script" uid="uid://d1blmhoospg0a" path="res://dev/labs/TerrainLab.cs" id="1_gprfn"]
+[ext_resource type="Script" uid="uid://r7yhetl2kvkw" path="res://world/generation/biomes/BiomeDefinition.cs" id="2_3jc7q"]
 [ext_resource type="Resource" uid="uid://cw4qx03o7avhd" path="res://world/generation/biomes/data/hills.tres" id="3_i55oc"]
 [ext_resource type="Resource" uid="uid://bk3kclwuqfjcs" path="res://world/generation/biomes/data/plains.tres" id="4_jqpdr"]
 [ext_resource type="Resource" uid="uid://c16vsluj4m4h1" path="res://world/generation/biomes/data/desert.tres" id="5_i55oc"]
@@ -20,8 +20,8 @@ image = SubResource("Image_i55oc")
 
 [node name="TerrainLab" type="Node2D" unique_id=880301871]
 script = ExtResource("1_gprfn")
-terrain_seed = 2132684971
-biome_colors = Dictionary[ExtResource("2_3jc7q"), Color]({
+TerrainSeed = 2132684971
+BiomeColors = Dictionary[ExtResource("2_3jc7q"), Color]({
 ExtResource("3_i55oc"): Color(1, 0, 1, 1),
 ExtResource("4_jqpdr"): Color(0, 1, 0, 1),
 ExtResource("5_i55oc"): Color(1, 1, 0, 1)

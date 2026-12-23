@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs a scene with scripted inputs, saves screenshots, prints frame times and errors.
 # Usage:  dev/playtest/playtest.sh [--profile] [plan.json] [output folder]
-#         --profile adds the cost of each script function (it slows the game a little).
+#         --profile adds the cost of each GDScript function and engine server, not of C# methods.
 #         The default plan is dev/playtest/example_plan.json.
 # Env:    GODOT_BIN  path to the Godot binary (otherwise looked up in the usual places)
 #
@@ -12,7 +12,7 @@
 #   scene        "res://main.tscn"
 #   duration_ms  5000
 #   vsync        true; false measures the real frame time
-#   properties   exports of the scene's root, such as {"new_world_seed": 3293283}
+#   properties   exports of the scene's root, such as {"NewWorldSeed": 3293283}
 #   inputs       {"at_ms", "hold_ms", "action": "move_forward"}, any action of the Input Map
 #                {"at_ms", "look": [x, y]}, mouse motion in pixels
 #                {"at_ms", "hold_ms", "click": [x, y]}; the player needs one first, to capture the mouse
@@ -31,10 +31,11 @@ plan="$(cd "$(dirname "$plan")" && pwd)/$(basename "$plan")"
 
 godot="$(find_godot)"
 if [ -z "$godot" ] || [ ! -x "$godot" ]; then
-	echo "playtest: Godot not found. Set GODOT_BIN to the Godot binary." >&2
+	echo "playtest: Godot not found. Set GODOT_BIN to the .NET Godot binary." >&2
 	exit 1
 fi
 
+build_game "$root" || exit 1
 if [ ! -d "$root/.godot/imported" ]; then
 	echo "playtest: first run in this clone, importing the project..." >&2
 	"$godot" --headless --path "$root" --import > /dev/null 2>&1
@@ -54,7 +55,7 @@ profile_log="$output/profile.log"
 debug_arguments=()
 listener=""
 if [ "$is_profiling" = 1 ]; then
-	"$godot" --headless --path "$root" -s res://dev/playtest/profiler_listener.gd > "$profile_log" 2>&1 &
+	"$godot" --headless --path "$root" -s res://dev/playtest/ProfilerListener.cs > "$profile_log" 2>&1 &
 	listener=$!
 	trap 'kill "$listener" 2>/dev/null' EXIT
 	port=""
@@ -68,7 +69,7 @@ if [ "$is_profiling" = 1 ]; then
 fi
 
 # In a subshell that outlives Godot, to hide the shell's "Killed" line (see _finish() in the driver).
-( "$godot" --path "$root" -s res://dev/playtest/playtest_driver.gd ${debug_arguments[@]+"${debug_arguments[@]}"} \
+( "$godot" --path "$root" -s res://dev/playtest/PlaytestDriver.cs ${debug_arguments[@]+"${debug_arguments[@]}"} \
 	-- "$plan" "$output" > "$game_log" 2>&1; true ) 2> /dev/null
 cat "$game_log"
 
