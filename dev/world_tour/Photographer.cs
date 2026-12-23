@@ -51,6 +51,8 @@ public partial class Photographer : SceneTree
         game.NewWorldSeed = worldSeed;
         game.StartFresh = true;
         game.WorldName = "world_tour";
+        // The pictures don't depend on what the player prefers.
+        game.Settings = new SettingsStore("user://world_tour_settings.json");
         TimeOfDay timeOfDay = game.GetNode<TimeOfDay>("TimeOfDay");
         game.GetNode<World>("World").LoadRadius = _plan.GetValueOrDefault("load_radius", 10);
         timeOfDay.DayProgress = (double)_plan.GetValueOrDefault("time_of_day", 0.4);

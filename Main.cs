@@ -22,6 +22,9 @@ public partial class Main : Node3D
     [Export]
     public WorldEnvironment? WorldEnvironment { get; set; }
 
+    /// <summary>What the player prefers.</summary>
+    public SettingsStore Settings { get; set; } = new();
+
     [ExportGroup("Save")]
     [Export]
     public string WorldName { get; set; } = "default"; // Folder in user://worlds/.
@@ -60,6 +63,7 @@ public partial class Main : Node3D
         World.BlockChanged += _growth.OnBlockChanged;
         // Children are ready before their parent: everything exists, nothing has started.
         WireTargetChanged();
+        _ = new SettingsApplier(Settings, World, _firstPersonCamera, GetWindow(), UpdateFog);
         UpdateFog();
         WorldContent content = WorldContent.Load();
         SetupInventory(items);
@@ -97,9 +101,14 @@ public partial class Main : Node3D
     {
         if (what == Node.NotificationWMCloseRequest)
         {
-            _saver.Save();
-            GetTree().Quit();
+            SaveAndQuit();
         }
+    }
+
+    private void SaveAndQuit()
+    {
+        _saver.Save();
+        GetTree().Quit();
     }
 
     private void SetupInventory(ItemCatalog items)

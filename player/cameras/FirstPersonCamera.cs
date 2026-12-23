@@ -9,6 +9,8 @@ public partial class FirstPersonCamera : Node3D
     public Node3D Target { get; set; } = null!;
     [Export]
     public double MouseSensitivity { get; set; } = 0.003; // radians turned per pixel of mouse movement
+    /// <summary>What the player prefers: 1 is ordinary.</summary>
+    public double MouseSpeed { get; set; } = 1.0;
     [Export]
     public double LowestAngleDegrees { get; set; } = -89.0;
     [Export]
@@ -33,6 +35,14 @@ public partial class FirstPersonCamera : Node3D
         GlobalPosition = Target.GlobalPosition;
     }
 
+    /// <summary>Running widens it as much as before.</summary>
+    public void ChangeFov(double fov)
+    {
+        SprintFov += fov - Fov;
+        Fov = fov;
+        _targetFov = fov;
+    }
+
     public CameraState GetState() => new(HorizontalAngle, VerticalAngle);
 
     public void Restore(CameraState state)
@@ -47,8 +57,8 @@ public partial class FirstPersonCamera : Node3D
         {
             // screen_relative: real mouse movement, unaffected by window scaling
             Vector2 mouseMovement = mouseMotion.ScreenRelative;
-            HorizontalAngle -= mouseMovement.X * MouseSensitivity;
-            VerticalAngle -= mouseMovement.Y * MouseSensitivity;
+            HorizontalAngle -= mouseMovement.X * MouseSensitivity * MouseSpeed;
+            VerticalAngle -= mouseMovement.Y * MouseSensitivity * MouseSpeed;
             VerticalAngle = Mathf.Clamp(VerticalAngle, Mathf.DegToRad(LowestAngleDegrees), Mathf.DegToRad(HighestAngleDegrees));
         }
         else if (@event.IsActionPressed("ui_cancel"))
