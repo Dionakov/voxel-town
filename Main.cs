@@ -50,7 +50,9 @@ public partial class Main : Node3D
         // Children are ready before their parent: everything exists, nothing has started.
         WireTargetChanged();
         UpdateFog();
-        LoadOrCreateWorld(WorldContent.Load(), items);
+        WorldContent content = WorldContent.Load();
+        LoadOrCreateWorld(content, items);
+        GetNode<BiomeAir>("BiomeAir").PlayAllWhileLoading(content.Biomes.All);
         World.AreaReady += OnFirstAreaReady;
         // The camera's transform is only updated in its _Process: build the direction from the angle.
         World.SetFocusDirection(Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle));
