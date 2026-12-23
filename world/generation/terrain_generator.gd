@@ -73,25 +73,27 @@ static func _get_lowest_non_stone(plan: ColumnPlan) -> int:
 func _fill_columns(plan: ColumnPlan, chunk_start_y: int) -> ChunkCanvas:
 	var blocks: PackedByteArray = PackedByteArray()
 	var air_count: int = 0
-	var biome_id: int = -1
-	var biome: BiomeDefinition
 	for index: int in plan.heights.size():
 		var surface_height: int = plan.heights[index]
+		var biome: BiomeDefinition = BiomeRegistry.get_biome(plan.biome_ids[index])
 		var block: Vector2i = plan.to_block(index)
-		if plan.biome_ids[index] != biome_id:
-			biome_id = plan.biome_ids[index]
-			biome = BiomeRegistry.get_biome(biome_id)
 		blocks.append_array(biome.get_column(surface_height, chunk_start_y, block.x, block.y))
 		if surface_height <= RiverCarver.WATER_LEVEL:
-			var is_clay: bool = _clay_noise.get_noise_2d(block.x, block.y) > CLAY_NOISE_THRESHOLD
-			var bed_id: int = CLAY.get_id() if is_clay else biome.shore_block.id
-			_add_water(blocks, index * ChunkData.DATA_SIZE, surface_height, chunk_start_y, bed_id)
-			surface_height = RiverCarver.WATER_LEVEL
+			_add_water(blocks, index * ChunkData.DATA_SIZE, surface_height, chunk_start_y, _get_water_bed_id(biome, block))
 		if not ColumnPlan.is_padding(index):
-			air_count += ChunkData.CHUNK_SIZE - clampi(surface_height - chunk_start_y, 0, ChunkData.CHUNK_SIZE)
+			air_count += _count_air_above(maxi(surface_height, RiverCarver.WATER_LEVEL), chunk_start_y)
 	return ChunkCanvas.new(blocks, air_count)
 
-## column_first_index: where the column, padding included, starts in blocks.
+func _get_water_bed_id(biome: BiomeDefinition, block: Vector2i) -> int:
+	var is_clay: bool = _clay_noise.get_noise_2d(block.x, block.y) > CLAY_NOISE_THRESHOLD
+	return CLAY.get_id() if is_clay else biome.shore_block.id
+
+## How many of the chunk's own blocks, padding excluded, are at top_height or higher.
+static func _count_air_above(top_height: int, chunk_start_y: int) -> int:
+	return ChunkData.CHUNK_SIZE - clampi(top_height - chunk_start_y, 0, ChunkData.CHUNK_SIZE)
+
+## Puts the bed and the water in one column of blocks. column_first_index: where the column,
+## padding included, starts in blocks.
 static func _add_water(blocks: PackedByteArray, column_first_index: int, surface_height: int, chunk_start_y: int, bed_id: int) -> void:
 	var first_y: int = maxi(surface_height - 1, chunk_start_y - ChunkData.PAD_SIZE)
 	var last_y: int = mini(RiverCarver.WATER_LEVEL - 1, chunk_start_y + ChunkData.CHUNK_SIZE)
