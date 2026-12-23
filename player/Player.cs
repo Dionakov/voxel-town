@@ -53,6 +53,7 @@ public partial class Player : CharacterBody3D
     public Camera3D Camera { get; set; } = null!;
     public bool IsFrozen { get; set; }
     public Inventory Inventory { get; set; } = null!;
+    public Hunger Hunger { get; } = new();
 
     private bool _previousIsOnFloor;
     private bool _isSprinting;
@@ -73,12 +74,13 @@ public partial class Player : CharacterBody3D
         ResetPhysicsInterpolation();
     }
 
-    public PlayerState GetState() => new(Position, IsFlyMode);
+    public PlayerState GetState() => new(Position, IsFlyMode, Hunger.Food);
 
     public void Restore(PlayerState state)
     {
         Respawn(state.Position);
         IsFlyMode = state.IsFlyMode;
+        Hunger.Restore(state.Food);
     }
 
     /// <summary>Not frozen by loading, and the mouse isn't freed by a menu.</summary>
@@ -101,7 +103,7 @@ public partial class Player : CharacterBody3D
     {
         Gravity = Gravity,
         JumpHeight = JumpHeight,
-        WalkSpeed = WalkSpeed,
+        WalkSpeed = WalkSpeed * Hunger.SpeedRatio,
         SprintSpeedRelative = SprintSpeedRelative,
         GroundAcceleration = GroundAcceleration,
         AirAcceleration = AirAcceleration,
@@ -122,6 +124,10 @@ public partial class Player : CharacterBody3D
         {
             HandleHotbarKeys();
             HandleMovementKeys();
+        }
+        if (!IsFrozen)
+        {
+            Hunger.Tick(delta);
         }
         MoveAndSlide();
 

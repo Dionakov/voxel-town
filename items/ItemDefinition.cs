@@ -18,6 +18,9 @@ public partial class ItemDefinition : Resource
     public BlockType? Block { get; set; }
     [Export]
     public ToolStats? Tool { get; set; }
+    /// <summary>Points it gives to who eats it, out of 100. 0 for what can't be eaten.</summary>
+    [Export]
+    public double Food { get; set; }
     [Export]
     public Mesh? Mesh { get; set; }
 

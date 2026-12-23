@@ -46,7 +46,7 @@ public class WorldSaveTest
     [TestCase]
     public void EveryPartComesBack()
     {
-        PlayerState player = new(new Vector3(1.5f, 70.25f, -3), IsFlyMode: true);
+        PlayerState player = new(new Vector3(1.5f, 70.25f, -3), IsFlyMode: true, Food: 42.5);
         CameraState camera = new(1.25, -0.5);
         TimeState time = new(12, 0.75);
         InventoryState inventory = new([new SavedStack("stone", 5), null, new SavedStack("dirt", 100)], new SavedStack("log", 1), 4);

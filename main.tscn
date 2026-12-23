@@ -35,6 +35,8 @@
 [ext_resource type="LabelSettings" path="res://ui/theme/place_name_settings.tres" id="30_place"]
 
 [ext_resource type="Script" path="res://world/environment/BiomeAir.cs" id="31_air"]
+[ext_resource type="Theme" path="res://ui/theme/game_theme.tres" id="40_theme"]
+[ext_resource type="Script" path="res://ui/hud/HungerBar.cs" id="41_hunger"]
 [ext_resource type="Script" uid="uid://br3xoydas0lam" path="res://villagers/Villagers.cs" id="32_villagers"]
 [ext_resource type="PackedScene" path="res://villagers/villager.tscn" id="33_villager"]
 [ext_resource type="Script" uid="uid://c03eb4cl0c7mn" path="res://debug/DebugVillagers.cs" id="34_debug_villagers"]
@@ -292,6 +294,24 @@ size_flags_vertical = 4
 color = Color(0, 0, 0, 1)
 
 [node name="Hotbar" parent="HUD" unique_id=34220342 instance=ExtResource("13_yaehf")]
+
+[node name="HungerBar" type="ProgressBar" parent="HUD" node_paths=PackedStringArray("Player")]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = -84.0
+offset_right = 260.0
+offset_bottom = -72.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("40_theme")
+show_percentage = false
+script = ExtResource("41_hunger")
+Player = NodePath("../../Player")
 
 [node name="BagScreen" parent="HUD" unique_id=176909464 instance=ExtResource("14_074og")]
 

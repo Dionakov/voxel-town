@@ -68,7 +68,20 @@ public partial class BlockInteractor : Node
     {
         if (_target is VoxelRaycast.Hit hit && Pick(hit.Position))
             return;
+        if (Player.SelectedItem() is ItemDefinition { Food: > 0.0 } meal)
+        {
+            Eat(meal);
+            return;
+        }
         PlaceBlock();
+    }
+
+    private void Eat(ItemDefinition meal)
+    {
+        if (Player.Hunger.Eat(meal.Food))
+        {
+            Player.Inventory.RemoveFromSlot(Player.Inventory.SelectedSlot, 1);
+        }
     }
 
     /// <summary>Returns false if there's nothing to pick there.</summary>
