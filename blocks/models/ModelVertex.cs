@@ -25,6 +25,6 @@ public readonly record struct ModelVertex(Vector3 Position, Vector3 Normal, Vect
         Vector2 uv = new(
             fromBottomLeft.Dot(cubeCorners[3] - cubeCorners[0]),
             1.0f - fromBottomLeft.Dot(cubeCorners[1] - cubeCorners[0]));
-        return new ModelVertex(position, CubeFaces.NormalVectors[face], uv, box.TextureLayer);
+        return new ModelVertex(position, CubeFaces.NormalVectors[face], uv, box.TextureLayer + (box.Glows ? BlockRegistry.GlowFlag : 0));
     }
 }

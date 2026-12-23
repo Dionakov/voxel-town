@@ -15,4 +15,7 @@ public partial class ModelBox : Resource
     public Vector3 To { get; set; }
     [Export]
     public int TextureLayer { get; set; }
+    /// <summary>Drawn as bright at night as by day, such as a flame.</summary>
+    [Export]
+    public bool Glows { get; set; }
 }
