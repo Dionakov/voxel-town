@@ -44,6 +44,7 @@ public partial class Villager : Node3D
     }
 
     public Vector3I Cell => _walker.Cell;
+    public bool NeedsPath => _walker.NeedsPath;
 
     /// <summary>The villager strolls around that place afterwards.</summary>
     public void SendTo(Vector3I cell)
@@ -51,6 +52,8 @@ public partial class Villager : Node3D
         _walker.GoTo(cell);
         _stroll.Center = cell;
     }
+
+    public void FindPath() => _walker.FindPath();
 
     public void Tick(double delta)
     {

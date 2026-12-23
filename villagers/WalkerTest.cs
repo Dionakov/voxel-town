@@ -44,7 +44,7 @@ public partial class WalkerTest
         Walker walker = StartWalking(blocks, new(0, 1, 0), new(5, 1, 0));
         while (walker.Destination != null)
         {
-            walker.Tick(Tick);
+            TickOnce(walker);
             AssertThat(blocks.Grid.IsSolid(walker.Cell)).AppendFailureMessage($"at {walker.Position}").IsFalse();
         }
         AssertThat(walker.Cell).IsEqual(new Vector3I(5, 1, 0));
@@ -146,11 +146,20 @@ public partial class WalkerTest
         return walker;
     }
 
+    private static void TickOnce(Walker walker)
+    {
+        if (walker.NeedsPath)
+        {
+            walker.FindPath();
+        }
+        walker.Tick(Tick);
+    }
+
     private static void TickFor(Walker walker, double seconds)
     {
         for (int tick = 0; tick < seconds / Tick; tick++)
         {
-            walker.Tick(Tick);
+            TickOnce(walker);
         }
     }
 
@@ -161,7 +170,7 @@ public partial class WalkerTest
         double seconds = 0.0;
         while (walker.Destination != null && seconds < timeout)
         {
-            walker.Tick(Tick);
+            TickOnce(walker);
             seconds += Tick;
         }
         AssertThat(seconds).AppendFailureMessage($"stuck at {walker.Position}").IsLess(timeout);

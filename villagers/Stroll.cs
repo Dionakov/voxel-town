@@ -7,6 +7,8 @@ public class Stroll(WalkGrid grid, Pathfinder pathfinder, SeededRandom random, V
 {
     /// <summary>In blocks, horizontally from the center.</summary>
     public const int Radius = 8;
+    /// <summary>A way back longer than a few steps around an obstacle isn't worth the search.</summary>
+    private const int MaxExplored = 300;
     private const int MaxHeightDifference = 4;
     private const float MinPauseSeconds = 1.0f;
     private const float MaxPauseSeconds = 5.0f;
@@ -39,5 +41,5 @@ public class Stroll(WalkGrid grid, Pathfinder pathfinder, SeededRandom random, V
 
     /// <summary>A drop can be too high to climb again: a stroll must not end at the bottom of a pit.</summary>
     private bool CanComeBack(Vector3I destination, Vector3I currentCell) =>
-        pathfinder.FindPath(destination, currentCell) != null;
+        pathfinder.FindPath(destination, currentCell, MaxExplored) != null;
 }
