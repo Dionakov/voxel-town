@@ -48,16 +48,11 @@ public static class ChunkMesher
         PlantEmitter plants = new(chunkPosition);
         WaterEmitter water = new();
 
-        // Locals: much faster than members or static lookups in the hot loop.
-        byte[] opaque = BlockRegistry.GetOpaqueTable();
-        byte[] chunkMeshed = BlockRegistry.GetChunkMeshedTable();
-        byte[] shapes = BlockRegistry.GetShapeTable();
-        int[] faceLayers = BlockRegistry.GetFaceLayerTable();
         int[] neighborOffsets = _neighborOffsets.ToArray();
 
         // Only the chunk's own blocks are meshed. Their neighbors (and the AO ring, 1 more block
         // sideways) never leave the padding, so blocks[] is read directly, without bound checks.
-        int[] visibleMasks = FindVisibleBlocks(blocks, opaque);
+        int[] visibleMasks = FindVisibleBlocks(blocks);
         for (int z = 0; z < ChunkData.ChunkSize; z++)
         {
             for (int x = 0; x < ChunkData.ChunkSize; x++)
@@ -72,27 +67,26 @@ public static class ChunkMesher
                         continue;
                     int index = columnIndex + y;
                     int blockId = blocks[index];
-                    if (chunkMeshed[blockId] == 0)
+                    if (!BlockRegistry.IsChunkMeshed(blockId))
                         continue;
-                    if (shapes[blockId] == (int)BlockShape.Cross)
+                    if (BlockRegistry.GetShape(blockId) == BlockShape.Cross)
                     {
                         plants.AddPlant(new Vector3I(x, y, z), blockId);
                         continue;
                     }
-                    if (shapes[blockId] == (int)BlockShape.Liquid)
+                    if (BlockRegistry.GetShape(blockId) == BlockShape.Liquid)
                     {
                         water.AddBlock(new Vector3I(x, y, z), blocks, index, neighborOffsets);
                         continue;
                     }
-                    int layersStart = blockId * CubeFaces.Count;
                     for (int face = 0; face < CubeFaces.Count; face++)
                     {
                         int neighborId = blocks[index + neighborOffsets[face]];
-                        bool isHidden = opaque[neighborId] == 1;
+                        bool isHidden = BlockRegistry.IsOpaque(neighborId);
                         bool isInsideLeaves = neighborId == blockId;
                         if (!isHidden && (!isInsideLeaves || IsFaceDrawnInsideLeaves[face] == 1))
                         {
-                            cubes.AddFace(new Vector3(x, y, z), index, face, faceLayers[layersStart + face]);
+                            cubes.AddFace(new Vector3(x, y, z), index, face, BlockRegistry.GetFaceLayer(blockId, face));
                         }
                     }
                 }
@@ -107,10 +101,10 @@ public static class ChunkMesher
     /// to draw: opaque blocks buried in opaque ones and air are left out. Testing a whole column with
     /// a few bit operations is much faster than looking at the 6 neighbors of each block.
     /// </summary>
-    private static int[] FindVisibleBlocks(byte[] blocks, byte[] opaque) =>
-        RemoveBuriedBlocks(ReadColumns(blocks, opaque));
+    private static int[] FindVisibleBlocks(byte[] blocks) =>
+        RemoveBuriedBlocks(ReadColumns(blocks));
 
-    private static ChunkMesher.ColumnMasks ReadColumns(byte[] blocks, byte[] opaque)
+    private static ChunkMesher.ColumnMasks ReadColumns(byte[] blocks)
     {
         ChunkMesher.ColumnMasks masks = new();
         int index = 0;
@@ -123,7 +117,7 @@ public static class ChunkMesher
                 int blockId = blocks[index + bit];
                 if (blockId == BlockRegistry.AirId)
                     continue;
-                if (opaque[blockId] == 1)
+                if (BlockRegistry.IsOpaque(blockId))
                 {
                     opaqueMask |= 1 << bit;
                 }

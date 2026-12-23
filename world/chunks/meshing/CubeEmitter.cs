@@ -12,19 +12,17 @@ public class CubeEmitter : SurfaceEmitter
     public static bool QuadFlipEnabled { get; set; } = true;
 
     private byte[] _blocks = [];
-    private byte[] _opaque = [];
     private readonly int[] _aoLevels = [0, 0, 0, 0];
 
     public CubeEmitter(byte[] blocks)
     {
         _blocks = blocks;
-        _opaque = BlockRegistry.GetOpaqueTable();
     }
 
     /// <summary>blockOrigin: local position of the block, index: its index in ChunkData.blocks.</summary>
     public void AddFace(Vector3 blockOrigin, int index, int face, int layer)
     {
-        FaceAo.Compute(_aoLevels, _blocks, _opaque, index, face);
+        FaceAo.Compute(_aoLevels, _blocks, index, face);
 
         // Cut along the diagonal whose corners look most alike, so a dark corner doesn't bleed
         // along the diagonal.

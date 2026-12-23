@@ -12,7 +12,6 @@ public class WaterEmitter : SurfaceEmitter
 
     public void AddBlock(Vector3I local, byte[] blocks, int index, int[] neighborOffsets)
     {
-        byte[] opaque = BlockRegistry.GetOpaqueTable();
         int blockAbove = blocks[index + neighborOffsets[(int)BlockFace.Top]];
         double height = blockAbove == BlockRegistry.WaterId ? 1.0 : SurfaceHeight;
         for (int face = 0; face < CubeFaces.Count; face++)
@@ -21,7 +20,7 @@ public class WaterEmitter : SurfaceEmitter
             if (neighborId == BlockRegistry.WaterId)
                 continue;
             // The surface shows even under a block: there's a gap between them.
-            if (face != (int)BlockFace.Top && opaque[neighborId] == 1)
+            if (face != (int)BlockFace.Top && BlockRegistry.IsOpaque(neighborId))
                 continue;
             AddFace((Vector3)local, face, height);
         }

@@ -56,17 +56,17 @@ public static class FaceAo
     }
 
     /// <summary>Writes the AO level of each corner of the face of the block at index into levels (size 4).</summary>
-    public static void Compute(int[] levels, byte[] blocks, byte[] opaque, int index, int face)
+    public static void Compute(int[] levels, byte[] blocks, int index, int face)
     {
         int ring = face * 8;
-        bool corner0 = opaque[blocks[index + _ringOffsets[ring]]] == 1;
-        bool side01 = opaque[blocks[index + _ringOffsets[ring + 1]]] == 1;
-        bool corner1 = opaque[blocks[index + _ringOffsets[ring + 2]]] == 1;
-        bool side12 = opaque[blocks[index + _ringOffsets[ring + 3]]] == 1;
-        bool corner2 = opaque[blocks[index + _ringOffsets[ring + 4]]] == 1;
-        bool side23 = opaque[blocks[index + _ringOffsets[ring + 5]]] == 1;
-        bool corner3 = opaque[blocks[index + _ringOffsets[ring + 6]]] == 1;
-        bool side30 = opaque[blocks[index + _ringOffsets[ring + 7]]] == 1;
+        bool corner0 = BlockRegistry.IsOpaque(blocks[index + _ringOffsets[ring]]);
+        bool side01 = BlockRegistry.IsOpaque(blocks[index + _ringOffsets[ring + 1]]);
+        bool corner1 = BlockRegistry.IsOpaque(blocks[index + _ringOffsets[ring + 2]]);
+        bool side12 = BlockRegistry.IsOpaque(blocks[index + _ringOffsets[ring + 3]]);
+        bool corner2 = BlockRegistry.IsOpaque(blocks[index + _ringOffsets[ring + 4]]);
+        bool side23 = BlockRegistry.IsOpaque(blocks[index + _ringOffsets[ring + 5]]);
+        bool corner3 = BlockRegistry.IsOpaque(blocks[index + _ringOffsets[ring + 6]]);
+        bool side30 = BlockRegistry.IsOpaque(blocks[index + _ringOffsets[ring + 7]]);
         levels[0] = VertexAo(side30, side01, corner0);
         levels[1] = VertexAo(side01, side12, corner1);
         levels[2] = VertexAo(side12, side23, corner2);
