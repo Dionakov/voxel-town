@@ -54,6 +54,9 @@ public partial class BlockType : Resource
     /// <summary>How fast people walk on it: 1 is ordinary.</summary>
     [Export]
     public double WalkSpeedRatio { get; set; } = 1.0;
+    /// <summary>Placed into the ground, instead of on top of it.</summary>
+    [Export]
+    public bool ReplacesGround { get; set; }
     /// <summary>Can only be placed on soil.</summary>
     [Export]
     public bool NeedsSoil { get; set; }
