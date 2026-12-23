@@ -93,3 +93,11 @@ func test_frozen_and_volcanic_biomes_have_their_own_theme() -> void:
 	biome.name = CavePlacer.VOLCANIC_BIOME
 	assert_object(CavePlacer._pick_theme(biome, RandomNumberGenerator.new())).is_same(CavePlacer.VOLCANIC_THEME)
 	assert_bool(BiomeRegistry.biomes.any(func(existing: BiomeDefinition) -> bool: return existing.name == CavePlacer.VOLCANIC_BIOME)).is_true()
+
+
+func test_some_caves_end_in_a_great_cavern_with_several_nodes() -> void:
+	var caves: Array[CavePlacer.CavePlan] = _find_caves(42, 8).filter(func(cave: CavePlacer.CavePlan) -> bool:
+		return cave.bubbles.any(func(bubble: CavePlacer.Bubble) -> bool: return bubble.is_cavern))
+	assert_array(caves).is_not_empty()
+	for cave: CavePlacer.CavePlan in caves:
+		assert_int(cave.nodes.size()).is_greater_equal(CavePlacer.CAVERN_NODES)
