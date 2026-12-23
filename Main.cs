@@ -39,6 +39,7 @@ public partial class Main : Node3D
     private Growth _growth = null!;
     private Town _town = null!;
     private Progression _progression = null!;
+    private readonly DesignBook _designs = new();
 
     private TimeOfDay _timeOfDay = null!;
     private FirstPersonCamera _firstPersonCamera = null!;
@@ -122,7 +123,7 @@ public partial class Main : Node3D
         _town = new Town(edits, World, grid, villagers, items, traits, peopleMaker);
         World.BlockChanged += _town.OnBlockChanged;
         _progression = new Progression(Progression.LoadStages(), _town.CountFor);
-        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers, _growth, _town, _progression) { IsEnabled = !hasSave || state != null };
+        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers, _growth, _town, _progression, _designs) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
         _spawnPosition = generator.GetSpawnPosition(SpawnColumn);
