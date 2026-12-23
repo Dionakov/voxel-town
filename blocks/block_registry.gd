@@ -40,6 +40,8 @@ static var _plant_layers_by_id: Array[PackedInt32Array]
 static var _face_layers: PackedInt32Array
 
 const FACE_COUNT: int = 6
+## Added to the texture layers of glowing blocks. Same number in chunk.gdshader.
+const GLOW_FLAG: int = 1024
 
 static func _static_init() -> void:
 	var files: Array = Array(ResourceLoader.list_directory(base_dir)) \
@@ -87,7 +89,7 @@ static func _static_init() -> void:
 			plant_layers.append(type.face_texture_layers[BlockType.Face.TOP])
 		_plant_layers_by_id[type.id] = plant_layers
 		for face: BlockType.Face in type.face_texture_layers:
-			_face_layers[type.id * FACE_COUNT + face] = type.face_texture_layers[face]
+			_face_layers[type.id * FACE_COUNT + face] = type.face_texture_layers[face] + (GLOW_FLAG if type.glows else 0)
 
 static func _enrich_blocks() -> void:
 	var start_time: int = Time.get_ticks_usec()
