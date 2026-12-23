@@ -13,6 +13,8 @@ public class TestTown
     public BlockSketch Blocks { get; } = new();
     public Villagers Villagers { get; }
     public Town Town { get; }
+    /// <summary>False when the player is far away.</summary>
+    public bool IsLoaded { get; set; } = true;
     public Claims Claims => Villagers.Claims;
 
     public TestTown()
@@ -22,7 +24,7 @@ public class TestTown
         VillagerSkins skins = VillagerSkins.Load();
         Traits traits = Traits.Load();
         Villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-        Villagers.Setup(grid, _ => true, skins, traits, TestContent.Items);
+        Villagers.Setup(grid, _ => IsLoaded, skins, traits, TestContent.Items);
         Town = new Town(WorldEdits.None, Blocks, grid, Villagers.OverlapsBlock, Villagers, TestContent.Items, traits, new PeopleMaker(traits, skins, new SeededRandom(1)));
         Blocks.BlockChanged += Town.OnBlockChanged;
         Town.Start(null);

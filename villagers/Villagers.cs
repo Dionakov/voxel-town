@@ -18,6 +18,8 @@ public partial class Villagers : Node3D
 
     public IReadOnlyList<Villager> All => _villagers;
     public int Count => _villagers.Count;
+    /// <summary>False when the world is unloaded around all of them, so they stand still.</summary>
+    public bool IsAnybodyThere => _villagers.Any(villager => _isLoaded(villager.Cell));
     public IEnumerable<Vector3> Positions => _villagers.Select(villager => villager.Position);
     /// <summary>Changes when villagers are added get an order or end an errand, not when they walk: strolling isn't worth a save.</summary>
     public int Revision => _changeCount + _villagers.Sum(villager => villager.Worker.Revision);

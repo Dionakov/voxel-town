@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -22,6 +23,10 @@ public class Town
     public Rails Rails { get; }
     public Minecarts Minecarts { get; }
 
+    /// <summary>The player is back after a while. With how the stock changed meanwhile.</summary>
+    public event Action<IReadOnlyDictionary<ItemDefinition, int>>? PlayerCameBack;
+
+    private readonly DistantWork _distantWork;
     private readonly Villagers _villagers;
     private readonly ItemCatalog _items;
 
@@ -39,6 +44,7 @@ public class Town
         Rails = new Rails(Fixtures, Chests);
         Minecarts = new Minecarts(Fixtures, Rails, Chests, items);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
+        _distantWork = new DistantWork(Production, Chests, Goals, items);
         Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
         Crews = new Crews(Crews.LoadTypes(), villagers, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));
@@ -120,9 +126,24 @@ public class Town
     public void Tick(double delta)
     {
         Trade.Prices.Tick(delta);
-        Production.Tick(delta);
+        TickWork(delta);
         Arrivals.Tick(delta);
         Crews.Tick(delta);
         Minecarts.Tick(delta);
+    }
+
+    /// <summary>The last day of production is only forgotten while people work: far away, it is the rate to go on with.</summary>
+    private void TickWork(double delta)
+    {
+        if (_villagers.Count > 0 && !_villagers.IsAnybodyThere)
+        {
+            _distantWork.Tick(delta);
+            return;
+        }
+        Production.Tick(delta);
+        if (_distantWork.TakeChanges() is { Count: > 0 } changes)
+        {
+            PlayerCameBack?.Invoke(changes);
+        }
     }
 }

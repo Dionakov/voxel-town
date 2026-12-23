@@ -8,15 +8,20 @@ namespace VoxelTown;
 /// <summary>What the villagers made and used up in the last day. It is counted per hour, and hours older than a day are forgotten.</summary>
 public class ProductionLog(double secondsPerDay)
 {
-    private const int HoursPerDay = 24;
+    public const int HoursPerDay = 24;
 
     /// <summary>The current one first.</summary>
     private readonly LinkedList<Hour> _hours = new([new Hour()]);
     private double _secondsInHour;
 
+    public double SecondsPerHour => secondsPerDay / HoursPerDay;
+
     public int CountMade(StringName itemId) => _hours.Sum(hour => hour.Made.GetValueOrDefault(itemId));
 
     public int CountUsed(StringName itemId) => _hours.Sum(hour => hour.Used.GetValueOrDefault(itemId));
+
+    /// <summary>What was made or used in the last day.</summary>
+    public IReadOnlyList<StringName> ListItems() => _hours.SelectMany(hour => hour.Made.Keys.Concat(hour.Used.Keys)).Distinct().ToList();
 
     public void AddMade(StringName itemId, int count) => Add(_hours.First!.Value.Made, itemId, count);
 
@@ -25,10 +30,9 @@ public class ProductionLog(double secondsPerDay)
     public void Tick(double delta)
     {
         _secondsInHour += delta;
-        double secondsPerHour = secondsPerDay / HoursPerDay;
-        while (_secondsInHour >= secondsPerHour)
+        while (_secondsInHour >= SecondsPerHour)
         {
-            _secondsInHour -= secondsPerHour;
+            _secondsInHour -= SecondsPerHour;
             _hours.AddFirst(new Hour());
             if (_hours.Count > HoursPerDay)
             {
