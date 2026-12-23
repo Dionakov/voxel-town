@@ -44,7 +44,10 @@ public partial class Villager : Node3D
     }
 
     public Vector3I Cell => _walker.Cell;
+    public Vector3I? Destination => _walker.Destination;
     public bool NeedsPath => _walker.NeedsPath;
+
+    public VillagerState GetState() => new(_walker.Cell, _stroll.Center, _walker.Destination);
 
     /// <summary>The villager strolls around that place afterwards.</summary>
     public void SendTo(Vector3I cell)

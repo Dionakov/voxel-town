@@ -3,10 +3,10 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Gathers what every system wants to keep and writes it to the world's save.</summary>
-public class GameSaver(WorldSave save, World world, Player player, FirstPersonCamera camera, TimeOfDay timeOfDay)
+public class GameSaver(WorldSave save, World world, Player player, FirstPersonCamera camera, TimeOfDay timeOfDay, Villagers villagers)
 {
     /// <summary>What tells that there's something new to save.</summary>
-    private readonly record struct Progress(WorldEdits Edits, int InventoryRevision, Vector3 PlayerPosition);
+    private readonly record struct Progress(WorldEdits Edits, int InventoryRevision, int VillagersRevision, Vector3 PlayerPosition);
 
     private const float MinBlocksMoved = 1.0f;
 
@@ -34,6 +34,10 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
         {
             player.Inventory.Restore(state.Inventory);
         }
+        if (state.Villagers != null)
+        {
+            villagers.Restore(state.Villagers);
+        }
         _saved = GetProgress();
     }
 
@@ -60,7 +64,7 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
     }
 
     private WorldState GetState() => new(
-        world.TerrainSeed, world.Edits, player.GetState(), camera.GetState(), timeOfDay.GetState(), player.Inventory.GetState());
+        world.TerrainSeed, world.Edits, player.GetState(), camera.GetState(), timeOfDay.GetState(), player.Inventory.GetState(), villagers.GetState());
 
     private bool HasChanged()
     {
@@ -69,9 +73,10 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
         Progress current = GetProgress();
         return current.Edits != saved.Edits
             || current.InventoryRevision != saved.InventoryRevision
+            || current.VillagersRevision != saved.VillagersRevision
             || current.PlayerPosition.DistanceTo(saved.PlayerPosition) > MinBlocksMoved;
     }
 
     private Progress GetProgress() =>
-        new(world.Edits, player.Inventory.GetRevision(), player.Position);
+        new(world.Edits, player.Inventory.GetRevision(), villagers.Revision, player.Position);
 }

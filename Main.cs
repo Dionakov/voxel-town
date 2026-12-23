@@ -52,7 +52,7 @@ public partial class Main : Node3D
         WireTargetChanged();
         UpdateFog();
         WorldContent content = WorldContent.Load();
-        LoadOrCreateWorld(content, items);
+        LoadOrCreateWorld(content, items, villagers);
         GetNode<BiomeAir>("BiomeAir").PlayAllWhileLoading(content.Biomes.All);
         World.AreaReady += OnFirstAreaReady;
         // The camera's transform is only updated in its _Process: build the direction from the angle.
@@ -97,7 +97,7 @@ public partial class Main : Node3D
     /// Order matters: the seed before the generator, the edits before the first chunk job, the
     /// player before the first scan (world.start(), in _Ready()).
     /// </summary>
-    private void LoadOrCreateWorld(WorldContent content, ItemCatalog items)
+    private void LoadOrCreateWorld(WorldContent content, ItemCatalog items, Villagers villagers)
     {
         WorldSave save = new(WorldName);
         bool hasSave = !StartFresh && save.Exists();
@@ -112,7 +112,7 @@ public partial class Main : Node3D
         GetNode<Hotbar>("HUD/Hotbar").Bind(Player.Inventory);
         GetNode<BagScreen>("HUD/BagScreen").Bind(Player.Inventory);
         RightHand.OnInventorySelectedSlotChanged(0, 0);
-        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay) { IsEnabled = !hasSave || state != null };
+        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers) { IsEnabled = !hasSave || state != null };
         if (state == null)
         {
             World.Setup(NewWorldSeed != 0 ? NewWorldSeed : (int)GD.Randi(), WorldEdits.None, content);

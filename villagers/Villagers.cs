@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Every villager in the world. They are not saved yet.</summary>
+/// <summary>Every villager in the world.</summary>
 [GlobalClass]
 public partial class Villagers : Node3D
 {
@@ -18,6 +18,8 @@ public partial class Villagers : Node3D
     public PackedScene VillagerScene { get; set; } = null!;
 
     public int Count => _villagers.Count;
+    /// <summary>Changes when villagers are added or get an order, not when they walk: strolling isn't worth a save.</summary>
+    public int Revision { get; private set; }
 
     private readonly List<Villager> _villagers = [];
     private readonly SeededRandom _random = new(GD.Randi());
@@ -33,16 +35,35 @@ public partial class Villagers : Node3D
         _isLoaded = isLoaded;
     }
 
-    public void Add(Vector3I cell)
+    public void Add(Vector3I cell) => Add(new VillagerState(cell, StrollCenter: cell));
+
+    public VillagersState GetState() => new(_villagers.Select(villager => villager.GetState()).ToList());
+
+    /// <summary>Call after Setup(), before there are any villagers.</summary>
+    public void Restore(VillagersState state)
+    {
+        foreach (VillagerState villager in state.Villagers)
+        {
+            Add(villager);
+        }
+    }
+
+    private void Add(VillagerState state)
     {
         Villager villager = VillagerScene.Instantiate<Villager>();
+        Walker walker = new(_grid, _pathfinder, new WalkerSpeeds(), state.Cell);
+        if (state.Destination is Vector3I destination)
+        {
+            walker.GoTo(destination);
+        }
         villager.Setup(
-            new Walker(_grid, _pathfinder, new WalkerSpeeds(), cell),
-            new Stroll(_grid, _pathfinder, _random, cell),
+            walker,
+            new Stroll(_grid, _pathfinder, _random, state.StrollCenter),
             ShirtColors[_villagers.Count % ShirtColors.Length]);
         AddChild(villager);
         villager.ResetPhysicsInterpolation();
         _villagers.Add(villager);
+        Revision += 1;
     }
 
     public void SendAllTo(Vector3I cell)
@@ -51,6 +72,7 @@ public partial class Villagers : Node3D
         {
             villager.SendTo(cell);
         }
+        Revision += 1;
     }
 
     public bool OverlapsBlock(Vector3I blockPosition) =>
@@ -63,10 +85,13 @@ public partial class Villagers : Node3D
         // Unloaded chunks read as air: wait for the ground to come back.
         List<Villager> present = _villagers.Where(villager => _isLoaded(villager.Cell)).ToList();
         // One search per tick at most: a crowd that gets an order would freeze the game for several frames.
-        present.Find(villager => villager.NeedsPath)?.FindPath();
+        present.Find(CanFindPath)?.FindPath();
         foreach (Villager villager in present)
         {
             villager.Tick(delta);
         }
     }
+
+    /// <summary>Just after loading a world, the destination may not be there yet: wait instead of giving up.</summary>
+    private bool CanFindPath(Villager villager) => villager.NeedsPath && villager.Destination is Vector3I destination && _isLoaded(destination);
 }

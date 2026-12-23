@@ -48,8 +48,9 @@ public class WorldSaveTest
         CameraState camera = new(1.25, -0.5);
         TimeState time = new(12, 0.75);
         InventoryState inventory = new([new SavedStack("stone", 5), null, new SavedStack("dirt", 100)], new SavedStack("log", 1), 4);
+        VillagersState villagers = new([new VillagerState(new(1, 64, 2), new(5, 64, 5)), new VillagerState(new(3, 64, 4), new(9, 64, 9), Destination: new(9, 64, 9))]);
 
-        _save.Write(new WorldState(42, WorldEdits.None, player, camera, time, inventory));
+        _save.Write(new WorldState(42, WorldEdits.None, player, camera, time, inventory, villagers));
         WorldState loaded = _save.Read()!;
 
         AssertThat(loaded.Player).IsEqual(player);
@@ -58,6 +59,7 @@ public class WorldSaveTest
         AssertThat(loaded.Inventory!.Slots).ContainsExactly(inventory.Slots);
         AssertThat(loaded.Inventory.Held).IsEqual(inventory.Held);
         AssertThat(loaded.Inventory.SelectedSlot).IsEqual(4);
+        AssertThat(loaded.Villagers!.Villagers).ContainsExactly(villagers.Villagers);
     }
 
     [TestCase]
