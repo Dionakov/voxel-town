@@ -25,7 +25,7 @@ public static class FaceAo
             List<Vector3I> cornerDirections = [];
             for (int corner = 0; corner < 4; corner++)
             {
-                Vector3 position = CubeFaces.CornerPositions[face * 4 + corner];
+                Vector3 position = CubeFaces.CornerPositions[face][corner];
                 cornerDirections.Add((Vector3I)(position - faceCenter).Sign());
             }
 

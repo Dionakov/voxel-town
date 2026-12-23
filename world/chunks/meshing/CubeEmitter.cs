@@ -66,10 +66,9 @@ public class CubeEmitter : SurfaceEmitter
             uvs = _uvsDiagonal13;
         }
 
-        int cornerStart = face * 4;
         foreach (int corner in triangles)
         {
-            _vertices.Add(blockOrigin + CubeFaces.CornerPositions[cornerStart + corner]);
+            _vertices.Add(blockOrigin + CubeFaces.CornerPositions[face][corner]);
             _uvs2.Add(new Vector2(layer, _aoLevels[corner]));
         }
         _normals.AddRange(_normalsByFace[face]);

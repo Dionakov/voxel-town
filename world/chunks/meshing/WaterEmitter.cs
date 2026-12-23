@@ -31,7 +31,7 @@ public class WaterEmitter : SurfaceEmitter
     {
         foreach (int corner in CubeFaces.TrianglesDiagonal02)
         {
-            Vector3 position = CubeFaces.CornerPositions[face * 4 + corner];
+            Vector3 position = CubeFaces.CornerPositions[face][corner];
             position.Y *= (float)height;
             _vertices.Add(blockOrigin + position);
             _normals.Add(CubeFaces.NormalVectors[face]);
