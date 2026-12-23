@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -7,6 +8,10 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class GameScreen : Control
 {
+    private static readonly string[] CloseActions = ["ui_cancel", "toggle_inventory", "toggle_town", "toggle_keys"];
+
+    private GameScreen? _previous;
+
     /// <summary>The key that opens it. Empty for a screen that a block opens.</summary>
     protected virtual string ToggleAction => "";
 
@@ -19,7 +24,7 @@ public partial class GameScreen : Control
         if (Engine.IsEditorHint())
             return;
         // Every key that opens a screen also closes the one in front.
-        bool isCloseKey = @event.IsActionPressed("ui_cancel") || @event.IsActionPressed("toggle_inventory") || @event.IsActionPressed("toggle_town");
+        bool isCloseKey = CloseActions.Any(action => @event.IsActionPressed(action));
         if (Visible && isCloseKey)
         {
             Close();
@@ -39,10 +44,27 @@ public partial class GameScreen : Control
         OnOpened();
     }
 
+    /// <summary>Closing it goes back to the previous screen, which only hides.</summary>
+    public void OpenOver(GameScreen previous)
+    {
+        previous.Hide();
+        _previous = previous;
+        Open();
+    }
+
     public void Close()
     {
         Hide();
-        Input.MouseMode = Input.MouseModeEnum.Captured;
         OnClosed();
+        GameScreen? previous = _previous;
+        _previous = null;
+        if (previous != null)
+        {
+            previous.Open();
+        }
+        else
+        {
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+        }
     }
 }

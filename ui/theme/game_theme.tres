@@ -60,6 +60,24 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="KeyCap"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0.2, 0.21, 0.25, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color(0.45, 0.48, 0.55, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxEmpty" id="Nothing"]
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 18
@@ -67,6 +85,12 @@ Button/styles/disabled = SubResource("ButtonDisabled")
 Button/styles/hover = SubResource("ButtonHover")
 Button/styles/normal = SubResource("Button")
 Button/styles/pressed = SubResource("ButtonDisabled")
+CheckButton/styles/hover = SubResource("Nothing")
+CheckButton/styles/hover_pressed = SubResource("Nothing")
+CheckButton/styles/normal = SubResource("Nothing")
+CheckButton/styles/pressed = SubResource("Nothing")
+KeyCap/base_type = &"PanelContainer"
+KeyCap/styles/panel = SubResource("KeyCap")
 PanelContainer/styles/panel = SubResource("Panel")
 ProgressBar/styles/background = SubResource("BarBackground")
 ProgressBar/styles/fill = SubResource("BarFill")
