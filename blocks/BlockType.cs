@@ -61,6 +61,9 @@ public partial class BlockType : Resource
     /// <summary>The use button does something on it, such as opening a screen, instead of placing a block.</summary>
     [Export]
     public bool IsUsable { get; set; }
+    /// <summary>What the use button does, to tell the player: "Open".</summary>
+    [Export]
+    public string UseText { get; set; } = "";
     /// <summary>Closes a room, though people walk through it.</summary>
     [Export]
     public bool IsBarrier { get; set; }
