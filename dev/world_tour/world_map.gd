@@ -5,6 +5,7 @@ extends SceneTree
 const TILES_PATH: String = "res://blocks/textures/spritesheet_tiles.png"
 const TILES_PER_ROW: int = 9
 const SHADE_PER_BLOCK_OF_SLOPE: float = 0.12
+const LEAVES_TINT: float = 0.7
 const MARKER_RADIUS_PIXELS: int = 4
 
 var _water_color: Color
@@ -48,12 +49,17 @@ func _initialize() -> void:
 	quit()
 
 
+## The surface, tinted by the leaves of wooded biomes.
 func _read_biome_colors() -> void:
 	# From the .png: a headless run has no texture data.
 	var sheet: Image = Image.load_from_file(ProjectSettings.globalize_path(TILES_PATH))
 	_water_color = _get_tile_color(sheet, BlockRegistry.get_type(BlockRegistry.WATER_ID)).darkened(0.35)
 	for biome: BiomeDefinition in BiomeRegistry.biomes:
-		_color_by_biome_id[biome.id] = _get_tile_color(sheet, biome.surface_block)
+		var color: Color = _get_tile_color(sheet, biome.surface_block)
+		var leaves: BlockType = biome.tree_species[0].leaves_block
+		if leaves:
+			color = color.lerp(_get_tile_color(sheet, leaves), biome.tree_density * LEAVES_TINT)
+		_color_by_biome_id[biome.id] = color
 
 
 func _get_tile_color(sheet: Image, block: BlockType) -> Color:

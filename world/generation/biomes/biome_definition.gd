@@ -19,16 +19,23 @@ class_name BiomeDefinition extends Resource
 @export var surface_block: BlockType
 @export var below_block: BlockType
 @export var below_block_layers: int
+## Optional. Replaces surface_block in patches.
+@export var patch_block: BlockType
+## The lower, the more patches: 0 covers half the biome.
+@export_range(0.0, 1.0) var patch_threshold: float = 0.35
 ## Replaces the ground under water and at its edge.
 @export var shore_block: BlockType = preload("res://blocks/data/sand.tres")
+## Optional. Grows along the water.
+@export var bank_plant: BlockType = preload("res://blocks/data/reeds.tres")
 @export var height_noise: FastNoiseLite = load("res://world/generation/terrain_height_noise.tres")
+## Chance per 8×8 block cell, 0..1.
 @export var tree_density: float
+## List one twice to make it twice as common.
+@export var tree_species: Array[TreeSpecies] = [preload("res://world/generation/features/trees/oak.tres")]
 ## Reordering the kinds changes the nodes of existing worlds.
 @export var weight_by_node_kind: Dictionary[StringName, int] = {}
-## Grows on top of surface_block, where the generator leaves air. Null = none.
-@export var ground_plant: BlockType
-## Chance per surface block, 0..1.
-@export_range(0.0, 1.0) var ground_plant_density: float
+## Plants on top of surface_block, where the generator leaves air: chance of each per block, 0..1.
+@export var ground_plants: Dictionary[BlockType, float] = {}
 
 ## One 18-block column (padding included) per local surface height, from -PAD_SIZE to
 ## _get_all_stone_height(): get_column() copies them instead of building every column.

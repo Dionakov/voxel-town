@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TreeSpecies" format=3]
+
+[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="1_species"]
+[ext_resource type="Resource" path="res://blocks/data/log.tres" id="2_log"]
+[ext_resource type="Resource" path="res://blocks/data/acacia_leaves.tres" id="3_leaves"]
+
+[resource]
+script = ExtResource("1_species")
+log_block = ExtResource("2_log")
+leaves_block = ExtResource("3_leaves")
+canopy = 3
+min_trunk_height = 4
+max_trunk_height = 6

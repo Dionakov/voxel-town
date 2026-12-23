@@ -137,3 +137,27 @@ a block so that banks show. Its shader is more see-through when you look straigh
 
 **Starter ores stay dry.** `NodePlacer` treats a flooded spot as very steep ground, and draws the
 whole starter layout again, up to 60 times, until the three ores are out of the water.
+
+
+## 5. Trees and plants
+
+**Trees.** `TreePlacer` cuts the world into 8×8 cells, and each cell holds one tree at most. The cell
+and the seed give the random numbers, so every chunk near the tree finds the same one (rule 2).
+
+What the tree looks like comes from a `TreeSpecies` file: trunk block, leaves block, trunk height and
+canopy shape. A biome lists its species, and listing one twice makes it twice as common. Boulders and
+fallen logs are species too: they are placed the same way, and only the drawing differs.
+
+**Small plants** are planned last, on what is left of the ground:
+
+| Script | Adds |
+|---|---|
+| `GroundPatchPlacer` | Patches of other ground, such as bare stone on hills |
+| `GroundPlantPlacer` | Grass, flowers and mushrooms, by a chance per block. Reeds next to water |
+| `ForagePlacer` | Fields of flowers or wheat, one per 24×24 cell. They replace the plants above |
+
+**Why the order matters.** `ChunkCanvas.put_over_air` never writes over a solid block. So whoever draws
+first wins: nodes, then trees, then plants. The exception is a trunk, which may replace leaves.
+
+**To add a kind of tree:** copy a file in `features/trees/`, change its blocks, and add it to
+`tree_species` in a biome.

@@ -1,9 +1,13 @@
 [gd_resource type="Resource" script_class="BiomeDefinition" format=3 uid="uid://bk3kclwuqfjcs"]
 
+[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="species"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/oak.tres" id="oak"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/apple_tree.tres" id="apple_tree"]
 [ext_resource type="Resource" uid="uid://khueesof7mbl" path="res://blocks/data/dirt.tres" id="1_51ga8"]
 [ext_resource type="Script" uid="uid://r7yhetl2kvkw" path="res://world/generation/biomes/biome_definition.gd" id="2_ls2ag"]
 [ext_resource type="Resource" uid="uid://n44ham6qah0q" path="res://blocks/data/grass.tres" id="3_r855j"]
 [ext_resource type="Resource" uid="uid://der0wic6fkb55" path="res://blocks/data/tall_grass.tres" id="4_tgrs"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="5_block"]
 
 [sub_resource type="Curve" id="Curve_h68sp"]
 _limits = [64.0, 90.0, -0.86, 0.79]
@@ -28,12 +32,14 @@ below_block = ExtResource("1_51ga8")
 below_block_layers = 2
 height_noise = SubResource("FastNoiseLite_51ga8")
 tree_density = 0.1
+tree_species = Array[ExtResource("species")]([ExtResource("oak"), ExtResource("oak"), ExtResource("oak"), ExtResource("apple_tree")])
 weight_by_node_kind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,
 &"limestone": 25
 })
-ground_plant = ExtResource("4_tgrs")
-ground_plant_density = 0.3
+ground_plants = Dictionary[ExtResource("5_block"), float]({
+ExtResource("4_tgrs"): 0.3
+})
 metadata/_custom_type_script = "uid://r7yhetl2kvkw"

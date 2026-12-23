@@ -1,8 +1,13 @@
 [gd_resource type="Resource" script_class="BiomeDefinition" format=3 uid="uid://cw4qx03o7avhd"]
 
+[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="species"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/oak.tres" id="oak"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/apple_tree.tres" id="apple_tree"]
 [ext_resource type="Resource" uid="uid://khueesof7mbl" path="res://blocks/data/dirt.tres" id="1_qs1kq"]
 [ext_resource type="Script" uid="uid://r7yhetl2kvkw" path="res://world/generation/biomes/biome_definition.gd" id="2_kc4na"]
 [ext_resource type="Resource" uid="uid://n44ham6qah0q" path="res://blocks/data/grass.tres" id="4_h68sp"]
+[ext_resource type="Resource" path="res://blocks/data/stone.tres" id="patch"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/boulder.tres" id="add_boulder"]
 
 [sub_resource type="Curve" id="Curve_i76xa"]
 _limits = [64.0, 90.0, -0.86, 0.79]
@@ -21,10 +26,13 @@ name = "Hills"
 height_curve = SubResource("Curve_i76xa")
 edge_height = null
 surface_block = ExtResource("4_h68sp")
+patch_block = ExtResource("patch")
+patch_threshold = 0.42
 below_block = ExtResource("1_qs1kq")
 below_block_layers = 3
 height_noise = SubResource("FastNoiseLite_kc4na")
-tree_density = 0.2
+tree_density = 0.24
+tree_species = Array[ExtResource("species")]([ExtResource("oak"), ExtResource("oak"), ExtResource("oak"), ExtResource("apple_tree"), ExtResource("add_boulder")])
 weight_by_node_kind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,

@@ -44,6 +44,15 @@ func test_block_against_a_neighbor_block_hides_that_face() -> void:
 	assert_int(_face_count(data)).is_equal(5)
 
 
+func test_two_leaf_blocks_share_the_face_between_them() -> void:
+	var data: ChunkData = ChunkData.filled_with(BlockRegistry.AIR_ID)
+	data.set_block(Vector3i(4, 4, 4), BlockRegistry.LEAVES_ID)
+	for direction: Vector3i in [Vector3i.RIGHT, Vector3i.UP, Vector3i.BACK]:
+		data.set_block(Vector3i(4, 4, 4) + direction, BlockRegistry.LEAVES_ID)
+		assert_int(_face_count(data)).append_failure_message(str(direction)).is_equal(11)
+		data.set_block(Vector3i(4, 4, 4) + direction, BlockRegistry.AIR_ID)
+
+
 func _full_chunk() -> ChunkData:
 	var data: ChunkData = ChunkData.filled_with(BlockRegistry.AIR_ID)
 	for x: int in ChunkData.CHUNK_SIZE:

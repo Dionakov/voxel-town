@@ -3,15 +3,22 @@
 [ext_resource type="Resource" uid="uid://cfh55jess5cad" path="res://blocks/data/sand.tres" id="1_hu2ys"]
 [ext_resource type="Script" uid="uid://r7yhetl2kvkw" path="res://world/generation/biomes/biome_definition.gd" id="2_gjq7k"]
 
+[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="sp"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/cactus.tres" id="cactus"]
+[ext_resource type="Script" path="res://blocks/block_type.gd" id="bt"]
+[ext_resource type="Resource" path="res://blocks/data/dead_bush.tres" id="bush"]
+[ext_resource type="Resource" path="res://blocks/data/limestone_block.tres" id="patch"]
+
 [sub_resource type="Curve" id="Curve_h68sp"]
-_limits = [64.0, 90.0, -0.86, 0.79]
-_data = [Vector2(-0.86, 64), 0.0, 0.0, 0, 0, Vector2(0.17753458, 64.5493), 0.0, 0.0, 0, 0, Vector2(0.47005546, 70.95775), 0.0, 0.0, 0, 0, Vector2(0.79, 71.140854), 0.0, 0.0, 0, 0]
+_limits = [64.0, 80.0, 0.1, 1.0]
+_data = [Vector2(0.1, 64.6), 0.0, 0.0, 0, 0, Vector2(0.45, 65.5), 6.0, 6.0, 0, 0, Vector2(0.85, 74.5), 24.0, 24.0, 0, 0, Vector2(1, 76.5), 0.0, 0.0, 0, 0]
 point_count = 4
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_hu2ys"]
 seed = 2132684973
-frequency = 0.0121
-fractal_octaves = 4
+frequency = 0.009
+fractal_type = 2
+fractal_octaves = 1
 
 [resource]
 script = ExtResource("2_gjq7k")
@@ -21,8 +28,15 @@ name = "Desert"
 height_curve = SubResource("Curve_h68sp")
 edge_height = null
 surface_block = ExtResource("1_hu2ys")
+patch_block = ExtResource("patch")
+patch_threshold = 0.45
 below_block = ExtResource("1_hu2ys")
 below_block_layers = 2
+tree_density = 0.12
+tree_species = Array[ExtResource("sp")]([ExtResource("cactus")])
+ground_plants = Dictionary[ExtResource("bt"), float]({
+ExtResource("bush"): 0.012
+})
 height_noise = SubResource("FastNoiseLite_hu2ys")
 weight_by_node_kind = Dictionary[StringName, int]({
 &"coal": 25,
