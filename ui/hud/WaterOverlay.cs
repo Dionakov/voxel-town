@@ -6,11 +6,11 @@ namespace VoxelTown;
 public partial class WaterOverlay : ColorRect
 {
     [Export]
-    public World World { get; set; }
+    public World World { get; set; } = null!;
 
     public override void _Process(double _delta)
     {
-        Camera3D camera = GetViewport().GetCamera3D();
+        Camera3D? camera = GetViewport().GetCamera3D();
         if (camera == null)
             return;
         Vector3 eye = camera.GlobalPosition;

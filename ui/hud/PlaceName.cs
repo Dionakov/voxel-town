@@ -14,16 +14,16 @@ public partial class PlaceName : Label
     public const double VisibleSeconds = 2.5;
 
     [Export]
-    public World World { get; set; }
+    public World World { get; set; } = null!;
     [Export]
-    public Player Player { get; set; }
+    public Player Player { get; set; } = null!;
 
     private string _shownBiome = "";
     private string _enteredBiome = "";
     private double _secondsInBiome;
     private double _secondsSinceCheck;
     private readonly HashSet<Vector3I> _foundLandmarks = [];
-    private Tween _fade;
+    private Tween? _fade;
 
     public override void _Ready()
     {
@@ -38,7 +38,7 @@ public partial class PlaceName : Label
         double elapsed = _secondsSinceCheck;
         _secondsSinceCheck = 0.0;
         Vector3I block = WorldCoords.WorldToBlock(Player.Position);
-        LandmarkPlan landmark = World.TerrainGenerator.FindLandmarkOrNull(block.X, block.Z);
+        LandmarkPlan? landmark = World.TerrainGenerator.FindLandmarkOrNull(block.X, block.Z);
         if (landmark != null && _foundLandmarks.Add(landmark.Origin))
         {
             ShowName(landmark.Landmark.Name);

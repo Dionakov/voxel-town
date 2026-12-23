@@ -12,10 +12,10 @@ public static class ViewmodelMaterials
     public const double ZClipScale = 0.3;
 
     private static readonly Dictionary<Material, Material> _copies = [];
-    private static StandardMaterial3D _default;
+    private static StandardMaterial3D? _default;
 
     /// <summary>The source material is shared with the world or the icons, so the held item gets its own copy.</summary>
-    public static Material ForMaterial(Material source)
+    public static Material ForMaterial(Material? source)
     {
         if (source == null)
         {
@@ -37,15 +37,14 @@ public static class ViewmodelMaterials
 
     private static void Configure(Material material)
     {
-        if (material is BaseMaterial3D)
+        if (material is BaseMaterial3D standardMaterial)
         {
-            BaseMaterial3D @base = material as BaseMaterial3D;
-            @base.UseZClipScale = true;
-            @base.ZClipScale = (float)ZClipScale;
+            standardMaterial.UseZClipScale = true;
+            standardMaterial.ZClipScale = (float)ZClipScale;
         }
-        else if (material is ShaderMaterial)
+        else if (material is ShaderMaterial shaderMaterial)
         {
-            (material as ShaderMaterial).SetShaderParameter("z_clip_scale", ZClipScale);
+            shaderMaterial.SetShaderParameter("z_clip_scale", ZClipScale);
         }
         else
         {

@@ -10,8 +10,8 @@ public partial class Hotbar : Control
     public static readonly PackedScene ItemSlotScene = GD.Load<PackedScene>("res://ui/hud/item_slot.tscn");
 
     private ItemSlot[] _slots = [];
-    private Inventory _inventory;
-    private Tween _nameTween;
+    private Inventory? _inventory;
+    private Tween? _nameTween;
 
     public override void _Ready()
     {
@@ -50,7 +50,7 @@ public partial class Hotbar : Control
         for (int i = 0; i < Inventory.HotbarSize; i++)
         {
             OnInventorySlotChanged(i);
-            _slots[i].SetSelected(i == _inventory.SelectedSlot);
+            _slots[i].SetSelected(i == _inventory?.SelectedSlot);
         }
     }
 
@@ -60,7 +60,7 @@ public partial class Hotbar : Control
         Debug.Assert(@new >= 0 && @new < Inventory.HotbarSize);
         _slots[old].SetSelected(false);
         _slots[@new].SetSelected(true);
-        ItemStack selectedItem = _inventory.GetSelected();
+        ItemStack? selectedItem = _inventory?.GetSelected();
         if (selectedItem != null)
         {
             ShowSelectedItemName(selectedItem.Item.DisplayName);
@@ -73,10 +73,7 @@ public partial class Hotbar : Control
 
     private void HideSelectedItemName()
     {
-        if (_nameTween != null)
-        {
-            _nameTween.Kill();
-        }
+        _nameTween?.Kill();
         GetNode<Label>("SelectedItemName").Hide();
     }
 
@@ -87,10 +84,7 @@ public partial class Hotbar : Control
         label.Show();
 
         // Stop any fade that's still running, so quick hotbar scrolling doesn't stack tweens
-        if (_nameTween != null)
-        {
-            _nameTween.Kill();
-        }
+        _nameTween?.Kill();
 
         label.Modulate = label.Modulate with { A = 1.0f };
         _nameTween = label.CreateTween();
@@ -106,7 +100,7 @@ public partial class Hotbar : Control
             return;
 
         ItemSlot slot = _slots[index];
-        slot.ShowStack(_inventory.GetSlot(index));
+        slot.ShowStack(_inventory?.GetSlot(index));
     }
 
     private void OnInventoryItemsAdded(int index, int _count)

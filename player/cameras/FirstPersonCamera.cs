@@ -6,7 +6,7 @@ namespace VoxelTown;
 public partial class FirstPersonCamera : Node3D, ISavedPart
 {
     [Export]
-    public Node3D Target { get; set; }
+    public Node3D Target { get; set; } = null!;
     [Export]
     public double MouseSensitivity { get; set; } = 0.003; // radians turned per pixel of mouse movement
     [Export]
@@ -45,10 +45,10 @@ public partial class FirstPersonCamera : Node3D, ISavedPart
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventMouseMotion && Input.MouseMode == Input.MouseModeEnum.Captured)
+        if (@event is InputEventMouseMotion mouseMotion && Input.MouseMode == Input.MouseModeEnum.Captured)
         {
             // screen_relative: real mouse movement, unaffected by window scaling
-            Vector2 mouseMovement = (@event as InputEventMouseMotion).ScreenRelative;
+            Vector2 mouseMovement = mouseMotion.ScreenRelative;
             HorizontalAngle -= mouseMovement.X * MouseSensitivity;
             VerticalAngle -= mouseMovement.Y * MouseSensitivity;
             VerticalAngle = Mathf.Clamp(VerticalAngle, Mathf.DegToRad(LowestAngleDegrees), Mathf.DegToRad(HighestAngleDegrees));

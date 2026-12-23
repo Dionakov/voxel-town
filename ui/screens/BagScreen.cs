@@ -13,7 +13,7 @@ public partial class BagScreen : Control
     public Callable FillForEditorButton => Callable.From(FillForEditor);
 
     private ItemSlot[] _slots = [];
-    private Inventory _inventory;
+    private Inventory? _inventory;
 
     public override void _Ready()
     {
@@ -56,8 +56,8 @@ public partial class BagScreen : Control
     {
         ItemCatalog items = ItemCatalog.Load();
         Inventory inventory = new(items);
-        inventory.Add(items.Find("stone"), 57);
-        inventory.Add(items.Find("dirt"), 999);
+        inventory.Add(items.Get("stone"), 57);
+        inventory.Add(items.Get("dirt"), 999);
         Bind(inventory);
     }
 
@@ -93,7 +93,7 @@ public partial class BagScreen : Control
     public void Close()
     {
         Hide();
-        _inventory.ReturnHeld();
+        _inventory?.ReturnHeld();
         Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
@@ -123,7 +123,7 @@ public partial class BagScreen : Control
     {
         if (@event is InputEventMouseButton mouseButton && mouseButton.IsPressed())
         {
-            _inventory.ClickSlot(index, mouseButton.ButtonIndex);
+            _inventory?.ClickSlot(index, mouseButton.ButtonIndex);
         }
     }
 
@@ -133,12 +133,12 @@ public partial class BagScreen : Control
         Debug.Assert(index < Inventory.SlotsCount);
 
         ItemSlot slot = _slots[index];
-        slot.ShowStack(_inventory.GetSlot(index));
+        slot.ShowStack(_inventory?.GetSlot(index));
     }
 
     private void OnInventoryHeldChanged()
     {
-        ItemStack held = _inventory.GetHeld();
+        ItemStack? held = _inventory?.GetHeld();
         if (held == null)
         {
             GetNode<Control>("HeldStack").Hide();

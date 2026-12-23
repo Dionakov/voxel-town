@@ -11,7 +11,7 @@ namespace VoxelTown;
 public partial class ThirdPersonCamera : Node3D
 {
     [Export]
-    public Node3D Target { get; set; }
+    public Node3D Target { get; set; } = null!;
     [Export]
     public double MouseSensitivity { get; set; } = 0.003; // radians turned per pixel of mouse movement
     [Export]
@@ -24,7 +24,7 @@ public partial class ThirdPersonCamera : Node3D
     public double HorizontalAngle { get; set; } // left/right turn (yaw), in radians
     public double VerticalAngle { get; set; } = Mathf.DegToRad(-20.0); // up/down tilt (pitch), in radians
 
-    public SpringArm3D SpringArm { get; set; }
+    public SpringArm3D SpringArm { get; set; } = null!;
 
     public override void _Ready()
     {
@@ -34,17 +34,17 @@ public partial class ThirdPersonCamera : Node3D
         // would snap right onto it.
         if (Target is CollisionObject3D)
         {
-            SpringArm.AddExcludedObject((Target as CollisionObject3D).GetRid());
+            SpringArm.AddExcludedObject(((CollisionObject3D)Target).GetRid());
         }
         GlobalPosition = Target.GlobalPosition;
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventMouseMotion && Input.MouseMode == Input.MouseModeEnum.Captured)
+        if (@event is InputEventMouseMotion mouseMotion && Input.MouseMode == Input.MouseModeEnum.Captured)
         {
             // screen_relative: real mouse movement, unaffected by window scaling
-            Vector2 mouseMovement = (@event as InputEventMouseMotion).ScreenRelative;
+            Vector2 mouseMovement = mouseMotion.ScreenRelative;
             HorizontalAngle -= mouseMovement.X * MouseSensitivity;
             VerticalAngle -= mouseMovement.Y * MouseSensitivity;
             VerticalAngle = Mathf.Clamp(VerticalAngle, Mathf.DegToRad(LowestAngleDegrees), Mathf.DegToRad(HighestAngleDegrees));

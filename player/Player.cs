@@ -46,18 +46,18 @@ public partial class Player : CharacterBody3D, ISavedPart
     [Export]
     public double EarlyJumpSeconds { get; set; } = 0.1;
     [Export]
-    public FirstPersonCamera FirstPersonCamera { get; set; }
+    public FirstPersonCamera FirstPersonCamera { get; set; } = null!;
     [Export]
-    public World World { get; set; }
+    public World World { get; set; } = null!;
 
-    public Camera3D Camera { get; set; }
+    public Camera3D Camera { get; set; } = null!;
     public bool IsFrozen { get; set; }
-    public Inventory Inventory { get; set; }
+    public Inventory Inventory { get; set; } = null!;
 
     private bool _previousIsOnFloor;
     private bool _isSprinting;
     private Vector3I _chunkPosition;
-    private BiomeDefinition _biome;
+    private BiomeDefinition _biome = null!;
 
     public override void _Ready()
     {
@@ -101,11 +101,7 @@ public partial class Player : CharacterBody3D, ISavedPart
         return body.Intersects(new Aabb((Vector3)blockPosition, Vector3.One));
     }
 
-    public ItemDefinition SelectedItem()
-    {
-        ItemStack selectedStack = Inventory.GetSelected();
-        return selectedStack != null ? selectedStack.Item : null;
-    }
+    public ItemDefinition? SelectedItem() => Inventory.GetSelected()?.Item;
 
     /// <summary>Water reaches the hips.</summary>
     public bool IsSwimming() => World.IsWater(WorldCoords.WorldToBlock(Position + Vector3.Up * 0.8f));
