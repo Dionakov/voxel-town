@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemDefinition" format=4 uid="uid://beomb81ovsvny"]
 
 [ext_resource type="Texture2D" uid="uid://biwqf21mrupec" path="res://items/icons/stick.png" id="1_icon"]
-[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="2_def"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/ItemDefinition.cs" id="2_def"]
 
 [sub_resource type="Image" id="Image_bc0x2"]
 data = {
@@ -36,8 +36,8 @@ _surfaces = [{
 
 [resource]
 script = ExtResource("2_def")
-id = &"stick"
-display_name = "Stick"
-icon = ExtResource("1_icon")
-mesh = SubResource("ArrayMesh_4rmdp")
+Id = &"stick"
+DisplayName = "Stick"
+Icon = ExtResource("1_icon")
+Mesh = SubResource("ArrayMesh_4rmdp")
 metadata/_custom_type_script = "uid://bf30yfpvxtmvq"
