@@ -1,0 +1,52 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>What this town has of each item, what the others can spare, and how much they should send.</summary>
+public partial class OrdersTab : VBoxContainer
+{
+    private readonly Town _town;
+    private readonly Towns _towns;
+    private readonly RowList<ItemDefinition, OrderRow> _rows;
+    private readonly Label _explanation = Widgets.Paragraph("", Widgets.SmallFontSize);
+
+    public OrdersTab(Town town, Towns towns)
+    {
+        Name = "Orders";
+        _town = town;
+        _towns = towns;
+        VBoxContainer list = new VBoxContainer().Row();
+        _rows = new RowList<ItemDefinition, OrderRow>(list, item => new OrderRow(item, town, towns), row => row.Refresh());
+        ScrollContainer scroll = Widgets.Scroll(list);
+        scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
+        this.Row(_explanation, scroll);
+    }
+
+    public void Refresh()
+    {
+        bool canOrder = _towns.All.Count > 1;
+        string? problem = ExplainProblem();
+        _explanation.Text = problem ?? "The other towns send what they can spare, in loads of up to 40. The farther they are, the longer it takes.";
+        _explanation.AddThemeColorOverride("font_color", problem == null ? Widgets.Muted : Widgets.Bad);
+        _rows.Show(canOrder ? ListGoods() : []);
+    }
+
+    /// <summary>Null when goods can come.</summary>
+    private string? ExplainProblem()
+    {
+        if (_towns.All.Count == 1)
+            return "Once you have a second town, you can choose here what the towns send each other.";
+        if (Shipments.FindTradeSpot(_town) == null)
+            return "This town needs a Trade Spot before other towns can send it something.";
+        return _towns.All.Any(town => town != _town && Shipments.FindTradeSpot(town) != null) ? null : "No other town has a Trade Spot to send goods from.";
+    }
+
+    private IEnumerable<ItemDefinition> ListGoods() => _towns.All
+        .SelectMany(town => town.Chests.All.Values)
+        .SelectMany(chest => chest.Counts.Keys)
+        .Concat(_town.Orders.All.Keys)
+        .Distinct()
+        .OrderBy(item => item.DisplayName);
+}

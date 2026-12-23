@@ -21,13 +21,13 @@ public class TownScreens
     /// <summary>The player already had the question once, and may just want to trade.</summary>
     private IReadOnlyList<Person> _askedGroup = [];
 
-    public TownScreens(Screens screens, Town town, Inventory inventory, Func<Vector3> getPlayerPosition, Func<bool> isPlayerHere, ItemCatalog items)
+    public TownScreens(Screens screens, Town town, Towns towns, Inventory inventory, Func<Vector3> getPlayerPosition, Func<bool> isPlayerHere, ItemCatalog items)
     {
         _town = town;
         _buildingScreen = new BuildingScreen(town.Buildings, town.Workshops);
         _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, inventory);
         _chestScreen = new ChestScreen(town.Chests, inventory);
-        _villagerScreen = new VillagerScreen(town.Goals, town.Crews, town.Recruiter);
+        _villagerScreen = new VillagerScreen(town, towns);
         screens.AddChild(_buildingScreen);
         screens.AddChild(_tradeScreen);
         screens.AddChild(_chestScreen);
@@ -35,7 +35,7 @@ public class TownScreens
         screens.AddChild(_askScreen);
         town.PlayerCameBack += changes => Said?.Invoke($"{town.Name}, while you were away: {AwayReport.Describe(changes)}");
         town.Arrivals.GroupCame += () => Said?.Invoke($"{town.Arrivals.Group.Count} people want to live in the {town.Name.ToLower()}. Answer them at the trade counter.");
-        _townScreen = new TownScreen(town, items, getPlayerPosition, isPlayerHere, _villagerScreen, _buildingScreen);
+        _townScreen = new TownScreen(town, towns, items, getPlayerPosition, isPlayerHere, _villagerScreen, _buildingScreen);
         screens.AddChild(_townScreen);
     }
 

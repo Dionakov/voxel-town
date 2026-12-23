@@ -10,9 +10,8 @@ public partial class VillagerScreen : PanelScreen
     private const float BarWidth = 200.0f;
     private const int IconSize = 28;
 
-    private readonly StockGoals _goals;
-    private readonly Crews _crews;
-    private readonly Recruiter _recruiter;
+    private readonly Town _town;
+    private readonly Towns _towns;
     private readonly Label _trait = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     private readonly HBoxContainer _job = new();
     private readonly Label _status = Widgets.Paragraph("");
@@ -21,14 +20,15 @@ public partial class VillagerScreen : PanelScreen
     private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Bad);
     private readonly HBoxContainer _gear = new();
     private readonly HBoxContainer _load = new();
+    /// <summary>One button for each other town.</summary>
+    private readonly VBoxContainer _moves = new();
     private Villager? _villager;
     private JobMenu? _jobMenu;
 
-    public VillagerScreen(StockGoals goals, Crews crews, Recruiter recruiter) : base(new Vector2(480.0f, 0.0f))
+    public VillagerScreen(Town town, Towns towns) : base(new Vector2(480.0f, 0.0f))
     {
-        _goals = goals;
-        _crews = crews;
-        _recruiter = recruiter;
+        _town = town;
+        _towns = towns;
         Content.Row(
             _trait,
             _job,
@@ -38,19 +38,21 @@ public partial class VillagerScreen : PanelScreen
             _advice,
             new HSeparator(),
             _gear,
-            _load);
+            _load,
+            _moves);
     }
 
     /// <summary>Call it before opening.</summary>
     public void Choose(Villager villager)
     {
         _villager = villager;
-        Trait trait = _recruiter.GetTrait(villager.Person);
+        Trait trait = _town.Recruiter.GetTrait(villager.Person);
         Title = villager.Person.Name;
         _trait.Text = $"{trait.Name}. {trait.Description}";
-        _jobMenu = new JobMenu(villager.Worker, _goals, _crews);
+        _jobMenu = new JobMenu(villager.Worker, _town.Goals, _town.Crews);
         _job.Clear();
         _job.Row(Widgets.Text("Job").Expand(), _jobMenu);
+        ShowMoves(villager);
     }
 
     protected override void Refresh()
@@ -70,6 +72,27 @@ public partial class VillagerScreen : PanelScreen
         _advice.Visible = _advice.Text != "";
         ShowGear(worker);
         ShowLoad(worker.Load);
+    }
+
+    private void ShowMoves(Villager villager)
+    {
+        _moves.Clear();
+        foreach (Town destination in _towns.All.Where(town => town != _town))
+        {
+            bool hasRoom = destination.Recruiter.FindFreeBed() != null;
+            Button move = Widgets.Button(hasRoom ? $"Move to the {destination.Name.ToLower()}" : $"No free bed in the {destination.Name.ToLower()}", () => Move(villager, destination));
+            move.Disabled = !hasRoom;
+            _moves.AddChild(move);
+        }
+    }
+
+    private void Move(Villager villager, Town destination)
+    {
+        if (_towns.Move(villager, destination))
+        {
+            _villager = null;
+            Close();
+        }
     }
 
     private IEnumerable<string> ListAdvice(Villager villager)
