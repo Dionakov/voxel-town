@@ -8,6 +8,7 @@ namespace VoxelTown;
 public class LandmarkPlacer
 {
     public const int CellSize = 144;
+    public static readonly CellGrid Grid = new(CellSize);
     public const double LandmarkChance = 0.7;
     public const int SpotsTried = 6;
     /// <summary>Cells whose landmark must be on a river. They get more tries, because rivers are narrow.</summary>
@@ -42,26 +43,22 @@ public class LandmarkPlacer
     public void AddLandmarksTo(ColumnPlan plan)
     {
         int margin = MaxReach + TreePlacer.Reach;
-        Vector2I firstCell = (Vector2I)((Vector2)(plan.Start - Vector2I.One * margin) / CellSize).Floor();
-        Vector2I lastCell = (Vector2I)((Vector2)(plan.Start + Vector2I.One * (ChunkData.ChunkSize + margin)) / CellSize).Floor();
-        for (int cellZ = firstCell.Y; cellZ < lastCell.Y + 1; cellZ++)
+        Vector2I firstColumn = plan.Start - Vector2I.One * margin;
+        Vector2I lastColumn = plan.Start + Vector2I.One * (ChunkData.ChunkSize + margin);
+        foreach (Vector2I cell in Grid.GetCells(firstColumn, lastColumn))
         {
-            for (int cellX = firstCell.X; cellX < lastCell.X + 1; cellX++)
+            LandmarkPlan site = GetSiteOrNull(cell);
+            if (site == null)
+                continue;
+            if (IsWithin(plan, site.Column, site.Landmark.Reach + TreePlacer.Reach))
             {
-                Vector2I cell = new Vector2I(cellX, cellZ);
-                LandmarkPlan site = GetSiteOrNull(cell);
-                if (site == null)
-                    continue;
-                if (IsWithin(plan, site.Column, site.Landmark.Reach + TreePlacer.Reach))
-                {
-                    plan.Landmarks.Add(site);
-                }
-                if (IsWithin(plan, site.Column, site.Landmark.Reach))
-                {
-                    LandmarkPlan landmark = GetLandmarkOrNull(cell);
-                    AddNodes(plan, landmark);
-                    AddBlocks(plan, landmark);
-                }
+                plan.Landmarks.Add(site);
+            }
+            if (IsWithin(plan, site.Column, site.Landmark.Reach))
+            {
+                LandmarkPlan landmark = GetLandmarkOrNull(cell);
+                AddNodes(plan, landmark);
+                AddBlocks(plan, landmark);
             }
         }
     }
@@ -120,16 +117,12 @@ public class LandmarkPlacer
     /// <summary>Null when no landmark covers the column.</summary>
     public LandmarkPlan FindAt(Vector2I column)
     {
-        Vector2I firstCell = (Vector2I)((Vector2)(column - Vector2I.One * MaxReach) / CellSize).Floor();
-        Vector2I lastCell = (Vector2I)((Vector2)(column + Vector2I.One * MaxReach) / CellSize).Floor();
-        for (int cellZ = firstCell.Y; cellZ < lastCell.Y + 1; cellZ++)
+        Vector2I margin = Vector2I.One * MaxReach;
+        foreach (Vector2I cell in Grid.GetCells(column - margin, column + margin))
         {
-            for (int cellX = firstCell.X; cellX < lastCell.X + 1; cellX++)
-            {
-                LandmarkPlan site = GetSiteOrNull(new Vector2I(cellX, cellZ));
-                if (site != null && site.IsNear(column))
-                    return site;
-            }
+            LandmarkPlan site = GetSiteOrNull(cell);
+            if (site != null && site.IsNear(column))
+                return site;
         }
         return null;
     }

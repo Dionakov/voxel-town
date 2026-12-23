@@ -9,6 +9,7 @@ namespace VoxelTown;
 public class ForagePlacer
 {
     public const int CellSize = 24;
+    private static readonly CellGrid Grid = new(CellSize);
     public const int MaxPatchRadius = 8;
     private const int Salt = 0xf0a6;
 
@@ -30,17 +31,13 @@ public class ForagePlacer
     public void AddPatchesTo(ColumnPlan plan)
     {
         Vector2I margin = Vector2I.One * (MaxPatchRadius + ChunkData.PadSize);
-        Vector2I firstCell = (Vector2I)((Vector2)(plan.Start - margin) / CellSize).Floor();
-        Vector2I lastCell = (Vector2I)((Vector2)(plan.Start + Vector2I.One * ChunkData.ChunkSize + margin) / CellSize).Floor();
-        for (int cellZ = firstCell.Y; cellZ < lastCell.Y + 1; cellZ++)
+        Vector2I lastColumn = plan.Start + Vector2I.One * (ChunkData.ChunkSize - 1) + margin;
+        foreach (Vector2I cell in Grid.GetCells(plan.Start - margin, lastColumn))
         {
-            for (int cellX = firstCell.X; cellX < lastCell.X + 1; cellX++)
+            ForagePatch patch = _patches.GetPlan(cell);
+            if (patch.Kind != null)
             {
-                ForagePatch patch = _patches.GetPlan(new Vector2I(cellX, cellZ));
-                if (patch.Kind != null)
-                {
-                    AddPatch(plan, patch);
-                }
+                AddPatch(plan, patch);
             }
         }
     }

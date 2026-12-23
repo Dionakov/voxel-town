@@ -9,6 +9,7 @@ namespace VoxelTown;
 public class NodePlacer
 {
     public const int CellSize = 48;
+    private static readonly CellGrid Grid = new(CellSize);
     public const double NodeChance = 0.35;
     public const int MinBlocksToCellEdge = 4;
     public const int SpotsTriedPerNode = 4;
@@ -59,18 +60,13 @@ public class NodePlacer
         Vector2I firstColumn = chunkCorner - Vector2I.One * maxBlocksAway
             - new Vector2I(NodeFootprint.Size.X - 1, NodeFootprint.Size.Z - 1);
         Vector2I lastColumn = chunkCorner + Vector2I.One * (ChunkData.ChunkSize - 1 + maxBlocksAway);
-        Vector2I firstCell = GetCell(firstColumn);
-        Vector2I lastCell = GetCell(lastColumn);
         List<NodePlan> candidates = [.. _starters];
-        for (int cellZ = firstCell.Y; cellZ < lastCell.Y + 1; cellZ++)
+        foreach (Vector2I cell in Grid.GetCells(firstColumn, lastColumn))
         {
-            for (int cellX = firstCell.X; cellX < lastCell.X + 1; cellX++)
+            NodePlan node = PlanNodeOrNull(cell);
+            if (node != null)
             {
-                NodePlan node = PlanNodeOrNull(new Vector2I(cellX, cellZ));
-                if (node != null)
-                {
-                    candidates.Add(node);
-                }
+                candidates.Add(node);
             }
         }
         return candidates.Where(node => node.Column == node.Column.Clamp(firstColumn, lastColumn)).ToList();
@@ -146,7 +142,7 @@ public class NodePlacer
                 nearestDistance = starter.Column.DistanceTo(column);
             }
         }
-        Vector2I centerCell = GetCell(column);
+        Vector2I centerCell = Grid.GetCell(column);
         int ring = 0;
         while (GetMinDistanceToRing(ring) < nearestDistance)
         {
@@ -282,6 +278,4 @@ public class NodePlacer
         int wholeCellsBetween = Mathf.Max(ring - 1, 0);
         return wholeCellsBetween * CellSize;
     }
-
-    private static Vector2I GetCell(Vector2I column) => (Vector2I)((Vector2)column / CellSize).Floor();
 }

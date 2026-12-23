@@ -37,7 +37,7 @@ public class OldRoadPlacer
     public void AddRoadsTo(ColumnPlan plan)
     {
         Vector2 center = (Vector2)plan.Start + Vector2.One * ChunkData.ChunkSize / 2.0f;
-        Vector2I cell = (Vector2I)(center / LandmarkPlacer.CellSize).Floor();
+        Vector2I cell = LandmarkPlacer.Grid.GetCell((Vector2I)center);
         foreach (OldRoad road in _roadsAround.GetPlan(cell))
         {
             if (road.IsNear(center, OldRoad.Bend + OldRoad.HalfWidth + ChunkData.ChunkSize))

@@ -11,6 +11,7 @@ namespace VoxelTown;
 public class TreePlacer
 {
     public const int CellSize = 8;
+    private static readonly CellGrid Grid = new(CellSize);
     public const int MaxCanopyRadius = 3;
     /// <summary>Above the surface, canopy included.</summary>
     public const int MaxHeight = 16;
@@ -38,19 +39,16 @@ public class TreePlacer
     {
         landmarks ??= [];
         List<TreePlan> trees = [];
-        Vector2I firstCell = GetCell(chunkCorner - Vector2I.One * Reach);
-        Vector2I lastCell = GetCell(chunkCorner + Vector2I.One * (ChunkData.ChunkSize - 1 + Reach));
-        for (int cellZ = firstCell.Y; cellZ < lastCell.Y + 1; cellZ++)
+        Vector2I firstColumn = chunkCorner - Vector2I.One * Reach;
+        Vector2I lastColumn = chunkCorner + Vector2I.One * (ChunkData.ChunkSize - 1 + Reach);
+        foreach (Vector2I cell in Grid.GetCells(firstColumn, lastColumn))
         {
-            for (int cellX = firstCell.X; cellX < lastCell.X + 1; cellX++)
+            TreePlan tree = Plan(cell);
+            if (tree == null || IsNearNode(tree, nearbyNodes))
+                continue;
+            if (!landmarks.Any(landmark => landmark.IsNear(tree.Column)))
             {
-                TreePlan tree = Plan(new Vector2I(cellX, cellZ));
-                if (tree == null || IsNearNode(tree, nearbyNodes))
-                    continue;
-                if (!landmarks.Any(landmark => landmark.IsNear(tree.Column)))
-                {
-                    trees.Add(tree);
-                }
+                trees.Add(tree);
             }
         }
         return trees;
@@ -63,9 +61,6 @@ public class TreePlacer
             DrawTree(canvas, tree.Base - chunkStart, tree.Species, tree.TrunkHeight);
         }
     }
-
-    private Vector2I GetCell(Vector2I column) =>
-        new Vector2I(Mathf.FloorToInt(column.X / (double)CellSize), Mathf.FloorToInt(column.Y / (double)CellSize));
 
     private TreePlan Plan(Vector2I cell)
     {
