@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"wheat"
+
+[sub_resource type="Resource" id="Resource_drop1"]
+script = ExtResource("1_drop")
+ItemId = &"wheat_seeds"
+MaxCount = 2
+
+[sub_resource type="Resource" id="Resource_pick0"]
+script = ExtResource("1_drop")
+ItemId = &"wheat"
+
+[sub_resource type="Resource" id="Resource_pick1"]
+script = ExtResource("1_drop")
+ItemId = &"wheat_seeds"
+Chance = 0.2
+
+[resource]
+script = ExtResource("2_block")
+Name = "Ripe wheat"
+Hardness = 0.05
+FaceTextureLayers = Dictionary[int, int]({
+0: 18,
+1: 18,
+2: 18,
+3: 18,
+4: 18,
+5: 18
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0"), SubResource("Resource_drop1")])
+Shape = 1
+NeedsSoil = true
+PickDrops = Array[ExtResource("1_drop")]([SubResource("Resource_pick0"), SubResource("Resource_pick1")])
+PickedBlock = &"sown_wheat"

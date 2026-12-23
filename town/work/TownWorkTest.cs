@@ -98,6 +98,31 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void WheatBecomesFlourThenBread()
+    {
+        BuildWorkshop(new Vector3I(-12, 1, 6), "millstone");
+        BuildWorkshop(new Vector3I(-12, 1, -10), "oven");
+        _blocks.Fill(new Vector3I(8, 1, -3), new Vector3I(11, 1, -2), "ripe_wheat");
+        foreach (string job in new[] { "Farmer", "Miller", "Baker" })
+        {
+            AddWorker(job);
+        }
+        TickFor(seconds: 150.0);
+        AssertThat(CountStock("bread")).IsEqual(8);
+        AssertThat(_blocks.GetKey(new Vector3I(8, 1, -3))).IsEqual("sown_wheat");
+    }
+
+    [TestCase]
+    public void AStationNeedsItsBuilding()
+    {
+        _blocks.Set(BenchCell, "millstone");
+        Give("wheat", 10);
+        Villager miller = AddWorker("Miller");
+        TickFor(seconds: 1.0);
+        AssertThat(miller.Worker.Status).IsEqual("No free millstone in a valid building");
+    }
+
+    [TestCase]
     public void SomebodyWhoHelpsEverywhereDoesWhatIsMissing()
     {
         _blocks.Set(BenchCell, "carpentry_bench");
@@ -173,6 +198,13 @@ public class TownWorkTest
                 AssertThat(craft.Recipes.All(recipe => task.OutputItemIds.Contains(recipe.OutputItemId))).AppendFailureMessage(task.Id).IsTrue();
             }
         }
+    }
+
+    /// <summary>A home with another block instead of its bed.</summary>
+    private void BuildWorkshop(Vector3I station, string key)
+    {
+        _blocks.BuildHome(station);
+        _blocks.Set(station, key);
     }
 
     private Villager AddWorker(string job, Vector3I? bed = null)
