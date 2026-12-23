@@ -28,7 +28,7 @@ Tick `StartFresh` on the Main node for a new world each time.
 4. Put down the chest and the bench outside. Press T and give the villager a job.
 5. Press K and watch. Walk up to somebody to read what they are doing.
 6. Follow the goals in the corner, or press N to skip them.
-7. For bread: plant wheat seeds on grass, build a room with a millstone and one with an oven, then give out the
+7. For bread: finish the Camp stage, or press N until the millstone and the oven are in the recipes. Plant wheat seeds on grass, build a room with a millstone and one with an oven, then give out the
    jobs of farmer, miller and baker.
 
 ## What to look at
