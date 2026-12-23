@@ -25,11 +25,7 @@ public class Progression(IReadOnlyList<Stage> stages, Func<Goal, int> count)
     private readonly HashSet<int> _metGoals = [];
     private double _secondsToCheck;
 
-    public static IReadOnlyList<Stage> LoadStages() => ResourceLoader.ListDirectory(DataDir)
-        .Where(file => file.EndsWith(".tres"))
-        .Select(file => GD.Load<Stage>($"{DataDir}/{file}"))
-        .OrderBy(stage => stage.Order)
-        .ToList();
+    public static IReadOnlyList<Stage> LoadStages() => DataFolder.Load<Stage>(DataDir).OrderBy(stage => stage.Order).ToList();
 
     public ProgressionState GetState() => new(_stageIndex, _metGoals.ToList());
 

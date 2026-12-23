@@ -34,9 +34,7 @@ public class ItemCatalog
     public static ItemCatalog Load()
     {
         BlockRegistry.EnsureLoaded();
-        ItemCatalog catalog = new(ResourceLoader.ListDirectory(DataDir)
-            .Where(file => file.EndsWith(".tres"))
-            .Select(file => GD.Load<ItemDefinition>($"{DataDir}/{file}")));
+        ItemCatalog catalog = new(DataFolder.Load<ItemDefinition>(DataDir));
         foreach (ItemDefinition item in catalog.All)
         {
             item.Mesh = MeshItem(item);

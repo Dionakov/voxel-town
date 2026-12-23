@@ -1,7 +1,5 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using Godot;
 
 namespace VoxelTown;
 
@@ -17,9 +15,5 @@ public class Traits(IReadOnlyList<Trait> traits)
     /// <summary>Null if there's no such trait.</summary>
     public Trait? Find(string? id) => traits.FirstOrDefault(trait => trait.Id == id);
 
-    public static Traits Load() => new(ResourceLoader.ListDirectory(DataDir)
-        .Where(file => file.EndsWith(".tres"))
-        .Order(StringComparer.Ordinal)
-        .Select(file => GD.Load<Trait>($"{DataDir}/{file}"))
-        .ToList());
+    public static Traits Load() => new(DataFolder.Load<Trait>(DataDir));
 }

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using Godot;
 
 namespace VoxelTown;
 
@@ -11,7 +10,5 @@ public class RecipeCatalog(IEnumerable<Recipe> recipes)
 
     public IReadOnlyList<Recipe> All { get; } = recipes.OrderBy(recipe => recipe.Order).ToList();
 
-    public static RecipeCatalog Load() => new(ResourceLoader.ListDirectory(DataDir)
-        .Where(file => file.EndsWith(".tres"))
-        .Select(file => GD.Load<Recipe>($"{DataDir}/{file}")));
+    public static RecipeCatalog Load() => new(DataFolder.Load<Recipe>(DataDir));
 }
