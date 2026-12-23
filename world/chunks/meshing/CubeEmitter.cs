@@ -12,7 +12,6 @@ public class CubeEmitter : SurfaceEmitter
     public static bool QuadFlipEnabled { get; set; } = true;
 
     private byte[] _blocks = [];
-    private readonly int[] _aoLevels = [0, 0, 0, 0];
 
     public CubeEmitter(byte[] blocks)
     {
@@ -22,12 +21,12 @@ public class CubeEmitter : SurfaceEmitter
     /// <summary>blockOrigin: local position of the block, index: its index in ChunkData.blocks.</summary>
     public void AddFace(Vector3 blockOrigin, int index, int face, int layer)
     {
-        FaceAo.Compute(_aoLevels, _blocks, index, face);
+        int[] aoLevels = FaceAo.GetLevels(_blocks, index, face);
 
         // Cut along the diagonal whose corners look most alike, so a dark corner doesn't bleed
         // along the diagonal.
         int[] triangles = CubeFaces.TrianglesDiagonal02;
-        if (QuadFlipEnabled && _aoLevels[1] + _aoLevels[3] > _aoLevels[0] + _aoLevels[2])
+        if (QuadFlipEnabled && aoLevels[1] + aoLevels[3] > aoLevels[0] + aoLevels[2])
         {
             triangles = CubeFaces.TrianglesDiagonal13;
         }
@@ -38,7 +37,7 @@ public class CubeEmitter : SurfaceEmitter
                 blockOrigin + CubeFaces.CornerPositions[face][corner],
                 CubeFaces.NormalVectors[face],
                 CubeFaces.CornerUvs[corner],
-                new Vector2(layer, _aoLevels[corner]));
+                new Vector2(layer, aoLevels[corner]));
         }
     }
 }
