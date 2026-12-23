@@ -132,6 +132,9 @@ public partial class Main : Node3D
         World.AreaReady += OnFirstAreaReady;
         // The camera's transform is only updated in its _Process: build the direction from the angle.
         Vector3 lookDirection = Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle);
+        Fixtures fixtures = new(edits, World.GetBlock);
+        World.BlockChanged += fixtures.OnBlockChanged;
+        GetNode<Doors>("Doors").Setup(fixtures, World, Player, villagers);
         World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
     }
 

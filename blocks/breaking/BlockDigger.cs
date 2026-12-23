@@ -44,12 +44,15 @@ public class BlockDigger(BlockBreaker breaker, ItemCatalog items, SeededRandom r
         {
             breaker.StartNextCycle();
         }
-        IReadOnlyList<Vector3I> toRemove = nodeAnchor != null ? [] : tree?.Blocks.ToList() ?? [position];
+        IReadOnlyList<Vector3I> toRemove = nodeAnchor != null ? [] : tree?.Blocks.ToList() ?? ListHalves(position, blockType);
         IReadOnlyList<ItemStack> drops = tree != null
             ? BreakRules.RollTreeDrops(tree, getBlock, tool, items, random)
             : BreakRules.RollDrops(blockType, tool, items, random);
         return new Progress(nodeAnchor, ratio, new DugBlock(position, blockType, toRemove, drops));
     }
+
+    private static IReadOnlyList<Vector3I> ListHalves(Vector3I position, BlockType type) =>
+        PairedBlocks.FindOtherHalf(position, type) is Vector3I otherHalf ? [position, otherHalf] : [position];
 
     public void Stop()
     {

@@ -37,6 +37,7 @@
 [ext_resource type="Script" path="res://world/environment/BiomeAir.cs" id="31_air"]
 [ext_resource type="Theme" path="res://ui/theme/game_theme.tres" id="40_theme"]
 [ext_resource type="Script" path="res://ui/hud/HungerBar.cs" id="41_hunger"]
+[ext_resource type="Script" path="res://blocks/doors/Doors.cs" id="42_doors"]
 [ext_resource type="Script" uid="uid://br3xoydas0lam" path="res://villagers/Villagers.cs" id="32_villagers"]
 [ext_resource type="PackedScene" path="res://villagers/villager.tscn" id="33_villager"]
 [ext_resource type="Script" uid="uid://c03eb4cl0c7mn" path="res://debug/DebugVillagers.cs" id="34_debug_villagers"]
@@ -249,6 +250,9 @@ mesh = ExtResource("17_lswn8")
 script = ExtResource("18_a6jrf")
 Player = NodePath("../../../../Player")
 BlockInteractor = NodePath("../../../../Player/BlockInteractor")
+
+[node name="Doors" type="Node3D" parent="."]
+script = ExtResource("42_doors")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=759323310]
 

@@ -186,6 +186,10 @@ public partial class BlockInteractor : Node
             return;
         if (World.SetBlock(target, item.Block.Id))
         {
+            if (PairedBlocks.FindOtherHalf(target, item.Block) is Vector3I otherHalf)
+            {
+                World.SetBlock(otherHalf, BlockRegistry.GetByKey(item.Block.OtherHalf).Id);
+            }
             Player.Inventory.RemoveFromSlot(Player.Inventory.SelectedSlot, 1);
         }
     }
