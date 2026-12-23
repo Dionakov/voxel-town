@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="BiomeDefinition" format=3]
+
+[ext_resource type="Script" path="res://world/generation/biomes/biome_definition.gd" id="1_biome_definition"]
+[ext_resource type="Resource" path="res://blocks/data/grass.tres" id="2_grass"]
+[ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="3_dirt"]
+[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="4_tree_species"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/jungle_tree.tres" id="5_jungle_tree"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/jungle_bush.tres" id="6_jungle_bush"]
+[ext_resource type="Script" path="res://blocks/block_type.gd" id="7_block_type"]
+[ext_resource type="Resource" path="res://blocks/data/tall_grass.tres" id="8_tall_grass"]
+[ext_resource type="Resource" path="res://blocks/data/mushroom_red.tres" id="9_mushroom_red"]
+[ext_resource type="Resource" path="res://blocks/data/flower_red.tres" id="10_flower_red"]
+[ext_resource type="Resource" path="res://blocks/data/moss.tres" id="patch"]
+
+[sub_resource type="Curve" id="Curve_height"]
+_limits = [62.0, 74.0, -0.86, 0.79]
+_data = [Vector2(-0.86, 62), 0.0, 0.0, 0, 0, Vector2(-0.1, 66), 6.0, 6.0, 0, 0, Vector2(0.4, 71), 4.0, 4.0, 0, 0, Vector2(0.79, 74), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_height"]
+frequency = 0.0121
+fractal_octaves = 4
+
+[resource]
+script = ExtResource("1_biome_definition")
+id = 18
+landform = 3
+climates = Array[int]([3])
+name = "Jungle"
+height_curve = SubResource("Curve_height")
+surface_block = ExtResource("2_grass")
+patch_block = ExtResource("patch")
+patch_threshold = 0.25
+below_block = ExtResource("3_dirt")
+below_block_layers = 3
+height_noise = SubResource("FastNoiseLite_height")
+tree_density = 0.97
+tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_jungle_tree"), ExtResource("5_jungle_tree"), ExtResource("6_jungle_bush")])
+weight_by_node_kind = Dictionary[StringName, int]({
+&"coal": 25,
+&"iron": 25,
+&"copper": 25,
+&"limestone": 25
+})
+ground_plants = Dictionary[ExtResource("7_block_type"), float]({
+ExtResource("8_tall_grass"): 0.35,
+ExtResource("9_mushroom_red"): 0.005,
+ExtResource("10_flower_red"): 0.02
+})

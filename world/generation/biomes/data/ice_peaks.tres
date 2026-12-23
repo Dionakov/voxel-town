@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BiomeDefinition" format=3]
+
+[ext_resource type="Script" path="res://world/generation/biomes/biome_definition.gd" id="1_biome_definition"]
+[ext_resource type="Resource" path="res://blocks/data/snow.tres" id="2_snow"]
+[ext_resource type="Resource" path="res://blocks/data/ice.tres" id="3_ice"]
+
+[sub_resource type="Curve" id="Curve_height"]
+_limits = [86.0, 128.0, -0.4, 0.85]
+_data = [Vector2(-0.4, 86), 0.0, 20.0, 0, 0, Vector2(0.1, 97), 30.0, 30.0, 0, 0, Vector2(0.35, 108), 48.0, 48.0, 0, 0, Vector2(0.6, 121), 47.0, 47.0, 0, 0, Vector2(0.85, 128), 20.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="Curve" id="Curve_rise"]
+_limits = [0.0, 1.0, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2, 0), 0.0, 0.0, 0, 0, Vector2(0.6, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_height"]
+frequency = 0.005
+fractal_octaves = 4
+fractal_type = 2
+
+[resource]
+script = ExtResource("1_biome_definition")
+is_frozen = true
+id = 16
+landform = 0
+climates = Array[int]([0])
+name = "Ice peaks"
+height_curve = SubResource("Curve_height")
+rise_curve = SubResource("Curve_rise")
+edge_height = 80.0
+surface_block = ExtResource("2_snow")
+below_block = ExtResource("3_ice")
+below_block_layers = 4
+height_noise = SubResource("FastNoiseLite_height")
+weight_by_node_kind = Dictionary[StringName, int]({
+&"coal": 25,
+&"iron": 25,
+&"copper": 25,
+&"limestone": 25
+})

@@ -40,5 +40,14 @@ func test_low_ground_is_flooded_up_to_the_water_level() -> void:
 			if BlockRegistry.is_node_part(block_id):
 				continue
 			flooded_count += 1
-			assert_int(block_id).is_equal(BlockRegistry.WATER_ID)
+			assert_array([BlockRegistry.WATER_ID, BlockRegistry.ICE_ID]).contains([block_id])
 	assert_int(flooded_count).is_greater(0)
+
+
+func test_there_is_wood_near_the_start() -> void:
+	for noise_seed: int in range(20):
+		var shape: TerrainShape = TerrainShape.new(noise_seed)
+		var is_wood_found: bool = range(8).any(func(step: int) -> bool:
+			var column: Vector2i = Vector2i(Vector2.from_angle(step * TAU / 8.0) * Terrain.START_VARIETY_RADIUS)
+			return shape.get_biome(column.x, column.y).tree_density >= Terrain.WOODED_TREE_DENSITY)
+		assert_bool(is_wood_found).append_failure_message("seed %d" % noise_seed).is_true()

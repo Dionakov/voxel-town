@@ -15,7 +15,10 @@ uniform vec4 ao_curve = vec4(0.45, 0.65, 0.85, 1.0);   // brightness for levels 
 // Below 1 only for the held block: pulls it towards the camera so it draws in front of walls.
 uniform float z_clip_scale = 1.0;
 
+// Same number in block_registry.gd.
+const int GLOW_FLAG = 1024;
 varying flat int texture_layer;
+varying flat float glow;
 // Interpolated on purpose: the gradient across the face is the whole point.
 varying float ambient_occlusion_level; // 0..3
 // flat: the 3 vertices of a triangle share it, so no interpolation error in the comparisons below.
@@ -29,7 +32,8 @@ float hash13(vec3 p) {
 }
 
 void vertex() {
-	texture_layer = int(UV2.x);
+	texture_layer = int(UV2.x) % GLOW_FLAG;
+	glow = int(UV2.x) >= GLOW_FLAG ? 1.0 : 0.0;
 	// Chunks never rotate, but boulders do.
 	world_space_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	ambient_occlusion_level = UV2.y;
@@ -65,6 +69,7 @@ void fragment() {
 	} else {
 		ALBEDO *= face_shading_ratio_front_back;
 	}
+	EMISSION = texture_color.rgb * glow;
 	if (show_ao_only) {
 		// White under full sun clips to white with a linear tonemapper: show the value itself.
 		ALBEDO = vec3(0.0);

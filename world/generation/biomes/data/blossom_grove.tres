@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BiomeDefinition" format=3]
+
+[ext_resource type="Script" path="res://world/generation/biomes/biome_definition.gd" id="1_biome_definition"]
+[ext_resource type="Resource" path="res://blocks/data/grass.tres" id="2_grass"]
+[ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="3_dirt"]
+[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="4_tree_species"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/blossom.tres" id="5_blossom"]
+[ext_resource type="Script" path="res://blocks/block_type.gd" id="6_block_type"]
+[ext_resource type="Resource" path="res://blocks/data/tall_grass.tres" id="7_tall_grass"]
+[ext_resource type="Resource" path="res://blocks/data/flower_white.tres" id="8_flower_white"]
+[ext_resource type="Resource" path="res://blocks/data/flower_red.tres" id="9_flower_red"]
+
+[sub_resource type="Curve" id="Curve_height"]
+_limits = [64.0, 71.14, -0.86, 0.79]
+_data = [Vector2(-0.86, 64), 0.0, 0.0, 0, 0, Vector2(0.1775, 64.55), 0.0, 0.0, 0, 0, Vector2(0.47, 70.96), 0.0, 0.0, 0, 0, Vector2(0.79, 71.14), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_height"]
+frequency = 0.0121
+fractal_octaves = 4
+
+[resource]
+script = ExtResource("1_biome_definition")
+id = 17
+landform = 2
+climates = Array[int]([3])
+name = "Blossom grove"
+height_curve = SubResource("Curve_height")
+surface_block = ExtResource("2_grass")
+below_block = ExtResource("3_dirt")
+below_block_layers = 3
+height_noise = SubResource("FastNoiseLite_height")
+tree_density = 0.38
+tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_blossom")])
+weight_by_node_kind = Dictionary[StringName, int]({
+&"coal": 25,
+&"iron": 25,
+&"copper": 25,
+&"limestone": 25
+})
+ground_plants = Dictionary[ExtResource("6_block_type"), float]({
+ExtResource("7_tall_grass"): 0.12,
+ExtResource("8_flower_white"): 0.04,
+ExtResource("9_flower_red"): 0.015
+})
