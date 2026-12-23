@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
@@ -50,6 +51,16 @@ public partial class ChunkMapTest
     public void RemovingABlockThatIsNotLoadedFails()
     {
         AssertThat(_map.RemoveBlock(new Vector3I(100, 5, 5))).IsFalse();
+    }
+
+    [TestCase]
+    public void ItTellsWhichBlockChanged()
+    {
+        List<Vector3I> changed = [];
+        _map.BlockChanged += changed.Add;
+        _map.SetBlock(Removed, BlockId.Dirt);
+        _map.SetBlock(Removed, BlockId.Dirt);
+        AssertThat(changed).ContainsExactly(Removed);
     }
 
     [TestCase]

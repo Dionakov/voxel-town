@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -6,6 +7,9 @@ namespace VoxelTown;
 /// <summary>Main thread only.</summary>
 public class ChunkMap
 {
+    /// <summary>With the position of a block that is now another one. Loading a chunk doesn't count.</summary>
+    public event Action<Vector3I>? BlockChanged;
+
     private readonly Dictionary<Vector3I, ChunkEntry> _entries = [];
 
     /// <summary>Outlive the entries. Replaced on every edit.</summary>
@@ -119,6 +123,7 @@ public class ChunkMap
             Edit(neighbor, localPosition - offset * ChunkData.ChunkSize, blockId);
         }
 
+        BlockChanged?.Invoke(blockPosition);
         Vector3I above = blockPosition + Vector3I.Up;
         if (BlockRegistry.IsPlant(GetBlock(above)) && !BlockRegistry.GetType(blockId).IsSolid)
         {
