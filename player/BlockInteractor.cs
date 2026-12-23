@@ -13,6 +13,8 @@ public partial class BlockInteractor : Node
     public event Action<VoxelRaycast.Hit?>? TargetChanged;
     /// <summary>The use button was pressed on a block that reacts to it.</summary>
     public event Action<Vector3I, BlockType>? BlockUsed;
+    public event Action? TreeFelled;
+    public event Action? Ate;
     /// <summary>Something to tell the player.</summary>
     public event Action<string>? Said;
     [Signal]
@@ -88,6 +90,7 @@ public partial class BlockInteractor : Node
         if (Player.Hunger.Eat(meal.Food))
         {
             Player.Inventory.RemoveFromSlot(Player.Inventory.SelectedSlot, 1);
+            Ate?.Invoke();
         }
     }
 
@@ -152,6 +155,10 @@ public partial class BlockInteractor : Node
         foreach (Vector3I removed in dug.ToRemove)
         {
             World.RemoveBlock(removed);
+        }
+        if (dug.Type.IsTrunk && dug.ToRemove.Count > 1)
+        {
+            TreeFelled?.Invoke();
         }
         if (progress.NodeAnchor != null && dug.Drops.Count > 0)
         {

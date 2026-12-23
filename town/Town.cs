@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Godot;
 
@@ -14,11 +15,13 @@ public class Town
     public Recruiter Recruiter { get; }
 
     private readonly Villagers _villagers;
+    private readonly ItemCatalog _items;
 
     /// <param name="edits">Holds what was built before.</param>
     public Town(WorldEdits edits, IBlockSpace blocks, WalkGrid grid, Villagers villagers, ItemCatalog items, Traits traits, PeopleMaker peopleMaker)
     {
         _villagers = villagers;
+        _items = items;
         Fixtures = new Fixtures(edits, blocks.GetBlock);
         Buildings = new BuildingInspector(BuildingInspector.LoadTypes(), Fixtures, blocks);
         Chests = new Chests(Fixtures, items);
@@ -54,6 +57,17 @@ public class Town
         Fixtures.OnBlockChanged(position);
         Buildings.OnBlockChanged(position);
     }
+
+    /// <summary>How many of what a goal wants there are.</summary>
+    public int CountFor(Goal goal) => goal.Kind switch
+    {
+        GoalKind.Fixture => Fixtures.Find(goal.Target).Count,
+        GoalKind.Building => Buildings.ListValid(goal.Target).Count(),
+        GoalKind.Villagers => _villagers.Count,
+        GoalKind.VillagersWithJob => _villagers.All.Count(villager => villager.Worker.Job != Jobs.None),
+        GoalKind.Stock => Chests.CountOf(_items.Get(goal.Target)),
+        _ => throw new ArgumentOutOfRangeException(nameof(goal), goal.Kind, "Not something a town has"),
+    };
 
     /// <summary>Null if that block can be broken.</summary>
     public string? ExplainProtection(Vector3I position) =>

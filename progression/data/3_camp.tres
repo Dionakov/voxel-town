@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="Stage" format=3]
+
+[ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
+[ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+[ext_resource type="Script" path="res://crafting/Recipe.cs" id="3_recipe"]
+[ext_resource type="Resource" path="res://crafting/data/millstone.tres" id="r_millstone"]
+[ext_resource type="Resource" path="res://crafting/data/oven.tres" id="r_oven"]
+[ext_resource type="Resource" path="res://crafting/data/flour.tres" id="r_flour"]
+[ext_resource type="Resource" path="res://crafting/data/bread.tres" id="r_bread"]
+
+[sub_resource type="Resource" id="Resource_goal0"]
+script = ExtResource("1_goal")
+Text = "Have 3 villagers"
+Kind = 3
+Count = 3
+
+[sub_resource type="Resource" id="Resource_goal1"]
+script = ExtResource("1_goal")
+Text = "Keep 40 planks in chests"
+Kind = 5
+Target = &"planks"
+Count = 40
+
+[sub_resource type="Resource" id="Resource_goal2"]
+script = ExtResource("1_goal")
+Text = "Keep 20 cut stone in chests"
+Kind = 5
+Target = &"stone_bricks"
+Count = 20
+
+[sub_resource type="Resource" id="Resource_goal3"]
+script = ExtResource("1_goal")
+Text = "Keep 20 apples in chests"
+Kind = 5
+Target = &"apple"
+Count = 20
+
+[resource]
+script = ExtResource("2_stage")
+Name = "Camp"
+Order = 3
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3")])
+UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_millstone"), ExtResource("r_oven"), ExtResource("r_flour"), ExtResource("r_bread")])
+Reward = "You can now make a millstone and an oven."

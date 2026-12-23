@@ -38,6 +38,7 @@ public partial class Main : Node3D
     private GameSaver _saver = null!;
     private Growth _growth = null!;
     private Town _town = null!;
+    private Progression _progression = null!;
 
     private TimeOfDay _timeOfDay = null!;
     private FirstPersonCamera _firstPersonCamera = null!;
@@ -119,7 +120,8 @@ public partial class Main : Node3D
         WorldEdits edits = state?.Edits ?? WorldEdits.None;
         _town = new Town(edits, World, grid, villagers, items, traits, peopleMaker);
         World.BlockChanged += _town.OnBlockChanged;
-        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers, _growth, _town) { IsEnabled = !hasSave || state != null };
+        _progression = new Progression(Progression.LoadStages(), _town.CountFor);
+        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers, _growth, _town, _progression) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
         _spawnPosition = generator.GetSpawnPosition(SpawnColumn);
@@ -140,11 +142,15 @@ public partial class Main : Node3D
         Vector3 lookDirection = Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle);
         _town.Start(state?.Town);
         GetNode<Doors>("Doors").Setup(_town.Fixtures, World, Player, villagers);
-        TownScreens screens = new(GetNode("HUD"), _town, villagers, Player, items);
+        TownScreens screens = new(GetNode("HUD"), _town, villagers, Player, items, _progression);
         Messages messages = new();
         GetNode("HUD").AddChild(messages);
+        GetNode("HUD").AddChild(new GoalsPanel(_progression, _town.Trade));
+        _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.BlockUsed += screens.OnBlockUsed;
+        blockInteractor.TreeFelled += () => _progression.Report(Progression.FellTree);
+        blockInteractor.Ate += () => _progression.Report(Progression.Eat);
         blockInteractor.Said += messages.Say;
         blockInteractor.ExplainProtection = _town.ExplainProtection;
         World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
@@ -189,6 +195,7 @@ public partial class Main : Node3D
         {
             _growth.Tick(delta);
             _town.Tick(delta);
+            _progression.Tick(delta);
         }
     }
 
