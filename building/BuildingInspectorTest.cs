@@ -65,6 +65,15 @@ public class BuildingInspectorTest
     }
 
     [TestCase]
+    public void FindsTheBuildingAroundSomebody()
+    {
+        AssertThat(_inspector.FindAround(new Vector3I(3, 1, 1))!.Position).IsEqual(Bed);
+        AssertThat(_inspector.FindAround(new Vector3I(2, 1, -3))).IsNull();
+        _blocks.RemoveBlock(new Vector3I(3, 1, 3));
+        AssertThat(_inspector.FindAround(new Vector3I(3, 1, 1))).IsNull();
+    }
+
+    [TestCase]
     public void EveryBuildingTypeNamesBlocksThatExist()
     {
         string[] keys = BlockRegistry.BlockTypes.Select(type => type.Key.ToString()).ToArray();

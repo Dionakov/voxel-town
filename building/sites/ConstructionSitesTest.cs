@@ -1,0 +1,98 @@
+using System.Collections.Generic;
+using System.Linq;
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+namespace VoxelTown;
+
+[TestSuite]
+[RequireGodotRuntime]
+public class ConstructionSitesTest
+{
+    private static readonly Vector3I Origin = new(20, 0, 0);
+
+    private BlockSketch _blocks = null!;
+    private ConstructionSites _sites = null!;
+    private ConstructionSite _site = null!;
+
+    [BeforeTest]
+    public void BeforeTest()
+    {
+        _blocks = new BlockSketch();
+        _blocks.FillNaturally(new Vector3I(-5, -1, -5), new Vector3I(40, 0, 20), "grass");
+        _blocks.BuildHome(Vector3I.One);
+        BlockBox home = new(Vector3I.Zero, 4 * Vector3I.One);
+        _site = new ConstructionSite(Origin, new DesignCopier(_blocks, TestContent.Items).CopyBox("Home 1", "bed", home).Design);
+        _sites = new ConstructionSites(_blocks, TestContent.Items);
+        _blocks.BlockChanged += _sites.OnBlockChanged;
+    }
+
+    [TestCase]
+    public void TheGroundMakesRoomForTheFloor()
+    {
+        AssertThat(_site.NeedsClearing(Origin, _blocks.GetBlock)).IsTrue();
+        AssertThat(_site.NeedsClearing(Origin + Vector3I.Up, _blocks.GetBlock)).IsFalse();
+        AssertThat(_site.NeedsBlock(Origin + Vector3I.Up, _blocks.GetBlock)).IsTrue();
+    }
+
+    [TestCase]
+    public void CountsWhatIsMissing()
+    {
+        Dictionary<string, int> missing = CountMissing();
+        AssertThat(missing["planks"]).IsEqual(96);
+        AssertThat(missing["door"]).IsEqual(1);
+        AssertThat(missing["bed"]).IsEqual(1);
+        _blocks.Set(Origin, "planks");
+        AssertThat(CountMissing()["planks"]).IsEqual(95);
+    }
+
+    [TestCase]
+    public void IsOverWhenNothingIsMissingWhoeverBuiltIt()
+    {
+        List<ConstructionSite> finished = [];
+        _sites.Finished += finished.Add;
+        _sites.Add(_site);
+        foreach ((Vector3I cell, BlockType type) in _site.Cells)
+        {
+            AssertThat(finished).IsEmpty();
+            _blocks.SetBlock(cell, type.Id);
+        }
+        AssertThat(finished).ContainsExactly(_site);
+        AssertThat(_sites.All).IsEmpty();
+    }
+
+    [TestCase]
+    public void GrassAndTreesCanGoButNotWhatPeopleBuilt()
+    {
+        AssertThat(_sites.ExplainProblem(_site)).IsNull();
+        _blocks.Set(Origin + new Vector3I(1, 1, 1), "log");
+        _blocks.FillNaturally(Origin + new Vector3I(2, 1, 1), Origin + new Vector3I(2, 1, 1), "stone");
+        AssertThat(_sites.ExplainProblem(_site)).IsNull();
+        _blocks.Set(Origin + new Vector3I(2, 1, 2), "chest");
+        AssertThat(_sites.ExplainProblem(_site)).Contains("Chest");
+    }
+
+    [TestCase]
+    public void RefusesWaterAirAndOtherSites()
+    {
+        AssertThat(_sites.ExplainProblem(_site with { Origin = Origin + 5 * Vector3I.Up })).IsEqual("There is no ground under it");
+        _sites.Add(_site);
+        AssertThat(_sites.ExplainProblem(_site with { Origin = Origin + new Vector3I(4, 0, 4) })).IsEqual("Another building is planned there");
+        AssertThat(_sites.ExplainProblem(_site with { Origin = Origin + new Vector3I(5, 0, 0) })).IsNull();
+        _blocks.Set(new Vector3I(26, 0, 1), "water");
+        AssertThat(_sites.ExplainProblem(_site with { Origin = Origin + new Vector3I(5, 0, 0) })).IsEqual("There is water in the way");
+    }
+
+    [TestCase]
+    public void SitesComeBackFromASave()
+    {
+        _sites.Add(_site);
+        ConstructionSitesState saved = ConstructionSitesState.Import(Json.ParseString(Json.Stringify(_sites.GetState().Export())).AsGodotDictionary());
+        AssertThat(saved.Sites.Single().Origin).IsEqual(Origin);
+        AssertThat(saved.Sites.Single().Design.CountBlocks().Count).IsEqual(_site.Design.CountBlocks().Count);
+    }
+
+    private Dictionary<string, int> CountMissing() =>
+        _sites.CountMissing([_site]).ToDictionary(entry => entry.Key.Id.ToString(), entry => entry.Value);
+}

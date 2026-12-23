@@ -9,6 +9,7 @@ public class Town
 {
     public Fixtures Fixtures { get; }
     public BuildingInspector Buildings { get; }
+    public ConstructionSites Sites { get; }
     public Chests Chests { get; }
     public StockGoals Goals { get; }
     public Trade Trade { get; }
@@ -18,20 +19,23 @@ public class Town
     private readonly ItemCatalog _items;
 
     /// <param name="edits">Holds what was built before.</param>
-    public Town(WorldEdits edits, IBlockSpace blocks, WalkGrid grid, Villagers villagers, ItemCatalog items, Traits traits, PeopleMaker peopleMaker)
+    /// <param name="isOccupied">Somebody is there, so no block can be.</param>
+    public Town(WorldEdits edits, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Villagers villagers, ItemCatalog items, Traits traits, PeopleMaker peopleMaker)
     {
         _villagers = villagers;
         _items = items;
         Fixtures = new Fixtures(edits, blocks.GetBlock);
         Buildings = new BuildingInspector(BuildingInspector.LoadTypes(), Fixtures, blocks);
+        Sites = new ConstructionSites(blocks, items);
         Chests = new Chests(Fixtures, items);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
-        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Chests, Goals, villagers.Claims, items, new SeededRandom(GD.Randi()));
+        BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
+        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Chests, Goals, villagers.Claims, building, items, new SeededRandom(GD.Randi()));
         Trade = new Trade(new PriceBook(), peopleMaker);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
     }
 
-    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState());
+    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState());
 
     /// <summary>Call once, after the villagers are back.</summary>
     /// <param name="state">Null for a new town.</param>
@@ -49,6 +53,10 @@ public class Town
         {
             Goals.Restore(state.Goals);
         }
+        if (state?.Sites != null)
+        {
+            Sites.Restore(state.Sites);
+        }
         Trade.FillForHire(_villagers.All.Select(villager => villager.Person.Name));
     }
 
@@ -56,6 +64,7 @@ public class Town
     {
         Fixtures.OnBlockChanged(position);
         Buildings.OnBlockChanged(position);
+        Sites.OnBlockChanged(position);
     }
 
     /// <summary>How many of what a goal wants there are.</summary>

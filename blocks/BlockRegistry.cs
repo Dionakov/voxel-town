@@ -143,6 +143,9 @@ public static class BlockRegistry
     /// <summary>key: the file name without extension, e.g. &amp;"node_copper_pure". Throws if there's no such block.</summary>
     public static BlockType GetByKey(StringName key) => _typesByKey[key];
 
+    /// <summary>Null if there's no such block, for a key from a save.</summary>
+    public static BlockType? Find(StringName key) => _typesByKey.GetValueOrDefault(key);
+
     public static bool IsOpaque(BlockId id) => _isOpaqueById[id.Value];
 
     /// <summary>Drawn in the mesh of its chunk. Resource nodes have their own model instead.</summary>

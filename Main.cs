@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Godot;
 
@@ -39,6 +40,7 @@ public partial class Main : Node3D
     private Growth _growth = null!;
     private Town _town = null!;
     private Progression _progression = null!;
+    private readonly DesignBook _designs = new();
 
     private TimeOfDay _timeOfDay = null!;
     private FirstPersonCamera _firstPersonCamera = null!;
@@ -54,14 +56,14 @@ public partial class Main : Node3D
         WalkGrid grid = new(World.IsSolid, World.IsWater);
         villagers.Setup(grid, World.IsLoaded, skins, traits, items);
         GetNode<BlockInteractor>("Player/BlockInteractor").Setup(items, villagers);
-        _growth = new Growth(World, cell => Player.OverlapsBlock(cell) || villagers.OverlapsBlock(cell), new SeededRandom(GD.Randi()));
+        _growth = new Growth(World, IsOccupied, new SeededRandom(GD.Randi()));
         World.BlockChanged += _growth.OnBlockChanged;
         // Children are ready before their parent: everything exists, nothing has started.
         WireTargetChanged();
         UpdateFog();
         WorldContent content = WorldContent.Load();
         SetupInventory(items);
-        StartGame(content, items, villagers, grid, traits, new PeopleMaker(traits, skins, new SeededRandom(GD.Randi())));
+        StartGame(content, items, villagers, grid, IsOccupied, traits, new PeopleMaker(traits, skins, new SeededRandom(GD.Randi())));
         GetNode<BiomeAir>("BiomeAir").PlayAllWhileLoading(content.Biomes.All);
 
         // Save on quit: we handle the close request ourselves.
@@ -72,6 +74,8 @@ public partial class Main : Node3D
         AddChild(autosaveTimer);
         autosaveTimer.Start();
         _ = BakeItemIcons(items);
+
+        bool IsOccupied(Vector3I cell) => Player.OverlapsBlock(cell) || villagers.OverlapsBlock(cell);
     }
 
     private void WireTargetChanged()
@@ -109,7 +113,7 @@ public partial class Main : Node3D
     }
 
     /// <summary>Loads the save, or starts a new game. The world comes last: it loads around the player.</summary>
-    private void StartGame(WorldContent content, ItemCatalog items, Villagers villagers, WalkGrid grid, Traits traits, PeopleMaker peopleMaker)
+    private void StartGame(WorldContent content, ItemCatalog items, Villagers villagers, WalkGrid grid, Func<Vector3I, bool> isOccupied, Traits traits, PeopleMaker peopleMaker)
     {
         WorldSave save = new(WorldName);
         bool hasSave = !StartFresh && save.Exists();
@@ -119,10 +123,10 @@ public partial class Main : Node3D
             GD.PushError($"Couldn't load world '{WorldName}': playing a new world, saving disabled so the save isn't overwritten");
         }
         WorldEdits edits = state?.Edits ?? WorldEdits.None;
-        _town = new Town(edits, World, grid, villagers, items, traits, peopleMaker);
+        _town = new Town(edits, World, grid, isOccupied, villagers, items, traits, peopleMaker);
         World.BlockChanged += _town.OnBlockChanged;
         _progression = new Progression(Progression.LoadStages(), _town.CountFor);
-        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers, _growth, _town, _progression) { IsEnabled = !hasSave || state != null };
+        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers, _growth, _town, _progression, _designs) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
         _spawnPosition = generator.GetSpawnPosition(SpawnColumn);

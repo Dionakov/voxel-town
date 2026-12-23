@@ -4,11 +4,12 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>What a save keeps about the town. A part is null when the save doesn't have it.</summary>
-public sealed record TownState(TradeState? Trade = null, ChestsState? Chests = null, GoalsState? Goals = null)
+public sealed record TownState(TradeState? Trade = null, ChestsState? Chests = null, GoalsState? Goals = null, ConstructionSitesState? Sites = null)
 {
     private const string TradeKey = "trade";
     private const string ChestsKey = "chests";
     private const string GoalsKey = "stock_goals";
+    private const string SitesKey = "sites";
 
     public Godot.Collections.Dictionary Export()
     {
@@ -16,6 +17,7 @@ public sealed record TownState(TradeState? Trade = null, ChestsState? Chests = n
         AddSection(TradeKey, Trade?.Export());
         AddSection(ChestsKey, Chests?.Export());
         AddSection(GoalsKey, Goals?.Export());
+        AddSection(SitesKey, Sites?.Export());
         return data;
 
         void AddSection(string key, Godot.Collections.Dictionary? section)
@@ -32,7 +34,8 @@ public sealed record TownState(TradeState? Trade = null, ChestsState? Chests = n
         return new TownState(
             ImportSection(TradeKey, TradeState.Import),
             ImportSection(ChestsKey, ChestsState.Import),
-            ImportSection(GoalsKey, GoalsState.Import));
+            ImportSection(GoalsKey, GoalsState.Import),
+            ImportSection(SitesKey, ConstructionSitesState.Import));
 
         T? ImportSection<T>(string key, Func<Godot.Collections.Dictionary, T> import) where T : class =>
             data.GetValueOrDefault(key).Obj is Godot.Collections.Dictionary section ? import(section) : null;

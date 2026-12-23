@@ -19,6 +19,9 @@ public abstract partial class WorkTask : Resource
     /// <summary>How many to keep in the chests. The player can change it.</summary>
     [Export]
     public int DefaultGoal { get; set; }
+    /// <summary>Done only when a construction site needs it. The player doesn't see it among the goals.</summary>
+    [Export]
+    public bool IsOnlyForSites { get; set; }
     [Export]
     public int Order { get; set; }
 

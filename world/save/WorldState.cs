@@ -11,4 +11,5 @@ public sealed record WorldState(
     VillagersState? Villagers = null,
     GrowthState? Growth = null,
     TownState? Town = null,
-    ProgressionState? Progression = null);
+    ProgressionState? Progression = null,
+    DesignBookState? Designs = null);
