@@ -44,7 +44,7 @@ public class DistantWork(ProductionLog production, Chests chests, StockGoals goa
             _remainders[itemId] = wanted - count;
             if (count != 0 && items.Find(itemId) is ItemDefinition item)
             {
-                int changed = count > 0 ? Store(item, count) : -Take(item, -count);
+                int changed = count > 0 ? Store(item, count) : -chests.Take(item, -count);
                 _changes[item] = _changes.GetValueOrDefault(item) + changed;
             }
         }
@@ -53,22 +53,7 @@ public class DistantWork(ProductionLog production, Chests chests, StockGoals goa
     /// <summary>As people do, up to what the town wants to keep.</summary>
     private int Store(ItemDefinition item, int count)
     {
-        int left = Math.Clamp(goals.CountWorthKeeping(item) - chests.CountOf(item), 0, count);
-        int stored = 0;
-        foreach (Chest chest in chests.All.Values)
-        {
-            stored += left - stored - chest.Add(item, left - stored);
-        }
-        return stored;
-    }
-
-    private int Take(ItemDefinition item, int count)
-    {
-        int taken = 0;
-        foreach (Chest chest in chests.All.Values)
-        {
-            taken += chest.Take(item, count - taken);
-        }
-        return taken;
+        int room = Math.Max(goals.CountWorthKeeping(item) - chests.CountOf(item), 0);
+        return chests.Add(item, Math.Min(count, room));
     }
 }
