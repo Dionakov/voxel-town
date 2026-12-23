@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="2_block"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+item_id = &"apple"
+chance = 0.5
+
+[sub_resource type="Resource" id="Resource_drop1"]
+script = ExtResource("1_drop")
+item_id = &"stick"
+chance = 0.1
+
+[resource]
+script = ExtResource("2_block")
+name = "Apple tree leaves"
+is_solid = true
+hardness = 0.2
+face_texture_layers = Dictionary[int, int]({
+0: 112,
+1: 112,
+2: 112,
+3: 112,
+4: 112,
+5: 112
+})
+drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0"), SubResource("Resource_drop1")])

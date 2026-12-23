@@ -1,5 +1,8 @@
 [gd_resource type="Resource" script_class="BiomeDefinition" format=3 uid="uid://bk3kclwuqfjcs"]
 
+[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="species"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/oak.tres" id="oak"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/apple_tree.tres" id="apple_tree"]
 [ext_resource type="Resource" uid="uid://khueesof7mbl" path="res://blocks/data/dirt.tres" id="1_51ga8"]
 [ext_resource type="Script" uid="uid://r7yhetl2kvkw" path="res://world/generation/biomes/biome_definition.gd" id="2_ls2ag"]
 [ext_resource type="Resource" uid="uid://n44ham6qah0q" path="res://blocks/data/grass.tres" id="3_r855j"]
@@ -29,6 +32,7 @@ below_block = ExtResource("1_51ga8")
 below_block_layers = 2
 height_noise = SubResource("FastNoiseLite_51ga8")
 tree_density = 0.1
+tree_species = Array[ExtResource("species")]([ExtResource("oak"), ExtResource("oak"), ExtResource("oak"), ExtResource("apple_tree")])
 weight_by_node_kind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
