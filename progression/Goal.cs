@@ -38,4 +38,6 @@ public enum GoalKind
     ComfortableBuilding,
     /// <summary>Crews with somebody to lead them.</summary>
     Foremen,
+    /// <summary>That minecarts brought to another chest.</summary>
+    GoodsByMinecart,
 }

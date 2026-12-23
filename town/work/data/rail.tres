@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CraftTask" format=3]
+
+[ext_resource type="Script" path="res://town/work/CraftTask.cs" id="1_task"]
+[ext_resource type="Script" path="res://crafting/Recipe.cs" id="2_recipe"]
+[ext_resource type="Resource" path="res://crafting/data/rail.tres" id="r_rail"]
+
+[resource]
+script = ExtResource("1_task")
+Station = &"anvil"
+Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_rail")])
+Name = "Rails"
+Job = "Smith"
+OutputItemIds = Array[StringName]([&"rail"])
+DefaultGoal = 40
+ToolKind = 3
+Order = 87

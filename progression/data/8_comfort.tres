@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
 [ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+[ext_resource type="Script" path="res://crafting/Recipe.cs" id="3_recipe"]
+[ext_resource type="Resource" path="res://crafting/data/rail.tres" id="r_rail"]
+[ext_resource type="Resource" path="res://crafting/data/minecart.tres" id="r_minecart"]
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
@@ -27,4 +30,5 @@ script = ExtResource("2_stage")
 Name = "Comfort"
 Order = 8
 Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2")])
-Reward = "Your village is now a town."
+UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_rail"), ExtResource("r_minecart")])
+Reward = "Your village is now a town. You can make rails and a minecart."
