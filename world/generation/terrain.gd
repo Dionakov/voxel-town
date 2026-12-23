@@ -17,6 +17,8 @@ const RAVINE_MAX_DEPTH: float = 28.0
 ## Lower ground stays whole: the crack would be too shallow to matter.
 const RAVINE_LOWEST_GROUND: float = 73.0
 const RAVINE_FULL_DEPTH_GROUND: float = 78.0
+## Below this layer of chunks everything is deep stone; the layer itself mixes both stones.
+const DEEP_STONE_CHUNK_Y: int = 2
 
 # Biomes
 

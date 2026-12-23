@@ -23,3 +23,12 @@ static func _add_water(is_frozen: bool) -> PackedByteArray:
 
 static func _get_block(column: PackedByteArray, y: int) -> int:
 	return column[y - CHUNK_START_Y + ChunkData.PAD_SIZE]
+
+func test_the_mixed_layer_joins_the_stone_above_and_the_deep_stone_below() -> void:
+	var mixed: ChunkData = TerrainGenerator._get_solid_chunk(Terrain.DEEP_STONE_CHUNK_Y)
+	for x: int in ChunkData.coords_with_padding:
+		for z: int in ChunkData.coords_with_padding:
+			assert_int(mixed.get_block(Vector3i(x, ChunkData.CHUNK_SIZE, z))).is_equal(BlockRegistry.STONE_ID)
+			assert_int(mixed.get_block(Vector3i(x, -1, z))).is_equal(TerrainGenerator.DEEP_STONE.get_id())
+	assert_object(TerrainGenerator._get_solid_chunk(Terrain.DEEP_STONE_CHUNK_Y + 1)).is_same(TerrainGenerator.stone_chunk)
+	assert_object(TerrainGenerator._get_solid_chunk(Terrain.DEEP_STONE_CHUNK_Y - 1)).is_same(TerrainGenerator.deep_stone_chunk)
