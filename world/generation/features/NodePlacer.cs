@@ -116,29 +116,28 @@ public class NodePlacer
     }
 
     /// <summary>For the ore of a landmark: any kind, never impure.</summary>
-    public NodePlacer.NodePlan PlanRichNode(Vector3I anchor, RandomNumberGenerator rng)
+    public NodePlacer.NodePlan PlanRichNode(Vector3I anchor, SeededRandom rng)
     {
         List<StringName> kinds = [.. _blockIdsByKindAndPurity.Keys];
-        StringName kind = kinds[rng.RandiRange(0, kinds.Count - 1)];
-        int purity = rng.Randf() < RichPureChance ? (int)NodePurity.Pure : (int)NodePurity.Normal;
+        StringName kind = kinds[rng.NextInt(0, kinds.Count - 1)];
+        int purity = rng.NextFraction() < RichPureChance ? (int)NodePurity.Pure : (int)NodePurity.Normal;
         return new NodePlan(anchor, _blockIdsByKindAndPurity[kind][purity]);
     }
 
     public NodePlacer.NodePlan PlanNodeOrNull(Vector2I cell)
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = (uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, CellSalt));
+        SeededRandom rng = new((uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, CellSalt)));
         // Changing the order or the number of these rolls moves the nodes of every existing world.
-        double nodeRoll = rng.Randf();
+        double nodeRoll = rng.NextFraction();
         List<Vector2I> spots = [];
         for (int spotIndex = 0; spotIndex < SpotsTriedPerNode; spotIndex++)
         {
-            int offsetX = rng.RandiRange(MinBlocksToCellEdge, CellSize - 1 - MinBlocksToCellEdge);
-            int offsetZ = rng.RandiRange(MinBlocksToCellEdge, CellSize - 1 - MinBlocksToCellEdge);
+            int offsetX = rng.NextInt(MinBlocksToCellEdge, CellSize - 1 - MinBlocksToCellEdge);
+            int offsetZ = rng.NextInt(MinBlocksToCellEdge, CellSize - 1 - MinBlocksToCellEdge);
             spots.Add(cell * CellSize + new Vector2I(offsetX, offsetZ));
         }
-        double kindRoll = rng.Randf();
-        double purityRoll = rng.Randf();
+        double kindRoll = rng.NextFraction();
+        double purityRoll = rng.NextFraction();
         if (nodeRoll >= NodeChance)
             return null;
 
@@ -246,8 +245,7 @@ public class NodePlacer
 
     private List<NodePlacer.NodePlan> PlanStartersAroundCenter()
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = (uint)GD.Hash(new Vector2I(_seed, StarterSalt));
+        SeededRandom rng = new((uint)GD.Hash(new Vector2I(_seed, StarterSalt)));
         List<NodePlacer.NodePlan> starters = [];
         for (int layoutIndex = 0; layoutIndex < StarterLayoutsTried; layoutIndex++)
         {
@@ -258,22 +256,22 @@ public class NodePlacer
         return starters;
     }
 
-    private List<NodePlacer.NodePlan> PlanStarterLayout(RandomNumberGenerator rng)
+    private List<NodePlacer.NodePlan> PlanStarterLayout(SeededRandom rng)
     {
         List<NodePlacer.NodePlan> starters = [];
         double angleBetweenStarters = Math.Tau / StarterKinds.Length;
-        double firstAngle = rng.RandfRange(0.0f, (float)Math.Tau);
+        double firstAngle = rng.NextFloat(0.0f, (float)Math.Tau);
         for (int index = 0; index < StarterKinds.Length; index++)
         {
             double middleAngle = firstAngle + angleBetweenStarters * index;
             List<Vector2I> spots = [];
             for (int spotIndex = 0; spotIndex < SpotsTriedPerNode; spotIndex++)
             {
-                double angle = middleAngle + rng.RandfRange((float)-StarterAngleJitter, (float)StarterAngleJitter);
-                double distance = rng.RandfRange((float)StarterMinBlocksFromCenter, (float)StarterMaxBlocksFromCenter);
+                double angle = middleAngle + rng.NextFloat((float)-StarterAngleJitter, (float)StarterAngleJitter);
+                double distance = rng.NextFloat((float)StarterMinBlocksFromCenter, (float)StarterMaxBlocksFromCenter);
                 spots.Add((Vector2I)(Vector2.FromAngle((float)angle) * (float)distance).RoundHalfAwayFromZero());
             }
-            int purity = rng.Randf() < 0.5f ? (int)NodePurity.Impure : (int)NodePurity.Normal;
+            int purity = rng.NextFraction() < 0.5f ? (int)NodePurity.Impure : (int)NodePurity.Normal;
             starters.Add(BuildPlan(PickFirstFlatOrFlattestSpot(spots, _shape.GetSurfaceHeight), StarterKinds[index], purity));
         }
         return starters;

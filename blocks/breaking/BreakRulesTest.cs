@@ -80,7 +80,7 @@ public partial class BreakRulesTest
     public void LeavesDropSticksAboutOneInFive()
     {
         BlockType leaves = Block(0.2, None, false, [Drop("stick", 1, 1, 0.2)]);
-        RandomNumberGenerator rng = Rng();
+        SeededRandom rng = Rng();
         int sticks = 0;
         for (int i = 0; i < 1000; i++)
         {
@@ -96,7 +96,7 @@ public partial class BreakRulesTest
     public void CountRangeAndZeroCount()
     {
         BlockType block = Block(1.0, None, false, [Drop("dirt", 0, 3, 1.0)]);
-        RandomNumberGenerator rng = Rng();
+        SeededRandom rng = Rng();
         Dictionary<int, bool> seen = [];
         for (int i = 0; i < 200; i++)
         {
@@ -113,8 +113,8 @@ public partial class BreakRulesTest
         BlockType leaves = Block(0.2, None, false, [Drop("stick", 1, 1, 0.2)]);
         List<string> first = [];
         List<string> second = [];
-        RandomNumberGenerator rngA = Rng();
-        RandomNumberGenerator rngB = Rng();
+        SeededRandom rngA = Rng();
+        SeededRandom rngB = Rng();
         for (int i = 0; i < 50; i++)
         {
             first.Add(Describe(BreakRules.RollDrops(leaves, Tool(None, 1.0), TestContent.Items, rngA)).ToString());
@@ -250,10 +250,9 @@ public partial class BreakRulesTest
         return drop;
     }
 
-    private RandomNumberGenerator Rng()
+    private SeededRandom Rng()
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = 12345;
+        SeededRandom rng = new(12345);
         return rng;
     }
 

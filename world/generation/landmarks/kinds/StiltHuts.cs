@@ -14,14 +14,14 @@ public partial class StiltHuts : Landmark
     public const int WallHeight = 3;
     public const double LostPlankChance = 0.08;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         int last = Reach - HutHalfWidth - 2;
         for (int x = -last; x < last + 1; x++)
         {
             for (int z = -1; z < 2; z++)
             {
-                if (rng.Randf() > LostPlankChance)
+                if (rng.NextFraction() > LostPlankChance)
                 {
                     plan.Put(new Vector3I(x, FloorY, z), Planks.Id);
                 }
@@ -48,7 +48,7 @@ public partial class StiltHuts : Landmark
         }
     }
 
-    private void DrawHut(LandmarkPlan plan, Vector2I center, int doorSide, RandomNumberGenerator rng, TerrainShape shape)
+    private void DrawHut(LandmarkPlan plan, Vector2I center, int doorSide, SeededRandom rng, TerrainShape shape)
     {
         for (int x = -HutHalfWidth; x < HutHalfWidth + 1; x++)
         {
@@ -70,7 +70,7 @@ public partial class StiltHuts : Landmark
                     {
                         plan.Put(floorSpot + Vector3I.Up * y, BlockRegistry.LogId);
                     }
-                    else if (isWall && !isWindow && !(isDoor && y < WallHeight) && rng.Randf() > LostPlankChance)
+                    else if (isWall && !isWindow && !(isDoor && y < WallHeight) && rng.NextFraction() > LostPlankChance)
                     {
                         plan.Put(floorSpot + Vector3I.Up * y, Planks.Id);
                     }

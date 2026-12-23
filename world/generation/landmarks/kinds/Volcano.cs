@@ -22,15 +22,15 @@ public partial class Volcano : Landmark
     [Export]
     public int StreamCount { get; set; } = 3;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        int rimHeight = rng.RandiRange(MinHeight, MaxHeight);
-        double firstStreamAngle = rng.Randf() * Math.Tau;
+        int rimHeight = rng.NextInt(MinHeight, MaxHeight);
+        double firstStreamAngle = rng.NextFraction() * Math.Tau;
         for (int z = -Reach; z < Reach + 1; z++)
         {
             for (int x = -Reach; x < Reach + 1; x++)
             {
-                double fromCenter = (double)new Vector2(x, z).Length() + rng.RandfRange(-0.4f, 0.4f);
+                double fromCenter = (double)new Vector2(x, z).Length() + rng.NextFloat(-0.4f, 0.4f);
                 if (fromCenter > Reach)
                     continue;
                 bool isCrater = fromCenter <= CraterRadius;

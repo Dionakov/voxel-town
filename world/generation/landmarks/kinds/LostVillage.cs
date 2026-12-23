@@ -17,12 +17,12 @@ public partial class LostVillage : Landmark
     [Export]
     public int WallHeight { get; set; } = 4;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        double firstAngle = rng.Randf() * Math.Tau;
+        double firstAngle = rng.NextFraction() * Math.Tau;
         for (int houseIndex = 0; houseIndex < HouseCount; houseIndex++)
         {
-            double angle = firstAngle + (houseIndex + (double)rng.RandfRange(-0.12f, 0.12f)) * Math.Tau / HouseCount;
+            double angle = firstAngle + (houseIndex + (double)rng.NextFloat(-0.12f, 0.12f)) * Math.Tau / HouseCount;
             Vector2I house = (Vector2I)(Vector2.FromAngle((float)angle) * (float)HouseDistance).RoundHalfAwayFromZero();
             DrawPath(plan, house, rng, shape);
             RuinedHouse.DrawHouse(plan, OnGround(plan, house, shape), WallHeight, rng, shape);
@@ -30,14 +30,14 @@ public partial class LostVillage : Landmark
         DrawWell(plan, rng, shape);
     }
 
-    private void DrawPath(LandmarkPlan plan, Vector2I to, RandomNumberGenerator rng, TerrainShape shape)
+    private void DrawPath(LandmarkPlan plan, Vector2I to, SeededRandom rng, TerrainShape shape)
     {
         for (int step = 0; step < Rounding.RoundToInt(HouseDistance); step++)
         {
             Vector2I middle = (Vector2I)((Vector2)to * step / (float)HouseDistance).RoundHalfAwayFromZero();
             foreach (Vector2I side in new Vector2I[] { Vector2I.Zero, Vector2I.Right, Vector2I.Down })
             {
-                if (rng.Randf() < 0.75)
+                if (rng.NextFraction() < 0.75)
                 {
                     plan.Put(OnGround(plan, middle + side, shape) + Vector3I.Down, Path.Id);
                 }
@@ -45,7 +45,7 @@ public partial class LostVillage : Landmark
         }
     }
 
-    private void DrawWell(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    private void DrawWell(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         for (int z = -1; z < 2; z++)
         {

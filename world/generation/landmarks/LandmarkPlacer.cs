@@ -71,8 +71,7 @@ public class LandmarkPlacer
     {
         foreach (Vector3I anchor in landmark.NodeAnchors)
         {
-            RandomNumberGenerator rng = new();
-            rng.Seed = (uint)GD.Hash(anchor);
+            SeededRandom rng = new((uint)GD.Hash(anchor));
             plan.LandmarkNodes.Add(_nodes.PlanRichNode(anchor, rng));
             plan.LowestNonStone = Mathf.Min(plan.LowestNonStone, anchor.Y);
         }
@@ -146,27 +145,25 @@ public class LandmarkPlacer
     {
         LandmarkPlan site = GetSiteOrNull(cell);
         LandmarkPlan plan = new(site.Landmark, site.Origin);
-        RandomNumberGenerator rng = new();
-        rng.Seed = (uint)GD.Hash(site.Origin);
+        SeededRandom rng = new((uint)GD.Hash(site.Origin));
         site.Landmark.Draw(plan, rng, _shape);
         return plan;
     }
 
     private LandmarkPlan PlanSite(Vector2I cell)
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = (uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, Salt));
+        SeededRandom rng = new((uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, Salt)));
         LandmarkPlan nothing = new(null, Vector3I.Zero);
-        if (rng.Randf() >= LandmarkChance)
+        if (rng.NextFraction() >= LandmarkChance)
             return nothing;
-        bool isRiverCell = rng.Randf() < RiverCellShare;
+        bool isRiverCell = rng.NextFraction() < RiverCellShare;
         for (int spotIndex = 0; spotIndex < (isRiverCell ? RiverSpotsTried : SpotsTried); spotIndex++)
         {
-            Vector2I column = cell * CellSize + new Vector2I(rng.RandiRange(0, CellSize - 1), rng.RandiRange(0, CellSize - 1));
+            Vector2I column = cell * CellSize + new Vector2I(rng.NextInt(0, CellSize - 1), rng.NextInt(0, CellSize - 1));
             int ground = _shape.GetSurfaceHeight(column.X, column.Y);
             if (isRiverCell != (ground < Terrain.WaterLevel))
                 continue;
-            Landmark landmark = PickLandmarkOrNull(_shape.GetBiome(column.X, column.Y).Name, isRiverCell, rng.Randf());
+            Landmark landmark = PickLandmarkOrNull(_shape.GetBiome(column.X, column.Y).Name, isRiverCell, rng.NextFraction());
             if (landmark == null)
                 continue;
             // In its own cell, or chunks far from the cell would miss it.

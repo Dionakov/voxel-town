@@ -399,8 +399,7 @@ public partial class NodePlacerTest
     public void RichNodesAreNeverImpureAndOfEveryKind()
     {
         NodePlacer placer = Placer(1);
-        RandomNumberGenerator rng = new();
-        rng.Seed = 1;
+        SeededRandom rng = new(1);
         Dictionary<StringName, bool> kinds = [];
         int pureCount = 0;
         for (int rollIndex = 0; rollIndex < 500; rollIndex++)

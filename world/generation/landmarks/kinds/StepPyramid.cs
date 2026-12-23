@@ -23,7 +23,7 @@ public partial class StepPyramid : Landmark
     [Export]
     public int StepHeight { get; set; } = 2;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         for (int step = 0; step < StepCount; step++)
         {
@@ -39,7 +39,7 @@ public partial class StepPyramid : Landmark
                     bool isOuter = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) == half;
                     for (int y = step * StepHeight; y < (step + 1) * StepHeight; y++)
                     {
-                        bool hasCrumbled = isOuter && y == (step + 1) * StepHeight - 1 && rng.Randf() < Wear * 0.4;
+                        bool hasCrumbled = isOuter && y == (step + 1) * StepHeight - 1 && rng.NextFraction() < Wear * 0.4;
                         plan.Put(new Vector3I(x, y, z), hasCrumbled ? BlockRegistry.AirId : PickWall(rng));
                     }
                 }
@@ -57,5 +57,5 @@ public partial class StepPyramid : Landmark
         }
     }
 
-    private int PickWall(RandomNumberGenerator rng) => (rng.Randf() < Wear ? WornWalls : Walls).Id;
+    private int PickWall(SeededRandom rng) => (rng.NextFraction() < Wear ? WornWalls : Walls).Id;
 }

@@ -20,14 +20,14 @@ public partial class GiantMushrooms : Landmark
     [Export]
     public int MaxHeight { get; set; } = 10;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        int count = rng.RandiRange(MinCount, MaxCount);
+        int count = rng.NextInt(MinCount, MaxCount);
         for (int index = 0; index < count; index++)
         {
-            double angle = (index + (double)rng.RandfRange(-0.2f, 0.2f)) * Math.Tau / count;
-            Vector2I @base = (Vector2I)(Vector2.FromAngle((float)angle) * rng.RandfRange(4.5f, 8.0f)).RoundHalfAwayFromZero();
-            DrawMushroom(plan, @base, rng.RandiRange(MinHeight, MaxHeight), shape);
+            double angle = (index + (double)rng.NextFloat(-0.2f, 0.2f)) * Math.Tau / count;
+            Vector2I @base = (Vector2I)(Vector2.FromAngle((float)angle) * rng.NextFloat(4.5f, 8.0f)).RoundHalfAwayFromZero();
+            DrawMushroom(plan, @base, rng.NextInt(MinHeight, MaxHeight), shape);
         }
     }
 

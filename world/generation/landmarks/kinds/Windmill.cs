@@ -14,7 +14,7 @@ public partial class Windmill : Landmark
     public const int SailLength = 7;
     public const double LostSailChance = 0.3;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         for (int x = -4; x < 5; x++)
         {
@@ -48,7 +48,7 @@ public partial class Windmill : Landmark
         DrawSails(plan, new Vector3I(0, Height - 2, 5), rng);
     }
 
-    private void DrawSails(LandmarkPlan plan, Vector3I hub, RandomNumberGenerator rng)
+    private void DrawSails(LandmarkPlan plan, Vector3I hub, SeededRandom rng)
     {
         for (int z = 2; z < hub.Z + 1; z++)
         {
@@ -57,7 +57,7 @@ public partial class Windmill : Landmark
         for (int turn = 0; turn < 4; turn++)
         {
             Vector2I outwards = new Vector2I[] { new Vector2I(1, 1), new Vector2I(-1, 1), new Vector2I(-1, -1), new Vector2I(1, -1) }[turn];
-            int length = rng.Randf() > LostSailChance ? SailLength : rng.RandiRange(1, 4);
+            int length = rng.NextFraction() > LostSailChance ? SailLength : rng.NextInt(1, 4);
             for (int step = 1; step < length + 1; step++)
             {
                 Vector3I beam = hub + new Vector3I(outwards.X * step, outwards.Y * step, 0);

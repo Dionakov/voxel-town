@@ -16,7 +16,7 @@ public partial class StoneCircle : Landmark
     [Export]
     public int StoneCount { get; set; } = 9;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         Vector3I previousTop = Vector3I.Zero;
         bool wasStanding = false;
@@ -24,15 +24,15 @@ public partial class StoneCircle : Landmark
         {
             double angle = stoneIndex * Math.Tau / StoneCount;
             Vector3I foot = new Vector3I(Rounding.RoundToInt(Mathf.Cos(angle) * Radius), 0, Rounding.RoundToInt(Mathf.Sin(angle) * Radius));
-            bool isStanding = rng.Randf() < 0.8;
-            int height = isStanding ? 4 : rng.RandiRange(1, 2);
+            bool isStanding = rng.NextFraction() < 0.8;
+            int height = isStanding ? 4 : rng.NextInt(1, 2);
             plan.PutSupport(foot, Stone.Id, shape);
             for (int y = 0; y < height; y++)
             {
                 plan.Put(foot + new Vector3I(0, y, 0), Stone.Id);
             }
             Vector3I top = foot + new Vector3I(0, 4, 0);
-            if (isStanding && wasStanding && rng.Randf() < 0.6)
+            if (isStanding && wasStanding && rng.NextFraction() < 0.6)
             {
                 DrawLintel(plan, previousTop, top);
             }

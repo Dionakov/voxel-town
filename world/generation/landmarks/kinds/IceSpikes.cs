@@ -13,14 +13,14 @@ public partial class IceSpikes : Landmark
     [Export]
     public int MaxHeight { get; set; } = 16;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         for (int spikeIndex = 0; spikeIndex < SpikeCount; spikeIndex++)
         {
-            double fromCenter = spikeIndex == 0 ? 0.0 : rng.RandfRange(3.0f, (float)(Reach - 4.0));
-            Vector2 foot = Vector2.FromAngle((float)(rng.Randf() * Math.Tau)) * (float)fromCenter;
-            double height = MaxHeight * (1.0 - fromCenter / Reach) * rng.RandfRange(0.7f, 1.0f) + 2.0;
-            Vector2 lean = Vector2.FromAngle((float)(rng.Randf() * Math.Tau)) * 0.15f;
+            double fromCenter = spikeIndex == 0 ? 0.0 : rng.NextFloat(3.0f, (float)(Reach - 4.0));
+            Vector2 foot = Vector2.FromAngle((float)(rng.NextFraction() * Math.Tau)) * (float)fromCenter;
+            double height = MaxHeight * (1.0 - fromCenter / Reach) * rng.NextFloat(0.7f, 1.0f) + 2.0;
+            Vector2 lean = Vector2.FromAngle((float)(rng.NextFraction() * Math.Tau)) * 0.15f;
             double baseRadius = height / 7.0 + 0.4;
             for (int y = 0; y < Mathf.CeilToInt(height); y++)
             {

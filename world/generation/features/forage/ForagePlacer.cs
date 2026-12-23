@@ -75,12 +75,11 @@ public class ForagePlacer
 
     private ForagePlacer.Patch PlanPatch(Vector2I cell)
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = (uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, Salt));
+        SeededRandom rng = new((uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, Salt)));
         ForagePlacer.Patch patch = new();
-        patch.Center = cell * CellSize + new Vector2I(rng.RandiRange(0, CellSize - 1), rng.RandiRange(0, CellSize - 1));
+        patch.Center = cell * CellSize + new Vector2I(rng.NextInt(0, CellSize - 1), rng.NextInt(0, CellSize - 1));
         string biomeName = _shape.GetBiome(patch.Center.X, patch.Center.Y).Name;
-        double roll = rng.Randf();
+        double roll = rng.NextFraction();
         foreach (ForageKind kind in _kinds)
         {
             if (!kind.Biomes.Contains(biomeName))

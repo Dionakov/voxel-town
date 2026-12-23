@@ -14,19 +14,19 @@ public partial class RuinedHouse : Landmark
     [Export]
     public int WallHeight { get; set; } = 5;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         DrawHouse(plan, Vector3I.Zero, WallHeight, rng, shape);
     }
 
     /// <summary>center: in the middle of the floor, one block above it.</summary>
-    public static void DrawHouse(LandmarkPlan plan, Vector3I center, int wallHeight, RandomNumberGenerator rng, TerrainShape shape)
+    public static void DrawHouse(LandmarkPlan plan, Vector3I center, int wallHeight, SeededRandom rng, TerrainShape shape)
     {
-        Vector2I half = new Vector2I(rng.RandiRange(3, 5), rng.RandiRange(3, 4));
+        Vector2I half = new Vector2I(rng.NextInt(3, 5), rng.NextInt(3, 4));
         plan.PutBox(center + new Vector3I(-half.X, 0, -half.Y), center + new Vector3I(half.X, wallHeight + 1, half.Y), BlockRegistry.AirId);
         // Walls crumble from one corner to the opposite one.
-        Vector2 intactCorner = new Vector2(rng.Randf() < 0.5f ? half.X : -half.X, rng.Randf() < 0.5f ? half.Y : -half.Y);
-        int doorX = rng.RandiRange(-half.X + 2, half.X - 2);
+        Vector2 intactCorner = new Vector2(rng.NextFraction() < 0.5f ? half.X : -half.X, rng.NextFraction() < 0.5f ? half.Y : -half.Y);
+        int doorX = rng.NextInt(-half.X + 2, half.X - 2);
         for (int z = -half.Y; z < half.Y + 1; z++)
         {
             for (int x = -half.X; x < half.X + 1; x++)
@@ -36,14 +36,14 @@ public partial class RuinedHouse : Landmark
                 plan.PutSupport(center + new Vector3I(x, 0, z), PickBrick(rng), shape);
                 if (!isWall)
                 {
-                    if (rng.Randf() < 0.7)
+                    if (rng.NextFraction() < 0.7)
                     {
                         plan.Put(center + new Vector3I(x, -1, z), Planks.Id);
                     }
                     continue;
                 }
                 double decay = (double)new Vector2(x, z).DistanceTo(intactCorner) / ((Vector2)half * 2.0f).Length();
-                int height = Rounding.RoundToInt(wallHeight * (1.3 - decay * 0.9) + rng.RandfRange(-0.8f, 0.8f));
+                int height = Rounding.RoundToInt(wallHeight * (1.3 - decay * 0.9) + rng.NextFloat(-0.8f, 0.8f));
                 if (z == -half.Y && x == doorX)
                 {
                     height = 0;
@@ -64,5 +64,5 @@ public partial class RuinedHouse : Landmark
         }
     }
 
-    public static int PickBrick(RandomNumberGenerator rng) => (rng.Randf() < 0.4 ? MossyBricks : StoneBricks).Id;
+    public static int PickBrick(SeededRandom rng) => (rng.NextFraction() < 0.4 ? MossyBricks : StoneBricks).Id;
 }

@@ -17,31 +17,31 @@ public partial class CoralReef : LakeLandmark
     [Export]
     public int CoralCount { get; set; } = 34;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         for (int coralIndex = 0; coralIndex < CoralCount; coralIndex++)
         {
-            Vector2I spot = (Vector2I)(Vector2.FromAngle((float)(rng.Randf() * Math.Tau)) * (Reach - 2) * (float)Mathf.Sqrt((double)rng.Randf())).RoundHalfAwayFromZero();
+            Vector2I spot = (Vector2I)(Vector2.FromAngle((float)(rng.NextFraction() * Math.Tau)) * (Reach - 2) * (float)Mathf.Sqrt((double)rng.NextFraction())).RoundHalfAwayFromZero();
             int bed = shape.GetSurfaceHeight(plan.Origin.X + spot.X, plan.Origin.Z + spot.Y);
             // The top block of water stays free, for swimmers.
             int room = Terrain.WaterLevel - 1 - bed;
             if (room >= 1)
             {
-                DrawCoral(plan, new Vector3I(spot.X, bed - plan.Origin.Y, spot.Y), rng.RandiRange(1, room), rng);
+                DrawCoral(plan, new Vector3I(spot.X, bed - plan.Origin.Y, spot.Y), rng.NextInt(1, room), rng);
             }
         }
     }
 
     /// <summary>A trunk with short arms, or a round clump.</summary>
-    private void DrawCoral(LandmarkPlan plan, Vector3I foot, int height, RandomNumberGenerator rng)
+    private void DrawCoral(LandmarkPlan plan, Vector3I foot, int height, SeededRandom rng)
     {
-        int coralId = Corals[rng.RandiRange(0, Corals.Length - 1)].Id;
+        int coralId = Corals[rng.NextInt(0, Corals.Length - 1)].Id;
         plan.PutBox(foot, foot + Vector3I.Up * (height - 1), coralId);
         foreach (Vector3I direction in new Vector3I[] { Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
         {
-            if (rng.Randf() < 0.5f)
+            if (rng.NextFraction() < 0.5f)
             {
-                plan.Put(foot + direction + Vector3I.Up * rng.RandiRange(0, height - 1), coralId);
+                plan.Put(foot + direction + Vector3I.Up * rng.NextInt(0, height - 1), coralId);
             }
         }
     }

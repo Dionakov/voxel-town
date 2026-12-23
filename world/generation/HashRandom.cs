@@ -4,7 +4,7 @@ namespace VoxelTown;
 
 /// <summary>
 /// Random numbers taken from a hash, for choices made block by block: hashing a position always
-/// gives the same number, without creating and seeding a RandomNumberGenerator for each block.
+/// gives the same number, without creating a SeededRandom for each block.
 /// The bits of a hash are all random, so any few of them make a random whole number. Dividing it
 /// by the size of its range brings it between 0 and 1.
 /// </summary>

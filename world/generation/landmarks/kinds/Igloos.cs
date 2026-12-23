@@ -14,9 +14,9 @@ public partial class Igloos : Landmark
     [Export]
     public int IglooCount { get; set; } = 3;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        double firstAngle = rng.Randf() * Math.Tau;
+        double firstAngle = rng.NextFraction() * Math.Tau;
         for (int iglooIndex = 0; iglooIndex < IglooCount; iglooIndex++)
         {
             Vector2 direction = Vector2.FromAngle((float)(firstAngle + iglooIndex * Math.Tau / IglooCount));

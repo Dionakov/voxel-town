@@ -23,16 +23,16 @@ public static class BreakRules
 
     public static bool CanHarvest(BlockType block, ToolStats tool) => !block.NeedsTool || block.ToolKind == tool.Kind;
 
-    public static List<ItemStack> RollDrops(BlockType block, ToolStats tool, ItemCatalog items, RandomNumberGenerator rng)
+    public static List<ItemStack> RollDrops(BlockType block, ToolStats tool, ItemCatalog items, SeededRandom rng)
     {
         List<ItemStack> stacks = [];
         if (!CanHarvest(block, tool))
             return stacks;
         foreach (Drop drop in block.Drops)
         {
-            if (rng.Randf() >= drop.Chance)
+            if (rng.NextFraction() >= drop.Chance)
                 continue;
-            int count = rng.RandiRange(drop.MinCount, drop.MaxCount);
+            int count = rng.NextInt(drop.MinCount, drop.MaxCount);
             if (count > 0)
             {
                 stacks.Add(new ItemStack(items.Find(drop.ItemId), count));

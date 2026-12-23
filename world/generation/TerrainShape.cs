@@ -131,13 +131,12 @@ public class TerrainShape
     /// </summary>
     private void MoveToAGoodStart(int noiseSeed)
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = (uint)GD.Hash(new Vector2I(noiseSeed, StartSalt));
+        SeededRandom rng = new((uint)GD.Hash(new Vector2I(noiseSeed, StartSalt)));
         for (int startIndex = 0; startIndex < Terrain.StartsTried; startIndex++)
         {
             Vector3 shift = new Vector3(
-                (float)Rounding.Round((double)rng.RandfRange((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
-                (float)Rounding.Round((double)rng.RandfRange((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
+                (float)Rounding.Round((double)rng.NextFloat((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
+                (float)Rounding.Round((double)rng.NextFloat((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
                 0.0f);
             _landformNoise.Offset = shift;
             _climateNoise.Offset = shift;

@@ -17,14 +17,14 @@ public partial class HotSpring : Landmark
     [Export]
     public int PoolCount { get; set; } = 3;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         List<Vector3> pools = [new Vector3(0, 0, 4.2f)];
-        double firstAngle = rng.Randf() * Math.Tau;
+        double firstAngle = rng.NextFraction() * Math.Tau;
         for (int index = 1; index < PoolCount; index++)
         {
-            Vector2 middle = Vector2.FromAngle((float)(firstAngle + (index - 1) * (double)rng.RandfRange(1.8f, 3.0f))) * 7.0f;
-            pools.Add(new Vector3(middle.X, middle.Y, rng.RandfRange(2.2f, 3.0f)));
+            Vector2 middle = Vector2.FromAngle((float)(firstAngle + (index - 1) * (double)rng.NextFloat(1.8f, 3.0f))) * 7.0f;
+            pools.Add(new Vector3(middle.X, middle.Y, rng.NextFloat(2.2f, 3.0f)));
         }
         for (int z = -Reach; z < Reach + 1; z++)
         {
@@ -41,7 +41,7 @@ public partial class HotSpring : Landmark
                         pool = candidate;
                     }
                 }
-                DrawColumn(plan, new Vector2I(x, z), fromShore + rng.Randf() * 0.5, GetWaterLevel(plan, pool, shape), shape);
+                DrawColumn(plan, new Vector2I(x, z), fromShore + rng.NextFraction() * 0.5, GetWaterLevel(plan, pool, shape), shape);
             }
         }
     }

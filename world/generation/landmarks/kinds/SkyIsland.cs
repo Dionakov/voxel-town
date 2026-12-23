@@ -20,10 +20,10 @@ public partial class SkyIsland : Landmark
     [Export]
     public double Radius { get; set; } = 9.0;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape _shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape _shape)
     {
-        int surface = rng.RandiRange(LowestBase, HighestBase);
-        double lobeAngle = rng.Randf() * Math.Tau;
+        int surface = rng.NextInt(LowestBase, HighestBase);
+        double lobeAngle = rng.NextFraction() * Math.Tau;
         for (int z = -Reach; z < Reach + 1; z++)
         {
             for (int x = -Reach; x < Reach + 1; x++)
@@ -32,7 +32,7 @@ public partial class SkyIsland : Landmark
                 double inside = 1.0 - new Vector2(x, z).Length() / edge;
                 if (inside <= 0.0)
                     continue;
-                int depth = 2 + Rounding.RoundToInt(inside * 9.0 + rng.RandfRange(-0.8f, 0.8f));
+                int depth = 2 + Rounding.RoundToInt(inside * 9.0 + rng.NextFloat(-0.8f, 0.8f));
                 for (int y = 0; y < depth; y++)
                 {
                     int blockId = BlockRegistry.StoneId;
@@ -44,7 +44,7 @@ public partial class SkyIsland : Landmark
                     {
                         blockId = BlockRegistry.DirtId;
                     }
-                    else if (rng.Randf() < 0.12)
+                    else if (rng.NextFraction() < 0.12)
                     {
                         blockId = Crystal.Id;
                     }
@@ -52,7 +52,7 @@ public partial class SkyIsland : Landmark
                 }
             }
         }
-        DrawTree(plan, new Vector3I(rng.RandiRange(-3, 3), surface + 1, rng.RandiRange(-3, 3)));
+        DrawTree(plan, new Vector3I(rng.NextInt(-3, 3), surface + 1, rng.NextInt(-3, 3)));
     }
 
     private static void DrawTree(LandmarkPlan plan, Vector3I foot)

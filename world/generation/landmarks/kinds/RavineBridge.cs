@@ -47,7 +47,7 @@ public partial class RavineBridge : Landmark
 
     public override bool Fits(Vector2I column, TerrainShape shape) => FindCrossingOrNull(column, shape) != null;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         RavineBridge.Crossing crossing = FindCrossingOrNull(new Vector2I(plan.Origin.X, plan.Origin.Z), shape);
         Vector2I across = new Vector2I(crossing.Axis.Y, crossing.Axis.X);
@@ -64,7 +64,7 @@ public partial class RavineBridge : Landmark
                 if (Mathf.Abs(side) < 2)
                 {
                     plan.PutBox(deck + Vector3I.Up, deck + Vector3I.Up * 3, BlockRegistry.AirId);
-                    if (isEnd || rng.Randf() > LostPlankChance)
+                    if (isEnd || rng.NextFraction() > LostPlankChance)
                     {
                         plan.Put(deck, Planks.Id);
                     }

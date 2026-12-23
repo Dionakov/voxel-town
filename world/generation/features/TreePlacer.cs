@@ -83,14 +83,13 @@ public class TreePlacer
 
     private TreePlacer.TreePlan Plan(Vector2I cell)
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = (uint)GD.Hash(new Vector3I(cell.X, cell.Y, _seed));
+        SeededRandom rng = new((uint)GD.Hash(new Vector3I(cell.X, cell.Y, _seed)));
         // Every roll is made, tree or not: the draws must not shift from one cell to the next.
-        double roll = rng.Randf();
-        int offsetX = rng.RandiRange(0, CellSize - 1);
-        int offsetZ = rng.RandiRange(0, CellSize - 1);
-        long speciesRoll = rng.Randi();
-        double heightRoll = rng.Randf();
+        double roll = rng.NextFraction();
+        int offsetX = rng.NextInt(0, CellSize - 1);
+        int offsetZ = rng.NextInt(0, CellSize - 1);
+        long speciesRoll = rng.NextUInt();
+        double heightRoll = rng.NextFraction();
 
         Vector2I column = cell * CellSize + new Vector2I(offsetX, offsetZ);
         BiomeDefinition biome = _shape.GetBiome(column.X, column.Y);

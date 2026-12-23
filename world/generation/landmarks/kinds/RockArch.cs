@@ -17,16 +17,16 @@ public partial class RockArch : Landmark
     [Export]
     public double Thickness { get; set; } = 2.2;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        Vector2 direction = Vector2.FromAngle((float)(rng.Randf() * Math.Tau));
+        Vector2 direction = Vector2.FromAngle((float)(rng.NextFraction() * Math.Tau));
         int sections = 28;
         for (int section = 0; section < sections + 1; section++)
         {
             double along = section / (double)sections * Math.PI;
             Vector3 middle = new Vector3((float)(direction.X * Mathf.Cos(along) * HalfSpan), (float)(Mathf.Sin(along) * Height - 1.0), (float)(direction.Y * Mathf.Cos(along) * HalfSpan));
             // Thicker at the feet.
-            double radius = Thickness * Mathf.Lerp(1.5, 0.85, Mathf.Sin(along)) + rng.RandfRange(-0.3f, 0.3f);
+            double radius = Thickness * Mathf.Lerp(1.5, 0.85, Mathf.Sin(along)) + rng.NextFloat(-0.3f, 0.3f);
             DrawBall(plan, middle, radius, shape);
         }
     }

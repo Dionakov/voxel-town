@@ -30,7 +30,7 @@ public partial class BlockInteractor : Node
     private ItemCatalog _items;
     private readonly BlockBreaker _breaker = new();
     private Boulder _shakenBoulder;
-    private readonly RandomNumberGenerator _dropRng = new();
+    private readonly SeededRandom _dropRng = new(GD.Randi());
 
     /// <summary>Call once, before the first frame.</summary>
     public void Setup(ItemCatalog items)

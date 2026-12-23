@@ -15,9 +15,9 @@ public partial class Watchtower : Landmark
     [Export]
     public int MaxHeight { get; set; } = 19;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        int height = rng.RandiRange(MinHeight, MaxHeight);
+        int height = rng.NextInt(MinHeight, MaxHeight);
         int half = Mathf.CeilToInt(Radius);
         for (int z = -half; z < half + 1; z++)
         {
@@ -43,7 +43,7 @@ public partial class Watchtower : Landmark
                     }
                 }
                 // The parapet has lost most of its blocks.
-                if (isWall && rng.Randf() < 0.45)
+                if (isWall && rng.NextFraction() < 0.45)
                 {
                     plan.Put(new Vector3I(x, height + 1, z), RuinedHouse.PickBrick(rng));
                 }
