@@ -124,14 +124,17 @@ func _move_to_a_good_start(noise_seed: int) -> void:
 	push_warning("No good start found for seed %d" % noise_seed)
 
 func _is_center_a_good_start() -> bool:
-	if not get_biome(0, 0).is_good_start or get_surface_height(0, 0) <= Terrain.WATER_LEVEL:
+	if not _is_good_dry_ground(0, 0):
 		return false
 	var nearby_biomes: Dictionary[BiomeDefinition, bool] = {}
 	for step: int in 8:
 		var direction: Vector2 = Vector2.from_angle(step * TAU / 8.0)
 		var close: Vector2i = Vector2i(direction * Terrain.START_CLEAR_RADIUS)
-		if not get_biome(close.x, close.y).is_good_start or get_surface_height(close.x, close.y) <= Terrain.WATER_LEVEL:
+		if not _is_good_dry_ground(close.x, close.y):
 			return false
 		var far: Vector2i = Vector2i(direction * Terrain.START_VARIETY_RADIUS)
 		nearby_biomes[get_biome(far.x, far.y)] = true
 	return nearby_biomes.size() >= mini(Terrain.MIN_BIOMES_NEAR_START, BiomeRegistry.biomes.size())
+
+func _is_good_dry_ground(block_x: int, block_z: int) -> bool:
+	return get_biome(block_x, block_z).is_good_start and get_surface_height(block_x, block_z) > Terrain.WATER_LEVEL
