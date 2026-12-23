@@ -191,7 +191,7 @@ public partial class Main : Node3D
         hud.AddChild(messages);
         hud.AddChild(gains);
         hud.AddChild(new AimHintPanel(blockInteractor.GetAimHint));
-        hud.AddChild(new GoalsPanel(_progression, _town.Trade, villagers, _timeOfDay));
+        hud.AddChild(new GoalsPanel(_progression, _town, villagers, _timeOfDay));
         blockInteractor.Said += messages.Say;
         blockInteractor.Collected += gains.Show;
         _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");
