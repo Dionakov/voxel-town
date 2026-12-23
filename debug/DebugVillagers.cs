@@ -36,9 +36,9 @@ public partial class DebugVillagers : Node
     private Vector3I? FindAimedCell()
     {
         Camera3D camera = Player.Camera;
-        VoxelRaycast.Hit hit = VoxelRaycast.Raycast(
+        VoxelRaycast.Hit? target = VoxelRaycast.Raycast(
             camera.GlobalPosition, -camera.GlobalBasis.Z, Reach, cell => World.IsSolid(cell) || World.IsWater(cell));
-        if (hit.NoHit)
+        if (target is not VoxelRaycast.Hit hit)
             return null;
         return World.IsWater(hit.Position) ? hit.Position : hit.GetNeighborPosition();
     }

@@ -10,7 +10,7 @@ public partial class BlockInteractor : Node
 {
     public static readonly ToolStats ToolHand = GD.Load<ToolStats>("res://items/tools/tool_hand.tres");
 
-    public event Action<VoxelRaycast.Hit>? TargetChanged;
+    public event Action<VoxelRaycast.Hit?>? TargetChanged;
     [Signal]
     public delegate void BreakProgressChangedEventHandler(Vector3I position, double progress, BlockType? blockType);
     [Signal]
@@ -26,7 +26,8 @@ public partial class BlockInteractor : Node
     /// <summary>The break button is held and the player can act, whether or not it aims at a block.</summary>
     public bool IsBreaking { get; set; }
 
-    private VoxelRaycast.Hit _target = VoxelRaycast.Hit.BuildNoHit();
+    /// <summary>Null when no block is in reach.</summary>
+    private VoxelRaycast.Hit? _target;
     private ItemCatalog _items = null!;
     private Villagers _villagers = null!;
     private readonly BlockBreaker _breaker = new();
@@ -51,16 +52,16 @@ public partial class BlockInteractor : Node
         UpdateTarget();
         bool canAct = Player.CanAct();
         IsBreaking = canAct && Input.IsActionPressed("break_block");
-        if (IsBreaking && !_target.NoHit)
+        if (IsBreaking && _target is VoxelRaycast.Hit target)
         {
-            Vector3I? nodeAnchor = World.FindNodeAnchor(_target.Position);
+            Vector3I? nodeAnchor = World.FindNodeAnchor(target.Position);
             if (nodeAnchor != null)
             {
                 MineNode(delta, nodeAnchor.Value);
             }
             else
             {
-                BreakBlock(delta);
+                BreakBlock(delta, target.Position);
             }
         }
         else
@@ -76,8 +77,8 @@ public partial class BlockInteractor : Node
     private void UpdateTarget()
     {
         Camera3D camera = Player.Camera;
-        VoxelRaycast.Hit target = VoxelRaycast.Raycast(camera.GlobalPosition, -camera.GlobalBasis.Z, Reach, World.IsTargetable);
-        if (!_target.Equals(target))
+        VoxelRaycast.Hit? target = VoxelRaycast.Raycast(camera.GlobalPosition, -camera.GlobalBasis.Z, Reach, World.IsTargetable);
+        if (_target != target)
         {
             _target = target;
             TargetChanged?.Invoke(target);
@@ -92,14 +93,14 @@ public partial class BlockInteractor : Node
         return item.Tool;
     }
 
-    private void BreakBlock(double delta)
+    private void BreakBlock(double delta, Vector3I position)
     {
         StopShakingBoulder();
-        BlockType blockType = BlockRegistry.GetType(World.GetBlock(_target.Position));
-        if (!_breaker.Update(delta, _target.Position, blockType, GetSelectedTool()))
+        BlockType blockType = BlockRegistry.GetType(World.GetBlock(position));
+        if (!_breaker.Update(delta, position, blockType, GetSelectedTool()))
             return;
         CollectDrops(blockType);
-        World.RemoveBlock(_target.Position);
+        World.RemoveBlock(position);
         _breaker.Reset();
     }
 
@@ -168,16 +169,16 @@ public partial class BlockInteractor : Node
 
     private void PlaceBlock()
     {
-        if (_target.NoHit)
+        if (_target is not VoxelRaycast.Hit hit)
             return;
         ItemDefinition? item = Player.SelectedItem();
         if (item == null || item.Block == null)
             return;
 
-        Vector3I target = _target.GetNeighborPosition();
-        if (BlockRegistry.GetType(World.GetBlock(_target.Position)).IsReplaceable)
+        Vector3I target = hit.GetNeighborPosition();
+        if (BlockRegistry.GetType(World.GetBlock(hit.Position)).IsReplaceable)
         {
-            target = _target.Position;
+            target = hit.Position;
         }
         if (Player.OverlapsBlock(target) || _villagers.OverlapsBlock(target))
             return;

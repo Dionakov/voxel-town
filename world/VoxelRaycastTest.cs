@@ -33,8 +33,7 @@ public partial class VoxelRaycastTest
     [DataPoint(nameof(HitsTheFaceItEntersCases))]
     public void HitsTheFaceItEnters(Vector3 start, Vector3 direction, Vector3I block, Vector3I normal)
     {
-        VoxelRaycast.Hit hit = RaycastTo(start, direction, block);
-        AssertThat(hit.NoHit).AppendFailureMessage("expected a hit").IsFalse();
+        VoxelRaycast.Hit hit = RaycastTo(start, direction, block)!.Value;
         AssertThat(hit.Position).IsEqual(block);
         AssertThat(hit.Normal).IsEqual(normal);
         AssertThat(hit.Distance).IsEqualApprox(DistanceToFace(start, direction, block, normal), Epsilon);
@@ -51,7 +50,7 @@ public partial class VoxelRaycastTest
     [DataPoint(nameof(MissesCases))]
     public void Misses(Vector3 start, Vector3 direction, Vector3I block)
     {
-        AssertThat(RaycastTo(start, direction, block).NoHit).IsTrue();
+        AssertThat(RaycastTo(start, direction, block) == null).IsTrue();
     }
 
     /// <summary>Checks the oracle itself against distances worked out by hand.</summary>
@@ -63,7 +62,7 @@ public partial class VoxelRaycastTest
         AssertThat(DistanceToFace(new Vector3(-0.9f, 0.5f, 0.5f), new Vector3(1, 0, 0), new Vector3I(4, 0, 0), new Vector3I(-1, 0, 0))).IsEqualApprox(4.9, Epsilon);
     }
 
-    private VoxelRaycast.Hit RaycastTo(Vector3 start, Vector3 direction, Vector3I block)
+    private VoxelRaycast.Hit? RaycastTo(Vector3 start, Vector3 direction, Vector3I block)
     {
         return VoxelRaycast.Raycast(start, direction, MaxDistance,
             position => position == block);
