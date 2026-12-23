@@ -23,6 +23,7 @@ public partial class DebugUi : CanvasLayer
 
     [Export]
     public Player Player { get; set; }
+    /// <summary>Null in the labs, which show chunks without a world.</summary>
     [Export]
     public World World { get; set; }
     [Export]
@@ -36,7 +37,10 @@ public partial class DebugUi : CanvasLayer
 
     public override void _Ready()
     {
-        World.JobStats += OnWorldJobStats;
+        if (World != null)
+        {
+            World.JobStats += OnWorldJobStats;
+        }
         UpdateText();
     }
 
@@ -54,8 +58,11 @@ public partial class DebugUi : CanvasLayer
         {
             _sunElevation = Rounding.RoundToInt(Mathf.RadToDeg(Mathf.Asin(SunAndMoon.GetSunElevation())));
         }
-        World.QueueStats queueStats = World.GetQueueStats();
-        _chunkJobs = $"{queueStats.Pending} pending, {queueStats.Running} running, {queueStats.WaitingToApply} to apply";
+        if (World != null)
+        {
+            World.QueueStats queueStats = World.GetQueueStats();
+            _chunkJobs = $"{queueStats.Pending} pending, {queueStats.Running} running, {queueStats.WaitingToApply} to apply";
+        }
         _selectedItem = DescribeSelectedItem();
         UpdateText();
     }
@@ -108,7 +115,7 @@ public partial class DebugUi : CanvasLayer
         {
             Visible = !Visible;
         }
-        else if (@event.IsActionPressed("debug_print_chunks"))
+        else if (@event.IsActionPressed("debug_print_chunks") && World != null)
         {
             PrintChunkCounts();
         }
@@ -124,7 +131,7 @@ public partial class DebugUi : CanvasLayer
 
     private string DescribeSelectedItem()
     {
-        ItemStack selectedStack = Player.Inventory != null ? Player.Inventory.GetSelected() : null;
+        ItemStack selectedStack = Player?.Inventory?.GetSelected();
         if (selectedStack == null)
             return "Empty";
         return $"{selectedStack.Item.DisplayName} x{selectedStack.Count}";
