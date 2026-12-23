@@ -179,8 +179,8 @@ public partial class Main : Node3D
         blockInteractor.VillagerUsed += screens.OnVillagerUsed;
         blockInteractor.TreeFelled += () => _progression.Report(Progression.FellTree);
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
-        DesignPlacer placer = new(World, Player, blockInteractor, _towns.First.Sites);
-        _ = new DesignScreens(GetNode<Screens>("Screens"), GetNode("HUD"), this, World, placer, _towns.First, _designs, Player, items, messages.Say);
+        DesignPlacer placer = new(World, Player, blockInteractor, _towns);
+        _ = new DesignScreens(GetNode<Screens>("Screens"), GetNode("HUD"), this, World, placer, _towns, _designs, Player, items, messages.Say);
         World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
     }
 
@@ -208,7 +208,7 @@ public partial class Main : Node3D
         hud.AddChild(messages);
         hud.AddChild(gains);
         hud.AddChild(new AimHintPanel(blockInteractor.GetAimHint));
-        hud.AddChild(new GoalsPanel(_progression, _towns.First, _timeOfDay));
+        hud.AddChild(new GoalsPanel(_progression, () => _towns.FindAt(WorldCoords.WorldToBlock(Player.Position)), _timeOfDay));
         blockInteractor.Said += messages.Say;
         blockInteractor.Collected += gains.Show;
         _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");

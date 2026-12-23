@@ -11,7 +11,7 @@ public partial class DesignsScreen : PanelScreen
     private const int IconSize = 32;
 
     private readonly DesignBook _designs;
-    private readonly Town _town;
+    private readonly Func<Town> _findTown;
     private readonly Inventory _inventory;
     private readonly ItemCatalog _items;
     private readonly Func<Building?> _findBuilding;
@@ -22,13 +22,16 @@ public partial class DesignsScreen : PanelScreen
     public event Action<Building>? CopyAsked;
     public event Action<BuildingDesign>? PlaceAsked;
 
+    private Town Town => _findTown();
+
     protected override string ToggleAction => "toggle_designs";
 
+    /// <param name="findTown">The one the player is in.</param>
     /// <param name="findBuilding">The one the player means.</param>
-    public DesignsScreen(DesignBook designs, Town town, Inventory inventory, ItemCatalog items, Func<Building?> findBuilding) : base(new Vector2(1000.0f, 540.0f))
+    public DesignsScreen(DesignBook designs, Func<Town> findTown, Inventory inventory, ItemCatalog items, Func<Building?> findBuilding) : base(new Vector2(1000.0f, 540.0f))
     {
         _designs = designs;
-        _town = town;
+        _findTown = findTown;
         _inventory = inventory;
         _items = items;
         _findBuilding = findBuilding;
@@ -95,15 +98,15 @@ public partial class DesignsScreen : PanelScreen
     private IEnumerable<Control> ListSites()
     {
         yield return Widgets.Text("Construction sites", color: Widgets.Muted);
-        if (_town.Sites.All.Count == 0)
+        if (Town.Sites.All.Count == 0)
         {
             yield return Widgets.Text("None. Choose a design and place it.", Widgets.SmallFontSize);
         }
-        else if (_town.Villagers.All.All(villager => villager.Worker.Job is not (Jobs.Builder or Jobs.Any)))
+        else if (Town.Villagers.All.All(villager => villager.Worker.Job is not (Jobs.Builder or Jobs.Any)))
         {
             yield return Wrapped($"Nobody builds yet. Press {KeyNames.Get("toggle_town")} and give somebody the job of builder.", Widgets.Bad);
         }
-        foreach (ConstructionSite site in _town.Sites.All)
+        foreach (ConstructionSite site in Town.Sites.All)
         {
             yield return CreateSiteRow(site);
         }
@@ -111,10 +114,10 @@ public partial class DesignsScreen : PanelScreen
 
     private Control CreateSiteRow(ConstructionSite site)
     {
-        IReadOnlyDictionary<ItemDefinition, int> missing = _town.Sites.CountMissing([site]);
+        IReadOnlyDictionary<ItemDefinition, int> missing = Town.Sites.CountMissing([site]);
         int total = site.Design.CountBlocks().Values.Sum();
         string toBring = string.Join(", ", missing
-            .Select(entry => (Item: entry.Key, Count: entry.Value - _town.Chests.CountOf(entry.Key) - _town.Villagers.All.Sum(villager => villager.Worker.Load.CountOf(entry.Key))))
+            .Select(entry => (Item: entry.Key, Count: entry.Value - Town.Chests.CountOf(entry.Key) - Town.Villagers.All.Sum(villager => villager.Worker.Load.CountOf(entry.Key))))
             .Where(entry => entry.Count > 0)
             .Select(entry => $"{entry.Count} {entry.Item.DisplayName.ToLower()}"));
         VBoxContainer texts = new();
@@ -123,7 +126,7 @@ public partial class DesignsScreen : PanelScreen
         texts.AddChild(toBring == "" ? Wrapped("The chests and the builders have everything", Widgets.Good) : Wrapped($"Not in the chests yet: {toBring}", Widgets.Bad));
         return new HBoxContainer().Row(texts.Expand(), Widgets.Button("Cancel", () =>
         {
-            _town.Sites.Cancel(site);
+            Town.Sites.Cancel(site);
             RefreshSoon();
         }));
     }
@@ -156,7 +159,7 @@ public partial class DesignsScreen : PanelScreen
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(Widgets.Text($"{count} {item.DisplayName}"));
-        texts.AddChild(Widgets.Text($"{_town.Chests.CountOf(item)} in the chests, {_inventory.CountOf(item)} in your bag", Widgets.SmallFontSize, Widgets.Muted));
+        texts.AddChild(Widgets.Text($"{Town.Chests.CountOf(item)} in the chests, {_inventory.CountOf(item)} in your bag", Widgets.SmallFontSize, Widgets.Muted));
         HBoxContainer row = new HBoxContainer().Row(Widgets.Icon(item.Icon, IconSize), texts.Expand());
         return MaterialChoice.IsMaterial(material)
             ? row.Row(Widgets.Button("<", () => Swap(chosen, material, -1)), Widgets.Button(">", () => Swap(chosen, material, 1)))
@@ -165,7 +168,7 @@ public partial class DesignsScreen : PanelScreen
 
     private void Swap(MaterialChoice chosen, BlockType material, int offset)
     {
-        IEnumerable<ItemDefinition> owned = _inventory.ListItems().Concat(_town.Chests.All.Values.SelectMany(chest => chest.Counts.Keys));
+        IEnumerable<ItemDefinition> owned = _inventory.ListItems().Concat(Town.Chests.All.Values.SelectMany(chest => chest.Counts.Keys));
         chosen.Change(material, offset, owned.Select(item => item.Block).OfType<BlockType>());
         RefreshSoon();
     }

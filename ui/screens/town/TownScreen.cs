@@ -7,14 +7,19 @@ namespace VoxelTown;
 public partial class TownScreen : PanelScreen
 {
     private readonly Town _town;
+    private readonly Func<bool> _isPlayerHere;
     private readonly TabContainer _tabs = new() { SizeFlagsVertical = SizeFlags.ExpandFill, TabFocusMode = FocusModeEnum.None };
 
     protected override string ToggleAction => "toggle_town";
 
-    public TownScreen(Town town, ItemCatalog items, Func<Vector3> getPlayerPosition, VillagerScreen villagerScreen, BuildingScreen buildingScreen)
+    protected override bool CanToggle => _isPlayerHere();
+
+    /// <param name="isPlayerHere">And not in another town.</param>
+    public TownScreen(Town town, ItemCatalog items, Func<Vector3> getPlayerPosition, Func<bool> isPlayerHere, VillagerScreen villagerScreen, BuildingScreen buildingScreen)
         : base(new Vector2(1060.0f, 580.0f))
     {
         _town = town;
+        _isPlayerHere = isPlayerHere;
         Workforce workforce = new(town.Villagers);
         WorkTab work = new(town.Goals, town.Production, workforce, items);
         CrewsTab crews = new(town.Crews, workforce);
@@ -38,7 +43,7 @@ public partial class TownScreen : PanelScreen
 
     protected override void Refresh()
     {
-        Title = $"Town  -  {Widgets.Count(_town.Villagers.Count, "villager")}, {Widgets.FormatToxels(_town.Trade.Toxels)}";
+        Title = $"{_town.Name}  -  {Widgets.Count(_town.Villagers.Count, "villager")}, {Widgets.FormatToxels(_town.Trade.Toxels)}";
         switch (_tabs.GetCurrentTabControl())
         {
             case WorkTab work:

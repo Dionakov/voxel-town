@@ -23,7 +23,7 @@ public class UseScreens
         _towns = towns;
         towns.ForEach(town =>
         {
-            TownScreens townScreens = new(screens, town, inventory, getPlayerPosition, items);
+            TownScreens townScreens = new(screens, town, inventory, getPlayerPosition, () => towns.FindAt(WorldCoords.WorldToBlock(getPlayerPosition())) == town, items);
             townScreens.Said += text => Said?.Invoke(text);
             _townScreens[town] = townScreens;
         });

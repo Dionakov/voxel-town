@@ -11,6 +11,7 @@ public class Town
     /// <summary>How far a town with a flag goes around it, in blocks.</summary>
     public const int Radius = 128;
 
+    public string Name { get; }
     /// <summary>The middle of its land. Null for the first town, which has all the land that no other town has.</summary>
     public Vector3I? Flag { get; }
     public Villagers Villagers { get; }
@@ -35,9 +36,10 @@ public class Town
     private readonly ItemCatalog _items;
 
     /// <param name="fixtures">The ones of this town.</param>
-    public Town(Country country, Fixtures fixtures, Villagers villagers, Vector3I? flag = null)
+    public Town(Country country, Fixtures fixtures, Villagers villagers, string name, Vector3I? flag = null)
     {
         (IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Rails rails, Purse purse, ItemCatalog items, Traits traits, PeopleMaker peopleMaker) = country;
+        Name = name;
         Flag = flag;
         Villagers = villagers;
         _items = items;

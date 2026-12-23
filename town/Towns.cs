@@ -16,6 +16,8 @@ public class Towns
     public IReadOnlyList<Town> All => _towns;
     public Town First => _towns[0];
 
+    private static readonly string[] Names = ["Home town", "Second town", "Third town", "Fourth town", "Fifth town"];
+
     private readonly List<Town> _towns = [];
     private readonly Country _country;
     private readonly Func<Villagers> _createVillagers;
@@ -31,7 +33,7 @@ public class Towns
         Rails = new Rails(Fixtures, position => FindAt(position).Chests.Find(position));
         _createVillagers = createVillagers;
         _country = new Country(blocks, grid, cell => isPlayerAt(cell) || IsAnybodyAt(cell), Rails, Purse, items, traits, peopleMaker);
-        _towns.Add(new Town(_country, Fixtures.CreatePart(position => !IsAroundFlag(position)), createVillagers()));
+        _towns.Add(new Town(_country, Fixtures.CreatePart(position => !IsAroundFlag(position)), createVillagers(), GetNextName()));
     }
 
     /// <summary>The town that this place belongs to.</summary>
@@ -49,13 +51,15 @@ public class Towns
     /// <summary>It takes over everything around its flag. Call its Start() once its villagers are there.</summary>
     public Town Add(Vector3I flag)
     {
-        Town town = new(_country, Fixtures.CreatePart(position => Town.IsAround(position, flag)), _createVillagers(), flag);
+        Town town = new(_country, Fixtures.CreatePart(position => Town.IsAround(position, flag)), _createVillagers(), GetNextName(), flag);
         TakeOver(town);
         _towns.Add(town);
         First.Fixtures.GiveUp(town.IsAroundFlag);
         Added?.Invoke(town);
         return town;
     }
+
+    private string GetNextName() => Names.ElementAtOrDefault(_towns.Count) ?? $"Town {_towns.Count + 1}";
 
     public NewTownsState GetNewTownsState() => new(_towns
         .Where(town => town.Flag != null)
