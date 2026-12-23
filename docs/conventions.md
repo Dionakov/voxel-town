@@ -50,9 +50,11 @@ res://
   items/               ItemDefinition, catalog, stacks, inventory
     data/              every ItemDefinition .tres (the catalog loads this folder)
     tools/  meshing/  icons/
+  navigation/          where one can stand, and finding a path across the blocks
+  villagers/           villagers: walking, strolling, their look
   player/              player, hand; cameras/, targeting/ (aimed-block outline)
   ui/                  hud/, screens/, theme/ (fonts, styles)
-  debug/               in-game debug tools (overlay, chunk outline, screenshot spots)
+  debug/               in-game debug tools (overlay, chunk outline, screenshot spots, adding villagers)
   dev/                 never runs in the game: labs/, benchmarks/, tests/ (whole-game tests),
                        playtest/ (scripted runs with screenshots and profiling)
   art_src/             art source files (ignored by Godot)
@@ -65,7 +67,7 @@ res://
 - **Game folders hold only the game.** Labs and benchmarks go in `dev/`, sources in `art_src/`.
 - **Create a folder when its first file arrives**, not before.
 
-Planned folders: `crafting/`, `building/` (rules, saved designs, construction sites), `navigation/` (pathfinding), `villagers/`, `town/`, `progression/` (tiers), `machines/`, `logistics/`.
+Planned folders: `crafting/`, `building/` (rules, saved designs, construction sites), `town/`, `progression/` (tiers), `machines/`, `logistics/`.
 
 ## Design decisions
 
