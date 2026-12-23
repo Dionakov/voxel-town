@@ -50,9 +50,17 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
   pays off in a crew of four or more.
 - The player chooses any villager as foreman. **Guess:** from 8 villagers. One person, one job still works.
 
-## 7. Later
+## 7. Minecarts
 
-- Minecarts on rails, a town map.
+- A minecart carries the goods of the chest beside it along rails to another chest. It replaces long walks and no job:
+  people still mine, and still load the chest by working near it.
+- The chest beside the minecart is where it loads, so there's no menu and no direction to choose.
+- **Guess:** it runs by itself, without fuel. The design wants later machines to need people to run or service them.
+- **Guess:** 60 goods at 6 blocks per second, so one line carries as much as five people with hand carts.
+
+## 8. Later
+
+- A town map.
 - A second town. The biggest step: distant towns keep their last steady rate, so step 1's counts come first.
 
 ## Left out on purpose

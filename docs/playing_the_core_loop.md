@@ -80,6 +80,14 @@ Tick `StartFresh` on the Main node for a new world each time.
    A foreman is one pair of hands less, so start with a crew of about four people.
 3. Your part is then the stock goals and the size of each crew. A job you choose by hand takes somebody out of their crew.
 
+## Rails and minecarts
+
+1. Finish the Comfort stage, or press N. Smiths make rails (1 iron and 1 plank for 4) and minecarts.
+2. Put a chest at the mine and the minecart beside it. The chest beside the minecart is the one it empties.
+3. Lay rails from the minecart to a rail beside a chest in town. They turn, and go up and down one block at a time.
+4. The minecart leaves by itself with up to 60 goods and comes back. Food and tools stay in the mine, for the miners.
+   Right click on its place beside the chest says what it does or needs.
+
 ## Small groups
 
 1. Have 8 villagers (V adds one), a Trade Spot, at least 2 free beds in homes, and 3 meals in the chests for each person.
@@ -115,8 +123,9 @@ game's rules and without debug keys. The three worlds gave nearly the same times
 | Smithy | 12 to 17 | The first iron, then a smith |
 | Wheels | 24 to 26 | Villagers and their homes |
 | Comfort | 17 to 21 | Furniture for 8 homes |
-| Crews | not measured to the end | Homes for 20 villagers |
-| **In all, without Crews** | **about 2 h 30** | |
+| Crews | 19 to 33 | Homes for 20 villagers |
+| Rails | not measured to the end | |
+| **In all, without the last two** | **about 2 h 30** | |
 
 The script never hesitates, looks around or gets lost, and it walks straight to ore that a player has to find
 first, so expect a person to need clearly longer. It chooses in the menus without opening them. It can't tell whether
@@ -156,7 +165,9 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | Crews | From 8 villagers | `VillagersNeeded` in `town/crews/Crews.cs` |
 | Jobs of each crew | Food; wood and building; mining and metal | `town/crews/data/` |
 | A foreman moves | One person every 5 seconds | `town/crews/Crews.cs` |
-| Stage goals | 3, 5, 8, 12, 15, then 20 villagers | `progression/data/` |
+| A minecart | 60 items, 6 blocks per second | `town/rails/Minecart.cs` |
+| Goods for rails and a minecart | 1 iron and 1 plank for 4 rails; 8 iron and 8 nails | `crafting/data/rail.tres` and `minecart.tres` |
+| Stage goals | 3, 5, 8, 12, 15, 20, then 25 villagers | `progression/data/` |
 
 ## Taken from drafts that aren't approved
 
@@ -167,11 +178,12 @@ No stage goal or price was changed after these games: no stage was far too slow 
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 4 seconds to grind or bake.
 - **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
   the seven traits, the smithy and all it makes, the water wheel, the cart, the lamp, the
-  cupboard, the rug, the small groups, the crews and what a foreman does, and every goal.
+  cupboard, the rug, the small groups, the crews and what a foreman does, the rails and minecarts, and every goal.
 
 ## Known limits
 
 - The light of a lamp goes through walls.
+- Minecarts drive through people and through each other, and only stop at the first chest on their way.
 - Furniture always faces the same way, also in a design that was turned.
 - Villagers sit beside their bed to sleep, and those without a tool swing an empty hand to work.
 - When there's no way to a workshop, villagers give up and the town screen says
