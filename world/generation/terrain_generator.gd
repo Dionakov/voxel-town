@@ -95,7 +95,10 @@ static func _count_air_above(top_height: int, chunk_start_y: int) -> int:
 ## Puts the bed and the water in one column of blocks. column_first_index: where the column,
 ## padding included, starts in blocks.
 static func _add_water(blocks: PackedByteArray, column_first_index: int, surface_height: int, chunk_start_y: int, bed_id: int) -> void:
-	var first_y: int = maxi(surface_height - 1, chunk_start_y - ChunkData.PAD_SIZE)
-	var last_y: int = mini(RiverCarver.WATER_LEVEL - 1, chunk_start_y + ChunkData.CHUNK_SIZE)
-	for y: int in range(first_y, last_y + 1):
-		blocks[column_first_index + y - chunk_start_y + ChunkData.PAD_SIZE] = bed_id if y < surface_height else BlockRegistry.WATER_ID
+	var bed_y: int = surface_height - 1
+	var top_water_y: int = RiverCarver.WATER_LEVEL - 1
+	var lowest_stored_y: int = chunk_start_y - ChunkData.PAD_SIZE
+	var highest_stored_y: int = lowest_stored_y + ChunkData.DATA_SIZE - 1
+	for y: int in range(maxi(bed_y, lowest_stored_y), mini(top_water_y, highest_stored_y) + 1):
+		var block_index: int = column_first_index + y - lowest_stored_y
+		blocks[block_index] = bed_id if y == bed_y else BlockRegistry.WATER_ID
