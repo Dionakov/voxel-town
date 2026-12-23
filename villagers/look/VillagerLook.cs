@@ -12,6 +12,7 @@ public partial class VillagerLook : Node3D
     private const string WorkAnimation = "interact-right";
     private const string RestAnimation = "sit";
     private const double BlendSeconds = 0.15;
+    private const string HandPart = "arm-right";
     private const float TurnSpeed = 10.0f;
 
     [Export]
@@ -20,6 +21,7 @@ public partial class VillagerLook : Node3D
     // Kept here, because asking the engine creates objects on every tick: the garbage collector then stops the game.
     private AnimationPlayer? _animations;
     private string _animation = "";
+    private MeshInstance3D? _held;
 
     public void Wear(VillagerSkin skin)
     {
@@ -27,6 +29,18 @@ public partial class VillagerLook : Node3D
         {
             part.MaterialOverride = skin.Material;
         }
+    }
+
+    /// <summary>Shown in the right hand.</summary>
+    /// <param name="mesh">Null for an empty hand.</param>
+    public void Hold(Mesh? mesh)
+    {
+        if (_held == null)
+        {
+            _held = new MeshInstance3D { Position = new Vector3(-0.2f, -0.95f, 0.35f), RotationDegrees = new Vector3(0.0f, -90.0f, 0.0f) };
+            Model.FindChild(HandPart, owned: false).AddChild(_held);
+        }
+        _held.Mesh = mesh;
     }
 
     public void Stand() => Play(IdleAnimation);
