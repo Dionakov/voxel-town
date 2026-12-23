@@ -23,6 +23,7 @@ fractal_octaves = 1
 
 [resource]
 script = ExtResource("2_gjq7k")
+sky_tint = Color(1, 0.82, 0.55, 0.45)
 air_effect = ExtResource("air")
 id = 2
 landform = 3

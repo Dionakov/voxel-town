@@ -20,6 +20,7 @@ fractal_octaves = 4
 
 [resource]
 script = ExtResource("1_biome_definition")
+sky_tint = Color(0.92, 0.96, 1, 0.5)
 air_effect = ExtResource("air")
 id = 9
 landform = 2
