@@ -116,7 +116,7 @@ public class ChunkStreamer
                 if (entry == null)
                 {
                     entry = _map.Add(chunkPosition);
-                    _queue.GenerateAndMeshChunk(entry, _generator, _map.GetEditsAround(chunkPosition));
+                    _queue.GenerateAndMeshChunk(entry, _generator, _map.Edits);
                 }
                 if (entry.QueuedJob != null)
                 {

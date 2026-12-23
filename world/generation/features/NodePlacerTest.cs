@@ -289,15 +289,12 @@ public partial class NodePlacerTest
     {
         NodePlan node = Placer(42).GetStarters()[0];
         Vector3I chunkPosition = WorldCoords.BlockToChunk(node.Anchor);
-        ChunkData data = new TerrainGenerator(42, TestContent.World).Generate(chunkPosition).Duplicate();
         Vector3I onNode = WorldCoords.BlockToLocal(node.Anchor);
         Vector3I beside = new Vector3I(Mathf.PosMod(onNode.X + 8, 16), onNode.Y, onNode.Z);
-        Dictionary<int, BlockId> edits = new()
-        {
-            [ChunkMap.LocalToEditIndex(onNode)] = BlockId.Air,
-            [ChunkMap.LocalToEditIndex(beside)] = BlockId.Log,
-        };
-        ChunkMap.ApplyEdits(data, new Dictionary<Vector3I, Dictionary<int, BlockId>> { [Vector3I.Zero] = edits });
+        WorldEdits edits = WorldEdits.None
+            .With(chunkPosition, onNode, BlockId.Air)
+            .With(chunkPosition, beside, BlockId.Log);
+        ChunkData data = edits.ApplyTo(new TerrainGenerator(42, TestContent.World).Generate(chunkPosition), chunkPosition);
         AssertThat(data.GetBlock(onNode)).IsEqual(node.BlockId);
         AssertThat(data.GetBlock(beside)).IsEqual(BlockId.Log);
     }

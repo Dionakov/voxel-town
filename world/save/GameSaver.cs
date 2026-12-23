@@ -8,7 +8,7 @@ namespace VoxelTown;
 public class GameSaver(WorldSave save, World world, Player player, IReadOnlyDictionary<string, ISavedPart> parts)
 {
     /// <summary>What tells that there's something new to save.</summary>
-    private readonly record struct Progress(int EditRevision, int InventoryRevision, Vector3 PlayerPosition);
+    private readonly record struct Progress(WorldEdits Edits, int InventoryRevision, Vector3 PlayerPosition);
 
     private const float MinBlocksMoved = 1.0f;
 
@@ -40,7 +40,7 @@ public class GameSaver(WorldSave save, World world, Player player, IReadOnlyDict
         }
         WorldSave.State state = new();
         state.TerrainSeed = world.TerrainSeed;
-        state.Edits = world.GetEdits();
+        state.Edits = world.Edits;
         foreach ((string sectionName, ISavedPart part) in parts)
         {
             state.Sections[sectionName] = part.ExportData();
@@ -64,11 +64,11 @@ public class GameSaver(WorldSave save, World world, Player player, IReadOnlyDict
         if (_saved is not Progress saved)
             return true;
         Progress current = GetProgress();
-        return current.EditRevision != saved.EditRevision
+        return current.Edits != saved.Edits
             || current.InventoryRevision != saved.InventoryRevision
             || current.PlayerPosition.DistanceTo(saved.PlayerPosition) > MinBlocksMoved;
     }
 
     private Progress GetProgress() =>
-        new(world.GetEditRevision(), player.Inventory.GetRevision(), player.Position);
+        new(world.Edits, player.Inventory.GetRevision(), player.Position);
 }

@@ -121,7 +121,7 @@ public partial class Main : Node3D
         _saver = new GameSaver(save, World, Player, savedParts) { IsEnabled = !hasSave || state != null };
         if (state == null)
         {
-            World.Setup(NewWorldSeed != 0 ? NewWorldSeed : (int)GD.Randi(), [], content);
+            World.Setup(NewWorldSeed != 0 ? NewWorldSeed : (int)GD.Randi(), WorldEdits.None, content);
             _spawnPosition = World.GetSpawnPosition(SpawnColumn);
             Player.Respawn(_spawnPosition);
             GD.Print($"New world '{WorldName}', seed {World.TerrainSeed}");
@@ -135,7 +135,7 @@ public partial class Main : Node3D
         World.Setup(state.TerrainSeed, state.Edits, content);
         _spawnPosition = World.GetSpawnPosition(SpawnColumn);
         _saver.Restore(state);
-        GD.Print($"Loaded world '{WorldName}', seed {state.TerrainSeed}, {state.Edits.Count} edited chunks");
+        GD.Print($"Loaded world '{WorldName}', seed {state.TerrainSeed}, {state.Edits.Chunks.Count} edited chunks");
     }
 
     /// <summary>Standing inside a solid block means an edit didn't come back: say so, and lift the player.</summary>

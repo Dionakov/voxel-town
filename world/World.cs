@@ -112,18 +112,15 @@ public partial class World : Node3D
     }
 
     /// <summary>Call once, before Start(), GetSpawnPosition() and GetBiome().</summary>
-    public void Setup(int newTerrainSeed, Dictionary<Vector3I, Dictionary<int, BlockId>> edits, WorldContent content)
+    public void Setup(int newTerrainSeed, WorldEdits edits, WorldContent content)
     {
         TerrainSeed = newTerrainSeed;
         TerrainGenerator = new TerrainGenerator(TerrainSeed, content);
-        _map.SetEdits(edits);
+        _map.Edits = edits;
         _streamer = new ChunkStreamer(_map, _queue, TerrainGenerator, LoadRadius, LoadRadius + UnloadRadiusDelta, WorldHeight, LookDirectionWeight);
     }
 
-    /// <summary>For saving. Don't modify it.</summary>
-    public Dictionary<Vector3I, Dictionary<int, BlockId>> GetEdits() => _map.GetEdits();
-
-    public int GetEditRevision() => _map.GetEditRevision();
+    public WorldEdits Edits => _map.Edits;
 
     /// <summary>Behind the loading screen, so the first scan isn't spread over frames.</summary>
     public void Start(Vector3I focusBlockPosition)

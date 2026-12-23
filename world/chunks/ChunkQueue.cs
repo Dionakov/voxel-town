@@ -34,9 +34,9 @@ public class ChunkQueue
     private double _statsWindowLeftSeconds = StatsWindowSeconds;
     private readonly List<ChunkJob> _completedInWindow = [];
 
-    public void GenerateAndMeshChunk(ChunkEntry chunk, TerrainGenerator terrainGenerator, Dictionary<Vector3I, Dictionary<int, BlockId>> editsAround)
+    public void GenerateAndMeshChunk(ChunkEntry chunk, TerrainGenerator terrainGenerator, WorldEdits edits)
     {
-        ChunkJob job = new ChunkJob.GenerateAndMesh(chunk, terrainGenerator, editsAround) { ArtificialDelayMs = ArtificialDelayMs };
+        ChunkJob job = new ChunkJob.GenerateAndMesh(chunk, terrainGenerator, edits) { ArtificialDelayMs = ArtificialDelayMs };
         chunk.QueuedJob = job;
         _pendingJobs.Add(job);
     }

@@ -9,7 +9,8 @@ namespace VoxelTown;
 /// Knows the save files and their formats; nothing else does. One folder per world:
 /// - world.json: seed, block palette, and one section per saved system. JSON: readable when
 /// something's wrong.
-/// - edits.bin: the edit store (ChunkMap), with FileAccess.store_var(). Never objects.
+/// - edits.bin: the WorldEdits, with FileAccess.store_var(): chunk position -> {block index -> block id}.
+/// Never objects.
 /// The world is the generator plus the edits: chunks are never saved.
 /// </summary>
 public class WorldSave
@@ -23,8 +24,7 @@ public class WorldSave
     public class State
     {
         public int TerrainSeed { get; set; }
-        /// <summary>Chunk position -> {edit index -> block id}, see ChunkMap.</summary>
-        public Dictionary<Vector3I, Dictionary<int, BlockId>> Edits { get; set; } = [];
+        public WorldEdits Edits { get; set; } = WorldEdits.None;
         /// <summary>Section name -> what that system's ExportData() returned: plain data only.</summary>
         public Dictionary<string, Godot.Collections.Dictionary> Sections { get; set; } = [];
     }
@@ -71,7 +71,7 @@ public class WorldSave
         if (!WriteSafely(editsPath, file => file.StoreVar(ToGodotDictionary(state.Edits))))
             return false;
 
-        GD.Print($"Saved world in {((long)Time.GetTicksUsec() - startUsec) / 1000.0:F2} ms: {WorldFile} {GetFileSize(worldPath)} B, {EditsFile} {GetFileSize(editsPath)} B ({state.Edits.Count} edited chunks)");
+        GD.Print($"Saved world in {((long)Time.GetTicksUsec() - startUsec) / 1000.0:F2} ms: {WorldFile} {GetFileSize(worldPath)} B, {EditsFile} {GetFileSize(editsPath)} B ({state.Edits.Chunks.Count} edited chunks)");
         return true;
     }
 
@@ -125,7 +125,7 @@ public class WorldSave
     }
 
     /// <summary>Saved id -> current id, by name. A block that no longer exists becomes air.</summary>
-    private static Dictionary<Vector3I, Dictionary<int, BlockId>> RemapEdits(Godot.Collections.Dictionary savedEdits, Godot.Collections.Array savedBlockNames)
+    private static WorldEdits RemapEdits(Godot.Collections.Dictionary savedEdits, Godot.Collections.Array savedBlockNames)
     {
         Dictionary<string, BlockId> currentIdByName = [];
         foreach (BlockType type in BlockRegistry.BlockTypes)
@@ -142,35 +142,44 @@ public class WorldSave
             currentIds.Add(currentIdByName.GetValueOrDefault(savedName, BlockId.Air));
         }
 
-        Dictionary<Vector3I, Dictionary<int, BlockId>> edits = [];
+        Dictionary<Vector3I, ChunkEdits> edits = [];
         foreach (Vector3I chunkPosition in savedEdits.Keys)
         {
             Godot.Collections.Dictionary savedChunkEdits = (Godot.Collections.Dictionary)savedEdits[chunkPosition];
-            Dictionary<int, BlockId> chunkEdits = [];
+            Dictionary<Vector3I, BlockId> blocks = [];
             foreach (int index in savedChunkEdits.Keys)
             {
                 int savedId = (int)savedChunkEdits[index];
-                chunkEdits[index] = savedId < currentIds.Count ? currentIds[savedId] : BlockId.Air;
+                blocks[FromSavedIndex(index)] = savedId < currentIds.Count ? currentIds[savedId] : BlockId.Air;
             }
-            edits[chunkPosition] = chunkEdits;
+            edits[chunkPosition] = ChunkEdits.From(blocks);
         }
-        return edits;
+        return WorldEdits.From(edits);
     }
 
-    private static Godot.Collections.Dictionary ToGodotDictionary(Dictionary<Vector3I, Dictionary<int, BlockId>> edits)
+    private static Godot.Collections.Dictionary ToGodotDictionary(WorldEdits edits)
     {
         Godot.Collections.Dictionary saved = [];
-        foreach ((Vector3I chunkPosition, Dictionary<int, BlockId> chunkEdits) in edits)
+        foreach ((Vector3I chunkPosition, ChunkEdits chunkEdits) in edits.Chunks)
         {
             Godot.Collections.Dictionary savedChunkEdits = [];
-            foreach ((int index, BlockId blockId) in chunkEdits)
+            foreach ((Vector3I localPosition, BlockId blockId) in chunkEdits.Blocks)
             {
-                savedChunkEdits[index] = (int)blockId.Value;
+                savedChunkEdits[ToSavedIndex(localPosition)] = (int)blockId.Value;
             }
             saved[chunkPosition] = savedChunkEdits;
         }
         return saved;
     }
+
+    /// <summary>0..4095 over the 16³ chunk. Not ChunkData.CoordsToIndex(), which counts the padding too.</summary>
+    private static int ToSavedIndex(Vector3I localPosition) =>
+        localPosition.Y + localPosition.X * ChunkData.ChunkSize + localPosition.Z * ChunkData.ChunkSize * ChunkData.ChunkSize;
+
+    private static Vector3I FromSavedIndex(int index) => new(
+        index / ChunkData.ChunkSize % ChunkData.ChunkSize,
+        index % ChunkData.ChunkSize,
+        index / (ChunkData.ChunkSize * ChunkData.ChunkSize));
 
     private static List<string> GetBlockNames()
     {
