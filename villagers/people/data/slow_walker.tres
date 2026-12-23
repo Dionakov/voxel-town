@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Trait" format=3]
+
+[ext_resource type="Script" path="res://villagers/people/Trait.cs" id="1_trait"]
+
+[resource]
+script = ExtResource("1_trait")
+Name = "Slow walker"
+Description = "Walks at two thirds of the usual speed."
+Kind = 1
+Cost = 750
+WalkSpeedRatio = 0.67

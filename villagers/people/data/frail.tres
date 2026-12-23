@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Trait" format=3]
+
+[ext_resource type="Script" path="res://villagers/people/Trait.cs" id="1_trait"]
+
+[resource]
+script = ExtResource("1_trait")
+Name = "Frail"
+Description = "Carries 4 items instead of 8."
+Kind = 1
+Cost = 750
+CarryCapacity = 4
