@@ -50,9 +50,12 @@ func _get_cell(column: Vector2i) -> Vector2i:
 func _plan(cell: Vector2i) -> TreePlan:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash(Vector3i(cell.x, cell.y, _seed))
+	# Every roll is made, tree or not: the draws must not shift from one cell to the next.
 	var roll: float = rng.randf()
 	var offset_x: int = rng.randi_range(0, CELL_SIZE - 1)
 	var offset_z: int = rng.randi_range(0, CELL_SIZE - 1)
+	var species_roll: int = rng.randi()
+	var height_roll: float = rng.randf()
 
 	var column: Vector2i = cell * CELL_SIZE + Vector2i(offset_x, offset_z)
 	var biome: BiomeDefinition = _shape.get_biome(column.x, column.y)
@@ -61,8 +64,9 @@ func _plan(cell: Vector2i) -> TreePlan:
 	var base: Vector3i = Vector3i(column.x, _shape.get_surface_height(column.x, column.y), column.y)
 	if base.y <= Terrain.WATER_LEVEL or not biome.allows_tree_at(base.y):
 		return null
-	var species: TreeSpecies = biome.tree_species
-	return TreePlan.new(base, species, rng.randi_range(species.min_trunk_height, species.max_trunk_height))
+	var species: TreeSpecies = biome.tree_species[species_roll % biome.tree_species.size()]
+	var trunk_height: int = roundi(lerpf(species.min_trunk_height, species.max_trunk_height, height_roll))
+	return TreePlan.new(base, species, trunk_height)
 
 func _is_near_node(tree: TreePlan, nearby_nodes: Array[NodePlacer.NodePlan]) -> bool:
 	for node: NodePlacer.NodePlan in nearby_nodes:
