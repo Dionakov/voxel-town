@@ -30,7 +30,7 @@ Words used everywhere:
 | Padding | One extra block on every side of a chunk (18×18×18 stored), so a chunk can tell which of its faces are hidden without asking its neighbor |
 | Surface height | The y of the first air block. The top ground block is one lower |
 | Noise | A smooth random function of x and z, from about -1 to 1. `frequency` sets how fast it changes |
-| Cell | A square of the world that holds at most one of something: a tree, a node, a cave, a landmark |
+| Cell | A square of the world that holds at most one of something: a tree, a node, a landmark |
 
 The numbers that shape the terrain (heights, biome borders, rivers, lakes, ravines) are all in
 `Terrain`.

@@ -24,7 +24,7 @@ that a growing town needs outposts, roads and trade.
 | Desert | Sand, limestone, oases, pyramids | Wood, water, farmland | Glass |
 | Red canyon | Red rock, terracotta | Wood, farmland | Copper, bricks |
 | Mesa | Terraces of red rock, spires | Wood, water | Gold |
-| Volcanic land | Basalt, magma, magma chambers | Wood, farmland, water | Heat for smelting |
+| Volcanic land | Basalt, magma | Wood, farmland, water | Heat for smelting |
 | Snowfield | Snow, ice, hot springs | Farmland, wood | Ice for storing food |
 | Snowy forest | Wood in the cold | Farmland | Furs |
 | Ice peaks | Ice, hot springs, mines | Nearly everything | Crystals |
