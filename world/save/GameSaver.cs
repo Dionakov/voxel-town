@@ -5,10 +5,10 @@ namespace VoxelTown;
 
 /// <summary>Gathers what every system wants to keep and writes it to the world's save.</summary>
 /// <param name="parts">Each part saves its own section of the world file, under this name.</param>
-public class GameSaver(WorldSave save, World world, Player player, IReadOnlyDictionary<string, ISavedPart> parts)
+public class GameSaver(WorldSave save, World world, Player player, Villagers villagers, IReadOnlyDictionary<string, ISavedPart> parts)
 {
     /// <summary>What tells that there's something new to save.</summary>
-    private readonly record struct Progress(int EditRevision, int InventoryRevision, Vector3 PlayerPosition);
+    private readonly record struct Progress(int EditRevision, int InventoryRevision, int VillagersRevision, Vector3 PlayerPosition);
 
     private const float MinBlocksMoved = 1.0f;
 
@@ -66,9 +66,10 @@ public class GameSaver(WorldSave save, World world, Player player, IReadOnlyDict
         Progress current = GetProgress();
         return current.EditRevision != saved.EditRevision
             || current.InventoryRevision != saved.InventoryRevision
+            || current.VillagersRevision != saved.VillagersRevision
             || current.PlayerPosition.DistanceTo(saved.PlayerPosition) > MinBlocksMoved;
     }
 
     private Progress GetProgress() =>
-        new(world.GetEditRevision(), player.Inventory.GetRevision(), player.Position);
+        new(world.GetEditRevision(), player.Inventory.GetRevision(), villagers.Revision, player.Position);
 }

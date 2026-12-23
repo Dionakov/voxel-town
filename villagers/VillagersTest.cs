@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
 using Godot;
@@ -13,14 +15,13 @@ public partial class VillagersTest
     private static readonly Vector3I FarAway = new(30, 1, 0);
 
     private Villagers _villagers;
-    private bool _isLoaded;
+    private Func<Vector3I, bool> _isLoaded;
 
     [BeforeTest]
     public void BeforeTest()
     {
-        _isLoaded = true;
-        _villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-        _villagers.Setup(new WalkGrid(cell => cell.Y == 0, _ => false), _ => _isLoaded);
+        _isLoaded = _ => true;
+        _villagers = CreateEmptyWorld();
         foreach (int z in Enumerable.Range(0, CrowdSize))
         {
             _villagers.Add(new Vector3I(0, 1, z));
@@ -44,11 +45,73 @@ public partial class VillagersTest
     [TestCase]
     public void VillagersWaitWhileTheirChunkIsNotLoaded()
     {
-        _isLoaded = false;
+        _isLoaded = _ => false;
         _villagers.SendAllTo(FarAway);
         TickFor(seconds: 1.0);
         AssertThat(_villagers.GetChildren().OfType<Villager>().All(villager => villager.Cell.X == 0)).IsTrue();
     }
+
+    [TestCase]
+    public void SavedVillagersGoOnWithTheirOrder()
+    {
+        _villagers.SendAllTo(FarAway);
+        TickFor(seconds: 2.0);
+        Villagers loaded = SaveAndLoad(_villagers.ExportData());
+        AssertThat(ListStates(loaded).SequenceEqual(ListStates(_villagers))).IsTrue();
+        AssertThat(ListStates(loaded).All(state => state.Destination == FarAway && state.Cell.X > 0)).IsTrue();
+        loaded.Free();
+    }
+
+    [TestCase]
+    public void UnreadableVillagersAreSkipped()
+    {
+        Godot.Collections.Dictionary data = _villagers.ExportData();
+        data["list"].AsGodotArray().Add("garbage");
+        data["list"].AsGodotArray().Add(new Godot.Collections.Dictionary { ["cell"] = "garbage" });
+        Villagers loaded = SaveAndLoad(data);
+        AssertThat(loaded.Count).IsEqual(CrowdSize);
+        loaded.Free();
+    }
+
+    [TestCase]
+    public void OrdersAreWorthSavingAndStrollsAreNot()
+    {
+        int revision = _villagers.Revision;
+        TickFor(seconds: 1.0);
+        AssertThat(_villagers.Revision).IsEqual(revision);
+        _villagers.SendAllTo(FarAway);
+        AssertThat(_villagers.Revision).IsNotEqual(revision);
+    }
+
+    [TestCase]
+    public void AnOrderWaitsUntilItsDestinationIsLoaded()
+    {
+        _isLoaded = cell => cell.X < 16;
+        _villagers.SendAllTo(FarAway);
+        TickFor(seconds: 1.0);
+        AssertThat(ListStates(_villagers).All(state => state.Destination == FarAway && state.Cell.X == 0)).IsTrue();
+        _isLoaded = _ => true;
+        TickFor(seconds: 5.0);
+        AssertThat(ListStates(_villagers).All(state => state.Cell.X > 10)).IsTrue();
+    }
+
+    private Villagers CreateEmptyWorld()
+    {
+        Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
+        villagers.Setup(new WalkGrid(cell => cell.Y == 0, _ => false), cell => _isLoaded(cell));
+        return villagers;
+    }
+
+    /// <summary>Through JSON, like the world's save.</summary>
+    private Villagers SaveAndLoad(Godot.Collections.Dictionary data)
+    {
+        Villagers loaded = CreateEmptyWorld();
+        loaded.ImportData(Json.ParseString(Json.Stringify(data)).AsGodotDictionary());
+        return loaded;
+    }
+
+    private static List<VillagerState> ListStates(Villagers villagers) =>
+        villagers.GetChildren().OfType<Villager>().Select(villager => villager.GetState()).ToList();
 
     private void TickFor(double seconds)
     {
