@@ -106,6 +106,7 @@ Tick `StartFresh` on the Main node for a new world each time.
 | Items in a cart | 16 more | `CartCapacity` in `items/data/hand_cart.tres` |
 | Rest after a night in a comfortable home | 150 instead of 100 | `villagers/work/Needs.cs` |
 | Light of a lamp | 7 blocks around | `blocks/fixtures/Lamps.cs` |
+| Small groups | Every 10 minutes, 2 to 4 people, from 8 villagers, with 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
 | Goods for one iron | 2 iron ore, 1 coal | `crafting/data/iron.tres` |
 | Stage goals | 3, 5, 8, 12, then 15 villagers | `progression/data/` |
 
