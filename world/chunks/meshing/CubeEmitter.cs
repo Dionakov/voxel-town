@@ -1,9 +1,10 @@
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
 /// <summary>Block faces with ambient occlusion. UV2: x = texture layer, y = AO level (0..3).</summary>
-public class CubeEmitter : SurfaceEmitter
+public class CubeEmitter(byte[] blocks) : SurfaceEmitter
 {
     /// <summary>
     /// Debug (chunk lab): false = always split quads along the same diagonal.
@@ -11,27 +12,30 @@ public class CubeEmitter : SurfaceEmitter
     /// </summary>
     public static bool QuadFlipEnabled { get; set; } = true;
 
-    private byte[] _blocks = [];
+    /// <summary>
+    /// Two leaf blocks side by side share one face instead of two: the canopy still looks full, with
+    /// half the triangles inside it.
+    /// </summary>
+    private static readonly bool[] IsFaceDrawnInsideLeaves = Enumerable.Range(0, CubeFaces.Count)
+        .Select(face => (BlockFace)face is BlockFace.Top or BlockFace.Front or BlockFace.Left)
+        .ToArray();
 
-    public CubeEmitter(byte[] blocks)
+    public void AddBlock(Vector3I local, int blockId)
     {
-        _blocks = blocks;
+        int index = ChunkData.CoordsToIndex(local);
+        for (int face = 0; face < CubeFaces.Count; face++)
+        {
+            int neighborId = blocks[index + ChunkMesher.NeighborOffsets[face]];
+            bool isInsideLeaves = neighborId == blockId;
+            if (BlockRegistry.IsOpaque(neighborId) || (isInsideLeaves && !IsFaceDrawnInsideLeaves[face]))
+                continue;
+            AddFace(local, face, BlockRegistry.GetFaceLayer(blockId, face), FaceAo.GetLevels(blocks, index, face));
+        }
     }
 
-    /// <summary>blockOrigin: local position of the block, index: its index in ChunkData.blocks.</summary>
-    public void AddFace(Vector3 blockOrigin, int index, int face, int layer)
+    private void AddFace(Vector3 blockOrigin, int face, int layer, int[] aoLevels)
     {
-        int[] aoLevels = FaceAo.GetLevels(_blocks, index, face);
-
-        // Cut along the diagonal whose corners look most alike, so a dark corner doesn't bleed
-        // along the diagonal.
-        int[] triangles = CubeFaces.TrianglesDiagonal02;
-        if (QuadFlipEnabled && aoLevels[1] + aoLevels[3] > aoLevels[0] + aoLevels[2])
-        {
-            triangles = CubeFaces.TrianglesDiagonal13;
-        }
-
-        foreach (int corner in triangles)
+        foreach (int corner in PickTriangles(aoLevels))
         {
             AddVertex(
                 blockOrigin + CubeFaces.CornerPositions[face][corner],
@@ -40,4 +44,13 @@ public class CubeEmitter : SurfaceEmitter
                 new Vector2(layer, aoLevels[corner]));
         }
     }
+
+    /// <summary>
+    /// Cut along the diagonal whose corners look most alike, so a dark corner doesn't bleed along the
+    /// diagonal.
+    /// </summary>
+    private static int[] PickTriangles(int[] aoLevels) =>
+        QuadFlipEnabled && aoLevels[1] + aoLevels[3] > aoLevels[0] + aoLevels[2]
+            ? CubeFaces.TrianglesDiagonal13
+            : CubeFaces.TrianglesDiagonal02;
 }
