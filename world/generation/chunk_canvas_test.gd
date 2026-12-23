@@ -59,3 +59,13 @@ func test_dig_leaves_air_and_counts_it_but_keeps_resource_nodes() -> void:
 	_canvas.force_put(INSIDE, BlockRegistry.NODE_FILLER_ID)
 	_canvas.dig(INSIDE)
 	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.NODE_FILLER_ID)
+
+func test_replace_writes_blocks_or_air_but_keeps_resource_nodes() -> void:
+	_canvas.replace(INSIDE, BlockRegistry.STONE_ID)
+	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.STONE_ID)
+	_canvas.replace(INSIDE, BlockRegistry.AIR_ID)
+	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.AIR_ID)
+	assert_int(_canvas.air_count).is_equal(ChunkData.CHUNK_BLOCK_COUNT)
+	_canvas.force_put(INSIDE, BlockRegistry.NODE_FILLER_ID)
+	_canvas.replace(INSIDE, BlockRegistry.STONE_ID)
+	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.NODE_FILLER_ID)
