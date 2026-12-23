@@ -1,0 +1,94 @@
+# The core loop: design decisions
+
+Edit freely. This is the first rough version of the whole loop, made to be played and changed. The approved
+design is in Notion ("Game concept", "The first hour"); this file says how the first version fills its gaps.
+**Guess** marks what nobody has approved yet. Numbers live in `.tres` files, not here, unless they explain a choice.
+
+## The loop
+
+1. Fell trees, eat an apple, craft planks and a carpentry bench.
+2. Build a home, block by block.
+3. Build a Trade Spot, sell goods, and recruit a villager who has a home waiting.
+4. Put down a chest, give the villager a job, and set how much of each good the town should keep.
+5. Recruit more people. When the camp's wants are met, wheat, the mill and the bakery unlock.
+6. Lay out farm, mill and bakery so that bread keeps up with the town.
+
+A list of goals on the screen leads through these steps. Finishing a stage unlocks the recipes of the next one.
+
+## Gathering
+
+- Breaking any log of a tree fells the whole tree. It takes as long as breaking its logs one by one.
+- A tree is a group of joined logs that touches leaves. **Guess:** at least 5 leaves, so a log wall is not a tree.
+- A felled tree gives its logs, 4 fiber, 1 or 2 seeds and sometimes an apple. It doesn't grow back.
+- A seed planted on grass or dirt grows into a tree. **Guess:** in 15 minutes, a third of a day, to be seen in one sitting.
+- Right-click picks apples from an apple tree. **Guess:** they grow back in 10 minutes.
+- The player gets hungry. Apples and bread help. Empty hunger only slows the player (**guess**), and never kills.
+
+## Crafting
+
+- The bag shows the recipes. Those that need a bench or another station work when one is within reach.
+- **Guess:** the player crafts at once, without waiting. Villagers take the recipe's time.
+- Recipes and amounts come from the Trade Spot economy draft.
+
+## Buildings
+
+- A building is a room the player built around one special block, which decides its type.
+- A room is closed: walls, a roof, and a floor that isn't bare ground. Doors and glass count as walls.
+- Doors open by themselves for anyone. Nobody has to click them, and villagers never get locked in.
+
+| Building | Special block | Also needs |
+|---|---|---|
+| Home | Bed | Door, table, chair |
+| Trade Spot | Trade counter | Door |
+| Mill | Millstone | Door |
+| Bakery | Oven | Door |
+
+- Right-click on the special block shows which rules are met.
+- **Guess:** a home sleeps one person per bed. The player can take one as their own, which moves the respawn point.
+- **Guess:** a bench, a chest and fields need no building.
+
+## Trading and recruiting
+
+- The Trade Spot buys from the player's bag, in Toxels. Each sale lowers the price of that item; prices recover with time.
+- Three people are for hire at a time. An ordinary one costs 1,000, one with a drawback 750, one with a talent 1,500.
+- Recruiting needs a free bed in a valid home.
+
+## Villagers at work
+
+- Chests hold the town's stock. A villager takes from and brings to the nearest chest that will do.
+- The town has a list of tasks, each with a goal: keep this much in stock. The player changes the goals.
+- Each villager has one job, or helps everywhere. They do the first task of their job that is below its goal.
+
+| Job | Tasks |
+|---|---|
+| Woodcutter | Fell trees and replant them |
+| Gatherer | Pick apples |
+| Miner | Mine a resource node |
+| Carpenter | Make planks and cut stone at a bench |
+| Farmer | Harvest ripe wheat and sow it again |
+| Miller | Grind flour in a mill |
+| Baker | Bake bread in a bakery |
+
+- **Guess:** they work within 48 blocks of a chest, and carry 8 items.
+- A villager without work says why, in the town screen and over their head: no chest, no ripe wheat, goal reached.
+
+## Needs
+
+- Food and rest, from 0 to 100. Villagers eat from a chest, and sleep in their bed.
+- **Guess:** they look after a need at 40, slow down below 15, and work at half speed at 0. Nobody dies or leaves.
+
+## Stages
+
+| Stage | Goals | Unlocks |
+|---|---|---|
+| Settle in | Fell a tree, eat, craft a bench, build a home | Trade counter, chest |
+| Open for trade | Build a Trade Spot, put down a chest, recruit someone, give them a job | Cut stone |
+| Camp | 3 villagers; 40 planks, 20 cut stone and 20 apples in stock | Wheat fields, millstone, oven |
+| Village | A mill, a bakery, 5 villagers, 20 bread in stock | The end of this version |
+
+## Left out on purpose
+
+- Saving a building as a design, and villagers who build. It is the largest missing piece, and the loop works without it.
+- Water, happiness, foremen, quirks beyond speed and strength, treasure, the town map, roads that speed people up.
+- Machines, carts, metal. Ore can only be sold.
+- A second town. The code keeps a town as one object, so that there can be several.
