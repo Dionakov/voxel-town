@@ -82,3 +82,14 @@ func test_a_theme_lines_its_chamber_and_digs_a_pool_around_the_middle() -> void:
 	assert_int(canvas.get_block(Vector3i(8, 14, 8))).is_equal(BlockRegistry.DIRT_ID)
 	assert_int(canvas.get_block(Vector3i(8, 4, 8))).is_equal(BlockRegistry.DIRT_ID)
 	assert_int(canvas.get_block(Vector3i(12, 4, 8))).is_equal(BlockRegistry.WATER_ID)
+
+
+func test_frozen_and_volcanic_biomes_have_their_own_theme() -> void:
+	var biome: BiomeDefinition = BiomeDefinition.new()
+	assert_array(CavePlacer.THEMES).contains([CavePlacer._pick_theme(biome, RandomNumberGenerator.new())])
+	biome.is_frozen = true
+	assert_object(CavePlacer._pick_theme(biome, RandomNumberGenerator.new())).is_same(CavePlacer.FROZEN_THEME)
+	biome.is_frozen = false
+	biome.name = CavePlacer.VOLCANIC_BIOME
+	assert_object(CavePlacer._pick_theme(biome, RandomNumberGenerator.new())).is_same(CavePlacer.VOLCANIC_THEME)
+	assert_bool(BiomeRegistry.biomes.any(func(existing: BiomeDefinition) -> bool: return existing.name == CavePlacer.VOLCANIC_BIOME)).is_true()

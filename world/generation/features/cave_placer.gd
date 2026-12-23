@@ -25,7 +25,7 @@ const MAX_REACH: int = int((MAX_STEPS + FORK_STEPS) * STEP_BLOCKS + CHAMBER_RADI
 ## Under a river, the roof is at least this thick.
 const ROOF_UNDER_WATER: int = 4
 const MIN_BLOCKS_TO_CENTER: float = 90.0
-## All equally likely.
+## Themes in warm and mild places, all equally likely. Frozen ones are always lined with ice.
 const THEMES: Array[ChamberTheme] = [
 	preload("res://world/generation/features/chambers/mushrooms.tres"),
 	preload("res://world/generation/features/chambers/pool.tres"),
@@ -33,6 +33,10 @@ const THEMES: Array[ChamberTheme] = [
 	preload("res://world/generation/features/chambers/dark_pool.tres"),
 	preload("res://world/generation/features/chambers/crystal.tres"),
 ]
+const FROZEN_THEME: ChamberTheme = preload("res://world/generation/features/chambers/ice.tres")
+## Under volcanic land.
+const VOLCANIC_THEME: ChamberTheme = preload("res://world/generation/features/chambers/magma.tres")
+const VOLCANIC_BIOME: String = "Volcanic land"
 const LINING_THICKNESS: float = 1.5
 ## The last bubbles of a tunnel get the lining of its chamber: a hint of what comes.
 const LINED_TUNNEL_BUBBLES: int = 7
@@ -215,10 +219,16 @@ func _add_chamber(plan: CavePlan, rng: RandomNumberGenerator, center: Vector3) -
 	var floor_y: float = floorf(center.y - NODE_FLOOR_DEPTH)
 	var chamber: Bubble = Bubble.new(center, CHAMBER_RADIUS, floor_y)
 	chamber.is_chamber = true
-	chamber.theme = THEMES[rng.randi_range(0, THEMES.size() - 1)]
+	chamber.theme = _pick_theme(_shape.get_biome(roundi(center.x), roundi(center.z)), rng)
 	for bubble: Bubble in plan.bubbles.slice(-LINED_TUNNEL_BUBBLES):
 		if not bubble.is_chamber:
 			bubble.theme = chamber.theme
 	plan.bubbles.append(chamber)
 	var anchor: Vector3i = Vector3i(roundi(center.x), int(floor_y) - 1, roundi(center.z))
 	plan.nodes.append(_nodes.plan_cave_node(anchor, rng))
+
+static func _pick_theme(biome: BiomeDefinition, rng: RandomNumberGenerator) -> ChamberTheme:
+	var theme: ChamberTheme = THEMES[rng.randi_range(0, THEMES.size() - 1)]
+	if biome.is_frozen:
+		return FROZEN_THEME
+	return VOLCANIC_THEME if biome.name == VOLCANIC_BIOME else theme
