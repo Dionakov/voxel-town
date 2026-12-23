@@ -24,3 +24,4 @@ FaceTextureLayers = Dictionary[int, int]({
 Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
 ToolKind = 2
 IsFixture = true
+IsUsable = true

@@ -58,6 +58,9 @@ public partial class BlockType : Resource
     /// <summary>Something people put down that the game must find again: furniture, doors, stations, crops.</summary>
     [Export]
     public bool IsFixture { get; set; }
+    /// <summary>The use button does something on it, such as opening a screen, instead of placing a block.</summary>
+    [Export]
+    public bool IsUsable { get; set; }
     /// <summary>Closes a room, though people walk through it.</summary>
     [Export]
     public bool IsBarrier { get; set; }

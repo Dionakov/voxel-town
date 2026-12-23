@@ -62,7 +62,7 @@ res://
   navigation/          where one can stand, and finding a path across the blocks
   villagers/           villagers: walking, strolling, their look
   player/              player, hand; cameras/, targeting/ (aimed-block outline)
-  ui/                  hud/, screens/, theme/ (fonts, styles)
+  ui/                  hud/, screens/, theme/ (fonts, styles), widgets/ (small pieces for screens built in code)
   debug/               in-game debug tools (overlay, chunk outline, screenshot spots, adding villagers)
   dev/                 never runs in the game: labs/, benchmarks/, tests/ (whole-game tests),
                        playtest/ (scripted runs with screenshots and profiling)
