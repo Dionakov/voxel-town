@@ -7,12 +7,6 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Main : Node3D
 {
-    public ScreenshotTransform HillsideTransform { get; set; } = GD.Load<ScreenshotTransform>("res://debug/screenshot_hillside.tres");
-    public ScreenshotTransform HorizonTransform { get; set; } = GD.Load<ScreenshotTransform>("res://debug/screenshot_horizon.tres");
-    public ScreenshotTransform CornerTransform { get; set; } = GD.Load<ScreenshotTransform>("res://debug/screenshot_corner.tres");
-
-    public static readonly int NodeViewDistance = NodeFootprint.Size.Z - 1 + TreePlacer.NodeClearance;
-
     [Export]
     public World World { get; set; }
     [Export]
@@ -40,10 +34,6 @@ public partial class Main : Node3D
     /// <summary>Autosave period. Only saves if something changed.</summary>
     [Export]
     public double AutosaveIntervalSeconds { get; set; } = 180.0;
-
-    private void TeleportHillside() => TeleportPlayer(HillsideTransform);
-    private void TeleportHorizon() => TeleportPlayer(HorizonTransform);
-    private void TeleportCorner() => TeleportPlayer(CornerTransform);
 
     private Vector3I _spawnPosition;
     private WorldSave _worldSave;
@@ -258,43 +248,8 @@ public partial class Main : Node3D
         }
     }
 
-    private void TeleportPlayer(ScreenshotTransform screenshotTransform)
-    {
-        Player.Respawn(screenshotTransform.GlobalPosition);
-        _firstPersonCamera.VerticalAngle = screenshotTransform.Rotation.X;
-        _firstPersonCamera.HorizontalAngle = screenshotTransform.Rotation.Y;
-        World.SetFocusChunk(WorldCoords.WorldToChunk(screenshotTransform.GlobalPosition));
-    }
-
-    private void TeleportInFrontOfNearestNode()
-    {
-        Vector3I anchor = World.FindNearestNodeAnchor(WorldCoords.WorldToBlock(Player.Position));
-        Vector3I feet = World.GetSpawnPosition(new Vector2I(anchor.X + 1, anchor.Z + NodeViewDistance));
-        Player.Respawn(feet);
-        _firstPersonCamera.HorizontalAngle = 0.0;
-        Vector3 eyesToBoulder = (Vector3)(anchor + NodeFootprint.Size / 2) - ((Vector3)feet + GetNode<Node3D>("Player/PlayerEyes").Position);
-        _firstPersonCamera.VerticalAngle = Mathf.Atan2(eyesToBoulder.Y, NodeViewDistance);
-        World.SetFocusChunk(WorldCoords.WorldToChunk(Player.Position));
-    }
-
     public override void _Input(InputEvent @event)
     {
-        if (@event.IsActionPressed("debug_teleport_hillside"))
-        {
-            TeleportHillside();
-        }
-        if (@event.IsActionPressed("debug_teleport_horizon"))
-        {
-            TeleportHorizon();
-        }
-        if (@event.IsActionPressed("debug_teleport_corner"))
-        {
-            TeleportCorner();
-        }
-        if (@event.IsActionPressed("debug_teleport_node"))
-        {
-            TeleportInFrontOfNearestNode();
-        }
         if (@event.IsActionPressed("debug_quicksave"))
         {
             SaveWorld();

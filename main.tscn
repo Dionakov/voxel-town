@@ -31,6 +31,7 @@
 [ext_resource type="Script" path="res://ui/hud/WaterOverlay.cs" id="28_water"]
 [ext_resource type="Script" uid="uid://b4n3y5gbneeby" path="res://player/HandAnchor.cs" id="27_handbob"]
 [ext_resource type="Script" path="res://ui/hud/PlaceName.cs" id="29_place"]
+[ext_resource type="Script" path="res://debug/DebugTeleports.cs" id="31_teleports"]
 [ext_resource type="LabelSettings" path="res://ui/theme/place_name_settings.tres" id="30_place"]
 
 [ext_resource type="Script" path="res://world/environment/BiomeAir.cs" id="31_air"]
@@ -319,6 +320,13 @@ Player = NodePath("../Player")
 World = NodePath("../World")
 TimeOfDay = NodePath("../TimeOfDay")
 SunAndMoon = NodePath("../DaySky/SunPivot/SunAndMoon")
+
+[node name="DebugTeleports" type="Node" parent="." node_paths=PackedStringArray("World", "Player", "PlayerEyes", "Camera")]
+script = ExtResource("31_teleports")
+World = NodePath("../World")
+Player = NodePath("../Player")
+PlayerEyes = NodePath("../Player/PlayerEyes")
+Camera = NodePath("../FirstPersonCamera")
 
 [node name="PlayerChunkOutline" type="MeshInstance3D" parent="." unique_id=753571070 node_paths=PackedStringArray("Player")]
 script = ExtResource("7_5vw27")
