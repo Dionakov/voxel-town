@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://blocks/data/dead_bush.tres" id="4_dead_bush"]
 [ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="sp"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/cactus.tres" id="cactus"]
+[ext_resource type="Resource" path="res://world/environment/air/dust.tres" id="air"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [70.0, 120.0, -0.7, 0.8]
@@ -23,6 +24,7 @@ fractal_octaves = 3
 
 [resource]
 script = ExtResource("1_strata_biome")
+air_effect = ExtResource("air")
 step_height = 7
 id = 15
 landform = 0

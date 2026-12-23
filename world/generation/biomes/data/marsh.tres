@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://blocks/data/mushroom_brown.tres" id="9_mushroom_brown"]
 [ext_resource type="Resource" path="res://blocks/data/mushroom_red.tres" id="10_mushroom_red"]
 [ext_resource type="Resource" path="res://blocks/data/grass.tres" id="patch"]
+[ext_resource type="Resource" path="res://world/environment/air/fireflies.tres" id="air"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/willow.tres" id="willow"]
 
 [sub_resource type="Curve" id="Curve_height"]
@@ -24,6 +25,7 @@ fractal_octaves = 2
 
 [resource]
 script = ExtResource("1_biome_definition")
+air_effect = ExtResource("air")
 shore_block = ExtResource("3_mud")
 id = 12
 landform = 3
