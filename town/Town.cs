@@ -84,6 +84,7 @@ public class Town
         GoalKind.Villagers => _villagers.Count,
         GoalKind.VillagersWithJob => _villagers.All.Count(villager => villager.Worker.Job != Jobs.None),
         GoalKind.VillagersWithTool => _villagers.All.Count(villager => villager.Worker.Tool != null),
+        GoalKind.VillagersWithCart => _villagers.All.Count(villager => villager.Worker.Cart != null),
         GoalKind.Stock => Chests.CountOf(_items.Get(goal.Target)),
         GoalKind.MadePerDay => Production.CountMade(goal.Target),
         _ => throw new ArgumentOutOfRangeException(nameof(goal), goal.Kind, "Not something a town has"),
