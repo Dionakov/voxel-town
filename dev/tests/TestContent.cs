@@ -4,4 +4,6 @@ namespace VoxelTown;
 public static class TestContent
 {
     public static WorldContent World { get; } = WorldContent.Load();
+
+    public static ItemCatalog Items { get; } = ItemCatalog.Load();
 }

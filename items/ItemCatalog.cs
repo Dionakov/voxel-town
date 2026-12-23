@@ -1,0 +1,52 @@
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>Every item of the game.</summary>
+public class ItemCatalog
+{
+    private const string DataDir = "res://items/data";
+
+    private readonly Dictionary<StringName, ItemDefinition> _itemsById;
+
+    public ItemCatalog(IEnumerable<ItemDefinition> items)
+    {
+        // Throws if two items have the same id.
+        _itemsById = items.ToDictionary(item => item.Id);
+    }
+
+    public IReadOnlyCollection<ItemDefinition> All => _itemsById.Values;
+
+    /// <summary>Null if there's no such item.</summary>
+    public ItemDefinition Find(StringName id) => _itemsById.GetValueOrDefault(id);
+
+    public static ItemCatalog Load()
+    {
+        ItemCatalog catalog = new(ResourceLoader.ListDirectory(DataDir)
+            .Where(file => file.EndsWith(".tres"))
+            .Select(file => GD.Load<ItemDefinition>($"{DataDir}/{file}")));
+        foreach (ItemDefinition item in catalog.All)
+        {
+            item.Mesh = item.Block != null ? BlockMesher.MeshBlock(item.Block) : SpriteMesher.MeshTexture(item.Icon);
+        }
+        foreach (BlockType block in BlockRegistry.BlockTypes)
+        {
+            foreach (Drop drop in block.Drops)
+            {
+                catalog.AssertDropIsValid(block, drop);
+            }
+        }
+        return catalog;
+    }
+
+    private void AssertDropIsValid(BlockType block, Drop drop)
+    {
+        Debug.Assert(drop != null, $"Block {block.Name} has an empty drop");
+        ItemDefinition item = Find(drop.ItemId);
+        Debug.Assert(item != null, $"Block {block.Name} drops item '{drop.ItemId}', which doesn't exist");
+        Debug.Assert(0 <= drop.MinCount && drop.MinCount <= drop.MaxCount && drop.MaxCount <= item.MaxStack, $"Block {block.Name} drops {drop.MinCount}..{drop.MaxCount} {drop.ItemId}, needs 0 <= min <= max <= max_stack ({item.MaxStack})");
+    }
+}

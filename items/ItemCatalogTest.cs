@@ -6,18 +6,18 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class ItemRegistryTest
+public partial class ItemCatalogTest
 {
     [TestCase]
     public void ItemsAreRegistered()
     {
-        AssertThat(ItemRegistry.Items).IsNotEmpty();
+        AssertThat(TestContent.Items.All).IsNotEmpty();
     }
 
     [TestCase]
     public void EveryItemIsComplete()
     {
-        foreach (ItemDefinition item in ItemRegistry.Items.Values)
+        foreach (ItemDefinition item in TestContent.Items.All)
         {
             string label = item.ResourcePath.GetFile();
             AssertThat(item.DisplayName).AppendFailureMessage(label).IsNotEmpty();
@@ -38,7 +38,7 @@ public partial class ItemRegistryTest
             foreach (Drop drop in block.Drops)
             {
                 string label = $"{block.Key} drops {drop.ItemId}";
-                ItemDefinition item = ItemRegistry.GetItem(drop.ItemId);
+                ItemDefinition item = TestContent.Items.Find(drop.ItemId);
                 AssertThat(item).AppendFailureMessage(label + ": no such item").IsNotNull();
                 if (item == null)
                     continue;

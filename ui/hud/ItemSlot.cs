@@ -10,7 +10,7 @@ public partial class ItemSlot : PanelContainer
     public Color SelectedBorderColor { get; set; } = Colors.White;
 
     [ExportToolButton("Fill for editor")]
-    public Callable FillForEditorButton => Callable.From(() => ShowStack(new ItemStack(ItemRegistry.GetItem("stone"), 100)));
+    public Callable FillForEditorButton => Callable.From(() => ShowStack(new ItemStack(ItemCatalog.Load().Find("stone"), 100)));
 
     public Color NotSelectedBorderColor { get; set; }
 

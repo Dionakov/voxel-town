@@ -61,10 +61,12 @@ public partial class Main : Node3D
     {
         _timeOfDay = GetNode<TimeOfDay>("TimeOfDay");
         _firstPersonCamera = GetNode<FirstPersonCamera>("FirstPersonCamera");
+        ItemCatalog items = ItemCatalog.Load();
+        GetNode<BlockInteractor>("Player/BlockInteractor").Setup(items);
         // Children are ready before their parent: everything exists, nothing has started.
         WireTargetChanged();
         UpdateFog();
-        LoadOrCreateWorld();
+        LoadOrCreateWorld(WorldContent.Load(), items);
         World.AreaReady += OnFirstAreaReady;
         // The camera's transform is only updated in its _Process: build the direction from the angle.
         World.SetFocusDirection(Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle));
@@ -77,7 +79,7 @@ public partial class Main : Node3D
         autosaveTimer.Timeout += OnAutosaveTimeout;
         AddChild(autosaveTimer);
         autosaveTimer.Start();
-        _ = BakeItemIcons();
+        _ = BakeItemIcons(items);
     }
 
     private void WireTargetChanged()
@@ -88,9 +90,9 @@ public partial class Main : Node3D
         blockInteractor.TargetChanged += GetNode<BreakCrack>("BreakCrack").OnBlockInteractorTargetChanged;
     }
 
-    private async Task BakeItemIcons()
+    private async Task BakeItemIcons(ItemCatalog items)
     {
-        await IconBaker.BakeBlockIcons(this);
+        await IconBaker.BakeBlockIcons(this, items);
         GetNode<Hotbar>("HUD/Hotbar").Redraw();
         GetNode<BagScreen>("HUD/BagScreen").Redraw();
     }
@@ -108,10 +110,9 @@ public partial class Main : Node3D
     /// Order matters: the seed before the generator, the edits before the first chunk job, the
     /// player before the first scan (world.start(), in _Ready()).
     /// </summary>
-    private void LoadOrCreateWorld()
+    private void LoadOrCreateWorld(WorldContent content, ItemCatalog items)
     {
         _worldSave = new WorldSave(WorldName);
-        WorldContent content = WorldContent.Load();
         WorldSave.State state = null;
         if (!StartFresh && _worldSave.Exists())
         {
@@ -123,7 +124,7 @@ public partial class Main : Node3D
             }
         }
 
-        Player.Inventory = new Inventory();
+        Player.Inventory = new Inventory(items);
         Player.Inventory.SelectedSlotChanged += RightHand.OnInventorySelectedSlotChanged;
         GetNode<Hotbar>("HUD/Hotbar").Bind(Player.Inventory);
         GetNode<BagScreen>("HUD/BagScreen").Bind(Player.Inventory);
