@@ -12,6 +12,7 @@ const LOG_ID: int = 4
 const LEAVES_ID: int = 5
 const NODE_FILLER_ID: int = 6
 const WATER_ID: int = 7
+const ICE_ID: int = 8
 const _FIXED_IDS: Dictionary[StringName, int] = {
 	&"air": AIR_ID,
 	&"stone": STONE_ID,
@@ -21,6 +22,7 @@ const _FIXED_IDS: Dictionary[StringName, int] = {
 	&"leaves": LEAVES_ID,
 	&"node_filler": NODE_FILLER_ID,
 	&"water": WATER_ID,
+	&"ice": ICE_ID,
 }
 ## Chunks store ids in bytes.
 const MAX_BLOCK_TYPES: int = 256

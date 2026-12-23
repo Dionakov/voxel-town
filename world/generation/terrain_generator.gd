@@ -84,13 +84,13 @@ func _fill_columns(plan: ColumnPlan, chunk_start_y: int) -> ChunkCanvas:
 		var block: Vector2i = plan.to_block(index)
 		blocks.append_array(biome.get_column(surface_height, chunk_start_y, block.x, block.y))
 		if surface_height <= Terrain.WATER_LEVEL:
-			_add_water(blocks, index * ChunkData.DATA_SIZE, surface_height, chunk_start_y, _get_water_bed_id(biome, block))
+			_add_water(blocks, index * ChunkData.DATA_SIZE, surface_height, chunk_start_y, _get_water_bed_id(biome, block), biome.is_frozen)
 		if not ColumnPlan.is_padding(index):
 			air_count += _count_air_above(maxi(surface_height, Terrain.WATER_LEVEL), chunk_start_y)
 	return ChunkCanvas.new(blocks, air_count)
 
 func _get_water_bed_id(biome: BiomeDefinition, block: Vector2i) -> int:
-	var is_clay: bool = _clay_noise.get_noise_2d(block.x, block.y) > Terrain.CLAY_NOISE_THRESHOLD
+	var is_clay: bool = not biome.is_frozen and _clay_noise.get_noise_2d(block.x, block.y) > Terrain.CLAY_NOISE_THRESHOLD
 	return CLAY.get_id() if is_clay else biome.shore_block.id
 
 ## How many of the chunk's own blocks, padding excluded, are at top_height or higher.
@@ -99,11 +99,16 @@ static func _count_air_above(top_height: int, chunk_start_y: int) -> int:
 
 ## Puts the bed and the water in one column of blocks. column_first_index: where the column,
 ## padding included, starts in blocks.
-static func _add_water(blocks: PackedByteArray, column_first_index: int, surface_height: int, chunk_start_y: int, bed_id: int) -> void:
+static func _add_water(blocks: PackedByteArray, column_first_index: int, surface_height: int, chunk_start_y: int, bed_id: int, is_frozen: bool) -> void:
 	var bed_y: int = surface_height - 1
 	var top_water_y: int = Terrain.WATER_LEVEL - 1
 	var lowest_stored_y: int = chunk_start_y - ChunkData.PAD_SIZE
 	var highest_stored_y: int = lowest_stored_y + ChunkData.DATA_SIZE - 1
 	for y: int in range(maxi(bed_y, lowest_stored_y), mini(top_water_y, highest_stored_y) + 1):
 		var block_index: int = column_first_index + y - lowest_stored_y
-		blocks[block_index] = bed_id if y == bed_y else BlockRegistry.WATER_ID
+		if y == bed_y:
+			blocks[block_index] = bed_id
+		elif is_frozen and y == top_water_y:
+			blocks[block_index] = BlockRegistry.ICE_ID
+		else:
+			blocks[block_index] = BlockRegistry.WATER_ID

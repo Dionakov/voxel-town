@@ -17,7 +17,7 @@ func plan_plants(plan: ColumnPlan) -> Dictionary[int, int]:
 	var plants: Dictionary[int, int] = {}
 	for index: int in plan.biome_ids.size():
 		var biome: BiomeDefinition = BiomeRegistry.get_biome(plan.biome_ids[index])
-		var is_bank: bool = biome.bank_plant and _is_next_to_water(plan, index)
+		var is_bank: bool = biome.bank_plant and not biome.is_frozen and _is_next_to_water(plan, index)
 		if biome.ground_plants.is_empty() and not is_bank:
 			continue
 		var block: Vector2i = plan.to_block(index)
