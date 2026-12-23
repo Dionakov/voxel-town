@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Stage" format=3]
+
+[ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
+[ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+
+[sub_resource type="Resource" id="Resource_goal0"]
+script = ExtResource("1_goal")
+Text = "Bring 100 goods from one town to another, in the Orders tab"
+Kind = 14
+Count = 100
+
+[sub_resource type="Resource" id="Resource_goal1"]
+script = ExtResource("1_goal")
+Text = "Have 35 villagers in all your towns"
+Kind = 3
+Count = 35
+
+[resource]
+script = ExtResource("2_stage")
+Name = "Towns that trade"
+Order = 12
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1")])
+Reward = "Your towns now live off each other."
