@@ -30,4 +30,6 @@ public enum GoalKind
     VillagersWithJob,
     /// <summary>Items in the chests.</summary>
     Stock,
+    /// <summary>Items the villagers made in the last day.</summary>
+    MadePerDay,
 }
