@@ -19,6 +19,13 @@ public partial class WalkerTest
     }
 
     [TestCase]
+    public void ARoadIsFaster()
+    {
+        Walker walker = StartWalking(new SketchedBlocks(1, "       ", "======="), new(0, 1, 0), new(6, 1, 0));
+        AssertThat(WalkUntilArrived(walker)).IsEqualApprox(6.0 / (new WalkerSpeeds().Walk * SketchedBlocks.RoadSpeedRatio), 0.3);
+    }
+
+    [TestCase]
     public void StepsAreClimbedAndDropsAreFallenDown()
     {
         SketchedBlocks blocks = new(1,

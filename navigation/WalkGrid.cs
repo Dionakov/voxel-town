@@ -5,14 +5,14 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One move to a neighbor cell. The cost of a step on flat ground is its length in blocks.</summary>
+/// <summary>One move to a neighbor cell. The cost of a step on ordinary flat ground is its length in blocks.</summary>
 public readonly record struct WalkStep(Vector3I Cell, float Cost);
 
 /// <summary>
 /// Where someone two blocks tall can stand, and how they get from one cell to the next. A cell is the
 /// block that holds their feet.
 /// </summary>
-public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater)
+public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater, Func<Vector3I, double> getGroundSpeed)
 {
     /// <summary>In blocks. Going up, one block is the most a villager can jump.</summary>
     public const int MaxDrop = 3;
@@ -30,11 +30,15 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
     /// <summary>Sees the changes of the blocks.</summary>
     public static WalkGrid Over(IBlockSpace blocks) => new(
         cell => BlockRegistry.GetType(blocks.GetBlock(cell)).IsSolid,
-        cell => blocks.GetBlock(cell) == BlockId.Water);
+        cell => blocks.GetBlock(cell) == BlockId.Water,
+        block => BlockRegistry.GetType(blocks.GetBlock(block)).WalkSpeedRatio);
 
     public bool IsSolid(Vector3I cell) => isSolid(cell);
 
     public bool IsWater(Vector3I cell) => isWater(cell);
+
+    /// <summary>How fast one walks there, depending on the ground: 1 is ordinary.</summary>
+    public double GetSpeedRatio(Vector3I cell) => getGroundSpeed(cell + Vector3I.Down);
 
     /// <summary>On solid ground, or swimming at the surface of water.</summary>
     public bool CanStand(Vector3I cell)
@@ -107,6 +111,6 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
     {
         Vector3I offset = to - from;
         float length = offset.X != 0 && offset.Z != 0 ? Mathf.Sqrt2 : 1.0f;
-        return length * (isWater(to) ? WaterCost : 1.0f) + Mathf.Abs(offset.Y) * HeightCost;
+        return length * (isWater(to) ? WaterCost : 1.0f / (float)GetSpeedRatio(to)) + Mathf.Abs(offset.Y) * HeightCost;
     }
 }

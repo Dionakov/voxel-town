@@ -51,6 +51,9 @@ public partial class BlockType : Resource
     public TreeLoot? TreeLoot { get; set; }
     [Export]
     public GroundKind Ground { get; set; }
+    /// <summary>How fast people walk on it: 1 is ordinary.</summary>
+    [Export]
+    public double WalkSpeedRatio { get; set; } = 1.0;
     /// <summary>Can only be placed on soil.</summary>
     [Export]
     public bool NeedsSoil { get; set; }
