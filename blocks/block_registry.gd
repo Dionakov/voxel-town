@@ -56,7 +56,7 @@ static func _static_init() -> void:
 	_types_by_key = {}
 	var next_id: int = _FIXED_IDS.size()
 	for file: String in files:
-		var type: BlockType = ResourceLoader.load(base_dir.path_join(file), "BlockType")
+		var type: BlockType = ResourceLoader.load(base_dir.path_join(file))
 		type.key = StringName(file.get_basename())
 		if _FIXED_IDS.has(type.key):
 			type.id = _FIXED_IDS[type.key]
