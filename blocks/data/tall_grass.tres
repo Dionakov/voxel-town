@@ -1,13 +1,13 @@
 [gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://der0wic6fkb55"]
 
-[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_6l1v0"]
-[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="1_tgrs"]
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_6l1v0"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="1_tgrs"]
 
 [resource]
 script = ExtResource("1_tgrs")
-name = "Tall grass"
-hardness = 0.05
-face_texture_layers = Dictionary[int, int]({
+Name = "Tall grass"
+Hardness = 0.05
+FaceTextureLayers = Dictionary[int, int]({
 0: 42,
 1: 42,
 2: 42,
@@ -15,7 +15,7 @@ face_texture_layers = Dictionary[int, int]({
 4: 42,
 5: 42
 })
-shape = 1
-plant_texture_layers = Array[int]([42, 42, 42, 42, 51, 51, 60, 69, 36, 45])
-is_replaceable = true
+Shape = 1
+PlantTextureLayers = Array[int]([42, 42, 42, 42, 51, 51, 60, 69, 36, 45])
+IsReplaceable = true
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

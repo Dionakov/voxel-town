@@ -1,27 +1,27 @@
 [gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://fg82yvgnasqn"]
 
-[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_5xwqa"]
-[ext_resource type="Script" uid="uid://b82oexr8mwuyg" path="res://blocks/resource_node_type.gd" id="2_5eudr"]
-[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="3_nrhnf"]
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_5xwqa"]
+[ext_resource type="Script" uid="uid://b82oexr8mwuyg" path="res://blocks/ResourceNodeType.cs" id="2_5eudr"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="3_nrhnf"]
 
 [sub_resource type="Resource" id="Resource_2w334"]
 script = ExtResource("1_5xwqa")
-item_id = &"iron_ore"
+ItemId = &"iron_ore"
 metadata/_custom_type_script = "uid://b5wwij3urg65k"
 
 [sub_resource type="Resource" id="Resource_y5d4m"]
 script = ExtResource("2_5eudr")
-kind = &"iron"
-purity = 1
-crystal_color = Color(0.81127244, 0.8299989, 0.8817324, 1)
-rock_layer = 39
+Kind = &"iron"
+Purity = 1
+CrystalColor = Color(0.81127244, 0.8299989, 0.8817324, 1)
+RockLayer = 39
 metadata/_custom_type_script = "uid://b82oexr8mwuyg"
 
 [resource]
 script = ExtResource("3_nrhnf")
-name = "Iron node - Normal"
-is_solid = true
-face_texture_layers = Dictionary[int, int]({
+Name = "Iron node - Normal"
+IsSolid = true
+FaceTextureLayers = Dictionary[int, int]({
 0: 2,
 1: 2,
 2: 2,
@@ -29,9 +29,9 @@ face_texture_layers = Dictionary[int, int]({
 4: 2,
 5: 2
 })
-drops = Array[ExtResource("1_5xwqa")]([SubResource("Resource_2w334")])
-tool_kind = 1
-needs_tool = true
-resource_node = SubResource("Resource_y5d4m")
-is_chunk_meshed = false
+Drops = Array[ExtResource("1_5xwqa")]([SubResource("Resource_2w334")])
+ToolKind = 1
+NeedsTool = true
+ResourceNode = SubResource("Resource_y5d4m")
+IsChunkMeshed = false
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

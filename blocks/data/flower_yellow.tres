@@ -1,17 +1,17 @@
 [gd_resource type="Resource" script_class="BlockType" format=3]
 
-[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_drop"]
-[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="2_block"]
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
 
 [sub_resource type="Resource" id="Resource_drop0"]
 script = ExtResource("1_drop")
-item_id = &"flower_yellow"
+ItemId = &"flower_yellow"
 
 [resource]
 script = ExtResource("2_block")
-name = "Yellow flower"
-hardness = 0.05
-face_texture_layers = Dictionary[int, int]({
+Name = "Yellow flower"
+Hardness = 0.05
+FaceTextureLayers = Dictionary[int, int]({
 0: 99,
 1: 99,
 2: 99,
@@ -19,6 +19,6 @@ face_texture_layers = Dictionary[int, int]({
 4: 99,
 5: 99
 })
-drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
-shape = 1
-plant_texture_layers = Array[int]([99])
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 1
+PlantTextureLayers = Array[int]([99])

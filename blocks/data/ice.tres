@@ -1,19 +1,19 @@
 [gd_resource type="Resource" script_class="BlockType" format=3]
 
-[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_drop"]
-[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="2_block"]
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
 
 [sub_resource type="Resource" id="Resource_drop0"]
 script = ExtResource("1_drop")
-item_id = &"ice"
+ItemId = &"ice"
 
 [resource]
 script = ExtResource("2_block")
-name = "Ice"
-is_solid = true
-is_opaque = true
-hardness = 0.6
-face_texture_layers = Dictionary[int, int]({
+Name = "Ice"
+IsSolid = true
+IsOpaque = true
+Hardness = 0.6
+FaceTextureLayers = Dictionary[int, int]({
 0: 32,
 1: 32,
 2: 32,
@@ -21,4 +21,4 @@ face_texture_layers = Dictionary[int, int]({
 4: 32,
 5: 32
 })
-drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])

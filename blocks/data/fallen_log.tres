@@ -1,19 +1,19 @@
 [gd_resource type="Resource" script_class="BlockType" format=3]
 
-[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_drop"]
-[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="2_block"]
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
 
 [sub_resource type="Resource" id="Resource_drop0"]
 script = ExtResource("1_drop")
-item_id = &"log"
+ItemId = &"log"
 
 [resource]
 script = ExtResource("2_block")
-name = "Fallen log"
-is_solid = true
-is_opaque = true
-hardness = 2.0
-face_texture_layers = Dictionary[int, int]({
+Name = "Fallen log"
+IsSolid = true
+IsOpaque = true
+Hardness = 2.0
+FaceTextureLayers = Dictionary[int, int]({
 0: 1,
 1: 1,
 2: 1,
@@ -21,5 +21,5 @@ face_texture_layers = Dictionary[int, int]({
 4: 1,
 5: 1
 })
-drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
-tool_kind = 2
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+ToolKind = 2

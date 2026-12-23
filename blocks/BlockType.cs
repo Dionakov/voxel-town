@@ -1,0 +1,81 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace VoxelTown;
+
+[Tool]
+[GlobalClass]
+public partial class BlockType : Resource
+{
+    /// <summary>Assigned by BlockRegistry at startup, never saved: saves name blocks, not ids.</summary>
+    public int Id { get; set; } = -1;
+    /// <summary>The file name without extension, assigned by BlockRegistry. Stable, unlike id.</summary>
+    public StringName Key { get; set; }
+    /// <summary>The average color of the faces, computed by BlockRegistry.</summary>
+    public Color ParticleColor { get; set; } = Colors.Gray;
+
+    [Export]
+    public string Name { get; set; }
+    [Export]
+    public bool IsSolid { get; set; }
+    [Export]
+    public bool IsOpaque { get; set; }
+    /// <summary>Ignored by resource nodes: their purity decides (GetHardness()).</summary>
+    [Export]
+    public double Hardness { get; set; }
+    [Export]
+    public Godot.Collections.Dictionary<BlockFace, int> FaceTextureLayers { get; set; } = new()
+    {
+        [BlockFace.Top] = 0,
+        [BlockFace.Bottom] = 0,
+        [BlockFace.Front] = 0,
+        [BlockFace.Back] = 0,
+        [BlockFace.Left] = 0,
+        [BlockFace.Right] = 0,
+    };
+    /// <summary>Drawn as bright at night as by day. It does not light what is around it.</summary>
+    [Export]
+    public bool Glows { get; set; }
+    [Export]
+    public Drop[] Drops { get; set; } = [];
+    [Export]
+    public ToolKind ToolKind { get; set; }
+    [Export]
+    public bool NeedsTool { get; set; }
+    [Export]
+    public ResourceNodeType ResourceNode { get; set; }
+    [Export]
+    public bool IsChunkMeshed { get; set; } = true;
+    [Export]
+    public BlockShape Shape { get; set; } = BlockShape.Cube;
+    /// <summary>CROSS only: one is picked per block from its position. Empty = the TOP face layer.</summary>
+    [Export]
+    public int[] PlantTextureLayers { get; set; } = [];
+    /// <summary>Placing a block while aiming at this one replaces it instead of placing next to it.</summary>
+    [Export]
+    public bool IsReplaceable { get; set; }
+
+    /// <summary>For a preloaded constant: GDScript reads CONSTANT.id while compiling, before it's assigned.</summary>
+    public int GetId() => Id;
+
+    public double GetHardness() => ResourceNode != null ? ResourceNode.Hardness() : Hardness;
+}
+
+public enum BlockShape
+{
+    Cube,
+    // Two crossed quads (tall grass): no collision, sways in the wind.
+    Cross,
+    // Water: no collision, drawn see-through, with a surface a little below the block's top.
+    Liquid,
+}
+
+public enum BlockFace
+{
+    Top,
+    Bottom,
+    Front,
+    Back,
+    Left,
+    Right,
+}

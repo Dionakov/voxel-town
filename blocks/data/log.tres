@@ -1,19 +1,19 @@
 [gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://bolff1tgaly5u"]
 
-[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_h11bd"]
-[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="1_rla0a"]
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_h11bd"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="1_rla0a"]
 
 [sub_resource type="Resource" id="Resource_5bcet"]
 script = ExtResource("1_h11bd")
-item_id = &"log"
+ItemId = &"log"
 
 [resource]
 script = ExtResource("1_rla0a")
-name = "Log"
-is_solid = true
-is_opaque = true
-hardness = 2.0
-face_texture_layers = Dictionary[int, int]({
+Name = "Log"
+IsSolid = true
+IsOpaque = true
+Hardness = 2.0
+FaceTextureLayers = Dictionary[int, int]({
 0: 81,
 1: 81,
 2: 1,
@@ -21,6 +21,6 @@ face_texture_layers = Dictionary[int, int]({
 4: 1,
 5: 1
 })
-drops = Array[ExtResource("1_h11bd")]([SubResource("Resource_5bcet")])
-tool_kind = 2
+Drops = Array[ExtResource("1_h11bd")]([SubResource("Resource_5bcet")])
+ToolKind = 2
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://u3q0610vovcf"]
 
-[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_hv14t"]
-[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="1_xvvux"]
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_hv14t"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="1_xvvux"]
 
 [resource]
 script = ExtResource("1_xvvux")
-name = "Air"
+Name = "Air"
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

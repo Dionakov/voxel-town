@@ -1,19 +1,19 @@
 [gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://n44ham6qah0q"]
 
-[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="1_nrr8s"]
-[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_ogxgo"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="1_nrr8s"]
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_ogxgo"]
 
 [sub_resource type="Resource" id="Resource_hg5bv"]
 script = ExtResource("1_ogxgo")
-item_id = &"dirt"
+ItemId = &"dirt"
 
 [resource]
 script = ExtResource("1_nrr8s")
-name = "Grass"
-is_solid = true
-is_opaque = true
-hardness = 0.7
-face_texture_layers = Dictionary[int, int]({
+Name = "Grass"
+IsSolid = true
+IsOpaque = true
+Hardness = 0.7
+FaceTextureLayers = Dictionary[int, int]({
 0: 15,
 1: 52,
 2: 43,
@@ -21,5 +21,5 @@ face_texture_layers = Dictionary[int, int]({
 4: 43,
 5: 43
 })
-drops = Array[ExtResource("1_ogxgo")]([SubResource("Resource_hg5bv")])
+Drops = Array[ExtResource("1_ogxgo")]([SubResource("Resource_hg5bv")])
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

@@ -2,7 +2,7 @@
 // Replaces the ParticleProcessMaterial, whose process() rewrites COLOR from a uniform
 // every frame: that recolored every live particle whenever the block type changed.
 // Here COLOR is only set once in start(), so each particle keeps the color it was emitted with.
-// Position, velocity and color come from GPUParticles3D.emit_particle() in break_crack.gd.
+// Position, velocity and color come from GPUParticles3D.EmitParticle() in BreakCrack.cs.
 shader_type particles;
 
 /// Used only when a particle is emitted without EMIT_FLAG_COLOR.
@@ -15,7 +15,7 @@ uniform float damping = 1.737;
 uniform vec3 gravity = vec3(0.0, -9.8, 0.0);
 
 // --- Collision with the voxel world ---
-// break_crack.gd uploads a small box of the world around the broken block:
+// BreakCrack.cs uploads a small box of the world around the broken block:
 // one texel per block, red = 1 for solid. solid_origin is the world block at texel (0, 0, 0).
 uniform bool collision_enabled = false;
 uniform sampler3D solid_blocks : filter_nearest;
