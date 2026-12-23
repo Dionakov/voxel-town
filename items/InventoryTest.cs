@@ -52,12 +52,12 @@ public partial class InventoryTest
     }
 
     [TestCase]
-    public void GetSlotReturnsACopy()
+    public void AStackDoesNotChangeAfterItIsRead()
     {
         Inventory inventory = InventoryWith(["stone x50"]);
-        ItemStack copy = inventory.GetSlot(0);
+        ItemStack before = inventory.GetSlot(0);
         inventory.Add(Item("stone"), 30);
-        AssertThat(Describe(copy)).IsEqual("stone x50");
+        AssertThat(Describe(before)).IsEqual("stone x50");
         AssertThat(Describe(inventory.GetSlot(0))).IsEqual("stone x80");
     }
 
@@ -109,15 +109,6 @@ public partial class InventoryTest
         inventory.ItemsAdded += (index, count) => added.Add($"{index}+{count}");
         inventory.Add(Item("stone"), 30);
         AssertThat(added).ContainsExactly("0+10", "1+20");
-    }
-
-    [TestCase]
-    public void GetHeldReturnsACopy()
-    {
-        Inventory inventory = InventoryWith(["stone x50"]);
-        inventory.ClickSlot(0, Left);
-        inventory.GetHeld().Count = 1;
-        AssertThat(Describe(inventory.GetHeld())).IsEqual("stone x50");
     }
 
     [TestCase]

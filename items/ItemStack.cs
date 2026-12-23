@@ -2,28 +2,24 @@ using System.Diagnostics;
 
 namespace VoxelTown;
 
-public class ItemStack
+/// <summary>Some items of one kind: 1 to MaxStack. An empty slot is null, not a stack of 0.</summary>
+public record ItemStack
 {
-    public ItemDefinition Item { get; set; }
-    public int Count
-    {
-        get;
-        set
-        {
-            Debug.Assert(value > 0);
-            Debug.Assert(value <= Item.MaxStack);
-            field = value;
-        }
-    }
+    public ItemDefinition Item { get; }
+    public int Count { get; }
 
     public ItemStack(ItemDefinition item, int count)
     {
         Debug.Assert(item != null);
+        Debug.Assert(count > 0 && count <= item.MaxStack, $"A stack can't hold {count} items");
         Item = item;
         Count = count;
     }
 
-    public BlockType PlaceableBlock() => Item.Block;
+    public int FreeSpace => Item.MaxStack - Count;
 
-    public ItemStack Duplicate() => new ItemStack(Item, Count);
+    public ItemStack Plus(int amount) => new(Item, Count + amount);
+
+    /// <summary>Null when nothing is left.</summary>
+    public ItemStack Minus(int amount) => amount == Count ? null : new(Item, Count - amount);
 }
