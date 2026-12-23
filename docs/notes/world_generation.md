@@ -161,3 +161,38 @@ first wins: nodes, then trees, then plants. The exception is a trunk, which may 
 
 **To add a kind of tree:** copy a file in `features/trees/`, change its blocks, and add it to
 `tree_species` in a biome.
+
+
+## 6. Twenty biomes
+
+Almost everything here is data: one file per biome in `biomes/data/`. The main fields:
+
+| Field | Meaning |
+|---|---|
+| `landform`, `climates` | Its cells in the grid (chapter 3) |
+| `height_noise`, `height_curve` | The noise gives a number, the curve turns it into a height. A flat curve gives plains, a steep one gives cliffs |
+| `rise_curve`, `edge_height` | For tall biomes: start low at the border and rise towards the middle |
+| `surface_block`, `below_block`, `shore_block` | What the ground is made of |
+| `tree_density`, `tree_species`, `ground_plants` | What grows there |
+
+Which biome sits where:
+
+| | Frozen | Cool | Mild | Warm | Hot |
+|---|---|---|---|---|---|
+| **Mountains** | Ice peaks | High plateau | *Mountains* | Volcanic land | Mesa |
+| **Hills** | Snowy forest | Pine forest | *Hills* | Autumn forest | Red canyon |
+| **Plains** | Snowfield | Birch meadow | *Plains* | Blossom grove | Savanna |
+| **Lowlands** | Frozen lake | Marsh | Forest | Jungle | *Desert* |
+
+Names in *italics* are the fallback of their row.
+
+**Two biomes have code**, because a file can't describe them. `StrataBiome` (red canyon, mesa) colors
+the rock by its height, so layers run level through every cliff, and rounds the ground into terraces.
+`VolcanicBiome` replaces the ground with magma where a noise is close to 0: the river trick again.
+
+**Columns come from templates.** A biome builds its possible columns once
+(`_build_column_templates_with`): "surface at 5", "surface at 6" and so on. Filling a chunk copies
+them, which is much faster than choosing block by block.
+
+**To add a biome:** copy a file, give it a new `id` and `name`, and claim a free or fallback cell. A
+cell can only have one biome, and a test checks that none is empty.
