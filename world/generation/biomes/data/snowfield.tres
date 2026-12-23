@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="BiomeDefinition" format=3]
 
-[ext_resource type="Script" path="res://world/generation/biomes/biome_definition.gd" id="1_biome_definition"]
+[ext_resource type="Script" path="res://world/generation/biomes/BiomeDefinition.cs" id="1_biome_definition"]
 [ext_resource type="Resource" path="res://blocks/data/snowy_dirt.tres" id="2_snowy_dirt"]
 [ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="3_dirt"]
-[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="4_tree_species"]
+[ext_resource type="Script" path="res://world/generation/features/TreeSpecies.cs" id="4_tree_species"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/snowy_pine.tres" id="5_snowy_pine"]
 [ext_resource type="Resource" path="res://blocks/data/ice.tres" id="patch"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/ice_boulder.tres" id="add_ice_boulder"]
@@ -20,23 +20,23 @@ fractal_octaves = 4
 
 [resource]
 script = ExtResource("1_biome_definition")
-sky_tint = Color(0.92, 0.96, 1, 0.5)
-air_effect = ExtResource("air")
-id = 9
-landform = 2
-climates = Array[int]([0])
-name = "Snowfield"
-height_curve = SubResource("Curve_height")
-surface_block = ExtResource("2_snowy_dirt")
-patch_block = ExtResource("patch")
-patch_threshold = 0.45
-below_block = ExtResource("3_dirt")
-below_block_layers = 3
-is_frozen = true
-height_noise = SubResource("FastNoiseLite_height")
-tree_density = 0.07
-tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_snowy_pine"), ExtResource("5_snowy_pine"), ExtResource("5_snowy_pine"), ExtResource("5_snowy_pine"), ExtResource("add_ice_boulder")])
-weight_by_node_kind = Dictionary[StringName, int]({
+SkyTint = Color(0.92, 0.96, 1, 0.5)
+AirEffect = ExtResource("air")
+Id = 9
+Landform = 2
+Climates = Array[int]([0])
+Name = "Snowfield"
+HeightCurve = SubResource("Curve_height")
+SurfaceBlock = ExtResource("2_snowy_dirt")
+PatchBlock = ExtResource("patch")
+PatchThreshold = 0.45
+BelowBlock = ExtResource("3_dirt")
+BelowBlockLayers = 3
+IsFrozen = true
+HeightNoise = SubResource("FastNoiseLite_height")
+TreeDensity = 0.07
+TreeSpecies = Array[ExtResource("4_tree_species")]([ExtResource("5_snowy_pine"), ExtResource("5_snowy_pine"), ExtResource("5_snowy_pine"), ExtResource("5_snowy_pine"), ExtResource("add_ice_boulder")])
+WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,

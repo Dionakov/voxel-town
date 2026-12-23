@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BiomeDefinition" format=3]
 
-[ext_resource type="Script" path="res://world/generation/biomes/biome_definition.gd" id="1_biome_definition"]
+[ext_resource type="Script" path="res://world/generation/biomes/BiomeDefinition.cs" id="1_biome_definition"]
 [ext_resource type="Resource" path="res://blocks/data/snow.tres" id="2_snow"]
 [ext_resource type="Resource" path="res://blocks/data/ice.tres" id="3_ice"]
 [ext_resource type="Resource" path="res://world/environment/air/snow.tres" id="air"]
@@ -22,21 +22,21 @@ fractal_type = 2
 
 [resource]
 script = ExtResource("1_biome_definition")
-sky_tint = Color(0.85, 0.95, 1, 0.5)
-air_effect = ExtResource("air")
-is_frozen = true
-id = 16
-landform = 0
-climates = Array[int]([0])
-name = "Ice peaks"
-height_curve = SubResource("Curve_height")
-rise_curve = SubResource("Curve_rise")
-edge_height = 80.0
-surface_block = ExtResource("2_snow")
-below_block = ExtResource("3_ice")
-below_block_layers = 4
-height_noise = SubResource("FastNoiseLite_height")
-weight_by_node_kind = Dictionary[StringName, int]({
+SkyTint = Color(0.85, 0.95, 1, 0.5)
+AirEffect = ExtResource("air")
+IsFrozen = true
+Id = 16
+Landform = 0
+Climates = Array[int]([0])
+Name = "Ice peaks"
+HeightCurve = SubResource("Curve_height")
+RiseCurve = SubResource("Curve_rise")
+EdgeHeight = 80.0
+SurfaceBlock = ExtResource("2_snow")
+BelowBlock = ExtResource("3_ice")
+BelowBlockLayers = 4
+HeightNoise = SubResource("FastNoiseLite_height")
+WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,

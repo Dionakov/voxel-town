@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="MountainBiome" format=3]
 
 [ext_resource type="Resource" uid="uid://khueesof7mbl" path="res://blocks/data/dirt.tres" id="1_dirt"]
-[ext_resource type="Script" uid="uid://cun0f2mtm45nv" path="res://world/generation/biomes/mountain_biome.gd" id="2_mtn"]
+[ext_resource type="Script" uid="uid://cun0f2mtm45nv" path="res://world/generation/biomes/MountainBiome.cs" id="2_mtn"]
 [ext_resource type="Resource" uid="uid://n44ham6qah0q" path="res://blocks/data/grass.tres" id="3_grass"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/boulder.tres" id="add_boulder"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/oak.tres" id="add_oak"]
-[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="species"]
+[ext_resource type="Script" path="res://world/generation/features/TreeSpecies.cs" id="species"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [64.0, 128.0, -0.4, 0.9]
@@ -24,21 +24,21 @@ fractal_octaves = 4
 
 [resource]
 script = ExtResource("2_mtn")
-rock_height_threshold = 96
-height_threshold = 111
-id = 3
-landform = 0
-name = "Mountains"
-height_curve = SubResource("Curve_height")
-rise_curve = SubResource("Curve_rise")
-edge_height = 80.0
-surface_block = ExtResource("3_grass")
-below_block = ExtResource("1_dirt")
-below_block_layers = 3
-height_noise = SubResource("FastNoiseLite_mtn")
-tree_density = 0.16
-tree_species = Array[ExtResource("species")]([ExtResource("add_boulder"), ExtResource("add_oak"), ExtResource("add_oak")])
-weight_by_node_kind = Dictionary[StringName, int]({
+RockHeightThreshold = 96
+HeightThreshold = 111
+Id = 3
+Landform = 0
+Name = "Mountains"
+HeightCurve = SubResource("Curve_height")
+RiseCurve = SubResource("Curve_rise")
+EdgeHeight = 80.0
+SurfaceBlock = ExtResource("3_grass")
+BelowBlock = ExtResource("1_dirt")
+BelowBlockLayers = 3
+HeightNoise = SubResource("FastNoiseLite_mtn")
+TreeDensity = 0.16
+TreeSpecies = Array[ExtResource("species")]([ExtResource("add_boulder"), ExtResource("add_oak"), ExtResource("add_oak")])
+WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,

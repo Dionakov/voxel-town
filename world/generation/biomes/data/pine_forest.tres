@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="BiomeDefinition" format=3]
 
-[ext_resource type="Script" path="res://world/generation/biomes/biome_definition.gd" id="1_biome_definition"]
+[ext_resource type="Script" path="res://world/generation/biomes/BiomeDefinition.cs" id="1_biome_definition"]
 [ext_resource type="Resource" path="res://blocks/data/moss.tres" id="2_moss"]
 [ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="3_dirt"]
-[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="4_tree_species"]
+[ext_resource type="Script" path="res://world/generation/features/TreeSpecies.cs" id="4_tree_species"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/pine.tres" id="5_pine"]
-[ext_resource type="Script" path="res://blocks/block_type.gd" id="6_block_type"]
+[ext_resource type="Script" path="res://blocks/BlockType.cs" id="6_block_type"]
 [ext_resource type="Resource" path="res://blocks/data/tall_grass.tres" id="7_tall_grass"]
 [ext_resource type="Resource" path="res://blocks/data/mushroom_brown.tres" id="8_mushroom_brown"]
 [ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="patch"]
@@ -23,26 +23,26 @@ fractal_octaves = 4
 
 [resource]
 script = ExtResource("1_biome_definition")
-id = 6
-landform = 1
-climates = Array[int]([1])
-name = "Pine forest"
-height_curve = SubResource("Curve_height")
-surface_block = ExtResource("2_moss")
-patch_block = ExtResource("patch")
-patch_threshold = 0.35
-below_block = ExtResource("3_dirt")
-below_block_layers = 3
-height_noise = SubResource("FastNoiseLite_height")
-tree_density = 0.8
-tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_pine"), ExtResource("5_pine"), ExtResource("5_pine"), ExtResource("5_pine"), ExtResource("add_fallen_log"), ExtResource("add_boulder")])
-weight_by_node_kind = Dictionary[StringName, int]({
+Id = 6
+Landform = 1
+Climates = Array[int]([1])
+Name = "Pine forest"
+HeightCurve = SubResource("Curve_height")
+SurfaceBlock = ExtResource("2_moss")
+PatchBlock = ExtResource("patch")
+PatchThreshold = 0.35
+BelowBlock = ExtResource("3_dirt")
+BelowBlockLayers = 3
+HeightNoise = SubResource("FastNoiseLite_height")
+TreeDensity = 0.8
+TreeSpecies = Array[ExtResource("4_tree_species")]([ExtResource("5_pine"), ExtResource("5_pine"), ExtResource("5_pine"), ExtResource("5_pine"), ExtResource("add_fallen_log"), ExtResource("add_boulder")])
+WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,
 &"limestone": 25
 })
-ground_plants = Dictionary[ExtResource("6_block_type"), float]({
+GroundPlants = Dictionary[ExtResource("6_block_type"), float]({
 ExtResource("7_tall_grass"): 0.05,
 ExtResource("8_mushroom_brown"): 0.012
 })

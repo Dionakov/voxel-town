@@ -1,0 +1,29 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>Dark rock split by long cracks of magma.</summary>
+[Tool]
+[GlobalClass]
+public partial class VolcanicBiome : BiomeDefinition
+{
+    [Export]
+    public BlockType MagmaBlock { get; set; }
+    /// <summary>The larger, the wider the cracks: they follow the zero line of a noise.</summary>
+    [Export(PropertyHint.Range, "0.0,0.3")]
+    public double CrackWidth { get; set; } = 0.05;
+    [Export]
+    public FastNoiseLite CrackNoise { get; set; }
+
+    private List<byte[]> _magmaColumnTemplates = [];
+
+    public override void BuildColumnTemplates()
+    {
+        base.BuildColumnTemplates();
+        _magmaColumnTemplates = BuildColumnTemplatesWith(MagmaBlock.Id, MagmaBlock.Id);
+    }
+
+    protected override List<byte[]> GetColumnTemplates(int _surfaceHeight, int blockX, int blockZ) =>
+        Mathf.Abs((double)CrackNoise.GetNoise2D(blockX, blockZ)) < CrackWidth ? _magmaColumnTemplates : ColumnTemplates;
+}
