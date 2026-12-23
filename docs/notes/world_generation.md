@@ -196,3 +196,28 @@ them, which is much faster than choosing block by block.
 
 **To add a biome:** copy a file, give it a new `id` and `name`, and claim a free or fallback cell. A
 cell can only have one biome, and a test checks that none is empty.
+
+
+## 7. Caves
+
+A cave is planned as a list of **bubbles**: balls of air that overlap. `CavePlacer._plan_cell` picks an
+entrance on the surface, at most one per 112×112 cell. `_add_tunnel` then walks 2 blocks at a time,
+turning and going down a little at random, and leaves a bubble at each step.
+
+Every tunnel ends in a chamber around an ore node, so a cave always pays off. Long deep tunnels may
+end in a great cavern instead: 4 large bubbles in a row, with pillars, a lake and 3 nodes.
+
+A chunk draws in this order, in `TerrainGenerator.generate`:
+
+1. Surface nodes, so that caves are dug around them.
+2. `dig`: line the chambers with their rock, then empty the bubbles.
+3. Cave nodes, on the floor of the chambers.
+4. Pillars, then plants and pools, where the nodes left room.
+
+**Three limits keep caves sane.** Nothing is dug below a bubble's `floor_y`, so floors are flat. Tunnels
+under a river leave a roof (`ROOF_UNDER_WATER`), so water never hangs in the air. `MAX_REACH` is the
+farthest a cave can go from its entrance: a chunk looks for caves that far around, and a test
+checks that no cave goes farther.
+
+**Themes** (`features/chambers/`) say how a chamber looks. **Ore** gets richer with depth, and gold and
+the two crystals are only found here. **Darker stone** below y 48 tells the player how deep they are.
