@@ -24,8 +24,9 @@ public partial class WorldMap : SceneTree
         string[] arguments = OS.GetCmdlineUserArgs();
         int blocksPerSide = arguments[1].ToInt();
         int blocksPerPixel = arguments.Length > 3 ? arguments[3].ToInt() : 2;
-        TerrainGenerator generator = new(arguments[0].ToInt());
-        ReadBiomeColors();
+        WorldContent content = WorldContent.Load();
+        TerrainGenerator generator = new(arguments[0].ToInt(), content);
+        ReadBiomeColors(content.Biomes);
         int pixelsPerSide = blocksPerSide / blocksPerPixel;
         Image image = Image.CreateEmpty(pixelsPerSide, pixelsPerSide, false, Image.Format.Rgb8);
         Dictionary<string, int> columnCountByBiome = [];
@@ -61,13 +62,13 @@ public partial class WorldMap : SceneTree
     }
 
     /// <summary>The surface, tinted by the leaves of wooded biomes.</summary>
-    private void ReadBiomeColors()
+    private void ReadBiomeColors(BiomeCatalog biomes)
     {
         // From the .png: a headless run has no texture data.
         Image sheet = Image.LoadFromFile(ProjectSettings.GlobalizePath(TilesPath));
         _waterColor = GetTileColor(sheet, BlockRegistry.GetType(BlockRegistry.WaterId)).Darkened(0.35f);
         _iceColor = GetTileColor(sheet, BlockRegistry.GetType(BlockRegistry.IceId));
-        foreach (BiomeDefinition biome in BiomeRegistry.Biomes)
+        foreach (BiomeDefinition biome in biomes.All)
         {
             Color color = GetTileColor(sheet, biome.SurfaceBlock);
             BlockType leaves = biome.TreeSpecies[0].LeavesBlock;

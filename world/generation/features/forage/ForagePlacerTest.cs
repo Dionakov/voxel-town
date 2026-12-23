@@ -10,33 +10,11 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public partial class ForagePlacerTest
 {
-    private List<ForageKind> _kindsBefore = [];
-
-    /// <summary>One kind, in every cell of every biome.</summary>
-    [BeforeTest]
-    public void BeforeTest()
-    {
-        _kindsBefore = ForagePlacer.Kinds;
-        ForageKind kind = new();
-        kind.Block = BlockRegistry.GetByKey("tall_grass");
-        kind.Biomes = BiomeRegistry.Biomes.Select(biome => biome.Name).ToArray();
-        kind.PatchChance = 1.0;
-        kind.PatchRadius = ForagePlacer.MaxPatchRadius;
-        kind.Density = 1.0;
-        ForagePlacer.Kinds = [kind];
-    }
-
-    [AfterTest]
-    public void AfterTest()
-    {
-        ForagePlacer.Kinds = _kindsBefore;
-    }
-
     [TestCase]
     public void TwoChunksAgreeOnTheColumnsTheyShare()
     {
-        TerrainShape shape = new(1);
-        ForagePlacer placer = new(1, shape);
+        TerrainShape shape = new(1, TestContent.World.Biomes);
+        ForagePlacer placer = new(1, shape, [GrowsInEveryCell()]);
         ColumnPlan west = new(Vector2I.Zero, shape);
         ColumnPlan east = new(new Vector2I(ChunkData.ChunkSize, 0), shape);
         placer.AddPatchesTo(west);
@@ -51,5 +29,16 @@ public partial class ForagePlacerTest
                 AssertThat(inWest).AppendFailureMessage($"x {xInEast}, z {z}").IsEqual(inEast);
             }
         }
+    }
+
+    private static ForageKind GrowsInEveryCell()
+    {
+        ForageKind kind = new();
+        kind.Block = BlockRegistry.GetByKey("tall_grass");
+        kind.Biomes = TestContent.World.Biomes.All.Select(biome => biome.Name).ToArray();
+        kind.PatchChance = 1.0;
+        kind.PatchRadius = ForagePlacer.MaxPatchRadius;
+        kind.Density = 1.0;
+        return kind;
     }
 }

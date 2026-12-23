@@ -24,20 +24,22 @@ public class TerrainShape
     private FastNoiseLite _climateNoise;
     /// <summary>Indexed by biome id.</summary>
     private FastNoiseLite[] _heightNoises = [];
+    private readonly int _biomeCount;
     private BiomeDefinition[] _biomesByCell = [];
     private RiverCarver _rivers;
     private LakeCarver _lakes;
     private RavineCarver _ravines;
 
-    public TerrainShape(int noiseSeed)
+    public TerrainShape(int noiseSeed, BiomeCatalog biomes)
     {
-        _biomesByCell = BiomeRegistry.BuildGrid(Terrain.LandformCount, Terrain.ClimateCount);
+        _biomeCount = biomes.All.Count;
+        _biomesByCell = biomes.BuildGrid(Terrain.LandformCount, Terrain.ClimateCount);
         _landformNoise = (FastNoiseLite)(GD.Load<Resource>("res://world/generation/biome_noise.tres") as FastNoiseLite).Duplicate();
         _landformNoise.Seed = noiseSeed;
         _climateNoise = (FastNoiseLite)(GD.Load<Resource>("res://world/generation/climate_noise.tres") as FastNoiseLite).Duplicate();
         _climateNoise.Seed = noiseSeed - 1;
-        _heightNoises = new FastNoiseLite[BiomeRegistry.Biomes[^1].Id + 1];
-        foreach (BiomeDefinition biome in BiomeRegistry.Biomes)
+        _heightNoises = new FastNoiseLite[biomes.All[^1].Id + 1];
+        foreach (BiomeDefinition biome in biomes.All)
         {
             FastNoiseLite heightNoise = (FastNoiseLite)biome.HeightNoise.Duplicate();
             heightNoise.Seed = noiseSeed + 1 + biome.Id;
@@ -170,7 +172,7 @@ public class TerrainShape
             nearbyBiomes[GetBiome(far.X, far.Y)] = true;
         }
         bool hasWoodNearby = nearbyBiomes.Keys.Any(biome => biome.TreeDensity >= Terrain.WoodedTreeDensity);
-        bool hasVarietyNearby = nearbyBiomes.Count >= Mathf.Min(Terrain.MinBiomesNearStart, BiomeRegistry.Biomes.Count);
+        bool hasVarietyNearby = nearbyBiomes.Count >= Mathf.Min(Terrain.MinBiomesNearStart, _biomeCount);
         return hasWoodNearby && hasVarietyNearby;
     }
 

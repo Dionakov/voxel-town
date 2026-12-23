@@ -15,7 +15,7 @@ public partial class TerrainShapeTest
     {
         for (int noiseSeed = 0; noiseSeed < 60; noiseSeed++)
         {
-            TerrainShape shape = new(noiseSeed);
+            TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
             AssertThat(shape.GetBiome(0, 0).IsGoodStart).AppendFailureMessage($"seed {noiseSeed}").IsTrue();
         }
     }
@@ -25,7 +25,7 @@ public partial class TerrainShapeTest
     {
         foreach (int noiseSeed in new int[] { 1, 42, 3293283 })
         {
-            TerrainShape shape = new(noiseSeed);
+            TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
             RandomNumberGenerator rng = new();
             rng.Seed = (ulong)noiseSeed;
             for (int sampleIndex = 0; sampleIndex < 5000; sampleIndex++)
@@ -40,7 +40,7 @@ public partial class TerrainShapeTest
     [TestCase]
     public void EveryGridCellHasABiome()
     {
-        BiomeDefinition[] grid = BiomeRegistry.BuildGrid(Terrain.LandformCount, Terrain.ClimateCount);
+        BiomeDefinition[] grid = TestContent.World.Biomes.BuildGrid(Terrain.LandformCount, Terrain.ClimateCount);
         AssertThat(grid.Length).IsEqual(Terrain.LandformCount * Terrain.ClimateCount);
         AssertThat(grid.Contains(null)).IsFalse();
     }
@@ -48,7 +48,7 @@ public partial class TerrainShapeTest
     [TestCase]
     public void LowGroundIsFloodedUpToTheWaterLevel()
     {
-        TerrainGenerator generator = new(42);
+        TerrainGenerator generator = new(42, TestContent.World);
         int waterLayer = Mathf.FloorToInt(Terrain.WaterLevel / (double)ChunkData.ChunkSize);
         int floodedCount = 0;
         for (int chunkX = -60; chunkX < 60; chunkX += 4)
@@ -76,7 +76,7 @@ public partial class TerrainShapeTest
     {
         for (int noiseSeed = 0; noiseSeed < 20; noiseSeed++)
         {
-            TerrainShape shape = new(noiseSeed);
+            TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
             bool isWoodFound = Enumerable.Range(0, 8).Any(step =>
             {
                 Vector2I column = (Vector2I)(Vector2.FromAngle((float)(step * Math.Tau / 8.0)) * Terrain.StartVarietyRadius);

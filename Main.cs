@@ -111,6 +111,7 @@ public partial class Main : Node3D
     private void LoadOrCreateWorld()
     {
         _worldSave = new WorldSave(WorldName);
+        WorldContent content = WorldContent.Load();
         WorldSave.State state = null;
         if (!StartFresh && _worldSave.Exists())
         {
@@ -129,7 +130,7 @@ public partial class Main : Node3D
         RightHand.OnInventorySelectedSlotChanged(0, 0);
         if (state == null)
         {
-            World.Setup(NewWorldSeed != 0 ? NewWorldSeed : (int)GD.Randi(), []);
+            World.Setup(NewWorldSeed != 0 ? NewWorldSeed : (int)GD.Randi(), [], content);
             _spawnPosition = World.GetSpawnPosition(SpawnColumn);
             Player.Respawn(_spawnPosition);
             GD.Print($"New world '{WorldName}', seed {World.TerrainSeed}");
@@ -140,7 +141,7 @@ public partial class Main : Node3D
             return;
         }
 
-        World.Setup(state.TerrainSeed, state.Edits);
+        World.Setup(state.TerrainSeed, state.Edits, content);
         _spawnPosition = World.GetSpawnPosition(SpawnColumn);
         Dictionary<string, ISavedPart> savedParts = GetSavedParts();
         foreach (string sectionName in savedParts.Keys)

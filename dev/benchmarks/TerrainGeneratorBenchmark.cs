@@ -29,7 +29,7 @@ public partial class TerrainGeneratorBenchmark : EditorScript
 
     private static void TimeSnapshotChunks()
     {
-        TerrainGenerator generator = new(TerrainGeneratorSnapshotTest.Seed);
+        TerrainGenerator generator = new(TerrainGeneratorSnapshotTest.Seed, WorldContent.Load());
         List<Vector3I> positions = TerrainGeneratorSnapshotTest.BuildPositions();
         List<int> passDurations = [];
         for (int passIndex = 0; passIndex < Passes; passIndex++)
@@ -49,7 +49,7 @@ public partial class TerrainGeneratorBenchmark : EditorScript
 
     private static void TimeSingleChunk()
     {
-        TerrainGenerator generator = new(0);
+        TerrainGenerator generator = new(0, WorldContent.Load());
         long[] times = new long[SingleChunkRuns];
         for (int i = 0; i < SingleChunkRuns; i++)
         {
@@ -61,8 +61,9 @@ public partial class TerrainGeneratorBenchmark : EditorScript
     /// <summary>Prints the first biome's column templates (debug aid, not run by default).</summary>
     public static void PrintColumnTemplates()
     {
-        new TerrainGenerator(0); // builds the biomes' column templates
-        List<byte[]> templates = BiomeRegistry.Biomes[0].ColumnTemplates;
+        WorldContent content = WorldContent.Load();
+        new TerrainGenerator(0, content); // builds the biomes' column templates
+        List<byte[]> templates = content.Biomes.All[0].ColumnTemplates;
         List<string> output = [];
         for (int h = 0; h < templates[0].Length; h++)
         {
