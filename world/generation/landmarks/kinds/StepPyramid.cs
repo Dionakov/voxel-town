@@ -40,15 +40,15 @@ public partial class StepPyramid : Landmark
                     for (int y = step * StepHeight; y < (step + 1) * StepHeight; y++)
                     {
                         bool hasCrumbled = isOuter && y == (step + 1) * StepHeight - 1 && rng.NextFraction() < Wear * 0.4;
-                        plan.Put(new Vector3I(x, y, z), hasCrumbled ? BlockRegistry.AirId : PickWall(rng));
+                        plan.Put(new Vector3I(x, y, z), hasCrumbled ? BlockId.Air : PickWall(rng));
                     }
                 }
             }
         }
-        plan.PutBox(new Vector3I(-RoomHalf, 0, -RoomHalf), new Vector3I(RoomHalf, RoomHeight - 1, RoomHalf), BlockRegistry.AirId);
+        plan.PutBox(new Vector3I(-RoomHalf, 0, -RoomHalf), new Vector3I(RoomHalf, RoomHeight - 1, RoomHalf), BlockId.Air);
         int halfBase = StepCount * 2;
-        plan.PutBox(new Vector3I(-halfBase, 0, 0), new Vector3I(halfBase, 2, 0), BlockRegistry.AirId);
-        plan.PutBox(new Vector3I(0, 0, -halfBase), new Vector3I(0, 2, halfBase), BlockRegistry.AirId);
+        plan.PutBox(new Vector3I(-halfBase, 0, 0), new Vector3I(halfBase, 2, 0), BlockId.Air);
+        plan.PutBox(new Vector3I(0, 0, -halfBase), new Vector3I(0, 2, halfBase), BlockId.Air);
         plan.Put(Vector3I.Zero, Walls.Id);
         plan.Put(Vector3I.Up, Crystal.Id);
         foreach (Vector2I corner in new Vector2I[] { new Vector2I(-1, -1), new Vector2I(1, -1), new Vector2I(-1, 1), new Vector2I(1, 1) })
@@ -57,5 +57,5 @@ public partial class StepPyramid : Landmark
         }
     }
 
-    private int PickWall(SeededRandom rng) => (rng.NextFraction() < Wear ? WornWalls : Walls).Id;
+    private BlockId PickWall(SeededRandom rng) => (rng.NextFraction() < Wear ? WornWalls : Walls).Id;
 }

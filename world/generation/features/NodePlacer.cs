@@ -35,7 +35,7 @@ public class NodePlacer
 
     private readonly int _seed;
     private readonly TerrainShape _shape;
-    private readonly Dictionary<(StringName Kind, NodePurity Purity), int> _blockIds;
+    private readonly Dictionary<(StringName Kind, NodePurity Purity), BlockId> _blockIds;
     /// <summary>In block id order.</summary>
     private readonly StringName[] _kinds;
     private readonly List<NodePlan> _starters;
@@ -81,7 +81,7 @@ public class NodePlacer
             }
             foreach (Vector3I cell in NodeFootprint.GetCells(localAnchor))
             {
-                canvas.ForcePut(cell, cell == localAnchor ? node.BlockId : BlockRegistry.NodeFillerId);
+                canvas.ForcePut(cell, cell == localAnchor ? node.BlockId : BlockId.NodeFiller);
             }
         }
         return localAnchors;

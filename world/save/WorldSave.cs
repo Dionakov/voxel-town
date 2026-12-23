@@ -24,7 +24,7 @@ public class WorldSave
     {
         public int TerrainSeed { get; set; }
         /// <summary>Chunk position -> {edit index -> block id}, see ChunkMap.</summary>
-        public Dictionary<Vector3I, Dictionary<int, int>> Edits { get; set; } = [];
+        public Dictionary<Vector3I, Dictionary<int, BlockId>> Edits { get; set; } = [];
         /// <summary>Section name -> what that system's ExportData() returned: plain data only.</summary>
         public Dictionary<string, Godot.Collections.Dictionary> Sections { get; set; } = [];
     }
@@ -125,47 +125,47 @@ public class WorldSave
     }
 
     /// <summary>Saved id -> current id, by name. A block that no longer exists becomes air.</summary>
-    private static Dictionary<Vector3I, Dictionary<int, int>> RemapEdits(Godot.Collections.Dictionary savedEdits, Godot.Collections.Array savedBlockNames)
+    private static Dictionary<Vector3I, Dictionary<int, BlockId>> RemapEdits(Godot.Collections.Dictionary savedEdits, Godot.Collections.Array savedBlockNames)
     {
-        Dictionary<string, int> currentIdByName = [];
+        Dictionary<string, BlockId> currentIdByName = [];
         foreach (BlockType type in BlockRegistry.BlockTypes)
         {
             currentIdByName[type.Name] = type.Id;
         }
-        List<int> currentIds = [];
+        List<BlockId> currentIds = [];
         foreach (string savedName in savedBlockNames)
         {
             if (!currentIdByName.ContainsKey(savedName))
             {
                 GD.PushWarning($"Saved block '{savedName}' doesn't exist anymore: loaded as air");
             }
-            currentIds.Add(currentIdByName.GetValueOrDefault(savedName, BlockRegistry.AirId));
+            currentIds.Add(currentIdByName.GetValueOrDefault(savedName, BlockId.Air));
         }
 
-        Dictionary<Vector3I, Dictionary<int, int>> edits = [];
+        Dictionary<Vector3I, Dictionary<int, BlockId>> edits = [];
         foreach (Vector3I chunkPosition in savedEdits.Keys)
         {
             Godot.Collections.Dictionary savedChunkEdits = (Godot.Collections.Dictionary)savedEdits[chunkPosition];
-            Dictionary<int, int> chunkEdits = [];
+            Dictionary<int, BlockId> chunkEdits = [];
             foreach (int index in savedChunkEdits.Keys)
             {
                 int savedId = (int)savedChunkEdits[index];
-                chunkEdits[index] = savedId < currentIds.Count ? currentIds[savedId] : BlockRegistry.AirId;
+                chunkEdits[index] = savedId < currentIds.Count ? currentIds[savedId] : BlockId.Air;
             }
             edits[chunkPosition] = chunkEdits;
         }
         return edits;
     }
 
-    private static Godot.Collections.Dictionary ToGodotDictionary(Dictionary<Vector3I, Dictionary<int, int>> edits)
+    private static Godot.Collections.Dictionary ToGodotDictionary(Dictionary<Vector3I, Dictionary<int, BlockId>> edits)
     {
         Godot.Collections.Dictionary saved = [];
-        foreach ((Vector3I chunkPosition, Dictionary<int, int> chunkEdits) in edits)
+        foreach ((Vector3I chunkPosition, Dictionary<int, BlockId> chunkEdits) in edits)
         {
             Godot.Collections.Dictionary savedChunkEdits = [];
-            foreach ((int index, int blockId) in chunkEdits)
+            foreach ((int index, BlockId blockId) in chunkEdits)
             {
-                savedChunkEdits[index] = blockId;
+                savedChunkEdits[index] = (int)blockId.Value;
             }
             saved[chunkPosition] = savedChunkEdits;
         }

@@ -14,27 +14,17 @@ public static class BlockRegistry
 {
     public static readonly CompressedTexture2DArray Tiles = GD.Load<CompressedTexture2DArray>("res://blocks/textures/spritesheet_tiles.png");
 
-    /// <summary>Blocks the code names directly get these ids; the others follow in file name order.</summary>
-    public const int AirId = 0;
-    public const int StoneId = 1;
-    public const int DirtId = 2;
-    public const int GrassId = 3;
-    public const int LogId = 4;
-    public const int LeavesId = 5;
-    public const int NodeFillerId = 6;
-    public const int WaterId = 7;
-    public const int IceId = 8;
-    private static readonly Dictionary<StringName, int> FixedIds = new()
+    private static readonly Dictionary<StringName, BlockId> FixedIds = new()
     {
-        ["air"] = AirId,
-        ["stone"] = StoneId,
-        ["dirt"] = DirtId,
-        ["grass"] = GrassId,
-        ["log"] = LogId,
-        ["leaves"] = LeavesId,
-        ["node_filler"] = NodeFillerId,
-        ["water"] = WaterId,
-        ["ice"] = IceId,
+        ["air"] = BlockId.Air,
+        ["stone"] = BlockId.Stone,
+        ["dirt"] = BlockId.Dirt,
+        ["grass"] = BlockId.Grass,
+        ["log"] = BlockId.Log,
+        ["leaves"] = BlockId.Leaves,
+        ["node_filler"] = BlockId.NodeFiller,
+        ["water"] = BlockId.Water,
+        ["ice"] = BlockId.Ice,
     };
     /// <summary>Chunks store ids in bytes.</summary>
     public const int MaxBlockTypes = 256;
@@ -73,16 +63,16 @@ public static class BlockRegistry
         {
             BlockType type = GD.Load<BlockType>(DataDir.PathJoin(file));
             type.Key = new StringName(file.GetBaseName());
-            if (FixedIds.ContainsKey(type.Key))
+            if (FixedIds.TryGetValue(type.Key, out BlockId fixedId))
             {
-                type.Id = FixedIds[type.Key];
+                type.Id = fixedId;
             }
             else
             {
-                type.Id = nextId;
+                type.Id = new BlockId((byte)nextId);
                 nextId += 1;
             }
-            BlockTypes[type.Id] = type;
+            BlockTypes[type.Id.Value] = type;
             _typesByKey[type.Key] = type;
         }
         foreach (StringName key in FixedIds.Keys)
@@ -93,7 +83,7 @@ public static class BlockRegistry
 
         _isOpaqueById = BlockTypes.Select(type => type.IsOpaque).ToArray();
         _isChunkMeshedById = BlockTypes.Select(type => type.IsChunkMeshed).ToArray();
-        _isNodePartById = BlockTypes.Select(type => type.ResourceNode != null || type.Id == NodeFillerId).ToArray();
+        _isNodePartById = BlockTypes.Select(type => type.ResourceNode != null || type.Id == BlockId.NodeFiller).ToArray();
         _shapeById = BlockTypes.Select(type => type.Shape).ToArray();
         _plantLayersById = BlockTypes.Select(ListPlantLayers).ToArray();
         _faceLayers = BlockTypes.SelectMany(ListFaceLayers).ToArray();
@@ -146,24 +136,24 @@ public static class BlockRegistry
         return avgColor;
     }
 
-    public static BlockType GetType(int id) => BlockTypes[id];
+    public static BlockType GetType(BlockId id) => BlockTypes[id.Value];
 
     /// <summary>key: the file name without extension, e.g. &amp;"node_copper_pure". Throws if there's no such block.</summary>
     public static BlockType GetByKey(StringName key) => _typesByKey[key];
 
-    public static bool IsOpaque(int id) => _isOpaqueById[id];
+    public static bool IsOpaque(BlockId id) => _isOpaqueById[id.Value];
 
     /// <summary>Drawn in the mesh of its chunk. Resource nodes have their own model instead.</summary>
-    public static bool IsChunkMeshed(int id) => _isChunkMeshedById[id];
+    public static bool IsChunkMeshed(BlockId id) => _isChunkMeshedById[id.Value];
 
-    public static bool IsNodePart(int id) => _isNodePartById[id];
+    public static bool IsNodePart(BlockId id) => _isNodePartById[id.Value];
 
-    public static BlockShape GetShape(int id) => _shapeById[id];
+    public static BlockShape GetShape(BlockId id) => _shapeById[id.Value];
 
-    public static bool IsPlant(int id) => GetShape(id) == BlockShape.Cross;
+    public static bool IsPlant(BlockId id) => GetShape(id) == BlockShape.Cross;
 
     /// <summary>The texture layers a CROSS block picks from. Never empty.</summary>
-    public static int[] GetPlantLayers(int id) => _plantLayersById[id];
+    public static int[] GetPlantLayers(BlockId id) => _plantLayersById[id.Value];
 
-    public static int GetFaceLayer(int id, int face) => _faceLayers[id * CubeFaces.Count + face];
+    public static int GetFaceLayer(BlockId id, int face) => _faceLayers[id.Value * CubeFaces.Count + face];
 }

@@ -53,7 +53,7 @@ public partial class LostVillage : Landmark
             {
                 if (x == 0 && z == 0)
                 {
-                    plan.PutBox(new Vector3I(0, -4, 0), new Vector3I(0, -1, 0), BlockRegistry.WaterId);
+                    plan.PutBox(new Vector3I(0, -4, 0), new Vector3I(0, -1, 0), BlockId.Water);
                     continue;
                 }
                 plan.PutBox(new Vector3I(x, -5, z), new Vector3I(x, 0, z), RuinedHouse.PickBrick(rng));
@@ -62,7 +62,7 @@ public partial class LostVillage : Landmark
         }
         foreach (int x in new int[] { -1, 1 })
         {
-            plan.PutBox(new Vector3I(x, 1, 0), new Vector3I(x, 2, 0), BlockRegistry.LogId);
+            plan.PutBox(new Vector3I(x, 1, 0), new Vector3I(x, 2, 0), BlockId.Log);
         }
         plan.PutBox(new Vector3I(-1, 3, 0), new Vector3I(1, 3, 0), RuinedHouse.Planks.Id);
     }

@@ -3,14 +3,14 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The blocks of one landmark, by world position. AirId clears what was there.</summary>
+/// <summary>The blocks of one landmark, by world position. BlockId.Air clears what was there.</summary>
 public class LandmarkPlan
 {
     public Landmark Landmark { get; set; }
     /// <summary>The first air block above the ground, at the center.</summary>
     public Vector3I Origin { get; set; }
     public Vector2I Column => new(Origin.X, Origin.Z);
-    public Dictionary<Vector3I, int> Blocks { get; set; } = [];
+    public Dictionary<Vector3I, BlockId> Blocks { get; set; } = [];
     /// <summary>Rich ore nodes, by the lowest corner of each. The blocks above don't cover them.</summary>
     public List<Vector3I> NodeAnchors { get; set; } = [];
 
@@ -20,12 +20,12 @@ public class LandmarkPlan
         Origin = center;
     }
 
-    public void Put(Vector3I offset, int blockId)
+    public void Put(Vector3I offset, BlockId blockId)
     {
         Blocks[Origin + offset] = blockId;
     }
 
-    public void PutBox(Vector3I first, Vector3I last, int blockId)
+    public void PutBox(Vector3I first, Vector3I last, BlockId blockId)
     {
         for (int y = first.Y; y < last.Y + 1; y++)
         {
@@ -40,7 +40,7 @@ public class LandmarkPlan
     }
 
     /// <summary>Down from the offset to the ground, so nothing floats on a slope.</summary>
-    public void PutSupport(Vector3I offset, int blockId, TerrainShape shape)
+    public void PutSupport(Vector3I offset, BlockId blockId, TerrainShape shape)
     {
         int ground = shape.GetSurfaceHeight(Origin.X + offset.X, Origin.Z + offset.Z);
         for (int y = ground; y < Origin.Y + offset.Y; y++)

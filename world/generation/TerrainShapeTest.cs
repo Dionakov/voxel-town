@@ -60,11 +60,11 @@ public partial class TerrainShapeTest
                 Vector3I block = WorldCoords.ChunkToBlock(chunkPosition) + surface;
                 if (generator.GetSurfaceHeight(block.X, block.Z) >= Terrain.WaterLevel)
                     continue;
-                int blockId = data.GetBlock(surface);
+                BlockId blockId = data.GetBlock(surface);
                 if (BlockRegistry.IsNodePart(blockId))
                     continue;
                 floodedCount += 1;
-                AssertThat(new int[] { BlockRegistry.WaterId, BlockRegistry.IceId }).Contains(blockId);
+                AssertThat(new BlockId[] { BlockId.Water, BlockId.Ice }).Contains(blockId);
             }
         }
         AssertThat(floodedCount).IsGreater(0);

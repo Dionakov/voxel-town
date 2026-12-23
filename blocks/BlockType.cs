@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 namespace VoxelTown;
@@ -6,8 +7,13 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class BlockType : Resource
 {
+    private BlockId? _id;
     /// <summary>Assigned by BlockRegistry at startup, never saved: saves name blocks, not ids.</summary>
-    public int Id { get; set; } = -1;
+    public BlockId Id
+    {
+        get => _id ?? throw new InvalidOperationException($"{ResourcePath} has no id yet: call BlockRegistry.EnsureLoaded() first");
+        set => _id = value;
+    }
     /// <summary>The file name without extension, assigned by BlockRegistry. Stable, unlike id.</summary>
     public StringName Key { get; set; } = null!;
     /// <summary>The average color of the faces, computed by BlockRegistry.</summary>

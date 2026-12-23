@@ -220,7 +220,7 @@ public partial class NodePlacerTest
                         chunks[chunkPosition] = generator.Generate(chunkPosition);
                         listedCount += chunks[chunkPosition].NodeAnchors.Count(value => value == node.Anchor - WorldCoords.ChunkToBlock(chunkPosition));
                     }
-                    int expectedId = cell == node.Anchor ? node.BlockId : BlockRegistry.NodeFillerId;
+                    BlockId expectedId = cell == node.Anchor ? node.BlockId : BlockId.NodeFiller;
                     AssertThat(chunks[chunkPosition].GetBlock(WorldCoords.BlockToLocal(cell))).IsEqual(expectedId);
                 }
                 AssertThat(listedCount).AppendFailureMessage($"seed {noiseSeed}, node {node.Anchor}").IsEqual(1);
@@ -260,7 +260,7 @@ public partial class NodePlacerTest
     [TestCase]
     public void IsFootprintWithin()
     {
-        NodePlan node = new(new Vector3I(10, 64, 20), 0);
+        NodePlan node = new(new Vector3I(10, 64, 20), BlockId.Air);
         AssertThat(node.IsFootprintWithin(3, new Vector2I(7, 17))).IsTrue();
         AssertThat(node.IsFootprintWithin(3, new Vector2I(6, 20))).IsFalse();
         AssertThat(node.IsFootprintWithin(3, new Vector2I(14, 24))).IsTrue();
@@ -292,14 +292,14 @@ public partial class NodePlacerTest
         ChunkData data = new TerrainGenerator(42, TestContent.World).Generate(chunkPosition).Duplicate();
         Vector3I onNode = WorldCoords.BlockToLocal(node.Anchor);
         Vector3I beside = new Vector3I(Mathf.PosMod(onNode.X + 8, 16), onNode.Y, onNode.Z);
-        Dictionary<int, int> edits = new()
+        Dictionary<int, BlockId> edits = new()
         {
-            [ChunkMap.LocalToEditIndex(onNode)] = BlockRegistry.AirId,
-            [ChunkMap.LocalToEditIndex(beside)] = BlockRegistry.LogId,
+            [ChunkMap.LocalToEditIndex(onNode)] = BlockId.Air,
+            [ChunkMap.LocalToEditIndex(beside)] = BlockId.Log,
         };
-        ChunkMap.ApplyEdits(data, new Dictionary<Vector3I, Dictionary<int, int>> { [Vector3I.Zero] = edits });
+        ChunkMap.ApplyEdits(data, new Dictionary<Vector3I, Dictionary<int, BlockId>> { [Vector3I.Zero] = edits });
         AssertThat(data.GetBlock(onNode)).IsEqual(node.BlockId);
-        AssertThat(data.GetBlock(beside)).IsEqual(BlockRegistry.LogId);
+        AssertThat(data.GetBlock(beside)).IsEqual(BlockId.Log);
     }
 
     private NodePlacer Placer(int noiseSeed) => new NodePlacer(noiseSeed, new TerrainShape(noiseSeed, TestContent.World.Biomes));
@@ -367,8 +367,8 @@ public partial class NodePlacerTest
         return count;
     }
 
-    private int PlantToAir(int blockId) =>
-        BlockRegistry.GetType(blockId).Shape == BlockShape.Cross ? BlockRegistry.AirId : blockId;
+    private BlockId PlantToAir(BlockId blockId) =>
+        BlockRegistry.GetType(blockId).Shape == BlockShape.Cross ? BlockId.Air : blockId;
 
     private List<Vector2I> FindTrunkColumns(TreePlacer trees, Vector3I chunkStart, List<NodePlan> nodes)
     {
@@ -377,10 +377,10 @@ public partial class NodePlacerTest
         foreach (int layer in layersWithTrees)
         {
             Vector3I layerStart = new Vector3I(chunkStart.X, layer * ChunkData.ChunkSize, chunkStart.Z);
-            byte[] air = new byte[ChunkData.DataBlockCount];
+            BlockId[] air = new BlockId[ChunkData.DataBlockCount];
             ChunkCanvas canvas = new(air, ChunkData.ChunkBlockCount);
             trees.Draw(canvas, layerStart, trees.PlanTreesNearChunk(new Vector2I(chunkStart.X, chunkStart.Z), nodes, [], []));
-            int index = Array.IndexOf(canvas.Blocks, (byte)BlockRegistry.LogId);
+            int index = Array.IndexOf(canvas.Blocks, BlockId.Log);
             while (index >= 0)
             {
                 Vector2I local = new Vector2I(index / ChunkData.StrideX % ChunkData.DataSize, index / ChunkData.StrideZ) - Vector2I.One;
@@ -389,7 +389,7 @@ public partial class NodePlacerTest
                 {
                     trunks.Add(column);
                 }
-                index = Array.IndexOf(canvas.Blocks, (byte)BlockRegistry.LogId, index + 1);
+                index = Array.IndexOf(canvas.Blocks, BlockId.Log, index + 1);
             }
         }
         return trunks;

@@ -11,32 +11,32 @@ namespace VoxelTown;
 /// </summary>
 public class ChunkCanvas
 {
-    public byte[] Blocks { get; set; } = [];
+    public BlockId[] Blocks { get; set; } = [];
     public int AirCount { get; set; }
 
-    public ChunkCanvas(byte[] terrainBlocks, int terrainAirCount)
+    public ChunkCanvas(BlockId[] terrainBlocks, int terrainAirCount)
     {
         Blocks = terrainBlocks;
         AirCount = terrainAirCount;
     }
 
-    public int GetBlock(Vector3I local) =>
-        ChunkData.AreCoordsOutOfBounds(local) ? BlockRegistry.AirId : Blocks[ChunkData.CoordsToIndex(local)];
+    public BlockId GetBlock(Vector3I local) =>
+        ChunkData.AreCoordsOutOfBounds(local) ? BlockId.Air : Blocks[ChunkData.CoordsToIndex(local)];
 
     /// <summary>
     /// Writes over air only, except that an opaque block replaces a see-through one: a trunk goes
     /// through another tree's canopy.
     /// </summary>
-    public void PutOverAir(Vector3I local, int blockId)
+    public void PutOverAir(Vector3I local, BlockId blockId)
     {
-        Debug.Assert(blockId != BlockRegistry.AirId, "Block id may not be air");
+        Debug.Assert(blockId != BlockId.Air, "Block id may not be air");
         if (ChunkData.AreCoordsOutOfBounds(local))
             return;
         int index = ChunkData.CoordsToIndex(local);
-        int currentId = Blocks[index];
-        if (currentId == BlockRegistry.AirId)
+        BlockId currentId = Blocks[index];
+        if (currentId == BlockId.Air)
         {
-            Blocks[index] = (byte)blockId;
+            Blocks[index] = blockId;
             if (ChunkData.IsInsideChunk(local))
             {
                 AirCount -= 1;
@@ -44,31 +44,31 @@ public class ChunkCanvas
         }
         else if (BlockRegistry.IsOpaque(blockId) && !BlockRegistry.IsOpaque(currentId) && !BlockRegistry.IsNodePart(currentId))
         {
-            Blocks[index] = (byte)blockId;
+            Blocks[index] = blockId;
         }
     }
 
     /// <summary>Writes whatever was there.</summary>
-    public void ForcePut(Vector3I local, int blockId)
+    public void ForcePut(Vector3I local, BlockId blockId)
     {
-        Debug.Assert(blockId != BlockRegistry.AirId, "Block id may not be air");
+        Debug.Assert(blockId != BlockId.Air, "Block id may not be air");
         if (ChunkData.AreCoordsOutOfBounds(local))
             return;
         int index = ChunkData.CoordsToIndex(local);
-        if (Blocks[index] == BlockRegistry.AirId && ChunkData.IsInsideChunk(local))
+        if (Blocks[index] == BlockId.Air && ChunkData.IsInsideChunk(local))
         {
             AirCount -= 1;
         }
-        Blocks[index] = (byte)blockId;
+        Blocks[index] = blockId;
     }
 
     /// <summary>Any block, air included, except those of resource nodes.</summary>
-    public void Replace(Vector3I local, int blockId)
+    public void Replace(Vector3I local, BlockId blockId)
     {
         int index = ChunkData.CoordsToIndex(local);
         if (BlockRegistry.IsNodePart(Blocks[index]))
             return;
-        if (blockId == BlockRegistry.AirId)
+        if (blockId == BlockId.Air)
         {
             Dig(local);
         }
@@ -79,12 +79,12 @@ public class ChunkCanvas
     }
 
     /// <summary>Opaque blocks only, except those of resource nodes.</summary>
-    public void ReplaceRock(Vector3I local, int blockId)
+    public void ReplaceRock(Vector3I local, BlockId blockId)
     {
         int index = ChunkData.CoordsToIndex(local);
         if (BlockRegistry.IsOpaque(Blocks[index]) && !BlockRegistry.IsNodePart(Blocks[index]))
         {
-            Blocks[index] = (byte)blockId;
+            Blocks[index] = blockId;
         }
     }
 
@@ -92,9 +92,9 @@ public class ChunkCanvas
     public void Dig(Vector3I local)
     {
         int index = ChunkData.CoordsToIndex(local);
-        if (Blocks[index] == BlockRegistry.AirId || BlockRegistry.IsNodePart(Blocks[index]))
+        if (Blocks[index] == BlockId.Air || BlockRegistry.IsNodePart(Blocks[index]))
             return;
-        Blocks[index] = (byte)BlockRegistry.AirId;
+        Blocks[index] = BlockId.Air;
         if (ChunkData.IsInsideChunk(local))
         {
             AirCount += 1;

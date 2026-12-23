@@ -22,7 +22,7 @@ public class ChunkData
     public static int[] CoordsWithPadding { get; set; } = [.. Enumerable.Range(-PadSize, ChunkSize + PadSize - -PadSize)];
 
     [Export]
-    public byte[] Blocks { get; set; } = [];
+    public BlockId[] Blocks { get; set; } = [];
     /// <summary>Number of air blocks inside the chunk (padding not included). Kept up to date by SetBlock().</summary>
     public int AirCount { get; set; }
     /// <summary>True when every padding block is opaque: nothing inside can be seen, so there is nothing to mesh.</summary>
@@ -45,18 +45,18 @@ public class ChunkData
     /// <summary>True for the chunk's own blocks, false for the padding (blocks owned by neighbors).</summary>
     public static bool IsInsideChunk(Vector3I coords) => coords == coords.Clamp(0, ChunkSize - 1);
 
-    public ChunkData(byte[] allBlocks, int airCount, bool isEnclosed)
+    public ChunkData(BlockId[] allBlocks, int airCount, bool isEnclosed)
     {
         Blocks = allBlocks;
         AirCount = airCount;
         IsEnclosed = isEnclosed;
     }
 
-    public static ChunkData FilledWith(int blockId)
+    public static ChunkData FilledWith(BlockId blockId)
     {
-        byte[] allBlocks = new byte[DataBlockCount];
-        Array.Fill(allBlocks, (byte)blockId);
-        ChunkData data = new(allBlocks, blockId == BlockRegistry.AirId ? ChunkBlockCount : 0, false);
+        BlockId[] allBlocks = new BlockId[DataBlockCount];
+        Array.Fill(allBlocks, blockId);
+        ChunkData data = new(allBlocks, blockId == BlockId.Air ? ChunkBlockCount : 0, false);
         data.IsEnclosed = ComputeIsEnclosed(data);
         return data;
     }
@@ -75,8 +75,8 @@ public class ChunkData
     /// <summary>Walks the padding shell only (the 6 faces, edges and corners around the chunk).</summary>
     public static bool ComputeIsEnclosed(ChunkData chunkData)
     {
-        byte[] allBlocks = chunkData.Blocks;
-        if (allBlocks.Count(value => value == (byte)BlockRegistry.StoneId) == allBlocks.Length)
+        BlockId[] allBlocks = chunkData.Blocks;
+        if (allBlocks.Count(value => value == BlockId.Stone) == allBlocks.Length)
             return true;
         const int last = DataSize - 1;
         int columnStart = 0;
@@ -97,15 +97,15 @@ public class ChunkData
         return true;
     }
 
-    public int GetBlock(Vector3I coords)
+    public BlockId GetBlock(Vector3I coords)
     {
         if (AreCoordsOutOfBounds(coords))
-            return BlockRegistry.AirId;
+            return BlockId.Air;
 
         return Blocks[CoordsToIndex(coords)];
     }
 
-    public void SetBlock(Vector3I coords, int blockId)
+    public void SetBlock(Vector3I coords, BlockId blockId)
     {
         if (AreCoordsOutOfBounds(coords))
         {
@@ -114,18 +114,18 @@ public class ChunkData
         }
 
         int index = CoordsToIndex(coords);
-        int previousBlockId = Blocks[index];
+        BlockId previousBlockId = Blocks[index];
         if (previousBlockId == blockId)
             return;
-        Blocks[index] = (byte)blockId;
+        Blocks[index] = blockId;
 
         if (IsInsideChunk(coords))
         {
-            if (previousBlockId == BlockRegistry.AirId)
+            if (previousBlockId == BlockId.Air)
             {
                 AirCount -= 1;
             }
-            else if (blockId == BlockRegistry.AirId)
+            else if (blockId == BlockId.Air)
             {
                 AirCount += 1;
             }
@@ -144,7 +144,7 @@ public class ChunkData
         }
     }
 
-    public void Foreach(Action<Vector3I, int> callable)
+    public void Foreach(Action<Vector3I, BlockId> callable)
     {
         for (int z = 0; z < ChunkSize; z++)
         {

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
@@ -59,7 +60,7 @@ public partial class TerrainGeneratorSnapshotTest
 
     private static string HashChunk(ChunkData data)
     {
-        List<byte> bytes = [.. data.Blocks];
+        List<byte> bytes = [.. data.Blocks.Select(block => block.Value)];
         bytes.AddRange(GD.VarToBytes(new Godot.Collections.Array { data.AirCount, data.IsEnclosed, new Godot.Collections.Array<Vector3I>(data.NodeAnchors) }));
         HashingContext context = new();
         context.Start(HashingContext.HashType.Sha256);

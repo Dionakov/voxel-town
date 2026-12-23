@@ -21,9 +21,9 @@ public class GroundPatchPlacer
     }
 
     /// <summary>Block id by column index (see ColumnGround).</summary>
-    public Dictionary<int, int> PlanPatches(ColumnGround ground)
+    public Dictionary<int, BlockId> PlanPatches(ColumnGround ground)
     {
-        Dictionary<int, int> patches = [];
+        Dictionary<int, BlockId> patches = [];
         for (int index = 0; index < ground.Biomes.Length; index++)
         {
             BiomeDefinition biome = ground.Biomes[index];
@@ -38,9 +38,9 @@ public class GroundPatchPlacer
         return patches;
     }
 
-    public void Draw(ChunkCanvas canvas, int chunkStartY, ColumnGround ground, IReadOnlyDictionary<int, int> patches)
+    public void Draw(ChunkCanvas canvas, int chunkStartY, ColumnGround ground, IReadOnlyDictionary<int, BlockId> patches)
     {
-        foreach ((int index, int blockId) in patches)
+        foreach ((int index, BlockId blockId) in patches)
         {
             int localY = ground.Heights[index] - 1 - chunkStartY;
             if (localY == Mathf.Clamp(localY, -ChunkData.PadSize, ChunkData.ChunkSize))

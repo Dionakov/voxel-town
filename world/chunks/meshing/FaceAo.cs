@@ -26,7 +26,7 @@ public static class FaceAo
         .ToArray();
 
     /// <summary>[corner] -> level, for one face of the block at index.</summary>
-    public static int[] GetLevels(byte[] blocks, int index, int face)
+    public static int[] GetLevels(BlockId[] blocks, int index, int face)
     {
         int[] offsets = RingOffsets[face];
         int ring = 0;

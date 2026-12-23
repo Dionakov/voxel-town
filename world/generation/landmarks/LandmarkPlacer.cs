@@ -47,8 +47,8 @@ public class LandmarkPlacer
             .Select(site => GetLandmarkOrNull(Grid.GetCell(site.Column)))
             .OfType<LandmarkPlan>()
             .ToList();
-        Dictionary<Vector3I, int> blocks = [];
-        foreach ((Vector3I block, int blockId) in landmarks.SelectMany(landmark => landmark.Blocks))
+        Dictionary<Vector3I, BlockId> blocks = [];
+        foreach ((Vector3I block, BlockId blockId) in landmarks.SelectMany(landmark => landmark.Blocks))
         {
             if (ground.IsWithin(0, new Vector2I(block.X, block.Z)))
             {
@@ -74,7 +74,7 @@ public class LandmarkPlacer
 
     public void Draw(ChunkCanvas canvas, Vector3I chunkStart, LandmarkPieces pieces)
     {
-        foreach ((Vector3I block, int blockId) in pieces.Blocks)
+        foreach ((Vector3I block, BlockId blockId) in pieces.Blocks)
         {
             Vector3I local = block - chunkStart;
             if (!ChunkData.AreCoordsOutOfBounds(local))

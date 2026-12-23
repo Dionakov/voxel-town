@@ -52,7 +52,7 @@ public static class BoulderMesher
         [NodePurity.Pure] = 7,
     };
 
-    private static readonly Dictionary<int, ArrayMesh> _meshesById = [];
+    private static readonly Dictionary<BlockId, ArrayMesh> _meshesById = [];
 
     public static ArrayMesh MeshBoulder(BlockType block)
     {

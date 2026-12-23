@@ -105,7 +105,7 @@ public partial class LandmarkPlacerTest
                 AssertThat(chunk.NodeAnchors).AppendFailureMessage(plan.Landmark.Name).Contains(WorldCoords.BlockToLocal(anchor));
                 foreach (Vector3I cell in NodeFootprint.GetCells(anchor))
                 {
-                    int blockId = generator.Generate(WorldCoords.BlockToChunk(cell)).GetBlock(WorldCoords.BlockToLocal(cell));
+                    BlockId blockId = generator.Generate(WorldCoords.BlockToChunk(cell)).GetBlock(WorldCoords.BlockToLocal(cell));
                     AssertThat(BlockRegistry.IsNodePart(blockId)).AppendFailureMessage($"{plan.Landmark.Name}, {cell}").IsTrue();
                 }
             }

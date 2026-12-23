@@ -68,7 +68,7 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
     /// padding, so no neighbor has to be loaded first. Chunks with nothing to draw are only generated.
     /// </summary>
     /// <param name="editsAround">Snapshot from ChunkMap.GetEditsAround(), taken on the main thread.</param>
-    public class GenerateAndMesh(ChunkEntry chunk, TerrainGenerator generator, Dictionary<Vector3I, Dictionary<int, int>> editsAround)
+    public class GenerateAndMesh(ChunkEntry chunk, TerrainGenerator generator, Dictionary<Vector3I, Dictionary<int, BlockId>> editsAround)
         : ChunkJob(chunk, ChunkJobType.GenerateAndMesh)
     {
         /// <summary>Empty until the job has run.</summary>

@@ -17,12 +17,12 @@ public partial class OvergrownFarm : Landmark
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        plan.PutBox(new Vector3I(-HalfLength, 0, -HalfWidth), new Vector3I(HalfLength, 4, HalfWidth), BlockRegistry.AirId);
+        plan.PutBox(new Vector3I(-HalfLength, 0, -HalfWidth), new Vector3I(HalfLength, 4, HalfWidth), BlockId.Air);
         for (int z = -HalfWidth; z < HalfWidth + 1; z++)
         {
             for (int x = -HalfLength; x < HalfLength + 1; x++)
             {
-                plan.PutSupport(new Vector3I(x, 0, z), BlockRegistry.DirtId, shape);
+                plan.PutSupport(new Vector3I(x, 0, z), BlockId.Dirt, shape);
                 bool isPost = Mathf.Abs(x) == HalfLength && Mathf.Abs(z) == HalfWidth;
                 if (Mathf.Abs(x) == HalfLength || Mathf.Abs(z) == HalfWidth)
                 {
@@ -30,8 +30,8 @@ public partial class OvergrownFarm : Landmark
                     continue;
                 }
                 bool isChannel = z == 0;
-                plan.Put(new Vector3I(x, -1, z), isChannel ? BlockRegistry.WaterId : BlockRegistry.DirtId);
-                plan.Put(new Vector3I(x, -2, z), BlockRegistry.DirtId);
+                plan.Put(new Vector3I(x, -1, z), isChannel ? BlockId.Water : BlockId.Dirt);
+                plan.Put(new Vector3I(x, -2, z), BlockId.Dirt);
                 if (!isChannel && rng.NextFraction() < 0.8)
                 {
                     plan.Put(new Vector3I(x, 0, z), Wheat.Id);
@@ -42,10 +42,10 @@ public partial class OvergrownFarm : Landmark
 
     private static void DrawFence(LandmarkPlan plan, Vector3I foot, bool isPost, SeededRandom rng)
     {
-        plan.Put(foot + Vector3I.Down, BlockRegistry.GrassId);
+        plan.Put(foot + Vector3I.Down, BlockId.Grass);
         if (isPost)
         {
-            plan.Put(foot, BlockRegistry.LogId);
+            plan.Put(foot, BlockId.Log);
         }
         else if (rng.NextFraction() < 0.7)
         {

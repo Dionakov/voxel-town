@@ -13,29 +13,29 @@ public partial class TerrainGeneratorTest
     [TestCase]
     public void WaterLiesBetweenTheBedAndTheWaterLevel()
     {
-        byte[] column = AddWater(false);
-        AssertThat(GetBlock(column, BedHeight - 1)).IsEqual(BlockRegistry.StoneId);
+        BlockId[] column = AddWater(false);
+        AssertThat(GetBlock(column, BedHeight - 1)).IsEqual(BlockId.Stone);
         for (int y = BedHeight; y < Terrain.WaterLevel; y++)
         {
-            AssertThat(GetBlock(column, y)).IsEqual(BlockRegistry.WaterId);
+            AssertThat(GetBlock(column, y)).IsEqual(BlockId.Water);
         }
-        AssertThat(GetBlock(column, Terrain.WaterLevel)).IsEqual(BlockRegistry.AirId);
+        AssertThat(GetBlock(column, Terrain.WaterLevel)).IsEqual(BlockId.Air);
     }
 
     [TestCase]
     public void OnlyTheTopOfTheWaterFreezes()
     {
-        byte[] column = AddWater(true);
-        AssertThat(GetBlock(column, Terrain.WaterLevel - 1)).IsEqual(BlockRegistry.IceId);
-        AssertThat(GetBlock(column, Terrain.WaterLevel - 2)).IsEqual(BlockRegistry.WaterId);
+        BlockId[] column = AddWater(true);
+        AssertThat(GetBlock(column, Terrain.WaterLevel - 1)).IsEqual(BlockId.Ice);
+        AssertThat(GetBlock(column, Terrain.WaterLevel - 2)).IsEqual(BlockId.Water);
     }
 
-    private static byte[] AddWater(bool isFrozen)
+    private static BlockId[] AddWater(bool isFrozen)
     {
-        byte[] column = new byte[ChunkData.DataSize];
-        TerrainGenerator.AddWater(column, 0, BedHeight, ChunkStartY, BlockRegistry.StoneId, isFrozen);
+        BlockId[] column = new BlockId[ChunkData.DataSize];
+        TerrainGenerator.AddWater(column, 0, BedHeight, ChunkStartY, BlockId.Stone, isFrozen);
         return column;
     }
 
-    private static int GetBlock(byte[] column, int y) => column[y - ChunkStartY + ChunkData.PadSize];
+    private static BlockId GetBlock(BlockId[] column, int y) => column[y - ChunkStartY + ChunkData.PadSize];
 }

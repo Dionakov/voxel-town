@@ -59,7 +59,7 @@ public partial class RavineBridge : Landmark
                 Vector3I deck = new Vector3I(column.X, deckY, column.Y);
                 if (Mathf.Abs(side) < 2)
                 {
-                    plan.PutBox(deck + Vector3I.Up, deck + Vector3I.Up * 3, BlockRegistry.AirId);
+                    plan.PutBox(deck + Vector3I.Up, deck + Vector3I.Up * 3, BlockId.Air);
                     if (isEnd || rng.NextFraction() > LostPlankChance)
                     {
                         plan.Put(deck, Planks.Id);
@@ -67,12 +67,12 @@ public partial class RavineBridge : Landmark
                 }
                 else if (isEnd)
                 {
-                    plan.PutSupport(deck + Vector3I.Up, BlockRegistry.LogId, shape);
-                    plan.PutBox(deck, deck + Vector3I.Up * 3, BlockRegistry.LogId);
+                    plan.PutSupport(deck + Vector3I.Up, BlockId.Log, shape);
+                    plan.PutBox(deck, deck + Vector3I.Up * 3, BlockId.Log);
                 }
                 else
                 {
-                    plan.Put(deck + Vector3I.Up, BlockRegistry.LogId);
+                    plan.Put(deck + Vector3I.Up, BlockId.Log);
                 }
             }
         }

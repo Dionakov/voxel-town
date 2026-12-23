@@ -72,7 +72,7 @@ public partial class BreakRulesTest
     [TestCase]
     public void GrassDropsDirt()
     {
-        BlockType grass = BlockRegistry.GetType(BlockRegistry.GrassId);
+        BlockType grass = BlockRegistry.GetType(BlockId.Grass);
         AssertThat(Describe(BreakRules.RollDrops(grass, Tool(None, 1.0), TestContent.Items, Rng()))).ContainsExactly("dirt x1");
     }
 
@@ -187,11 +187,11 @@ public partial class BreakRulesTest
     [TestCase]
     public void RegisteredFiller()
     {
-        BlockType filler = BlockRegistry.GetType(BlockRegistry.NodeFillerId);
+        BlockType filler = BlockRegistry.GetType(BlockId.NodeFiller);
         AssertUnmeshedNodePart(filler, "filler");
         AssertThat(filler.Drops).IsEmpty();
         AssertThat(filler.ResourceNode).IsNull();
-        AssertThat(BlockRegistry.IsNodePart(BlockRegistry.StoneId)).AppendFailureMessage("ordinary blocks are not node parts").IsFalse();
+        AssertThat(BlockRegistry.IsNodePart(BlockId.Stone)).AppendFailureMessage("ordinary blocks are not node parts").IsFalse();
     }
 
     private void AssertUnmeshedNodePart(BlockType type, string label)

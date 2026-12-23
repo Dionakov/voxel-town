@@ -66,8 +66,8 @@ public partial class WorldMap : SceneTree
     {
         // From the .png: a headless run has no texture data.
         Image sheet = Image.LoadFromFile(ProjectSettings.GlobalizePath(TilesPath));
-        _waterColor = GetTileColor(sheet, BlockRegistry.GetType(BlockRegistry.WaterId)).Darkened(0.35f);
-        _iceColor = GetTileColor(sheet, BlockRegistry.GetType(BlockRegistry.IceId));
+        _waterColor = GetTileColor(sheet, BlockRegistry.GetType(BlockId.Water)).Darkened(0.35f);
+        _iceColor = GetTileColor(sheet, BlockRegistry.GetType(BlockId.Ice));
         foreach (BiomeDefinition biome in biomes.All)
         {
             Color color = GetTileColor(sheet, biome.SurfaceBlock);

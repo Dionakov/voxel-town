@@ -36,7 +36,7 @@ public partial class FallenStar : Landmark
                     // Squared for a rounded crater, a parabola from rim to rim, instead of a cone.
                     int top = Rounding.RoundToInt(Mathf.Lerp(-Depth, ground + RimHeight, Math.Pow(middleToRim, 2)));
                     BlockType block = rng.NextFraction() < EmberChance ? Embers : Burnt;
-                    plan.PutBox(new Vector3I(x, top, z), new Vector3I(x, Mathf.Max(ground, top), z), BlockRegistry.AirId);
+                    plan.PutBox(new Vector3I(x, top, z), new Vector3I(x, Mathf.Max(ground, top), z), BlockId.Air);
                     plan.PutBox(new Vector3I(x, Mathf.Min(top, ground) - 2, z), new Vector3I(x, top - 1, z), block.Id);
                 }
                 else if (fromCenter < Reach)

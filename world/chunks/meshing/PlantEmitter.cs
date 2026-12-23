@@ -21,7 +21,7 @@ public class PlantEmitter(Vector3I chunkPosition) : SurfaceEmitter
     /// </summary>
     private readonly Vector3I _chunkOrigin = chunkPosition * ChunkData.ChunkSize;
 
-    public void AddPlant(Vector3I local, int blockId)
+    public void AddPlant(Vector3I local, BlockId blockId)
     {
         long random = (uint)GD.Hash(_chunkOrigin + local);
         int[] layers = BlockRegistry.GetPlantLayers(blockId);

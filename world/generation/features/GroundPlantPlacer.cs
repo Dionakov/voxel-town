@@ -22,9 +22,9 @@ public class GroundPlantPlacer
     }
 
     /// <summary>Block id by column index (see ColumnGround).</summary>
-    public Dictionary<int, int> PlanPlants(ColumnGround ground)
+    public Dictionary<int, BlockId> PlanPlants(ColumnGround ground)
     {
-        Dictionary<int, int> plants = [];
+        Dictionary<int, BlockId> plants = [];
         for (int index = 0; index < ground.Biomes.Length; index++)
         {
             BiomeDefinition biome = ground.Biomes[index];
@@ -74,9 +74,9 @@ public class GroundPlantPlacer
         });
     }
 
-    public void Draw(ChunkCanvas canvas, int chunkStartY, ColumnGround ground, IReadOnlyDictionary<int, int> plants)
+    public void Draw(ChunkCanvas canvas, int chunkStartY, ColumnGround ground, IReadOnlyDictionary<int, BlockId> plants)
     {
-        foreach ((int index, int blockId) in plants)
+        foreach ((int index, BlockId blockId) in plants)
         {
             int localY = ground.Heights[index] - chunkStartY;
             if (localY != Mathf.Clamp(localY, 0, ChunkData.ChunkSize))
@@ -84,7 +84,7 @@ public class GroundPlantPlacer
             Vector2I column = ColumnGround.ToLocal(index);
             Vector3I spot = new Vector3I(column.X, localY, column.Y);
             BiomeDefinition biome = ground.Biomes[index];
-            int groundId = canvas.GetBlock(spot + Vector3I.Down);
+            BlockId groundId = canvas.GetBlock(spot + Vector3I.Down);
             bool isSurface = groundId == biome.SurfaceBlock.Id;
             bool isShore = ground.Heights[index] <= Terrain.WaterLevel && groundId == biome.ShoreBlock.Id;
             if (isSurface || isShore)

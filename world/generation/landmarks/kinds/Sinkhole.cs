@@ -40,8 +40,8 @@ public partial class Sinkhole : Landmark
                     plan.PutBox(new Vector3I(x, -depth - PoolDepth, z), new Vector3I(x, ground - 4, z), Wall.Id);
                     continue;
                 }
-                plan.PutBox(new Vector3I(x, -depth, z), new Vector3I(x, ground - 1, z), BlockRegistry.AirId);
-                plan.PutBox(new Vector3I(x, -depth - PoolDepth, z), new Vector3I(x, -depth - 1, z), BlockRegistry.WaterId);
+                plan.PutBox(new Vector3I(x, -depth, z), new Vector3I(x, ground - 1, z), BlockId.Air);
+                plan.PutBox(new Vector3I(x, -depth - PoolDepth, z), new Vector3I(x, -depth - 1, z), BlockId.Water);
                 plan.Put(new Vector3I(x, -depth - PoolDepth - 1, z), Wall.Id);
                 if (fromCenter > Radius - LedgeWidth)
                 {
@@ -53,7 +53,7 @@ public partial class Sinkhole : Landmark
                     for (int y = 0; y < vineLength; y++)
                     {
                         Vector3I hanging = new Vector3I(x, ground - 1 - y, z);
-                        if (plan.Blocks[plan.Origin + hanging] == BlockRegistry.AirId)
+                        if (plan.Blocks[plan.Origin + hanging] == BlockId.Air)
                         {
                             plan.Put(hanging, Vines.Id);
                         }

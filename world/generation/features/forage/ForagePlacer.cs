@@ -28,9 +28,9 @@ public class ForagePlacer
     }
 
     /// <summary>Block id by column index (see ColumnGround).</summary>
-    public Dictionary<int, int> PlanPlants(ColumnGround ground)
+    public Dictionary<int, BlockId> PlanPlants(ColumnGround ground)
     {
-        Dictionary<int, int> plants = [];
+        Dictionary<int, BlockId> plants = [];
         Vector2I margin = Vector2I.One * (MaxPatchRadius + ChunkData.PadSize);
         Vector2I lastColumn = ground.Start + Vector2I.One * (ChunkData.ChunkSize - 1) + margin;
         foreach (Vector2I cell in Grid.GetCells(ground.Start - margin, lastColumn))
@@ -44,7 +44,7 @@ public class ForagePlacer
         return plants;
     }
 
-    private void AddPatch(Dictionary<int, int> plants, ColumnGround ground, ForagePatch patch)
+    private void AddPatch(Dictionary<int, BlockId> plants, ColumnGround ground, ForagePatch patch)
     {
         int radius = patch.Kind.PatchRadius;
         Vector2I first = (patch.Center - Vector2I.One * radius - ground.Start).Clamp(-ChunkData.PadSize, ChunkData.ChunkSize + ChunkData.PadSize);

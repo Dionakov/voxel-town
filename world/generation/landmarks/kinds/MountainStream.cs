@@ -56,17 +56,17 @@ public partial class MountainStream : Landmark
     private void DrawWater(LandmarkPlan plan, Vector2I column, int bottomY, int topY, TerrainShape shape)
     {
         int ground = shape.GetSurfaceHeight(column.X, column.Y);
-        plan.Blocks[new Vector3I(column.X, bottomY - 1, column.Y)] = BlockRegistry.StoneId;
+        plan.Blocks[new Vector3I(column.X, bottomY - 1, column.Y)] = BlockId.Stone;
         for (int y = bottomY; y < Mathf.Max(ground, topY + 1); y++)
         {
             Vector3I block = new Vector3I(column.X, y, column.Y);
             if (y <= topY)
             {
-                plan.Blocks[block] = BlockRegistry.WaterId;
+                plan.Blocks[block] = BlockId.Water;
             }
-            else if (plan.Blocks.GetValueOrDefault(block) != BlockRegistry.WaterId)
+            else if (plan.Blocks.GetValueOrDefault(block) != BlockId.Water)
             {
-                plan.Blocks[block] = BlockRegistry.AirId;
+                plan.Blocks[block] = BlockId.Air;
             }
         }
     }
@@ -86,13 +86,13 @@ public partial class MountainStream : Landmark
                 for (int y = Mathf.Min(ground, waterY - 2); y < waterY + 1; y++)
                 {
                     bool isBed = y < waterY - 1;
-                    plan.Blocks[new Vector3I(column.X, y, column.Y)] = isShore || isBed ? BlockRegistry.StoneId : BlockRegistry.WaterId;
+                    plan.Blocks[new Vector3I(column.X, y, column.Y)] = isShore || isBed ? BlockId.Stone : BlockId.Water;
                 }
                 for (int y = waterY + 1; y < ground; y++)
                 {
-                    if (plan.Blocks.GetValueOrDefault(new Vector3I(column.X, y, column.Y)) != BlockRegistry.WaterId)
+                    if (plan.Blocks.GetValueOrDefault(new Vector3I(column.X, y, column.Y)) != BlockId.Water)
                     {
-                        plan.Blocks[new Vector3I(column.X, y, column.Y)] = BlockRegistry.AirId;
+                        plan.Blocks[new Vector3I(column.X, y, column.Y)] = BlockId.Air;
                     }
                 }
             }

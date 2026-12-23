@@ -45,7 +45,7 @@ public partial class BrokenBridge : Landmark
                 }
                 else if (!isEdge)
                 {
-                    plan.PutBox(deck + Vector3I.Up, deck + Vector3I.Up * 4, BlockRegistry.AirId);
+                    plan.PutBox(deck + Vector3I.Up, deck + Vector3I.Up * 4, BlockId.Air);
                 }
                 if (Mathf.PosMod(along, PillarSpacing) == 0 && side != 0)
                 {

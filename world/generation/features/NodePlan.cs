@@ -3,7 +3,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>A resource node to draw. Anchor: its lowest corner. BlockId: the block at the anchor, which tells the kind and the purity.</summary>
-public record NodePlan(Vector3I Anchor, int BlockId)
+public record NodePlan(Vector3I Anchor, BlockId BlockId)
 {
     public Vector2I Column => new(Anchor.X, Anchor.Z);
 

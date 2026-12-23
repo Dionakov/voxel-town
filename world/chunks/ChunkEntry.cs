@@ -78,7 +78,7 @@ public class ChunkEntry
         }
     }
 
-    public void SetBlock(Vector3I localPosition, int blockId)
+    public void SetBlock(Vector3I localPosition, BlockId blockId)
     {
         Debug.Assert(HasData(), "Only a loaded chunk can be edited");
         Data = Data.Duplicate();

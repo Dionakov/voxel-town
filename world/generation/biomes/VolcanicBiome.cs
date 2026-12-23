@@ -16,7 +16,7 @@ public partial class VolcanicBiome : BiomeDefinition
     [Export]
     public FastNoiseLite CrackNoise { get; set; } = null!;
 
-    private List<byte[]> _magmaColumnTemplates = [];
+    private List<BlockId[]> _magmaColumnTemplates = [];
 
     public override void BuildColumnTemplates()
     {
@@ -24,6 +24,6 @@ public partial class VolcanicBiome : BiomeDefinition
         _magmaColumnTemplates = BuildColumnTemplatesWith(MagmaBlock.Id, MagmaBlock.Id);
     }
 
-    protected override List<byte[]> GetColumnTemplates(int _surfaceHeight, int blockX, int blockZ) =>
+    protected override List<BlockId[]> GetColumnTemplates(int _surfaceHeight, int blockX, int blockZ) =>
         Mathf.Abs((double)CrackNoise.GetNoise2D(blockX, blockZ)) < CrackWidth ? _magmaColumnTemplates : ColumnTemplates;
 }

@@ -80,27 +80,27 @@ public partial class BiomeDefinition : Resource
     /// One 18-block column (padding included) per local surface height, from -PadSize to
     /// GetAllStoneHeight(): GetColumn() copies them instead of building every column.
     /// </summary>
-    public List<byte[]> ColumnTemplates { get; set; } = [];
+    public List<BlockId[]> ColumnTemplates { get; set; } = [];
 
     public virtual void BuildColumnTemplates()
     {
         ColumnTemplates = BuildColumnTemplatesWith(SurfaceBlock.Id, BelowBlock.Id);
     }
 
-    protected List<byte[]> BuildColumnTemplatesWith(int surfaceId, int belowId)
+    protected List<BlockId[]> BuildColumnTemplatesWith(BlockId surfaceId, BlockId belowId)
     {
-        List<byte[]> templates = [];
+        List<BlockId[]> templates = [];
         for (int surfaceHeight = -ChunkData.PadSize; surfaceHeight < GetAllStoneHeight() + 1; surfaceHeight++)
         {
             int surfaceBottom = Mathf.Max(surfaceHeight - 1, -ChunkData.PadSize);
             int belowBottom = Mathf.Max(surfaceBottom - BelowBlockLayers, -ChunkData.PadSize);
-            byte[] column = new byte[ChunkData.DataSize];
+            BlockId[] column = new BlockId[ChunkData.DataSize];
             foreach (int y in ChunkData.CoordsWithPadding)
             {
-                int blockId = BlockRegistry.AirId;
+                BlockId blockId = BlockId.Air;
                 if (y < belowBottom)
                 {
-                    blockId = BlockRegistry.StoneId;
+                    blockId = BlockId.Stone;
                 }
                 else if (y < surfaceBottom)
                 {
@@ -110,7 +110,7 @@ public partial class BiomeDefinition : Resource
                 {
                     blockId = surfaceId;
                 }
-                column[y + ChunkData.PadSize] = (byte)blockId;
+                column[y + ChunkData.PadSize] = blockId;
             }
             templates.Add(column);
         }
@@ -136,13 +136,13 @@ public partial class BiomeDefinition : Resource
     /// The column's 18 blocks inside the chunk starting at chunkStartY, padding included. Shared:
     /// copy it before changing it.
     /// </summary>
-    public virtual byte[] GetColumn(int surfaceHeight, int chunkStartY, int blockX, int blockZ)
+    public virtual BlockId[] GetColumn(int surfaceHeight, int chunkStartY, int blockX, int blockZ)
     {
         int localSurface = Mathf.Clamp(surfaceHeight - chunkStartY, -ChunkData.PadSize, GetAllStoneHeight());
         return GetColumnTemplates(surfaceHeight, blockX, blockZ)[localSurface + ChunkData.PadSize];
     }
 
-    protected virtual List<byte[]> GetColumnTemplates(int _surfaceHeight, int _blockX, int _blockZ) => ColumnTemplates;
+    protected virtual List<BlockId[]> GetColumnTemplates(int _surfaceHeight, int _blockX, int _blockZ) => ColumnTemplates;
 
     /// <summary>The lowest local surface height at which the whole column is stone.</summary>
     private int GetAllStoneHeight() => ChunkData.ChunkSize + ChunkData.PadSize + BelowBlockLayers + 1;

@@ -10,8 +10,8 @@ public class TerrainGenerator
     public const int MaxColumnPlans = 64;
     public static readonly BlockType Clay = GD.Load<BlockType>("res://blocks/data/clay.tres");
 
-    public static readonly ChunkData EmptyChunk = ChunkData.FilledWith(BlockRegistry.AirId);
-    public static readonly ChunkData StoneChunk = ChunkData.FilledWith(BlockRegistry.StoneId);
+    public static readonly ChunkData EmptyChunk = ChunkData.FilledWith(BlockId.Air);
+    public static readonly ChunkData StoneChunk = ChunkData.FilledWith(BlockId.Stone);
 
     private readonly TerrainShape _shape;
     private readonly NodePlacer _nodes;
@@ -94,10 +94,10 @@ public class TerrainGenerator
     }
 
     /// <summary>A forage patch replaces the biome's own plants.</summary>
-    private Dictionary<int, int> PlanGroundPlants(ColumnGround ground)
+    private Dictionary<int, BlockId> PlanGroundPlants(ColumnGround ground)
     {
-        Dictionary<int, int> plants = _groundPlants.PlanPlants(ground);
-        foreach ((int index, int blockId) in _forage.PlanPlants(ground))
+        Dictionary<int, BlockId> plants = _groundPlants.PlanPlants(ground);
+        foreach ((int index, BlockId blockId) in _forage.PlanPlants(ground))
         {
             plants[index] = blockId;
         }
@@ -106,7 +106,7 @@ public class TerrainGenerator
 
     private ChunkCanvas FillColumns(ColumnGround ground, int chunkStartY)
     {
-        byte[] blocks = new byte[ColumnGround.ColumnCount * ChunkData.DataSize];
+        BlockId[] blocks = new BlockId[ColumnGround.ColumnCount * ChunkData.DataSize];
         int airCount = 0;
         for (int index = 0; index < ColumnGround.ColumnCount; index++)
         {
@@ -126,7 +126,7 @@ public class TerrainGenerator
         return new ChunkCanvas(blocks, airCount);
     }
 
-    private int GetWaterBedId(BiomeDefinition biome, Vector2I block)
+    private BlockId GetWaterBedId(BiomeDefinition biome, Vector2I block)
     {
         bool isClay = !biome.IsFrozen && _clayNoise.GetNoise2D(block.X, block.Y) > Terrain.ClayNoiseThreshold;
         return isClay ? Clay.Id : biome.ShoreBlock.Id;
@@ -140,7 +140,7 @@ public class TerrainGenerator
     /// Puts the bed and the water in one column of blocks. columnFirstIndex: where the column,
     /// padding included, starts in blocks.
     /// </summary>
-    internal static void AddWater(byte[] blocks, int columnFirstIndex, int surfaceHeight, int chunkStartY, int bedId, bool isFrozen)
+    internal static void AddWater(BlockId[] blocks, int columnFirstIndex, int surfaceHeight, int chunkStartY, BlockId bedId, bool isFrozen)
     {
         int bedY = surfaceHeight - 1;
         int topWaterY = Terrain.WaterLevel - 1;
@@ -151,15 +151,15 @@ public class TerrainGenerator
             int blockIndex = columnFirstIndex + y - lowestStoredY;
             if (y == bedY)
             {
-                blocks[blockIndex] = (byte)bedId;
+                blocks[blockIndex] = bedId;
             }
             else if (isFrozen && y == topWaterY)
             {
-                blocks[blockIndex] = (byte)BlockRegistry.IceId;
+                blocks[blockIndex] = BlockId.Ice;
             }
             else
             {
-                blocks[blockIndex] = (byte)BlockRegistry.WaterId;
+                blocks[blockIndex] = BlockId.Water;
             }
         }
     }

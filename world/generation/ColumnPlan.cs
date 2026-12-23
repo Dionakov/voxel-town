@@ -16,10 +16,10 @@ public record ColumnPlan(
     ColumnGround Ground,
     IReadOnlyList<NodePlan> Nodes,
     LandmarkPieces Landmarks,
-    IReadOnlyDictionary<int, int> GroundPatches,
+    IReadOnlyDictionary<int, BlockId> GroundPatches,
     IReadOnlySet<int> RoadColumns,
     IReadOnlyList<TreePlan> Trees,
-    IReadOnlyDictionary<int, int> GroundPlants)
+    IReadOnlyDictionary<int, BlockId> GroundPlants)
 {
     /// <summary>Every block below this y is stone.</summary>
     public int LowestNonStone { get; } = Nodes.Concat(Landmarks.Nodes).Select(node => node.Anchor.Y)

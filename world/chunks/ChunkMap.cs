@@ -14,7 +14,7 @@ public class ChunkMap
     /// copies in the neighbors' padding are derived from it. The inner dictionaries are never
     /// modified in place (copy, change, replace), so a job can hold them without a Mutex.
     /// </summary>
-    private Dictionary<Vector3I, Dictionary<int, int>> _edits = [];
+    private Dictionary<Vector3I, Dictionary<int, BlockId>> _edits = [];
     private int _editRevision;
     private readonly HashSet<ChunkEntry> _dirty = [];
 
@@ -37,11 +37,11 @@ public class ChunkMap
     /// Also applies the neighbors' edits that fall in data's padding.
     /// Pure function on its arguments: safe on a worker. data must be the caller's own copy.
     /// </summary>
-    public static void ApplyEdits(ChunkData data, Dictionary<Vector3I, Dictionary<int, int>> editsAround)
+    public static void ApplyEdits(ChunkData data, Dictionary<Vector3I, Dictionary<int, BlockId>> editsAround)
     {
         foreach (Vector3I offset in editsAround.Keys)
         {
-            Dictionary<int, int> chunkEdits = editsAround[offset];
+            Dictionary<int, BlockId> chunkEdits = editsAround[offset];
             Vector3I offsetBlocks = offset * ChunkData.ChunkSize;
             foreach (int index in chunkEdits.Keys)
             {
@@ -58,10 +58,10 @@ public class ChunkMap
     }
 
     /// <summary>For saving. Don't modify it.</summary>
-    public Dictionary<Vector3I, Dictionary<int, int>> GetEdits() => _edits;
+    public Dictionary<Vector3I, Dictionary<int, BlockId>> GetEdits() => _edits;
 
     /// <summary>Call before any chunk is queued.</summary>
-    public void SetEdits(Dictionary<Vector3I, Dictionary<int, int>> edits)
+    public void SetEdits(Dictionary<Vector3I, Dictionary<int, BlockId>> edits)
     {
         _edits = edits;
         _editRevision += 1;
@@ -73,9 +73,9 @@ public class ChunkMap
     /// References to the inner dictionaries, not copies: they're never modified in place, so this
     /// is a valid snapshot.
     /// </summary>
-    public Dictionary<Vector3I, Dictionary<int, int>> GetEditsAround(Vector3I chunkPosition)
+    public Dictionary<Vector3I, Dictionary<int, BlockId>> GetEditsAround(Vector3I chunkPosition)
     {
-        Dictionary<Vector3I, Dictionary<int, int>> editsAround = [];
+        Dictionary<Vector3I, Dictionary<int, BlockId>> editsAround = [];
         if (_edits.Count == 0)
             return editsAround;
         for (int dx = -1; dx < 2; dx++)
@@ -85,7 +85,7 @@ public class ChunkMap
                 for (int dz = -1; dz < 2; dz++)
                 {
                     Vector3I offset = new Vector3I(dx, dy, dz);
-                    if (_edits.TryGetValue(chunkPosition + offset, out Dictionary<int, int>? chunkEdits))
+                    if (_edits.TryGetValue(chunkPosition + offset, out Dictionary<int, BlockId>? chunkEdits))
                     {
                         editsAround[offset] = chunkEdits;
                     }
@@ -151,12 +151,12 @@ public class ChunkMap
     }
 
     /// <summary>Returns air outside the loaded chunks.</summary>
-    public int GetBlock(Vector3I blockPosition)
+    public BlockId GetBlock(Vector3I blockPosition)
     {
         ChunkEntry? entry = _entries.GetValueOrDefault(WorldCoords.BlockToChunk(blockPosition));
         // Data is what counts, not the mesh: a chunk being re-meshed after an edit is still solid.
         if (entry == null || !entry.HasData())
-            return BlockRegistry.AirId;
+            return BlockId.Air;
         return entry.Data.GetBlock(WorldCoords.BlockToLocal(blockPosition));
     }
 
@@ -164,7 +164,7 @@ public class ChunkMap
     /// Returns false (and changes nothing) if the block's chunk isn't loaded, or if the block is
     /// part of a resource node. That's normal gameplay (e.g. building above the world), not an error.
     /// </summary>
-    public bool SetBlock(Vector3I blockPosition, int blockId)
+    public bool SetBlock(Vector3I blockPosition, BlockId blockId)
     {
         Vector3I chunkPosition = WorldCoords.BlockToChunk(blockPosition);
         ChunkEntry? entry = _entries.GetValueOrDefault(chunkPosition);
@@ -172,7 +172,7 @@ public class ChunkMap
             return false;
 
         Vector3I localPosition = WorldCoords.BlockToLocal(blockPosition);
-        int currentId = entry.Data.GetBlock(localPosition);
+        BlockId currentId = entry.Data.GetBlock(localPosition);
         if (currentId == blockId)
             return true;
         if (BlockRegistry.IsNodePart(currentId))
@@ -201,7 +201,7 @@ public class ChunkMap
         Vector3I above = blockPosition + Vector3I.Up;
         if (BlockRegistry.IsPlant(GetBlock(above)) && !BlockRegistry.GetType(blockId).IsSolid)
         {
-            SetBlock(above, BlockRegistry.AirId);
+            SetBlock(above, BlockId.Air);
         }
 
         return true;
@@ -210,20 +210,20 @@ public class ChunkMap
     public bool RemoveBlock(Vector3I blockPosition) => SetBlock(blockPosition, GetBlockFilling(blockPosition));
 
     /// <summary>Water doesn't flow, but it fills an empty space beside or below it.</summary>
-    private int GetBlockFilling(Vector3I emptyPosition)
+    private BlockId GetBlockFilling(Vector3I emptyPosition)
     {
         foreach (Vector3I direction in new Vector3I[] { Vector3I.Up, Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
         {
-            if (GetBlock(emptyPosition + direction) == BlockRegistry.WaterId)
-                return BlockRegistry.WaterId;
+            if (GetBlock(emptyPosition + direction) == BlockId.Water)
+                return BlockId.Water;
         }
-        return BlockRegistry.AirId;
+        return BlockId.Air;
     }
 
     /// <summary>Copy, change, replace: a job may hold the previous dictionary.</summary>
-    private void StoreEdit(Vector3I chunkPosition, Vector3I localPosition, int blockId)
+    private void StoreEdit(Vector3I chunkPosition, Vector3I localPosition, BlockId blockId)
     {
-        Dictionary<int, int> chunkEdits = new(_edits.GetValueOrDefault(chunkPosition, []));
+        Dictionary<int, BlockId> chunkEdits = new(_edits.GetValueOrDefault(chunkPosition, []));
         // Not detected: putting back the generated block still counts as an edit (harmless).
         chunkEdits[LocalToEditIndex(localPosition)] = blockId;
         _edits[chunkPosition] = chunkEdits;
@@ -245,7 +245,7 @@ public class ChunkMap
         return dirty;
     }
 
-    private void Edit(ChunkEntry entry, Vector3I localPosition, int blockId)
+    private void Edit(ChunkEntry entry, Vector3I localPosition, BlockId blockId)
     {
         entry.SetBlock(localPosition, blockId);
         _dirty.Add(entry);

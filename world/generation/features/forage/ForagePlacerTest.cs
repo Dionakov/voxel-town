@@ -15,8 +15,8 @@ public partial class ForagePlacerTest
     {
         TerrainShape shape = new(1, TestContent.World.Biomes);
         ForagePlacer placer = new(1, shape, [GrowsInEveryCell()]);
-        Dictionary<int, int> west = placer.PlanPlants(new ColumnGround(Vector2I.Zero, shape));
-        Dictionary<int, int> east = placer.PlanPlants(new ColumnGround(new Vector2I(ChunkData.ChunkSize, 0), shape));
+        Dictionary<int, BlockId> west = placer.PlanPlants(new ColumnGround(Vector2I.Zero, shape));
+        Dictionary<int, BlockId> east = placer.PlanPlants(new ColumnGround(new Vector2I(ChunkData.ChunkSize, 0), shape));
         AssertThat(west).IsNotEmpty();
         foreach (int z in ChunkData.CoordsWithPadding)
         {

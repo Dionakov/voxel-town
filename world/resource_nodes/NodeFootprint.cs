@@ -32,12 +32,12 @@ public static class NodeFootprint
     /// The anchor whose footprint contains blockPosition, or null. GetBlock(Vector3i) -> int.
     /// Nodes are always far apart, so the first anchor found is the right one.
     /// </summary>
-    public static Vector3I? FindAnchor(Vector3I blockPosition, Func<Vector3I, int> getBlock)
+    public static Vector3I? FindAnchor(Vector3I blockPosition, Func<Vector3I, BlockId> getBlock)
     {
-        int blockId = getBlock(blockPosition);
+        BlockId blockId = getBlock(blockPosition);
         if (!BlockRegistry.IsNodePart(blockId))
             return null;
-        if (blockId != BlockRegistry.NodeFillerId)
+        if (blockId != BlockId.NodeFiller)
             return blockPosition;
         for (int y = 0; y < Size.Y; y++)
         {
@@ -46,8 +46,8 @@ public static class NodeFootprint
                 for (int x = 0; x < Size.X; x++)
                 {
                     Vector3I candidate = blockPosition - new Vector3I(x, y, z);
-                    int candidateId = getBlock(candidate);
-                    if (candidateId != BlockRegistry.NodeFillerId && BlockRegistry.IsNodePart(candidateId))
+                    BlockId candidateId = getBlock(candidate);
+                    if (candidateId != BlockId.NodeFiller && BlockRegistry.IsNodePart(candidateId))
                         return candidate;
                 }
             }
