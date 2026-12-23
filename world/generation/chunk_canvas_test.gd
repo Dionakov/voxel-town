@@ -26,6 +26,14 @@ func test_a_trunk_goes_through_leaves_but_leaves_dont_cover_a_trunk() -> void:
 	_canvas.put_over_air(INSIDE, BlockRegistry.LEAVES_ID)
 	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.LOG_ID)
 
+func test_an_opaque_block_replaces_any_see_through_one() -> void:
+	var tall_grass_id: int = BlockRegistry.get_by_key(&"tall_grass").id
+	_canvas.put_over_air(INSIDE, tall_grass_id)
+	_canvas.put_over_air(INSIDE, BlockRegistry.LEAVES_ID)
+	assert_int(_canvas.get_block(INSIDE)).is_equal(tall_grass_id)
+	_canvas.put_over_air(INSIDE, BlockRegistry.STONE_ID)
+	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.STONE_ID)
+
 func test_writes_outside_the_stored_blocks_are_dropped() -> void:
 	_canvas.put_over_air(Vector3i(17, 5, 5), BlockRegistry.STONE_ID)
 	assert_int(_canvas.air_count).is_equal(ChunkData.CHUNK_BLOCK_COUNT)
