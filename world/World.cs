@@ -165,6 +165,8 @@ public partial class World : Node3D
     public BiomeDefinition GetBiome(Vector3I blockPosition) =>
         TerrainGenerator.GetBiome(blockPosition.X, blockPosition.Z);
 
+    public bool IsLoaded(Vector3I blockPosition) => _map.IsLoaded(blockPosition);
+
     /// <summary>Returns air outside the loaded chunks.</summary>
     public BlockId GetBlock(Vector3I blockPosition) => _map.GetBlock(blockPosition);
 
