@@ -12,6 +12,8 @@ Tick `StartFresh` on the Main node for a new world each time.
 |---|---|
 | E | Bag and recipes |
 | T | Town: jobs and stock goals |
+| H | Every key |
+| Esc | Close a screen, or pause: save, quit, settings |
 | Left click, held | Break. The lowest log fells the whole tree |
 | Right click | Use a block (bench, chest, bed, counter), pick apples or wheat, eat, or place |
 | G | Debug: 1,000 Toxels and building materials |

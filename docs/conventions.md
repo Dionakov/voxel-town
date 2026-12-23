@@ -74,6 +74,7 @@ res://
   progression/         stages, their goals and what they unlock; data/
   villagers/           villagers: walking, strolling, their look/, who they are (people/), what they do (work/)
   player/              player, hand; cameras/, targeting/ (aimed-block outline)
+  settings/            what the player prefers, the same in every world
   ui/                  hud/, screens/, theme/ (fonts, styles), widgets/ (small pieces for screens built in code)
   debug/               in-game debug tools (overlay, chunk outline, screenshot spots, adding villagers)
   dev/                 never runs in the game: labs/, benchmarks/, tests/ (whole-game tests),
