@@ -1,0 +1,102 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>A small working town on flat ground, without a world: to look at the screens with something in them.</summary>
+public class SampleTown
+{
+    public static readonly Vector3I TradeCounter = new(-10, 1, 0);
+    public static readonly Vector3I Chest = new(0, 1, 0);
+    public static readonly Vector3I Millstone = new(-10, 1, 10);
+    /// <summary>Of a home that misses its door.</summary>
+    public static readonly Vector3I UnfinishedBed = new(-10, 1, 20);
+
+    private const int HomeCount = 9;
+    private const int MetersBetweenHomes = 8;
+
+    private static readonly Dictionary<string, int> Stock = new()
+    {
+        ["log"] = 34, ["birch_log"] = 12, ["planks"] = 18, ["apple"] = 26, ["limestone"] = 40, ["wheat"] = 9, ["flour"] = 3, ["bread"] = 7,
+    };
+
+    private static readonly Dictionary<string, int> Bag = new()
+    {
+        ["stone_axe"] = 1, ["stone_pickaxe"] = 1, ["log"] = 24, ["planks"] = 160, ["apple"] = 6, ["fiber"] = 14, ["wheat_seeds"] = 11,
+        ["stone"] = 100, ["door"] = 2, ["iron_ore"] = 37, ["coal"] = 12, ["dirt"] = 64,
+    };
+
+    public ItemCatalog Items { get; } = ItemCatalog.Load();
+    public Inventory Inventory { get; }
+    public Villagers Villagers { get; }
+    public Town Town { get; }
+    public Progression Progression { get; }
+
+    /// <param name="villagerCount">The ones who find no bed have no home.</param>
+    public SampleTown(int villagerCount)
+    {
+        BlockSketch blocks = new();
+        blocks.Fill(new Vector3I(-25, 0, -25), new Vector3I(75, 0, 30), "grass");
+        WalkGrid grid = new(cell => BlockRegistry.GetType(blocks.GetBlock(cell)).IsSolid, _ => false);
+        VillagerSkins skins = VillagerSkins.Load();
+        Traits traits = Traits.Load();
+        PeopleMaker peopleMaker = new(traits, skins, new SeededRandom(1));
+        Villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
+        Villagers.Setup(grid, _ => true, skins, traits, Items);
+        Town = new Town(WorldEdits.None, blocks, grid, Villagers, Items, traits, peopleMaker);
+        blocks.BlockChanged += Town.OnBlockChanged;
+        Town.Start(null);
+        Town.Trade.Earn(2350);
+        Progression = new Progression(Progression.LoadStages(), Town.CountFor);
+        Inventory = new Inventory(Items);
+
+        Build(blocks);
+        AddVillagers(villagerCount, peopleMaker);
+        foreach ((string itemId, int count) in Stock)
+        {
+            Town.Chests.Find(Chest)!.Add(Items.Get(itemId), count);
+        }
+        foreach ((string itemId, int count) in Bag)
+        {
+            Inventory.Add(Items.Get(itemId), count);
+        }
+    }
+
+    private static void Build(BlockSketch blocks)
+    {
+        blocks.Set(Chest, Chests.BlockKey);
+        blocks.Set(new Vector3I(4, 1, 0), "carpentry_bench");
+        foreach (int home in Enumerable.Range(0, HomeCount))
+        {
+            blocks.BuildHome(GetBed(home));
+        }
+        BuildWorkshop(blocks, TradeCounter, "trade_counter");
+        BuildWorkshop(blocks, Millstone, "millstone");
+        BuildWorkshop(blocks, UnfinishedBed, "bed");
+        blocks.Set(UnfinishedBed + new Vector3I(1, 0, -1), "planks");
+        blocks.Set(UnfinishedBed + new Vector3I(1, 1, -1), "planks");
+    }
+
+    /// <summary>A home around another special block than a bed.</summary>
+    private static void BuildWorkshop(BlockSketch blocks, Vector3I position, string specialBlock)
+    {
+        blocks.BuildHome(position);
+        blocks.Set(position, specialBlock);
+    }
+
+    private static Vector3I GetBed(int home) => new(home * MetersBetweenHomes, 1, 10);
+
+    private void AddVillagers(int count, PeopleMaker peopleMaker)
+    {
+        List<string> jobs = [.. Town.Goals.Trades, Jobs.Any, Jobs.None];
+        foreach (int index in Enumerable.Range(0, count))
+        {
+            Person person = peopleMaker.Make((TraitKind)(index % 3), Villagers.All.Select(villager => villager.Person.Name));
+            Vector3I? bed = index < HomeCount ? GetBed(index) : null;
+            WorkerState worker = new(jobs[index % jobs.Count], Food: 95.0 - 7 * index % 90, Rest: 30.0 + 11 * index % 70, Load: []);
+            Vector3I cell = new(index % 20, 1, 4);
+            Villagers.Add(new VillagerState(cell, StrollCenter: cell, Person: person, Bed: bed, Worker: worker));
+        }
+    }
+}
