@@ -11,7 +11,7 @@ public partial class MountainBiome : SnowyTop
     [Export]
     public int RockHeightThreshold { get; set; } = 96;
 
-    private List<BlockId[]> _rockColumnTemplates = [];
+    private IReadOnlyList<BlockId[]> _rockColumnTemplates = [];
 
     public override void BuildColumnTemplates()
     {
@@ -21,7 +21,7 @@ public partial class MountainBiome : SnowyTop
 
     public override bool AllowsTreeAt(int surfaceHeight) => surfaceHeight < RockHeightThreshold - 4;
 
-    protected override List<BlockId[]> GetColumnTemplates(int surfaceHeight, int blockX, int blockZ)
+    protected override IReadOnlyList<BlockId[]> GetColumnTemplates(int surfaceHeight, int blockX, int blockZ)
     {
         double wobbledThreshold = Rounding.Round(RockHeightThreshold + Mathf.Sin((blockX - blockZ) / 70.0) * 4);
         return surfaceHeight >= wobbledThreshold ? _rockColumnTemplates : ColumnTemplates;

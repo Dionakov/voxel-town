@@ -19,7 +19,7 @@ public class ChunkData
     public const int StrideZ = DataSize * DataSize;
 
     /// <summary>Every local coordinate stored along one axis, from -1 to 16.</summary>
-    public static int[] CoordsWithPadding { get; set; } = [.. Enumerable.Range(-PadSize, ChunkSize + PadSize - -PadSize)];
+    public static IReadOnlyList<int> CoordsWithPadding { get; } = [.. Enumerable.Range(-PadSize, ChunkSize + PadSize - -PadSize)];
 
     [Export]
     public BlockId[] Blocks { get; set; } = [];
@@ -31,7 +31,7 @@ public class ChunkData
     /// Local positions of the resource node anchors inside the chunk (not the padding): the chunk
     /// that owns the anchor shows the boulder. Set by the generator, never changed after.
     /// </summary>
-    public List<Vector3I> NodeAnchors { get; set; } = [];
+    public IReadOnlyList<Vector3I> NodeAnchors { get; init; } = [];
 
     public static int CoordsToIndex(Vector3I coords) =>
         coords.Y + 1 + ((coords.X + 1) * DataSize) + ((coords.Z + 1) * DataSize * DataSize);
@@ -63,9 +63,7 @@ public class ChunkData
 
     public ChunkData Duplicate()
     {
-        ChunkData copy = new([.. Blocks], AirCount, IsEnclosed);
-        copy.NodeAnchors = [.. NodeAnchors];
-        return copy;
+        return new ChunkData([.. Blocks], AirCount, IsEnclosed) { NodeAnchors = NodeAnchors };
     }
 
     public bool IsEmpty() => AirCount == ChunkBlockCount;

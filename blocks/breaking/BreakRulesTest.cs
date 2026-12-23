@@ -100,7 +100,7 @@ public partial class BreakRulesTest
         Dictionary<int, bool> seen = [];
         for (int i = 0; i < 200; i++)
         {
-            List<ItemStack> stacks = BreakRules.RollDrops(block, Tool(None, 1.0), TestContent.Items, rng);
+            IReadOnlyList<ItemStack> stacks = BreakRules.RollDrops(block, Tool(None, 1.0), TestContent.Items, rng);
             seen[stacks.Count == 0 ? 0 : stacks[0].Count] = true;
         }
         AssertThat(seen.Keys).AppendFailureMessage("a count of 0 must give no stack")
@@ -252,7 +252,7 @@ public partial class BreakRulesTest
         return rng;
     }
 
-    private List<string> Describe(List<ItemStack> stacks)
+    private List<string> Describe(IReadOnlyList<ItemStack> stacks)
     {
         List<string> descriptions = [];
         foreach (ItemStack stack in stacks)

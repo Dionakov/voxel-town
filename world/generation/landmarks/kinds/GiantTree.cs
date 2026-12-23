@@ -68,7 +68,7 @@ public partial class GiantTree : Landmark
                     Vector3I block = plan.Origin + center + new Vector3I(x, y, z);
                     if (fromCenter <= radius && !plan.Blocks.ContainsKey(block))
                     {
-                        plan.Blocks[block] = Species.LeavesBlock.Id;
+                        plan.PutAt(block, Species.LeavesBlock.Id);
                     }
                 }
             }

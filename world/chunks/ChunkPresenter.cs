@@ -29,7 +29,7 @@ public partial class ChunkPresenter : Node3D
 
     public int GetWaitingCount() => _waiting.Count;
 
-    public void AddResults(List<ChunkJob> jobs)
+    public void AddResults(IReadOnlyList<ChunkJob> jobs)
     {
         _waiting.AddRange(jobs);
     }

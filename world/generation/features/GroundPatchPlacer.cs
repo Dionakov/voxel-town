@@ -21,7 +21,7 @@ public class GroundPatchPlacer
     }
 
     /// <summary>Block id by column index (see ColumnGround).</summary>
-    public Dictionary<int, BlockId> PlanPatches(ColumnGround ground)
+    public IReadOnlyDictionary<int, BlockId> PlanPatches(ColumnGround ground)
     {
         Dictionary<int, BlockId> patches = [];
         for (int index = 0; index < ground.Biomes.Length; index++)

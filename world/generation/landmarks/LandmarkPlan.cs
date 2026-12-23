@@ -6,13 +6,16 @@ namespace VoxelTown;
 /// <summary>The blocks of one landmark, by world position. BlockId.Air clears what was there.</summary>
 public class LandmarkPlan
 {
-    public Landmark Landmark { get; set; }
+    public Landmark Landmark { get; }
     /// <summary>The first air block above the ground, at the center.</summary>
-    public Vector3I Origin { get; set; }
+    public Vector3I Origin { get; }
     public Vector2I Column => new(Origin.X, Origin.Z);
-    public Dictionary<Vector3I, BlockId> Blocks { get; set; } = [];
+    public IReadOnlyDictionary<Vector3I, BlockId> Blocks => _blocks;
     /// <summary>Rich ore nodes, by the lowest corner of each. The blocks above don't cover them.</summary>
-    public List<Vector3I> NodeAnchors { get; set; } = [];
+    public IReadOnlyList<Vector3I> NodeAnchors => _nodeAnchors;
+
+    private readonly Dictionary<Vector3I, BlockId> _blocks = [];
+    private readonly List<Vector3I> _nodeAnchors = [];
 
     public LandmarkPlan(Landmark plannedLandmark, Vector3I center)
     {
@@ -22,7 +25,17 @@ public class LandmarkPlan
 
     public void Put(Vector3I offset, BlockId blockId)
     {
-        Blocks[Origin + offset] = blockId;
+        PutAt(Origin + offset, blockId);
+    }
+
+    public void PutAt(Vector3I position, BlockId blockId)
+    {
+        _blocks[position] = blockId;
+    }
+
+    public void AddNode(Vector3I anchor)
+    {
+        _nodeAnchors.Add(anchor);
     }
 
     public void PutBox(Vector3I first, Vector3I last, BlockId blockId)
@@ -45,7 +58,7 @@ public class LandmarkPlan
         int ground = shape.GetSurfaceHeight(Origin.X + offset.X, Origin.Z + offset.Z);
         for (int y = ground; y < Origin.Y + offset.Y; y++)
         {
-            Blocks[new Vector3I(Origin.X + offset.X, y, Origin.Z + offset.Z)] = blockId;
+            PutAt(new Vector3I(Origin.X + offset.X, y, Origin.Z + offset.Z), blockId);
         }
     }
 

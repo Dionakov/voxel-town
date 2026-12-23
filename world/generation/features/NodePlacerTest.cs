@@ -19,7 +19,7 @@ public partial class NodePlacerTest
     {
         for (int noiseSeed = 0; noiseSeed < 100; noiseSeed++)
         {
-            List<NodePlan> starters = Placer(noiseSeed).GetStarters();
+            IReadOnlyList<NodePlan> starters = Placer(noiseSeed).GetStarters();
             List<StringName> kinds = [];
             foreach (NodePlan starter in starters)
             {
@@ -55,7 +55,7 @@ public partial class NodePlacerTest
         double roundingDegrees = 3.0;
         for (int noiseSeed = 0; noiseSeed < 100; noiseSeed++)
         {
-            List<NodePlan> starters = Placer(noiseSeed).GetStarters();
+            IReadOnlyList<NodePlan> starters = Placer(noiseSeed).GetStarters();
             for (int index = 0; index < starters.Count; index++)
             {
                 double angle = ((Vector2)starters[index].Column).Angle();
@@ -72,7 +72,7 @@ public partial class NodePlacerTest
         foreach (int noiseSeed in Seeds)
         {
             NodePlacer placer = Placer(noiseSeed);
-            List<NodePlan> nodes = PlanSquareOfCellsAroundCenter(placer, 12);
+            List<NodePlan> nodes = [.. PlanSquareOfCellsAroundCenter(placer, 12)];
             nodes.AddRange(placer.GetStarters());
             for (int index = 0; index < nodes.Count; index++)
             {
@@ -88,7 +88,7 @@ public partial class NodePlacerTest
     [TestCase]
     public void AThirdOfTheCellsHaveANodeOfEquallyCommonKinds()
     {
-        List<NodePlan> nodes = PlanSquareOfCellsAroundCenter(Placer(42), SampleCellsPerSide);
+        IReadOnlyList<NodePlan> nodes = PlanSquareOfCellsAroundCenter(Placer(42), SampleCellsPerSide);
         AssertThat(nodes.Count / (double)(SampleCellsPerSide * SampleCellsPerSide)).IsBetween(0.32, 0.38);
         Dictionary<StringName, int> countByKind = [];
         foreach (NodePlan node in nodes)
@@ -158,7 +158,7 @@ public partial class NodePlacerTest
     public void TheGroundRarelyBuriesABoulder()
     {
         TerrainShape shape = new(42, TestContent.World.Biomes);
-        List<NodePlan> nodes = PlanSquareOfCellsAroundCenter(new(42, shape), SampleCellsPerSide);
+        IReadOnlyList<NodePlan> nodes = PlanSquareOfCellsAroundCenter(new(42, shape), SampleCellsPerSide);
         int buriedCount = 0;
         foreach (NodePlan node in nodes)
         {
@@ -206,7 +206,7 @@ public partial class NodePlacerTest
         {
             TerrainGenerator generator = new(noiseSeed, TestContent.World);
             NodePlacer placer = Placer(noiseSeed);
-            List<NodePlan> nodes = PlanSquareOfCellsAroundCenter(placer, 4);
+            List<NodePlan> nodes = [.. PlanSquareOfCellsAroundCenter(placer, 4)];
             nodes.AddRange(placer.GetStarters());
             foreach (NodePlan node in nodes)
             {
@@ -241,7 +241,7 @@ public partial class NodePlacerTest
             foreach (NodePlan node in PlanSquareOfCellsAroundCenter(placer, 6))
             {
                 Vector3I chunkStart = WorldCoords.ChunkToBlock(WorldCoords.BlockToChunk(node.Anchor));
-                List<NodePlan> nodes = placer.PlanNodesNearChunk(new Vector2I(chunkStart.X, chunkStart.Z), TreePlacer.Reach + TreePlacer.NodeClearance);
+                IReadOnlyList<NodePlan> nodes = placer.PlanNodesNearChunk(new Vector2I(chunkStart.X, chunkStart.Z), TreePlacer.Reach + TreePlacer.NodeClearance);
                 List<Vector2I> trunks = FindTrunkColumns(trees, chunkStart, nodes);
                 foreach (Vector2I trunk in FindTrunkColumns(trees, chunkStart, noNodes))
                 {
@@ -271,7 +271,7 @@ public partial class NodePlacerTest
     public void FindNearestMatchesAFullSearch()
     {
         NodePlacer placer = Placer(42);
-        List<NodePlan> nodes = PlanSquareOfCellsAroundCenter(placer, 40);
+        List<NodePlan> nodes = [.. PlanSquareOfCellsAroundCenter(placer, 40)];
         nodes.AddRange(placer.GetStarters());
         foreach (Vector2I column in new Vector2I[] { new Vector2I(6, 6), new Vector2I(-300, 120), new Vector2I(410, -388) })
         {
@@ -367,7 +367,7 @@ public partial class NodePlacerTest
     private BlockId PlantToAir(BlockId blockId) =>
         BlockRegistry.GetType(blockId).Shape == BlockShape.Cross ? BlockId.Air : blockId;
 
-    private List<Vector2I> FindTrunkColumns(TreePlacer trees, Vector3I chunkStart, List<NodePlan> nodes)
+    private List<Vector2I> FindTrunkColumns(TreePlacer trees, Vector3I chunkStart, IReadOnlyList<NodePlan> nodes)
     {
         List<Vector2I> trunks = [];
         List<int> layersWithTrees = [.. Enumerable.Range(3, 9 - 3)];

@@ -37,7 +37,7 @@ public class LandmarkPlacer
     }
 
     /// <summary>The landmarks near enough to keep the trees of this ground away.</summary>
-    public List<LandmarkPlan> FindSitesNear(ColumnGround ground) =>
+    public IReadOnlyList<LandmarkPlan> FindSitesNear(ColumnGround ground) =>
         FindSitesWithin(ground, TreePlacer.Reach).ToList();
 
     /// <summary>What the landmarks around put on this ground.</summary>

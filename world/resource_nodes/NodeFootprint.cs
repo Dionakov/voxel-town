@@ -12,7 +12,7 @@ public static class NodeFootprint
 {
     public static readonly Vector3I Size = new Vector3I(2, 2, 2);
 
-    public static List<Vector3I> GetCells(Vector3I anchor)
+    public static IReadOnlyList<Vector3I> GetCells(Vector3I anchor)
     {
         List<Vector3I> cells = [];
         for (int y = 0; y < Size.Y; y++)

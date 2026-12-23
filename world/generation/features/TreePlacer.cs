@@ -35,7 +35,7 @@ public class TreePlacer
         _shape = shape;
     }
 
-    public List<TreePlan> PlanTreesNearChunk(Vector2I chunkCorner, List<NodePlan> nearbyNodes, List<LandmarkPlan> nearbyLandmarks, List<OldRoad> nearbyRoads)
+    public IReadOnlyList<TreePlan> PlanTreesNearChunk(Vector2I chunkCorner, IReadOnlyList<NodePlan> nearbyNodes, IReadOnlyList<LandmarkPlan> nearbyLandmarks, IReadOnlyList<OldRoad> nearbyRoads)
     {
         List<TreePlan> trees = [];
         Vector2I firstColumn = chunkCorner - Vector2I.One * Reach;

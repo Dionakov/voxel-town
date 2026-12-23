@@ -92,7 +92,7 @@ public partial class AbandonedMine : Landmark
                 }
             }
         }
-        plan.NodeAnchors.Add(plan.Origin + ToOffset(direction, (GalleryLength + Reach) / 2, 0, floorY - 1));
+        plan.AddNode(plan.Origin + ToOffset(direction, (GalleryLength + Reach) / 2, 0, floorY - 1));
     }
 
     private static int GetFloor(int distance)

@@ -22,7 +22,7 @@ public class GroundPlantPlacer
     }
 
     /// <summary>Block id by column index (see ColumnGround).</summary>
-    public Dictionary<int, BlockId> PlanPlants(ColumnGround ground)
+    public IReadOnlyDictionary<int, BlockId> PlanPlants(ColumnGround ground)
     {
         Dictionary<int, BlockId> plants = [];
         for (int index = 0; index < ground.Biomes.Length; index++)

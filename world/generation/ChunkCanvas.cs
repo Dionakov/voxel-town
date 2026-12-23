@@ -101,10 +101,9 @@ public class ChunkCanvas
         }
     }
 
-    public ChunkData ToChunkData(List<Vector3I> nodeAnchors)
+    public ChunkData ToChunkData(IReadOnlyList<Vector3I> nodeAnchors)
     {
-        ChunkData data = new(Blocks, AirCount, false);
-        data.NodeAnchors = nodeAnchors;
+        ChunkData data = new(Blocks, AirCount, false) { NodeAnchors = nodeAnchors };
         data.IsEnclosed = ChunkData.ComputeIsEnclosed(data);
         return data;
     }

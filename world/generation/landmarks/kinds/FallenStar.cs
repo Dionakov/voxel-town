@@ -56,6 +56,6 @@ public partial class FallenStar : Landmark
             Vector2I spot = (Vector2I)(Vector2.FromAngle((float)(firstAngle + index * Math.Tau / CrystalCount)) * 3.2f).RoundHalfAwayFromZero();
             plan.PutBox(new Vector3I(spot.X, -Depth - 1, spot.Y), new Vector3I(spot.X, -Depth + rng.NextInt(0, 2), spot.Y), Crystal.Id);
         }
-        plan.NodeAnchors.Add(plan.Origin + new Vector3I(0, -Depth - 1, 0));
+        plan.AddNode(plan.Origin + new Vector3I(0, -Depth - 1, 0));
     }
 }

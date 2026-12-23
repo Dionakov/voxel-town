@@ -28,7 +28,7 @@ public class ForagePlacer
     }
 
     /// <summary>Block id by column index (see ColumnGround).</summary>
-    public Dictionary<int, BlockId> PlanPlants(ColumnGround ground)
+    public IReadOnlyDictionary<int, BlockId> PlanPlants(ColumnGround ground)
     {
         Dictionary<int, BlockId> plants = [];
         Vector2I margin = Vector2I.One * (MaxPatchRadius + ChunkData.PadSize);

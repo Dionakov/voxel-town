@@ -69,7 +69,7 @@ public class TerrainGenerator
         ChunkCanvas canvas = FillColumns(ground, chunkStart.Y);
         // Nodes first: they overwrite the terrain, and trees only write over air. Plants last, on
         // the spots trees and nodes left.
-        List<Vector3I> nodeAnchors = _nodes.DrawAndGetAnchorsInChunk(canvas, chunkStart, plan.Nodes.Concat(plan.Landmarks.Nodes));
+        IReadOnlyList<Vector3I> nodeAnchors = _nodes.DrawAndGetAnchorsInChunk(canvas, chunkStart, plan.Nodes.Concat(plan.Landmarks.Nodes));
         _groundPatches.Draw(canvas, chunkStart.Y, ground, plan.GroundPatches);
         _oldRoads.Draw(canvas, chunkStart.Y, ground, plan.RoadColumns);
         _landmarks.Draw(canvas, chunkStart, plan.Landmarks);
@@ -81,8 +81,8 @@ public class TerrainGenerator
     private ColumnPlan PlanColumn(Vector2I columnStart)
     {
         ColumnGround ground = new(columnStart, _shape);
-        List<NodePlan> nodes = _nodes.PlanNodesNearChunk(columnStart, TreePlacer.Reach + TreePlacer.NodeClearance);
-        List<OldRoad> roads = _oldRoads.FindRoadsNear(columnStart);
+        IReadOnlyList<NodePlan> nodes = _nodes.PlanNodesNearChunk(columnStart, TreePlacer.Reach + TreePlacer.NodeClearance);
+        IReadOnlyList<OldRoad> roads = _oldRoads.FindRoadsNear(columnStart);
         return new ColumnPlan(
             ground,
             nodes,
@@ -96,7 +96,7 @@ public class TerrainGenerator
     /// <summary>A forage patch replaces the biome's own plants.</summary>
     private Dictionary<int, BlockId> PlanGroundPlants(ColumnGround ground)
     {
-        Dictionary<int, BlockId> plants = _groundPlants.PlanPlants(ground);
+        Dictionary<int, BlockId> plants = new(_groundPlants.PlanPlants(ground));
         foreach ((int index, BlockId blockId) in _forage.PlanPlants(ground))
         {
             plants[index] = blockId;

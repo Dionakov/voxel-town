@@ -33,7 +33,7 @@ public class OldRoadPlacer
         _landmarks = landmarks;
     }
 
-    public List<OldRoad> FindRoadsNear(Vector2I chunkCorner)
+    public IReadOnlyList<OldRoad> FindRoadsNear(Vector2I chunkCorner)
     {
         Vector2 center = (Vector2)chunkCorner + Vector2.One * ChunkData.ChunkSize / 2.0f;
         return _roadsAround.GetPlan(LandmarkPlacer.Grid.GetCell((Vector2I)center))
@@ -42,7 +42,7 @@ public class OldRoadPlacer
     }
 
     /// <summary>The indices of the columns whose surface is gravel.</summary>
-    public HashSet<int> PlanGravel(ColumnGround ground, List<OldRoad> roads) =>
+    public IReadOnlySet<int> PlanGravel(ColumnGround ground, IReadOnlyList<OldRoad> roads) =>
         Enumerable.Range(0, ColumnGround.ColumnCount)
             .Where(index => ground.Heights[index] > Terrain.WaterLevel + 1)
             .Where(index => roads.Any(road => IsGravelLeft(road, ground.ToBlock(index))))

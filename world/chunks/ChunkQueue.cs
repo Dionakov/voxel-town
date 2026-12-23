@@ -13,7 +13,7 @@ public class ChunkQueue
     public const double StatsWindowSeconds = 1.0;
 
     /// <summary>Emitted every StatsWindowSeconds. Rates are measured (jobs completed per second), not 1 / duration.</summary>
-    public event Action<Dictionary<ChunkJobType, double>, Dictionary<ChunkJobType, double>>? JobStats;
+    public event Action<IReadOnlyDictionary<ChunkJobType, double>, IReadOnlyDictionary<ChunkJobType, double>>? JobStats;
 
     /// <summary>About 2 per worker, so a worker never waits for the next frame's top-up. Keeps 2 cores for main + render.</summary>
     private static readonly int MaxJobsInFlight = Mathf.Max(2, (OS.GetProcessorCount() - 2) * 2);
@@ -72,9 +72,9 @@ public class ChunkQueue
     /// an entry still in range keeps its QueuedJob, so the next scan queues it again.
     /// Without this, chunks queued on a border crossing wait behind every older, farther job.
     /// </summary>
-    public void ReplacePending(List<ChunkJob> orderedJobs)
+    public void ReplacePending(IReadOnlyList<ChunkJob> orderedJobs)
     {
-        _pendingJobs = orderedJobs;
+        _pendingJobs = [.. orderedJobs];
     }
 
     /// <summary>Call before freeing the World: running tasks still use the jobs' objects.</summary>
@@ -134,7 +134,7 @@ public class ChunkQueue
         }
     }
 
-    public List<ChunkJob> GetCompleted(double delta)
+    public IReadOnlyList<ChunkJob> GetCompleted(double delta)
     {
         UpdateStats(delta);
         List<ChunkJob> completed = [];

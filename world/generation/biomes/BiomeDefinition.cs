@@ -80,14 +80,14 @@ public partial class BiomeDefinition : Resource
     /// One 18-block column (padding included) per local surface height, from -PadSize to
     /// GetAllStoneHeight(): GetColumn() copies them instead of building every column.
     /// </summary>
-    public List<BlockId[]> ColumnTemplates { get; set; } = [];
+    public IReadOnlyList<BlockId[]> ColumnTemplates { get; private set; } = [];
 
     public virtual void BuildColumnTemplates()
     {
         ColumnTemplates = BuildColumnTemplatesWith(SurfaceBlock.Id, BelowBlock.Id);
     }
 
-    protected List<BlockId[]> BuildColumnTemplatesWith(BlockId surfaceId, BlockId belowId)
+    protected IReadOnlyList<BlockId[]> BuildColumnTemplatesWith(BlockId surfaceId, BlockId belowId)
     {
         List<BlockId[]> templates = [];
         for (int surfaceHeight = -ChunkData.PadSize; surfaceHeight < GetAllStoneHeight() + 1; surfaceHeight++)
@@ -142,7 +142,7 @@ public partial class BiomeDefinition : Resource
         return GetColumnTemplates(surfaceHeight, blockX, blockZ)[localSurface + ChunkData.PadSize];
     }
 
-    protected virtual List<BlockId[]> GetColumnTemplates(int _surfaceHeight, int _blockX, int _blockZ) => ColumnTemplates;
+    protected virtual IReadOnlyList<BlockId[]> GetColumnTemplates(int _surfaceHeight, int _blockX, int _blockZ) => ColumnTemplates;
 
     /// <summary>The lowest local surface height at which the whole column is stone.</summary>
     private int GetAllStoneHeight() => ChunkData.ChunkSize + ChunkData.PadSize + BelowBlockLayers + 1;

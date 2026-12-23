@@ -24,7 +24,7 @@ public partial class World : Node3D
     /// <summary>The focus chunk and the one below it are ready.</summary>
     [Signal]
     public delegate void AreaReadyEventHandler(World world);
-    public event Action<Dictionary<ChunkJobType, double>, Dictionary<ChunkJobType, double>>? JobStats;
+    public event Action<IReadOnlyDictionary<ChunkJobType, double>, IReadOnlyDictionary<ChunkJobType, double>>? JobStats;
 
     /// <summary>In chunks.</summary>
     [Export]
@@ -208,7 +208,7 @@ public partial class World : Node3D
         return new QueueStats(_queue.GetPendingCount(), _queue.GetRunningCount(), _presenter.GetWaitingCount());
     }
 
-    public readonly record struct ChunkCounts(int Entries, int WithData, int WithNode, Dictionary<string, int> CountByState);
+    public readonly record struct ChunkCounts(int Entries, int WithData, int WithNode, IReadOnlyDictionary<string, int> CountByState);
 
     /// <summary>Walks every entry: call it on demand, not every frame.</summary>
     public ChunkCounts CountChunks()

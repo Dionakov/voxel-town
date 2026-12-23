@@ -30,7 +30,7 @@ public class ChunkMap
     public ChunkEntry? GetEntry(Vector3I chunkPosition) => _entries.GetValueOrDefault(chunkPosition);
 
     /// <summary>A copy: safe to iterate while entries are added or removed.</summary>
-    public List<ChunkEntry> GetEntries()
+    public IReadOnlyList<ChunkEntry> GetEntries()
     {
         List<ChunkEntry> entries = [.. _entries.Values];
         return entries;
@@ -140,7 +140,7 @@ public class ChunkMap
     /// its snapshot, not when the mesh comes back: an edit made while the job runs dirties the chunk
     /// again, so another job follows.
     /// </summary>
-    public List<ChunkEntry> TakeDirty()
+    public IReadOnlyList<ChunkEntry> TakeDirty()
     {
         List<ChunkEntry> dirty = [];
         if (_dirty.Count == 0)
