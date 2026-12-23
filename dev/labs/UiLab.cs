@@ -40,7 +40,7 @@ public partial class UiLab : Node
         GetNode("HUD").AddChild(gains);
         GetNode("HUD").AddChild(new AimHintPanel(() => AimHint.Describe(BlockRegistry.GetByKey("chest"), BlockInteractor.ToolHand)));
         GetNode("HUD").AddChild(new GoalsPanel(sample.Progression, sample.Town, timeOfDay));
-        TownScreens townScreens = new(screens, sample.Town, sample.Inventory, () => new Vector3(4.0f, 1.0f, 2.0f), sample.Items, sample.Progression);
+        UseScreens useScreens = new(screens, sample.Towns, sample.Inventory, () => new Vector3(4.0f, 1.0f, 2.0f), sample.Items, sample.Progression);
         SettingsStore settings = new("user://ui_lab_settings.json");
         settings.Changed += changed => GetWindow().ContentScaleFactor = (float)changed.InterfaceScale;
         SettingsScreen settingsScreen = new(settings, sceneViewDistance: 32);
@@ -66,7 +66,7 @@ public partial class UiLab : Node
         _ = BakeIcons();
 
         void AddBlock(string action, Vector3I position, string key) =>
-            _openByAction[action] = () => townScreens.OnBlockUsed(position, BlockRegistry.GetByKey(key));
+            _openByAction[action] = () => useScreens.OnBlockUsed(position, BlockRegistry.GetByKey(key));
 
         async System.Threading.Tasks.Task BakeIcons()
         {

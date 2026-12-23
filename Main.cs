@@ -137,7 +137,7 @@ public partial class Main : Node3D
         _towns = CreateTowns(edits, items);
         World.BlockChanged += _towns.OnBlockChanged;
         _progression = new Progression(Progression.LoadStages(), _towns.CountFor);
-        _towns.First.Goals.IsRecipeUnlocked = _progression.IsUnlocked;
+        _towns.ForEach(town => town.Goals.IsRecipeUnlocked = _progression.IsUnlocked);
         _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _towns, _progression, _designs) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
@@ -167,7 +167,7 @@ public partial class Main : Node3D
         AddChild(new WaterWheels(_towns.Fixtures, new Machines(Machines.LoadTypes(), _towns.Fixtures, World), World));
         AddChild(new RailsView(_towns.Fixtures, _towns.Rails));
         AddChild(new MinecartsView(_towns));
-        TownScreens screens = new(GetNode<Screens>("Screens"), _towns.First, Player.Inventory, () => Player.Position, items, _progression);
+        UseScreens screens = new(GetNode<Screens>("Screens"), _towns, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _towns);
         Messages messages = AddHud(blockInteractor);

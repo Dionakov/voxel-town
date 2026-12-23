@@ -5,17 +5,13 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Opens the screen that goes with the block or the villager the player uses.</summary>
+/// <summary>The screens of one town, and the blocks that open them.</summary>
 public class TownScreens
 {
-    /// <summary>From a station to craft with it, in blocks.</summary>
-    private const float CraftingReach = 6.0f;
-
     /// <summary>Something to tell the player, such as about a block without a screen.</summary>
     public event Action<string>? Said;
 
     private readonly Town _town;
-    private readonly BagScreen _bagScreen;
     private readonly BuildingScreen _buildingScreen;
     private readonly TradeScreen _tradeScreen;
     private readonly ChestScreen _chestScreen;
@@ -24,7 +20,7 @@ public class TownScreens
     /// <summary>The player already had the question once, and may just want to trade.</summary>
     private IReadOnlyList<Person> _askedGroup = [];
 
-    public TownScreens(Screens screens, Town town, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items, Progression progression)
+    public TownScreens(Screens screens, Town town, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items)
     {
         _town = town;
         _buildingScreen = new BuildingScreen(town.Buildings, town.Workshops);
@@ -39,23 +35,16 @@ public class TownScreens
         town.PlayerCameBack += changes => Said?.Invoke(AwayReport.Describe(changes));
         town.Arrivals.GroupCame += () => Said?.Invoke($"{town.Arrivals.Group.Count} people want to live here. Answer them at the trade counter.");
         screens.AddChild(new TownScreen(town, items, getPlayerPosition, _villagerScreen, _buildingScreen));
-
-        Crafter crafter = new(inventory, items, station => town.Fixtures.Find(station).Any(IsInReach));
-        RecipeCatalog recipes = RecipeCatalog.Load();
-        _bagScreen = new BagScreen(inventory, new ItemFacts(recipes.All, items, progression), new CraftingPanel(recipes, crafter, inventory, items, progression));
-        screens.AddChild(_bagScreen);
-
-        bool IsInReach(Vector3I position) =>
-            getPlayerPosition().DistanceTo(position + Vector3.One / 2.0f) <= CraftingReach;
     }
 
-    public void OnVillagerUsed(Villager villager)
+    public void ShowVillager(Villager villager)
     {
         _villagerScreen.Choose(villager);
         _villagerScreen.Open();
     }
 
-    public void OnBlockUsed(Vector3I position, BlockType type)
+    /// <summary>Returns false if the block has no screen, and nothing to tell.</summary>
+    public bool TryToUse(Vector3I position, BlockType type)
     {
         bool isValidBuilding = _town.Buildings.Inspect(position, type.Key)?.IsValid ?? false;
         if (type.Key == "trade_counter" && isValidBuilding)
@@ -81,8 +70,9 @@ public class TownScreens
         }
         else
         {
-            _bagScreen.Open();
+            return false;
         }
+        return true;
     }
 
     /// <summary>A new group comes first. Later the question follows the trade.</summary>
