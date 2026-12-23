@@ -62,6 +62,20 @@ public class BlockDiggerTest
         AssertThat(dug.Drops.Single(stack => stack.Item.Id == "log").Count).IsEqual(logs.Length);
     }
 
+    [TestCase]
+    public void BothHalvesOfADoorGoForOneDoor()
+    {
+        Vector3I lower = new(5, 1, 5);
+        _blocks[lower] = BlockRegistry.GetByKey("door").Id;
+        _blocks[lower + Vector3I.Up] = BlockRegistry.GetByKey("door_top").Id;
+        foreach (Vector3I aimed in new[] { lower, lower + Vector3I.Up })
+        {
+            BlockDigger.DugBlock dug = _digger.Dig(LongEnough, aimed, BlockInteractor.ToolHand).Finished!;
+            AssertThat(dug.ToRemove).ContainsExactlyInAnyOrder(lower, lower + Vector3I.Up);
+            AssertThat(dug.Drops.Single()).IsEqual(new ItemStack(TestContent.Items.Get("door"), 1));
+        }
+    }
+
     private void SetAll(IEnumerable<Vector3I> cells, BlockId block)
     {
         foreach (Vector3I cell in cells)

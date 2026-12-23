@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="3_box"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"chair"
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("3_box")
+From = Vector3(3, 7, 3)
+To = Vector3(13, 9, 13)
+TextureLayer = 9
+
+[sub_resource type="Resource" id="Resource_box1"]
+script = ExtResource("3_box")
+From = Vector3(3, 9, 11)
+To = Vector3(13, 16, 13)
+TextureLayer = 9
+
+[sub_resource type="Resource" id="Resource_box2"]
+script = ExtResource("3_box")
+From = Vector3(3, 0, 3)
+To = Vector3(5, 7, 5)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box3"]
+script = ExtResource("3_box")
+From = Vector3(3, 0, 11)
+To = Vector3(5, 7, 13)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box4"]
+script = ExtResource("3_box")
+From = Vector3(11, 0, 3)
+To = Vector3(13, 7, 5)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box5"]
+script = ExtResource("3_box")
+From = Vector3(11, 0, 11)
+To = Vector3(13, 7, 13)
+TextureLayer = 1
+
+[resource]
+script = ExtResource("2_block")
+Name = "Wooden chair"
+IsSolid = true
+Hardness = 1.5
+FaceTextureLayers = Dictionary[int, int]({
+0: 9,
+1: 9,
+2: 9,
+3: 9,
+4: 9,
+5: 9
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 3
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3"), SubResource("Resource_box4"), SubResource("Resource_box5")])
+ToolKind = 2
+IsFixture = true

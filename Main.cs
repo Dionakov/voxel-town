@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
@@ -20,6 +21,10 @@ public partial class Main : Node3D
     public int RespawnBelowChunkY { get; set; } = -20;
     [Export]
     public WorldEnvironment? WorldEnvironment { get; set; }
+
+    /// <summary>From a station, in blocks.</summary>
+    [Export]
+    public double CraftingReach { get; set; } = 6.0;
 
     [ExportGroup("Save")]
     [Export]
@@ -56,7 +61,7 @@ public partial class Main : Node3D
         UpdateFog();
         WorldContent content = WorldContent.Load();
         SetupInventory(items);
-        StartGame(content, villagers);
+        StartGame(content, items, villagers);
         GetNode<BiomeAir>("BiomeAir").PlayAllWhileLoading(content.Biomes.All);
 
         // Save on quit: we handle the close request ourselves.
@@ -103,7 +108,7 @@ public partial class Main : Node3D
     }
 
     /// <summary>Loads the save, or starts a new game. The world comes last: it loads around the player.</summary>
-    private void StartGame(WorldContent content, Villagers villagers)
+    private void StartGame(WorldContent content, ItemCatalog items, Villagers villagers)
     {
         WorldSave save = new(WorldName);
         bool hasSave = !StartFresh && save.Exists();
@@ -132,7 +137,22 @@ public partial class Main : Node3D
         World.AreaReady += OnFirstAreaReady;
         // The camera's transform is only updated in its _Process: build the direction from the angle.
         Vector3 lookDirection = Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle);
+        Fixtures fixtures = new(edits, World.GetBlock);
+        World.BlockChanged += fixtures.OnBlockChanged;
+        GetNode<Doors>("Doors").Setup(fixtures, World, Player, villagers);
+        SetupCrafting(fixtures, items);
         World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
+    }
+
+    private void SetupCrafting(Fixtures fixtures, ItemCatalog items)
+    {
+        Crafter crafter = new(Player.Inventory, items, station => fixtures.Find(station).Any(IsInReach));
+        BagScreen bagScreen = GetNode<BagScreen>("HUD/BagScreen");
+        bagScreen.GetNode<CraftingPanel>("CraftingPanel").Setup(RecipeCatalog.Load(), crafter, Player.Inventory, items);
+        GetNode<BlockInteractor>("Player/BlockInteractor").BlockUsed += (_, _) => bagScreen.Open();
+
+        bool IsInReach(Vector3I position) =>
+            Player.Position.DistanceTo(position + Vector3.One / 2.0f) <= CraftingReach;
     }
 
     private int PickNewSeed() => NewWorldSeed != 0 ? NewWorldSeed : (int)GD.Randi();

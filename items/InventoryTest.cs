@@ -289,6 +289,26 @@ public partial class InventoryTest
         return inventory;
     }
 
+    [TestCase]
+    public void RemovingTakesFromSeveralSlotsLastToFirst()
+    {
+        Inventory inventory = new(TestContent.Items);
+        inventory.Add(Item("stone"), 250);
+        inventory.Remove(Item("stone"), 120);
+        AssertThat(DescribeSlots(inventory, 3)).ContainsExactly("stone x100", "stone x30", Empty);
+    }
+
+    [TestCase]
+    public void RoomCountsStacksToTopUpAndEmptySlots()
+    {
+        Inventory inventory = new(TestContent.Items);
+        inventory.Add(Item("dirt"), Item("dirt").MaxStack * (Inventory.SlotsCount - 1));
+        inventory.Add(Item("stone"), 90);
+        AssertThat(inventory.HasRoomFor(Item("stone"), 10)).IsTrue();
+        AssertThat(inventory.HasRoomFor(Item("stone"), 11)).IsFalse();
+        AssertThat(inventory.HasRoomFor(Item("log"), 1)).IsFalse();
+    }
+
     private ItemDefinition Item(StringName id) => TestContent.Items.Get(id);
 
     private ItemStack? Parse(string text)

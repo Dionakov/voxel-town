@@ -32,4 +32,13 @@ public class PlaceRulesTest
         AssertThat(PlaceRules.CanStandThere(seedling, TopFace.Position, _ => BlockId.Stone)).IsFalse();
         AssertThat(PlaceRules.CanStandThere(BlockRegistry.GetType(BlockId.Log), TopFace.Position, _ => BlockId.Stone)).IsTrue();
     }
+
+    [TestCase]
+    public void ADoorNeedsRoomForItsUpperHalf()
+    {
+        BlockType door = BlockRegistry.GetByKey("door");
+        Vector3I above = TopFace.Position + Vector3I.Up;
+        AssertThat(PlaceRules.CanStandThere(door, TopFace.Position, _ => BlockId.Air)).IsTrue();
+        AssertThat(PlaceRules.CanStandThere(door, TopFace.Position, cell => cell == above ? BlockId.Stone : BlockId.Air)).IsFalse();
+    }
 }

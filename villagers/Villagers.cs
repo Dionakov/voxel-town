@@ -13,6 +13,7 @@ public partial class Villagers : Node3D
     public PackedScene VillagerScene { get; set; } = null!;
 
     public int Count => _villagers.Count;
+    public IEnumerable<Vector3> Positions => _villagers.Select(villager => villager.Position);
     /// <summary>Changes when villagers are added or get an order, not when they walk: strolling isn't worth a save.</summary>
     public int Revision { get; private set; }
 

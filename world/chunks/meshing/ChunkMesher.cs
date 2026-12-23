@@ -32,6 +32,9 @@ public static class ChunkMesher
                 case BlockShape.Cross:
                     plants.AddPlant(local, blockId);
                     break;
+                case BlockShape.Model:
+                    cubes.AddModel(local, blockId);
+                    break;
                 case BlockShape.Liquid:
                     water.AddBlock(local);
                     break;

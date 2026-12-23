@@ -12,7 +12,7 @@ public abstract class SurfaceEmitter
     private readonly List<Vector2> _uvs2 = [];
 
     /// <summary>uv2: its meaning depends on the surface's shader (see subclasses).</summary>
-    protected void AddVertex(Vector3 position, Vector3 normal, Vector2 uv, Vector2 uv2)
+    public void AddVertex(Vector3 position, Vector3 normal, Vector2 uv, Vector2 uv2)
     {
         _vertices.Add(position);
         _normals.Add(normal);

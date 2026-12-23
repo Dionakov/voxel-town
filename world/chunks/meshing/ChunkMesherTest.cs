@@ -78,6 +78,17 @@ public partial class ChunkMesherTest
         }
     }
 
+    [TestCase]
+    public void FurnitureDrawsEveryFaceOfItsBoxesEvenAgainstAWall()
+    {
+        ChunkData data = ChunkData.FilledWith(BlockId.Air);
+        BlockType chair = BlockRegistry.GetByKey("chair");
+        data.SetBlock(new Vector3I(4, 4, 4), chair.Id);
+        AssertThat(FaceCount(data)).IsEqual(chair.ModelBoxes.Length * CubeFaces.Count);
+        data.SetBlock(new Vector3I(5, 4, 4), Stone);
+        AssertThat(FaceCount(data)).AppendFailureMessage("the wall keeps its face too").IsEqual((chair.ModelBoxes.Length + 1) * CubeFaces.Count);
+    }
+
     private ChunkData FullChunk()
     {
         ChunkData data = ChunkData.FilledWith(BlockId.Air);

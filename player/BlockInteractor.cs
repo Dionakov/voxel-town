@@ -11,6 +11,8 @@ public partial class BlockInteractor : Node
     public static readonly ToolStats ToolHand = GD.Load<ToolStats>("res://items/tools/tool_hand.tres");
 
     public event Action<VoxelRaycast.Hit?>? TargetChanged;
+    /// <summary>The use button was pressed on a block that reacts to it.</summary>
+    public event Action<Vector3I, BlockType>? BlockUsed;
     [Signal]
     public delegate void BreakProgressChangedEventHandler(Vector3I position, double progress, BlockType? blockType);
     [Signal]
@@ -66,7 +68,7 @@ public partial class BlockInteractor : Node
 
     private void Use()
     {
-        if (_target is VoxelRaycast.Hit hit && Pick(hit.Position))
+        if (_target is VoxelRaycast.Hit hit && UseBlock(hit.Position))
             return;
         if (Player.SelectedItem() is ItemDefinition { Food: > 0.0 } meal)
         {
@@ -84,15 +86,29 @@ public partial class BlockInteractor : Node
         }
     }
 
-    /// <summary>Returns false if there's nothing to pick there.</summary>
-    private bool Pick(Vector3I position)
+    /// <summary>Returns false if the block doesn't react.</summary>
+    private bool UseBlock(Vector3I position)
     {
         BlockType type = BlockRegistry.GetType(World.GetBlock(position));
-        if (type.PickDrops.Length == 0)
+        if (type.IsUsable)
+        {
+            BlockUsed?.Invoke(position, type);
+        }
+        else if (type.PickDrops.Length > 0)
+        {
+            Pick(position, type);
+        }
+        else
+        {
             return false;
+        }
+        return true;
+    }
+
+    private void Pick(Vector3I position, BlockType type)
+    {
         CollectDrops(BreakRules.RollDrops(type.PickDrops, _items, _random));
         World.SetBlock(position, BlockRegistry.GetByKey(type.PickedBlock).Id);
-        return true;
     }
 
     private void UpdateTarget()
@@ -186,6 +202,10 @@ public partial class BlockInteractor : Node
             return;
         if (World.SetBlock(target, item.Block.Id))
         {
+            if (PairedBlocks.FindOtherHalf(target, item.Block) is Vector3I otherHalf)
+            {
+                World.SetBlock(otherHalf, BlockRegistry.GetByKey(item.Block.OtherHalf).Id);
+            }
             Player.Inventory.RemoveFromSlot(Player.Inventory.SelectedSlot, 1);
         }
     }

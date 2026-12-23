@@ -55,6 +55,21 @@ public partial class BlockType : Resource
     [Export]
     public bool NeedsSoil { get; set; }
 
+    /// <summary>Something people put down that the game must find again: furniture, doors, stations, crops.</summary>
+    [Export]
+    public bool IsFixture { get; set; }
+    /// <summary>The use button does something on it, such as opening a screen, instead of placing a block.</summary>
+    [Export]
+    public bool IsUsable { get; set; }
+    /// <summary>Closes a room, though people walk through it.</summary>
+    [Export]
+    public bool IsBarrier { get; set; }
+    /// <summary>The key of the block above or below that belongs to it: see PairedBlocks.</summary>
+    [Export]
+    public StringName OtherHalf { get; set; } = "";
+    [Export]
+    public bool IsUpperHalf { get; set; }
+
     [ExportGroup("Picking")]
     /// <summary>What the use button gives without breaking the block. The block then becomes PickedBlock.</summary>
     [Export]
@@ -88,6 +103,9 @@ public partial class BlockType : Resource
     /// <summary>CROSS only: one is picked per block from its position. Empty = the TOP face layer.</summary>
     [Export]
     public int[] PlantTextureLayers { get; set; } = [];
+    /// <summary>MODEL only.</summary>
+    [Export]
+    public ModelBox[] ModelBoxes { get; set; } = [];
     /// <summary>Placing a block while aiming at this one replaces it instead of placing next to it.</summary>
     [Export]
     public bool IsReplaceable { get; set; }
@@ -112,6 +130,8 @@ public enum BlockShape
     Cross,
     // Water: no collision, drawn see-through, with a surface a little below the block's top.
     Liquid,
+    // Made of boxes: furniture. Takes the whole block for walking and building.
+    Model,
 }
 
 public enum BlockFace
