@@ -57,6 +57,22 @@ public class Towns
         return town;
     }
 
+    public NewTownsState GetNewTownsState() => new(_towns
+        .Where(town => town.Flag != null)
+        .Select(town => new NewTownState(town.Flag!.Value, town.Villagers.GetState(), town.GetState()))
+        .ToList());
+
+    /// <summary>Call before the first town starts, so that it doesn't look for the goods of the others.</summary>
+    public void Restore(NewTownsState state)
+    {
+        foreach (NewTownState saved in state.Towns)
+        {
+            Town town = Add(saved.Flag);
+            town.Villagers.Restore(saved.Villagers);
+            town.Start(saved.Town);
+        }
+    }
+
     /// <summary>What the first town already had there: the goods in the chests and minecarts, and the construction sites.</summary>
     private void TakeOver(Town town)
     {

@@ -12,4 +12,5 @@ public sealed record WorldState(
     GrowthState? Growth = null,
     TownState? Town = null,
     ProgressionState? Progression = null,
-    DesignBookState? Designs = null);
+    DesignBookState? Designs = null,
+    NewTownsState? NewTowns = null);

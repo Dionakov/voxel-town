@@ -138,7 +138,7 @@ public partial class Main : Node3D
         World.BlockChanged += _towns.OnBlockChanged;
         _progression = new Progression(Progression.LoadStages(), _towns.CountFor);
         _towns.First.Goals.IsRecipeUnlocked = _progression.IsUnlocked;
-        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _towns.First, _progression, _designs) { IsEnabled = !hasSave || state != null };
+        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _towns, _progression, _designs) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
         _spawnPosition = generator.GetSpawnPosition(SpawnColumn);
@@ -157,6 +157,10 @@ public partial class Main : Node3D
         World.AreaReady += OnFirstAreaReady;
         // The camera's transform is only updated in its _Process: build the direction from the angle.
         Vector3 lookDirection = Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle);
+        if (state?.NewTowns != null)
+        {
+            _towns.Restore(state.NewTowns);
+        }
         _towns.First.Start(state?.Town);
         GetNode<Doors>("Doors").Setup(_towns, World, Player);
         AddChild(new Lamps(_towns.Fixtures));

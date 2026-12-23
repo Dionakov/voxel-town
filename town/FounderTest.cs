@@ -99,6 +99,28 @@ public class FounderTest
     }
 
     [TestCase]
+    public void BothTownsComeBackFromASave()
+    {
+        _town.Give("bread", 3);
+        _town.Blocks.Set(Outpost, Chests.BlockKey);
+        Town town = _founder.Found(Flag);
+        town.Chests.Find(Outpost)!.Add(TestContent.Items.Get("bread"), 5);
+        NewTownsState newTowns = NewTownsState.Import(Json.ParseString(Json.Stringify(_town.Towns.GetNewTownsState().Export())).AsGodotDictionary());
+        TownState firstTown = _town.Town.GetState();
+
+        TestTown loaded = new();
+        loaded.Blocks.Set(Outpost, Chests.BlockKey);
+        loaded.Towns.Restore(newTowns);
+        loaded.Town.Start(firstTown);
+
+        Town loadedTown = loaded.Towns.FindAt(Outpost);
+        AssertThat(loadedTown.Villagers.Count).IsEqual(Founder.PioneerCount);
+        AssertThat(loadedTown.Chests.CountOf(TestContent.Items.Get("bread"))).IsEqual(5);
+        AssertThat(loaded.CountStock("bread")).IsEqual(3);
+        loaded.Free();
+    }
+
+    [TestCase]
     public void AnotherTownMustBeFarAndLargeEnough()
     {
         _town.Blocks.Set(Flag + new Vector3I(-150, 0, 0), "bed");

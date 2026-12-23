@@ -1,9 +1,10 @@
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
 /// <summary>Gathers what every system wants to keep and writes it to the world's save.</summary>
-public class GameSaver(WorldSave save, World world, Player player, FirstPersonCamera camera, TimeOfDay timeOfDay, Growth growth, Town town, Progression progression, DesignBook designs)
+public class GameSaver(WorldSave save, World world, Player player, FirstPersonCamera camera, TimeOfDay timeOfDay, Growth growth, Towns towns, Progression progression, DesignBook designs)
 {
     /// <summary>What tells that there's something new to save.</summary>
     private readonly record struct Progress(WorldEdits Edits, int InventoryRevision, int VillagersRevision, Vector3 PlayerPosition);
@@ -15,7 +16,7 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
     /// <summary>False when a save exists but couldn't be read: never overwrite it with a new world.</summary>
     public bool IsEnabled { get; init; } = true;
 
-    /// <summary>Everything but the world and the town, which get their part when they start.</summary>
+    /// <summary>Everything but the world and the towns, which get their part when they start.</summary>
     public void Restore(WorldState state)
     {
         if (state.Player != null)
@@ -36,7 +37,7 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
         }
         if (state.Villagers != null)
         {
-            town.Villagers.Restore(state.Villagers);
+            towns.First.Villagers.Restore(state.Villagers);
         }
         if (state.Growth != null)
         {
@@ -82,11 +83,12 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
         camera.GetState(),
         timeOfDay.GetState(),
         player.Inventory.GetState(),
-        town.Villagers.GetState(),
+        towns.First.Villagers.GetState(),
         growth.GetState(),
-        town.GetState(),
+        towns.First.GetState(),
         progression.GetState(),
-        designs.GetState());
+        designs.GetState(),
+        towns.GetNewTownsState());
 
     private bool HasChanged()
     {
@@ -100,5 +102,5 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
     }
 
     private Progress GetProgress(WorldEdits edits) =>
-        new(edits, player.Inventory.GetRevision(), town.Villagers.Revision, player.Position);
+        new(edits, player.Inventory.GetRevision(), towns.All.Sum(town => town.Villagers.Revision), player.Position);
 }
