@@ -60,7 +60,8 @@ public partial class TerrainGeneratorSnapshotTest
 
     private static string HashChunk(ChunkData data)
     {
-        List<byte> bytes = [.. data.Blocks.Select(block => block.Value)];
+        // Names, not ids: a new block type moves the ids of the others.
+        List<byte> bytes = [.. string.Join(' ', data.Blocks.Select(block => BlockRegistry.GetType(block).Key)).ToUtf8Buffer()];
         bytes.AddRange(GD.VarToBytes(new Godot.Collections.Array { data.AirCount, data.IsEnclosed, new Godot.Collections.Array<Vector3I>(data.NodeAnchors) }));
         HashingContext context = new();
         context.Start(HashingContext.HashType.Sha256);
