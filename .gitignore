@@ -3,8 +3,17 @@
 /android/
 .DS_Store
 
-# gdUnit4 test reports
+# gdUnit4 test reports, and the scene it writes to run the tests
 /reports/
+/TestResults/
+/gdunit4_testadapter*/
+
+# C# build output and editors
+/bin/
+/obj/
+/.idea/
+/.vs/
+*.user
 
 # Personal editor tooling, installed locally (ziva_agent is proprietary: never commit it)
 /addons/ziva_agent/
