@@ -29,7 +29,10 @@ func _init(column_start: Vector2i, shape: TerrainShape) -> void:
 		lowest_non_stone = mini(lowest_non_stone, BiomeRegistry.get_biome(height_and_biome.y).get_lowest_non_stone(height_and_biome.x))
 
 func get_height(local_x: int, local_z: int) -> int:
-	return heights[local_x + ChunkData.PAD_SIZE + (local_z + ChunkData.PAD_SIZE) * ChunkData.DATA_SIZE]
+	return heights[to_index(local_x, local_z)]
+
+static func to_index(local_x: int, local_z: int) -> int:
+	return local_x + ChunkData.PAD_SIZE + (local_z + ChunkData.PAD_SIZE) * ChunkData.DATA_SIZE
 
 func to_block(index: int) -> Vector2i:
 	return start + to_local(index)
