@@ -10,6 +10,8 @@ public class VillagerSkins(IReadOnlyList<VillagerSkin> skins)
 {
     private const string DataDir = "res://villagers/look/data";
 
+    public int Count => skins.Count;
+
     /// <summary>Every skin is worn once before one comes back.</summary>
     public VillagerSkin Pick(int villagerIndex) => skins[villagerIndex % skins.Count];
 

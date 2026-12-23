@@ -8,3 +8,6 @@ script = ExtResource("2_item")
 Id = &"table"
 DisplayName = "Wooden table"
 Block = ExtResource("3_block")
+CanBeSold = true
+Price = 22
+PriceDrop = 0.05

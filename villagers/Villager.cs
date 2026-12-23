@@ -13,24 +13,27 @@ public partial class Villager : Node3D
 
     private Walker _walker = null!;
     private Stroll _stroll = null!;
-    private VillagerSkin _skin = null!;
 
     /// <summary>Call once, before the first tick.</summary>
-    public void Setup(Walker walker, Stroll stroll, VillagerSkin skin)
+    public void Setup(Walker walker, Stroll stroll, Person person, VillagerSkin skin, Vector3I? bed)
     {
         _walker = walker;
         _stroll = stroll;
-        _skin = skin;
+        Person = person;
+        Bed = bed;
         Position = walker.Position;
         Look.Wear(skin);
         Look.Stand();
     }
 
+    public Person Person { get; private set; } = null!;
+    /// <summary>Null for somebody without a home.</summary>
+    public Vector3I? Bed { get; set; }
     public Vector3I Cell => _walker.Cell;
     public Vector3I? Destination => _walker.Destination;
     public bool NeedsPath => _walker.NeedsPath;
 
-    public VillagerState GetState() => new(_walker.Cell, _stroll.Center, _walker.Destination, _skin.Name);
+    public VillagerState GetState() => new(_walker.Cell, _stroll.Center, _walker.Destination, Person: Person, Bed: Bed);
 
     /// <summary>The villager strolls around that place afterwards.</summary>
     public void SendTo(Vector3I cell)

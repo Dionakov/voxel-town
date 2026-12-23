@@ -44,4 +44,6 @@ Id = &"coal"
 DisplayName = "Coal"
 Icon = SubResource("AtlasTexture_tayb1")
 Mesh = SubResource("ArrayMesh_nvv43")
+CanBeSold = true
+Price = 10
 metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

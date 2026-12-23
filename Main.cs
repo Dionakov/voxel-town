@@ -42,6 +42,7 @@ public partial class Main : Node3D
     private Vector3I _spawnPosition;
     private GameSaver _saver = null!;
     private Growth _growth = null!;
+    private Trade _trade = null!;
 
     private TimeOfDay _timeOfDay = null!;
     private FirstPersonCamera _firstPersonCamera = null!;
@@ -52,16 +53,20 @@ public partial class Main : Node3D
         _firstPersonCamera = GetNode<FirstPersonCamera>("FirstPersonCamera");
         ItemCatalog items = ItemCatalog.Load();
         Villagers villagers = GetNode<Villagers>("Villagers");
-        villagers.Setup(new WalkGrid(World.IsSolid, World.IsWater), World.IsLoaded, VillagerSkins.Load());
+        VillagerSkins skins = VillagerSkins.Load();
+        Traits traits = Traits.Load();
+        WalkGrid grid = new(World.IsSolid, World.IsWater);
+        villagers.Setup(grid, World.IsLoaded, skins, traits);
         GetNode<BlockInteractor>("Player/BlockInteractor").Setup(items, villagers);
         _growth = new Growth(World, cell => Player.OverlapsBlock(cell) || villagers.OverlapsBlock(cell), new SeededRandom(GD.Randi()));
         World.BlockChanged += _growth.OnBlockChanged;
+        _trade = new Trade(new PriceBook(), new PeopleMaker(traits, skins, new SeededRandom(GD.Randi())));
         // Children are ready before their parent: everything exists, nothing has started.
         WireTargetChanged();
         UpdateFog();
         WorldContent content = WorldContent.Load();
         SetupInventory(items);
-        StartGame(content, items, villagers);
+        StartGame(content, items, villagers, grid, traits);
         GetNode<BiomeAir>("BiomeAir").PlayAllWhileLoading(content.Biomes.All);
 
         // Save on quit: we handle the close request ourselves.
@@ -108,7 +113,7 @@ public partial class Main : Node3D
     }
 
     /// <summary>Loads the save, or starts a new game. The world comes last: it loads around the player.</summary>
-    private void StartGame(WorldContent content, ItemCatalog items, Villagers villagers)
+    private void StartGame(WorldContent content, ItemCatalog items, Villagers villagers, WalkGrid grid, Traits traits)
     {
         WorldSave save = new(WorldName);
         bool hasSave = !StartFresh && save.Exists();
@@ -117,7 +122,7 @@ public partial class Main : Node3D
         {
             GD.PushError($"Couldn't load world '{WorldName}': playing a new world, saving disabled so the save isn't overwritten");
         }
-        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers, _growth) { IsEnabled = !hasSave || state != null };
+        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers, _growth, _trade) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
         WorldEdits edits = state?.Edits ?? WorldEdits.None;
@@ -142,22 +147,30 @@ public partial class Main : Node3D
         GetNode<Doors>("Doors").Setup(fixtures, World, Player, villagers);
         BuildingInspector buildings = new(BuildingInspector.LoadTypes(), fixtures, World);
         World.BlockChanged += buildings.OnBlockChanged;
-        SetupScreens(fixtures, buildings, items);
+        _trade.FillForHire(villagers.All.Select(villager => villager.Person.Name));
+        SetupScreens(fixtures, buildings, items, new Recruiter(_trade, traits, buildings, villagers, grid));
         World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
     }
 
-    private void SetupScreens(Fixtures fixtures, BuildingInspector buildings, ItemCatalog items)
+    private void SetupScreens(Fixtures fixtures, BuildingInspector buildings, ItemCatalog items, Recruiter recruiter)
     {
         Crafter crafter = new(Player.Inventory, items, station => fixtures.Find(station).Any(IsInReach));
         BagScreen bagScreen = GetNode<BagScreen>("HUD/BagScreen");
         bagScreen.GetNode<CraftingPanel>("CraftingPanel").Setup(RecipeCatalog.Load(), crafter, Player.Inventory, items);
         BuildingScreen buildingScreen = new(buildings);
+        TradeScreen tradeScreen = new(_trade, recruiter, Player.Inventory);
         GetNode("HUD").AddChild(buildingScreen);
+        GetNode("HUD").AddChild(tradeScreen);
         GetNode<BlockInteractor>("Player/BlockInteractor").BlockUsed += OnBlockUsed;
 
         void OnBlockUsed(Vector3I position, BlockType type)
         {
-            if (buildings.FindType(type.Key) != null)
+            bool isValidBuilding = buildings.Inspect(position, type.Key)?.IsValid ?? false;
+            if (type.Key == "trade_counter" && isValidBuilding)
+            {
+                tradeScreen.Show(position);
+            }
+            else if (buildings.FindType(type.Key) != null)
             {
                 buildingScreen.Show(position, type.Key);
             }
@@ -209,6 +222,7 @@ public partial class Main : Node3D
         if (!World.IsLoading)
         {
             _growth.Tick(delta);
+            _trade.Prices.Tick(delta);
         }
     }
 

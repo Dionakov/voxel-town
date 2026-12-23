@@ -9,4 +9,5 @@ public sealed record WorldState(
     TimeState? Time = null,
     InventoryState? Inventory = null,
     VillagersState? Villagers = null,
-    GrowthState? Growth = null);
+    GrowthState? Growth = null,
+    TradeState? Trade = null);

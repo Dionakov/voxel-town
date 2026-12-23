@@ -28,4 +28,6 @@ DisplayName = "Log"
 Icon = SubResource("AtlasTexture_1eokp")
 Block = ExtResource("1_8s88a")
 Mesh = SubResource("ArrayMesh_kao4b")
+CanBeSold = true
+Price = 10
 metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

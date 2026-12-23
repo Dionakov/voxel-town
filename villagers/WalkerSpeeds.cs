@@ -3,7 +3,9 @@ namespace VoxelTown;
 /// <summary>In blocks per second. Gravity is in blocks per second, per second.</summary>
 public record WalkerSpeeds
 {
-    public double Walk { get; init; } = 3.0;
+    public const double DefaultWalk = 3.0;
+
+    public double Walk { get; init; } = DefaultWalk;
     public double Swim { get; init; } = 1.5;
     /// <summary>From under water up to the surface.</summary>
     public double Rise { get; init; } = 2.0;

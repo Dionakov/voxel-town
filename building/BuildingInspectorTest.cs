@@ -10,14 +10,13 @@ namespace VoxelTown;
 public class BuildingInspectorTest
 {
     private static readonly Vector3I Bed = new(1, 1, 1);
-    private static readonly Vector3I Doorway = new(2, 1, 0);
 
     private BlockSketch _blocks = null!;
     private Fixtures _fixtures = null!;
     private BuildingInspector _inspector = null!;
 
     [BeforeTest]
-    public void BuildHome()
+    public void BeforeTest()
     {
         _blocks = new BlockSketch();
         _fixtures = new Fixtures(WorldEdits.None, _blocks.GetBlock);
@@ -25,13 +24,7 @@ public class BuildingInspectorTest
         _blocks.BlockChanged += _fixtures.OnBlockChanged;
         _blocks.BlockChanged += _inspector.OnBlockChanged;
 
-        _blocks.Fill(new Vector3I(0, 0, 0), new Vector3I(4, 4, 4), "planks");
-        _blocks.Fill(new Vector3I(1, 1, 1), new Vector3I(3, 3, 3), "air");
-        _blocks.Set(Bed, "bed");
-        _blocks.Set(new Vector3I(3, 1, 3), "table");
-        _blocks.Set(new Vector3I(2, 1, 3), "chair");
-        _blocks.Set(Doorway, "door");
-        _blocks.Set(Doorway + Vector3I.Up, "door_top");
+        _blocks.BuildHome(Bed);
     }
 
     [TestCase]
