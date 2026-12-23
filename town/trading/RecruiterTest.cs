@@ -76,6 +76,20 @@ public class RecruiterTest
     }
 
     [TestCase]
+    public void WhoHasNoBedGetsTheNextFreeOne()
+    {
+        _villagers.Add(new Vector3I(8, 1, 8));
+        _recruiter.Tick(10.0);
+        AssertThat(_villagers.All[0].Bed.HasValue).IsFalse();
+        _blocks.BuildHome(Bed);
+        _recruiter.Tick(10.0);
+        AssertThat(_villagers.All[0].Bed).IsEqual(Bed);
+        _blocks.RemoveBlock(Bed);
+        _recruiter.Tick(10.0);
+        AssertThat(_villagers.All[0].Bed.HasValue).IsFalse();
+    }
+
+    [TestCase]
     public void AGroupComesTogetherOrNotAtAll()
     {
         _blocks.BuildHome(Bed);

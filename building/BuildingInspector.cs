@@ -18,6 +18,9 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
     /// <summary>Null if that block doesn't make a building.</summary>
     public BuildingType? FindType(StringName blockKey) => types.FirstOrDefault(type => type.SpecialBlock == blockKey);
 
+    /// <summary>Whether or not the building around it is finished.</summary>
+    public bool IsThere(Vector3I position, StringName specialBlock) => fixtures.Find(specialBlock).Contains(position);
+
     /// <summary>The positions of the special blocks of valid buildings.</summary>
     public IEnumerable<Vector3I> ListValid(StringName specialBlock) =>
         fixtures.Find(specialBlock).Where(position => Inspect(position, specialBlock)?.IsValid ?? false);
