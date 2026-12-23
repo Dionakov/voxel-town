@@ -6,6 +6,10 @@ using Godot;
 
 namespace VoxelTown;
 
+/// <summary>
+/// The properties of every block, by id. Global on purpose, unlike the items and the biomes: it never
+/// changes, and the hot loops of the chunks read it for every block.
+/// </summary>
 public static class BlockRegistry
 {
     public static readonly CompressedTexture2DArray Tiles = GD.Load<CompressedTexture2DArray>("res://blocks/textures/spritesheet_tiles.png");
@@ -35,11 +39,11 @@ public static class BlockRegistry
     /// <summary>Chunks store ids in bytes.</summary>
     public const int MaxBlockTypes = 256;
 
-    public static string BaseDir { get; set; } = "res://blocks/data";
+    private const string DataDir = "res://blocks/data";
 
     /// <summary>Indexed by id.</summary>
-    public static BlockType[] BlockTypes { get; set; } = [];
-    private static Dictionary<StringName, BlockType> _typesByKey = [];
+    public static readonly BlockType[] BlockTypes;
+    private static readonly Dictionary<StringName, BlockType> _typesByKey = [];
     /// <summary>
     /// The chunk code asks these questions for every block of every chunk. An array of plain values answers
     /// much faster than the BlockType resource.
@@ -57,17 +61,17 @@ public static class BlockRegistry
 
     static BlockRegistry()
     {
-        List<string> files = ResourceLoader.ListDirectory(BaseDir)
-            .Where(file => file.EndsWith(".tres")).ToList();
-        files.Sort();
+        List<string> files = ResourceLoader.ListDirectory(DataDir)
+            .Where(file => file.EndsWith(".tres"))
+            .Order(StringComparer.Ordinal)
+            .ToList();
         Debug.Assert(files.Count <= MaxBlockTypes, $"{files.Count} block types, chunks store at most {MaxBlockTypes}");
 
         BlockTypes = new BlockType[files.Count];
-        _typesByKey = [];
         int nextId = FixedIds.Count;
         foreach (string file in files)
         {
-            BlockType type = GD.Load<BlockType>(BaseDir.PathJoin(file));
+            BlockType type = GD.Load<BlockType>(DataDir.PathJoin(file));
             type.Key = new StringName(file.GetBaseName());
             if (FixedIds.ContainsKey(type.Key))
             {
@@ -83,7 +87,7 @@ public static class BlockRegistry
         }
         foreach (StringName key in FixedIds.Keys)
         {
-            Debug.Assert(_typesByKey.ContainsKey(key), $"Missing block file {BaseDir}/{key}.tres");
+            Debug.Assert(_typesByKey.ContainsKey(key), $"Missing block file {DataDir}/{key}.tres");
         }
         EnrichBlocks();
 
