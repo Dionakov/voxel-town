@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -38,6 +39,13 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
             return false;
         return isWater(cell) ? !isWater(head) : isSolid(cell + Vector3I.Down);
     }
+
+    /// <summary>Where to stand to use a block. Null if it's walled in.</summary>
+    public Vector3I? FindCellBeside(Vector3I block) =>
+        (from height in new[] { 0, -1, 1 } from direction in Directions select block + direction + height * Vector3I.Up)
+            .Where(CanStand)
+            .Cast<Vector3I?>()
+            .FirstOrDefault();
 
     public IEnumerable<WalkStep> ListSteps(Vector3I from)
     {
