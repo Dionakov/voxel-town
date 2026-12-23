@@ -10,7 +10,7 @@ public partial class PlayerChunkOutline : MeshInstance3D
     [Export]
     public Vector3 Size { get; set; } = Vector3.One * ChunkData.ChunkSize;
     [Export]
-    public Node3D Player { get; set; }
+    public Node3D? Player { get; set; }
 
     public override void _Ready()
     {

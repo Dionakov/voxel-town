@@ -33,10 +33,10 @@ public partial class PlaytestDriver : SceneTree
         }
     }
 
-    private Godot.Collections.Dictionary _plan;
-    private string _outputDir;
+    private Godot.Collections.Dictionary _plan = null!;
+    private string _outputDir = null!;
     private readonly List<TimedStep> _steps = [];
-    private Node _scene;
+    private Node _scene = null!;
     private readonly List<double> _frameTimesMs = [];
     private long _launchUsec;
     private long _startUsec = -1;
@@ -112,11 +112,7 @@ public partial class PlaytestDriver : SceneTree
     }
 
     /// <summary>The plan's clock starts when the first area of the world is ready, if the scene has a world.</summary>
-    private bool IsLoading()
-    {
-        World world = _scene.Get("World").Obj as World;
-        return world != null && world.IsLoading;
-    }
+    private bool IsLoading() => _scene.Get("World").Obj is World { IsLoading: true };
 
     private bool ReadSteps()
     {

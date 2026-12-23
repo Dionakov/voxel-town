@@ -8,11 +8,11 @@ namespace VoxelTown;
 public partial class Main : Node3D
 {
     [Export]
-    public World World { get; set; }
+    public World World { get; set; } = null!;
     [Export]
-    public Player Player { get; set; }
+    public Player Player { get; set; } = null!;
     [Export]
-    public RightHand RightHand { get; set; }
+    public RightHand RightHand { get; set; } = null!;
     [Export]
     public Vector2I SpawnColumn { get; set; } = Vector2I.Zero;
     [Export]
@@ -20,7 +20,7 @@ public partial class Main : Node3D
     [Export]
     public int RespawnBelowChunkY { get; set; } = -20;
     [Export]
-    public WorldEnvironment WorldEnvironment { get; set; }
+    public WorldEnvironment? WorldEnvironment { get; set; }
 
     [ExportGroup("Save")]
     [Export]
@@ -36,10 +36,10 @@ public partial class Main : Node3D
     public double AutosaveIntervalSeconds { get; set; } = 180.0;
 
     private Vector3I _spawnPosition;
-    private GameSaver _saver;
+    private GameSaver _saver = null!;
 
-    private TimeOfDay _timeOfDay;
-    private FirstPersonCamera _firstPersonCamera;
+    private TimeOfDay _timeOfDay = null!;
+    private FirstPersonCamera _firstPersonCamera = null!;
 
     public override async void _Ready()
     {
@@ -100,7 +100,7 @@ public partial class Main : Node3D
     {
         WorldSave save = new(WorldName);
         bool hasSave = !StartFresh && save.Exists();
-        WorldSave.State state = hasSave ? save.Read() : null;
+        WorldSave.State? state = hasSave ? save.Read() : null;
         if (hasSave && state == null)
         {
             GD.PushError($"Couldn't load world '{WorldName}': playing a new world, saving disabled so the save isn't overwritten");
@@ -154,7 +154,7 @@ public partial class Main : Node3D
 
     public override void _Process(double _delta)
     {
-        Camera3D camera = GetViewport().GetCamera3D();
+        Camera3D? camera = GetViewport().GetCamera3D();
         if (camera != null)
         {
             World.SetFocusDirection(-camera.GlobalBasis.Z);
@@ -185,10 +185,7 @@ public partial class Main : Node3D
         Godot.Environment environment = WorldEnvironment.Environment;
         environment.FogDepthEnd = (float)(viewDistance * 0.95);
         environment.FogDepthBegin = environment.FogDepthEnd * 0.8f;
-        if (Player != null && Player.Camera != null)
-        {
-            Player.Camera.Far = (float)viewDistance;
-        }
+        Player.Camera.Far = (float)viewDistance;
     }
 
     public override void _Input(InputEvent @event)

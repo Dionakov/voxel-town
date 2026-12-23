@@ -31,7 +31,7 @@ public partial class ProfilerListener : SceneTree
     }
 
     private readonly TcpServer _server = new();
-    private StreamPeerTcp _connection;
+    private StreamPeerTcp _connection = null!;
     private readonly PacketPeerStream _packets = new();
     private readonly Dictionary<int, string> _functionNames = [];
     private readonly Dictionary<int, FunctionCost> _functionCosts = [];
@@ -132,7 +132,7 @@ public partial class ProfilerListener : SceneTree
         while (index < functionEnd)
         {
             int functionId = (int)data[index];
-            if (!_functionCosts.TryGetValue(functionId, out FunctionCost cost))
+            if (!_functionCosts.TryGetValue(functionId, out FunctionCost? cost))
             {
                 cost = new FunctionCost();
                 _functionCosts[functionId] = cost;

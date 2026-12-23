@@ -10,19 +10,19 @@ public partial class SunAndMoon : DirectionalLight3D
     public static readonly double DayEndLightAngle = Mathf.DegToRad(-180.0);
 
     [Export]
-    public TimeOfDay TimeOfDay { get; set; }
+    public TimeOfDay TimeOfDay { get; set; } = null!;
 
     [Export]
-    public Curve AngleCurve { get; set; }
+    public Curve AngleCurve { get; set; } = null!;
     // Sample by elevation
     [Export]
-    public Curve SunEnergy { get; set; }
+    public Curve SunEnergy { get; set; } = null!;
     [Export]
-    public Gradient SunColor { get; set; }
+    public Gradient SunColor { get; set; } = null!;
     [Export]
-    public Curve MoonEnergy { get; set; }
+    public Curve MoonEnergy { get; set; } = null!;
     [Export]
-    public Gradient MoonColor { get; set; }
+    public Gradient MoonColor { get; set; } = null!;
 
     public bool IsDaytime { get; set; }
     public double SunAngle { get; set; }

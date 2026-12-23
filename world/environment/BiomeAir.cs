@@ -22,15 +22,15 @@ public partial class BiomeAir : Node3D
     public const double NightStart = 0.77;
 
     [Export]
-    public World World { get; set; }
+    public World World { get; set; } = null!;
     [Export]
-    public Player Player { get; set; }
+    public Player Player { get; set; } = null!;
     [Export]
-    public TimeOfDay TimeOfDay { get; set; }
+    public TimeOfDay TimeOfDay { get; set; } = null!;
     [Export]
-    public DaySky DaySky { get; set; }
+    public DaySky DaySky { get; set; } = null!;
 
-    private GpuParticlesCollisionHeightField3D _collider;
+    private GpuParticlesCollisionHeightField3D _collider = null!;
 
     private readonly Dictionary<AirEffect, GpuParticles3D> _emitters = [];
     private double _secondsSinceCheck = CheckSeconds;
@@ -66,7 +66,7 @@ public partial class BiomeAir : Node3D
             HideAll();
             _isPrepared = true;
         }
-        AirEffect current = GetEffectOrNull();
+        AirEffect? current = GetEffectOrNull();
         foreach ((AirEffect effect, GpuParticles3D emitter) in _emitters)
         {
             emitter.GlobalPosition = Player.Position;
@@ -87,12 +87,12 @@ public partial class BiomeAir : Node3D
         }
     }
 
-    private AirEffect GetEffectOrNull()
+    private AirEffect? GetEffectOrNull()
     {
         Vector3I block = WorldCoords.WorldToBlock(Player.Position);
         if (block.Y < World.TerrainGenerator.GetSurfaceHeight(block.X, block.Z) - MaxDepth)
             return null;
-        AirEffect effect = World.GetBiome(block).AirEffect;
+        AirEffect? effect = World.GetBiome(block).AirEffect;
         bool isNight = TimeOfDay.DayProgress < NightEnd || TimeOfDay.DayProgress > NightStart;
         return effect != null && effect.IsNightOnly && !isNight ? null : effect;
     }

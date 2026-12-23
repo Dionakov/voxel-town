@@ -40,7 +40,7 @@ public static class ChunkHelper
         return data;
     }
 
-    public static ChunkData FillY(int y, int blockType = BlockRegistry.GrassId, ChunkData data = null)
+    public static ChunkData FillY(int y, int blockType = BlockRegistry.GrassId, ChunkData? data = null)
     {
         data ??= TerrainGenerator.EmptyChunk.Duplicate();
         for (int x = 0; x < ChunkData.ChunkSize; x++)
@@ -53,7 +53,7 @@ public static class ChunkHelper
         return data;
     }
 
-    public static ChunkData FillX(int x, int blockType = BlockRegistry.GrassId, ChunkData data = null)
+    public static ChunkData FillX(int x, int blockType = BlockRegistry.GrassId, ChunkData? data = null)
     {
         data ??= TerrainGenerator.EmptyChunk.Duplicate();
         for (int y = 0; y < ChunkData.ChunkSize; y++)
@@ -66,7 +66,7 @@ public static class ChunkHelper
         return data;
     }
 
-    public static ChunkData FillZ(int z, int blockType = BlockRegistry.GrassId, ChunkData data = null)
+    public static ChunkData FillZ(int z, int blockType = BlockRegistry.GrassId, ChunkData? data = null)
     {
         data ??= TerrainGenerator.EmptyChunk.Duplicate();
         for (int x = 0; x < ChunkData.ChunkSize; x++)
