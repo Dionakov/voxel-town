@@ -19,6 +19,11 @@ const CLIMATE_NOISE_STRETCH: float = 1.9
 const LANDFORM_JITTER: float = 0.06
 const CLIMATE_JITTER: float = 0.03
 
+## The heights of two neighboring cells blend between these points on the way from one to the next.
+## The border is halfway, at 0.5. A wider blend makes gentler slopes, a narrower one makes cliffs.
+const BLEND_START: float = 0.4
+const BLEND_END: float = 0.6
+
 const _START_SALT: int = 0x57a4
 const STARTS_TRIED: int = 4000
 const START_TRY_DISTANCE: float = 100_000.0
@@ -82,7 +87,7 @@ func _get_biome_id(landform: float, climate: float, block_x: int, block_z: int) 
 
 ## Blends the biomes of the 4 cells around, sharply: far from a border only one counts.
 func _get_height(landform: float, climate: float, block_x: int, block_z: int) -> float:
-	var weight: float = smoothstep(0.4, 0.6, landform - floorf(landform))
+	var weight: float = smoothstep(BLEND_START, BLEND_END, landform - floorf(landform))
 	if weight == 0.0:
 		return _get_row_height(floori(landform), landform, climate, block_x, block_z)
 	if weight == 1.0:
@@ -95,7 +100,7 @@ func _get_height(landform: float, climate: float, block_x: int, block_z: int) ->
 func _get_row_height(row: int, landform: float, climate: float, block_x: int, block_z: int) -> float:
 	var colder_id: int = _biome_ids_by_cell[row * CLIMATE_COUNT + floori(climate)]
 	var warmer_id: int = _biome_ids_by_cell[row * CLIMATE_COUNT + ceili(climate)]
-	var weight: float = smoothstep(0.4, 0.6, climate - floorf(climate))
+	var weight: float = smoothstep(BLEND_START, BLEND_END, climate - floorf(climate))
 	if weight == 0.0 or colder_id == warmer_id:
 		return _get_biome_height(colder_id, landform, block_x, block_z)
 	if weight == 1.0:

@@ -96,8 +96,8 @@ in `TerrainShape`:
 claims in its `landform` row. One biome per row claims none: it is the fallback for every free cell.
 
 **Heights blend, biomes don't.** Near a border the heights of both biomes are mixed (`_get_height`
-across landforms, `_get_row_height` across climates), so there is no cliff. `smoothstep(0.4, 0.6, …)`
-keeps the mix narrow, and away from a border only one noise is computed. The blocks can't blend, so
+across landforms, `_get_row_height` across climates), so there is no cliff. `BLEND_START`
+and `BLEND_END` keep the mix narrow, and away from a border only one noise is computed. The blocks can't blend, so
 `_get_biome_id` shifts each column by a tiny random amount (the *jitter*), which mixes the two
 grounds along the line.
 
