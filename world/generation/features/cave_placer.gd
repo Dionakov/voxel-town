@@ -29,6 +29,9 @@ const MIN_BLOCKS_TO_CENTER: float = 90.0
 const THEMES: Array[ChamberTheme] = [
 	preload("res://world/generation/features/chambers/mushrooms.tres"),
 	preload("res://world/generation/features/chambers/pool.tres"),
+	preload("res://world/generation/features/chambers/dark.tres"),
+	preload("res://world/generation/features/chambers/dark_pool.tres"),
+	preload("res://world/generation/features/chambers/crystal.tres"),
 ]
 const LINING_THICKNESS: float = 1.5
 ## The last bubbles of a tunnel get the lining of its chamber: a hint of what comes.
