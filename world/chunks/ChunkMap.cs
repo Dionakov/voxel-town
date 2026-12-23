@@ -149,6 +149,12 @@ public class ChunkMap
         return entry != null && entry.IsReady();
     }
 
+    public bool IsLoaded(Vector3I blockPosition)
+    {
+        ChunkEntry entry = _entries.GetValueOrDefault(WorldCoords.BlockToChunk(blockPosition));
+        return entry != null && entry.HasData();
+    }
+
     /// <summary>Returns air outside the loaded chunks.</summary>
     public int GetBlock(Vector3I blockPosition)
     {
