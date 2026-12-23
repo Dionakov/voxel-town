@@ -45,7 +45,12 @@ public class StockGoals
     public bool IsBelowGoal(WorkTask task) => CountStock(task) < GetGoal(task);
 
     /// <summary>False for byproducts that would only fill the chests.</summary>
-    public bool IsWorthKeeping(ItemDefinition item) => _chests.CountOf(item) < MaxByproducts || _allTasks.Any(task => task.OutputItemIds.Contains(item.Id));
+    public bool IsWorthKeeping(ItemDefinition item) => _chests.CountOf(item) < MaxByproducts || ListTasksFor(item).Any();
+
+    /// <summary>The goal for that item, or how much is enough of a byproduct.</summary>
+    public int CountWorthKeeping(ItemDefinition item) => ListTasksFor(item).Select(GetGoal).DefaultIfEmpty(MaxByproducts).Max();
+
+    private IEnumerable<WorkTask> ListTasksFor(ItemDefinition item) => _allTasks.Where(task => task.OutputItemIds.Contains(item.Id));
 
     /// <summary>The tasks below their goal, the emptiest stock first.</summary>
     /// <param name="job">A trade, or Jobs.Any for all of them.</param>
