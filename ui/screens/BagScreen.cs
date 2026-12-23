@@ -5,7 +5,7 @@ namespace VoxelTown;
 
 [Tool]
 [GlobalClass]
-public partial class BagScreen : Control
+public partial class BagScreen : GameScreen
 {
     public static readonly PackedScene ItemSlotScene = GD.Load<PackedScene>("res://ui/hud/item_slot.tscn");
 
@@ -61,41 +61,9 @@ public partial class BagScreen : Control
         Bind(inventory);
     }
 
-    public override void _Input(InputEvent @event)
-    {
-        if (Engine.IsEditorHint())
-            return;
-        if (@event.IsActionPressed("toggle_inventory"))
-        {
-            if (Visible)
-            {
-                Close();
-            }
-            else
-            {
-                Open();
-            }
-            GetViewport().SetInputAsHandled();
-        }
-        else if (@event.IsActionPressed("ui_cancel") && Visible)
-        {
-            Close();
-            GetViewport().SetInputAsHandled();
-        }
-    }
+    protected override string ToggleAction => "toggle_inventory";
 
-    public void Open()
-    {
-        Show();
-        Input.MouseMode = Input.MouseModeEnum.Visible;
-    }
-
-    public void Close()
-    {
-        Hide();
-        _inventory?.ReturnHeld();
-        Input.MouseMode = Input.MouseModeEnum.Captured;
-    }
+    protected override void OnClosed() => _inventory?.ReturnHeld();
 
     public void Bind(Inventory inventory)
     {
