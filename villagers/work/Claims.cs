@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -13,4 +14,16 @@ public class Claims
     public void Take(Vector3I target) => _taken.Add(target);
 
     public void Release(Vector3I target) => _taken.Remove(target);
+
+    /// <summary>Takes several until the result is disposed: with "using" in the steps of an errand, until it ends in any way.</summary>
+    public Hold TakeAll(IReadOnlyCollection<Vector3I> targets)
+    {
+        _taken.UnionWith(targets);
+        return new Hold(this, targets);
+    }
+
+    public sealed class Hold(Claims claims, IReadOnlyCollection<Vector3I> targets) : IDisposable
+    {
+        public void Dispose() => claims._taken.ExceptWith(targets);
+    }
 }
