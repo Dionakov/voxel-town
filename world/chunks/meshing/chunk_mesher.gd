@@ -3,6 +3,15 @@ class_name ChunkMesher extends Object
 ## Turns a chunk's blocks into mesh arrays. Pure data, safe on a worker thread: no Resource or
 ## server calls.
 
+## One number per column of ChunkData.blocks, padding included. Bit 0 is the lowest block.
+class ColumnMasks:
+	var opaque: PackedInt32Array = PackedInt32Array()
+	var see_through: PackedInt32Array = PackedInt32Array()
+
+	func _init() -> void:
+		opaque.resize(ChunkData.DATA_SIZE * ChunkData.DATA_SIZE)
+		see_through.resize(ChunkData.DATA_SIZE * ChunkData.DATA_SIZE)
+
 ## [face]: index offset, in ChunkData.blocks, of the block in front of the face (its air side).
 static var _neighbor_offsets: PackedInt32Array
 
@@ -53,16 +62,15 @@ static func build(chunk_data: ChunkData, chunk_position: Vector3i = Vector3i.ZER
 ## to draw: opaque blocks buried in opaque ones and air are left out. Testing a whole column with
 ## a few bit operations is much faster than looking at the 6 neighbors of each block.
 static func _find_visible_blocks(blocks: PackedByteArray, opaque: PackedByteArray) -> PackedInt32Array:
-	var size: int = ChunkData.DATA_SIZE
-	var opaque_masks: PackedInt32Array = PackedInt32Array()
-	opaque_masks.resize(size * size)
-	var see_through_masks: PackedInt32Array = PackedInt32Array()
-	see_through_masks.resize(size * size)
+	return _remove_buried_blocks(_read_columns(blocks, opaque))
+
+static func _read_columns(blocks: PackedByteArray, opaque: PackedByteArray) -> ColumnMasks:
+	var masks: ColumnMasks = ColumnMasks.new()
 	var index: int = 0
-	for column: int in size * size:
+	for column: int in masks.opaque.size():
 		var opaque_mask: int = 0
 		var see_through_mask: int = 0
-		for bit: int in size:
+		for bit: int in ChunkData.DATA_SIZE:
 			var block_id: int = blocks[index + bit]
 			if block_id == BlockRegistry.AIR_ID:
 				continue
@@ -70,10 +78,15 @@ static func _find_visible_blocks(blocks: PackedByteArray, opaque: PackedByteArra
 				opaque_mask |= 1 << bit
 			else:
 				see_through_mask |= 1 << bit
-		opaque_masks[column] = opaque_mask
-		see_through_masks[column] = see_through_mask
-		index += size
+		masks.opaque[column] = opaque_mask
+		masks.see_through[column] = see_through_mask
+		index += ChunkData.DATA_SIZE
+	return masks
 
+## Drops the padding too: only the chunk's own blocks are left.
+static func _remove_buried_blocks(masks: ColumnMasks) -> PackedInt32Array:
+	var size: int = ChunkData.DATA_SIZE
+	var opaque_masks: PackedInt32Array = masks.opaque
 	var visible_masks: PackedInt32Array = PackedInt32Array()
 	visible_masks.resize(ChunkData.CHUNK_SIZE * ChunkData.CHUNK_SIZE)
 	const OWN_BLOCKS: int = (1 << ChunkData.CHUNK_SIZE) - 1
@@ -83,5 +96,5 @@ static func _find_visible_blocks(blocks: PackedByteArray, opaque: PackedByteArra
 			var here: int = opaque_masks[column]
 			var around: int = opaque_masks[column - 1] & opaque_masks[column + 1] & opaque_masks[column - size] & opaque_masks[column + size]
 			var buried: int = around & (here >> 1) & (here << 1)
-			visible_masks[x + z * ChunkData.CHUNK_SIZE] = ((here & ~buried) | see_through_masks[column]) >> ChunkData.PAD_SIZE & OWN_BLOCKS
+			visible_masks[x + z * ChunkData.CHUNK_SIZE] = ((here & ~buried) | masks.see_through[column]) >> ChunkData.PAD_SIZE & OWN_BLOCKS
 	return visible_masks

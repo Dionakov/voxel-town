@@ -48,9 +48,9 @@ A slice through a finished world:
 see-through are drawn. Most blocks are buried, so most of the work was finding out that there was
 nothing to draw.
 
-`_find_visible_blocks` answers that for a whole column of blocks at once. It turns each column into
-one number, where bit `y` is 1 if the block at height `y` is opaque. A block is buried when it is
-opaque and so are its 6 neighbors:
+`_find_visible_blocks` answers that for a whole column of blocks at once, in two steps.
+`_read_columns` turns each column into one number, where bit `y` is 1 if the block at height `y` is
+opaque. `_remove_buried_blocks` then finds the blocks that are opaque and whose 6 neighbors are too:
 
 ```
 around  = left & right & front & back      (4 other columns, same bit)
