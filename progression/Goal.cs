@@ -36,4 +36,6 @@ public enum GoalKind
     VillagersWithCart,
     /// <summary>Like Building, with everything that makes them comfortable.</summary>
     ComfortableBuilding,
+    /// <summary>Crews with somebody to lead them.</summary>
+    Foremen,
 }

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Stage" format=3]
+
+[ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
+[ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+
+[sub_resource type="Resource" id="Resource_goal0"]
+script = ExtResource("1_goal")
+Text = "Give each of the 3 crews a foreman, in the town screen"
+Kind = 10
+Count = 3
+
+[sub_resource type="Resource" id="Resource_goal1"]
+script = ExtResource("1_goal")
+Text = "Have 20 villagers"
+Kind = 3
+Count = 20
+
+[resource]
+script = ExtResource("2_stage")
+Name = "Crews"
+Order = 9
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1")])
+Reward = "Your crews run the town while you do something else."
