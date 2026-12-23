@@ -62,16 +62,20 @@ func needs_mesh() -> bool:
 
 ## Walks the padding shell only (the 6 faces, edges and corners around the chunk).
 static func compute_is_enclosed(chunk_data: ChunkData) -> bool:
-	var data_range: Array = range(-PAD_SIZE, CHUNK_SIZE + PAD_SIZE)
-	for z: int in data_range:
-		for x: int in data_range:
-			var is_inner_column: bool = x >= 0 and x < CHUNK_SIZE and z >= 0 and z < CHUNK_SIZE
-			for y: int in data_range:
-				if is_inner_column and y >= 0 and y < CHUNK_SIZE:
-					continue
-				if not BlockRegistry.is_opaque(chunk_data.get_block(Vector3i(x, y, z))):
+	var all_blocks: PackedByteArray = chunk_data.blocks
+	if all_blocks.count(BlockRegistry.STONE_ID) == all_blocks.size():
+		return true
+	var opaque: PackedByteArray = BlockRegistry.get_opaque_table()
+	const LAST: int = DATA_SIZE - 1
+	var column_start: int = 0
+	for z: int in DATA_SIZE:
+		for x: int in DATA_SIZE:
+			var is_inner_column: bool = x > 0 and x < LAST and z > 0 and z < LAST
+			# An inner column only has padding at its two ends.
+			for y: int in range(0, DATA_SIZE, LAST if is_inner_column else 1):
+				if opaque[all_blocks[column_start + y]] == 0:
 					return false
-
+			column_start += DATA_SIZE
 	return true
 
 func get_block(coords: Vector3i) -> int:
