@@ -18,15 +18,15 @@ public partial class BrokenBridge : Landmark
 
     public override bool Fits(Vector2I column, TerrainShape shape) => FindAxis(column, shape) != Vector2I.Zero;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         Vector2I center = new Vector2I(plan.Origin.X, plan.Origin.Z);
         Vector2I axis = FindAxis(center, shape);
         Vector2I across = new Vector2I(axis.Y, axis.X);
         int first = -GetBankDistance(center, -axis, shape);
         int last = GetBankDistance(center, axis, shape);
-        int gapStart = rng.RandiRange(first + 4, 0);
-        int gapEnd = gapStart + rng.RandiRange(3, 5);
+        int gapStart = rng.NextInt(first + 4, 0);
+        int gapEnd = gapStart + rng.NextInt(3, 5);
         for (int along = first; along < last + 1; along++)
         {
             int fromGap = Mathf.Max(gapStart - along, along - gapEnd);
@@ -34,12 +34,12 @@ public partial class BrokenBridge : Landmark
             {
                 bool isEdge = Mathf.Abs(side) == 2;
                 // The deck ends in a ragged line on both sides of the gap.
-                if (fromGap < rng.RandiRange(0, 1))
+                if (fromGap < rng.NextInt(0, 1))
                     continue;
                 Vector2I column = axis * along + across * side;
                 Vector3I deck = new Vector3I(column.X, DeckHeight - 1 - plan.Origin.Y, column.Y);
                 plan.Put(deck, RuinedHouse.PickBrick(rng));
-                if (isEdge && rng.Randf() < 0.75)
+                if (isEdge && rng.NextFraction() < 0.75)
                 {
                     plan.Put(deck + Vector3I.Up, RuinedHouse.PickBrick(rng));
                 }

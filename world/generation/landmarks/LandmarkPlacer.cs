@@ -8,6 +8,7 @@ namespace VoxelTown;
 public class LandmarkPlacer
 {
     public const int CellSize = 144;
+    public static readonly CellGrid Grid = new(CellSize);
     public const double LandmarkChance = 0.7;
     public const int SpotsTried = 6;
     /// <summary>Cells whose landmark must be on a river. They get more tries, because rivers are narrow.</summary>
@@ -17,9 +18,9 @@ public class LandmarkPlacer
     public const double MinBlocksToCenter = 70.0;
     private const int Salt = 0x1a4d;
 
-    private int _seed;
-    private TerrainShape _shape;
-    private NodePlacer _nodes;
+    private readonly int _seed;
+    private readonly TerrainShape _shape;
+    private readonly NodePlacer _nodes;
     private readonly IReadOnlyList<Landmark> _landmarks;
     /// <summary>Where each landmark stands, without its blocks: cheap, for whoever needs many cells.</summary>
     private readonly PlanCache<LandmarkPlan> _sites;
@@ -35,78 +36,48 @@ public class LandmarkPlacer
         _landmarks = landmarks;
     }
 
-    /// <summary>
-    /// Fills the plan's landmarks: those near enough to keep its trees away, and the blocks of those that
-    /// reach into it.
-    /// </summary>
-    public void AddLandmarksTo(ColumnPlan plan)
+    /// <summary>The landmarks near enough to keep the trees of this ground away.</summary>
+    public List<LandmarkPlan> FindSitesNear(ColumnGround ground) =>
+        FindSitesWithin(ground, TreePlacer.Reach).ToList();
+
+    /// <summary>What the landmarks around put on this ground.</summary>
+    public LandmarkPieces PlanPieces(ColumnGround ground)
     {
-        int margin = MaxReach + TreePlacer.Reach;
-        Vector2I firstCell = (Vector2I)((Vector2)(plan.Start - Vector2I.One * margin) / CellSize).Floor();
-        Vector2I lastCell = (Vector2I)((Vector2)(plan.Start + Vector2I.One * (ChunkData.ChunkSize + margin)) / CellSize).Floor();
-        for (int cellZ = firstCell.Y; cellZ < lastCell.Y + 1; cellZ++)
+        List<LandmarkPlan> landmarks = FindSitesWithin(ground, 0)
+            .Select(site => GetLandmarkOrNull(Grid.GetCell(site.Column)))
+            .ToList();
+        Dictionary<Vector3I, int> blocks = [];
+        foreach ((Vector3I block, int blockId) in landmarks.SelectMany(landmark => landmark.Blocks))
         {
-            for (int cellX = firstCell.X; cellX < lastCell.X + 1; cellX++)
+            if (ground.IsWithin(0, new Vector2I(block.X, block.Z)))
             {
-                Vector2I cell = new Vector2I(cellX, cellZ);
-                LandmarkPlan site = GetSiteOrNull(cell);
-                if (site == null)
-                    continue;
-                Vector2I center = new Vector2I(site.Origin.X, site.Origin.Z);
-                if (IsWithin(plan, center, site.Landmark.Reach + TreePlacer.Reach))
-                {
-                    plan.Landmarks.Add(site);
-                }
-                if (IsWithin(plan, center, site.Landmark.Reach))
-                {
-                    LandmarkPlan landmark = GetLandmarkOrNull(cell);
-                    AddNodes(plan, landmark);
-                    AddBlocks(plan, landmark);
-                }
+                blocks[block] = blockId;
             }
         }
+        List<NodePlan> nodes = landmarks.SelectMany(landmark => landmark.NodeAnchors)
+            .Select(anchor => _nodes.PlanRichNode(anchor, new SeededRandom((uint)GD.Hash(anchor))))
+            .ToList();
+        return new LandmarkPieces(blocks, nodes);
     }
 
-    private void AddNodes(ColumnPlan plan, LandmarkPlan landmark)
+    /// <summary>The landmarks whose blocks come at most that many blocks away from the ground.</summary>
+    private IEnumerable<LandmarkPlan> FindSitesWithin(ColumnGround ground, int distance)
     {
-        foreach (Vector3I anchor in landmark.NodeAnchors)
-        {
-            RandomNumberGenerator rng = new();
-            rng.Seed = (uint)GD.Hash(anchor);
-            plan.LandmarkNodes.Add(_nodes.PlanRichNode(anchor, rng));
-            plan.LowestNonStone = Mathf.Min(plan.LowestNonStone, anchor.Y);
-        }
+        Vector2I margin = Vector2I.One * (MaxReach + ChunkData.PadSize + distance);
+        Vector2I lastColumn = ground.Start + Vector2I.One * (ChunkData.ChunkSize - 1) + margin;
+        return Grid.GetCells(ground.Start - margin, lastColumn)
+            .Select(GetSiteOrNull)
+            .Where(site => site != null && ground.IsWithin(site.Landmark.Reach + distance, site.Column));
     }
 
-    private void AddBlocks(ColumnPlan plan, LandmarkPlan landmark)
+    public void Draw(ChunkCanvas canvas, Vector3I chunkStart, LandmarkPieces pieces)
     {
-        foreach (Vector3I block in landmark.Blocks.Keys)
+        foreach ((Vector3I block, int blockId) in pieces.Blocks)
         {
-            if (IsWithin(plan, new Vector2I(block.X, block.Z), 0))
+            Vector3I local = block - chunkStart;
+            if (!ChunkData.AreCoordsOutOfBounds(local))
             {
-                plan.LandmarkBlocks[block] = landmark.Blocks[block];
-                plan.HighestLandmarkBlock = Mathf.Max(plan.HighestLandmarkBlock, block.Y);
-                plan.LowestNonStone = Mathf.Min(plan.LowestNonStone, block.Y);
-            }
-        }
-    }
-
-    /// <summary>Whether the column is in the plan's chunk, padding included, or at most that many blocks away.</summary>
-    private static bool IsWithin(ColumnPlan plan, Vector2I column, int distance)
-    {
-        Vector2I first = plan.Start - Vector2I.One * (ChunkData.PadSize + distance);
-        Vector2I last = plan.Start + Vector2I.One * (ChunkData.ChunkSize + ChunkData.PadSize - 1 + distance);
-        return column == column.Clamp(first, last);
-    }
-
-    public void Draw(ChunkCanvas canvas, Vector3I chunkStart, ColumnPlan plan)
-    {
-        foreach (Vector3I block in plan.LandmarkBlocks.Keys)
-        {
-            int localY = block.Y - chunkStart.Y;
-            if (localY == Mathf.Clamp(localY, -ChunkData.PadSize, ChunkData.ChunkSize))
-            {
-                canvas.Replace(block - chunkStart, plan.LandmarkBlocks[block]);
+                canvas.Replace(local, blockId);
             }
         }
     }
@@ -122,16 +93,12 @@ public class LandmarkPlacer
     /// <summary>Null when no landmark covers the column.</summary>
     public LandmarkPlan FindAt(Vector2I column)
     {
-        Vector2I firstCell = (Vector2I)((Vector2)(column - Vector2I.One * MaxReach) / CellSize).Floor();
-        Vector2I lastCell = (Vector2I)((Vector2)(column + Vector2I.One * MaxReach) / CellSize).Floor();
-        for (int cellZ = firstCell.Y; cellZ < lastCell.Y + 1; cellZ++)
+        Vector2I margin = Vector2I.One * MaxReach;
+        foreach (Vector2I cell in Grid.GetCells(column - margin, column + margin))
         {
-            for (int cellX = firstCell.X; cellX < lastCell.X + 1; cellX++)
-            {
-                LandmarkPlan site = GetSiteOrNull(new Vector2I(cellX, cellZ));
-                if (site != null && site.IsNear(column))
-                    return site;
-            }
+            LandmarkPlan site = GetSiteOrNull(cell);
+            if (site != null && site.IsNear(column))
+                return site;
         }
         return null;
     }
@@ -146,27 +113,25 @@ public class LandmarkPlacer
     {
         LandmarkPlan site = GetSiteOrNull(cell);
         LandmarkPlan plan = new(site.Landmark, site.Origin);
-        RandomNumberGenerator rng = new();
-        rng.Seed = (uint)GD.Hash(site.Origin);
+        SeededRandom rng = new((uint)GD.Hash(site.Origin));
         site.Landmark.Draw(plan, rng, _shape);
         return plan;
     }
 
     private LandmarkPlan PlanSite(Vector2I cell)
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = (uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, Salt));
+        SeededRandom rng = new((uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, Salt)));
         LandmarkPlan nothing = new(null, Vector3I.Zero);
-        if (rng.Randf() >= LandmarkChance)
+        if (rng.NextFraction() >= LandmarkChance)
             return nothing;
-        bool isRiverCell = rng.Randf() < RiverCellShare;
+        bool isRiverCell = rng.NextFraction() < RiverCellShare;
         for (int spotIndex = 0; spotIndex < (isRiverCell ? RiverSpotsTried : SpotsTried); spotIndex++)
         {
-            Vector2I column = cell * CellSize + new Vector2I(rng.RandiRange(0, CellSize - 1), rng.RandiRange(0, CellSize - 1));
+            Vector2I column = cell * CellSize + new Vector2I(rng.NextInt(0, CellSize - 1), rng.NextInt(0, CellSize - 1));
             int ground = _shape.GetSurfaceHeight(column.X, column.Y);
             if (isRiverCell != (ground < Terrain.WaterLevel))
                 continue;
-            Landmark landmark = PickLandmarkOrNull(_shape.GetBiome(column.X, column.Y).Name, isRiverCell, rng.Randf());
+            Landmark landmark = PickLandmarkOrNull(_shape.GetBiome(column.X, column.Y).Name, isRiverCell, rng.NextFraction());
             if (landmark == null)
                 continue;
             // In its own cell, or chunks far from the cell would miss it.

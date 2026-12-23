@@ -9,6 +9,7 @@ namespace VoxelTown;
 public class NodePlacer
 {
     public const int CellSize = 48;
+    private static readonly CellGrid Grid = new(CellSize);
     public const double NodeChance = 0.35;
     public const int MinBlocksToCellEdge = 4;
     public const int SpotsTriedPerNode = 4;
@@ -32,75 +33,46 @@ public class NodePlacer
     private const int CellSalt = 0x0de5;
     private const int StarterSalt = 0x57a7;
 
-    public class NodePlan
-    {
-        public Vector3I Anchor { get; set; }
-        public int BlockId { get; set; }
-
-        public NodePlan(Vector3I nodeAnchor, int nodeBlockId)
-        {
-            Anchor = nodeAnchor;
-            BlockId = nodeBlockId;
-        }
-
-        public Vector2I GetColumn() => new Vector2I(Anchor.X, Anchor.Z);
-
-        public bool IsFootprintWithin(int maxBlocks, Vector2I column)
-        {
-            Vector2I first = GetColumn() - Vector2I.One * maxBlocks;
-            Vector2I last = GetColumn() + new Vector2I(NodeFootprint.Size.X - 1, NodeFootprint.Size.Z - 1) + Vector2I.One * maxBlocks;
-            return column == column.Clamp(first, last);
-        }
-    }
-
-    private int _seed;
-    private TerrainShape _shape;
-    private readonly Dictionary<StringName, int[]> _blockIdsByKindAndPurity = [];
-    private List<NodePlacer.NodePlan> _starters = [];
+    private readonly int _seed;
+    private readonly TerrainShape _shape;
+    private readonly Dictionary<(StringName Kind, NodePurity Purity), int> _blockIds;
+    /// <summary>In block id order.</summary>
+    private readonly StringName[] _kinds;
+    private readonly List<NodePlan> _starters;
 
     public NodePlacer(int noiseSeed, TerrainShape shape)
     {
         _seed = noiseSeed;
         _shape = shape;
-        foreach (BlockType type in BlockRegistry.BlockTypes)
-        {
-            if (type.ResourceNode == null)
-                continue;
-            int[] blockIds = _blockIdsByKindAndPurity.GetValueOrDefault(type.ResourceNode.Kind, [0, 0, 0]);
-            blockIds[(int)type.ResourceNode.Purity] = type.Id;
-            _blockIdsByKindAndPurity[type.ResourceNode.Kind] = blockIds;
-        }
+        BlockType[] nodeBlocks = BlockRegistry.BlockTypes.Where(type => type.ResourceNode != null).ToArray();
+        _blockIds = nodeBlocks.ToDictionary(type => (type.ResourceNode.Kind, type.ResourceNode.Purity), type => type.Id);
+        _kinds = nodeBlocks.Select(type => type.ResourceNode.Kind).Distinct().ToArray();
         _starters = PlanStartersAroundCenter();
     }
 
-    public List<NodePlacer.NodePlan> GetStarters() => _starters;
+    public List<NodePlan> GetStarters() => _starters;
 
-    public List<NodePlacer.NodePlan> PlanNodesNearChunk(Vector2I chunkCorner, int maxBlocksAway)
+    public List<NodePlan> PlanNodesNearChunk(Vector2I chunkCorner, int maxBlocksAway)
     {
         Vector2I firstColumn = chunkCorner - Vector2I.One * maxBlocksAway
             - new Vector2I(NodeFootprint.Size.X - 1, NodeFootprint.Size.Z - 1);
         Vector2I lastColumn = chunkCorner + Vector2I.One * (ChunkData.ChunkSize - 1 + maxBlocksAway);
-        Vector2I firstCell = GetCell(firstColumn);
-        Vector2I lastCell = GetCell(lastColumn);
-        List<NodePlacer.NodePlan> candidates = [.. _starters];
-        for (int cellZ = firstCell.Y; cellZ < lastCell.Y + 1; cellZ++)
+        List<NodePlan> candidates = [.. _starters];
+        foreach (Vector2I cell in Grid.GetCells(firstColumn, lastColumn))
         {
-            for (int cellX = firstCell.X; cellX < lastCell.X + 1; cellX++)
+            NodePlan node = PlanNodeOrNull(cell);
+            if (node != null)
             {
-                NodePlacer.NodePlan node = PlanNodeOrNull(new Vector2I(cellX, cellZ));
-                if (node != null)
-                {
-                    candidates.Add(node);
-                }
+                candidates.Add(node);
             }
         }
-        return candidates.Where(node => node.GetColumn() == node.GetColumn().Clamp(firstColumn, lastColumn)).ToList();
+        return candidates.Where(node => node.Column == node.Column.Clamp(firstColumn, lastColumn)).ToList();
     }
 
-    public List<Vector3I> DrawAndGetAnchorsInChunk(ChunkCanvas canvas, Vector3I chunkStart, List<NodePlacer.NodePlan> nodes)
+    public List<Vector3I> DrawAndGetAnchorsInChunk(ChunkCanvas canvas, Vector3I chunkStart, IEnumerable<NodePlan> nodes)
     {
         List<Vector3I> localAnchors = [];
-        foreach (NodePlacer.NodePlan node in nodes)
+        foreach (NodePlan node in nodes)
         {
             Vector3I localAnchor = node.Anchor - chunkStart;
             if (ChunkData.IsInsideChunk(localAnchor))
@@ -116,59 +88,54 @@ public class NodePlacer
     }
 
     /// <summary>For the ore of a landmark: any kind, never impure.</summary>
-    public NodePlacer.NodePlan PlanRichNode(Vector3I anchor, RandomNumberGenerator rng)
+    public NodePlan PlanRichNode(Vector3I anchor, SeededRandom rng)
     {
-        List<StringName> kinds = [.. _blockIdsByKindAndPurity.Keys];
-        StringName kind = kinds[rng.RandiRange(0, kinds.Count - 1)];
-        int purity = rng.Randf() < RichPureChance ? (int)NodePurity.Pure : (int)NodePurity.Normal;
-        return new NodePlan(anchor, _blockIdsByKindAndPurity[kind][purity]);
+        StringName kind = _kinds[rng.NextInt(0, _kinds.Length - 1)];
+        NodePurity purity = rng.NextFraction() < RichPureChance ? NodePurity.Pure : NodePurity.Normal;
+        return new NodePlan(anchor, _blockIds[(kind, purity)]);
     }
 
-    public NodePlacer.NodePlan PlanNodeOrNull(Vector2I cell)
+    public NodePlan PlanNodeOrNull(Vector2I cell)
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = (uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, CellSalt));
+        SeededRandom rng = new((uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, CellSalt)));
         // Changing the order or the number of these rolls moves the nodes of every existing world.
-        double nodeRoll = rng.Randf();
+        double nodeRoll = rng.NextFraction();
         List<Vector2I> spots = [];
         for (int spotIndex = 0; spotIndex < SpotsTriedPerNode; spotIndex++)
         {
-            int offsetX = rng.RandiRange(MinBlocksToCellEdge, CellSize - 1 - MinBlocksToCellEdge);
-            int offsetZ = rng.RandiRange(MinBlocksToCellEdge, CellSize - 1 - MinBlocksToCellEdge);
+            int offsetX = rng.NextInt(MinBlocksToCellEdge, CellSize - 1 - MinBlocksToCellEdge);
+            int offsetZ = rng.NextInt(MinBlocksToCellEdge, CellSize - 1 - MinBlocksToCellEdge);
             spots.Add(cell * CellSize + new Vector2I(offsetX, offsetZ));
         }
-        double kindRoll = rng.Randf();
-        double purityRoll = rng.Randf();
+        double kindRoll = rng.NextFraction();
+        double purityRoll = rng.NextFraction();
         if (nodeRoll >= NodeChance)
             return null;
 
         Vector2I column = PickFirstFlatOrFlattestSpot(spots, _shape.GetSurfaceHeight);
-        foreach (NodePlacer.NodePlan starter in _starters)
-        {
-            if (starter.GetColumn().DistanceTo(column) < MinBlocksToStarter)
-                return null;
-        }
+        if (_starters.Any(starter => starter.Column.DistanceTo(column) < MinBlocksToStarter))
+            return null;
         Godot.Collections.Dictionary<StringName, int> weightByKind = _shape.GetBiome(column.X, column.Y).WeightByNodeKind;
         if (weightByKind.Count == 0)
             return null;
         StringName kind = weightByKind.Keys.ElementAt(PickWeightedIndex([.. weightByKind.Values], kindRoll));
-        int purity = PickWeightedIndex(GetWeightByPurity(column.Length()), purityRoll);
+        NodePurity purity = (NodePurity)PickWeightedIndex(GetWeightByPurity(column.Length()), purityRoll);
         return BuildPlan(column, kind, purity);
     }
 
-    public NodePlacer.NodePlan FindNearest(Vector2I column)
+    public NodePlan FindNearest(Vector2I column)
     {
-        NodePlacer.NodePlan nearest = null;
+        NodePlan nearest = null;
         double nearestDistance = double.PositiveInfinity;
-        foreach (NodePlacer.NodePlan starter in _starters)
+        foreach (NodePlan starter in _starters)
         {
-            if (starter.GetColumn().DistanceTo(column) < nearestDistance)
+            if (starter.Column.DistanceTo(column) < nearestDistance)
             {
                 nearest = starter;
-                nearestDistance = starter.GetColumn().DistanceTo(column);
+                nearestDistance = starter.Column.DistanceTo(column);
             }
         }
-        Vector2I centerCell = GetCell(column);
+        Vector2I centerCell = Grid.GetCell(column);
         int ring = 0;
         while (GetMinDistanceToRing(ring) < nearestDistance)
         {
@@ -178,11 +145,11 @@ public class NodePlacer
                 {
                     if (Mathf.Max(Mathf.Abs(cellX), Mathf.Abs(cellZ)) != ring)
                         continue;
-                    NodePlacer.NodePlan node = PlanNodeOrNull(centerCell + new Vector2I(cellX, cellZ));
-                    if (node != null && node.GetColumn().DistanceTo(column) < nearestDistance)
+                    NodePlan node = PlanNodeOrNull(centerCell + new Vector2I(cellX, cellZ));
+                    if (node != null && node.Column.DistanceTo(column) < nearestDistance)
                     {
                         nearest = node;
-                        nearestDistance = node.GetColumn().DistanceTo(column);
+                        nearestDistance = node.Column.DistanceTo(column);
                     }
                 }
             }
@@ -199,9 +166,9 @@ public class NodePlacer
         foreach (Vector2I spot in spots)
         {
             int[] heights = GetFootprintHeights(spot, getSurfaceHeight);
-            heights.Sort();
-            int rise = heights[^1] - heights[0];
-            if (heights[0] <= Terrain.WaterLevel)
+            int lowest = heights.Min();
+            int rise = heights.Max() - lowest;
+            if (lowest <= Terrain.WaterLevel)
             {
                 rise += Terrain.MaxSurfaceHeight;
             }
@@ -218,12 +185,7 @@ public class NodePlacer
 
     public static int PickWeightedIndex(float[] weights, double roll0To1)
     {
-        double total = 0.0;
-        foreach (double weight in weights)
-        {
-            total += weight;
-        }
-        double remaining = roll0To1 * total;
+        double remaining = roll0To1 * weights.Sum(weight => (double)weight);
         for (int index = 0; index < weights.Length; index++)
         {
             remaining -= weights[index];
@@ -236,19 +198,15 @@ public class NodePlacer
     public static float[] GetWeightByPurity(double distanceFromCenter)
     {
         double blend = Mathf.Clamp(distanceFromCenter / FarBlocksFromCenter, 0.0, 1.0);
-        List<float> weights = [];
-        for (int purity = 0; purity < CenterWeightByPurity.Length; purity++)
-        {
-            weights.Add((float)Mathf.Lerp((double)CenterWeightByPurity[purity], (double)FarWeightByPurity[purity], blend));
-        }
-        return weights.ToArray();
+        return CenterWeightByPurity
+            .Zip(FarWeightByPurity, (center, far) => (float)Mathf.Lerp((double)center, (double)far, blend))
+            .ToArray();
     }
 
-    private List<NodePlacer.NodePlan> PlanStartersAroundCenter()
+    private List<NodePlan> PlanStartersAroundCenter()
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = (uint)GD.Hash(new Vector2I(_seed, StarterSalt));
-        List<NodePlacer.NodePlan> starters = [];
+        SeededRandom rng = new((uint)GD.Hash(new Vector2I(_seed, StarterSalt)));
+        List<NodePlan> starters = [];
         for (int layoutIndex = 0; layoutIndex < StarterLayoutsTried; layoutIndex++)
         {
             starters = PlanStarterLayout(rng);
@@ -258,33 +216,31 @@ public class NodePlacer
         return starters;
     }
 
-    private List<NodePlacer.NodePlan> PlanStarterLayout(RandomNumberGenerator rng)
+    private List<NodePlan> PlanStarterLayout(SeededRandom rng)
     {
-        List<NodePlacer.NodePlan> starters = [];
+        List<NodePlan> starters = [];
         double angleBetweenStarters = Math.Tau / StarterKinds.Length;
-        double firstAngle = rng.RandfRange(0.0f, (float)Math.Tau);
+        double firstAngle = rng.NextFloat(0.0f, (float)Math.Tau);
         for (int index = 0; index < StarterKinds.Length; index++)
         {
             double middleAngle = firstAngle + angleBetweenStarters * index;
             List<Vector2I> spots = [];
             for (int spotIndex = 0; spotIndex < SpotsTriedPerNode; spotIndex++)
             {
-                double angle = middleAngle + rng.RandfRange((float)-StarterAngleJitter, (float)StarterAngleJitter);
-                double distance = rng.RandfRange((float)StarterMinBlocksFromCenter, (float)StarterMaxBlocksFromCenter);
+                double angle = middleAngle + rng.NextFloat((float)-StarterAngleJitter, (float)StarterAngleJitter);
+                double distance = rng.NextFloat((float)StarterMinBlocksFromCenter, (float)StarterMaxBlocksFromCenter);
                 spots.Add((Vector2I)(Vector2.FromAngle((float)angle) * (float)distance).RoundHalfAwayFromZero());
             }
-            int purity = rng.Randf() < 0.5f ? (int)NodePurity.Impure : (int)NodePurity.Normal;
+            NodePurity purity = rng.NextFraction() < 0.5f ? NodePurity.Impure : NodePurity.Normal;
             starters.Add(BuildPlan(PickFirstFlatOrFlattestSpot(spots, _shape.GetSurfaceHeight), StarterKinds[index], purity));
         }
         return starters;
     }
 
-    private NodePlacer.NodePlan BuildPlan(Vector2I column, StringName kind, int purity)
+    private NodePlan BuildPlan(Vector2I column, StringName kind, NodePurity purity)
     {
-        int[] heights = GetFootprintHeights(column, _shape.GetSurfaceHeight);
-        heights.Sort();
-        int lowestGroundBlockY = heights[0] - 1;
-        return new NodePlan(new Vector3I(column.X, lowestGroundBlockY, column.Y), _blockIdsByKindAndPurity[kind][purity]);
+        int lowestGroundBlockY = GetFootprintHeights(column, _shape.GetSurfaceHeight).Min() - 1;
+        return new NodePlan(new Vector3I(column.X, lowestGroundBlockY, column.Y), _blockIds[(kind, purity)]);
     }
 
     private static int[] GetFootprintHeights(Vector2I column, Func<int, int, int> getSurfaceHeight)
@@ -305,6 +261,4 @@ public class NodePlacer
         int wholeCellsBetween = Mathf.Max(ring - 1, 0);
         return wholeCellsBetween * CellSize;
     }
-
-    private static Vector2I GetCell(Vector2I column) => (Vector2I)((Vector2)column / CellSize).Floor();
 }

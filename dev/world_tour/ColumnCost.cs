@@ -21,12 +21,11 @@ public partial class ColumnCost : SceneTree
         foreach (int worldSeed in Seeds)
         {
             TerrainGenerator generator = new(worldSeed, content);
-            RandomNumberGenerator rng = new();
-            rng.Seed = 7;
+            SeededRandom rng = new(7);
             List<Vector2I> columns = [];
             for (int patchIndex = 0; patchIndex < PatchesPerSeed; patchIndex++)
             {
-                Vector2I corner = new Vector2I(rng.RandiRange(-SpreadChunks, SpreadChunks), rng.RandiRange(-SpreadChunks, SpreadChunks));
+                Vector2I corner = new Vector2I(rng.NextInt(-SpreadChunks, SpreadChunks), rng.NextInt(-SpreadChunks, SpreadChunks));
                 for (int index = 0; index < PatchSide * PatchSide; index++)
                 {
                     columns.Add(corner + new Vector2I(index % PatchSide, index / PatchSide));

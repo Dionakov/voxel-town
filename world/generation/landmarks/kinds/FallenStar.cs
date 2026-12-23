@@ -22,20 +22,20 @@ public partial class FallenStar : Landmark
     [Export]
     public double RimHeight { get; set; } = 1.6;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         for (int z = -Reach; z < Reach + 1; z++)
         {
             for (int x = -Reach; x < Reach + 1; x++)
             {
-                double fromCenter = (double)new Vector2(x, z).Length() + rng.RandfRange(-0.4f, 0.4f);
+                double fromCenter = (double)new Vector2(x, z).Length() + rng.NextFloat(-0.4f, 0.4f);
                 int ground = shape.GetSurfaceHeight(plan.Origin.X + x, plan.Origin.Z + z) - plan.Origin.Y;
                 if (fromCenter < Radius)
                 {
                     double middleToRim = fromCenter / Radius;
                     // Squared for a rounded crater, a parabola from rim to rim, instead of a cone.
                     int top = Rounding.RoundToInt(Mathf.Lerp(-Depth, ground + RimHeight, Math.Pow(middleToRim, 2)));
-                    BlockType block = rng.Randf() < EmberChance ? Embers : Burnt;
+                    BlockType block = rng.NextFraction() < EmberChance ? Embers : Burnt;
                     plan.PutBox(new Vector3I(x, top, z), new Vector3I(x, Mathf.Max(ground, top), z), BlockRegistry.AirId);
                     plan.PutBox(new Vector3I(x, Mathf.Min(top, ground) - 2, z), new Vector3I(x, top - 1, z), block.Id);
                 }
@@ -43,18 +43,18 @@ public partial class FallenStar : Landmark
                 {
                     double outside = (fromCenter - Radius) / (Reach - Radius);
                     int top = ground + Rounding.RoundToInt(RimHeight * (1.0 - outside * 2.0));
-                    if (outside < 0.5 || rng.Randf() > outside)
+                    if (outside < 0.5 || rng.NextFraction() > outside)
                     {
                         plan.PutBox(new Vector3I(x, ground - 1, z), new Vector3I(x, Mathf.Max(top, ground) - 1, z), Scorched.Id);
                     }
                 }
             }
         }
-        double firstAngle = rng.Randf() * Math.Tau;
+        double firstAngle = rng.NextFraction() * Math.Tau;
         for (int index = 0; index < CrystalCount; index++)
         {
             Vector2I spot = (Vector2I)(Vector2.FromAngle((float)(firstAngle + index * Math.Tau / CrystalCount)) * 3.2f).RoundHalfAwayFromZero();
-            plan.PutBox(new Vector3I(spot.X, -Depth - 1, spot.Y), new Vector3I(spot.X, -Depth + rng.RandiRange(0, 2), spot.Y), Crystal.Id);
+            plan.PutBox(new Vector3I(spot.X, -Depth - 1, spot.Y), new Vector3I(spot.X, -Depth + rng.NextInt(0, 2), spot.Y), Crystal.Id);
         }
         plan.NodeAnchors.Add(plan.Origin + new Vector3I(0, -Depth - 1, 0));
     }

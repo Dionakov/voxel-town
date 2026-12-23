@@ -13,9 +13,9 @@ public partial class SunkenTemple : LakeLandmark
     public const int RoofAboveWater = 3;
     public static readonly BlockType Light = GD.Load<BlockType>("res://blocks/data/glow_crystal.tres");
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        bool isAlongX = rng.Randf() < 0.5f;
+        bool isAlongX = rng.NextFraction() < 0.5f;
         int roof = Terrain.WaterLevel + RoofAboveWater - plan.Origin.Y;
         for (int along = -HalfLength; along < HalfLength + 1; along++)
         {
@@ -34,10 +34,10 @@ public partial class SunkenTemple : LakeLandmark
         plan.Put(new Vector3I(0, 3, 0), Light.Id);
     }
 
-    private void DrawPillar(LandmarkPlan plan, Vector3I foot, int roof, RandomNumberGenerator rng)
+    private void DrawPillar(LandmarkPlan plan, Vector3I foot, int roof, SeededRandom rng)
     {
-        bool isWhole = rng.Randf() < 0.5f;
-        int top = isWhole ? roof : rng.RandiRange(2, roof - 1);
+        bool isWhole = rng.NextFraction() < 0.5f;
+        int top = isWhole ? roof : rng.NextInt(2, roof - 1);
         plan.PutBox(foot, new Vector3I(foot.X, top, foot.Z), RuinedHouse.PickBrick(rng));
         if (isWhole)
         {

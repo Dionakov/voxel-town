@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -17,7 +16,7 @@ public class ChunkMap
     /// </summary>
     private Dictionary<Vector3I, Dictionary<int, int>> _edits = [];
     private int _editRevision;
-    private readonly Dictionary<ChunkEntry, bool> _dirty = [];
+    private readonly HashSet<ChunkEntry> _dirty = [];
 
     /// <summary>
     /// Edit index: 0..4095 over the 16³ chunk. Not ChunkData.CoordsToIndex(), which indexes the
@@ -107,7 +106,7 @@ public class ChunkMap
         ChunkData data = entry.Data.Duplicate();
         ApplyEdits(data, GetEditsAround(entry.Position));
         entry.ReplaceData(data);
-        _dirty[entry] = true;
+        _dirty.Add(entry);
     }
 
     public int Size() => _entries.Count;
@@ -240,7 +239,7 @@ public class ChunkMap
         List<ChunkEntry> dirty = [];
         if (_dirty.Count == 0)
             return dirty;
-        dirty = [.. _dirty.Keys];
+        dirty = [.. _dirty];
         _dirty.Clear();
         return dirty;
     }
@@ -248,7 +247,7 @@ public class ChunkMap
     private void Edit(ChunkEntry entry, Vector3I localPosition, int blockId)
     {
         entry.SetBlock(localPosition, blockId);
-        _dirty[entry] = true;
+        _dirty.Add(entry);
     }
 
     /// <summary>Offsets of the neighbor chunks whose padding contains this local position.</summary>

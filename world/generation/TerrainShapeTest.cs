@@ -26,11 +26,10 @@ public partial class TerrainShapeTest
         foreach (int noiseSeed in new int[] { 1, 42, 3293283 })
         {
             TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
-            RandomNumberGenerator rng = new();
-            rng.Seed = (ulong)noiseSeed;
+            SeededRandom rng = new((ulong)noiseSeed);
             for (int sampleIndex = 0; sampleIndex < 5000; sampleIndex++)
             {
-                Vector2I column = new Vector2I(rng.RandiRange(-20000, 20000), rng.RandiRange(-20000, 20000));
+                Vector2I column = new Vector2I(rng.NextInt(-20000, 20000), rng.NextInt(-20000, 20000));
                 AssertThat(shape.Sample(column.X, column.Y).SurfaceHeight).AppendFailureMessage($"seed {noiseSeed}, column {column}")
                     .IsBetween(Terrain.MinSurfaceHeight, Terrain.MaxSurfaceHeight);
             }

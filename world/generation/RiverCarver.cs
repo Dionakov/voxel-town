@@ -9,7 +9,7 @@ namespace VoxelTown;
 /// </summary>
 public class RiverCarver
 {
-    private FastNoiseLite _noise;
+    private readonly FastNoiseLite _noise;
 
     public RiverCarver(int noiseSeed)
     {

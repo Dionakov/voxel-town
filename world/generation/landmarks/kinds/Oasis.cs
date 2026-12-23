@@ -16,7 +16,7 @@ public partial class Oasis : Landmark
     [Export]
     public int PalmCount { get; set; } = 5;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape _shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape _shape)
     {
         for (int z = -Reach; z < Reach + 1; z++)
         {
@@ -33,7 +33,7 @@ public partial class Oasis : Landmark
                     bool isWater = y >= -depth;
                     plan.Put(new Vector3I(x, y, z), isWater ? BlockRegistry.WaterId : (y == -1 ? BlockRegistry.GrassId : BlockRegistry.DirtId));
                 }
-                if (depth == 0 && rng.Randf() < 0.3)
+                if (depth == 0 && rng.NextFraction() < 0.3)
                 {
                     plan.Put(new Vector3I(x, 0, z), Reeds.Id);
                 }
@@ -41,9 +41,9 @@ public partial class Oasis : Landmark
         }
         for (int palmIndex = 0; palmIndex < PalmCount; palmIndex++)
         {
-            double angle = (palmIndex + (double)rng.RandfRange(-0.3f, 0.3f)) * Math.Tau / PalmCount;
+            double angle = (palmIndex + (double)rng.NextFloat(-0.3f, 0.3f)) * Math.Tau / PalmCount;
             Vector2 foot = Vector2.FromAngle((float)angle) * (float)(PoolRadius + 1.8);
-            DrawPalm(plan, new Vector3I(Rounding.RoundToInt(foot.X), 0, Rounding.RoundToInt(foot.Y)), rng.RandiRange(5, 8));
+            DrawPalm(plan, new Vector3I(Rounding.RoundToInt(foot.X), 0, Rounding.RoundToInt(foot.Y)), rng.NextInt(5, 8));
         }
     }
 

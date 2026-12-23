@@ -14,17 +14,17 @@ public partial class OldRoadPlacerTest
     [TestCase]
     public void ARoadRunsBetweenTwoLandmarksButNotThroughThem()
     {
-        OldRoadPlacer.Road road = new(LandmarkAt(0), LandmarkAt(Length));
+        OldRoad road = new(LandmarkAt(0), LandmarkAt(Length));
         AssertThat(road.GetDistanceFromMiddle(new Vector2I(Reach - 1, 0))).IsEqual(double.PositiveInfinity);
         AssertThat(road.GetDistanceFromMiddle(new Vector2I(Length - Reach + 1, 0))).IsEqual(double.PositiveInfinity);
         for (int x = Reach; x < Length - Reach + 1; x++)
         {
             double closest = double.PositiveInfinity;
-            for (int z = -(int)OldRoadPlacer.Bend - 1; z < (int)OldRoadPlacer.Bend + 2; z++)
+            for (int z = -(int)OldRoad.Bend - 1; z < (int)OldRoad.Bend + 2; z++)
             {
                 closest = Mathf.Min(closest, road.GetDistanceFromMiddle(new Vector2I(x, z)));
             }
-            AssertThat(closest).AppendFailureMessage($"x {x}").IsLess(OldRoadPlacer.HalfWidth);
+            AssertThat(closest).AppendFailureMessage($"x {x}").IsLess(OldRoad.HalfWidth);
         }
     }
 

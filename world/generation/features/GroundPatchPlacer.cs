@@ -20,16 +20,16 @@ public class GroundPatchPlacer
         _noise.FractalOctaves = 2;
     }
 
-    /// <summary>Block id by column index (see ColumnPlan).</summary>
-    public Dictionary<int, int> PlanPatches(ColumnPlan plan)
+    /// <summary>Block id by column index (see ColumnGround).</summary>
+    public Dictionary<int, int> PlanPatches(ColumnGround ground)
     {
         Dictionary<int, int> patches = [];
-        for (int index = 0; index < plan.Biomes.Length; index++)
+        for (int index = 0; index < ground.Biomes.Length; index++)
         {
-            BiomeDefinition biome = plan.Biomes[index];
-            if (biome.PatchBlock == null || plan.Heights[index] <= Terrain.WaterLevel)
+            BiomeDefinition biome = ground.Biomes[index];
+            if (biome.PatchBlock == null || ground.Heights[index] <= Terrain.WaterLevel)
                 continue;
-            Vector2I block = plan.ToBlock(index);
+            Vector2I block = ground.ToBlock(index);
             if (_noise.GetNoise2D(block.X, block.Y) > biome.PatchThreshold)
             {
                 patches[index] = biome.PatchBlock.Id;
@@ -38,15 +38,15 @@ public class GroundPatchPlacer
         return patches;
     }
 
-    public void Draw(ChunkCanvas canvas, int chunkStartY, ColumnPlan plan)
+    public void Draw(ChunkCanvas canvas, int chunkStartY, ColumnGround ground, IReadOnlyDictionary<int, int> patches)
     {
-        foreach (int index in plan.GroundPatches.Keys)
+        foreach ((int index, int blockId) in patches)
         {
-            int localY = plan.Heights[index] - 1 - chunkStartY;
+            int localY = ground.Heights[index] - 1 - chunkStartY;
             if (localY == Mathf.Clamp(localY, -ChunkData.PadSize, ChunkData.ChunkSize))
             {
-                Vector2I column = ColumnPlan.ToLocal(index);
-                canvas.ReplaceRock(new Vector3I(column.X, localY, column.Y), plan.GroundPatches[index]);
+                Vector2I column = ColumnGround.ToLocal(index);
+                canvas.ReplaceRock(new Vector3I(column.X, localY, column.Y), blockId);
             }
         }
     }

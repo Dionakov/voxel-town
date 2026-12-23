@@ -68,7 +68,7 @@ public class ChunkData
         return copy;
     }
 
-    public bool IsEmpty() => AirCount == ChunkData.ChunkBlockCount;
+    public bool IsEmpty() => AirCount == ChunkBlockCount;
 
     public bool NeedsMesh() => !IsEmpty() && !IsEnclosed;
 

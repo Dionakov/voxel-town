@@ -11,6 +11,7 @@ namespace VoxelTown;
 public class TreePlacer
 {
     public const int CellSize = 8;
+    private static readonly CellGrid Grid = new(CellSize);
     public const int MaxCanopyRadius = 3;
     /// <summary>Above the surface, canopy included.</summary>
     public const int MaxHeight = 16;
@@ -25,22 +26,8 @@ public class TreePlacer
     /// <summary>Where leaves hang from the canopy, seen from above.</summary>
     public static readonly Vector2I[] HangingStrands = [new Vector2I(3, 1), new Vector2I(-3, 0), new Vector2I(1, -3), new Vector2I(-1, 3)];
 
-    public class TreePlan
-    {
-        public Vector3I Base { get; set; }
-        public TreeSpecies Species { get; set; }
-        public int TrunkHeight { get; set; }
-
-        public TreePlan(Vector3I treeBase, TreeSpecies treeSpecies, int treeTrunkHeight)
-        {
-            Base = treeBase;
-            Species = treeSpecies;
-            TrunkHeight = treeTrunkHeight;
-        }
-    }
-
-    private int _seed;
-    private TerrainShape _shape;
+    private readonly int _seed;
+    private readonly TerrainShape _shape;
 
     public TreePlacer(int noiseSeed, TerrainShape shape)
     {
@@ -48,49 +35,43 @@ public class TreePlacer
         _shape = shape;
     }
 
-    public List<TreePlacer.TreePlan> PlanTreesNearChunk(Vector2I chunkCorner, List<NodePlacer.NodePlan> nearbyNodes, List<LandmarkPlan> landmarks = null)
+    public List<TreePlan> PlanTreesNearChunk(Vector2I chunkCorner, List<NodePlan> nearbyNodes, List<LandmarkPlan> nearbyLandmarks, List<OldRoad> nearbyRoads)
     {
-        landmarks ??= [];
-        List<TreePlacer.TreePlan> trees = [];
-        Vector2I firstCell = GetCell(chunkCorner - Vector2I.One * Reach);
-        Vector2I lastCell = GetCell(chunkCorner + Vector2I.One * (ChunkData.ChunkSize - 1 + Reach));
-        for (int cellZ = firstCell.Y; cellZ < lastCell.Y + 1; cellZ++)
+        List<TreePlan> trees = [];
+        Vector2I firstColumn = chunkCorner - Vector2I.One * Reach;
+        Vector2I lastColumn = chunkCorner + Vector2I.One * (ChunkData.ChunkSize - 1 + Reach);
+        foreach (Vector2I cell in Grid.GetCells(firstColumn, lastColumn))
         {
-            for (int cellX = firstCell.X; cellX < lastCell.X + 1; cellX++)
+            TreePlan tree = Plan(cell);
+            bool isFree = tree != null
+                && !nearbyNodes.Any(node => node.IsFootprintWithin(NodeClearance, tree.Column))
+                && !nearbyLandmarks.Any(landmark => landmark.IsNear(tree.Column))
+                && !nearbyRoads.Any(road => road.Covers(tree.Column));
+            if (isFree)
             {
-                TreePlacer.TreePlan tree = Plan(new Vector2I(cellX, cellZ));
-                if (tree == null || IsNearNode(tree, nearbyNodes))
-                    continue;
-                if (!landmarks.Any(landmark => landmark.IsNear(new Vector2I(tree.Base.X, tree.Base.Z))))
-                {
-                    trees.Add(tree);
-                }
+                trees.Add(tree);
             }
         }
         return trees;
     }
 
-    public void Draw(ChunkCanvas canvas, Vector3I chunkStart, List<TreePlacer.TreePlan> trees)
+    public void Draw(ChunkCanvas canvas, Vector3I chunkStart, IReadOnlyList<TreePlan> trees)
     {
-        foreach (TreePlacer.TreePlan tree in trees)
+        foreach (TreePlan tree in trees)
         {
             DrawTree(canvas, tree.Base - chunkStart, tree.Species, tree.TrunkHeight);
         }
     }
 
-    private Vector2I GetCell(Vector2I column) =>
-        new Vector2I(Mathf.FloorToInt(column.X / (double)CellSize), Mathf.FloorToInt(column.Y / (double)CellSize));
-
-    private TreePlacer.TreePlan Plan(Vector2I cell)
+    private TreePlan Plan(Vector2I cell)
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = (uint)GD.Hash(new Vector3I(cell.X, cell.Y, _seed));
+        SeededRandom rng = new((uint)GD.Hash(new Vector3I(cell.X, cell.Y, _seed)));
         // Every roll is made, tree or not: the draws must not shift from one cell to the next.
-        double roll = rng.Randf();
-        int offsetX = rng.RandiRange(0, CellSize - 1);
-        int offsetZ = rng.RandiRange(0, CellSize - 1);
-        long speciesRoll = rng.Randi();
-        double heightRoll = rng.Randf();
+        double roll = rng.NextFraction();
+        int offsetX = rng.NextInt(0, CellSize - 1);
+        int offsetZ = rng.NextInt(0, CellSize - 1);
+        long speciesRoll = rng.NextUInt();
+        double heightRoll = rng.NextFraction();
 
         Vector2I column = cell * CellSize + new Vector2I(offsetX, offsetZ);
         BiomeDefinition biome = _shape.GetBiome(column.X, column.Y);
@@ -112,16 +93,6 @@ public class TreePlacer
     private bool IsLevel(Vector3I @base, Vector3I step, int length)
     {
         return Enumerable.Range(1, length - 1).All(index => _shape.GetSurfaceHeight(@base.X + step.X * index, @base.Z + step.Z * index) == @base.Y);
-    }
-
-    private bool IsNearNode(TreePlacer.TreePlan tree, List<NodePlacer.NodePlan> nearbyNodes)
-    {
-        foreach (NodePlacer.NodePlan node in nearbyNodes)
-        {
-            if (node.IsFootprintWithin(NodeClearance, new Vector2I(tree.Base.X, tree.Base.Z)))
-                return true;
-        }
-        return false;
     }
 
     private void DrawTree(ChunkCanvas canvas, Vector3I localBase, TreeSpecies species, int trunkHeight)

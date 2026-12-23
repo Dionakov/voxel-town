@@ -13,9 +13,9 @@ public partial class GatePath : Landmark
     public const int GateHeight = 5;
     public const int BlocksBetweenGates = 6;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        bool isAlongX = rng.Randf() < 0.5f;
+        bool isAlongX = rng.NextFraction() < 0.5f;
         int last = Reach - 3;
         for (int along = -last; along < last + 1; along++)
         {
@@ -51,7 +51,7 @@ public partial class GatePath : Landmark
         }
     }
 
-    private void DrawShrine(LandmarkPlan plan, Vector3I center, RandomNumberGenerator rng)
+    private void DrawShrine(LandmarkPlan plan, Vector3I center, SeededRandom rng)
     {
         for (int x = -2; x < 3; x++)
         {

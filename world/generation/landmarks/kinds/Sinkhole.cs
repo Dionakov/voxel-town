@@ -23,10 +23,10 @@ public partial class Sinkhole : Landmark
     [Export]
     public BlockType Wall { get; set; }
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        int depth = rng.RandiRange(MinDepth, MaxDepth);
-        double firstAngle = rng.Randf() * Math.Tau;
+        int depth = rng.NextInt(MinDepth, MaxDepth);
+        double firstAngle = rng.NextFraction() * Math.Tau;
         for (int z = -Reach; z < Reach + 1; z++)
         {
             for (int x = -Reach; x < Reach + 1; x++)
@@ -47,9 +47,9 @@ public partial class Sinkhole : Landmark
                 {
                     DrawLedge(plan, new Vector2I(x, z), firstAngle, depth, ground);
                 }
-                if (fromCenter > Radius - 1.0 && rng.Randf() < 0.3)
+                if (fromCenter > Radius - 1.0 && rng.NextFraction() < 0.3)
                 {
-                    int vineLength = rng.RandiRange(2, 7);
+                    int vineLength = rng.NextInt(2, 7);
                     for (int y = 0; y < vineLength; y++)
                     {
                         Vector3I hanging = new Vector3I(x, ground - 1 - y, z);

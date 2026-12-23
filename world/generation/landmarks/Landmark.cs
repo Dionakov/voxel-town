@@ -50,5 +50,5 @@ public abstract partial class Landmark : Resource
         return lowest > Terrain.WaterLevel && highest <= HighestGround && highest - lowest <= MaxGroundRise;
     }
 
-    public abstract void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape);
+    public abstract void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape);
 }

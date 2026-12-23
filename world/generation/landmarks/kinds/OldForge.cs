@@ -13,7 +13,7 @@ public partial class OldForge : Landmark
     public const int WallHeight = 3;
     public const int ChimneyHeight = 11;
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         plan.PutBox(new Vector3I(-HalfWidth, 0, -HalfWidth), new Vector3I(HalfWidth, ChimneyHeight, HalfWidth), BlockRegistry.AirId);
         for (int x = -HalfWidth; x < HalfWidth + 1; x++)
@@ -26,7 +26,7 @@ public partial class OldForge : Landmark
                 bool isDoor = z == HalfWidth && Mathf.Abs(x) <= 1;
                 if (isWall && !isDoor)
                 {
-                    int wallHeight = rng.RandiRange(1, WallHeight);
+                    int wallHeight = rng.NextInt(1, WallHeight);
                     for (int y = 0; y < wallHeight; y++)
                     {
                         plan.Put(new Vector3I(x, y, z), RuinedHouse.PickBrick(rng));

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System;
 using Godot;
 
@@ -105,8 +104,7 @@ public static class BoulderMesher
     /// <summary>Triangles in Godot's front-face winding (clockwise seen from outside).</summary>
     private static Vector3[] RockTriangles()
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = (ulong)RockSeed;
+        SeededRandom rng = new((ulong)RockSeed);
         List<Vector3[]> rings = [];
         foreach (Ring ring in Rings)
         {
@@ -119,12 +117,12 @@ public static class BoulderMesher
                 double y = ring.Y;
                 if (ring.CoversGround)
                 {
-                    radius *= 1.0 + rng.RandfRange(0.0f, (float)(RadiusJitter * 0.5));
+                    radius *= 1.0 + rng.NextFloat(0.0f, (float)(RadiusJitter * 0.5));
                 }
                 else
                 {
-                    radius *= 1.0 + rng.RandfRange((float)-RadiusJitter, (float)RadiusJitter);
-                    y += rng.RandfRange((float)-HeightJitter, (float)HeightJitter);
+                    radius *= 1.0 + rng.NextFloat((float)-RadiusJitter, (float)RadiusJitter);
+                    y += rng.NextFloat((float)-HeightJitter, (float)HeightJitter);
                 }
                 Vector2 horizontal = ring.Shift + direction * (float)radius;
                 points.Add(new Vector3(horizontal.X, (float)y, horizontal.Y));
@@ -175,17 +173,16 @@ public static class BoulderMesher
     /// </summary>
     private static Vector3[] CrystalTriangles(Vector3[] rockTriangles, int count)
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = (ulong)CrystalSeed;
+        SeededRandom rng = new((ulong)CrystalSeed);
         List<Vector3> triangles = [];
         for (int i = 0; i < count; i++)
         {
-            double angle = i * GoldenAngle + rng.RandfRange(-0.3f, 0.3f);
-            double radius = rng.RandfRange(0.1f, 0.6f);
-            double height = rng.RandfRange(0.4f, 0.65f) * (1.0 - 0.04 * i);
-            double halfWidth = rng.RandfRange(0.05f, 0.09f);
-            double yaw = rng.RandfRange(0.0f, (float)Math.Tau);
-            double tilt = 0.15 + radius * 0.9 + rng.RandfRange(-0.1f, 0.1f);
+            double angle = i * GoldenAngle + rng.NextFloat(-0.3f, 0.3f);
+            double radius = rng.NextFloat(0.1f, 0.6f);
+            double height = rng.NextFloat(0.4f, 0.65f) * (1.0 - 0.04 * i);
+            double halfWidth = rng.NextFloat(0.05f, 0.09f);
+            double yaw = rng.NextFloat(0.0f, (float)Math.Tau);
+            double tilt = 0.15 + radius * 0.9 + rng.NextFloat(-0.1f, 0.1f);
 
             Vector3 outward = new Vector3((float)Mathf.Cos(angle), 0.0f, (float)Mathf.Sin(angle));
             Vector3 @base = SurfacePoint(rockTriangles, outward * (float)radius);

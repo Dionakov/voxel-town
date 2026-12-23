@@ -20,15 +20,15 @@ public class TerrainShape
     /// Own copies of the noises: setting this generator's seed must not change the shared
     /// resources, or two generators (game, terrain lab, tests) would overwrite each other's seed.
     /// </summary>
-    private FastNoiseLite _landformNoise;
-    private FastNoiseLite _climateNoise;
+    private readonly FastNoiseLite _landformNoise;
+    private readonly FastNoiseLite _climateNoise;
     /// <summary>Indexed by biome id.</summary>
-    private FastNoiseLite[] _heightNoises = [];
+    private readonly FastNoiseLite[] _heightNoises = [];
     private readonly int _biomeCount;
-    private BiomeDefinition[] _biomesByCell = [];
-    private RiverCarver _rivers;
-    private LakeCarver _lakes;
-    private RavineCarver _ravines;
+    private readonly BiomeDefinition[] _biomesByCell = [];
+    private readonly RiverCarver _rivers;
+    private readonly LakeCarver _lakes;
+    private readonly RavineCarver _ravines;
 
     public TerrainShape(int noiseSeed, BiomeCatalog biomes)
     {
@@ -131,13 +131,12 @@ public class TerrainShape
     /// </summary>
     private void MoveToAGoodStart(int noiseSeed)
     {
-        RandomNumberGenerator rng = new();
-        rng.Seed = (uint)GD.Hash(new Vector2I(noiseSeed, StartSalt));
+        SeededRandom rng = new((uint)GD.Hash(new Vector2I(noiseSeed, StartSalt)));
         for (int startIndex = 0; startIndex < Terrain.StartsTried; startIndex++)
         {
             Vector3 shift = new Vector3(
-                (float)Rounding.Round((double)rng.RandfRange((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
-                (float)Rounding.Round((double)rng.RandfRange((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
+                (float)Rounding.Round((double)rng.NextFloat((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
+                (float)Rounding.Round((double)rng.NextFloat((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
                 0.0f);
             _landformNoise.Offset = shift;
             _climateNoise.Offset = shift;
@@ -161,7 +160,7 @@ public class TerrainShape
     {
         if (!IsGoodDryGround(0, 0))
             return false;
-        Dictionary<BiomeDefinition, bool> nearbyBiomes = [];
+        HashSet<BiomeDefinition> nearbyBiomes = [];
         for (int step = 0; step < 8; step++)
         {
             Vector2 direction = Vector2.FromAngle((float)(step * Math.Tau / 8.0));
@@ -169,9 +168,9 @@ public class TerrainShape
             if (!IsGoodDryGround(close.X, close.Y))
                 return false;
             Vector2I far = (Vector2I)(direction * Terrain.StartVarietyRadius);
-            nearbyBiomes[GetBiome(far.X, far.Y)] = true;
+            nearbyBiomes.Add(GetBiome(far.X, far.Y));
         }
-        bool hasWoodNearby = nearbyBiomes.Keys.Any(biome => biome.TreeDensity >= Terrain.WoodedTreeDensity);
+        bool hasWoodNearby = nearbyBiomes.Any(biome => biome.TreeDensity >= Terrain.WoodedTreeDensity);
         bool hasVarietyNearby = nearbyBiomes.Count >= Mathf.Min(Terrain.MinBiomesNearStart, _biomeCount);
         return hasWoodNearby && hasVarietyNearby;
     }

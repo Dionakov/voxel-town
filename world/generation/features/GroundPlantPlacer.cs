@@ -11,27 +11,27 @@ namespace VoxelTown;
 public class GroundPlantPlacer
 {
     public const double BankPlantChance = 0.55;
-    /// <summary>From a column's index in a ColumnPlan to those of the 4 columns around it.</summary>
+    /// <summary>From a column's index in a ColumnGround to those of the 4 columns around it.</summary>
     public static readonly int[] NeighborIndexOffsets = [-1, 1, -ChunkData.DataSize, ChunkData.DataSize];
 
-    private int _seed;
+    private readonly int _seed;
 
     public GroundPlantPlacer(int noiseSeed)
     {
         _seed = noiseSeed;
     }
 
-    /// <summary>Block id by column index (see ColumnPlan).</summary>
-    public Dictionary<int, int> PlanPlants(ColumnPlan plan)
+    /// <summary>Block id by column index (see ColumnGround).</summary>
+    public Dictionary<int, int> PlanPlants(ColumnGround ground)
     {
         Dictionary<int, int> plants = [];
-        for (int index = 0; index < plan.Biomes.Length; index++)
+        for (int index = 0; index < ground.Biomes.Length; index++)
         {
-            BiomeDefinition biome = plan.Biomes[index];
-            bool isBank = biome.BankPlant != null && !biome.IsFrozen && IsNextToWater(plan, index);
+            BiomeDefinition biome = ground.Biomes[index];
+            bool isBank = biome.BankPlant != null && !biome.IsFrozen && IsNextToWater(ground, index);
             if (biome.GroundPlants.Count == 0 && !isBank)
                 continue;
-            Vector2I block = plan.ToBlock(index);
+            Vector2I block = ground.ToBlock(index);
             double roll = Roll(block.X, block.Y);
             if (!isBank)
             {
@@ -62,34 +62,34 @@ public class GroundPlantPlacer
     }
 
     /// <summary>False in the padding: only the chunk that owns a plant draws it.</summary>
-    internal static bool IsNextToWater(ColumnPlan plan, int index)
+    internal static bool IsNextToWater(ColumnGround ground, int index)
     {
-        int aboveWater = plan.Heights[index] - Terrain.WaterLevel;
-        if (aboveWater < 0 || aboveWater > 1 || ColumnPlan.IsPadding(index))
+        int aboveWater = ground.Heights[index] - Terrain.WaterLevel;
+        if (aboveWater < 0 || aboveWater > 1 || ColumnGround.IsPadding(index))
             return false;
         return NeighborIndexOffsets.Any(toNeighbor =>
         {
-            int neighborHeight = plan.Heights[index + toNeighbor];
-            return neighborHeight <= Terrain.WaterLevel && neighborHeight < plan.Heights[index];
+            int neighborHeight = ground.Heights[index + toNeighbor];
+            return neighborHeight <= Terrain.WaterLevel && neighborHeight < ground.Heights[index];
         });
     }
 
-    public void Draw(ChunkCanvas canvas, int chunkStartY, ColumnPlan plan)
+    public void Draw(ChunkCanvas canvas, int chunkStartY, ColumnGround ground, IReadOnlyDictionary<int, int> plants)
     {
-        foreach (int index in plan.GroundPlants.Keys)
+        foreach ((int index, int blockId) in plants)
         {
-            int localY = plan.Heights[index] - chunkStartY;
+            int localY = ground.Heights[index] - chunkStartY;
             if (localY != Mathf.Clamp(localY, 0, ChunkData.ChunkSize))
                 continue;
-            Vector2I column = ColumnPlan.ToLocal(index);
+            Vector2I column = ColumnGround.ToLocal(index);
             Vector3I spot = new Vector3I(column.X, localY, column.Y);
-            BiomeDefinition biome = plan.Biomes[index];
+            BiomeDefinition biome = ground.Biomes[index];
             int groundId = canvas.GetBlock(spot + Vector3I.Down);
             bool isSurface = groundId == biome.SurfaceBlock.Id;
-            bool isShore = plan.Heights[index] <= Terrain.WaterLevel && groundId == biome.ShoreBlock.Id;
+            bool isShore = ground.Heights[index] <= Terrain.WaterLevel && groundId == biome.ShoreBlock.Id;
             if (isSurface || isShore)
             {
-                canvas.PutOverAir(spot, plan.GroundPlants[index]);
+                canvas.PutOverAir(spot, blockId);
             }
         }
     }

@@ -22,7 +22,7 @@ public partial class PlaceName : Label
     private string _enteredBiome = "";
     private double _secondsInBiome;
     private double _secondsSinceCheck;
-    private readonly Dictionary<Vector3I, bool> _foundLandmarks = [];
+    private readonly HashSet<Vector3I> _foundLandmarks = [];
     private Tween _fade;
 
     public override void _Ready()
@@ -39,9 +39,8 @@ public partial class PlaceName : Label
         _secondsSinceCheck = 0.0;
         Vector3I block = WorldCoords.WorldToBlock(Player.Position);
         LandmarkPlan landmark = World.TerrainGenerator.FindLandmarkOrNull(block.X, block.Z);
-        if (landmark != null && !_foundLandmarks.ContainsKey(landmark.Origin))
+        if (landmark != null && _foundLandmarks.Add(landmark.Origin))
         {
-            _foundLandmarks[landmark.Origin] = true;
             ShowName(landmark.Landmark.Name);
             return;
         }

@@ -10,17 +10,17 @@ public class TerrainGenerator
     public const int MaxColumnPlans = 64;
     public static readonly BlockType Clay = GD.Load<BlockType>("res://blocks/data/clay.tres");
 
-    public static ChunkData EmptyChunk { get; set; } = ChunkData.FilledWith(BlockRegistry.AirId);
-    public static ChunkData StoneChunk { get; set; } = ChunkData.FilledWith(BlockRegistry.StoneId);
+    public static readonly ChunkData EmptyChunk = ChunkData.FilledWith(BlockRegistry.AirId);
+    public static readonly ChunkData StoneChunk = ChunkData.FilledWith(BlockRegistry.StoneId);
 
-    private TerrainShape _shape;
-    private NodePlacer _nodes;
-    private LandmarkPlacer _landmarks;
-    private GroundPatchPlacer _groundPatches;
-    private OldRoadPlacer _oldRoads;
-    private TreePlacer _trees;
-    private GroundPlantPlacer _groundPlants;
-    private ForagePlacer _forage;
+    private readonly TerrainShape _shape;
+    private readonly NodePlacer _nodes;
+    private readonly LandmarkPlacer _landmarks;
+    private readonly GroundPatchPlacer _groundPatches;
+    private readonly OldRoadPlacer _oldRoads;
+    private readonly TreePlacer _trees;
+    private readonly GroundPlantPlacer _groundPlants;
+    private readonly ForagePlacer _forage;
     private readonly FastNoiseLite _clayNoise = new();
     private readonly PlanCache<ColumnPlan> _plans;
 
@@ -60,65 +60,65 @@ public class TerrainGenerator
     {
         Vector3I chunkStart = chunkPosition * ChunkData.ChunkSize;
         ColumnPlan plan = _plans.GetPlan(new Vector2I(chunkStart.X, chunkStart.Z));
-        int highestBlock = Mathf.Max(Mathf.Max(plan.MaxHeight, Terrain.WaterLevel) + TreePlacer.MaxHeight, plan.HighestLandmarkBlock);
-        if (chunkStart.Y > highestBlock + ChunkData.PadSize)
+        if (chunkStart.Y > plan.HighestBlock + ChunkData.PadSize)
             return EmptyChunk;
-        if (chunkStart.Y + ChunkData.ChunkSize < GetLowestNonStone(plan))
+        if (chunkStart.Y + ChunkData.ChunkSize < plan.LowestNonStone)
             return StoneChunk;
 
-        ChunkCanvas canvas = FillColumns(plan, chunkStart.Y);
+        ColumnGround ground = plan.Ground;
+        ChunkCanvas canvas = FillColumns(ground, chunkStart.Y);
         // Nodes first: they overwrite the terrain, and trees only write over air. Plants last, on
         // the spots trees and nodes left.
-        List<Vector3I> nodeAnchors = _nodes.DrawAndGetAnchorsInChunk(canvas, chunkStart, plan.Nodes);
-        nodeAnchors.AddRange(_nodes.DrawAndGetAnchorsInChunk(canvas, chunkStart, plan.LandmarkNodes));
-        _groundPatches.Draw(canvas, chunkStart.Y, plan);
-        _oldRoads.Draw(canvas, chunkStart.Y, plan);
-        _landmarks.Draw(canvas, chunkStart, plan);
+        List<Vector3I> nodeAnchors = _nodes.DrawAndGetAnchorsInChunk(canvas, chunkStart, plan.Nodes.Concat(plan.Landmarks.Nodes));
+        _groundPatches.Draw(canvas, chunkStart.Y, ground, plan.GroundPatches);
+        _oldRoads.Draw(canvas, chunkStart.Y, ground, plan.RoadColumns);
+        _landmarks.Draw(canvas, chunkStart, plan.Landmarks);
         _trees.Draw(canvas, chunkStart, plan.Trees);
-        _groundPlants.Draw(canvas, chunkStart.Y, plan);
+        _groundPlants.Draw(canvas, chunkStart.Y, ground, plan.GroundPlants);
         return canvas.ToChunkData(nodeAnchors);
     }
 
     private ColumnPlan PlanColumn(Vector2I columnStart)
     {
-        ColumnPlan plan = new(columnStart, _shape);
-        plan.Nodes = _nodes.PlanNodesNearChunk(columnStart, TreePlacer.Reach + TreePlacer.NodeClearance);
-        _landmarks.AddLandmarksTo(plan);
-        plan.GroundPatches = _groundPatches.PlanPatches(plan);
-        _oldRoads.AddRoadsTo(plan);
-        plan.Trees = _trees.PlanTreesNearChunk(columnStart, plan.Nodes, plan.Landmarks);
-        plan.Trees = plan.Trees.Where(tree => !OldRoadPlacer.IsOnRoad(new Vector2I(tree.Base.X, tree.Base.Z), plan.Roads)).ToList();
-        plan.GroundPlants = _groundPlants.PlanPlants(plan);
-        _forage.AddPatchesTo(plan);
-        return plan;
+        ColumnGround ground = new(columnStart, _shape);
+        List<NodePlan> nodes = _nodes.PlanNodesNearChunk(columnStart, TreePlacer.Reach + TreePlacer.NodeClearance);
+        List<OldRoad> roads = _oldRoads.FindRoadsNear(columnStart);
+        return new ColumnPlan(
+            ground,
+            nodes,
+            _landmarks.PlanPieces(ground),
+            _groundPatches.PlanPatches(ground),
+            _oldRoads.PlanGravel(ground, roads),
+            _trees.PlanTreesNearChunk(columnStart, nodes, _landmarks.FindSitesNear(ground), roads),
+            PlanGroundPlants(ground));
     }
 
-    /// <summary>The layers just under the surface and a node's bottom layer are something else than stone.</summary>
-    private static int GetLowestNonStone(ColumnPlan plan)
+    /// <summary>A forage patch replaces the biome's own plants.</summary>
+    private Dictionary<int, int> PlanGroundPlants(ColumnGround ground)
     {
-        int lowest = plan.LowestNonStone;
-        foreach (NodePlacer.NodePlan node in plan.Nodes)
+        Dictionary<int, int> plants = _groundPlants.PlanPlants(ground);
+        foreach ((int index, int blockId) in _forage.PlanPlants(ground))
         {
-            lowest = Mathf.Min(lowest, node.Anchor.Y);
+            plants[index] = blockId;
         }
-        return lowest;
+        return plants;
     }
 
-    private ChunkCanvas FillColumns(ColumnPlan plan, int chunkStartY)
+    private ChunkCanvas FillColumns(ColumnGround ground, int chunkStartY)
     {
-        byte[] blocks = new byte[plan.Heights.Length * ChunkData.DataSize];
+        byte[] blocks = new byte[ColumnGround.ColumnCount * ChunkData.DataSize];
         int airCount = 0;
-        for (int index = 0; index < plan.Heights.Length; index++)
+        for (int index = 0; index < ColumnGround.ColumnCount; index++)
         {
-            int surfaceHeight = plan.Heights[index];
-            BiomeDefinition biome = plan.Biomes[index];
-            Vector2I block = plan.ToBlock(index);
+            int surfaceHeight = ground.Heights[index];
+            BiomeDefinition biome = ground.Biomes[index];
+            Vector2I block = ground.ToBlock(index);
             biome.GetColumn(surfaceHeight, chunkStartY, block.X, block.Y).CopyTo(blocks, index * ChunkData.DataSize);
             if (surfaceHeight <= Terrain.WaterLevel)
             {
                 AddWater(blocks, index * ChunkData.DataSize, surfaceHeight, chunkStartY, GetWaterBedId(biome, block), biome.IsFrozen);
             }
-            if (!ColumnPlan.IsPadding(index))
+            if (!ColumnGround.IsPadding(index))
             {
                 airCount += CountAirAbove(Mathf.Max(surfaceHeight, Terrain.WaterLevel), chunkStartY);
             }

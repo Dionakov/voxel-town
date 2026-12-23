@@ -16,16 +16,16 @@ public static class VoxelRaycast
         public Vector3I Normal { get; set; }
         public double Distance { get; set; }
 
-        public static VoxelRaycast.Hit BuildNoHit()
+        public static Hit BuildNoHit()
         {
-            VoxelRaycast.Hit hit = new Hit();
+            Hit hit = new Hit();
             hit.NoHit = true;
             return hit;
         }
 
-        public static VoxelRaycast.Hit BuildHit(Vector3I position, Vector3I normal, double distance)
+        public static Hit BuildHit(Vector3I position, Vector3I normal, double distance)
         {
-            VoxelRaycast.Hit hit = new Hit();
+            Hit hit = new Hit();
             hit.Position = position;
             hit.Normal = normal;
             hit.Distance = distance;
@@ -37,11 +37,11 @@ public static class VoxelRaycast
         public override string ToString() =>
             $"Hit[no_hit: {NoHit}, position: {Position}, normal: {Normal}, distance: {Distance}]";
 
-        public bool Equals(VoxelRaycast.Hit other) =>
+        public bool Equals(Hit other) =>
             other.NoHit == NoHit && other.Position == Position && other.Normal == Normal && Mathf.IsEqualApprox(other.Distance, Distance);
     }
 
-    public static VoxelRaycast.Hit Raycast(Vector3 start, Vector3 direction, double maxDistance, Func<Vector3I, bool> hitCondition)
+    public static Hit Raycast(Vector3 start, Vector3 direction, double maxDistance, Func<Vector3I, bool> hitCondition)
     {
         direction = direction.Normalized();
         Vector3I step = (Vector3I)direction.Sign();

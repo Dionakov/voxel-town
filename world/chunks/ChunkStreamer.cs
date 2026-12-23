@@ -11,11 +11,11 @@ public class ChunkStreamer
     public const int LookSectors = 16;
     public const double SectorAngle = Math.Tau / LookSectors;
 
-    private ChunkMap _map;
-    private ChunkQueue _queue;
-    private TerrainGenerator _generator;
-    private int _worldHeight;
-    private int _unloadRadius;
+    private readonly ChunkMap _map;
+    private readonly ChunkQueue _queue;
+    private readonly TerrainGenerator _generator;
+    private readonly int _worldHeight;
+    private readonly int _unloadRadius;
 
     private Vector3I _center;
     private bool _isStarted;
@@ -25,10 +25,10 @@ public class ChunkStreamer
     /// </summary>
     private List<Vector2I> _viewColumnOffsets = [];
     private readonly Dictionary<int, List<Vector2I>> _viewColumnOffsetsPerSector = [];
-    private List<Vector2I> _unsortedViewColumnOffsets = [];
-    private double _lookWeight;
+    private readonly List<Vector2I> _unsortedViewColumnOffsets = [];
+    private readonly double _lookWeight;
     private int _sector;
-    private List<Vector2I> _unloadColumnOffsets = [];
+    private readonly List<Vector2I> _unloadColumnOffsets = [];
     /// <summary>Progress of the scan of the view circle: next column offset index, -1 when done.</summary>
     private int _scanIndex = -1;
     private List<int> _scanLayers = [];

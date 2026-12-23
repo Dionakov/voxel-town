@@ -38,7 +38,7 @@ public partial class AbandonedMine : Landmark
         return Mathf.Abs(shape.GetSurfaceHeight(front.X, front.Y) - ground) <= 2;
     }
 
-    public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         Vector2I direction = GetUphill(new Vector2I(plan.Origin.X, plan.Origin.Z), shape);
         for (int distance = -1; distance < GalleryLength; distance++)
@@ -52,7 +52,7 @@ public partial class AbandonedMine : Landmark
                 {
                     plan.PutBox(spot, spot + Vector3I.Up * 2, BlockRegistry.AirId);
                     plan.Put(spot + Vector3I.Down, Rubble.Id);
-                    if (Mathf.Abs(side) == 1 && rng.Randf() < RubbleChance)
+                    if (Mathf.Abs(side) == 1 && rng.NextFraction() < RubbleChance)
                     {
                         plan.Put(spot, Rubble.Id);
                     }
@@ -71,7 +71,7 @@ public partial class AbandonedMine : Landmark
         DrawRoom(plan, direction, rng);
     }
 
-    private void DrawRoom(LandmarkPlan plan, Vector2I direction, RandomNumberGenerator rng)
+    private void DrawRoom(LandmarkPlan plan, Vector2I direction, SeededRandom rng)
     {
         int floorY = GetFloor(GalleryLength);
         for (int distance = GalleryLength; distance < Reach; distance++)
@@ -86,7 +86,7 @@ public partial class AbandonedMine : Landmark
                 {
                     plan.PutBox(spot, spot + Vector3I.Up * (RoomHeight - 1), BlockRegistry.LogId);
                 }
-                else if (Mathf.Abs(side) == RoomHalfWidth && rng.Randf() < RubbleChance)
+                else if (Mathf.Abs(side) == RoomHalfWidth && rng.NextFraction() < RubbleChance)
                 {
                     plan.Put(spot, Rubble.Id);
                 }
