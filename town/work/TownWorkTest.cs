@@ -135,6 +135,24 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void AWorkerTakesTheToolOfTheirJobAndGivesItBack()
+    {
+        _town.Give("steel_pickaxe", 1);
+        Villager miner = _town.AddWorker("Miner");
+        _town.TickFor(seconds: 10.0);
+        AssertThat(miner.Worker.Tool?.DisplayName).IsEqual(TestContent.Items.Get("steel_pickaxe").DisplayName);
+        AssertThat(miner.Worker.GetToolSpeed(ToolKind.Pickaxe)).IsEqual(4.0);
+        AssertThat(_town.CountStock("steel_pickaxe")).IsEqual(0);
+        WorkerState saved = WorkerState.Import(Json.ParseString(Json.Stringify(miner.Worker.GetState().Export())))!;
+        AssertThat(saved.ToolId).IsEqual("steel_pickaxe");
+
+        miner.Worker.ChangeJob("Gatherer");
+        _town.TickFor(seconds: 10.0);
+        AssertThat(miner.Worker.Tool).IsNull();
+        AssertThat(_town.CountStock("steel_pickaxe")).IsEqual(1);
+    }
+
+    [TestCase]
     public void SaysWhyThereIsNothingToDo()
     {
         Villager woodcutter = _town.AddWorker("Woodcutter");

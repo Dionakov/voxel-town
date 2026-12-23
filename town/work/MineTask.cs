@@ -27,7 +27,7 @@ public partial class MineTask : WorkTask
         yield return new GoStep(cells);
         while (!worker.Load.IsFull)
         {
-            yield return work.Dig(node, Pickaxe.Tool!);
+            yield return work.Dig(node, worker.ChooseTool(Pickaxe.Tool!));
         }
     }
 }

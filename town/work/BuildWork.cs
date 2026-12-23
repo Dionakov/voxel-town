@@ -8,6 +8,7 @@ namespace VoxelTown;
 /// <summary>What builders do: clear the ground of a site, bring blocks from a chest, and put them from the ground up.</summary>
 public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Claims claims, ItemCatalog items)
 {
+    public const ToolKind ToolKind = VoxelTown.ToolKind.Hammer;
     private const int CellsPerClearing = 12;
     private const double SecondsPerBlock = 0.5;
     private const double ToolSpeed = 2.0;
@@ -125,7 +126,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
             {
                 yield return new GoStep(ListCellsToStand(site, cell, worker.Walker.Cell));
             }
-            yield return new WorkStep(cell, SecondsPerBlock);
+            yield return new WorkStep(cell, SecondsPerBlock / worker.GetToolSpeed(ToolKind));
             if (CanPlace(worker, site, cell) && !IsAnybodyIn(site, cell))
             {
                 worker.Load.Remove(GetItem(site, cell), 1);

@@ -22,6 +22,9 @@ public abstract partial class WorkTask : Resource
     /// <summary>Done only when a construction site needs it. The player doesn't see it among the goals.</summary>
     [Export]
     public bool IsOnlyForSites { get; set; }
+    /// <summary>The tool that makes this work faster. None if there is none.</summary>
+    [Export]
+    public ToolKind ToolKind { get; set; }
     [Export]
     public int Order { get; set; }
 

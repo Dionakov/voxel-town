@@ -41,7 +41,7 @@ public partial class CraftTask : WorkTask
         yield return new GoStep(work.ListCellsAround(station, worker.Walker.Cell));
         for (int batch = 0; batch < batches; batch++)
         {
-            yield return new WorkStep(station, recipe.Seconds);
+            yield return new WorkStep(station, recipe.Seconds / worker.GetToolSpeed(ToolKind));
             MoveIngredients(recipe, 1, work.Items, (item, count) =>
             {
                 worker.Load.Remove(item, count);

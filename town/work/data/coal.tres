@@ -10,4 +10,5 @@ Name = "Coal"
 Job = "Miner"
 OutputItemIds = Array[StringName]([&"coal"])
 DefaultGoal = 0
+ToolKind = 1
 Order = 31
