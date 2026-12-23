@@ -60,5 +60,7 @@ public class ChestMovesTest
         AssertThat(_chest.CountOf(_log)).IsEqual(30);
         AssertThat(_chest.CountOf(_apple)).IsEqual(5);
         AssertThat(_inventory.CountOf(_axe)).IsEqual(1);
+        _moves.Put(_axe, 1);
+        AssertThat(_chest.CountOf(_axe)).IsEqual(1);
     }
 }

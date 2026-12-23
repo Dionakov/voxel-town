@@ -7,9 +7,6 @@ namespace VoxelTown;
 /// <summary>Moves items between the bag and a chest. What doesn't fit stays where it was.</summary>
 public class ChestMoves(Inventory inventory, Chest chest)
 {
-    /// <summary>What can go in the chest. The tools stay with the player.</summary>
-    public IEnumerable<ItemDefinition> ListBag() => inventory.ListItems().Where(item => item.Tool == null);
-
     public void Put(ItemDefinition item, int count)
     {
         int available = Math.Min(count, inventory.CountOf(item));
@@ -17,10 +14,11 @@ public class ChestMoves(Inventory inventory, Chest chest)
         inventory.Remove(item, available - leftover);
     }
 
-    public void PutEverything() => PutAll(ListBag());
+    /// <summary>The tools stay with the player, who can still put them one by one for the villagers.</summary>
+    public void PutEverything() => PutAll(inventory.ListItems().Where(item => item.Tool == null));
 
     /// <summary>Only the kinds of items that the chest already has.</summary>
-    public void PutSameKinds() => PutAll(ListBag().Where(item => chest.CountOf(item) > 0));
+    public void PutSameKinds() => PutAll(inventory.ListItems().Where(item => item.Tool == null && chest.CountOf(item) > 0));
 
     public void Take(ItemDefinition item, int count)
     {

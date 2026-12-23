@@ -28,7 +28,7 @@ public partial class ChestScreen : PanelScreen
         _inventory = inventory;
         Title = "Chest";
         _putSameKinds = Widgets.Button("Put the same kinds", () => Move(() => _moves.PutSameKinds()));
-        _putEverything = Widgets.Button("Put everything", () => Move(() => _moves.PutEverything()));
+        _putEverything = Widgets.Button("Put all but tools", () => Move(() => _moves.PutEverything()));
         VBoxContainer bag = new VBoxContainer().Row();
         VBoxContainer content = new VBoxContainer().Row();
         _bagRows = new RowList<ItemDefinition, StackRow>(
@@ -64,13 +64,13 @@ public partial class ChestScreen : PanelScreen
             _chest = chest;
             _moves = new ChestMoves(_inventory, chest);
         }
-        ItemDefinition[] bag = _moves.ListBag().ToArray();
+        ItemDefinition[] bag = _inventory.ListItems().ToArray();
         _bagRows.Show(bag);
         _chestRows.Show(chest.Counts.Keys.OrderBy(item => item.DisplayName));
         _emptyBag.Visible = bag.Length == 0;
         _emptyChest.Visible = chest.IsEmpty;
-        _putEverything.Disabled = bag.Length == 0 || chest.FreeSpace == 0;
-        _putSameKinds.Disabled = chest.FreeSpace == 0 || !bag.Any(item => chest.CountOf(item) > 0);
+        _putEverything.Disabled = bag.All(item => item.Tool != null) || chest.FreeSpace == 0;
+        _putSameKinds.Disabled = chest.FreeSpace == 0 || !bag.Any(item => item.Tool == null && chest.CountOf(item) > 0);
         _space.Text = chest.FreeSpace == 0 ? "Full" : $"{Chest.Capacity - chest.FreeSpace} of {Chest.Capacity}";
         _space.AddThemeColorOverride("font_color", chest.FreeSpace == 0 ? Widgets.Bad : Widgets.Muted);
     }
