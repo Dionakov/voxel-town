@@ -28,7 +28,7 @@ TextureLayer = 39
 
 [resource]
 script = ExtResource("2_block")
-Name = "Wooden door"
+Name = "Wooden door, upper half"
 Hardness = 1.5
 FaceTextureLayers = Dictionary[int, int]({
 0: 9,
