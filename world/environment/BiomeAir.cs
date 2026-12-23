@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -34,8 +35,22 @@ public partial class BiomeAir : Node3D
     private readonly Dictionary<AirEffect, GpuParticles3D> _emitters = [];
     private double _secondsSinceCheck = CheckSeconds;
     private Color _skyTint = Colors.Transparent;
+    private bool _isPrepared;
 
     public override void _Ready() => _collider = GetNode<GpuParticlesCollisionHeightField3D>("Collider");
+
+    /// <summary>
+    /// Drawing an effect for the first time compiles its shaders, which froze the game for a second on the
+    /// border of a biome. Every effect plays behind the loading screen instead.
+    /// </summary>
+    public void PlayAllWhileLoading(IEnumerable<BiomeDefinition> biomes)
+    {
+        foreach (AirEffect effect in biomes.Select(biome => biome.AirEffect).OfType<AirEffect>().Distinct())
+        {
+            _emitters[effect] = CreateEmitter(effect);
+            _emitters[effect].GlobalPosition = Player.Position;
+        }
+    }
 
     public override void _Process(double delta)
     {
@@ -46,15 +61,29 @@ public partial class BiomeAir : Node3D
         _secondsSinceCheck = 0.0;
         _collider.GlobalPosition = Player.Position.Snapped(Vector3.One * (float)ColliderStep);
         _skyTint = World.GetBiome(WorldCoords.WorldToBlock(Player.Position)).SkyTint;
-        AirEffect current = GetEffectOrNull();
-        if (current != null && !_emitters.ContainsKey(current))
+        if (!_isPrepared)
         {
-            _emitters[current] = CreateEmitter(current);
+            HideAll();
+            _isPrepared = true;
         }
-        foreach (AirEffect effect in _emitters.Keys)
+        AirEffect current = GetEffectOrNull();
+        foreach ((AirEffect effect, GpuParticles3D emitter) in _emitters)
         {
-            _emitters[effect].Emitting = effect == current;
-            _emitters[effect].GlobalPosition = Player.Position;
+            emitter.GlobalPosition = Player.Position;
+            if (effect == current && !emitter.Visible)
+            {
+                emitter.Show();
+                emitter.Restart();
+            }
+            emitter.Emitting = effect == current;
+        }
+    }
+
+    private void HideAll()
+    {
+        foreach (GpuParticles3D emitter in _emitters.Values)
+        {
+            emitter.Hide();
         }
     }
 
@@ -109,7 +138,6 @@ public partial class BiomeAir : Node3D
         GpuParticles3D emitter = new();
         emitter.Amount = effect.Amount;
         emitter.Lifetime = effect.LifetimeSeconds;
-        emitter.Preprocess = effect.LifetimeSeconds;
         emitter.ProcessMaterial = movement;
         emitter.DrawPass1 = quad;
         emitter.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
