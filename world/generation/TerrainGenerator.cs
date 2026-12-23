@@ -24,8 +24,11 @@ public class TerrainGenerator
     private readonly FastNoiseLite _clayNoise = new();
     private readonly PlanCache<ColumnPlan> _plans;
 
+    public int Seed { get; }
+
     public TerrainGenerator(int noiseSeed, WorldContent content)
     {
+        Seed = noiseSeed;
         _plans = new PlanCache<ColumnPlan>(MaxColumnPlans, PlanColumn);
         _shape = new TerrainShape(noiseSeed, content.Biomes);
         _clayNoise.Seed = noiseSeed - 3;
@@ -46,6 +49,9 @@ public class TerrainGenerator
     }
 
     public int GetSurfaceHeight(int blockX, int blockZ) => _shape.GetSurfaceHeight(blockX, blockZ);
+
+    /// <summary>The first block above the ground.</summary>
+    public Vector3I GetSpawnPosition(Vector2I column) => new(column.X, 1 + GetSurfaceHeight(column.X, column.Y), column.Y);
 
     public BiomeDefinition GetBiome(int blockX, int blockZ) => _shape.GetBiome(blockX, blockZ);
 

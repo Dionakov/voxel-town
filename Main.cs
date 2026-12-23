@@ -52,12 +52,9 @@ public partial class Main : Node3D
         WireTargetChanged();
         UpdateFog();
         WorldContent content = WorldContent.Load();
-        LoadOrCreateWorld(content, items, villagers);
+        SetupInventory(items);
+        StartGame(content, villagers);
         GetNode<BiomeAir>("BiomeAir").PlayAllWhileLoading(content.Biomes.All);
-        World.AreaReady += OnFirstAreaReady;
-        // The camera's transform is only updated in its _Process: build the direction from the angle.
-        World.SetFocusDirection(Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle));
-        World.Start(WorldCoords.WorldToBlock(Player.Position));
 
         // Save on quit: we handle the close request ourselves.
         GetTree().AutoAcceptQuit = false;
@@ -93,11 +90,17 @@ public partial class Main : Node3D
         }
     }
 
-    /// <summary>
-    /// Order matters: the seed before the generator, the edits before the first chunk job, the
-    /// player before the first scan (world.start(), in _Ready()).
-    /// </summary>
-    private void LoadOrCreateWorld(WorldContent content, ItemCatalog items, Villagers villagers)
+    private void SetupInventory(ItemCatalog items)
+    {
+        Player.Inventory = new Inventory(items);
+        Player.Inventory.SelectedSlotChanged += RightHand.OnInventorySelectedSlotChanged;
+        GetNode<Hotbar>("HUD/Hotbar").Bind(Player.Inventory);
+        GetNode<BagScreen>("HUD/BagScreen").Bind(Player.Inventory);
+        RightHand.OnInventorySelectedSlotChanged(0, 0);
+    }
+
+    /// <summary>Loads the save, or starts a new game. The world comes last: it loads around the player.</summary>
+    private void StartGame(WorldContent content, Villagers villagers)
     {
         WorldSave save = new(WorldName);
         bool hasSave = !StartFresh && save.Exists();
@@ -106,30 +109,37 @@ public partial class Main : Node3D
         {
             GD.PushError($"Couldn't load world '{WorldName}': playing a new world, saving disabled so the save isn't overwritten");
         }
-
-        Player.Inventory = new Inventory(items);
-        Player.Inventory.SelectedSlotChanged += RightHand.OnInventorySelectedSlotChanged;
-        GetNode<Hotbar>("HUD/Hotbar").Bind(Player.Inventory);
-        GetNode<BagScreen>("HUD/BagScreen").Bind(Player.Inventory);
-        RightHand.OnInventorySelectedSlotChanged(0, 0);
         _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers) { IsEnabled = !hasSave || state != null };
+
+        TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
+        WorldEdits edits = state?.Edits ?? WorldEdits.None;
+        _spawnPosition = generator.GetSpawnPosition(SpawnColumn);
         if (state == null)
         {
-            World.Setup(NewWorldSeed != 0 ? NewWorldSeed : (int)GD.Randi(), WorldEdits.None, content);
-            _spawnPosition = World.GetSpawnPosition(SpawnColumn);
             Player.Respawn(_spawnPosition);
-            GD.Print($"New world '{WorldName}', seed {World.TerrainSeed}");
-            foreach (ItemDefinition startingItem in StartingItems)
-            {
-                Player.Inventory.Add(startingItem, startingItem.MaxStack);
-            }
-            return;
+            GiveStartingItems();
+            GD.Print($"New world '{WorldName}', seed {generator.Seed}");
+        }
+        else
+        {
+            _saver.Restore(state);
+            GD.Print($"Loaded world '{WorldName}', seed {generator.Seed}, {edits.Chunks.Count} edited chunks");
         }
 
-        World.Setup(state.TerrainSeed, state.Edits, content);
-        _spawnPosition = World.GetSpawnPosition(SpawnColumn);
-        _saver.Restore(state);
-        GD.Print($"Loaded world '{WorldName}', seed {state.TerrainSeed}, {state.Edits.Chunks.Count} edited chunks");
+        World.AreaReady += OnFirstAreaReady;
+        // The camera's transform is only updated in its _Process: build the direction from the angle.
+        Vector3 lookDirection = Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle);
+        World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
+    }
+
+    private int PickNewSeed() => NewWorldSeed != 0 ? NewWorldSeed : (int)GD.Randi();
+
+    private void GiveStartingItems()
+    {
+        foreach (ItemDefinition startingItem in StartingItems)
+        {
+            Player.Inventory.Add(startingItem, startingItem.MaxStack);
+        }
     }
 
     /// <summary>Standing inside a solid block means an edit didn't come back: say so, and lift the player.</summary>

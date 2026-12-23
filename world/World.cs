@@ -77,11 +77,10 @@ public partial class World : Node3D
         }
     }
 
-    public TerrainGenerator TerrainGenerator { get; set; } = null!;
-    public int TerrainSeed { get; set; }
+    public TerrainGenerator TerrainGenerator { get; private set; } = null!; // Set by Start().
     private readonly ChunkMap _map = new();
     private readonly ChunkQueue _queue = new();
-    private ChunkStreamer? _streamer;
+    private ChunkStreamer _streamer = null!; // Set by Start().
     private ChunkPresenter _presenter = null!;
     /// <summary>The streamer's center only follows its column.</summary>
     private Vector3I _focusChunk;
@@ -95,7 +94,6 @@ public partial class World : Node3D
     public override void _Ready()
     {
         // Exported values are assigned after the constructor(), so anything that reads them goes here.
-        // The generator waits for Setup(): the seed comes from the save.
         _queue.UseThreads = UseThreads;
         _queue.ArtificialDelayMs = ArtificialJobDelayMs;
         _presenter = new ChunkPresenter(_map);
@@ -111,25 +109,19 @@ public partial class World : Node3D
         _queue.WaitForAll();
     }
 
-    /// <summary>Call once, before Start(), GetSpawnPosition() and GetBiome().</summary>
-    public void Setup(int newTerrainSeed, WorldEdits edits, WorldContent content)
-    {
-        TerrainSeed = newTerrainSeed;
-        TerrainGenerator = new TerrainGenerator(TerrainSeed, content);
-        _map.Edits = edits;
-        _streamer = new ChunkStreamer(_map, _queue, TerrainGenerator, LoadRadius, LoadRadius + UnloadRadiusDelta, WorldHeight, LookDirectionWeight);
-    }
-
     public WorldEdits Edits => _map.Edits;
 
-    /// <summary>Behind the loading screen, so the first scan isn't spread over frames.</summary>
-    public void Start(Vector3I focusBlockPosition)
+    /// <summary>
+    /// Call once, before the first frame: nothing in the world exists before. Loads the chunks around
+    /// focusBlockPosition, the ones towards lookDirection first. Behind the loading screen, so the first scan
+    /// isn't spread over frames.
+    /// </summary>
+    public void Start(TerrainGenerator generator, WorldEdits edits, Vector3I focusBlockPosition, Vector3 lookDirection)
     {
-        if (_streamer == null)
-        {
-            GD.PushError("World.start() called before World.setup()");
-            return;
-        }
+        TerrainGenerator = generator;
+        _map.Edits = edits;
+        _streamer = new ChunkStreamer(_map, _queue, generator, LoadRadius, LoadRadius + UnloadRadiusDelta, WorldHeight, LookDirectionWeight);
+        _streamer.SetLookDirection(lookDirection);
         _focusChunk = WorldCoords.BlockToChunk(focusBlockPosition);
         IsLoading = true;
         _streamer.Start(_focusChunk);
@@ -138,8 +130,6 @@ public partial class World : Node3D
 
     public void SetFocusChunk(Vector3I chunkPosition)
     {
-        if (_streamer == null)
-            return;
         _focusChunk = chunkPosition;
         Vector3I center = _streamer.GetCenter();
         if (center.X != chunkPosition.X || center.Z != chunkPosition.Z)
@@ -155,12 +145,11 @@ public partial class World : Node3D
     /// <summary>Chunks in front of direction load first. Cheap to call every frame.</summary>
     public void SetFocusDirection(Vector3 direction)
     {
-        _streamer?.SetLookDirection(direction);
+        _streamer.SetLookDirection(direction);
     }
 
-    /// <summary>Uses the generator, not the chunks, so it works before anything is loaded.</summary>
-    public Vector3I GetSpawnPosition(Vector2I column) =>
-        new Vector3I(column.X, 1 + TerrainGenerator.GetSurfaceHeight(column.X, column.Y), column.Y);
+    /// <summary>Uses the generator, not the chunks, so it works before the ones there are loaded.</summary>
+    public Vector3I GetSpawnPosition(Vector2I column) => TerrainGenerator.GetSpawnPosition(column);
 
     public BiomeDefinition GetBiome(Vector3I blockPosition) =>
         TerrainGenerator.GetBiome(blockPosition.X, blockPosition.Z);
@@ -236,8 +225,6 @@ public partial class World : Node3D
 
     public override void _Process(double delta)
     {
-        if (_streamer == null)
-            return;
         _streamer.ContinueScan(ScanBudgetUsec);
         _presenter.AddResults(_queue.GetCompleted(delta));
         _presenter.Apply(ApplyBudgetUsec);
