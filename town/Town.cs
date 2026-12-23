@@ -8,6 +8,11 @@ namespace VoxelTown;
 /// <summary>The people and what they build and own: furniture, buildings, stock, trade. One object per town, so that there can be several.</summary>
 public class Town
 {
+    /// <summary>How far a town with a flag goes around it, in blocks.</summary>
+    public const int Radius = 128;
+
+    /// <summary>The middle of its land. Null for the first town, which has all the land that no other town has.</summary>
+    public Vector3I? Flag { get; }
     public Villagers Villagers { get; }
     public Fixtures Fixtures { get; }
     public BuildingInspector Buildings { get; }
@@ -30,9 +35,10 @@ public class Town
     private readonly ItemCatalog _items;
 
     /// <param name="fixtures">The ones of this town.</param>
-    public Town(Country country, Fixtures fixtures, Villagers villagers)
+    public Town(Country country, Fixtures fixtures, Villagers villagers, Vector3I? flag = null)
     {
         (IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Rails rails, Purse purse, ItemCatalog items, Traits traits, PeopleMaker peopleMaker) = country;
+        Flag = flag;
         Villagers = villagers;
         _items = items;
         Fixtures = fixtures;
@@ -51,6 +57,12 @@ public class Town
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
         Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker);
     }
+
+    /// <summary>Never true for the first town.</summary>
+    public bool IsAroundFlag(Vector3I position) => Flag is Vector3I flag && IsAround(position, flag);
+
+    /// <summary>However high or deep.</summary>
+    public static bool IsAround(Vector3I position, Vector3I flag) => new Vector2I(position.X - flag.X, position.Z - flag.Z).Length() <= Radius;
 
     public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState());
 
@@ -108,6 +120,8 @@ public class Town
         GoalKind.VillagersWithCart => Villagers.All.Count(villager => villager.Worker.Cart != null),
         GoalKind.Foremen => Crews.CountForemen(),
         GoalKind.GoodsByMinecart => Minecarts.CarriedCount,
+        GoalKind.Towns => 1,
+        GoalKind.VillagersInNewTowns => Flag == null ? 0 : Villagers.Count,
         GoalKind.Stock => Chests.CountOf(_items.Get(goal.Target)),
         GoalKind.MadePerDay => Production.CountMade(goal.Target),
         _ => throw new ArgumentOutOfRangeException(nameof(goal), goal.Kind, "Not something a town has"),
@@ -118,7 +132,9 @@ public class Town
     {
         if (Chests.Find(position) is { IsEmpty: false })
             return "Empty the chest before you break it";
-        return Minecarts.Find(position) is { Load.IsEmpty: false } ? "Wait until the minecart has unloaded" : null;
+        if (Minecarts.Find(position) is { Load.IsEmpty: false })
+            return "Wait until the minecart has unloaded";
+        return position == Flag ? "The town needs its flag" : null;
     }
 
     public void Tick(double delta)

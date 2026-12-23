@@ -17,6 +17,10 @@ public class Towns
     public Town First => _towns[0];
 
     private readonly List<Town> _towns = [];
+    private readonly Country _country;
+    private readonly Func<Villagers> _createVillagers;
+
+    private event Action<Town>? Added;
 
     /// <param name="edits">Holds what was built before.</param>
     /// <param name="createVillagers">Gives the people of one town, nobody at first.</param>
@@ -25,12 +29,48 @@ public class Towns
     {
         Fixtures = new Fixtures(edits, blocks.GetBlock);
         Rails = new Rails(Fixtures, position => FindAt(position).Chests.Find(position));
-        Country country = new(blocks, grid, cell => isPlayerAt(cell) || IsAnybodyAt(cell), Rails, Purse, items, traits, peopleMaker);
-        _towns.Add(new Town(country, Fixtures.CreatePart(_ => true), createVillagers()));
+        _createVillagers = createVillagers;
+        _country = new Country(blocks, grid, cell => isPlayerAt(cell) || IsAnybodyAt(cell), Rails, Purse, items, traits, peopleMaker);
+        _towns.Add(new Town(_country, Fixtures.CreatePart(position => !IsAroundFlag(position)), createVillagers()));
     }
 
     /// <summary>The town that this place belongs to.</summary>
-    public Town FindAt(Vector3I _position) => First;
+    public Town FindAt(Vector3I position) => _towns.Find(town => town.IsAroundFlag(position)) ?? First;
+
+    private bool IsAroundFlag(Vector3I position) => _towns.Exists(town => town.IsAroundFlag(position));
+
+    /// <summary>For the towns there are now, and for each new one.</summary>
+    public void ForEach(Action<Town> action)
+    {
+        _towns.ForEach(action);
+        Added += action;
+    }
+
+    /// <summary>It takes over everything around its flag. Call its Start() once its villagers are there.</summary>
+    public Town Add(Vector3I flag)
+    {
+        Town town = new(_country, Fixtures.CreatePart(position => Town.IsAround(position, flag)), _createVillagers(), flag);
+        TakeOver(town);
+        _towns.Add(town);
+        First.Fixtures.GiveUp(town.IsAroundFlag);
+        Added?.Invoke(town);
+        return town;
+    }
+
+    /// <summary>What the first town already had there: the goods in the chests and minecarts, and the construction sites.</summary>
+    private void TakeOver(Town town)
+    {
+        town.Chests.Restore(new ChestsState(Pick(First.Chests.GetState().Contents)));
+        town.Minecarts.Restore(new MinecartsState(CarriedCount: 0, Pick(First.Minecarts.GetState().Loads)));
+        foreach (ConstructionSite site in First.Sites.All.Where(site => town.IsAroundFlag(site.Origin)).ToList())
+        {
+            First.Sites.Cancel(site);
+            town.Sites.Add(site);
+        }
+
+        Dictionary<Vector3I, IReadOnlyList<SavedStack>> Pick(IReadOnlyDictionary<Vector3I, IReadOnlyList<SavedStack>> goods) =>
+            goods.Where(entry => town.IsAroundFlag(entry.Key)).ToDictionary();
+    }
 
     public bool IsAnybodyAt(Vector3I cell) => _towns.Any(town => town.Villagers.OverlapsBlock(cell));
 

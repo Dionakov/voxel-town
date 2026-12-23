@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Every villager in the world.</summary>
+/// <summary>Every villager of a town.</summary>
 [GlobalClass]
 public partial class Villagers : Node3D
 {
@@ -89,6 +89,17 @@ public partial class Villagers : Node3D
         villager.ResetPhysicsInterpolation();
         _villagers.Add(villager);
         _changeCount += 1;
+    }
+
+    /// <summary>Returns what to add them with somewhere else.</summary>
+    public VillagerState Remove(Villager villager)
+    {
+        villager.Worker.Stop();
+        VillagerState state = villager.GetState();
+        _villagers.Remove(villager);
+        villager.QueueFree();
+        _changeCount += 1;
+        return state;
     }
 
     /// <summary>For villagers from debug keys and old saves.</summary>
