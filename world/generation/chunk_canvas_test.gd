@@ -34,6 +34,18 @@ func test_an_opaque_block_replaces_any_see_through_one() -> void:
 	_canvas.put_over_air(INSIDE, BlockRegistry.STONE_ID)
 	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.STONE_ID)
 
+func test_replace_rock_changes_opaque_blocks_only() -> void:
+	_canvas.replace_rock(INSIDE, BlockRegistry.STONE_ID)
+	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.AIR_ID)
+	_canvas.put_over_air(INSIDE, BlockRegistry.DIRT_ID)
+	_canvas.replace_rock(INSIDE, BlockRegistry.STONE_ID)
+	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.STONE_ID)
+
+func test_replace_rock_keeps_resource_nodes() -> void:
+	_canvas.force_put(INSIDE, BlockRegistry.NODE_FILLER_ID)
+	_canvas.replace_rock(INSIDE, BlockRegistry.STONE_ID)
+	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.NODE_FILLER_ID)
+
 func test_writes_outside_the_stored_blocks_are_dropped() -> void:
 	_canvas.put_over_air(Vector3i(17, 5, 5), BlockRegistry.STONE_ID)
 	assert_int(_canvas.air_count).is_equal(ChunkData.CHUNK_BLOCK_COUNT)
