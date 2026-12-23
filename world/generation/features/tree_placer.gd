@@ -71,7 +71,9 @@ func _is_near_node(tree: TreePlan, nearby_nodes: Array[NodePlacer.NodePlan]) -> 
 	return false
 
 func _draw_tree(canvas: ChunkCanvas, local_base: Vector3i, trunk_height: int) -> void:
-	if local_base.y >= ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE or local_base.y + MAX_HEIGHT < -ChunkData.PAD_SIZE:
+	var is_above_chunk: bool = local_base.y >= ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE
+	var is_below_chunk: bool = local_base.y + MAX_HEIGHT < -ChunkData.PAD_SIZE
+	if is_above_chunk or is_below_chunk:
 		return
 	for y: int in trunk_height:
 		canvas.put_over_air(local_base + Vector3i(0, y, 0), BlockRegistry.LOG_ID)
