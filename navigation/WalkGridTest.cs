@@ -1,0 +1,103 @@
+using System.Linq;
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+namespace VoxelTown;
+
+[TestSuite]
+public partial class WalkGridTest
+{
+    [TestCase]
+    public void StandingNeedsGroundAndRoomForTheHead()
+    {
+        WalkGrid grid = new SketchedBlocks(1,
+            " # ",
+            "   ",
+            "## ").Grid;
+        AssertThat(grid.CanStand(new(0, 1, 0))).IsTrue();
+        AssertThat(grid.CanStand(new(1, 1, 0))).AppendFailureMessage("no room for the head").IsFalse();
+        AssertThat(grid.CanStand(new(2, 1, 0))).AppendFailureMessage("no ground").IsFalse();
+    }
+
+    [TestCase]
+    public void SwimmersStayAtTheSurface()
+    {
+        WalkGrid grid = new SketchedBlocks(1,
+            " ",
+            " ",
+            "~",
+            "~",
+            "#").Grid;
+        AssertThat(grid.CanStand(new(0, 2, 0))).AppendFailureMessage("surface").IsTrue();
+        AssertThat(grid.CanStand(new(0, 1, 0))).AppendFailureMessage("under water").IsFalse();
+        AssertThat(grid.CanStand(new(0, 3, 0))).AppendFailureMessage("on the water").IsFalse();
+    }
+
+    [TestCase]
+    public void AStepUpIsOneBlock()
+    {
+        WalkGrid grid = new SketchedBlocks(1,
+            "     ",
+            "     ",
+            "   # ",
+            " # # ",
+            "#####").Grid;
+        AssertThat(grid.CanStep(new(0, 1, 0), new(1, 2, 0))).IsTrue();
+        AssertThat(grid.CanStep(new(2, 1, 0), new(3, 3, 0))).IsFalse();
+    }
+
+    [TestCase]
+    public void AStepUpNeedsRoomToJump()
+    {
+        WalkGrid grid = new SketchedBlocks(1,
+            "# ",
+            "  ",
+            " #",
+            "##").Grid;
+        AssertThat(grid.CanStep(new(0, 1, 0), new(1, 2, 0))).IsFalse();
+    }
+
+    [TestCase]
+    public void ADropIsThreeBlocksAtMost()
+    {
+        SketchedBlocks blocks = new(1,
+            "  ",
+            "  ",
+            "# ",
+            "# ",
+            "# ",
+            "##");
+        Vector3I top = new(0, 4, 0);
+        AssertThat(blocks.Grid.CanStep(top, new(1, 1, 0))).IsTrue();
+        blocks.Set(new(1, 0, 0), ' ');
+        blocks.Set(new(1, -1, 0), '#');
+        AssertThat(blocks.Grid.ListSteps(top).Any()).AppendFailureMessage("4 blocks deep").IsFalse();
+    }
+
+    [TestCase]
+    public void DiagonalStepsDoNotCutCorners()
+    {
+        SketchedBlocks blocks = new(2,
+            "  ",
+            "  ",
+            "##");
+        Vector3I from = new(0, 1, 0);
+        Vector3I to = new(1, 1, 1);
+        AssertThat(blocks.Grid.CanStep(from, to)).IsTrue();
+        blocks.Set(new(1, 1, 0), '#');
+        AssertThat(blocks.Grid.CanStep(from, to)).AppendFailureMessage("a wall at the corner").IsFalse();
+    }
+
+    [TestCase]
+    public void SwimmersClimbOutOntoTheBank()
+    {
+        WalkGrid grid = new SketchedBlocks(1,
+            "  ",
+            "  ",
+            "~#",
+            "##").Grid;
+        AssertThat(grid.CanStep(new(0, 1, 0), new(1, 2, 0))).IsTrue();
+        AssertThat(grid.CanStep(new(1, 2, 0), new(0, 1, 0))).IsTrue();
+    }
+}

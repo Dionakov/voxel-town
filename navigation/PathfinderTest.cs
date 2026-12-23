@@ -1,0 +1,79 @@
+using System.Collections.Generic;
+using System.Linq;
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+namespace VoxelTown;
+
+[TestSuite]
+public partial class PathfinderTest
+{
+    [TestCase]
+    public void AFreeWayIsStraight()
+    {
+        IReadOnlyList<Vector3I> path = FindPath(FlatGround(), new(0, 1, 2), new(3, 1, 2));
+        AssertThat(path.SequenceEqual([new(1, 1, 2), new(2, 1, 2), new(3, 1, 2)])).IsTrue();
+    }
+
+    [TestCase]
+    public void AWallIsWalkedAround()
+    {
+        SketchedBlocks blocks = FlatGround();
+        BuildWall(blocks, x: 3, fromZ: 0, toZ: 3);
+        Vector3I start = new(0, 1, 0);
+        Vector3I goal = new(6, 1, 0);
+        IReadOnlyList<Vector3I> path = FindPath(blocks, start, goal);
+        AssertThat(path.Last()).IsEqual(goal);
+        AssertThat(path.Any(cell => cell == new Vector3I(3, 1, 4))).IsTrue();
+        AssertThat(path.Prepend(start).Zip(path).All(step => blocks.Grid.CanStep(step.First, step.Second))).IsTrue();
+    }
+
+    [TestCase]
+    public void AClosedRoomHasNoWayIn()
+    {
+        SketchedBlocks blocks = FlatGround();
+        BuildWall(blocks, x: 3, fromZ: 0, toZ: 4);
+        AssertThat(FindPath(blocks, new(0, 1, 0), new(6, 1, 0)) == null).IsTrue();
+    }
+
+    [TestCase]
+    public void AWayTooLongIsGivenUp()
+    {
+        WalkGrid grid = new(cell => cell.Y == 0 || cell == new Vector3I(1000, 2, 0), _ => false);
+        AssertThat(new Pathfinder(grid).FindPath(new(0, 1, 0), new(1000, 3, 0)) == null).IsTrue();
+    }
+
+    [TestCase]
+    public void WaterIsAvoidedWhenTheWayAroundIsShort()
+    {
+        AssertThat(CrossesPond(waterDepth: 2)).IsFalse();
+        AssertThat(CrossesPond(waterDepth: 5)).AppendFailureMessage("no way around").IsTrue();
+    }
+
+    private static bool CrossesPond(int waterDepth)
+    {
+        SketchedBlocks blocks = FlatGround();
+        for (int z = 0; z < waterDepth; z++)
+        {
+            blocks.Set(new(3, 0, z), '~');
+            blocks.Set(new(3, -1, z), '#');
+        }
+        return FindPath(blocks, new(2, 1, 1), new(4, 1, 1)).Any(blocks.Grid.IsWater);
+    }
+
+    private static IReadOnlyList<Vector3I> FindPath(SketchedBlocks blocks, Vector3I start, Vector3I goal) =>
+        new Pathfinder(blocks.Grid).FindPath(start, goal);
+
+    /// <summary>7 blocks along x and 5 along z. Feet are at y = 1.</summary>
+    private static SketchedBlocks FlatGround() => new(5, "       ", "#######");
+
+    private static void BuildWall(SketchedBlocks blocks, int x, int fromZ, int toZ)
+    {
+        for (int z = fromZ; z <= toZ; z++)
+        {
+            blocks.Set(new(x, 1, z), '#');
+            blocks.Set(new(x, 2, z), '#');
+        }
+    }
+}
