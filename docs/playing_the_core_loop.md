@@ -64,6 +64,12 @@ Tick `StartFresh` on the Main node for a new world each time.
 2. Put the wheel beside water, 8 blocks or less from a millstone. It turns if it works. Right click says why it doesn't.
 3. Carpenters keep one hand cart in the chests, and whoever has a job takes it. They carry 24 items instead of 8.
 
+## Comfortable homes
+
+1. Finish the Wheels stage, or press N. The lamp and the cupboard take iron and nails.
+2. Put a lamp, a cupboard and a rug in a home. Right click on the bed says what is still missing for comfort.
+3. Who sleeps there rests longer on one night. Homes without them work as before.
+
 ## What to look at
 
 - **Designs.** Is the see-through copy easy to place? Do you miss a name, or moving a building?
@@ -95,8 +101,10 @@ Tick `StartFresh` on the Main node for a new world each time.
 | Speed of iron tools | twice | `Speed` in `items/data/iron_*.tres`; axes and pickaxes are 4, stone ones 2 |
 | Speed near a water wheel | 3 times, 8 blocks around | `machines/data/water_wheel.tres` |
 | Items in a cart | 16 more | `CartCapacity` in `items/data/hand_cart.tres` |
+| Rest after a night in a comfortable home | 150 instead of 100 | `villagers/work/Needs.cs` |
+| Light of a lamp | 7 blocks around | `blocks/fixtures/Lamps.cs` |
 | Goods for one iron | 2 iron ore, 1 coal | `crafting/data/iron.tres` |
-| Stage goals | 3, 5, 8, then 12 villagers | `progression/data/` |
+| Stage goals | 3, 5, 8, 12, then 15 villagers | `progression/data/` |
 
 ## Taken from drafts that aren't approved
 
@@ -106,10 +114,12 @@ Tick `StartFresh` on the Main node for a new world each time.
 - **Villager needs:** only food and rest, looked after at 40. Nobody dies or leaves.
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 4 seconds to grind or bake.
 - **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
-  the seven traits, the smithy and all it makes, the water wheel, the cart, and every goal.
+  the seven traits, the smithy and all it makes, the water wheel, the cart, the lamp, the
+  cupboard, the rug, and every goal.
 
 ## Known limits
 
+- The light of a lamp goes through walls.
 - Furniture always faces the same way, also in a design that was turned.
 - Villagers sit beside their bed to sleep, and those without a tool swing an empty hand to work.
 - When there's no way to a workshop, villagers give up and the town screen says

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Stage" format=3]
+
+[ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
+[ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+
+[sub_resource type="Resource" id="Resource_goal0"]
+script = ExtResource("1_goal")
+Text = "Give 8 beds a comfortable home, with a lamp, a cupboard and a rug"
+Kind = 9
+Target = &"bed"
+Count = 8
+
+[sub_resource type="Resource" id="Resource_goal1"]
+script = ExtResource("1_goal")
+Text = "See 8 villagers with an iron tool"
+Kind = 7
+Count = 8
+
+[sub_resource type="Resource" id="Resource_goal2"]
+script = ExtResource("1_goal")
+Text = "Have 15 villagers"
+Kind = 3
+Count = 15
+
+[resource]
+script = ExtResource("2_stage")
+Name = "Comfort"
+Order = 8
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2")])
+Reward = "Your village is now a town."
