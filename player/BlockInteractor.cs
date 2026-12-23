@@ -30,16 +30,19 @@ public partial class BlockInteractor : Node
     private VoxelRaycast.Hit? _target;
     private Villagers _villagers = null!;
     private BlockDigger _digger = null!;
+    private ItemCatalog _items = null!;
+    private readonly SeededRandom _random = new(GD.Randi());
     private Boulder? _shakenBoulder;
 
     /// <summary>Call once, before the first frame.</summary>
     public void Setup(ItemCatalog items, Villagers villagers)
     {
+        _items = items;
         _villagers = villagers;
         BlockBreaker breaker = new();
         breaker.ProgressChanged += (position, progress, blockType) =>
             EmitSignal(SignalName.BreakProgressChanged, position, progress, blockType!); // Godot signals take null.
-        _digger = new BlockDigger(breaker, items, new SeededRandom(GD.Randi()), World.GetBlock);
+        _digger = new BlockDigger(breaker, items, _random, World.GetBlock);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -57,8 +60,26 @@ public partial class BlockInteractor : Node
         }
         if (canAct && Input.IsActionJustPressed("place_block"))
         {
-            PlaceBlock();
+            Use();
         }
+    }
+
+    private void Use()
+    {
+        if (_target is VoxelRaycast.Hit hit && Pick(hit.Position))
+            return;
+        PlaceBlock();
+    }
+
+    /// <summary>Returns false if there's nothing to pick there.</summary>
+    private bool Pick(Vector3I position)
+    {
+        BlockType type = BlockRegistry.GetType(World.GetBlock(position));
+        if (type.PickDrops.Length == 0)
+            return false;
+        CollectDrops(BreakRules.RollDrops(type.PickDrops, _items, _random));
+        World.SetBlock(position, BlockRegistry.GetByKey(type.PickedBlock).Id);
+        return true;
     }
 
     private void UpdateTarget()

@@ -55,6 +55,14 @@ public partial class BlockType : Resource
     [Export]
     public bool NeedsSoil { get; set; }
 
+    [ExportGroup("Picking")]
+    /// <summary>What the use button gives without breaking the block. The block then becomes PickedBlock.</summary>
+    [Export]
+    public Drop[] PickDrops { get; set; } = [];
+    /// <summary>The key of a block.</summary>
+    [Export]
+    public StringName PickedBlock { get; set; } = "";
+
     [ExportGroup("Growing")]
     /// <summary>0 for a block that doesn't grow.</summary>
     [Export]
