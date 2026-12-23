@@ -28,14 +28,16 @@ public partial class BlockInteractor : Node
 
     private VoxelRaycast.Hit _target = VoxelRaycast.Hit.BuildNoHit();
     private ItemCatalog _items = null!;
+    private Villagers _villagers = null!;
     private readonly BlockBreaker _breaker = new();
     private Boulder? _shakenBoulder;
     private readonly SeededRandom _dropRng = new(GD.Randi());
 
     /// <summary>Call once, before the first frame.</summary>
-    public void Setup(ItemCatalog items)
+    public void Setup(ItemCatalog items, Villagers villagers)
     {
         _items = items;
+        _villagers = villagers;
     }
 
     public override void _Ready()
@@ -177,7 +179,7 @@ public partial class BlockInteractor : Node
         {
             target = _target.Position;
         }
-        if (Player.OverlapsBlock(target))
+        if (Player.OverlapsBlock(target) || _villagers.OverlapsBlock(target))
             return;
         if (World.SetBlock(target, item.Block.Id))
         {
