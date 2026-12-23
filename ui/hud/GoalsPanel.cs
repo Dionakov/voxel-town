@@ -29,6 +29,7 @@ public partial class GoalsPanel : PanelContainer
 
     public override void _Process(double delta)
     {
+        Visible = !GameScreen.IsAnyOpen(GetParent());
         _secondsToRefresh -= delta;
         if (_secondsToRefresh > 0.0)
             return;

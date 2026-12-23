@@ -26,14 +26,15 @@ public partial class GameScreen : Control
             Close();
             GetViewport().SetInputAsHandled();
         }
-        else if (!Visible && ToggleAction != "" && @event.IsActionPressed(ToggleAction) && !IsAnotherOpen())
+        else if (!Visible && ToggleAction != "" && @event.IsActionPressed(ToggleAction) && !IsAnyOpen(GetParent()))
         {
             Open();
             GetViewport().SetInputAsHandled();
         }
     }
 
-    private bool IsAnotherOpen() => GetParent().GetChildren().OfType<GameScreen>().Any(screen => screen.Visible);
+    /// <param name="hud">The parent of every screen.</param>
+    public static bool IsAnyOpen(Node hud) => hud.GetChildren().OfType<GameScreen>().Any(screen => screen.Visible);
 
     public void Open()
     {
