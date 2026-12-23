@@ -1,11 +1,9 @@
-using System.Collections.Generic;
 using Godot;
 
 namespace VoxelTown;
 
 /// <summary>Gathers what every system wants to keep and writes it to the world's save.</summary>
-/// <param name="parts">Each part saves its own section of the world file, under this name.</param>
-public class GameSaver(WorldSave save, World world, Player player, IReadOnlyDictionary<string, ISavedPart> parts)
+public class GameSaver(WorldSave save, World world, Player player, FirstPersonCamera camera, TimeOfDay timeOfDay)
 {
     /// <summary>What tells that there's something new to save.</summary>
     private readonly record struct Progress(WorldEdits Edits, int InventoryRevision, Vector3 PlayerPosition);
@@ -17,15 +15,24 @@ public class GameSaver(WorldSave save, World world, Player player, IReadOnlyDict
     /// <summary>False when a save exists but couldn't be read: never overwrite it with a new world.</summary>
     public bool IsEnabled { get; init; } = true;
 
-    /// <summary>Gives each part its section back. The world must already have its seed and its edits.</summary>
-    public void Restore(WorldSave.State state)
+    /// <summary>The world must already have its seed and its edits.</summary>
+    public void Restore(WorldState state)
     {
-        foreach ((string sectionName, ISavedPart part) in parts)
+        if (state.Player != null)
         {
-            if (state.Sections.TryGetValue(sectionName, out Godot.Collections.Dictionary? section))
-            {
-                part.ImportData(section);
-            }
+            player.Restore(state.Player);
+        }
+        if (state.Camera != null)
+        {
+            camera.Restore(state.Camera);
+        }
+        if (state.Time != null)
+        {
+            timeOfDay.Restore(state.Time);
+        }
+        if (state.Inventory != null)
+        {
+            player.Inventory.Restore(state.Inventory);
         }
         _saved = GetProgress();
     }
@@ -38,14 +45,7 @@ public class GameSaver(WorldSave save, World world, Player player, IReadOnlyDict
             GD.PushWarning($"Saving disabled: {save.GetFolder()} couldn't be loaded");
             return false;
         }
-        WorldSave.State state = new();
-        state.TerrainSeed = world.TerrainSeed;
-        state.Edits = world.Edits;
-        foreach ((string sectionName, ISavedPart part) in parts)
-        {
-            state.Sections[sectionName] = part.ExportData();
-        }
-        if (!save.Write(state))
+        if (!save.Write(GetState()))
             return false;
         _saved = GetProgress();
         return true;
@@ -58,6 +58,9 @@ public class GameSaver(WorldSave save, World world, Player player, IReadOnlyDict
             Save();
         }
     }
+
+    private WorldState GetState() => new(
+        world.TerrainSeed, world.Edits, player.GetState(), camera.GetState(), timeOfDay.GetState(), player.Inventory.GetState());
 
     private bool HasChanged()
     {

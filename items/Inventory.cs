@@ -6,7 +6,7 @@ using Godot;
 
 namespace VoxelTown;
 
-public class Inventory : ISavedPart
+public class Inventory
 {
     public const int SlotsCount = 36;
     public const int HotbarSize = 9;
@@ -139,35 +139,29 @@ public class Inventory : ISavedPart
 
     public int GetRevision() => _revision;
 
-    /// <summary>Plain data for the save: item ids and counts, never objects.</summary>
-    public Godot.Collections.Dictionary ExportData()
-    {
-        return new()
-        {
-            ["selected_slot"] = SelectedSlot,
-            ["slots"] = new Godot.Collections.Array(_slots.Select(ExportStack)),
-            ["held"] = ExportStack(_held),
-        };
-    }
+    public InventoryState GetState() =>
+        new(_slots.Select(SavedStack.From).ToList(), SavedStack.From(_held), SelectedSlot);
 
     /// <summary>
-    /// Replaces the content with saved data, applying the rules: unknown ids and counts below 1 load
+    /// Replaces the content with a saved one, applying the rules: unknown ids and counts below 1 load
     /// as empty slots, counts above MaxStack are split, a held stack goes back into the slots.
     /// </summary>
-    public void ImportData(Godot.Collections.Dictionary data)
+    public void Restore(InventoryState state)
     {
-        Godot.Collections.Array savedSlots = ReadSavedSlots(data);
+        if (state.Slots.Count > SlotsCount)
+        {
+            GD.PushWarning($"Inventory: {state.Slots.Count} saved slots, only the first {SlotsCount} loaded");
+        }
         // What doesn't fit in its own slot goes wherever there's room, once every slot is loaded.
         List<ItemStack> toAdd = [];
         SetHeld(null);
         for (int index = 0; index < SlotsCount; index++)
         {
-            SetSlot(index, ImportStack(index < savedSlots.Count ? savedSlots[index] : default, toAdd));
+            SetSlot(index, RestoreStack(state.Slots.ElementAtOrDefault(index), toAdd));
         }
-        ItemStack? savedHeld = ImportStack(data.GetValueOrDefault("held"), toAdd);
-        if (savedHeld != null)
+        if (RestoreStack(state.Held, toAdd) is ItemStack held)
         {
-            toAdd.Add(savedHeld);
+            toAdd.Add(held);
         }
         foreach (ItemStack stack in toAdd)
         {
@@ -177,54 +171,21 @@ public class Inventory : ISavedPart
                 GD.PushWarning($"Inventory: no room for {lost} {stack.Item.Id} from the save, lost");
             }
         }
-        Variant savedSelected = data.GetValueOrDefault("selected_slot", 0);
-        SelectedSlot = Mathf.Clamp(IsNumber(savedSelected) ? (int)savedSelected : 0, 0, HotbarSize - 1);
+        SelectedSlot = Mathf.Clamp(state.SelectedSlot, 0, HotbarSize - 1);
     }
 
-    private static Godot.Collections.Array ReadSavedSlots(Godot.Collections.Dictionary data)
+    /// <summary>Null for an slot that loads as empty. Adds what's above MaxStack to toAdd.</summary>
+    private ItemStack? RestoreStack(SavedStack? saved, List<ItemStack> toAdd)
     {
-        Variant saved = data.GetValueOrDefault("slots", new Godot.Collections.Array());
-        if (saved.VariantType != Variant.Type.Array)
-        {
-            GD.PushWarning("Inventory: saved slots aren't a list, loaded an empty inventory");
-            return [];
-        }
-        Godot.Collections.Array slots = saved.AsGodotArray();
-        if (slots.Count > SlotsCount)
-        {
-            GD.PushWarning($"Inventory: {slots.Count} saved slots, only the first {SlotsCount} loaded");
-        }
-        return slots;
-    }
-
-    /// <summary>JSON has one type of number, Godot has two.</summary>
-    private static bool IsNumber(Variant value) => value.VariantType is Variant.Type.Float or Variant.Type.Int;
-
-    private static Variant ExportStack(ItemStack? stack)
-    {
-        if (stack == null)
-            return default;
-        return new Godot.Collections.Array { stack.Item.Id.ToString(), stack.Count };
-    }
-
-    /// <summary>Null for an empty or unreadable slot. Adds what's above MaxStack to toAdd.</summary>
-    private ItemStack? ImportStack(Variant saved, List<ItemStack> toAdd)
-    {
-        if (saved.VariantType == Variant.Type.Nil)
+        if (saved == null)
             return null;
-        if (saved.VariantType != Variant.Type.Array || saved.AsGodotArray() is not [var savedId, var savedCount]
-            || savedId.VariantType != Variant.Type.String || !IsNumber(savedCount))
-        {
-            GD.PushWarning($"Inventory: unreadable saved slot {saved}, loaded as empty");
-            return null;
-        }
-        ItemDefinition? item = _items.Find((StringName)savedId);
+        ItemDefinition? item = _items.Find(saved.ItemId);
         if (item == null)
         {
-            GD.PushWarning($"Inventory: saved item '{savedId}' doesn't exist anymore, loaded as empty");
+            GD.PushWarning($"Inventory: saved item '{saved.ItemId}' doesn't exist anymore, loaded as empty");
             return null;
         }
-        int count = (int)savedCount;
+        int count = saved.Count;
         if (count < 1)
         {
             GD.PushWarning($"Inventory: saved count {count} of {item.Id} is below 1, loaded as empty");

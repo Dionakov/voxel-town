@@ -3,7 +3,7 @@ using Godot;
 namespace VoxelTown;
 
 [GlobalClass]
-public partial class Player : CharacterBody3D, ISavedPart
+public partial class Player : CharacterBody3D
 {
     [Signal]
     public delegate void ChunkPositionChangedEventHandler(Vector3I old, Vector3I @new);
@@ -73,22 +73,12 @@ public partial class Player : CharacterBody3D, ISavedPart
         ResetPhysicsInterpolation();
     }
 
-    /// <summary>For the save: plain data.</summary>
-    public Godot.Collections.Dictionary ExportData() =>
-        new() { ["position"] = new Godot.Collections.Array { Position.X, Position.Y, Position.Z }, ["is_fly_mode"] = IsFlyMode };
+    public PlayerState GetState() => new(Position, IsFlyMode);
 
-    public void ImportData(Godot.Collections.Dictionary data)
+    public void Restore(PlayerState state)
     {
-        Variant savedPosition = data.GetValueOrDefault("position");
-        if (savedPosition.VariantType == Variant.Type.Array && savedPosition.AsGodotArray().Count == 3)
-        {
-            Respawn(new Vector3((float)savedPosition.AsGodotArray()[0], (float)savedPosition.AsGodotArray()[1], (float)savedPosition.AsGodotArray()[2]));
-        }
-        else
-        {
-            GD.PushWarning($"Player: unreadable saved position {savedPosition}, not moved");
-        }
-        IsFlyMode = data.GetValueOrDefault("is_fly_mode", false);
+        Respawn(state.Position);
+        IsFlyMode = state.IsFlyMode;
     }
 
     /// <summary>Not frozen by loading, and the mouse isn't freed by a menu.</summary>

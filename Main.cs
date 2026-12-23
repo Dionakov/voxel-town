@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
 
@@ -100,7 +99,7 @@ public partial class Main : Node3D
     {
         WorldSave save = new(WorldName);
         bool hasSave = !StartFresh && save.Exists();
-        WorldSave.State? state = hasSave ? save.Read() : null;
+        WorldState? state = hasSave ? save.Read() : null;
         if (hasSave && state == null)
         {
             GD.PushError($"Couldn't load world '{WorldName}': playing a new world, saving disabled so the save isn't overwritten");
@@ -111,14 +110,7 @@ public partial class Main : Node3D
         GetNode<Hotbar>("HUD/Hotbar").Bind(Player.Inventory);
         GetNode<BagScreen>("HUD/BagScreen").Bind(Player.Inventory);
         RightHand.OnInventorySelectedSlotChanged(0, 0);
-        Dictionary<string, ISavedPart> savedParts = new()
-        {
-            ["player"] = Player,
-            ["camera"] = _firstPersonCamera,
-            ["time"] = _timeOfDay,
-            ["inventory"] = Player.Inventory,
-        };
-        _saver = new GameSaver(save, World, Player, savedParts) { IsEnabled = !hasSave || state != null };
+        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay) { IsEnabled = !hasSave || state != null };
         if (state == null)
         {
             World.Setup(NewWorldSeed != 0 ? NewWorldSeed : (int)GD.Randi(), WorldEdits.None, content);

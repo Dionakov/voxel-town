@@ -3,7 +3,7 @@ using Godot;
 namespace VoxelTown;
 
 [GlobalClass]
-public partial class FirstPersonCamera : Node3D, ISavedPart
+public partial class FirstPersonCamera : Node3D
 {
     [Export]
     public Node3D Target { get; set; } = null!;
@@ -33,14 +33,12 @@ public partial class FirstPersonCamera : Node3D, ISavedPart
         GlobalPosition = Target.GlobalPosition;
     }
 
-    /// <summary>For the save: plain data.</summary>
-    public Godot.Collections.Dictionary ExportData() =>
-        new() { ["horizontal_angle"] = HorizontalAngle, ["vertical_angle"] = VerticalAngle };
+    public CameraState GetState() => new(HorizontalAngle, VerticalAngle);
 
-    public void ImportData(Godot.Collections.Dictionary data)
+    public void Restore(CameraState state)
     {
-        HorizontalAngle = (double)data.GetValueOrDefault("horizontal_angle", 0.0);
-        VerticalAngle = (double)data.GetValueOrDefault("vertical_angle", 0.0);
+        HorizontalAngle = state.HorizontalAngle;
+        VerticalAngle = state.VerticalAngle;
     }
 
     public override void _UnhandledInput(InputEvent @event)
