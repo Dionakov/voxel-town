@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GiantBones" format=3]
+
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/giant_bones.gd" id="1_landmark"]
+
+[resource]
+script = ExtResource("1_landmark")
+name = "Giant bones"
+biomes = Array[String](["Desert", "Snowfield", "Savanna", "Red canyon", "Snowy forest"])
+weight = 1.2
+reach = 14
+max_ground_rise = 5
