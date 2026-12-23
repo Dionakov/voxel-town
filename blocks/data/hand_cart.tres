@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="3_box"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"hand_cart"
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("3_box")
+From = Vector3(2, 4, 0)
+To = Vector3(14, 5.5, 11)
+TextureLayer = 9
+
+[sub_resource type="Resource" id="Resource_box1"]
+script = ExtResource("3_box")
+From = Vector3(2, 5.5, 0)
+To = Vector3(3.5, 10, 11)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box2"]
+script = ExtResource("3_box")
+From = Vector3(12.5, 5.5, 0)
+To = Vector3(14, 10, 11)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box3"]
+script = ExtResource("3_box")
+From = Vector3(3.5, 5.5, 0)
+To = Vector3(12.5, 10, 1.5)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box4"]
+script = ExtResource("3_box")
+From = Vector3(3.5, 5.5, 9.5)
+To = Vector3(12.5, 10, 11)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box5"]
+script = ExtResource("3_box")
+From = Vector3(0.5, 0, 2)
+To = Vector3(2, 8, 9)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box6"]
+script = ExtResource("3_box")
+From = Vector3(14, 0, 2)
+To = Vector3(15.5, 8, 9)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box7"]
+script = ExtResource("3_box")
+From = Vector3(3, 6, 11)
+To = Vector3(4, 7, 16)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box8"]
+script = ExtResource("3_box")
+From = Vector3(12, 6, 11)
+To = Vector3(13, 7, 16)
+TextureLayer = 1
+
+[resource]
+script = ExtResource("2_block")
+Name = "Hand cart"
+IsSolid = true
+Hardness = 1.5
+FaceTextureLayers = Dictionary[int, int]({
+0: 9,
+1: 9,
+2: 9,
+3: 9,
+4: 9,
+5: 9
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 3
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3"), SubResource("Resource_box4"), SubResource("Resource_box5"), SubResource("Resource_box6"), SubResource("Resource_box7"), SubResource("Resource_box8")])
+ToolKind = 2

@@ -143,6 +143,7 @@ public partial class Main : Node3D
         _town = new Town(edits, World, grid, isOccupied, villagers, items, traits, peopleMaker);
         World.BlockChanged += _town.OnBlockChanged;
         _progression = new Progression(Progression.LoadStages(), _town.CountFor);
+        _town.Goals.IsRecipeUnlocked = _progression.IsUnlocked;
         _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers, _growth, _town, _progression, _designs) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
@@ -164,11 +165,13 @@ public partial class Main : Node3D
         Vector3 lookDirection = Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle);
         _town.Start(state?.Town);
         GetNode<Doors>("Doors").Setup(_town.Fixtures, World, Player, villagers);
+        AddChild(new WaterWheels(_town.Fixtures, _town.Machines, World));
         TownScreens screens = new(GetNode<Screens>("Screens"), _town, villagers, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         Messages messages = AddHud(blockInteractor, villagers);
         AddChild(new DebugTown(_town, _progression, Player.Inventory, items, messages));
         AddChild(new DebugHome(World, Player, _town.Chests, items, messages));
+        screens.Said += messages.Say;
         blockInteractor.BlockUsed += screens.OnBlockUsed;
         blockInteractor.TreeFelled += () => _progression.Report(Progression.FellTree);
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);

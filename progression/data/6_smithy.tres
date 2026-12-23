@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
 [ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+[ext_resource type="Script" path="res://crafting/Recipe.cs" id="3_recipe"]
+[ext_resource type="Resource" path="res://crafting/data/water_wheel.tres" id="r_water_wheel"]
+[ext_resource type="Resource" path="res://crafting/data/hand_cart.tres" id="r_hand_cart"]
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
@@ -34,4 +37,5 @@ script = ExtResource("2_stage")
 Name = "Smithy"
 Order = 6
 Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3")])
-Reward = "Your people work twice as fast with good tools."
+UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_water_wheel"), ExtResource("r_hand_cart")])
+Reward = "You can now make a water wheel and hand carts."

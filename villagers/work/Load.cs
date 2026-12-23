@@ -4,14 +4,16 @@ using System.Linq;
 namespace VoxelTown;
 
 /// <summary>What a villager carries. Work can give a little more than the villager would pick up: nothing is lost.</summary>
-public class Load(int capacity)
+/// <param name="handCapacity">In items, without a cart.</param>
+public class Load(int handCapacity)
 {
     private readonly Dictionary<ItemDefinition, int> _counts = [];
 
-    public int Capacity => capacity;
+    public int CartCapacity { get; set; }
+    public int Capacity => handCapacity + CartCapacity;
     public IReadOnlyDictionary<ItemDefinition, int> Counts => _counts;
     public bool IsEmpty => _counts.Count == 0;
-    public bool IsFull => _counts.Values.Sum() >= capacity;
+    public bool IsFull => _counts.Values.Sum() >= Capacity;
 
     public int CountOf(ItemDefinition item) => _counts.GetValueOrDefault(item);
 

@@ -17,6 +17,8 @@ public partial class CraftTask : WorkTask
     [Export]
     public Recipe[] Recipes { get; set; } = [];
 
+    public override bool IsUnlocked(Func<Recipe, bool> isRecipeUnlocked) => Recipes.Any(isRecipeUnlocked);
+
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest)
     {
         if (work.FindStation(worker, Station) is not Vector3I station)
@@ -41,7 +43,7 @@ public partial class CraftTask : WorkTask
         yield return new GoStep(work.ListCellsAround(station, worker.Walker.Cell));
         for (int batch = 0; batch < batches; batch++)
         {
-            yield return new WorkStep(station, recipe.Seconds / worker.GetToolSpeed(ToolKind));
+            yield return new WorkStep(station, recipe.Seconds / worker.GetToolSpeed(ToolKind) / work.Machines.GetSpeedRatio(station, Station));
             MoveIngredients(recipe, 1, work.Items, (item, count) =>
             {
                 worker.Load.Remove(item, count);

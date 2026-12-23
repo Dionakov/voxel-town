@@ -1,4 +1,4 @@
-using System.Linq;
+using System;
 using Godot;
 
 namespace VoxelTown;
@@ -30,6 +30,9 @@ public abstract partial class WorkTask : Resource
 
     /// <summary>The file name without extension. Saves use it, so don't rename the files.</summary>
     public string Id => ResourcePath.GetFile().GetBaseName();
+
+    /// <summary>Whether the player got far enough in the game for it.</summary>
+    public virtual bool IsUnlocked(Func<Recipe, bool> isRecipeUnlocked) => true;
 
     /// <param name="chest">The villager works around it.</param>
     public abstract ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest);

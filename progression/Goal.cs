@@ -33,4 +33,5 @@ public enum GoalKind
     /// <summary>Items the villagers made in the last day.</summary>
     MadePerDay,
     VillagersWithTool,
+    VillagersWithCart,
 }

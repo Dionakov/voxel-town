@@ -10,6 +10,9 @@ public class TownScreens
     /// <summary>From a station to craft with it, in blocks.</summary>
     private const float CraftingReach = 6.0f;
 
+    /// <summary>Something to tell the player, about a block without a screen.</summary>
+    public event Action<string>? Said;
+
     private readonly Town _town;
     private readonly BagScreen _bagScreen;
     private readonly BuildingScreen _buildingScreen;
@@ -50,6 +53,10 @@ public class TownScreens
         else if (type.Key == Chests.BlockKey)
         {
             _chestScreen.Show(position);
+        }
+        else if (_town.Machines.Describe(position, type.Key) is string description)
+        {
+            Said?.Invoke(description);
         }
         else
         {

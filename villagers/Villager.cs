@@ -16,6 +16,7 @@ public partial class Villager : Node3D
     private Stroll _stroll = null!;
     private readonly VillagerTag _tag = new();
     private ItemDefinition? _shownTool;
+    private ItemDefinition? _shownCart;
 
     /// <summary>Call once, before the first tick.</summary>
     public void Setup(Worker worker, Stroll stroll, Person person, VillagerSkin skin, Vector3I? bed)
@@ -67,12 +68,22 @@ public partial class Villager : Node3D
         _walker.Tick(delta);
         Position = _walker.Position;
         ShowMove(_walker.Position - previousPosition, delta);
+        ShowGear();
+        _tag.Update(Person.Name, Worker.Status, Worker.Load.Counts.Keys.FirstOrDefault()?.Icon);
+    }
+
+    private void ShowGear()
+    {
         if (_shownTool != Worker.Tool)
         {
             _shownTool = Worker.Tool;
             Look.Hold(_shownTool?.Mesh);
         }
-        _tag.Update(Person.Name, Worker.Status, Worker.Load.Counts.Keys.FirstOrDefault()?.Icon);
+        if (_shownCart != Worker.Cart)
+        {
+            _shownCart = Worker.Cart;
+            Look.Pull(_shownCart?.Mesh);
+        }
     }
 
     public bool OverlapsBlock(Vector3I blockPosition)

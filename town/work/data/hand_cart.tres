@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CraftTask" format=3]
+
+[ext_resource type="Script" path="res://town/work/CraftTask.cs" id="1_task"]
+[ext_resource type="Script" path="res://crafting/Recipe.cs" id="2_recipe"]
+[ext_resource type="Resource" path="res://crafting/data/hand_cart.tres" id="r_hand_cart"]
+
+[resource]
+script = ExtResource("1_task")
+Station = &"carpentry_bench"
+Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_hand_cart")])
+Name = "Hand carts"
+Job = "Carpenter"
+OutputItemIds = Array[StringName]([&"hand_cart"])
+DefaultGoal = 1
+ToolKind = 3
+Order = 43

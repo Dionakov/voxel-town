@@ -5,7 +5,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>What a save keeps about a villager's work. The errand isn't kept: the villager looks for another one.</summary>
-public sealed record WorkerState(string Job, double Food, double Rest, IReadOnlyList<SavedStack> Load, string? ToolId = null)
+public sealed record WorkerState(string Job, double Food, double Rest, IReadOnlyList<SavedStack> Load, string? ToolId = null, string? CartId = null)
 {
     public Godot.Collections.Dictionary Export() => new()
     {
@@ -14,6 +14,7 @@ public sealed record WorkerState(string Job, double Food, double Rest, IReadOnly
         ["rest"] = Rest,
         ["load"] = new Godot.Collections.Array(Load.Select(SavedStack.Export)),
         ["tool"] = ToolId ?? "",
+        ["cart"] = CartId ?? "",
     };
 
     /// <summary>Null in saves from before villagers worked.</summary>
@@ -27,6 +28,9 @@ public sealed record WorkerState(string Job, double Food, double Rest, IReadOnly
             worker.GetValueOrDefault("food", Needs.Max),
             worker.GetValueOrDefault("rest", Needs.Max),
             worker.GetValueOrDefault("load", new Godot.Collections.Array()).Select(SavedStack.Import).OfType<SavedStack>().ToList(),
-            worker.GetValueOrDefault("tool", "") is { Length: > 0 } toolId ? toolId : null);
+            ReadId("tool"),
+            ReadId("cart"));
+
+        string? ReadId(string key) => worker.GetValueOrDefault(key, "") is { Length: > 0 } id ? id : null;
     }
 }
