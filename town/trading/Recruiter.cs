@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -9,8 +10,11 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
     private const string BedKey = "bed";
 
     /// <summary>Null when every bed of a valid home is taken.</summary>
-    public Vector3I? FindFreeBed() =>
-        buildings.ListValid(BedKey).Except(villagers.All.Select(villager => villager.Bed).OfType<Vector3I>()).Cast<Vector3I?>().FirstOrDefault();
+    public Vector3I? FindFreeBed() => ListFreeBeds().Cast<Vector3I?>().FirstOrDefault();
+
+    /// <summary>The ones of valid homes.</summary>
+    public IEnumerable<Vector3I> ListFreeBeds() =>
+        buildings.ListValid(BedKey).Except(villagers.All.Select(villager => villager.Bed).OfType<Vector3I>());
 
     /// <summary>Null if the person can be hired now.</summary>
     public string? ExplainRefusal(Person person)
@@ -31,7 +35,24 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
         if (!trade.CanPay(GetTrait(person)) || FindFreeBed() is not Vector3I bed || grid.FindCellBeside(tradeCounter) is not Vector3I cell)
             return false;
         trade.Hire(index, GetTrait(person), villagers.All.Select(villager => villager.Person.Name));
-        villagers.Add(new VillagerState(cell, StrollCenter: cell, Person: person, Bed: bed));
+        Settle(person, cell, bed);
         return true;
     }
+
+    /// <summary>All of them or nobody, for free. Returns false, and changes nothing, when there aren't enough beds.</summary>
+    /// <param name="tradeCounter">Where they arrive.</param>
+    public bool Welcome(IReadOnlyCollection<Person> people, Vector3I tradeCounter)
+    {
+        List<Vector3I> beds = ListFreeBeds().Take(people.Count).ToList();
+        if (beds.Count < people.Count || grid.FindCellBeside(tradeCounter) is not Vector3I cell)
+            return false;
+        foreach ((Person person, Vector3I bed) in people.Zip(beds))
+        {
+            Settle(person, cell, bed);
+        }
+        return true;
+    }
+
+    private void Settle(Person person, Vector3I cell, Vector3I bed) =>
+        villagers.Add(new VillagerState(cell, StrollCenter: cell, Person: person, Bed: bed));
 }

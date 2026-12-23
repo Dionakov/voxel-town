@@ -72,4 +72,17 @@ public class RecruiterTest
         AssertThat((villager.Cell - TradeCounter).LengthSquared()).IsLessEqual(2);
         AssertThat(_recruiter.Hire(0, TradeCounter)).AppendFailureMessage("one person per bed").IsFalse();
     }
+
+    [TestCase]
+    public void AGroupComesTogetherOrNotAtAll()
+    {
+        _blocks.BuildHome(Bed);
+        Person[] group = _trade.ForHire.Take(2).ToArray();
+        AssertThat(_recruiter.Welcome(group, TradeCounter)).IsFalse();
+        AssertThat(_villagers.Count).IsEqual(0);
+        _blocks.BuildHome(Bed + new Vector3I(0, 0, 6));
+        AssertThat(_recruiter.Welcome(group, TradeCounter)).IsTrue();
+        AssertThat(_villagers.All.Select(villager => villager.Bed).Distinct().Count()).IsEqual(2);
+        AssertThat(_trade.Toxels).IsEqual(5000);
+    }
 }
