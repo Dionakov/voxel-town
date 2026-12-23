@@ -134,6 +134,25 @@ public class Inventory
         SetSlot(index, slot.Minus(count));
     }
 
+    /// <summary>From any slot, last to first. The items must be there.</summary>
+    public void Remove(ItemDefinition item, int count)
+    {
+        Debug.Assert(CountOf(item) >= count);
+        int remaining = count;
+        for (int index = SlotsCount - 1; index >= 0 && remaining > 0; index--)
+        {
+            ItemStack? slot = _slots[index];
+            if (slot?.Item != item)
+                continue;
+            int removed = Mathf.Min(slot.Count, remaining);
+            RemoveFromSlot(index, removed);
+            remaining -= removed;
+        }
+    }
+
+    public bool HasRoomFor(ItemDefinition item, int count) =>
+        _slots.Sum(slot => slot == null ? item.MaxStack : slot.Item == item ? slot.FreeSpace : 0) >= count;
+
     public int CountOf(ItemDefinition item) =>
         _slots.OfType<ItemStack>().Where(slot => slot.Item == item).Sum(slot => slot.Count);
 
