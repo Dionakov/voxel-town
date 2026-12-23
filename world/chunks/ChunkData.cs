@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System;
+using System.Runtime.InteropServices;
 using Godot;
 
 namespace VoxelTown;
@@ -140,6 +141,34 @@ public class ChunkData
                 IsEnclosed = ComputeIsEnclosed(this);
             }
         }
+    }
+
+    /// <summary>Local positions, without the padding. Written for speed: villagers search hundreds of chunks at once.</summary>
+    public List<Vector3I> ListBlocks(IReadOnlySet<BlockId> wanted)
+    {
+        List<Vector3I> positions = [];
+        byte[] ids = wanted.Select(id => id.Value).ToArray();
+        ReadOnlySpan<byte> allBlocks = MemoryMarshal.Cast<BlockId, byte>(Blocks);
+        // Most chunks have none, and this looks at many blocks at once.
+        if (!allBlocks.ContainsAny(ids))
+            return positions;
+        for (int z = 0; z < ChunkSize; z++)
+        {
+            for (int x = 0; x < ChunkSize; x++)
+            {
+                ReadOnlySpan<byte> column = allBlocks.Slice(CoordsToIndex(new Vector3I(x, 0, z)), ChunkSize);
+                if (!column.ContainsAny(ids))
+                    continue;
+                for (int y = 0; y < ChunkSize; y++)
+                {
+                    if (ids.Contains(column[y]))
+                    {
+                        positions.Add(new Vector3I(x, y, z));
+                    }
+                }
+            }
+        }
+        return positions;
     }
 
     public void Foreach(Action<Vector3I, BlockId> callable)

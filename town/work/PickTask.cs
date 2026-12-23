@@ -22,14 +22,14 @@ public partial class PickTask : WorkTask
     public string NothingReason { get; set; } = "Nothing to pick nearby";
 
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest) =>
-        work.FindNearest(chest, IsRipe) is Vector3I plant ? new Errand(Activity, plant, Pick(worker, work, plant)) : ErrandChoice.None(NothingReason);
+        work.FindNearest(worker, chest, IsRipe) is Vector3I plant ? new Errand(Activity, plant, Pick(worker, work, plant)) : ErrandChoice.None(NothingReason);
 
     private bool IsRipe(BlockType type) => type.PickDrops.Any(drop => OutputItemIds.Contains(drop.ItemId));
 
     private IEnumerable<Step> Pick(Worker worker, TownWork work, Vector3I firstPlant)
     {
         for (Vector3I? next = firstPlant; next is Vector3I plant && !worker.Load.IsFull;
-            next = work.FindNearest(worker.Walker.Cell, IsRipe, maxDistance: NextPlantDistance))
+            next = work.FindNearest(worker, worker.Walker.Cell, IsRipe, maxDistance: NextPlantDistance))
         {
             yield return new GoStep(work.ListCellsAround(plant, worker.Walker.Cell, reachSideways: 2, reachUp: 5));
             yield return new WorkStep(plant, Seconds);

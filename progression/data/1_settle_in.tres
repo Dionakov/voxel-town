@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Stage" format=3]
+
+[ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
+[ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+[ext_resource type="Script" path="res://crafting/Recipe.cs" id="3_recipe"]
+[ext_resource type="Resource" path="res://crafting/data/trade_counter.tres" id="r_trade_counter"]
+[ext_resource type="Resource" path="res://crafting/data/chest.tres" id="r_chest"]
+
+[sub_resource type="Resource" id="Resource_goal0"]
+script = ExtResource("1_goal")
+Text = "Fell a tree"
+Target = &"fell_tree"
+
+[sub_resource type="Resource" id="Resource_goal1"]
+script = ExtResource("1_goal")
+Text = "Eat something: apples grow on some trees"
+Target = &"eat"
+
+[sub_resource type="Resource" id="Resource_goal2"]
+script = ExtResource("1_goal")
+Text = "Put down a carpentry bench"
+Kind = 1
+Target = &"carpentry_bench"
+
+[sub_resource type="Resource" id="Resource_goal3"]
+script = ExtResource("1_goal")
+Text = "Build a home: a closed room with a bed, table, chair and door"
+Kind = 2
+Target = &"bed"
+
+[resource]
+script = ExtResource("2_stage")
+Name = "Settle in"
+Order = 1
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3")])
+UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_trade_counter"), ExtResource("r_chest")])
+Reward = "You can now make a trade counter and a chest."

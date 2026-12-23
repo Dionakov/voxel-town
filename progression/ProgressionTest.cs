@@ -1,0 +1,86 @@
+using System.Collections.Generic;
+using System.Linq;
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+namespace VoxelTown;
+
+[TestSuite]
+[RequireGodotRuntime]
+public class ProgressionTest
+{
+    private static readonly Recipe Planks = GD.Load<Recipe>("res://crafting/data/planks.tres");
+
+    private int _villagers;
+    private Progression _progression = null!;
+
+    [BeforeTest]
+    public void BeforeTest()
+    {
+        _villagers = 0;
+        _progression = CreateProgression();
+    }
+
+    [TestCase]
+    public void AStageEndsWhenAllItsGoalsWereMetOnce()
+    {
+        _villagers = 2;
+        _progression.Tick(1.0);
+        _villagers = 0;
+        AssertThat(_progression.IsMet(1)).IsTrue();
+        AssertThat(_progression.IsUnlocked(Planks)).IsFalse();
+
+        _progression.Report(Progression.Eat);
+        AssertThat(_progression.CurrentStage!.Name).IsEqual("Second");
+        AssertThat(_progression.IsMet(1)).IsFalse();
+        AssertThat(_progression.IsUnlocked(Planks)).IsTrue();
+    }
+
+    [TestCase]
+    public void NothingIsLeftAfterTheLastStage()
+    {
+        _villagers = 9;
+        _progression.Report(Progression.Eat);
+        _progression.Tick(1.0);
+        _progression.Tick(1.0);
+        AssertThat(_progression.CurrentStage).IsNull();
+        _progression.Tick(1.0);
+    }
+
+    [TestCase]
+    public void IsTheSameAfterASave()
+    {
+        _progression.Report(Progression.Eat);
+        Progression loaded = CreateProgression();
+        loaded.Restore(ProgressionState.Import(Json.ParseString(Json.Stringify(_progression.GetState().Export())).AsGodotDictionary()));
+        AssertThat(loaded.IsMet(0)).IsTrue();
+        AssertThat(loaded.IsMet(1)).IsFalse();
+    }
+
+    [TestCase]
+    public void EveryGoalOfTheGameNamesSomethingThatExists()
+    {
+        HashSet<string> blocks = BlockRegistry.BlockTypes.Select(type => type.Key.ToString()).ToHashSet();
+        IReadOnlyList<Stage> stages = Progression.LoadStages();
+        AssertThat(stages.Count).IsGreater(0);
+        foreach (Goal goal in stages.SelectMany(stage => stage.Goals))
+        {
+            bool exists = goal.Kind switch
+            {
+                GoalKind.Deed => goal.Target.ToString() is Progression.FellTree or Progression.Eat,
+                GoalKind.Fixture or GoalKind.Building => blocks.Contains(goal.Target),
+                GoalKind.Stock => TestContent.Items.Find(goal.Target) != null,
+                _ => true,
+            };
+            AssertThat(exists).AppendFailureMessage(goal.Text).IsTrue();
+        }
+    }
+
+    private Progression CreateProgression() => new(
+        [
+            new Stage { Name = "First", Goals = [new Goal { Target = Progression.Eat }, new Goal { Kind = GoalKind.Villagers, Count = 2 }], UnlockedRecipes = [Planks] },
+            new Stage { Name = "Second", Goals = [new Goal { Kind = GoalKind.Villagers, Count = 3 }] },
+        ],
+        _ => _villagers);
+}

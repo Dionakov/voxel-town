@@ -7,7 +7,7 @@ namespace VoxelTown;
 public class GoStep(IEnumerable<Vector3I> cells) : Step
 {
     /// <summary>A search without result is slow.</summary>
-    private const int MaxTries = 3;
+    private const int MaxTries = 2;
 
     private readonly Queue<Vector3I> _cells = new(cells);
     private Vector3I? _goal;

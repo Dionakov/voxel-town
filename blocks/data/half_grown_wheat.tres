@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"wheat_seeds"
+
+[resource]
+script = ExtResource("2_block")
+Name = "Half-grown wheat"
+Hardness = 0.05
+FaceTextureLayers = Dictionary[int, int]({
+0: 27,
+1: 27,
+2: 27,
+3: 27,
+4: 27,
+5: 27
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 1
+NeedsSoil = true
+GrowSeconds = 100.0
+GrowsInto = &"ripe_wheat"

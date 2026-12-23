@@ -10,4 +10,5 @@ public sealed record WorldState(
     InventoryState? Inventory = null,
     VillagersState? Villagers = null,
     GrowthState? Growth = null,
-    TownState? Town = null);
+    TownState? Town = null,
+    ProgressionState? Progression = null);

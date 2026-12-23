@@ -16,7 +16,7 @@ public class TownScreens
     private readonly ChestScreen _chestScreen;
 
     /// <param name="hud">Shows the screens. It already has the bag.</param>
-    public TownScreens(Node hud, Town town, Villagers villagers, Player player, ItemCatalog items)
+    public TownScreens(Node hud, Town town, Villagers villagers, Player player, ItemCatalog items, Progression progression)
     {
         _town = town;
         _bagScreen = hud.GetNode<BagScreen>("BagScreen");
@@ -29,7 +29,7 @@ public class TownScreens
         hud.AddChild(new TownScreen(villagers, town.Goals, town.Trade));
 
         Crafter crafter = new(player.Inventory, items, station => town.Fixtures.Find(station).Any(IsInReach));
-        _bagScreen.GetNode<CraftingPanel>("CraftingPanel").Setup(RecipeCatalog.Load(), crafter, player.Inventory, items);
+        _bagScreen.GetNode<CraftingPanel>("CraftingPanel").Setup(RecipeCatalog.Load(), crafter, player.Inventory, items, progression);
 
         bool IsInReach(Vector3I position) =>
             player.Position.DistanceTo(position + Vector3.One / 2.0f) <= CraftingReach;

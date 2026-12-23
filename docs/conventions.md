@@ -62,6 +62,7 @@ res://
   crafting/            recipes (data/: every Recipe .tres), and crafting from the bag
   navigation/          where one can stand, and finding a path across the blocks
   town/                what people build and own; trading/ (prices, money, people for hire), storage/ (chests), work/ (tasks, stock goals)
+  progression/         stages, their goals and what they unlock; data/
   villagers/           villagers: walking, strolling, their look/, who they are (people/), what they do (work/)
   player/              player, hand; cameras/, targeting/ (aimed-block outline)
   ui/                  hud/, screens/, theme/ (fonts, styles), widgets/ (small pieces for screens built in code)
@@ -78,7 +79,7 @@ res://
 - **Game folders hold only the game.** Labs and benchmarks go in `dev/`, sources in `art_src/`.
 - **Create a folder when its first file arrives**, not before.
 
-Planned: saved designs and construction sites in `building/`, new folders `town/`, `progression/` (tiers), `machines/`, `logistics/`.
+Planned: saved designs and construction sites in `building/`, new folders `machines/`, `logistics/`.
 
 ## Design decisions
 

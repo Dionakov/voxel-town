@@ -44,7 +44,7 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 | Bakery | Oven | Door |
 
 - Right-click on the special block shows which rules are met.
-- **Guess:** a home sleeps one person per bed. The player can take one as their own, which moves the respawn point.
+- **Guess:** a home sleeps one person per bed.
 - **Guess:** a bench, a chest and fields need no building.
 
 ## Trading and recruiting
@@ -69,8 +69,10 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 | Miller | Grind flour in a mill |
 | Baker | Bake bread in a bakery |
 
-- **Guess:** they work within 48 blocks of a chest, and carry 8 items.
+- **Guess:** they work within 48 blocks of any chest, and carry 8 items. A chest beside a far mine makes an outpost.
 - A villager without work says why, in the town screen and over their head: no chest, no ripe wheat, goal reached.
+- What a villager can't get to, they leave alone for a minute. After five failures in a row they are put back beside their bed.
+- **Guess:** a new villager has no job until the player gives one.
 
 ## Needs
 
@@ -88,6 +90,7 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 
 ## Left out on purpose
 
+- A bed of the player's own that moves the respawn point: nothing makes the player respawn yet, except falling out of the world.
 - Saving a building as a design, and villagers who build. It is the largest missing piece, and the loop works without it.
 - Water, happiness, foremen, quirks beyond speed and strength, treasure, the town map, roads that speed people up.
 - Machines, carts, metal. Ore can only be sold.
