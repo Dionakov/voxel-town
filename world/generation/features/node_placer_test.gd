@@ -225,10 +225,9 @@ func _offsets_around() -> Array[Vector3i]:
 ## its meshes don't need them.
 func _count_mismatches(a: ChunkData, b: ChunkData, chunks_from_a_to_b: Vector3i) -> int:
 	var count: int = 0
-	var stored: Array = range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE)
-	for x: int in stored:
-		for y: int in stored:
-			for z: int in stored:
+	for x: int in ChunkData.coords_with_padding:
+		for y: int in ChunkData.coords_with_padding:
+			for z: int in ChunkData.coords_with_padding:
 				var in_a: Vector3i = Vector3i(x, y, z)
 				var in_b: Vector3i = in_a - chunks_from_a_to_b * ChunkData.CHUNK_SIZE
 				if ChunkData.are_coords_out_of_bounds(in_b):
