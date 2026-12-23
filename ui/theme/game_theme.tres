@@ -76,6 +76,30 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="EmptyBox"]
+bg_color = Color(0, 0, 0, 0.3)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.74, 0.78, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="CheckedBox"]
+bg_color = Color(0.55, 0.85, 0.5, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.74, 0.78, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [sub_resource type="StyleBoxEmpty" id="Nothing"]
 
 [resource]
@@ -89,6 +113,10 @@ CheckButton/styles/hover = SubResource("Nothing")
 CheckButton/styles/hover_pressed = SubResource("Nothing")
 CheckButton/styles/normal = SubResource("Nothing")
 CheckButton/styles/pressed = SubResource("Nothing")
+CheckedBox/base_type = &"Panel"
+CheckedBox/styles/panel = SubResource("CheckedBox")
+EmptyBox/base_type = &"Panel"
+EmptyBox/styles/panel = SubResource("EmptyBox")
 KeyCap/base_type = &"PanelContainer"
 KeyCap/styles/panel = SubResource("KeyCap")
 PanelContainer/styles/panel = SubResource("Panel")

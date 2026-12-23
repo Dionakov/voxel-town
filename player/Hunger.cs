@@ -16,6 +16,8 @@ public class Hunger
 
     public double Food { get; private set; } = StartFood;
 
+    public bool IsHungry => Food < HungryFood;
+
     public void Restore(double food) => Food = Mathf.Clamp(food, 0.0, Max);
 
     public void Tick(double delta) => Food = Mathf.Max(Food - Max / SecondsToEmpty * delta, 0.0);

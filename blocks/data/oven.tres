@@ -26,3 +26,4 @@ ToolKind = 1
 NeedsTool = true
 IsFixture = true
 IsUsable = true
+UseText = "Look at the bakery"

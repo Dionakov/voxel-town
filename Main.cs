@@ -167,21 +167,32 @@ public partial class Main : Node3D
         _town.Start(state?.Town);
         GetNode<Doors>("Doors").Setup(_town.Fixtures, World, Player, villagers);
         TownScreens screens = new(GetNode<Screens>("Screens"), _town, villagers, Player.Inventory, () => Player.Position, items, _progression);
-        Messages messages = new();
-        GetNode("HUD").AddChild(messages);
+        BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
+        Messages messages = AddHud(blockInteractor, villagers);
         AddChild(new DebugTown(_town, _progression, Player.Inventory, items, messages));
         AddChild(new DebugHome(World, Player, _town.Chests, items, messages));
-        GetNode("HUD").AddChild(new GoalsPanel(_progression, _town.Trade));
-        _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");
-        BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.BlockUsed += screens.OnBlockUsed;
         blockInteractor.TreeFelled += () => _progression.Report(Progression.FellTree);
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
-        blockInteractor.Said += messages.Say;
         blockInteractor.ExplainProtection = _town.ExplainProtection;
         DesignPlacer placer = new(World, Player, blockInteractor, _town.Sites);
         _ = new DesignScreens(GetNode<Screens>("Screens"), GetNode("HUD"), this, World, placer, _town, _designs, villagers, Player, items, messages.Say);
         World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
+    }
+
+    private Messages AddHud(BlockInteractor blockInteractor, Villagers villagers)
+    {
+        CanvasLayer hud = GetNode<CanvasLayer>("HUD");
+        Messages messages = new();
+        Gains gains = new(Player.Inventory);
+        hud.AddChild(messages);
+        hud.AddChild(gains);
+        hud.AddChild(new AimHintPanel(blockInteractor.GetAimHint));
+        hud.AddChild(new GoalsPanel(_progression, _town.Trade, villagers, _timeOfDay));
+        blockInteractor.Said += messages.Say;
+        blockInteractor.Collected += gains.Show;
+        _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");
+        return messages;
     }
 
     private int PickNewSeed() => NewWorldSeed != 0 ? NewWorldSeed : (int)GD.Randi();

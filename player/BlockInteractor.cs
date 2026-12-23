@@ -17,6 +17,8 @@ public partial class BlockInteractor : Node
     public event Action? Ate;
     /// <summary>Something to tell the player.</summary>
     public event Action<string>? Said;
+    /// <summary>Items went into the bag, from a block that was broken or picked.</summary>
+    public event Action<ItemDefinition, int>? Collected;
     [Signal]
     public delegate void BreakProgressChangedEventHandler(Vector3I position, double progress, BlockType? blockType);
     [Signal]
@@ -133,6 +135,15 @@ public partial class BlockInteractor : Node
         }
     }
 
+    /// <summary>What to tell the player about the block they aim at. Null for nothing.</summary>
+    public AimHint? GetAimHint()
+    {
+        if (_target is not VoxelRaycast.Hit target)
+            return null;
+        Vector3I position = NodeFootprint.FindAnchor(target.Position, World.GetBlock) ?? target.Position;
+        return AimHint.Describe(BlockRegistry.GetType(World.GetBlock(position)), GetSelectedTool());
+    }
+
     private ToolStats GetSelectedTool()
     {
         ItemDefinition? item = Player.SelectedItem();
@@ -203,6 +214,10 @@ public partial class BlockInteractor : Node
         foreach (ItemStack stack in stacks)
         {
             int lost = Player.Inventory.Add(stack.Item, stack.Count);
+            if (lost < stack.Count)
+            {
+                Collected?.Invoke(stack.Item, stack.Count - lost);
+            }
             if (lost > 0)
             {
                 Said?.Invoke($"Your bag is full: {lost} {stack.Item.DisplayName} lost");

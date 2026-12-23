@@ -45,3 +45,4 @@ ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResou
 ToolKind = 2
 IsFixture = true
 IsUsable = true
+UseText = "Open"

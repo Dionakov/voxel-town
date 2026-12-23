@@ -2,34 +2,40 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One short line at a time, above the hotbar.</summary>
-public partial class Messages : Label
+/// <summary>Short lines above the hotbar, newest at the bottom.</summary>
+public partial class Messages : VBoxContainer
 {
-    private const double SecondsShown = 4.0;
+    private const int MaxLines = 4;
+    private const double SecondsShown = 5.0;
+    private const float BottomMargin = 105.0f;
 
-    private double _secondsLeft;
+    private readonly Feed<string> _feed = new(MaxLines, SecondsShown);
+    private int _shownRevision;
 
     public Messages()
     {
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
         MouseFilter = MouseFilterEnum.Ignore;
-        HorizontalAlignment = HorizontalAlignment.Center;
-        AddThemeColorOverride("font_shadow_color", Colors.Black);
         SetAnchorsAndOffsetsPreset(LayoutPreset.CenterBottom);
         GrowHorizontal = GrowDirection.Both;
-        OffsetTop = -130.0f;
-        OffsetBottom = -100.0f;
+        GrowVertical = GrowDirection.Begin;
+        OffsetTop = -BottomMargin;
+        OffsetBottom = -BottomMargin;
+        AddThemeConstantOverride("separation", 2);
     }
 
-    public void Say(string text)
-    {
-        Text = text;
-        _secondsLeft = SecondsShown;
-    }
+    public void Say(string text) => _feed.Add(text);
 
     public override void _Process(double delta)
     {
-        _secondsLeft -= delta;
-        Visible = _secondsLeft > 0.0;
+        _feed.Tick(delta);
+        if (_feed.Revision == _shownRevision)
+            return;
+        _shownRevision = _feed.Revision;
+        this.Clear();
+        foreach (Feed<string>.Entry entry in _feed.Entries)
+        {
+            AddChild(Widgets.Caption(entry.Subject));
+        }
     }
 }

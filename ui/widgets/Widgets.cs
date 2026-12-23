@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using Godot;
 
 namespace VoxelTown;
@@ -8,6 +9,7 @@ public static class Widgets
 {
     public const int SmallFontSize = 14;
     public const int TitleFontSize = 26;
+    private const float CheckBoxSize = 14.0f;
     private const float MenuButtonHeight = 40.0f;
     private const float SliderWidth = 180.0f;
     public static readonly Color Muted = new(0.72f, 0.74f, 0.78f);
@@ -25,6 +27,49 @@ public static class Widgets
         {
             label.AddThemeColorOverride("font_color", color.Value);
         }
+        return label;
+    }
+
+    /// <summary>A text of several lines, as wide as its column.</summary>
+    public static Label Paragraph(string text, int fontSize = 0, Color? color = null)
+    {
+        Label label = Text(text, fontSize, color);
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        return label.Expand();
+    }
+
+    /// <summary>A box that is filled when it's done, and a text beside it.</summary>
+    /// <param name="progress">On the right, such as "2/3".</param>
+    public static HBoxContainer CheckLine(string text, bool isDone, string progress = "")
+    {
+        Panel box = new()
+        {
+            ThemeTypeVariation = isDone ? "CheckedBox" : "EmptyBox",
+            CustomMinimumSize = new Vector2(CheckBoxSize, CheckBoxSize),
+            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        return new HBoxContainer().Row(
+            box,
+            Paragraph(text, SmallFontSize, isDone ? Good : Colors.White),
+            Text(progress, SmallFontSize, Muted));
+    }
+
+    /// <summary>"1 villager", "2 villagers".</summary>
+    public static string Count(int count, string noun) => count == 1 ? $"1 {noun}" : $"{Format(count)} {noun}s";
+
+    public static string FormatToxels(int toxels) => $"{Format(toxels)} Toxels";
+
+    /// <summary>"1,000", whatever the computer's language: the texts are in English.</summary>
+    private static string Format(int number) => number.ToString("N0", CultureInfo.InvariantCulture);
+
+    /// <summary>Text over the game, without a panel behind it: readable on any background.</summary>
+    public static Label Caption(string text, Color? color = null)
+    {
+        Label label = Text(text, color: color);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        label.AddThemeColorOverride("font_outline_color", new Color(0.0f, 0.0f, 0.0f, 0.8f));
+        label.AddThemeConstantOverride("outline_size", 6);
         return label;
     }
 
