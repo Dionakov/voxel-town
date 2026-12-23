@@ -10,6 +10,7 @@ static var stone_chunk: ChunkData = ChunkData.filled_with(BlockRegistry.STONE_ID
 
 var _shape: TerrainShape
 var _nodes: NodePlacer
+var _landmarks: LandmarkPlacer
 var _ground_patches: GroundPatchPlacer
 var _trees: TreePlacer
 var _ground_plants: GroundPlantPlacer
@@ -22,6 +23,7 @@ func _init(noise_seed: int) -> void:
 	_clay_noise.seed = noise_seed - 3
 	_clay_noise.frequency = 0.05
 	_nodes = NodePlacer.new(noise_seed, _shape)
+	_landmarks = LandmarkPlacer.new(noise_seed, _shape, _nodes)
 	_ground_patches = GroundPatchPlacer.new(noise_seed)
 	_trees = TreePlacer.new(noise_seed, _shape)
 	_ground_plants = GroundPlantPlacer.new(noise_seed)
@@ -44,7 +46,7 @@ func find_nearest_node_anchor(block_x: int, block_z: int) -> Vector3i:
 func generate(chunk_position: Vector3i) -> ChunkData:
 	var chunk_start: Vector3i = chunk_position * ChunkData.CHUNK_SIZE
 	var plan: ColumnPlan = _plans.get_plan(Vector2i(chunk_start.x, chunk_start.z))
-	var highest_block: int = maxi(plan.max_height, Terrain.WATER_LEVEL) + TreePlacer.MAX_HEIGHT
+	var highest_block: int = maxi(maxi(plan.max_height, Terrain.WATER_LEVEL) + TreePlacer.MAX_HEIGHT, plan.highest_landmark_block)
 	if chunk_start.y > highest_block + ChunkData.PAD_SIZE:
 		return empty_chunk
 	if chunk_start.y + ChunkData.CHUNK_SIZE < _get_lowest_non_stone(plan):
@@ -55,6 +57,7 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 	# the spots trees and nodes left.
 	var node_anchors: Array[Vector3i] = _nodes.draw_and_get_anchors_in_chunk(canvas, chunk_start, plan.nodes)
 	_ground_patches.draw(canvas, chunk_start.y, plan)
+	_landmarks.draw(canvas, chunk_start, plan)
 	_trees.draw(canvas, chunk_start, plan.trees)
 	_ground_plants.draw(canvas, chunk_start.y, plan)
 	return canvas.to_chunk_data(node_anchors)
@@ -62,8 +65,9 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 func _plan_column(column_start: Vector2i) -> ColumnPlan:
 	var plan: ColumnPlan = ColumnPlan.new(column_start, _shape)
 	plan.nodes = _nodes.plan_nodes_near_chunk(column_start, TreePlacer.REACH + TreePlacer.NODE_CLEARANCE)
+	_landmarks.add_landmarks_to(plan)
 	plan.ground_patches = _ground_patches.plan_patches(plan)
-	plan.trees = _trees.plan_trees_near_chunk(column_start, plan.nodes)
+	plan.trees = _trees.plan_trees_near_chunk(column_start, plan.nodes, plan.landmarks)
 	plan.ground_plants = _ground_plants.plan_plants(plan)
 	_forage.add_patches_to(plan)
 	return plan
