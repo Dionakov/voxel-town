@@ -20,4 +20,7 @@ public partial class ItemDefinition : Resource
     public ToolStats? Tool { get; set; }
     [Export]
     public Mesh? Mesh { get; set; }
+
+    /// <summary>Shown as its block, in the hand and in the bag. Seeds place a block too, but look like seeds.</summary>
+    public bool LooksLikeBlock => Block != null && Block.Shape != BlockShape.Cross;
 }

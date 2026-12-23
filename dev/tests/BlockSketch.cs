@@ -1,0 +1,48 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>A few blocks to test rules on. Empty at first, and loaded everywhere.</summary>
+public class BlockSketch : IBlockSpace
+{
+    public event Action<Vector3I>? BlockChanged;
+
+    private readonly Dictionary<Vector3I, BlockId> _blocks = [];
+
+    public bool IsEverythingLoaded { get; set; } = true;
+
+    public BlockId GetBlock(Vector3I blockPosition) => _blocks.GetValueOrDefault(blockPosition, BlockId.Air);
+
+    public string GetKey(Vector3I blockPosition) => BlockRegistry.GetType(GetBlock(blockPosition)).Key;
+
+    public bool SetBlock(Vector3I blockPosition, BlockId blockId)
+    {
+        _blocks[blockPosition] = blockId;
+        BlockChanged?.Invoke(blockPosition);
+        return true;
+    }
+
+    public void Set(Vector3I blockPosition, string key) => SetBlock(blockPosition, BlockRegistry.GetByKey(key).Id);
+
+    /// <summary>Every block of a box, both corners included.</summary>
+    public void Fill(Vector3I first, Vector3I last, string key)
+    {
+        foreach (Vector3I cell in ListBox(first, last))
+        {
+            Set(cell, key);
+        }
+    }
+
+    public bool RemoveBlock(Vector3I blockPosition) => SetBlock(blockPosition, BlockId.Air);
+
+    public bool IsLoaded(Vector3I blockPosition) => IsEverythingLoaded;
+
+    public static IEnumerable<Vector3I> ListBox(Vector3I first, Vector3I last) =>
+        from x in Enumerable.Range(first.X, last.X - first.X + 1)
+        from y in Enumerable.Range(first.Y, last.Y - first.Y + 1)
+        from z in Enumerable.Range(first.Z, last.Z - first.Z + 1)
+        select new Vector3I(x, y, z);
+}

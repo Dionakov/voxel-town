@@ -148,7 +148,7 @@ public partial class BlockInteractor : Node
             return;
 
         Vector3I target = PlaceRules.ChoosePosition(hit, World.GetBlock);
-        if (Player.OverlapsBlock(target) || _villagers.OverlapsBlock(target))
+        if (!PlaceRules.CanStandThere(item.Block, target, World.GetBlock) || Player.OverlapsBlock(target) || _villagers.OverlapsBlock(target))
             return;
         if (World.SetBlock(target, item.Block.Id))
         {

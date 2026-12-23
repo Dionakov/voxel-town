@@ -50,6 +50,24 @@ public partial class BlockType : Resource
     [Export]
     public TreeLoot? TreeLoot { get; set; }
     [Export]
+    public GroundKind Ground { get; set; }
+    /// <summary>Can only be placed on soil.</summary>
+    [Export]
+    public bool NeedsSoil { get; set; }
+
+    [ExportGroup("Growing")]
+    /// <summary>0 for a block that doesn't grow.</summary>
+    [Export]
+    public double GrowSeconds { get; set; }
+    /// <summary>The key of a block: two blocks that grow into each other can't load each other.</summary>
+    [Export]
+    public StringName GrowsInto { get; set; } = "";
+    /// <summary>Instead of GrowsInto.</summary>
+    [Export]
+    public TreeSpecies? GrowsIntoTree { get; set; }
+
+    [ExportGroup("Breaking")]
+    [Export]
     public ToolKind ToolKind { get; set; }
     [Export]
     public bool NeedsTool { get; set; }
@@ -67,6 +85,16 @@ public partial class BlockType : Resource
     public bool IsReplaceable { get; set; }
 
     public double GetHardness() => ResourceNode != null ? ResourceNode.Hardness() : Hardness;
+}
+
+public enum GroundKind
+{
+    // Built or dug: stone, planks...
+    None,
+    // Not a floor for a home, and nothing grows on it: sand, gravel...
+    Bare,
+    // Not a floor either, but seeds grow on it: dirt, grass...
+    Soil,
 }
 
 public enum BlockShape

@@ -14,7 +14,7 @@ namespace VoxelTown;
 /// SetFocusDirection().
 /// </summary>
 [GlobalClass]
-public partial class World : Node3D
+public partial class World : Node3D, IBlockSpace
 {
     /// <summary>In chunks. Covers Terrain.MAX_SURFACE_HEIGHT plus a tree on top.</summary>
     public const int WorldHeight = 9;

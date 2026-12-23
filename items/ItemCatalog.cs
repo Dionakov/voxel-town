@@ -47,8 +47,8 @@ public class ItemCatalog
 
     private static Mesh? MeshItem(ItemDefinition item)
     {
-        if (item.Block != null)
-            return BlockMesher.MeshBlock(item.Block);
+        if (item.LooksLikeBlock)
+            return BlockMesher.MeshBlock(item.Block!);
         return item.Icon != null ? SpriteMesher.MeshTexture(item.Icon) : null;
     }
 
