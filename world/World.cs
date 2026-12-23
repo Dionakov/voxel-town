@@ -131,6 +131,15 @@ public partial class World : Node3D, IBlockSpace
         _streamer.ContinueScan(1 << 62);
     }
 
+    /// <summary>LoadRadius, while playing.</summary>
+    public void ChangeLoadRadius(int loadRadius)
+    {
+        if (loadRadius == LoadRadius)
+            return;
+        LoadRadius = loadRadius;
+        _streamer.Resize(LoadRadius, LoadRadius + UnloadRadiusDelta);
+    }
+
     public void SetFocusChunk(Vector3I chunkPosition)
     {
         _focusChunk = chunkPosition;

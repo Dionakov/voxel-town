@@ -15,7 +15,7 @@ public class ChunkStreamer
     private readonly ChunkQueue _queue;
     private readonly TerrainGenerator _generator;
     private readonly int _worldHeight;
-    private readonly int _unloadRadius;
+    private int _unloadRadius;
 
     private Vector3I _center;
     private bool _isStarted;
@@ -25,10 +25,10 @@ public class ChunkStreamer
     /// </summary>
     private List<Vector2I> _viewColumnOffsets = [];
     private readonly Dictionary<int, List<Vector2I>> _viewColumnOffsetsPerSector = [];
-    private readonly List<Vector2I> _unsortedViewColumnOffsets = [];
+    private List<Vector2I> _unsortedViewColumnOffsets = [];
     private readonly double _lookWeight;
     private int _sector;
-    private readonly List<Vector2I> _unloadColumnOffsets = [];
+    private List<Vector2I> _unloadColumnOffsets = [];
     /// <summary>Progress of the scan of the view circle: next column offset index, -1 when done.</summary>
     private int _scanIndex = -1;
     private List<int> _scanLayers = [];
@@ -44,11 +44,17 @@ public class ChunkStreamer
         _queue = queue;
         _generator = generator;
         _worldHeight = worldHeight;
-        _unloadRadius = unloadRadius;
         _lookWeight = lookWeight;
-        _unsortedViewColumnOffsets = GetColumnOffsetsInCircle(loadRadius);
-        _viewColumnOffsets = GetViewColumnOffsets(_sector);
+        SetRadii(loadRadius, unloadRadius);
+    }
+
+    private void SetRadii(int loadRadius, int unloadRadius)
+    {
+        _unloadRadius = unloadRadius;
         _unloadColumnOffsets = GetColumnOffsetsInCircle(unloadRadius);
+        _unsortedViewColumnOffsets = GetColumnOffsetsInCircle(loadRadius);
+        _viewColumnOffsetsPerSector.Clear();
+        _viewColumnOffsets = GetViewColumnOffsets(_sector);
     }
 
     public Vector3I GetCenter() => _center;
@@ -90,8 +96,17 @@ public class ChunkStreamer
     /// </summary>
     public void MoveTo(Vector3I newCenter)
     {
-        UnloadRing(_center, newCenter);
+        Unload(_unloadColumnOffsets, _center, newCenter);
         _center = newCenter;
+        BeginScan();
+    }
+
+    /// <summary>Call after Start().</summary>
+    public void Resize(int loadRadius, int unloadRadius)
+    {
+        List<Vector2I> oldOffsets = _unloadColumnOffsets;
+        SetRadii(loadRadius, unloadRadius);
+        Unload(oldOffsets, _center, _center);
         BeginScan();
     }
 
@@ -139,14 +154,14 @@ public class ChunkStreamer
     }
 
     /// <summary>
-    /// Unloads the columns that were in the old unload circle but aren't in the new one.
+    /// Unloads the columns that were in the old unload circle but aren't in the current one.
     /// Every entry is inside the old circle, so this ring is all there is to remove.
     /// </summary>
-    private void UnloadRing(Vector3I oldCenter, Vector3I newCenter)
+    private void Unload(IReadOnlyList<Vector2I> oldOffsets, Vector3I oldCenter, Vector3I newCenter)
     {
         int unloadRadiusSquared = _unloadRadius * _unloadRadius;
         Vector2I newCenterColumn = new Vector2I(newCenter.X, newCenter.Z);
-        foreach (Vector2I offset in _unloadColumnOffsets)
+        foreach (Vector2I offset in oldOffsets)
         {
             Vector2I column = new Vector2I(oldCenter.X + offset.X, oldCenter.Z + offset.Y);
             if ((column - newCenterColumn).LengthSquared() <= unloadRadiusSquared)
