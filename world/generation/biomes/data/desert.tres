@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://world/generation/features/trees/cactus.tres" id="cactus"]
 [ext_resource type="Script" path="res://blocks/block_type.gd" id="bt"]
 [ext_resource type="Resource" path="res://blocks/data/dead_bush.tres" id="bush"]
+[ext_resource type="Resource" path="res://blocks/data/limestone_block.tres" id="patch"]
 
 [sub_resource type="Curve" id="Curve_h68sp"]
 _limits = [64.0, 80.0, 0.1, 1.0]
@@ -27,6 +28,8 @@ name = "Desert"
 height_curve = SubResource("Curve_h68sp")
 edge_height = null
 surface_block = ExtResource("1_hu2ys")
+patch_block = ExtResource("patch")
+patch_threshold = 0.45
 below_block = ExtResource("1_hu2ys")
 below_block_layers = 2
 tree_density = 0.12
