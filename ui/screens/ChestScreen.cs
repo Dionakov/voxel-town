@@ -20,7 +20,7 @@ public partial class ChestScreen : PanelScreen
         _chests = chests;
         _inventory = inventory;
         HBoxContainer columns = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
-        columns.Row(CreateScroll(_bagItems), new VSeparator(), CreateScroll(_chestItems));
+        columns.Row(Widgets.Scroll(_bagItems), new VSeparator(), Widgets.Scroll(_chestItems));
         Content.AddChild(columns);
     }
 
@@ -42,13 +42,6 @@ public partial class ChestScreen : PanelScreen
         _bagItems.Row([Widgets.Text("In your bag", color: Widgets.Muted), .. ListBag().Select(item => CreateRow(item, _inventory.CountOf(item), "Put", count => Put(chest, item, count)))]);
         _chestItems.Clear();
         _chestItems.Row([Widgets.Text("In the chest", color: Widgets.Muted), .. chest.Counts.OrderBy(entry => entry.Key.DisplayName).Select(entry => CreateRow(entry.Key, entry.Value, "Take", count => Take(chest, entry.Key, count)))]);
-    }
-
-    private static ScrollContainer CreateScroll(VBoxContainer content)
-    {
-        ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        scroll.AddChild(content.Expand());
-        return scroll.Expand();
     }
 
     private IEnumerable<ItemDefinition> ListBag() => _inventory.ListItems().Where(item => item.Tool == null);

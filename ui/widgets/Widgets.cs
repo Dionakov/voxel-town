@@ -42,6 +42,14 @@ public static class Widgets
         SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
     };
 
+    /// <summary>Takes the width it gets, and scrolls when the content is too tall.</summary>
+    public static ScrollContainer Scroll(Control content)
+    {
+        ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        scroll.AddChild(content.Expand());
+        return scroll.Expand();
+    }
+
     /// <summary>Children one after another, with a few pixels between them.</summary>
     public static T Row<T>(this T container, params Control[] children) where T : BoxContainer
     {
