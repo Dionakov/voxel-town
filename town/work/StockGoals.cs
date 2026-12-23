@@ -15,18 +15,19 @@ public class StockGoals
     private readonly IReadOnlyList<WorkTask> _allTasks;
     private readonly Dictionary<string, int> _goals;
 
+    /// <summary>Nobody makes what the player can't make yet.</summary>
+    public Func<Recipe, bool> IsRecipeUnlocked { get; set; } = _ => true;
     /// <summary>The tasks whose goal the player chooses.</summary>
-    public IReadOnlyList<WorkTask> Tasks { get; }
+    public IReadOnlyList<WorkTask> Tasks => _allTasks.Where(task => !task.IsOnlyForSites && task.IsUnlocked(IsRecipeUnlocked)).ToList();
     /// <summary>What the player can choose for a villager: the special jobs, then the trades in the order of their tasks.</summary>
-    public IReadOnlyList<string> Jobs { get; }
+    public IReadOnlyList<string> Jobs =>
+        [VoxelTown.Jobs.None, VoxelTown.Jobs.Any, VoxelTown.Jobs.Builder, .. Tasks.Select(task => task.Job).Distinct()];
 
     public StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog items)
     {
         _allTasks = tasks.OrderBy(task => task.Order).ToList();
-        Tasks = _allTasks.Where(task => !task.IsOnlyForSites).ToList();
         _chests = chests;
         _items = items;
-        Jobs = [VoxelTown.Jobs.None, VoxelTown.Jobs.Any, VoxelTown.Jobs.Builder, .. Tasks.Select(task => task.Job).Distinct()];
         _goals = _allTasks.ToDictionary(task => task.Id, task => task.DefaultGoal);
     }
 
@@ -44,6 +45,7 @@ public class StockGoals
     public List<WorkTask> ListTasksToDo(string job, IReadOnlyDictionary<ItemDefinition, int> missing) =>
         (from task in _allTasks
          where job == VoxelTown.Jobs.Any || task.Job == job
+         where task.IsUnlocked(IsRecipeUnlocked)
          let stock = CountStock(task)
          let wanted = GetGoal(task) + task.OutputItemIds.Sum(itemId => missing.GetValueOrDefault(_items.Get(itemId)))
          where stock < wanted
@@ -59,7 +61,7 @@ public class StockGoals
 
     public void Restore(GoalsState state)
     {
-        foreach (WorkTask task in Tasks)
+        foreach (WorkTask task in _allTasks.Where(task => !task.IsOnlyForSites))
         {
             SetGoal(task, state.Goals.GetValueOrDefault(task.Id, task.DefaultGoal));
         }

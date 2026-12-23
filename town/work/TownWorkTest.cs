@@ -167,6 +167,16 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void NobodyMakesWhatIsNotUnlockedYet()
+    {
+        AssertThat(_town.Town.Goals.Jobs.Contains("Smith")).IsTrue();
+        _town.Town.Goals.IsRecipeUnlocked = recipe => recipe.OutputItemId == "planks";
+        AssertThat(_town.Town.Goals.Jobs.Contains("Smith")).IsFalse();
+        AssertThat(_town.Town.Goals.Tasks.Any(task => task.Id == "planks")).IsTrue();
+        AssertThat(_town.Town.Goals.ListTasksToDo("Smith", new Dictionary<ItemDefinition, int>())).IsEmpty();
+    }
+
+    [TestCase]
     public void SaysWhyThereIsNothingToDo()
     {
         Villager woodcutter = _town.AddWorker("Woodcutter");

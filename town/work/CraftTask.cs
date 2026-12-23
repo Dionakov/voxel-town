@@ -17,6 +17,8 @@ public partial class CraftTask : WorkTask
     [Export]
     public Recipe[] Recipes { get; set; } = [];
 
+    public override bool IsUnlocked(Func<Recipe, bool> isRecipeUnlocked) => Recipes.Any(isRecipeUnlocked);
+
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest)
     {
         if (work.FindStation(worker, Station) is not Vector3I station)

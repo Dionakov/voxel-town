@@ -143,6 +143,7 @@ public partial class Main : Node3D
         _town = new Town(edits, World, grid, isOccupied, villagers, items, traits, peopleMaker);
         World.BlockChanged += _town.OnBlockChanged;
         _progression = new Progression(Progression.LoadStages(), _town.CountFor);
+        _town.Goals.IsRecipeUnlocked = _progression.IsUnlocked;
         _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers, _growth, _town, _progression, _designs) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
