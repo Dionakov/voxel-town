@@ -58,13 +58,13 @@ public partial class ChunkPresenter : Node3D
             job.Discard();
             return;
         }
-        switch (job.Type)
+        switch (job)
         {
-            case ChunkJobType.GenerateAndMesh:
-                OnChunkLoaded(job);
+            case ChunkJob.GenerateAndMesh generated:
+                OnChunkLoaded(generated);
                 break;
-            case ChunkJobType.Mesh:
-                OnChunkRemeshed(job);
+            case ChunkJob.Mesh remeshed:
+                OnChunkRemeshed(remeshed);
                 break;
         }
     }
@@ -74,7 +74,7 @@ public partial class ChunkPresenter : Node3D
     /// padding since (it was generating, SetBlock() marked it), apply the store again and re-mesh:
     /// the mesh shown until then is the job's.
     /// </summary>
-    private void OnChunkLoaded(ChunkJob job)
+    private void OnChunkLoaded(ChunkJob.GenerateAndMesh job)
     {
         ChunkEntry entry = job.Chunk;
         entry.Loaded(job.ResultData, BuildNode(entry, job.ResultSurfaces, job.ResultData));
@@ -86,7 +86,7 @@ public partial class ChunkPresenter : Node3D
     }
 
     /// <summary>Every edit queues its own job, so only the newest result matters.</summary>
-    private void OnChunkRemeshed(ChunkJob job)
+    private void OnChunkRemeshed(ChunkJob.Mesh job)
     {
         ChunkEntry entry = job.Chunk;
         if (job.DataVersion <= entry.MeshedVersion)

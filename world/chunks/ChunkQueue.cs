@@ -16,28 +16,29 @@ public class ChunkQueue
     public event Action<Dictionary<ChunkJobType, double>, Dictionary<ChunkJobType, double>> JobStats;
 
     /// <summary>About 2 per worker, so a worker never waits for the next frame's top-up. Keeps 2 cores for main + render.</summary>
-    public int MaxJobsInFlight { get; set; } = Mathf.Max(2, (OS.GetProcessorCount() - 2) * 2);
+    private static readonly int MaxJobsInFlight = Mathf.Max(2, (OS.GetProcessorCount() - 2) * 2);
     /// <summary>Off: jobs run on the main thread, in GetCompleted(). Same code, no threads: if a bug goes away, it's a race.</summary>
     public bool UseThreads { get; set; } = true;
     /// <summary>Without threads: main-thread time spent running jobs per frame.</summary>
-    public int MainThreadBudgetUsec { get; set; } = 8000;
+    private const int MainThreadBudgetUsec = 8000;
     public int ArtificialDelayMs { get; set; }
 
     /// <summary>
     /// Waiting jobs, nearest first. May contain jobs already started or cancelled: they're skipped
     /// when popped, which is cheaper than removing them from a long array.
     /// </summary>
-    public List<ChunkJob> PendingJobs { get; set; } = [];
+    private List<ChunkJob> _pendingJobs = [];
     /// <summary>Edits, without threads (with threads they start immediately).</summary>
     private readonly List<ChunkJob> _highPriorityPending = [];
-    public List<ChunkJob> RunningJobs { get; set; } = [];
+    private List<ChunkJob> _runningJobs = [];
     private double _statsWindowLeftSeconds = StatsWindowSeconds;
     private readonly List<ChunkJob> _completedInWindow = [];
 
     public void GenerateAndMeshChunk(ChunkEntry chunk, TerrainGenerator terrainGenerator, Dictionary<Vector3I, Dictionary<int, int>> editsAround)
     {
-        chunk.State = ChunkState.Generating;
-        QueueJob(chunk, new ChunkJob.GenerateAndMesh(terrainGenerator, editsAround));
+        ChunkJob job = new ChunkJob.GenerateAndMesh(chunk, terrainGenerator, editsAround) { ArtificialDelayMs = ArtificialDelayMs };
+        chunk.QueuedJob = job;
+        _pendingJobs.Add(job);
     }
 
     /// <summary>
@@ -47,12 +48,21 @@ public class ChunkQueue
     /// </summary>
     public void RemeshChunk(ChunkEntry chunk)
     {
-        QueueJob(chunk, new ChunkJob.MeshNode(chunk.Data, chunk.Version), true);
+        ChunkJob job = new ChunkJob.Mesh(chunk) { IsHighPriority = true, ArtificialDelayMs = ArtificialDelayMs };
+        // Edits must feel instant: don't wait for a free slot.
+        if (UseThreads)
+        {
+            StartJob(job);
+        }
+        else
+        {
+            _highPriorityPending.Add(job);
+        }
     }
 
-    public int GetPendingCount() => PendingJobs.Count + _highPriorityPending.Count;
+    public int GetPendingCount() => _pendingJobs.Count + _highPriorityPending.Count;
 
-    public int GetRunningCount() => RunningJobs.Count;
+    public int GetRunningCount() => _runningJobs.Count;
 
     /// <summary>
     /// Replaces the waiting jobs with orderedJobs (nearest first, from the World's scan of the
@@ -62,19 +72,19 @@ public class ChunkQueue
     /// </summary>
     public void ReplacePending(List<ChunkJob> orderedJobs)
     {
-        PendingJobs = orderedJobs;
+        _pendingJobs = orderedJobs;
     }
 
     /// <summary>Call before freeing the World: running tasks still use the jobs' objects.</summary>
     public void WaitForAll()
     {
-        foreach (ChunkJob job in RunningJobs)
+        foreach (ChunkJob job in _runningJobs)
         {
             WorkerThreadPool.WaitForTaskCompletion(job.TaskId);
             job.Discard();
         }
-        RunningJobs.Clear();
-        PendingJobs.Clear();
+        _runningJobs.Clear();
+        _pendingJobs.Clear();
         _highPriorityPending.Clear();
     }
 
@@ -86,9 +96,9 @@ public class ChunkQueue
             if (!job.IsCancelled())
                 return job;
         }
-        while (PendingJobs.Count > 0)
+        while (_pendingJobs.Count > 0)
         {
-            ChunkJob job = PendingJobs.PopFront();
+            ChunkJob job = _pendingJobs.PopFront();
             if (!job.IsStarted && !job.IsCancelled())
                 return job;
         }
@@ -104,42 +114,16 @@ public class ChunkQueue
         }
     }
 
-    private void QueueJob(ChunkEntry chunk, ChunkJob job, bool highPriority = false)
-    {
-        job.Chunk = chunk;
-        job.ChunkPosition = chunk.Position;
-        job.IsHighPriority = highPriority;
-        job.ArtificialDelayMs = ArtificialDelayMs;
-
-        if (highPriority)
-        {
-            // Edits must feel instant: don't wait for a free slot.
-            if (UseThreads)
-            {
-                StartJob(job);
-            }
-            else
-            {
-                _highPriorityPending.Add(job);
-            }
-        }
-        else
-        {
-            chunk.QueuedJob = job;
-            PendingJobs.Add(job);
-        }
-    }
-
     private void StartJob(ChunkJob job)
     {
         MarkStarted(job);
         job.TaskId = (int)WorkerThreadPool.AddTask(Callable.From(job.MeasureRun), job.IsHighPriority, "Chunk job");
-        RunningJobs.Add(job);
+        _runningJobs.Add(job);
     }
 
     private void StartJobs()
     {
-        while (RunningJobs.Count < MaxJobsInFlight)
+        while (_runningJobs.Count < MaxJobsInFlight)
         {
             ChunkJob job = PopNextJob();
             if (job == null)
@@ -157,7 +141,7 @@ public class ChunkQueue
         {
             // Rebuilt instead of erase() while iterating, which skips the element after each removal.
             List<ChunkJob> stillRunning = [];
-            foreach (ChunkJob job in RunningJobs)
+            foreach (ChunkJob job in _runningJobs)
             {
                 if (WorkerThreadPool.IsTaskCompleted(job.TaskId))
                 {
@@ -170,7 +154,7 @@ public class ChunkQueue
                     stillRunning.Add(job);
                 }
             }
-            RunningJobs = stillRunning;
+            _runningJobs = stillRunning;
             StartJobs();
         }
         else
