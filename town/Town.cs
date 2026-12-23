@@ -19,6 +19,8 @@ public class Town
     public Trade Trade { get; }
     public Recruiter Recruiter { get; }
     public Arrivals Arrivals { get; }
+    public Rails Rails { get; }
+    public Minecarts Minecarts { get; }
 
     private readonly Villagers _villagers;
     private readonly ItemCatalog _items;
@@ -34,6 +36,8 @@ public class Town
         Machines = new Machines(Machines.LoadTypes(), Fixtures, blocks);
         Sites = new ConstructionSites(blocks, items);
         Chests = new Chests(Fixtures, items);
+        Rails = new Rails(Fixtures, Chests);
+        Minecarts = new Minecarts(Fixtures, Rails, Chests, items);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
         Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
@@ -44,7 +48,7 @@ public class Town
         Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker);
     }
 
-    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState());
+    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState());
 
     /// <summary>Call once, after the villagers are back.</summary>
     /// <param name="state">Null for a new town.</param>
@@ -74,6 +78,10 @@ public class Town
         {
             Arrivals.Restore(state.Arrivals);
         }
+        if (state?.Minecarts != null)
+        {
+            Minecarts.Restore(state.Minecarts);
+        }
         Trade.FillForHire(_villagers.All.Select(villager => villager.Person.Name));
     }
 
@@ -101,8 +109,12 @@ public class Town
     };
 
     /// <summary>Null if that block can be broken.</summary>
-    public string? ExplainProtection(Vector3I position) =>
-        Chests.Find(position) is { IsEmpty: false } ? "Empty the chest before you break it" : null;
+    public string? ExplainProtection(Vector3I position)
+    {
+        if (Chests.Find(position) is { IsEmpty: false })
+            return "Empty the chest before you break it";
+        return Minecarts.Find(position) is { Load.IsEmpty: false } ? "Wait until the minecart has unloaded" : null;
+    }
 
     public void Tick(double delta)
     {
@@ -110,5 +122,6 @@ public class Town
         Production.Tick(delta);
         Arrivals.Tick(delta);
         Crews.Tick(delta);
+        Minecarts.Tick(delta);
     }
 }
