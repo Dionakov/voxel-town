@@ -48,6 +48,18 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
         }
     }
 
+    /// <summary>The valid building whose room holds this cell. Null if there's none.</summary>
+    public Building? FindAround(Vector3I inside)
+    {
+        if (Room.Find(inside, blocks.GetBlock) is not Room room)
+            return null;
+        return room.Cells
+            .Select(cell => (Cell: cell, Report: Inspect(cell, GetType(cell).Key)))
+            .Where(found => found.Report is { IsValid: true })
+            .Select(found => new Building(found.Report!.Type, found.Cell, room))
+            .FirstOrDefault();
+    }
+
     private List<BuildingRule> ListRules(BuildingType type, Room? room)
     {
         List<BuildingRule> rules =
