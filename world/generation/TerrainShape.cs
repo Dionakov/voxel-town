@@ -160,7 +160,7 @@ public class TerrainShape
     {
         if (!IsGoodDryGround(0, 0))
             return false;
-        Dictionary<BiomeDefinition, bool> nearbyBiomes = [];
+        HashSet<BiomeDefinition> nearbyBiomes = [];
         for (int step = 0; step < 8; step++)
         {
             Vector2 direction = Vector2.FromAngle((float)(step * Math.Tau / 8.0));
@@ -168,9 +168,9 @@ public class TerrainShape
             if (!IsGoodDryGround(close.X, close.Y))
                 return false;
             Vector2I far = (Vector2I)(direction * Terrain.StartVarietyRadius);
-            nearbyBiomes[GetBiome(far.X, far.Y)] = true;
+            nearbyBiomes.Add(GetBiome(far.X, far.Y));
         }
-        bool hasWoodNearby = nearbyBiomes.Keys.Any(biome => biome.TreeDensity >= Terrain.WoodedTreeDensity);
+        bool hasWoodNearby = nearbyBiomes.Any(biome => biome.TreeDensity >= Terrain.WoodedTreeDensity);
         bool hasVarietyNearby = nearbyBiomes.Count >= Mathf.Min(Terrain.MinBiomesNearStart, _biomeCount);
         return hasWoodNearby && hasVarietyNearby;
     }
