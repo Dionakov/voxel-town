@@ -6,26 +6,24 @@ namespace VoxelTown;
 /// <summary>The work, the crews, the people and the buildings of the town, one tab each.</summary>
 public partial class TownScreen : PanelScreen
 {
-    private readonly Villagers _villagers;
-    private readonly Trade _trade;
+    private readonly Town _town;
     private readonly TabContainer _tabs = new() { SizeFlagsVertical = SizeFlags.ExpandFill, TabFocusMode = FocusModeEnum.None };
 
     protected override string ToggleAction => "toggle_town";
 
-    public TownScreen(Town town, Villagers villagers, ItemCatalog items, Func<Vector3> getPlayerPosition, VillagerScreen villagerScreen, BuildingScreen buildingScreen)
+    public TownScreen(Town town, ItemCatalog items, Func<Vector3> getPlayerPosition, VillagerScreen villagerScreen, BuildingScreen buildingScreen)
         : base(new Vector2(1060.0f, 580.0f))
     {
-        _villagers = villagers;
-        _trade = town.Trade;
-        Workforce workforce = new(villagers);
+        _town = town;
+        Workforce workforce = new(town.Villagers);
         WorkTab work = new(town.Goals, town.Production, workforce, items);
         CrewsTab crews = new(town.Crews, workforce);
-        PeopleTab people = new(villagers, town.Goals, town.Crews, villager =>
+        PeopleTab people = new(town.Villagers, town.Goals, town.Crews, villager =>
         {
             villagerScreen.Choose(villager);
             villagerScreen.OpenOver(this);
         });
-        BuildingsTab buildings = new(town.Buildings, town.Workshops, villagers, getPlayerPosition, (position, specialBlock) =>
+        BuildingsTab buildings = new(town.Buildings, town.Workshops, town.Villagers, getPlayerPosition, (position, specialBlock) =>
         {
             buildingScreen.Choose(position, specialBlock);
             buildingScreen.OpenOver(this);
@@ -40,7 +38,7 @@ public partial class TownScreen : PanelScreen
 
     protected override void Refresh()
     {
-        Title = $"Town  -  {Widgets.Count(_villagers.Count, "villager")}, {Widgets.FormatToxels(_trade.Toxels)}";
+        Title = $"Town  -  {Widgets.Count(_town.Villagers.Count, "villager")}, {Widgets.FormatToxels(_town.Trade.Toxels)}";
         switch (_tabs.GetCurrentTabControl())
         {
             case WorkTab work:

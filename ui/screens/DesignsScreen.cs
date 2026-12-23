@@ -12,7 +12,6 @@ public partial class DesignsScreen : PanelScreen
 
     private readonly DesignBook _designs;
     private readonly Town _town;
-    private readonly Villagers _villagers;
     private readonly Inventory _inventory;
     private readonly ItemCatalog _items;
     private readonly Func<Building?> _findBuilding;
@@ -26,11 +25,10 @@ public partial class DesignsScreen : PanelScreen
     protected override string ToggleAction => "toggle_designs";
 
     /// <param name="findBuilding">The one the player means.</param>
-    public DesignsScreen(DesignBook designs, Town town, Villagers villagers, Inventory inventory, ItemCatalog items, Func<Building?> findBuilding) : base(new Vector2(1000.0f, 540.0f))
+    public DesignsScreen(DesignBook designs, Town town, Inventory inventory, ItemCatalog items, Func<Building?> findBuilding) : base(new Vector2(1000.0f, 540.0f))
     {
         _designs = designs;
         _town = town;
-        _villagers = villagers;
         _inventory = inventory;
         _items = items;
         _findBuilding = findBuilding;
@@ -101,7 +99,7 @@ public partial class DesignsScreen : PanelScreen
         {
             yield return Widgets.Text("None. Choose a design and place it.", Widgets.SmallFontSize);
         }
-        else if (_villagers.All.All(villager => villager.Worker.Job is not (Jobs.Builder or Jobs.Any)))
+        else if (_town.Villagers.All.All(villager => villager.Worker.Job is not (Jobs.Builder or Jobs.Any)))
         {
             yield return Wrapped($"Nobody builds yet. Press {KeyNames.Get("toggle_town")} and give somebody the job of builder.", Widgets.Bad);
         }
@@ -116,7 +114,7 @@ public partial class DesignsScreen : PanelScreen
         IReadOnlyDictionary<ItemDefinition, int> missing = _town.Sites.CountMissing([site]);
         int total = site.Design.CountBlocks().Values.Sum();
         string toBring = string.Join(", ", missing
-            .Select(entry => (Item: entry.Key, Count: entry.Value - _town.Chests.CountOf(entry.Key) - _villagers.All.Sum(villager => villager.Worker.Load.CountOf(entry.Key))))
+            .Select(entry => (Item: entry.Key, Count: entry.Value - _town.Chests.CountOf(entry.Key) - _town.Villagers.All.Sum(villager => villager.Worker.Load.CountOf(entry.Key))))
             .Where(entry => entry.Count > 0)
             .Select(entry => $"{entry.Count} {entry.Item.DisplayName.ToLower()}"));
         VBoxContainer texts = new();

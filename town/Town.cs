@@ -5,9 +5,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What people build and own: furniture, buildings, stock, trade. One object per town, so that there can be several.</summary>
+/// <summary>The people and what they build and own: furniture, buildings, stock, trade. One object per town, so that there can be several.</summary>
 public class Town
 {
+    public Villagers Villagers { get; }
     public Fixtures Fixtures { get; }
     public BuildingInspector Buildings { get; }
     public Machines Machines { get; }
@@ -27,14 +28,13 @@ public class Town
     public event Action<IReadOnlyDictionary<ItemDefinition, int>>? PlayerCameBack;
 
     private readonly DistantWork _distantWork;
-    private readonly Villagers _villagers;
     private readonly ItemCatalog _items;
 
     /// <param name="edits">Holds what was built before.</param>
     /// <param name="isOccupied">Somebody is there, so no block can be.</param>
     public Town(WorldEdits edits, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Villagers villagers, ItemCatalog items, Traits traits, PeopleMaker peopleMaker, Purse purse)
     {
-        _villagers = villagers;
+        Villagers = villagers;
         _items = items;
         Fixtures = new Fixtures(edits, blocks.GetBlock);
         Buildings = new BuildingInspector(BuildingInspector.LoadTypes(), Fixtures, blocks);
@@ -88,7 +88,7 @@ public class Town
         {
             Minecarts.Restore(state.Minecarts);
         }
-        Trade.FillForHire(_villagers.All.Select(villager => villager.Person.Name));
+        Trade.FillForHire(Villagers.All.Select(villager => villager.Person.Name));
     }
 
     public void OnBlockChanged(Vector3I position)
@@ -104,10 +104,10 @@ public class Town
         GoalKind.Fixture => Fixtures.Find(goal.Target).Count,
         GoalKind.Building => Buildings.ListValid(goal.Target).Count(),
         GoalKind.ComfortableBuilding => Buildings.ListComfortable(goal.Target).Count(),
-        GoalKind.Villagers => _villagers.Count,
-        GoalKind.VillagersWithJob => _villagers.All.Count(villager => villager.Worker.Job != Jobs.None),
-        GoalKind.VillagersWithTool => _villagers.All.Count(villager => villager.Worker.Tool != null),
-        GoalKind.VillagersWithCart => _villagers.All.Count(villager => villager.Worker.Cart != null),
+        GoalKind.Villagers => Villagers.Count,
+        GoalKind.VillagersWithJob => Villagers.All.Count(villager => villager.Worker.Job != Jobs.None),
+        GoalKind.VillagersWithTool => Villagers.All.Count(villager => villager.Worker.Tool != null),
+        GoalKind.VillagersWithCart => Villagers.All.Count(villager => villager.Worker.Cart != null),
         GoalKind.Foremen => Crews.CountForemen(),
         GoalKind.GoodsByMinecart => Minecarts.CarriedCount,
         GoalKind.Stock => Chests.CountOf(_items.Get(goal.Target)),
@@ -135,7 +135,7 @@ public class Town
     /// <summary>The last day of production is only forgotten while people work: far away, it is the rate to go on with.</summary>
     private void TickWork(double delta)
     {
-        if (_villagers.Count > 0 && !_villagers.IsAnybodyThere)
+        if (Villagers.Count > 0 && !Villagers.IsAnybodyThere)
         {
             _distantWork.Tick(delta);
             return;

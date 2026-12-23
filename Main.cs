@@ -145,7 +145,7 @@ public partial class Main : Node3D
         World.BlockChanged += _town.OnBlockChanged;
         _progression = new Progression(Progression.LoadStages(), _town.CountFor);
         _town.Goals.IsRecipeUnlocked = _progression.IsUnlocked;
-        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers, _growth, _town, _progression, _designs) { IsEnabled = !hasSave || state != null };
+        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _town, _progression, _designs) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
         _spawnPosition = generator.GetSpawnPosition(SpawnColumn);
@@ -170,9 +170,9 @@ public partial class Main : Node3D
         AddChild(new WaterWheels(_town.Fixtures, _town.Machines, World));
         AddChild(new RailsView(_town.Fixtures, _town.Rails));
         AddChild(new MinecartsView(_town.Fixtures, _town.Minecarts));
-        TownScreens screens = new(GetNode<Screens>("Screens"), _town, villagers, Player.Inventory, () => Player.Position, items, _progression);
+        TownScreens screens = new(GetNode<Screens>("Screens"), _town, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
-        Messages messages = AddHud(blockInteractor, villagers);
+        Messages messages = AddHud(blockInteractor);
         AddChild(new DebugTown(_purse, _progression, Player.Inventory, items, messages));
         AddChild(new DebugHome(World, Player, _town.Chests, items, messages));
         screens.Said += messages.Say;
@@ -182,11 +182,11 @@ public partial class Main : Node3D
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
         blockInteractor.ExplainProtection = _town.ExplainProtection;
         DesignPlacer placer = new(World, Player, blockInteractor, _town.Sites);
-        _ = new DesignScreens(GetNode<Screens>("Screens"), GetNode("HUD"), this, World, placer, _town, _designs, villagers, Player, items, messages.Say);
+        _ = new DesignScreens(GetNode<Screens>("Screens"), GetNode("HUD"), this, World, placer, _town, _designs, Player, items, messages.Say);
         World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
     }
 
-    private Messages AddHud(BlockInteractor blockInteractor, Villagers villagers)
+    private Messages AddHud(BlockInteractor blockInteractor)
     {
         CanvasLayer hud = GetNode<CanvasLayer>("HUD");
         Messages messages = new();
@@ -194,7 +194,7 @@ public partial class Main : Node3D
         hud.AddChild(messages);
         hud.AddChild(gains);
         hud.AddChild(new AimHintPanel(blockInteractor.GetAimHint));
-        hud.AddChild(new GoalsPanel(_progression, _town, villagers, _timeOfDay));
+        hud.AddChild(new GoalsPanel(_progression, _town, _timeOfDay));
         blockInteractor.Said += messages.Say;
         blockInteractor.Collected += gains.Show;
         _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");

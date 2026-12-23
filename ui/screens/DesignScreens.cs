@@ -10,12 +10,12 @@ public class DesignScreens
     private const double AimDistance = 40.0;
 
     /// <param name="world">Holds what is drawn among the blocks.</param>
-    public DesignScreens(Screens screens, Node hud, Node3D world, IBlockSpace blocks, DesignPlacer placer, Town town, DesignBook designs, Villagers villagers, Player player, ItemCatalog items, Action<string> say)
+    public DesignScreens(Screens screens, Node hud, Node3D world, IBlockSpace blocks, DesignPlacer placer, Town town, DesignBook designs, Player player, ItemCatalog items, Action<string> say)
     {
         BoxOutline outline = new();
         PlacingHint hint = new();
         SaveDesignScreen saveScreen = new(new DesignCopier(blocks, items), designs, outline, () => -player.Camera.GlobalBasis.Z);
-        DesignsScreen designsScreen = new(designs, town, villagers, player.Inventory, items, FindBuilding);
+        DesignsScreen designsScreen = new(designs, town, player.Inventory, items, FindBuilding);
         world.AddChild(outline);
         world.AddChild(new SiteGhosts(town.Sites, blocks.GetBlock));
         world.AddChild(placer);

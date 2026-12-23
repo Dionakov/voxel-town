@@ -24,7 +24,7 @@ public class TownScreens
     /// <summary>The player already had the question once, and may just want to trade.</summary>
     private IReadOnlyList<Person> _askedGroup = [];
 
-    public TownScreens(Screens screens, Town town, Villagers villagers, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items, Progression progression)
+    public TownScreens(Screens screens, Town town, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items, Progression progression)
     {
         _town = town;
         _buildingScreen = new BuildingScreen(town.Buildings, town.Workshops);
@@ -38,7 +38,7 @@ public class TownScreens
         screens.AddChild(_askScreen);
         town.PlayerCameBack += changes => Said?.Invoke(AwayReport.Describe(changes));
         town.Arrivals.GroupCame += () => Said?.Invoke($"{town.Arrivals.Group.Count} people want to live here. Answer them at the trade counter.");
-        screens.AddChild(new TownScreen(town, villagers, items, getPlayerPosition, _villagerScreen, _buildingScreen));
+        screens.AddChild(new TownScreen(town, items, getPlayerPosition, _villagerScreen, _buildingScreen));
 
         Crafter crafter = new(inventory, items, station => town.Fixtures.Find(station).Any(IsInReach));
         RecipeCatalog recipes = RecipeCatalog.Load();
