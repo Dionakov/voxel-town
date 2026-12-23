@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -20,16 +21,16 @@ public partial class Villagers : Node3D
 
     private readonly List<Villager> _villagers = [];
     private readonly SeededRandom _random = new(GD.Randi());
-    private World _world;
+    private Func<Vector3I, bool> _isLoaded;
     private WalkGrid _grid;
     private Pathfinder _pathfinder;
 
     /// <summary>Call once, before the first villager.</summary>
-    public void Setup(World world)
+    public void Setup(WalkGrid grid, Func<Vector3I, bool> isLoaded)
     {
-        _world = world;
-        _grid = new WalkGrid(world.IsSolid, world.IsWater);
-        _pathfinder = new Pathfinder(_grid);
+        _grid = grid;
+        _pathfinder = new Pathfinder(grid);
+        _isLoaded = isLoaded;
     }
 
     public void Add(Vector3I cell)
@@ -55,15 +56,17 @@ public partial class Villagers : Node3D
     public bool OverlapsBlock(Vector3I blockPosition) =>
         _villagers.Any(villager => villager.OverlapsBlock(blockPosition));
 
-    public override void _PhysicsProcess(double delta)
+    public override void _PhysicsProcess(double delta) => Tick(delta);
+
+    public void Tick(double delta)
     {
-        foreach (Villager villager in _villagers)
+        // Unloaded chunks read as air: wait for the ground to come back.
+        List<Villager> present = _villagers.Where(villager => _isLoaded(villager.Cell)).ToList();
+        // One search per tick at most: a crowd that gets an order would freeze the game for several frames.
+        present.Find(villager => villager.NeedsPath)?.FindPath();
+        foreach (Villager villager in present)
         {
-            // Unloaded chunks read as air: wait for the ground to come back.
-            if (_world.IsLoaded(villager.Cell))
-            {
-                villager.Tick(delta);
-            }
+            villager.Tick(delta);
         }
     }
 }

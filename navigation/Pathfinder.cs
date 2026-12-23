@@ -6,11 +6,11 @@ namespace VoxelTown;
 /// <summary>Finds the cheapest way between two cells, with the A* algorithm.</summary>
 public class Pathfinder(WalkGrid grid)
 {
-    /// <summary>Gives up after exploring this many cells: the way is too long, or there is none.</summary>
-    public const int MaxExplored = 4000;
+    /// <summary>In cells. Enough for most ways of about 50 blocks.</summary>
+    public const int DefaultMaxExplored = 4000;
 
-    /// <summary>The cells to walk through, without the start. Null if no way was found.</summary>
-    public IReadOnlyList<Vector3I> FindPath(Vector3I start, Vector3I goal)
+    /// <summary>The cells to walk through, without the start. Null if no way was found after exploring that many cells.</summary>
+    public IReadOnlyList<Vector3I> FindPath(Vector3I start, Vector3I goal, int maxExplored = DefaultMaxExplored)
     {
         if (!grid.CanStand(goal))
             return null;
@@ -20,7 +20,7 @@ public class Pathfinder(WalkGrid grid)
         PriorityQueue<Vector3I, float> frontier = new();
         frontier.Enqueue(start, EstimateCost(start, goal));
 
-        while (explored.Count < MaxExplored && frontier.TryDequeue(out Vector3I cell, out _))
+        while (explored.Count < maxExplored && frontier.TryDequeue(out Vector3I cell, out _))
         {
             if (cell == goal)
                 return BuildPath(previousCells, start, goal);

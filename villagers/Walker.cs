@@ -20,6 +20,8 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
     public Vector3I? Destination { get; private set; }
 
     public Vector3I Cell => WorldCoords.WorldToBlock(Position + Vector3.Up * Tolerance);
+    /// <summary>A search is slow, so the owner of a crowd decides when each one happens: see FindPath().</summary>
+    public bool NeedsPath => _path.Count == 0 && Destination != null && IsStanding;
     public bool IsStanding => grid.CanStand(Cell) && Position.Y - Cell.Y < Tolerance;
 
     private readonly Queue<Vector3I> _path = [];
@@ -27,11 +29,28 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
     private Vector3I _stepStart = startCell;
     private double _verticalSpeed;
 
-    /// <summary>The path is found once the walker stands somewhere. Without a way there, the destination is dropped.</summary>
     public void GoTo(Vector3I destination)
     {
         Destination = destination;
         _path.Clear();
+    }
+
+    /// <summary>Call when NeedsPath. Without a way there, the destination is dropped.</summary>
+    public void FindPath()
+    {
+        IReadOnlyList<Vector3I> path = pathfinder.FindPath(Cell, Destination.Value);
+        if (path == null)
+        {
+            Destination = null;
+            return;
+        }
+        // Back to the center of the cell first: the steps are only checked from center to center.
+        _stepStart = Cell;
+        _path.Enqueue(Cell);
+        foreach (Vector3I cell in path)
+        {
+            _path.Enqueue(cell);
+        }
     }
 
     public void Tick(double delta)
@@ -58,33 +77,12 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
         {
             _path.Clear();
         }
-        if (_path.Count == 0 && Destination != null && IsStanding)
-        {
-            PlanPath(Destination.Value);
-        }
     }
 
     private bool HasReached(Vector3I cell) => IsStanding && Position.DistanceTo(GetCenter(cell)) < Tolerance;
 
     private bool CanStillReach(Vector3I nextCell) =>
         nextCell == _stepStart ? grid.CanStand(nextCell) : grid.CanStep(_stepStart, nextCell);
-
-    private void PlanPath(Vector3I destination)
-    {
-        IReadOnlyList<Vector3I> path = pathfinder.FindPath(Cell, destination);
-        if (path == null)
-        {
-            Destination = null;
-            return;
-        }
-        // Back to the center of the cell first: the steps are only checked from center to center.
-        _stepStart = Cell;
-        _path.Enqueue(Cell);
-        foreach (Vector3I cell in path)
-        {
-            _path.Enqueue(cell);
-        }
-    }
 
     private void WalkTowards(Vector3I nextCell, double delta)
     {

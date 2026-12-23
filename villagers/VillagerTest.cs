@@ -35,6 +35,10 @@ public partial class VillagerTest
     {
         for (int tick = 0; tick < 1200 && _villager.Cell == Start; tick++)
         {
+            if (_villager.NeedsPath)
+            {
+                _villager.FindPath();
+            }
             _villager.Tick(1.0 / 60.0);
         }
         AssertThat(_villager.Cell).IsNotEqual(Start);
