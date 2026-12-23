@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 namespace VoxelTown;
@@ -15,4 +16,7 @@ public interface IBlockSpace
     bool RemoveBlock(Vector3I blockPosition);
 
     bool IsLoaded(Vector3I blockPosition);
+
+    /// <summary>The positions of some kinds of blocks in one chunk. None if it isn't loaded.</summary>
+    IReadOnlyList<Vector3I> ListBlocks(Vector3I chunkPosition, IReadOnlySet<BlockId> wanted);
 }

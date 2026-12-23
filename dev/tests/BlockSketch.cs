@@ -53,6 +53,11 @@ public class BlockSketch : IBlockSpace
 
     public bool IsLoaded(Vector3I blockPosition) => IsEverythingLoaded;
 
+    public IReadOnlyList<Vector3I> ListBlocks(Vector3I chunkPosition, IReadOnlySet<BlockId> wanted) => _blocks
+        .Where(entry => wanted.Contains(entry.Value) && WorldCoords.BlockToChunk(entry.Key) == chunkPosition)
+        .Select(entry => entry.Key)
+        .ToList();
+
     public static IEnumerable<Vector3I> ListBox(Vector3I first, Vector3I last) =>
         from x in Enumerable.Range(first.X, last.X - first.X + 1)
         from y in Enumerable.Range(first.Y, last.Y - first.Y + 1)
