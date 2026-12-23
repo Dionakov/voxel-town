@@ -29,7 +29,7 @@ public class RecruiterTest
         WalkGrid grid = new(cell => BlockRegistry.GetType(_blocks.GetBlock(cell)).IsSolid, _ => false);
         VillagerSkins skins = VillagerSkins.Load();
         _villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-        _villagers.Setup(grid, _ => true, skins, AllTraits);
+        _villagers.Setup(grid, _ => true, skins, AllTraits, TestContent.Items);
         _trade = new Trade(new PriceBook(), new PeopleMaker(AllTraits, skins, new SeededRandom(1)));
         _trade.FillForHire([]);
         _recruiter = new Recruiter(_trade, AllTraits, buildings, _villagers, grid);

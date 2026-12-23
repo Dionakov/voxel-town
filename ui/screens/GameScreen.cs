@@ -20,7 +20,7 @@ public partial class GameScreen : Control
         if (Engine.IsEditorHint())
             return;
         // Every key that opens a screen also closes the one in front.
-        bool isCloseKey = @event.IsActionPressed("ui_cancel") || @event.IsActionPressed("toggle_inventory");
+        bool isCloseKey = @event.IsActionPressed("ui_cancel") || @event.IsActionPressed("toggle_inventory") || @event.IsActionPressed("toggle_town");
         if (Visible && isCloseKey)
         {
             Close();

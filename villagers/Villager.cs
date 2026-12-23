@@ -1,8 +1,9 @@
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A person: someone who walks or strolls, and the look that shows it.</summary>
+/// <summary>A person: someone who works or strolls, and the look that shows it.</summary>
 [GlobalClass]
 public partial class Villager : Node3D
 {
@@ -13,19 +14,23 @@ public partial class Villager : Node3D
 
     private Walker _walker = null!;
     private Stroll _stroll = null!;
+    private readonly VillagerTag _tag = new();
 
     /// <summary>Call once, before the first tick.</summary>
-    public void Setup(Walker walker, Stroll stroll, Person person, VillagerSkin skin, Vector3I? bed)
+    public void Setup(Worker worker, Stroll stroll, Person person, VillagerSkin skin, Vector3I? bed)
     {
-        _walker = walker;
+        Worker = worker;
+        _walker = worker.Walker;
         _stroll = stroll;
         Person = person;
         Bed = bed;
-        Position = walker.Position;
+        Position = _walker.Position;
         Look.Wear(skin);
         Look.Stand();
+        AddChild(_tag);
     }
 
+    public Worker Worker { get; private set; } = null!;
     public Person Person { get; private set; } = null!;
     /// <summary>Null for somebody without a home.</summary>
     public Vector3I? Bed { get; set; }
@@ -33,11 +38,12 @@ public partial class Villager : Node3D
     public Vector3I? Destination => _walker.Destination;
     public bool NeedsPath => _walker.NeedsPath;
 
-    public VillagerState GetState() => new(_walker.Cell, _stroll.Center, _walker.Destination, Person: Person, Bed: Bed);
+    public VillagerState GetState() => new(_walker.Cell, _stroll.Center, _walker.Destination, Person: Person, Bed: Bed, Worker: Worker.GetState());
 
     /// <summary>The villager strolls around that place afterwards.</summary>
     public void SendTo(Vector3I cell)
     {
+        Worker.Stop();
         _walker.GoTo(cell);
         _stroll.Center = cell;
     }
@@ -46,7 +52,12 @@ public partial class Villager : Node3D
 
     public void Tick(double delta)
     {
-        if (_walker.Destination == null && _stroll.Tick(_walker.Cell, delta) is Vector3I destination)
+        Worker.Tick(delta);
+        if (Worker.IsBusy)
+        {
+            _stroll.Center = _walker.Cell;
+        }
+        else if (_walker.Destination == null && _stroll.Tick(_walker.Cell, delta) is Vector3I destination)
         {
             _walker.GoTo(destination);
         }
@@ -54,6 +65,7 @@ public partial class Villager : Node3D
         _walker.Tick(delta);
         Position = _walker.Position;
         ShowMove(_walker.Position - previousPosition, delta);
+        _tag.Update(Person.Name, Worker.Status, Worker.Load.Counts.Keys.FirstOrDefault()?.Icon);
     }
 
     public bool OverlapsBlock(Vector3I blockPosition)
@@ -65,13 +77,25 @@ public partial class Villager : Node3D
     private void ShowMove(Vector3 move, double delta)
     {
         // Jumping up a step counts: the villager doesn't move forward for a moment.
-        if (move.IsZeroApprox())
+        if (!move.IsZeroApprox())
         {
-            Look.Stand();
+            Look.Walk(_walker.Facing, delta);
+        }
+        else if (Worker.CurrentStep is { Target: Vector3I target } step)
+        {
+            Vector3 direction = (target + Vector3.One / 2.0f - _walker.Position) with { Y = 0.0f };
+            if (step.IsResting)
+            {
+                Look.Rest(direction, delta);
+            }
+            else
+            {
+                Look.Work(direction, delta);
+            }
         }
         else
         {
-            Look.Walk(_walker.Facing, delta);
+            Look.Stand();
         }
     }
 }

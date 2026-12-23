@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>Finds what each villager does next: put down what they carry, then their needs, then their job.</summary>
+public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Chests chests, StockGoals goals, Claims claims, ItemCatalog items, SeededRandom random)
+{
+    /// <summary>From a chest, in blocks.</summary>
+    public const int WorkDistance = 48;
+    private const double SecondsPerMeal = 2.0;
+    private const double SleepSeconds = 45.0;
+
+    public IBlockSpace Blocks => blocks;
+    public Chests Chests => chests;
+    public ItemCatalog Items => items;
+    public SeededRandom Random => random;
+    public Claims Claims => claims;
+
+    public ErrandChoice FindErrand(Worker worker, Vector3I? bed)
+    {
+        Vector3I cell = worker.Walker.Cell;
+        if (!worker.Load.IsEmpty)
+        {
+            return chests.FindNearest(cell, (position, chest) => chest.FreeSpace > 0 && Claims.IsFree(position)) is Vector3I store
+                ? new Errand("Carrying things to a chest", Target: null, PutDown(worker, store))
+                : ErrandChoice.None("No chest with room");
+        }
+        if (worker.Needs.IsHungry && chests.FindNearest(cell, (_, chest) => FindMeal(chest) != null) is Vector3I larder)
+            return new Errand("Eating", Target: null, Eat(worker, larder));
+        if (worker.Needs.IsTired && bed != null)
+            return new Errand("Sleeping", Target: null, Sleep(worker, bed.Value));
+        return FindWork(worker);
+    }
+
+    private ErrandChoice FindWork(Worker worker)
+    {
+        if (worker.Job == Jobs.None)
+            return ErrandChoice.None("Waiting for a job");
+        List<Vector3I> workplaces = ListWorkplaces(worker.Walker.Cell);
+        if (workplaces.Count == 0)
+            return ErrandChoice.None("Needs a chest to work");
+        List<WorkTask> tasks = goals.ListTasksToDo(worker.Job);
+        if (tasks.Count == 0)
+            return ErrandChoice.None("Every stock goal is reached");
+        List<ErrandChoice> choices = [];
+        foreach ((WorkTask task, Vector3I chest) in tasks.SelectMany(_ => workplaces, (task, chest) => (task, chest)))
+        {
+            ErrandChoice choice = task.FindErrand(worker, this, chest);
+            if (choice.Errand != null)
+                return choice;
+            choices.Add(choice);
+        }
+        return choices[0];
+    }
+
+    /// <summary>Chests to work around, nearest first: without the ones that are close to another, where the search would find the same.</summary>
+    private List<Vector3I> ListWorkplaces(Vector3I from)
+    {
+        List<Vector3I> workplaces = [];
+        foreach (Vector3I chest in chests.All.Keys.OrderBy(position => (position - from).LengthSquared()))
+        {
+            if (workplaces.All(other => other.DistanceTo(chest) > WorkDistance / 2.0f))
+            {
+                workplaces.Add(chest);
+            }
+        }
+        return workplaces;
+    }
+
+    /// <summary>The nearest block that nobody works on. Null if there's none in that distance.</summary>
+    public Vector3I? FindNearest(Vector3I center, Func<BlockType, bool> isWanted, Func<Vector3I, bool>? isGood = null, int maxDistance = WorkDistance)
+    {
+        HashSet<BlockId> wanted = BlockRegistry.BlockTypes.Where(isWanted).Select(type => type.Id).ToHashSet();
+        return BlockSearch.FindNearest(blocks, center, maxDistance, wanted, position => Claims.IsFree(position) && (isGood?.Invoke(position) ?? true));
+    }
+
+    public Vector3I? FindFreeStation(StringName blockKey, Vector3I from) =>
+        (buildings.FindType(blockKey) != null ? buildings.ListValid(blockKey) : fixtures.Find(blockKey))
+            .Where(Claims.IsFree)
+            .OrderBy(position => (position - from).LengthSquared())
+            .Cast<Vector3I?>()
+            .FirstOrDefault();
+
+    /// <summary>Where to stand to reach a block, the nearest to the origin first.</summary>
+    /// <param name="reachSideways">1 is right beside it, never across a corner: there could be a wall between.</param>
+    /// <param name="reachUp">How much higher than the feet the block can be.</param>
+    public IEnumerable<Vector3I> ListCellsAround(Vector3I target, Vector3I origin, int reachSideways = 1, int reachUp = 1) =>
+        (from x in Enumerable.Range(-reachSideways, 2 * reachSideways + 1)
+         from z in Enumerable.Range(-reachSideways, 2 * reachSideways + 1)
+         where Math.Abs(x) + Math.Abs(z) <= reachSideways
+         from y in Enumerable.Range(-reachUp, reachUp + 2)
+         let cell = target + new Vector3I(x, y, z)
+         where grid.CanStand(cell) && !grid.IsWater(cell)
+         orderby (cell - origin).LengthSquared()
+         select cell).ToList();
+
+    public DigStep Dig(Vector3I target, ToolStats tool) =>
+        new(target, tool, new BlockDigger(new BlockBreaker(), items, random, blocks.GetBlock), blocks);
+
+    private IEnumerable<Step> PutDown(Worker worker, Vector3I position)
+    {
+        yield return new GoStep(ListCellsAround(position, worker.Walker.Cell));
+        yield return new WorkStep(position, seconds: 0.5);
+        if (chests.Find(position) is Chest chest)
+        {
+            worker.Load.MoveTo(chest);
+        }
+    }
+
+    private IEnumerable<Step> Eat(Worker worker, Vector3I position)
+    {
+        yield return new GoStep(ListCellsAround(position, worker.Walker.Cell));
+        while (chests.Find(position) is Chest chest && FindMeal(chest) is ItemDefinition meal && worker.Needs.Food + meal.Food <= Needs.Max)
+        {
+            chest.Take(meal, 1);
+            yield return new WorkStep(position, SecondsPerMeal);
+            worker.Needs.Eat(meal.Food);
+        }
+    }
+
+    private IEnumerable<Step> Sleep(Worker worker, Vector3I bed)
+    {
+        yield return new GoStep(ListCellsAround(bed, worker.Walker.Cell));
+        yield return new WorkStep(bed, SleepSeconds, isResting: true);
+        worker.Needs.Sleep();
+    }
+
+    /// <summary>The most filling one. Null if there's nothing to eat.</summary>
+    private static ItemDefinition? FindMeal(Chest chest) =>
+        chest.Counts.Keys.Where(item => item.Food > 0.0).MaxBy(item => item.Food);
+}

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PickTask" format=3]
+
+[ext_resource type="Script" path="res://town/work/PickTask.cs" id="1_task"]
+
+[resource]
+script = ExtResource("1_task")
+Activity = "Picking apples"
+NothingReason = "No ripe apples nearby"
+Name = "Apples"
+Job = "Gatherer"
+OutputItemIds = Array[StringName]([&"apple"])
+DefaultGoal = 30
+Order = 20

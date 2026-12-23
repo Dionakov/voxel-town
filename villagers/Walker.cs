@@ -19,6 +19,9 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
     /// <summary>Null when there is nowhere to go.</summary>
     public Vector3I? Destination { get; private set; }
 
+    /// <summary>1 is the speed of its WalkerSpeeds.</summary>
+    public double SpeedRatio { get; set; } = 1.0;
+
     public Vector3I Cell => WorldCoords.WorldToBlock(Position + Vector3.Up * Tolerance);
     /// <summary>A search is slow, so the owner of a crowd decides when each one happens: see FindPath().</summary>
     public bool NeedsPath => _path.Count == 0 && Destination != null && IsStanding;
@@ -32,6 +35,13 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
     public void GoTo(Vector3I destination)
     {
         Destination = destination;
+        _path.Clear();
+    }
+
+    /// <summary>Stays where it is, or lands first.</summary>
+    public void Stop()
+    {
+        Destination = null;
         _path.Clear();
     }
 
@@ -102,7 +112,7 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
         // A jumping walker waits in front of the block until its feet are above it.
         float wallDistance = isBelowNextCell ? 0.5f + HalfWidth : 0.0f;
         double speed = grid.IsWater(Cell) ? speeds.Swim : speeds.Walk;
-        float move = Mathf.Clamp(distance - wallDistance, 0.0f, (float)(speed * delta));
+        float move = Mathf.Clamp(distance - wallDistance, 0.0f, (float)(speed * SpeedRatio * delta));
         Position += Facing * move;
     }
 

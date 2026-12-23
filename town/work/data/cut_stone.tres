@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CraftTask" format=3]
+
+[ext_resource type="Script" path="res://town/work/CraftTask.cs" id="1_task"]
+[ext_resource type="Script" path="res://crafting/Recipe.cs" id="2_recipe"]
+[ext_resource type="Resource" path="res://crafting/data/limestone_bricks.tres" id="r_limestone_bricks"]
+[ext_resource type="Resource" path="res://crafting/data/stone_bricks.tres" id="r_stone_bricks"]
+
+[resource]
+script = ExtResource("1_task")
+Station = &"carpentry_bench"
+Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_limestone_bricks"), ExtResource("r_stone_bricks")])
+Name = "Cut stone"
+Job = "Carpenter"
+OutputItemIds = Array[StringName]([&"stone_bricks"])
+DefaultGoal = 20
+Order = 41

@@ -13,6 +13,8 @@ public partial class BlockInteractor : Node
     public event Action<VoxelRaycast.Hit?>? TargetChanged;
     /// <summary>The use button was pressed on a block that reacts to it.</summary>
     public event Action<Vector3I, BlockType>? BlockUsed;
+    /// <summary>Something to tell the player.</summary>
+    public event Action<string>? Said;
     [Signal]
     public delegate void BreakProgressChangedEventHandler(Vector3I position, double progress, BlockType? blockType);
     [Signal]
@@ -27,6 +29,9 @@ public partial class BlockInteractor : Node
 
     /// <summary>The break button is held and the player can act, whether or not it aims at a block.</summary>
     public bool IsBreaking { get; set; }
+
+    /// <summary>Why a block can't be broken now. Null if it can.</summary>
+    public Func<Vector3I, string?> ExplainProtection { get; set; } = _ => null;
 
     /// <summary>Null when no block is in reach.</summary>
     private VoxelRaycast.Hit? _target;
@@ -132,6 +137,12 @@ public partial class BlockInteractor : Node
 
     private void Dig(double delta, Vector3I position)
     {
+        if (ExplainProtection(position) is string explanation)
+        {
+            Said?.Invoke(explanation);
+            StopBreaking();
+            return;
+        }
         BlockDigger.Progress progress = _digger.Dig(delta, position, GetSelectedTool());
         Boulder? boulder = progress.NodeAnchor is Vector3I anchor ? World.FindBoulder(anchor) : null;
         ShakeBoulder(boulder, progress.Ratio);
@@ -184,7 +195,7 @@ public partial class BlockInteractor : Node
             int lost = Player.Inventory.Add(stack.Item, stack.Count);
             if (lost > 0)
             {
-                GD.Print($"Inventory full: {lost} {stack.Item.DisplayName} lost");
+                Said?.Invoke($"Your bag is full: {lost} {stack.Item.DisplayName} lost");
             }
         }
     }

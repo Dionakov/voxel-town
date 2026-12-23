@@ -171,6 +171,8 @@ public partial class World : Node3D, IBlockSpace
     /// <summary>Leaves whatever fills the empty space: air, or water next to water. Returns false like SetBlock().</summary>
     public bool RemoveBlock(Vector3I blockPosition) => _map.RemoveBlock(blockPosition);
 
+    public IReadOnlyList<Vector3I> ListBlocks(Vector3I chunkPosition, IReadOnlySet<BlockId> wanted) => _map.ListBlocks(chunkPosition, wanted);
+
     public Vector3I? FindNodeAnchor(Vector3I blockPosition) => NodeFootprint.FindAnchor(blockPosition, GetBlock);
 
     public Boulder? FindBoulder(Vector3I anchor) => _presenter.FindBoulder(anchor);

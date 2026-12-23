@@ -85,6 +85,24 @@ public class ChunkMap
         return entry.Data.GetBlock(WorldCoords.BlockToLocal(blockPosition));
     }
 
+    /// <summary>The positions of some kinds of blocks in one chunk. None if it isn't loaded.</summary>
+    public IReadOnlyList<Vector3I> ListBlocks(Vector3I chunkPosition, IReadOnlySet<BlockId> wanted)
+    {
+        ChunkEntry? entry = _entries.GetValueOrDefault(chunkPosition);
+        if (entry == null || !entry.HasData() || entry.Data.IsEmpty())
+            return [];
+        List<Vector3I> positions = [];
+        Vector3I corner = WorldCoords.ChunkToBlock(chunkPosition);
+        entry.Data.Foreach((local, block) =>
+        {
+            if (wanted.Contains(block))
+            {
+                positions.Add(corner + local);
+            }
+        });
+        return positions;
+    }
+
     /// <summary>
     /// Returns false (and changes nothing) if the block's chunk isn't loaded, or if the block is
     /// part of a resource node. That's normal gameplay (e.g. building above the world), not an error.

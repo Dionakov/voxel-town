@@ -1,0 +1,40 @@
+using System;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>What a save keeps about the town. A part is null when the save doesn't have it.</summary>
+public sealed record TownState(TradeState? Trade = null, ChestsState? Chests = null, GoalsState? Goals = null)
+{
+    private const string TradeKey = "trade";
+    private const string ChestsKey = "chests";
+    private const string GoalsKey = "stock_goals";
+
+    public Godot.Collections.Dictionary Export()
+    {
+        Godot.Collections.Dictionary data = [];
+        AddSection(TradeKey, Trade?.Export());
+        AddSection(ChestsKey, Chests?.Export());
+        AddSection(GoalsKey, Goals?.Export());
+        return data;
+
+        void AddSection(string key, Godot.Collections.Dictionary? section)
+        {
+            if (section != null)
+            {
+                data[key] = section;
+            }
+        }
+    }
+
+    public static TownState Import(Godot.Collections.Dictionary data)
+    {
+        return new TownState(
+            ImportSection(TradeKey, TradeState.Import),
+            ImportSection(ChestsKey, ChestsState.Import),
+            ImportSection(GoalsKey, GoalsState.Import));
+
+        T? ImportSection<T>(string key, Func<Godot.Collections.Dictionary, T> import) where T : class =>
+            data.GetValueOrDefault(key).Obj is Godot.Collections.Dictionary section ? import(section) : null;
+    }
+}

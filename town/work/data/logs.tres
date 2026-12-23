@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FellTreesTask" format=3]
+
+[ext_resource type="Script" path="res://town/work/FellTreesTask.cs" id="1_task"]
+[ext_resource type="Resource" path="res://items/data/stone_axe.tres" id="2_axe"]
+
+[resource]
+script = ExtResource("1_task")
+Axe = ExtResource("2_axe")
+Name = "Logs"
+Job = "Woodcutter"
+OutputItemIds = Array[StringName]([&"log", &"birch_log"])
+DefaultGoal = 40
+Order = 10

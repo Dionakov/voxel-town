@@ -58,7 +58,7 @@ public partial class VillagersTest
         _villagers.SendAllTo(FarAway);
         TickFor(seconds: 2.0);
         Villagers loaded = SaveAndLoad(_villagers.GetState().Export());
-        AssertThat(ListStates(loaded).SequenceEqual(ListStates(_villagers))).IsTrue();
+        AssertThat(Json.Stringify(loaded.GetState().Export())).IsEqual(Json.Stringify(_villagers.GetState().Export()));
         AssertThat(ListStates(loaded).All(state => state.Destination == FarAway && state.Cell.X > 0)).IsTrue();
         loaded.Free();
     }
@@ -115,7 +115,7 @@ public partial class VillagersTest
     private Villagers CreateEmptyWorld()
     {
         Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-        villagers.Setup(new WalkGrid(cell => cell.Y == 0, _ => false), cell => _isLoaded(cell), _skins, Traits.Load());
+        villagers.Setup(new WalkGrid(cell => cell.Y == 0, _ => false), cell => _isLoaded(cell), _skins, Traits.Load(), TestContent.Items);
         return villagers;
     }
 

@@ -1,0 +1,58 @@
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>Opens the screen that goes with the block the player uses.</summary>
+public class TownScreens
+{
+    /// <summary>From a station to craft with it, in blocks.</summary>
+    private const float CraftingReach = 6.0f;
+
+    private readonly Town _town;
+    private readonly BagScreen _bagScreen;
+    private readonly BuildingScreen _buildingScreen;
+    private readonly TradeScreen _tradeScreen;
+    private readonly ChestScreen _chestScreen;
+
+    /// <param name="hud">Shows the screens. It already has the bag.</param>
+    public TownScreens(Node hud, Town town, Villagers villagers, Player player, ItemCatalog items)
+    {
+        _town = town;
+        _bagScreen = hud.GetNode<BagScreen>("BagScreen");
+        _buildingScreen = new BuildingScreen(town.Buildings);
+        _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, player.Inventory);
+        _chestScreen = new ChestScreen(town.Chests, player.Inventory);
+        hud.AddChild(_buildingScreen);
+        hud.AddChild(_tradeScreen);
+        hud.AddChild(_chestScreen);
+        hud.AddChild(new TownScreen(villagers, town.Goals, town.Trade));
+
+        Crafter crafter = new(player.Inventory, items, station => town.Fixtures.Find(station).Any(IsInReach));
+        _bagScreen.GetNode<CraftingPanel>("CraftingPanel").Setup(RecipeCatalog.Load(), crafter, player.Inventory, items);
+
+        bool IsInReach(Vector3I position) =>
+            player.Position.DistanceTo(position + Vector3.One / 2.0f) <= CraftingReach;
+    }
+
+    public void OnBlockUsed(Vector3I position, BlockType type)
+    {
+        bool isValidBuilding = _town.Buildings.Inspect(position, type.Key)?.IsValid ?? false;
+        if (type.Key == "trade_counter" && isValidBuilding)
+        {
+            _tradeScreen.Show(position);
+        }
+        else if (_town.Buildings.FindType(type.Key) != null)
+        {
+            _buildingScreen.Show(position, type.Key);
+        }
+        else if (type.Key == Chests.BlockKey)
+        {
+            _chestScreen.Show(position);
+        }
+        else
+        {
+            _bagScreen.Open();
+        }
+    }
+}

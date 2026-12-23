@@ -9,6 +9,8 @@ public partial class VillagerLook : Node3D
 {
     private const string IdleAnimation = "idle";
     private const string WalkAnimation = "walk";
+    private const string WorkAnimation = "interact-right";
+    private const string RestAnimation = "sit";
     private const double BlendSeconds = 0.15;
     private const float TurnSpeed = 10.0f;
 
@@ -31,6 +33,25 @@ public partial class VillagerLook : Node3D
     public void Walk(Vector3 facing, double delta)
     {
         Play(WalkAnimation);
+        Turn(facing, delta);
+    }
+
+    /// <param name="facing">Horizontal.</param>
+    public void Work(Vector3 facing, double delta)
+    {
+        Play(WorkAnimation);
+        Turn(facing, delta);
+    }
+
+    /// <param name="facing">Horizontal.</param>
+    public void Rest(Vector3 facing, double delta)
+    {
+        Play(RestAnimation);
+        Turn(facing, delta);
+    }
+
+    private void Turn(Vector3 facing, double delta)
+    {
         // The model looks towards +Z.
         float targetAngle = Mathf.Atan2(facing.X, facing.Z);
         float turn = Mathf.Min(TurnSpeed * (float)delta, 1.0f);
