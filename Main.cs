@@ -63,11 +63,12 @@ public partial class Main : Node3D
         World.BlockChanged += _growth.OnBlockChanged;
         // Children are ready before their parent: everything exists, nothing has started.
         WireTargetChanged();
-        _ = new SettingsApplier(Settings, World, _firstPersonCamera, GetWindow(), UpdateFog);
+        SettingsApplier settingsApplier = new(Settings, World, _firstPersonCamera, GetWindow(), UpdateFog);
         UpdateFog();
         WorldContent content = WorldContent.Load();
         SetupInventory(items);
         StartGame(content, items, villagers, grid, IsOccupied, traits, new PeopleMaker(traits, skins, new SeededRandom(GD.Randi())));
+        AddMenus(GetNode<Screens>("Screens"), settingsApplier.SceneViewDistance);
         GetNode<BiomeAir>("BiomeAir").PlayAllWhileLoading(content.Biomes.All);
 
         // Save on quit: we handle the close request ourselves.
@@ -109,6 +110,15 @@ public partial class Main : Node3D
     {
         _saver.Save();
         GetTree().Quit();
+    }
+
+    private void AddMenus(Screens screens, int sceneViewDistance)
+    {
+        SettingsScreen settings = new(Settings, sceneViewDistance);
+        KeysScreen keys = new();
+        screens.AddChild(settings);
+        screens.AddChild(keys);
+        screens.AddChild(new PauseScreen(settings, keys, _saver.Save, SaveAndQuit));
     }
 
     private void SetupInventory(ItemCatalog items)

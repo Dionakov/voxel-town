@@ -5,8 +5,8 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Every screen over a sample town, without loading a world. The keys 1 to 9 open a screen, E and T work as in
-/// the game, and Esc closes.
+/// Every screen over a sample town, without loading a world. The keys 1 to 9 open the screens of blocks,
+/// and the other keys work as in the game.
 /// </summary>
 public partial class UiLab : Node
 {
@@ -32,6 +32,13 @@ public partial class UiLab : Node
         GetNode<Hotbar>("HUD/Hotbar").Bind(sample.Inventory);
         GetNode("HUD").AddChild(new GoalsPanel(sample.Progression, sample.Town.Trade));
         TownScreens townScreens = new(screens, sample.Town, sample.Villagers, sample.Inventory, () => new Vector3(4.0f, 1.0f, 2.0f), sample.Items, sample.Progression);
+        SettingsStore settings = new("user://ui_lab_settings.json");
+        settings.Changed += changed => GetWindow().ContentScaleFactor = (float)changed.InterfaceScale;
+        SettingsScreen settingsScreen = new(settings, sceneViewDistance: 32);
+        KeysScreen keysScreen = new();
+        screens.AddChild(settingsScreen);
+        screens.AddChild(keysScreen);
+        screens.AddChild(new PauseScreen(settingsScreen, keysScreen, () => true, () => GetTree().Quit()));
         AddBlock("hotbar_1", SampleTown.Chest, Chests.BlockKey);
         AddBlock("hotbar_2", SampleTown.TradeCounter, "trade_counter");
         AddBlock("hotbar_3", SampleTown.Millstone, "millstone");
