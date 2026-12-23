@@ -33,5 +33,14 @@ public class ModelVertexTest
         AssertThat(front.Min(vertex => vertex.Position.Y)).IsEqual(0.75f);
     }
 
+    [TestCase]
+    public void OnlyTheBoxesThatGlowCarryTheGlowFlag()
+    {
+        ModelBox flame = Box(Vector3.Zero, Vector3.One);
+        flame.Glows = true;
+        int[] layers = ModelVertex.ListFrom([flame, Box(Vector3.Zero, Vector3.One)]).Select(vertex => vertex.TextureLayer).Distinct().ToArray();
+        AssertThat(layers).ContainsExactly(9 + BlockRegistry.GlowFlag, 9);
+    }
+
     private static ModelBox Box(Vector3 from, Vector3 to) => new() { From = from, To = to, TextureLayer = 9 };
 }

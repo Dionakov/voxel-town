@@ -10,6 +10,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 {
     /// <summary>From a chest, in blocks.</summary>
     public const int WorkDistance = 48;
+    private static readonly StringName BedKey = "bed";
     private const double SecondsPerMeal = 2.0;
     private const double SleepSeconds = 45.0;
 
@@ -214,7 +215,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     {
         yield return new GoStep(ListCellsAround(bed, worker.Walker.Cell));
         yield return new WorkStep(bed, SleepSeconds, isResting: true);
-        worker.Needs.Sleep();
+        worker.Needs.Sleep(isComfortable: buildings.Inspect(bed, BedKey)?.IsComfortable ?? false);
     }
 
     /// <summary>The most filling one. Null if there's nothing to eat.</summary>

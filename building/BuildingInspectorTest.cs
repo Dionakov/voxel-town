@@ -57,6 +57,20 @@ public class BuildingInspectorTest
     }
 
     [TestCase]
+    public void AHomeIsComfortableWithItsThreeExtras()
+    {
+        _blocks.Set(Bed + new Vector3I(1, 0, 1), "rug");
+        _blocks.Set(Bed + new Vector3I(2, 0, 1), "cupboard");
+        AssertThat(_inspector.ListComfortable("bed").Any()).IsFalse();
+        AssertThat(ListBrokenRules()).AppendFailureMessage("comfort isn't needed").IsEmpty();
+        _blocks.Set(Bed + new Vector3I(0, 0, 1), "lamp");
+        AssertThat(_inspector.ListComfortable("bed").Single()).IsEqual(Bed);
+        _blocks.IsEverythingLoaded = false;
+        _inspector.OnBlockChanged(Bed);
+        AssertThat(_inspector.ListComfortable("bed").Any()).AppendFailureMessage("nobody knows from far away").IsFalse();
+    }
+
+    [TestCase]
     public void ABuildingThatIsNotLoadedIsTakenAsValid()
     {
         _blocks.RemoveBlock(new Vector3I(3, 4, 3));
@@ -79,7 +93,7 @@ public class BuildingInspectorTest
         string[] keys = BlockRegistry.BlockTypes.Select(type => type.Key.ToString()).ToArray();
         foreach (BuildingType type in BuildingInspector.LoadTypes())
         {
-            AssertThat(keys).Contains([type.SpecialBlock, .. type.NeededBlocks.Select(key => key.ToString())]);
+            AssertThat(keys).Contains([type.SpecialBlock, .. type.NeededBlocks.Concat(type.ComfortBlocks).Select(key => key.ToString())]);
             AssertThat(BlockRegistry.GetByKey(type.SpecialBlock).IsFixture).AppendFailureMessage(type.Name).IsTrue();
         }
     }

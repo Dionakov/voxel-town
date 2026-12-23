@@ -34,4 +34,6 @@ public enum GoalKind
     MadePerDay,
     VillagersWithTool,
     VillagersWithCart,
+    /// <summary>Like Building, with everything that makes them comfortable.</summary>
+    ComfortableBuilding,
 }

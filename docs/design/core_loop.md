@@ -108,7 +108,8 @@ a box that can be made bigger when saving.
 | Village | A mill, a bakery, 5 villagers, 20 bread in stock | A bigger town |
 | Daily bread | 30 blocks of paving, 8 villagers, 30 bread made in a day | Furnace, anvil, iron, nails, tools |
 | Smithy | 20 iron ore, a smithy, 10 iron made in a day, 3 villagers with a tool | Water wheel, hand cart |
-| Wheels | A water wheel, 3 villagers with a cart, 12 villagers, 50 bread made in a day | See [tiers.md](tiers.md) |
+| Wheels | A water wheel, 3 villagers with a cart, 12 villagers, 50 bread made in a day | Lamp, cupboard, rug |
+| Comfort | 8 beds in a comfortable home, 8 villagers with an iron tool, 15 villagers | See [tiers.md](tiers.md) |
 
 ## Left out on purpose
 
