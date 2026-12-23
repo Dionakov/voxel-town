@@ -13,6 +13,7 @@ public class Town
     public Chests Chests { get; }
     public StockGoals Goals { get; }
     public ProductionLog Production { get; } = new(TimeOfDay.DefaultDayLengthSeconds);
+    public Workshops Workshops { get; }
     public Trade Trade { get; }
     public Recruiter Recruiter { get; }
 
@@ -30,6 +31,7 @@ public class Town
         Sites = new ConstructionSites(blocks, items);
         Chests = new Chests(Fixtures, items);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
+        Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
         villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Chests, Goals, villagers.Claims, building, Production, items, new SeededRandom(GD.Randi()));
         Trade = new Trade(new PriceBook(), peopleMaker);

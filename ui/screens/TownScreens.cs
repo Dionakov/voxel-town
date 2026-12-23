@@ -21,7 +21,7 @@ public class TownScreens
     {
         _town = town;
         _bagScreen = screens.GetNode<BagScreen>("BagScreen");
-        _buildingScreen = new BuildingScreen(town.Buildings);
+        _buildingScreen = new BuildingScreen(town.Buildings, town.Workshops);
         _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, inventory);
         _chestScreen = new ChestScreen(town.Chests, inventory);
         screens.AddChild(_buildingScreen);

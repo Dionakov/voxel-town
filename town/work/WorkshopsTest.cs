@@ -1,0 +1,52 @@
+using System.Collections.Generic;
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+namespace VoxelTown;
+
+[TestSuite]
+[RequireGodotRuntime]
+public class WorkshopsTest
+{
+    private static readonly Vector3I Millstone = new(-12, 1, 6);
+
+    private TestTown _town = null!;
+
+    [BeforeTest]
+    public void BeforeTest()
+    {
+        _town = new TestTown();
+        _town.Blocks.BuildHome(Millstone);
+        _town.Blocks.Set(Millstone, "millstone");
+    }
+
+    [AfterTest]
+    public void AfterTest() => _town.Free();
+
+    [TestCase]
+    public void SaysWhatIsMissing()
+    {
+        AssertThat(Describe()).ContainsExactly("Nobody has the job of miller");
+        _town.AddWorker("Miller");
+        _town.TickFor(seconds: 1.0);
+        AssertThat(Describe()).ContainsExactly("Ada: No wheat in the chests");
+    }
+
+    [TestCase]
+    public void SaysWhoIsThere()
+    {
+        _town.Give("wheat", 10);
+        _town.AddWorker("Miller");
+        _town.TickFor(seconds: 1.0);
+        AssertThat(Describe()).ContainsExactly("Ada: Making flour");
+    }
+
+    [TestCase]
+    public void NobodyWorksAtABed()
+    {
+        AssertThat(_town.Town.Workshops.Describe(Millstone, "bed")).IsEmpty();
+    }
+
+    private IReadOnlyList<string> Describe() => _town.Town.Workshops.Describe(Millstone, "millstone");
+}
