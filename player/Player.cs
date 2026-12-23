@@ -110,18 +110,33 @@ public partial class Player : CharacterBody3D, ISavedPart
     /// <summary>Water reaches the hips.</summary>
     public bool IsSwimming() => World.IsWater(WorldCoords.WorldToBlock(Position + Vector3.Up * 0.8f));
 
-    private double GetSwimVerticalVelocity(bool isRising, double delta)
+    /// <summary>Built from the exported values each time, so changing them in the inspector works while playing.</summary>
+    private MovementRules GetRules() => new()
     {
-        if (isRising && IsOnWall())
-            return JumpVelocity(SwimClimbHeight);
-        return Mathf.MoveToward(Velocity.Y, isRising ? SwimRiseSpeed : -SinkSpeed, 2.0 * Gravity * delta);
-    }
-
-    private double JumpVelocity(double height) => Mathf.Sqrt(2 * Gravity * height);
+        Gravity = Gravity,
+        JumpHeight = JumpHeight,
+        WalkSpeed = WalkSpeed,
+        SprintSpeedRelative = SprintSpeedRelative,
+        GroundAcceleration = GroundAcceleration,
+        AirAcceleration = AirAcceleration,
+        FlightVerticalSpeed = FlightVerticalSpeed,
+        SwimSpeedRelative = SwimSpeedRelative,
+        SwimRiseSpeed = SwimRiseSpeed,
+        SwimClimbHeight = SwimClimbHeight,
+        SinkSpeed = SinkSpeed,
+    };
 
     public override void _PhysicsProcess(double delta)
     {
-        HandleInput(delta);
+        bool canMove = CanAct();
+        // Updated every tick, even without the mouse, so a missed press/release edge can't leave it stuck
+        SetSprinting(canMove && Input.IsActionPressed("sprint"));
+        UpdateVelocity(canMove, delta);
+        if (canMove)
+        {
+            HandleHotbarKeys();
+            HandleMovementKeys();
+        }
         MoveAndSlide();
 
         // Read after move_and_slide(): that's the call that updates isOnFloor()
@@ -147,53 +162,31 @@ public partial class Player : CharacterBody3D, ISavedPart
         }
     }
 
-    private void HandleInput(double delta)
+    private void UpdateVelocity(bool canMove, double delta)
     {
-        bool canMove = CanAct();
-        // Updated every tick, even without the mouse, so a missed press/release edge can't leave it stuck
-        SetSprinting(canMove && Input.IsActionPressed("sprint"));
+        MovementInput input = new(
+            canMove ? GetMoveDirection() : Vector3.Zero,
+            _isSprinting,
+            canMove && Input.IsActionPressed("jump"),
+            Input.GetAxis("fly_lower", "fly_higher"));
+        MovementState state = new(Velocity, IsOnFloor(), IsOnWall(), IsFlyMode, IsSwimming());
+        Vector3 velocity = GetRules().GetNextVelocity(state, input, delta);
+        Velocity = IsFrozen ? velocity with { Y = 0.0f } : velocity;
+    }
 
-        Vector2 inputDirection = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
-        Vector3 cameraForward = -Camera.GlobalBasis.Z;
-        cameraForward.Y = 0.0f;
-        cameraForward = cameraForward.Normalized();
-        Vector3 cameraRight = Camera.GlobalBasis.X;
-        cameraRight.Y = 0.0f;
-        cameraRight = cameraRight.Normalized();
-        Vector3 moveDirection = cameraRight * inputDirection.X - cameraForward * inputDirection.Y;
+    /// <summary>Horizontal, relative to where the camera looks.</summary>
+    private Vector3 GetMoveDirection()
+    {
+        Vector2 input = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
+        Vector3 forward = Flatten(-Camera.GlobalBasis.Z);
+        Vector3 right = Flatten(Camera.GlobalBasis.X);
+        return right * input.X - forward * input.Y;
+    }
 
-        Vector3 targetHorizontalVelocity = moveDirection * (float)WalkSpeed * (float)(_isSprinting ? SprintSpeedRelative : 1.0);
-        if (IsSwimming() && !IsFlyMode)
-        {
-            targetHorizontalVelocity *= (float)SwimSpeedRelative;
-        }
-        if (!canMove)
-        {
-            targetHorizontalVelocity = Vector3.Zero;
-        }
-        double targetVerticalVelocity;
-        if (IsFlyMode)
-        {
-            targetVerticalVelocity = Mathf.MoveToward(Velocity.Y, Input.GetAxis("fly_lower", "fly_higher") * FlightVerticalSpeed, GroundAcceleration * delta);
-        }
-        else if (IsSwimming())
-        {
-            targetVerticalVelocity = GetSwimVerticalVelocity(canMove && Input.IsActionPressed("jump"), delta);
-        }
-        else
-        {
-            targetVerticalVelocity = Velocity.Y - Gravity * delta;
-        }
-        targetVerticalVelocity = IsFrozen ? 0.0 : targetVerticalVelocity;
-        Velocity = new Vector3(
-            (float)Mathf.MoveToward(Velocity.X, targetHorizontalVelocity.X, (IsOnFloor() || IsFlyMode ? GroundAcceleration : AirAcceleration) * delta),
-            (float)targetVerticalVelocity,
-            (float)Mathf.MoveToward(Velocity.Z, targetHorizontalVelocity.Z, (IsOnFloor() || IsFlyMode ? GroundAcceleration : AirAcceleration) * delta)
-        );
+    private static Vector3 Flatten(Vector3 direction) => (direction with { Y = 0.0f }).Normalized();
 
-        if (!canMove)
-            return;
-
+    private void HandleHotbarKeys()
+    {
         // Independent checks: two keys pressed on the same tick are both handled
         for (int hotbarI = 0; hotbarI < Inventory.HotbarSize; hotbarI++)
         {
@@ -211,7 +204,10 @@ public partial class Player : CharacterBody3D, ISavedPart
         {
             Inventory.PreviousSelected();
         }
+    }
 
+    private void HandleMovementKeys()
+    {
         if (Input.IsActionJustPressed("toggle_fly_mode"))
         {
             IsFlyMode = !IsFlyMode;
@@ -225,7 +221,7 @@ public partial class Player : CharacterBody3D, ISavedPart
                 {
                     GetNode<Timer>("LateJumpTimer").Stop();
                 }
-                Velocity = Velocity with { Y = (float)JumpVelocity(JumpHeight) };
+                Velocity = GetRules().Jump(Velocity);
             }
             else
             {
@@ -258,7 +254,7 @@ public partial class Player : CharacterBody3D, ISavedPart
         }
         else if (isOnFloor && !GetNode<Timer>("EarlyJumpTimer").IsStopped())
         {
-            Velocity = Velocity with { Y = (float)JumpVelocity(JumpHeight) };
+            Velocity = GetRules().Jump(Velocity);
             GetNode<Timer>("EarlyJumpTimer").Stop();
         }
     }
