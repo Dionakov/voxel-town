@@ -1,0 +1,30 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>What a save keeps about a villager's work. The errand isn't kept: the villager looks for another one.</summary>
+public sealed record WorkerState(string Job, double Food, double Rest, IReadOnlyList<SavedStack> Load)
+{
+    public Godot.Collections.Dictionary Export() => new()
+    {
+        ["job"] = Job,
+        ["food"] = Food,
+        ["rest"] = Rest,
+        ["load"] = new Godot.Collections.Array(Load.Select(SavedStack.Export)),
+    };
+
+    /// <summary>Null in saves from before villagers worked.</summary>
+    public static WorkerState? Import(Variant data)
+    {
+        if (data.VariantType != Variant.Type.Dictionary)
+            return null;
+        Godot.Collections.Dictionary worker = data.AsGodotDictionary();
+        return new WorkerState(
+            worker.GetValueOrDefault("job", Jobs.None),
+            worker.GetValueOrDefault("food", Needs.Max),
+            worker.GetValueOrDefault("rest", Needs.Max),
+            worker.GetValueOrDefault("load", new Godot.Collections.Array()).Select(SavedStack.Import).OfType<SavedStack>().ToList());
+    }
+}

@@ -1,0 +1,29 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>Walks to the first cell of the list that can be reached.</summary>
+public class GoStep(IEnumerable<Vector3I> cells) : Step
+{
+    /// <summary>A search without result is slow.</summary>
+    private const int MaxTries = 3;
+
+    private readonly Queue<Vector3I> _cells = new(cells);
+    private Vector3I? _goal;
+    private int _tries;
+
+    public override StepResult Tick(Worker worker, double delta)
+    {
+        if (_goal == worker.Walker.Cell && worker.Walker.Destination == null)
+            return StepResult.Done;
+        if (_goal != null && worker.Walker.Destination != null)
+            return StepResult.Running;
+        if (_tries == MaxTries || !_cells.TryDequeue(out Vector3I cell))
+            return StepResult.Failed;
+        _tries += 1;
+        _goal = cell;
+        worker.Walker.GoTo(cell);
+        return StepResult.Running;
+    }
+}
