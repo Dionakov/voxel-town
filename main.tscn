@@ -33,6 +33,8 @@
 [ext_resource type="Script" path="res://ui/hud/place_name.gd" id="29_place"]
 [ext_resource type="LabelSettings" path="res://ui/theme/place_name_settings.tres" id="30_place"]
 
+[ext_resource type="Script" path="res://world/environment/biome_air.gd" id="31_air"]
+
 [sub_resource type="Gradient" id="Gradient_ycdy4"]
 offsets = PackedFloat32Array(0.14887218, 0.24064171, 0.5, 0.7433155, 0.837594)
 colors = PackedColorArray(8.904189e-07, 0, 0.42325386, 1, 0.3562507, 0.47862718, 0.9149293, 1, 0.4312, 0.6690133, 0.98, 1, 0.35440904, 0.47615287, 0.9123875, 1, 8.904189e-07, 0, 0.42325386, 1)
@@ -199,6 +201,17 @@ environment = SubResource("Environment_e7lfn")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.725765, 0)
 first_person_camera = NodePath("../FirstPersonCamera")
 world = NodePath("../World")
+
+[node name="BiomeAir" type="Node3D" parent="." node_paths=PackedStringArray("world", "player", "time_of_day", "day_sky")]
+script = ExtResource("31_air")
+day_sky = NodePath("../DaySky")
+world = NodePath("../World")
+player = NodePath("../Player")
+time_of_day = NodePath("../TimeOfDay")
+
+[node name="Collider" type="GPUParticlesCollisionHeightField3D" parent="BiomeAir"]
+size = Vector3(64, 64, 64)
+resolution = 1
 
 [node name="PlayerEyes" type="Node3D" parent="Player" unique_id=1751977035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
