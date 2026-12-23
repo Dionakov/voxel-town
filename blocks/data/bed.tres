@@ -48,3 +48,4 @@ Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
 Shape = 3
 ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3")])
 ToolKind = 2
+IsFixture = true

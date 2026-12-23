@@ -55,6 +55,18 @@ public partial class BlockType : Resource
     [Export]
     public bool NeedsSoil { get; set; }
 
+    /// <summary>Something people put down that the game must find again: furniture, doors, stations, crops.</summary>
+    [Export]
+    public bool IsFixture { get; set; }
+    /// <summary>Closes a room, though people walk through it.</summary>
+    [Export]
+    public bool IsBarrier { get; set; }
+    /// <summary>The key of the block above or below that belongs to it: see PairedBlocks.</summary>
+    [Export]
+    public StringName OtherHalf { get; set; } = "";
+    [Export]
+    public bool IsUpperHalf { get; set; }
+
     [ExportGroup("Picking")]
     /// <summary>What the use button gives without breaking the block. The block then becomes PickedBlock.</summary>
     [Export]
