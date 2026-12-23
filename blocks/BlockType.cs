@@ -55,9 +55,6 @@ public partial class BlockType : Resource
     [Export]
     public bool IsReplaceable { get; set; }
 
-    /// <summary>For a preloaded constant: GDScript reads CONSTANT.id while compiling, before it's assigned.</summary>
-    public int GetId() => Id;
-
     public double GetHardness() => ResourceNode != null ? ResourceNode.Hardness() : Hardness;
 }
 

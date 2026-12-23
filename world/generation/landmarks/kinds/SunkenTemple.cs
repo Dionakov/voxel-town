@@ -31,7 +31,7 @@ public partial class SunkenTemple : LakeLandmark
             }
         }
         plan.PutBox(new Vector3I(0, 1, 0), new Vector3I(0, 2, 0), BlockRegistry.StoneId);
-        plan.Put(new Vector3I(0, 3, 0), Light.GetId());
+        plan.Put(new Vector3I(0, 3, 0), Light.Id);
     }
 
     private void DrawPillar(LandmarkPlan plan, Vector3I foot, int roof, RandomNumberGenerator rng)

@@ -20,8 +20,8 @@ public partial class OldForge : Landmark
         {
             for (int z = -HalfWidth; z < HalfWidth + 1; z++)
             {
-                plan.PutSupport(new Vector3I(x, 0, z), Bricks.GetId(), shape);
-                plan.Put(new Vector3I(x, -1, z), Bricks.GetId());
+                plan.PutSupport(new Vector3I(x, 0, z), Bricks.Id, shape);
+                plan.Put(new Vector3I(x, -1, z), Bricks.Id);
                 bool isWall = Mathf.Abs(x) == HalfWidth || Mathf.Abs(z) == HalfWidth;
                 bool isDoor = z == HalfWidth && Mathf.Abs(x) <= 1;
                 if (isWall && !isDoor)
@@ -40,9 +40,9 @@ public partial class OldForge : Landmark
 
     private void DrawFurnace(LandmarkPlan plan, Vector3I middle)
     {
-        plan.PutBox(middle + new Vector3I(-1, 0, -1), middle + new Vector3I(1, ChimneyHeight, 1), Bricks.GetId());
+        plan.PutBox(middle + new Vector3I(-1, 0, -1), middle + new Vector3I(1, ChimneyHeight, 1), Bricks.Id);
         plan.PutBox(middle + new Vector3I(0, 1, 0), middle + new Vector3I(0, ChimneyHeight, 0), BlockRegistry.AirId);
-        plan.Put(middle, Fire.GetId());
+        plan.Put(middle, Fire.Id);
         plan.PutBox(middle + new Vector3I(0, 0, 1), middle + new Vector3I(0, 1, 1), BlockRegistry.AirId);
     }
 }

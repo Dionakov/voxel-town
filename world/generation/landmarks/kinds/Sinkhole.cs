@@ -37,12 +37,12 @@ public partial class Sinkhole : Landmark
                 int ground = shape.GetSurfaceHeight(plan.Origin.X + x, plan.Origin.Z + z) - plan.Origin.Y;
                 if (fromCenter > Radius)
                 {
-                    plan.PutBox(new Vector3I(x, -depth - PoolDepth, z), new Vector3I(x, ground - 4, z), Wall.GetId());
+                    plan.PutBox(new Vector3I(x, -depth - PoolDepth, z), new Vector3I(x, ground - 4, z), Wall.Id);
                     continue;
                 }
                 plan.PutBox(new Vector3I(x, -depth, z), new Vector3I(x, ground - 1, z), BlockRegistry.AirId);
                 plan.PutBox(new Vector3I(x, -depth - PoolDepth, z), new Vector3I(x, -depth - 1, z), BlockRegistry.WaterId);
-                plan.Put(new Vector3I(x, -depth - PoolDepth - 1, z), Wall.GetId());
+                plan.Put(new Vector3I(x, -depth - PoolDepth - 1, z), Wall.Id);
                 if (fromCenter > Radius - LedgeWidth)
                 {
                     DrawLedge(plan, new Vector2I(x, z), firstAngle, depth, ground);
@@ -55,7 +55,7 @@ public partial class Sinkhole : Landmark
                         Vector3I hanging = new Vector3I(x, ground - 1 - y, z);
                         if (plan.Blocks[plan.Origin + hanging] == BlockRegistry.AirId)
                         {
-                            plan.Put(hanging, Vines.GetId());
+                            plan.Put(hanging, Vines.Id);
                         }
                     }
                 }
@@ -74,7 +74,7 @@ public partial class Sinkhole : Landmark
             int y = -1 - step;
             if (y < ground)
             {
-                plan.Put(new Vector3I(column.X, y, column.Y), Wall.GetId());
+                plan.Put(new Vector3I(column.X, y, column.Y), Wall.Id);
             }
             step += blocksPerTurn;
         }

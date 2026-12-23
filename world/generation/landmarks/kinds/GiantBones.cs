@@ -70,6 +70,6 @@ public partial class GiantBones : Landmark
 
     private void PutBone(LandmarkPlan plan, Vector3I offset, bool isAlongX)
     {
-        plan.Put(isAlongX ? offset : new Vector3I(offset.Z, offset.Y, offset.X), Bone.GetId());
+        plan.Put(isAlongX ? offset : new Vector3I(offset.Z, offset.Y, offset.X), Bone.Id);
     }
 }

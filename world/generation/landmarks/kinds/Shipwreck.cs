@@ -14,7 +14,7 @@ public partial class Shipwreck : LakeLandmark
     public override void Draw(LandmarkPlan plan, RandomNumberGenerator rng, TerrainShape _shape)
     {
         bool isAlongX = rng.Randf() < 0.5f;
-        int planks = RuinedHouse.Planks.GetId();
+        int planks = RuinedHouse.Planks.Id;
         for (int along = -HalfLength; along < HalfLength + 1; along++)
         {
             // Pointed at the bow, blunt at the stern.

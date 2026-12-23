@@ -48,10 +48,10 @@ public partial class Igloos : Landmark
                         continue;
                     bool isWall = fromCenter > Radius - 1.1;
                     Vector3I spot = new Vector3I(center.X + x, ground + y, center.Y + z);
-                    plan.Put(spot, isWall ? Snow.GetId() : BlockRegistry.AirId);
+                    plan.Put(spot, isWall ? Snow.Id : BlockRegistry.AirId);
                     if (y == 0)
                     {
-                        plan.PutSupport(spot, Snow.GetId(), shape);
+                        plan.PutSupport(spot, Snow.Id, shape);
                     }
                 }
             }

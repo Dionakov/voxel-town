@@ -35,7 +35,7 @@ public partial class Oasis : Landmark
                 }
                 if (depth == 0 && rng.Randf() < 0.3)
                 {
-                    plan.Put(new Vector3I(x, 0, z), Reeds.GetId());
+                    plan.Put(new Vector3I(x, 0, z), Reeds.Id);
                 }
             }
         }
@@ -54,12 +54,12 @@ public partial class Oasis : Landmark
             plan.Put(foot + new Vector3I(0, y, 0), BlockRegistry.LogId);
         }
         Vector3I top = foot + new Vector3I(0, height, 0);
-        plan.Put(top, PalmLeaves.GetId());
+        plan.Put(top, PalmLeaves.Id);
         foreach (Vector3I direction in new Vector3I[] { Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
         {
-            plan.Put(top + direction, PalmLeaves.GetId());
-            plan.Put(top + direction * 2, PalmLeaves.GetId());
-            plan.Put(top + direction * 3 + Vector3I.Down, PalmLeaves.GetId());
+            plan.Put(top + direction, PalmLeaves.Id);
+            plan.Put(top + direction * 2, PalmLeaves.Id);
+            plan.Put(top + direction * 3 + Vector3I.Down, PalmLeaves.Id);
         }
     }
 }

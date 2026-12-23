@@ -66,7 +66,7 @@ public partial class RavineBridge : Landmark
                     plan.PutBox(deck + Vector3I.Up, deck + Vector3I.Up * 3, BlockRegistry.AirId);
                     if (isEnd || rng.Randf() > LostPlankChance)
                     {
-                        plan.Put(deck, Planks.GetId());
+                        plan.Put(deck, Planks.Id);
                     }
                 }
                 else if (isEnd)

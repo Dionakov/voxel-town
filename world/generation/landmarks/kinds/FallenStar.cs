@@ -37,7 +37,7 @@ public partial class FallenStar : Landmark
                     int top = Rounding.RoundToInt(Mathf.Lerp(-Depth, ground + RimHeight, Math.Pow(middleToRim, 2)));
                     BlockType block = rng.Randf() < EmberChance ? Embers : Burnt;
                     plan.PutBox(new Vector3I(x, top, z), new Vector3I(x, Mathf.Max(ground, top), z), BlockRegistry.AirId);
-                    plan.PutBox(new Vector3I(x, Mathf.Min(top, ground) - 2, z), new Vector3I(x, top - 1, z), block.GetId());
+                    plan.PutBox(new Vector3I(x, Mathf.Min(top, ground) - 2, z), new Vector3I(x, top - 1, z), block.Id);
                 }
                 else if (fromCenter < Reach)
                 {
@@ -45,7 +45,7 @@ public partial class FallenStar : Landmark
                     int top = ground + Rounding.RoundToInt(RimHeight * (1.0 - outside * 2.0));
                     if (outside < 0.5 || rng.Randf() > outside)
                     {
-                        plan.PutBox(new Vector3I(x, ground - 1, z), new Vector3I(x, Mathf.Max(top, ground) - 1, z), Scorched.GetId());
+                        plan.PutBox(new Vector3I(x, ground - 1, z), new Vector3I(x, Mathf.Max(top, ground) - 1, z), Scorched.Id);
                     }
                 }
             }
@@ -54,7 +54,7 @@ public partial class FallenStar : Landmark
         for (int index = 0; index < CrystalCount; index++)
         {
             Vector2I spot = (Vector2I)(Vector2.FromAngle((float)(firstAngle + index * Math.Tau / CrystalCount)) * 3.2f).RoundHalfAwayFromZero();
-            plan.PutBox(new Vector3I(spot.X, -Depth - 1, spot.Y), new Vector3I(spot.X, -Depth + rng.RandiRange(0, 2), spot.Y), Crystal.GetId());
+            plan.PutBox(new Vector3I(spot.X, -Depth - 1, spot.Y), new Vector3I(spot.X, -Depth + rng.RandiRange(0, 2), spot.Y), Crystal.Id);
         }
         plan.NodeAnchors.Add(plan.Origin + new Vector3I(0, -Depth - 1, 0));
     }

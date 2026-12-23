@@ -38,7 +38,7 @@ public partial class TermiteMounds : Landmark
                 int top = Rounding.RoundToInt(height * (1.0 - fromMiddle / 2.4) + rng.RandfRange(-0.7f, 0.7f));
                 if (top > 0)
                 {
-                    plan.PutBox(new Vector3I(column.X, ground, column.Y), new Vector3I(column.X, ground + top - 1, column.Y), Earth.GetId());
+                    plan.PutBox(new Vector3I(column.X, ground, column.Y), new Vector3I(column.X, ground + top - 1, column.Y), Earth.Id);
                 }
             }
         }

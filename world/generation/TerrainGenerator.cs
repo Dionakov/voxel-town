@@ -129,7 +129,7 @@ public class TerrainGenerator
     private int GetWaterBedId(BiomeDefinition biome, Vector2I block)
     {
         bool isClay = !biome.IsFrozen && _clayNoise.GetNoise2D(block.X, block.Y) > Terrain.ClayNoiseThreshold;
-        return isClay ? Clay.GetId() : biome.ShoreBlock.Id;
+        return isClay ? Clay.Id : biome.ShoreBlock.Id;
     }
 
     /// <summary>How many of the chunk's own blocks, padding excluded, are at topHeight or higher.</summary>

@@ -23,7 +23,7 @@ public partial class StiltHuts : Landmark
             {
                 if (rng.Randf() > LostPlankChance)
                 {
-                    plan.Put(new Vector3I(x, FloorY, z), Planks.GetId());
+                    plan.Put(new Vector3I(x, FloorY, z), Planks.Id);
                 }
                 if (Mathf.Abs(z) == 1 && Mathf.PosMod(x, 4) == 0)
                 {
@@ -43,7 +43,7 @@ public partial class StiltHuts : Landmark
         {
             for (int x = -1; x < 1; x++)
             {
-                plan.PutSupport(new Vector3I(x, FloorY - step + 1, 1 + step), Planks.GetId(), shape);
+                plan.PutSupport(new Vector3I(x, FloorY - step + 1, 1 + step), Planks.Id, shape);
             }
         }
     }
@@ -55,7 +55,7 @@ public partial class StiltHuts : Landmark
             for (int z = -HutHalfWidth; z < HutHalfWidth + 1; z++)
             {
                 Vector3I floorSpot = new Vector3I(center.X + x, FloorY, center.Y + z);
-                plan.Put(floorSpot, Planks.GetId());
+                plan.Put(floorSpot, Planks.Id);
                 bool isCorner = Mathf.Abs(x) == HutHalfWidth && Mathf.Abs(z) == HutHalfWidth;
                 bool isWall = Mathf.Abs(x) == HutHalfWidth || Mathf.Abs(z) == HutHalfWidth;
                 bool isDoor = x == 0 && z == HutHalfWidth * doorSide;
@@ -72,7 +72,7 @@ public partial class StiltHuts : Landmark
                     }
                     else if (isWall && !isWindow && !(isDoor && y < WallHeight) && rng.Randf() > LostPlankChance)
                     {
-                        plan.Put(floorSpot + Vector3I.Up * y, Planks.GetId());
+                        plan.Put(floorSpot + Vector3I.Up * y, Planks.Id);
                     }
                 }
             }
@@ -82,7 +82,7 @@ public partial class StiltHuts : Landmark
             int half = HutHalfWidth + 1 - layer;
             plan.PutBox(
                 new Vector3I(center.X - HutHalfWidth - 1, FloorY + WallHeight + 1 + layer, center.Y - half),
-                new Vector3I(center.X + HutHalfWidth + 1, FloorY + WallHeight + 1 + layer, center.Y + half), Roof.GetId());
+                new Vector3I(center.X + HutHalfWidth + 1, FloorY + WallHeight + 1 + layer, center.Y + half), Roof.Id);
         }
     }
 }

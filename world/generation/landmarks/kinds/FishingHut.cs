@@ -37,7 +37,7 @@ public partial class FishingHut : Landmark
             {
                 bool isCorner = Mathf.Abs(x) == HalfWidth && Mathf.Abs(z) == HalfWidth;
                 bool isWall = Mathf.Abs(x) == HalfWidth || Mathf.Abs(z) == HalfWidth;
-                plan.Put(new Vector3I(x, onIce - 1, z), Planks.GetId());
+                plan.Put(new Vector3I(x, onIce - 1, z), Planks.Id);
                 for (int y = 0; y < WallHeight; y++)
                 {
                     bool isDoor = z == HalfWidth && x == 0 && y < 2;
@@ -48,7 +48,7 @@ public partial class FishingHut : Landmark
                     }
                     else if (isWall && !isDoor && !isWindow)
                     {
-                        plan.Put(new Vector3I(x, onIce + y, z), Planks.GetId());
+                        plan.Put(new Vector3I(x, onIce + y, z), Planks.Id);
                     }
                 }
             }
@@ -56,7 +56,7 @@ public partial class FishingHut : Landmark
         for (int layer = 0; layer < HalfWidth + 1; layer++)
         {
             int half = HalfWidth + 1 - layer;
-            plan.PutBox(new Vector3I(-half, onIce + WallHeight + layer, -HalfWidth), new Vector3I(half, onIce + WallHeight + layer, HalfWidth), Roof.GetId());
+            plan.PutBox(new Vector3I(-half, onIce + WallHeight + layer, -HalfWidth), new Vector3I(half, onIce + WallHeight + layer, HalfWidth), Roof.Id);
         }
         plan.Put(new Vector3I(0, onIce - 1, HoleDistance), BlockRegistry.WaterId);
         plan.PutBox(new Vector3I(1, onIce, HoleDistance), new Vector3I(1, onIce + 1, HoleDistance), BlockRegistry.LogId);

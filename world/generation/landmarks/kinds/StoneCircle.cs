@@ -26,10 +26,10 @@ public partial class StoneCircle : Landmark
             Vector3I foot = new Vector3I(Rounding.RoundToInt(Mathf.Cos(angle) * Radius), 0, Rounding.RoundToInt(Mathf.Sin(angle) * Radius));
             bool isStanding = rng.Randf() < 0.8;
             int height = isStanding ? 4 : rng.RandiRange(1, 2);
-            plan.PutSupport(foot, Stone.GetId(), shape);
+            plan.PutSupport(foot, Stone.Id, shape);
             for (int y = 0; y < height; y++)
             {
-                plan.Put(foot + new Vector3I(0, y, 0), Stone.GetId());
+                plan.Put(foot + new Vector3I(0, y, 0), Stone.Id);
             }
             Vector3I top = foot + new Vector3I(0, 4, 0);
             if (isStanding && wasStanding && rng.Randf() < 0.6)
@@ -39,8 +39,8 @@ public partial class StoneCircle : Landmark
             previousTop = top;
             wasStanding = isStanding;
         }
-        plan.PutBox(new Vector3I(-1, -1, -1), new Vector3I(1, -1, 1), Altar.GetId());
-        plan.Put(Vector3I.Zero, Altar.GetId());
+        plan.PutBox(new Vector3I(-1, -1, -1), new Vector3I(1, -1, 1), Altar.Id);
+        plan.Put(Vector3I.Zero, Altar.Id);
     }
 
     private static void DrawLintel(LandmarkPlan plan, Vector3I from, Vector3I to)
@@ -49,7 +49,7 @@ public partial class StoneCircle : Landmark
         for (int step = 0; step < steps + 1; step++)
         {
             Vector3 offset = ((Vector3)from).Lerp((Vector3)to, (float)(step / (double)steps));
-            plan.Put((Vector3I)offset.RoundHalfAwayFromZero(), Stone.GetId());
+            plan.Put((Vector3I)offset.RoundHalfAwayFromZero(), Stone.Id);
         }
     }
 }

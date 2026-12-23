@@ -153,7 +153,7 @@ public class OldRoadPlacer
             if (localY != Mathf.Clamp(localY, -ChunkData.PadSize, ChunkData.ChunkSize))
                 continue;
             Vector2I column = ColumnPlan.ToLocal(index);
-            canvas.ReplaceRock(new Vector3I(column.X, localY, column.Y), Gravel.GetId());
+            canvas.ReplaceRock(new Vector3I(column.X, localY, column.Y), Gravel.Id);
         }
     }
 
