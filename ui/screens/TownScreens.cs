@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Opens the screen that goes with the block the player uses.</summary>
+/// <summary>Opens the screen that goes with the block or the villager the player uses.</summary>
 public class TownScreens
 {
     /// <summary>From a station to craft with it, in blocks.</summary>
@@ -18,6 +18,7 @@ public class TownScreens
     private readonly BuildingScreen _buildingScreen;
     private readonly TradeScreen _tradeScreen;
     private readonly ChestScreen _chestScreen;
+    private readonly VillagerScreen _villagerScreen;
 
     public TownScreens(Screens screens, Town town, Villagers villagers, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items, Progression progression)
     {
@@ -25,9 +26,11 @@ public class TownScreens
         _buildingScreen = new BuildingScreen(town.Buildings, town.Workshops);
         _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, inventory);
         _chestScreen = new ChestScreen(town.Chests, inventory);
+        _villagerScreen = new VillagerScreen(town.Goals, town.Recruiter);
         screens.AddChild(_buildingScreen);
         screens.AddChild(_tradeScreen);
         screens.AddChild(_chestScreen);
+        screens.AddChild(_villagerScreen);
         screens.AddChild(new TownScreen(villagers, town.Goals, town.Trade));
 
         Crafter crafter = new(inventory, items, station => town.Fixtures.Find(station).Any(IsInReach));
@@ -37,6 +40,12 @@ public class TownScreens
 
         bool IsInReach(Vector3I position) =>
             getPlayerPosition().DistanceTo(position + Vector3.One / 2.0f) <= CraftingReach;
+    }
+
+    public void OnVillagerUsed(Villager villager)
+    {
+        _villagerScreen.Choose(villager);
+        _villagerScreen.Open();
     }
 
     public void OnBlockUsed(Vector3I position, BlockType type)

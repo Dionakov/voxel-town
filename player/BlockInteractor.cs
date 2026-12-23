@@ -13,6 +13,7 @@ public partial class BlockInteractor : Node
     public event Action<VoxelRaycast.Hit?>? TargetChanged;
     /// <summary>The use button was pressed on a block that reacts to it.</summary>
     public event Action<Vector3I, BlockType>? BlockUsed;
+    public event Action<Villager>? VillagerUsed;
     public event Action? TreeFelled;
     public event Action? Ate;
     /// <summary>Something to tell the player.</summary>
@@ -80,6 +81,11 @@ public partial class BlockInteractor : Node
 
     private void Use()
     {
+        if (FindVillager() is Villager villager)
+        {
+            VillagerUsed?.Invoke(villager);
+            return;
+        }
         if (_target is VoxelRaycast.Hit hit && UseBlock(hit.Position))
             return;
         if (Player.SelectedItem() is ItemDefinition { Food: > 0.0 } meal)
@@ -135,9 +141,22 @@ public partial class BlockInteractor : Node
         }
     }
 
-    /// <summary>What to tell the player about the block they aim at. Null for nothing.</summary>
+    /// <summary>In reach, and not behind a wall. Plants don't hide a villager.</summary>
+    private Villager? FindVillager()
+    {
+        if (IsPaused)
+            return null;
+        Vector3 eyes = Player.Camera.GlobalPosition;
+        Vector3 direction = -Player.Camera.GlobalBasis.Z;
+        double distance = VoxelRaycast.Raycast(eyes, direction, Reach, World.IsSolid)?.Distance ?? Reach;
+        return _villagers.FindOnLine(eyes, eyes + direction * (float)distance);
+    }
+
+    /// <summary>What to tell the player about what they aim at. Null for nothing.</summary>
     public AimHint? GetAimHint()
     {
+        if (FindVillager() is Villager villager)
+            return new AimHint(villager.Person.Name, UseText: "Job and needs");
         if (_target is not VoxelRaycast.Hit target)
             return null;
         Vector3I position = NodeFootprint.FindAnchor(target.Position, World.GetBlock) ?? target.Position;

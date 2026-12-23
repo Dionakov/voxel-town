@@ -174,6 +174,7 @@ public partial class Main : Node3D
         AddChild(new DebugHome(World, Player, _town.Chests, items, messages));
         screens.Said += messages.Say;
         blockInteractor.BlockUsed += screens.OnBlockUsed;
+        blockInteractor.VillagerUsed += screens.OnVillagerUsed;
         blockInteractor.TreeFelled += () => _progression.Report(Progression.FellTree);
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
         blockInteractor.ExplainProtection = _town.ExplainProtection;

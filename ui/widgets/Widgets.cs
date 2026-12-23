@@ -15,6 +15,8 @@ public static class Widgets
     public static readonly Color Muted = new(0.72f, 0.74f, 0.78f);
     public static readonly Color Good = new(0.55f, 0.85f, 0.5f);
     public static readonly Color Bad = new(0.95f, 0.55f, 0.45f);
+    /// <summary>Worth a look, but nothing is wrong.</summary>
+    public static readonly Color Idle = new(0.95f, 0.82f, 0.5f);
 
     public static Label Text(string text = "", int fontSize = 0, Color? color = null)
     {
