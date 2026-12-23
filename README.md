@@ -47,6 +47,7 @@ The town leads, and exploration and machines serve it. The design, with its pill
 | Debug overlay | F3 |
 | Chunk outlines | O |
 | Quicksave | F5 (in game) |
+| Villagers: add one where you look (hold for up to 30) / send them all there | V / B |
 | Time: faster / advance / freeze | Numpad 7 / 8 / 9 |
 
 ## Tests

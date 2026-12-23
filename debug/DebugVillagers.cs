@@ -1,0 +1,45 @@
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>Debug keys that add villagers where the player looks (V) and send them all there (B).</summary>
+[GlobalClass]
+public partial class DebugVillagers : Node
+{
+    public const int MaxVillagers = 30;
+    private const double Reach = 64.0;
+
+    [Export]
+    public World World { get; set; }
+    [Export]
+    public Player Player { get; set; }
+    [Export]
+    public Villagers Villagers { get; set; }
+
+    public override void _Input(InputEvent @event)
+    {
+        // Holding the key adds a crowd.
+        if (@event.IsActionPressed("debug_add_villager", allowEcho: true) && Villagers.Count < MaxVillagers)
+        {
+            if (FindAimedCell() is Vector3I cell)
+            {
+                Villagers.Add(cell);
+            }
+        }
+        else if (@event.IsActionPressed("debug_send_villagers") && FindAimedCell() is Vector3I destination)
+        {
+            Villagers.SendAllTo(destination);
+        }
+    }
+
+    /// <summary>The space against the aimed face: above the ground, or beside a wall.</summary>
+    private Vector3I? FindAimedCell()
+    {
+        Camera3D camera = Player.Camera;
+        VoxelRaycast.Hit hit = VoxelRaycast.Raycast(
+            camera.GlobalPosition, -camera.GlobalBasis.Z, Reach, cell => World.IsSolid(cell) || World.IsWater(cell));
+        if (hit.NoHit)
+            return null;
+        return World.IsWater(hit.Position) ? hit.Position : hit.GetNeighborPosition();
+    }
+}

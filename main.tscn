@@ -37,6 +37,7 @@
 [ext_resource type="Script" path="res://world/environment/BiomeAir.cs" id="31_air"]
 [ext_resource type="Script" uid="uid://br3xoydas0lam" path="res://villagers/Villagers.cs" id="32_villagers"]
 [ext_resource type="PackedScene" path="res://villagers/villager.tscn" id="33_villager"]
+[ext_resource type="Script" uid="uid://c03eb4cl0c7mn" path="res://debug/DebugVillagers.cs" id="34_debug_villagers"]
 
 [sub_resource type="Gradient" id="Gradient_ycdy4"]
 offsets = PackedFloat32Array(0.14887218, 0.24064171, 0.5, 0.7433155, 0.837594)
@@ -333,6 +334,12 @@ World = NodePath("../World")
 Player = NodePath("../Player")
 PlayerEyes = NodePath("../Player/PlayerEyes")
 Camera = NodePath("../FirstPersonCamera")
+
+[node name="DebugVillagers" type="Node" parent="." node_paths=PackedStringArray("World", "Player", "Villagers")]
+script = ExtResource("34_debug_villagers")
+World = NodePath("../World")
+Player = NodePath("../Player")
+Villagers = NodePath("../Villagers")
 
 [node name="PlayerChunkOutline" type="MeshInstance3D" parent="." unique_id=753571070 node_paths=PackedStringArray("Player")]
 script = ExtResource("7_5vw27")
