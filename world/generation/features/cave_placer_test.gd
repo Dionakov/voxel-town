@@ -101,3 +101,12 @@ func test_some_caves_end_in_a_great_cavern_with_several_nodes() -> void:
 	assert_array(caves).is_not_empty()
 	for cave: CavePlacer.CavePlan in caves:
 		assert_int(cave.nodes.size()).is_greater_equal(CavePlacer.CAVERN_NODES)
+
+
+func test_only_a_broken_pillar_has_a_gap_in_its_middle() -> void:
+	var pillar: CavePlacer.Pillar = CavePlacer.Pillar.new()
+	assert_float(pillar.get_radius(0.5)).is_greater(0.0)
+	pillar.is_broken = true
+	assert_float(pillar.get_radius(0.5)).is_less(0.0)
+	assert_float(pillar.get_radius(0.0)).is_greater(0.0)
+	assert_float(pillar.get_radius(1.0)).is_greater(0.0)
