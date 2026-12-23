@@ -6,7 +6,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Finds what each villager does next: put down what they carry, then their needs, then a tool and a cart, then their job.</summary>
-public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Machines machines, Chests chests, StockGoals goals, Claims claims, BuildWork building, ProductionLog production, ItemCatalog items, SeededRandom random)
+public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Machines machines, Chests chests, StockGoals goals, Claims claims, BuildWork building, Crews crews, ProductionLog production, ItemCatalog items, SeededRandom random)
 {
     /// <summary>From a chest, in blocks.</summary>
     public const int WorkDistance = 48;
@@ -23,9 +23,8 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     public ErrandChoice FindErrand(Worker worker, Vector3I? bed)
     {
-        if (worker.Tool != null && worker.GetToolSpeed(goals.GetToolKind(worker.Job)) == 1.0)
+        if (worker.Tool != null && !IsUseful(worker.Tool, worker))
         {
-            // Of another job: somebody else needs it.
             worker.ChangeTool(null);
         }
         if (worker.Cart != null && worker.Job == Jobs.None)
@@ -49,6 +48,13 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         return FindWork(worker);
     }
 
+    /// <summary>In a crew, people keep their tool for a job without one: they often come back. Otherwise somebody else needs it.</summary>
+    private bool IsUseful(ItemDefinition tool, Worker worker)
+    {
+        ToolKind kind = goals.GetToolKind(worker.Job);
+        return tool.Tool!.Kind == kind || (kind == ToolKind.None && worker.CrewId != null);
+    }
+
     /// <summary>Null when they have the best tool for their job that the town can give.</summary>
     private Errand? FindToolErrand(Worker worker)
     {
@@ -60,7 +66,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     /// <summary>Null when they have a cart, or when there's none to take.</summary>
     private Errand? FindCartErrand(Worker worker) =>
-        worker.Cart == null && worker.Job != Jobs.None && FindChest(worker, chest => FindCart(chest) != null) is Vector3I store
+        worker.Cart == null && worker.Job is not (Jobs.None or Jobs.Foreman) && FindChest(worker, chest => FindCart(chest) != null) is Vector3I store
             ? new Errand("Fetching a cart", store, FetchCart(worker, store), IsShared: true)
             : null;
 
@@ -74,6 +80,8 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     {
         if (worker.Job == Jobs.None)
             return ErrandChoice.None("Waiting for a job");
+        if (worker.Job == Jobs.Foreman)
+            return crews.FindRound(worker, this);
         List<Vector3I> workplaces = ListWorkplaces(worker.Walker.Cell);
         if (workplaces.Count == 0)
             return ErrandChoice.None("Needs a chest to work");

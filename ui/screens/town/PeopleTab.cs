@@ -12,12 +12,12 @@ public partial class PeopleTab : VBoxContainer
     private readonly Label _empty = Widgets.Paragraph("Nobody yet. Hire people at a Trade Spot: a closed room with a trade counter.", color: Widgets.Muted);
 
     /// <param name="showDetails">Opens the screen of that villager.</param>
-    public PeopleTab(Villagers villagers, StockGoals goals, Action<Villager> showDetails)
+    public PeopleTab(Villagers villagers, StockGoals goals, Crews crews, Action<Villager> showDetails)
     {
         Name = "Villagers";
         _villagers = villagers;
         VBoxContainer list = new VBoxContainer().Row();
-        _rows = new RowList<Villager, PersonRow>(list, villager => new PersonRow(villager, goals, () => showDetails(villager)), row => row.Refresh());
+        _rows = new RowList<Villager, PersonRow>(list, villager => new PersonRow(villager, goals, crews, () => showDetails(villager)), row => row.Refresh());
         ScrollContainer scroll = Widgets.Scroll(list);
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
         this.Row(_empty, scroll);

@@ -1,50 +1,75 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The job of a villager, and a menu to change it.</summary>
+/// <summary>The job or the crew of a villager, and a menu to change it.</summary>
 public partial class JobMenu : OptionButton
 {
     private const float Width = 180.0f;
 
     private readonly Worker _worker;
     private readonly StockGoals _goals;
-    private IReadOnlyList<string> _jobs = [];
+    private readonly Crews _crews;
+    private IReadOnlyList<Choice> _choices = [];
 
-    public JobMenu(Worker worker, StockGoals goals)
+    /// <param name="CrewId">Null for a job.</param>
+    private sealed record Choice(string Text, string? CrewId = null);
+
+    public JobMenu(Worker worker, StockGoals goals, Crews crews)
     {
         _worker = worker;
         _goals = goals;
+        _crews = crews;
         FocusMode = FocusModeEnum.None;
         CustomMinimumSize = new Vector2(Width, 0.0f);
         SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        ItemSelected += index => worker.ChangeJob(_jobs[(int)index]);
+        ItemSelected += index => Choose(_choices[(int)index]);
         Update();
     }
 
     /// <summary>The job can also change elsewhere, and new ones appear when the town grows.</summary>
     public void Update()
     {
-        if (!_jobs.SequenceEqual(_goals.Jobs))
+        List<Choice> choices = ListChoices();
+        if (!_choices.SequenceEqual(choices))
         {
+            _choices = choices;
             FillMenu();
         }
-        int index = _jobs.ToList().IndexOf(_worker.Job);
+        int index = choices.FindIndex(choice => _worker.CrewId != null ? choice.CrewId == _worker.CrewId : choice.Text == _worker.Job);
         if (Selected != index)
         {
             Select(index);
         }
     }
 
+    private List<Choice> ListChoices()
+    {
+        IEnumerable<Choice> jobs = _goals.Jobs.Select(job => new Choice(job));
+        return _crews.IsOpen ? [.. jobs, .. _crews.Types.Select(crew => new Choice(crew.Name, crew.Id))] : jobs.ToList();
+    }
+
+    private void Choose(Choice choice)
+    {
+        if (_crews.Types.FirstOrDefault(crew => crew.Id == choice.CrewId) is CrewType crew)
+        {
+            _crews.Join(crew, _worker);
+        }
+        else
+        {
+            _worker.ChangeJob(choice.Text);
+        }
+    }
+
     private void FillMenu()
     {
-        _jobs = _goals.Jobs.ToList();
         Clear();
-        foreach (string job in _jobs)
+        foreach (Choice choice in _choices)
         {
-            AddItem(job);
+            AddItem(choice.Text);
         }
     }
 }

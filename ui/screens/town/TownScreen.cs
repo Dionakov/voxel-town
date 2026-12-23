@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The work, the people and the buildings of the town, one tab each.</summary>
+/// <summary>The work, the crews, the people and the buildings of the town, one tab each.</summary>
 public partial class TownScreen : PanelScreen
 {
     private readonly Villagers _villagers;
@@ -17,8 +17,10 @@ public partial class TownScreen : PanelScreen
     {
         _villagers = villagers;
         _trade = town.Trade;
-        WorkTab work = new(town.Goals, town.Production, new Workforce(villagers), items);
-        PeopleTab people = new(villagers, town.Goals, villager =>
+        Workforce workforce = new(villagers);
+        WorkTab work = new(town.Goals, town.Production, workforce, items);
+        CrewsTab crews = new(town.Crews, workforce);
+        PeopleTab people = new(villagers, town.Goals, town.Crews, villager =>
         {
             villagerScreen.Choose(villager);
             villagerScreen.OpenOver(this);
@@ -29,6 +31,7 @@ public partial class TownScreen : PanelScreen
             buildingScreen.OpenOver(this);
         });
         _tabs.AddChild(work);
+        _tabs.AddChild(crews);
         _tabs.AddChild(people);
         _tabs.AddChild(buildings);
         _tabs.TabChanged += _ => Refresh();
@@ -42,6 +45,9 @@ public partial class TownScreen : PanelScreen
         {
             case WorkTab work:
                 work.Refresh();
+                break;
+            case CrewsTab crews:
+                crews.Refresh();
                 break;
             case PeopleTab people:
                 people.Refresh();

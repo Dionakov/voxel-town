@@ -22,6 +22,8 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public int FailuresInARow { get; private set; }
     /// <summary>A name from Jobs.</summary>
     public string Job { get; private set; } = Jobs.None;
+    /// <summary>The crew whose foreman chooses the job. Null for somebody whose job the player chose.</summary>
+    public string? CrewId { get; private set; }
     /// <summary>What the villager is doing, or why nothing.</summary>
     public string Status { get; private set; } = "";
     /// <summary>1 is ordinary.</summary>
@@ -31,6 +33,8 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     /// <summary>The block of the errand. Null when there is nothing to do.</summary>
     public Vector3I? Target => _errand?.Target;
     public bool IsBusy => _errand != null;
+    /// <summary>Looked for an errand and found none.</summary>
+    public bool IsIdle => _errand == null && _secondsToSearch > 0.0;
     /// <summary>Looking for an errand is slow, so the owner of a crowd decides when each one happens.</summary>
     public bool WantsErrand => _errand == null && _secondsToSearch <= 0.0;
     /// <summary>Counts the errands that ended.</summary>
@@ -41,11 +45,12 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     private double _secondsToSearch;
 
     public WorkerState GetState() =>
-        new(Job, Needs.Food, Needs.Rest, Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList(), Tool?.Id, Cart?.Id);
+        new(Job, Needs.Food, Needs.Rest, Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList(), Tool?.Id, Cart?.Id, CrewId);
 
     public void Restore(WorkerState state, ItemCatalog items)
     {
         Job = state.Job;
+        CrewId = state.CrewId;
         Needs.Restore(state.Food, state.Rest);
         Tool = state.ToolId is string toolId ? items.Find(toolId) : null;
         SetCart(state.CartId is string cartId ? items.Find(cartId) : null);
@@ -94,9 +99,11 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     /// <summary>Their own tool, if it's better than the basic one.</summary>
     public ToolStats ChooseTool(ToolStats basic) => GetToolSpeed(basic.Kind) > basic.Speed ? Tool!.Tool! : basic;
 
-    public void ChangeJob(string job)
+    /// <param name="crewId">Null to leave the crew too.</param>
+    public void ChangeJob(string job, string? crewId = null)
     {
         Job = job;
+        CrewId = crewId;
         Revision += 1;
         Stop();
         _secondsToSearch = 0.0;

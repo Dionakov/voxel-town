@@ -11,6 +11,7 @@ public partial class VillagerScreen : PanelScreen
     private const int IconSize = 28;
 
     private readonly StockGoals _goals;
+    private readonly Crews _crews;
     private readonly Recruiter _recruiter;
     private readonly Label _trait = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     private readonly HBoxContainer _job = new();
@@ -23,9 +24,10 @@ public partial class VillagerScreen : PanelScreen
     private Villager? _villager;
     private JobMenu? _jobMenu;
 
-    public VillagerScreen(StockGoals goals, Recruiter recruiter) : base(new Vector2(480.0f, 0.0f))
+    public VillagerScreen(StockGoals goals, Crews crews, Recruiter recruiter) : base(new Vector2(480.0f, 0.0f))
     {
         _goals = goals;
+        _crews = crews;
         _recruiter = recruiter;
         Content.Row(
             _trait,
@@ -46,7 +48,7 @@ public partial class VillagerScreen : PanelScreen
         Trait trait = _recruiter.GetTrait(villager.Person);
         Title = villager.Person.Name;
         _trait.Text = $"{trait.Name}. {trait.Description}";
-        _jobMenu = new JobMenu(villager.Worker, _goals);
+        _jobMenu = new JobMenu(villager.Worker, _goals, _crews);
         _job.Clear();
         _job.Row(Widgets.Text("Job").Expand(), _jobMenu);
     }

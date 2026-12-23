@@ -41,9 +41,18 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - The Trade Spot stays the way to pick one person.
 - This needs villagers who build saved designs, because nobody wants to build 15 homes by hand.
 
-## 6. Later, once the first five have been played
+## 6. Crews with a foreman
 
-- Minecarts on rails, crews with a foreman, a town map.
+- A crew shares a few jobs that go together: food, wood and building, mining and metal. The player chooses how many
+  people are in it and the stock goals, and not each job any more.
+- **Guess:** a foreman makes nothing, visits the others, and moves whoever is idle to the job that needs hands most.
+  That is the answer for now to "what does a foreman do that a job doesn't?". Leading costs one pair of hands, so it
+  pays off in a crew of four or more.
+- The player chooses any villager as foreman. **Guess:** from 8 villagers. One person, one job still works.
+
+## 7. Later
+
+- Minecarts on rails, a town map.
 - A second town. The biggest step: distant towns keep their last steady rate, so step 1's counts come first.
 
 ## Left out on purpose

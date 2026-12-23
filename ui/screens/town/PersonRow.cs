@@ -15,10 +15,10 @@ public partial class PersonRow : HBoxContainer
     private readonly NeedBar _rest = new("Rest", BarWidth);
     private readonly JobMenu _job;
 
-    public PersonRow(Villager villager, StockGoals goals, Action showDetails)
+    public PersonRow(Villager villager, StockGoals goals, Crews crews, Action showDetails)
     {
         _villager = villager;
-        _job = new JobMenu(villager.Worker, goals);
+        _job = new JobMenu(villager.Worker, goals, crews);
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(Widgets.Text(villager.Person.Name));

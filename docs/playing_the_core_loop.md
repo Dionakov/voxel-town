@@ -11,7 +11,7 @@ Tick `StartFresh` on the Main node for a new world each time.
 | Key | What it does |
 |---|---|
 | E | Bag and recipes |
-| T | Town: jobs and stock goals, the villagers, the buildings |
+| T | Town: jobs and stock goals, the crews, the villagers, the buildings |
 | P | Designs: save the building you look at, place a copy, follow the construction sites |
 | R, up and down arrows | While placing a design: turn it, raise it, lower it |
 | H | Every key |
@@ -71,6 +71,15 @@ Tick `StartFresh` on the Main node for a new world each time.
 2. Put a lamp, a cupboard and a rug in a home. Right click on the bed says what is still missing for comfort.
 3. Who sleeps there rests longer on one night. Homes without them work as before.
 
+## Crews
+
+1. With 8 villagers or more, press T and open the Crews tab. Press + to add people without a job, or choose a crew
+   instead of a job in the Villagers tab.
+2. Choose a foreman for each crew. The foreman makes nothing: they walk from one person to the next, and move
+   whoever has nothing to do to the job of the crew that needs hands most.
+   A foreman is one pair of hands less, so start with a crew of about four people.
+3. Your part is then the stock goals and the size of each crew. A job you choose by hand takes somebody out of their crew.
+
 ## Small groups
 
 1. Have 8 villagers (V adds one), a Trade Spot, at least 2 free beds in homes, and 3 meals in the chests for each person.
@@ -106,11 +115,15 @@ game's rules and without debug keys. The three worlds gave nearly the same times
 | Smithy | 12 to 17 | The first iron, then a smith |
 | Wheels | 24 to 26 | Villagers and their homes |
 | Comfort | 17 to 21 | Furniture for 8 homes |
-| **In all** | **about 2 h 30** | |
+| Crews | not measured to the end | Homes for 20 villagers |
+| **In all, without Crews** | **about 2 h 30** | |
 
 The script never hesitates, looks around or gets lost, and it walks straight to ore that a player has to find
 first, so expect a person to need clearly longer. It chooses in the menus without opening them. It can't tell whether
 a screen is clear, whether a stage is fun, or what the frame rate is.
+
+With crews from 9 villagers on, the Wheels stage took 12 and 16 minutes in two worlds. In the third it wasn't over after
+26, when that game was cut off: three foremen left a single person for all the wood and the building.
 
 No stage goal or price was changed after these games: no stage was far too slow or too fast.
 
@@ -140,7 +153,10 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | Light of a lamp | 7 blocks around | `blocks/fixtures/Lamps.cs` |
 | Small groups | Every 10 minutes, 2 to 4 people, from 8 villagers, with 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
 | Goods for one iron | 2 iron ore, 1 coal | `crafting/data/iron.tres` |
-| Stage goals | 3, 5, 8, 12, then 15 villagers | `progression/data/` |
+| Crews | From 8 villagers | `VillagersNeeded` in `town/crews/Crews.cs` |
+| Jobs of each crew | Food; wood and building; mining and metal | `town/crews/data/` |
+| A foreman moves | One person every 5 seconds | `town/crews/Crews.cs` |
+| Stage goals | 3, 5, 8, 12, 15, then 20 villagers | `progression/data/` |
 
 ## Taken from drafts that aren't approved
 
@@ -151,7 +167,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 4 seconds to grind or bake.
 - **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
   the seven traits, the smithy and all it makes, the water wheel, the cart, the lamp, the
-  cupboard, the rug, the small groups, and every goal.
+  cupboard, the rug, the small groups, the crews and what a foreman does, and every goal.
 
 ## Known limits
 

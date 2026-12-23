@@ -15,6 +15,7 @@ public class Town
     public StockGoals Goals { get; }
     public ProductionLog Production { get; } = new(TimeOfDay.DefaultDayLengthSeconds);
     public Workshops Workshops { get; }
+    public Crews Crews { get; }
     public Trade Trade { get; }
     public Recruiter Recruiter { get; }
     public Arrivals Arrivals { get; }
@@ -36,7 +37,8 @@ public class Town
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
         Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
-        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Production, items, new SeededRandom(GD.Randi()));
+        Crews = new Crews(Crews.LoadTypes(), villagers, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));
+        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Crews, Production, items, new SeededRandom(GD.Randi()));
         Trade = new Trade(new PriceBook(), peopleMaker);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
         Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker);
@@ -92,6 +94,7 @@ public class Town
         GoalKind.VillagersWithJob => _villagers.All.Count(villager => villager.Worker.Job != Jobs.None),
         GoalKind.VillagersWithTool => _villagers.All.Count(villager => villager.Worker.Tool != null),
         GoalKind.VillagersWithCart => _villagers.All.Count(villager => villager.Worker.Cart != null),
+        GoalKind.Foremen => Crews.CountForemen(),
         GoalKind.Stock => Chests.CountOf(_items.Get(goal.Target)),
         GoalKind.MadePerDay => Production.CountMade(goal.Target),
         _ => throw new ArgumentOutOfRangeException(nameof(goal), goal.Kind, "Not something a town has"),
@@ -106,5 +109,6 @@ public class Town
         Trade.Prices.Tick(delta);
         Production.Tick(delta);
         Arrivals.Tick(delta);
+        Crews.Tick(delta);
     }
 }
