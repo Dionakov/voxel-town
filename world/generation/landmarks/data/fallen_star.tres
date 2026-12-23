@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="FallenStar" format=3]
 
-[ext_resource type="Script" path="res://world/generation/landmarks/kinds/fallen_star.gd" id="1_landmark"]
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/FallenStar.cs" id="1_landmark"]
 
 [resource]
 script = ExtResource("1_landmark")
-name = "Fallen star"
-biomes = Array[String](["High plateau", "Plains", "Savanna", "Desert", "Snowfield", "Birch meadow", "Hills", "Marsh"])
-weight = 0.3
-reach = 13
-max_ground_rise = 4
+Name = "Fallen star"
+Biomes = Array[String](["High plateau", "Plains", "Savanna", "Desert", "Snowfield", "Birch meadow", "Hills", "Marsh"])
+Weight = 0.3
+Reach = 13
+MaxGroundRise = 4

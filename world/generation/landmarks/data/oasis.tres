@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="Oasis" format=3]
 
-[ext_resource type="Script" path="res://world/generation/landmarks/kinds/oasis.gd" id="1_landmark"]
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/Oasis.cs" id="1_landmark"]
 
 [resource]
 script = ExtResource("1_landmark")
-name = "Oasis"
-biomes = Array[String](["Desert"])
-weight = 5.0
-reach = 10
-max_ground_rise = 4
+Name = "Oasis"
+Biomes = Array[String](["Desert"])
+Weight = 5.0
+Reach = 10
+MaxGroundRise = 4

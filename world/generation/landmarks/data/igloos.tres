@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="Igloos" format=3]
 
-[ext_resource type="Script" path="res://world/generation/landmarks/kinds/igloos.gd" id="1_landmark"]
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/Igloos.cs" id="1_landmark"]
 
 [resource]
 script = ExtResource("1_landmark")
-name = "Igloos"
-biomes = Array[String](["Snowfield", "Snowy forest"])
-weight = 3.0
-reach = 12
-max_ground_rise = 3
-is_built_by_people = true
+Name = "Igloos"
+Biomes = Array[String](["Snowfield", "Snowy forest"])
+Weight = 3.0
+Reach = 12
+MaxGroundRise = 3
+IsBuiltByPeople = true

@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="IceSpikes" format=3]
 
-[ext_resource type="Script" path="res://world/generation/landmarks/kinds/ice_spikes.gd" id="1_landmark"]
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/IceSpikes.cs" id="1_landmark"]
 
 [resource]
 script = ExtResource("1_landmark")
-name = "Ice spikes"
-biomes = Array[String](["Snowfield", "Snowy forest", "Frozen lake"])
-weight = 1.5
-reach = 12
-max_ground_rise = 6
+Name = "Ice spikes"
+Biomes = Array[String](["Snowfield", "Snowy forest", "Frozen lake"])
+Weight = 1.5
+Reach = 12
+MaxGroundRise = 6

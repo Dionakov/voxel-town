@@ -1,0 +1,129 @@
+using System.Collections.Generic;
+using System.Linq;
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+namespace VoxelTown;
+
+[TestSuite]
+[RequireGodotRuntime]
+public partial class LandmarkPlacerTest
+{
+    public static readonly int[] Seeds = [1, 42, 3293283];
+    public const int CellsAround = 8;
+
+    [TestCase]
+    public void LandmarksStayWithinTheirReach()
+    {
+        foreach (int noiseSeed in Seeds)
+        {
+            foreach (LandmarkPlan plan in FindLandmarks(noiseSeed))
+            {
+                foreach (Vector3I block in plan.Blocks.Keys)
+                {
+                    Vector3I offset = (block - plan.Origin).Abs();
+                    AssertThat(Mathf.Max(offset.X, offset.Z)).AppendFailureMessage($"{plan.Landmark.Name}, seed {noiseSeed}").IsLessEqual(plan.Landmark.Reach);
+                }
+            }
+        }
+    }
+
+    [TestCase]
+    public void LandmarksFitUnderTheTopOfTheWorld()
+    {
+        foreach (int noiseSeed in Seeds)
+        {
+            foreach (LandmarkPlan plan in FindLandmarks(noiseSeed))
+            {
+                foreach (Vector3I block in plan.Blocks.Keys)
+                {
+                    AssertThat(block.Y).AppendFailureMessage(plan.Landmark.Name).IsBetween(0, World.WorldHeight * ChunkData.ChunkSize - 1);
+                }
+            }
+        }
+    }
+
+    [TestCase]
+    public void EveryLandmarkCanBeFound()
+    {
+        Dictionary<string, bool> found = [];
+        foreach (int noiseSeed in Seeds)
+        {
+            foreach (LandmarkPlan plan in FindLandmarks(noiseSeed))
+            {
+                found[plan.Landmark.Name] = true;
+            }
+        }
+        foreach (Landmark landmark in LandmarkRegistry.Landmarks)
+        {
+            AssertThat(found.ContainsKey(landmark.Name)).AppendFailureMessage(landmark.Name).IsTrue();
+        }
+    }
+
+    [TestCase]
+    public void LandmarksNameRealBiomes()
+    {
+        List<string> names = BiomeRegistry.Biomes.Select(biome => biome.Name).ToList();
+        foreach (Landmark landmark in LandmarkRegistry.Landmarks)
+        {
+            AssertThat(landmark.Biomes.Any(biomeName => names.Contains(biomeName)))
+                .AppendFailureMessage(landmark.Name).IsTrue();
+        }
+    }
+
+    private List<LandmarkPlan> FindLandmarks(int noiseSeed)
+    {
+        TerrainShape shape = new(noiseSeed);
+        LandmarkPlacer placer = new(noiseSeed, shape, new(noiseSeed, shape));
+        List<LandmarkPlan> landmarks = [];
+        for (int cellZ = -CellsAround; cellZ < CellsAround + 1; cellZ++)
+        {
+            for (int cellX = -CellsAround; cellX < CellsAround + 1; cellX++)
+            {
+                LandmarkPlan plan = placer.GetLandmarkOrNull(new Vector2I(cellX, cellZ));
+                if (plan != null)
+                {
+                    landmarks.Add(plan);
+                }
+            }
+        }
+        return landmarks;
+    }
+
+    [TestCase]
+    public void TheOreOfALandmarkIsWholeInTheWorld()
+    {
+        TerrainGenerator generator = new(42);
+        int anchorCount = 0;
+        foreach (LandmarkPlan plan in FindLandmarks(42))
+        {
+            foreach (Vector3I anchor in plan.NodeAnchors)
+            {
+                anchorCount += 1;
+                ChunkData chunk = generator.Generate(WorldCoords.BlockToChunk(anchor));
+                AssertThat(chunk.NodeAnchors).AppendFailureMessage(plan.Landmark.Name).Contains(WorldCoords.BlockToLocal(anchor));
+                foreach (Vector3I cell in NodeFootprint.GetCells(anchor))
+                {
+                    int blockId = generator.Generate(WorldCoords.BlockToChunk(cell)).GetBlock(WorldCoords.BlockToLocal(cell));
+                    AssertThat(BlockRegistry.IsNodePart(blockId)).AppendFailureMessage($"{plan.Landmark.Name}, {cell}").IsTrue();
+                }
+            }
+        }
+        AssertThat(anchorCount).IsGreater(0);
+    }
+
+    [TestCase]
+    public void ALandmarkIsFoundFromItsCenterToItsReach()
+    {
+        TerrainShape shape = new(42);
+        LandmarkPlacer placer = new(42, shape, new(42, shape));
+        foreach (LandmarkPlan plan in FindLandmarks(42))
+        {
+            Vector2I center = new Vector2I(plan.Origin.X, plan.Origin.Z);
+            AssertThat(placer.FindAt(center)).AppendFailureMessage(plan.Landmark.Name).IsNotNull();
+            LandmarkPlan outside = placer.FindAt(center + Vector2I.Right * (plan.Landmark.Reach + 1));
+            AssertThat(outside != null && outside.Origin == plan.Origin).AppendFailureMessage(plan.Landmark.Name).IsFalse();
+        }
+    }
+}

@@ -1,15 +1,15 @@
 [gd_resource type="Resource" script_class="Sinkhole" format=3]
 
-[ext_resource type="Script" path="res://world/generation/landmarks/kinds/sinkhole.gd" id="1_landmark"]
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/Sinkhole.cs" id="1_landmark"]
 [ext_resource type="Resource" path="res://blocks/data/leaves.tres" id="2_vines"]
 [ext_resource type="Resource" path="res://blocks/data/stone.tres" id="3_wall"]
 
 [resource]
 script = ExtResource("1_landmark")
-vines = ExtResource("2_vines")
-wall = ExtResource("3_wall")
-name = "Sinkhole"
-biomes = Array[String](["Forest", "Jungle", "Hills", "Pine forest", "Autumn forest", "Savanna"])
-weight = 0.6
-reach = 10
-max_ground_rise = 5
+Vines = ExtResource("2_vines")
+Wall = ExtResource("3_wall")
+Name = "Sinkhole"
+Biomes = Array[String](["Forest", "Jungle", "Hills", "Pine forest", "Autumn forest", "Savanna"])
+Weight = 0.6
+Reach = 10
+MaxGroundRise = 5
