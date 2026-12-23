@@ -65,7 +65,18 @@ public partial class RightHand : MeshInstance3D
         _swing.Parallel().TweenProperty(this, "rotation_degrees", _restRotationDegrees, ReturnDuration);
     }
 
-    public void OnInventorySelectedSlotChanged(int _old, int _new)
+    /// <summary>What the player holds can also change without choosing another slot.</summary>
+    public void OnInventorySlotChanged(int slot)
+    {
+        if (slot == Player.Inventory.SelectedSlot)
+        {
+            ShowSelectedItem();
+        }
+    }
+
+    public void OnInventorySelectedSlotChanged(int _old, int _new) => ShowSelectedItem();
+
+    private void ShowSelectedItem()
     {
         ItemDefinition? selectedItem = Player.SelectedItem();
         Scale = Vector3.One * (float)(selectedItem != null && selectedItem.LooksLikeBlock ? BlockScale : 1.0);

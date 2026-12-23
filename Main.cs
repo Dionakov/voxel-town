@@ -102,6 +102,7 @@ public partial class Main : Node3D
     {
         Player.Inventory = new Inventory(items);
         Player.Inventory.SelectedSlotChanged += RightHand.OnInventorySelectedSlotChanged;
+        Player.Inventory.SlotChanged += RightHand.OnInventorySlotChanged;
         GetNode<Hotbar>("HUD/Hotbar").Bind(Player.Inventory);
         GetNode<BagScreen>("HUD/BagScreen").Bind(Player.Inventory);
         RightHand.OnInventorySelectedSlotChanged(0, 0);
