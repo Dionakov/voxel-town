@@ -16,6 +16,8 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public OutOfReach OutOfReach { get; } = new();
     /// <summary>Theirs until they change jobs. Null for somebody who only has the basic ones that everybody has.</summary>
     public ItemDefinition? Tool { get; private set; }
+    /// <summary>Theirs as long as they have a job. Null for somebody who carries things by hand.</summary>
+    public ItemDefinition? Cart { get; private set; }
     /// <summary>Errands that couldn't be done since the last one that was: a lot of them means that the villager is stuck.</summary>
     public int FailuresInARow { get; private set; }
     /// <summary>A name from Jobs.</summary>
@@ -39,13 +41,14 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     private double _secondsToSearch;
 
     public WorkerState GetState() =>
-        new(Job, Needs.Food, Needs.Rest, Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList(), Tool?.Id);
+        new(Job, Needs.Food, Needs.Rest, Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList(), Tool?.Id, Cart?.Id);
 
     public void Restore(WorkerState state, ItemCatalog items)
     {
         Job = state.Job;
         Needs.Restore(state.Food, state.Rest);
         Tool = state.ToolId is string toolId ? items.Find(toolId) : null;
+        SetCart(state.CartId is string cartId ? items.Find(cartId) : null);
         foreach (SavedStack stack in state.Load)
         {
             if (items.Find(stack.ItemId) is ItemDefinition item)
@@ -65,6 +68,24 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         }
         Tool = tool;
         Revision += 1;
+    }
+
+    /// <summary>The cart they had goes into their hands, to be put in a chest.</summary>
+    /// <param name="cart">Null to have none.</param>
+    public void ChangeCart(ItemDefinition? cart)
+    {
+        if (Cart != null)
+        {
+            Load.Add(Cart, 1);
+        }
+        SetCart(cart);
+        Revision += 1;
+    }
+
+    private void SetCart(ItemDefinition? cart)
+    {
+        Cart = cart;
+        Load.CartCapacity = cart?.CartCapacity ?? 0;
     }
 
     /// <summary>How many times as fast their tool makes a kind of work: 1 without the right one.</summary>

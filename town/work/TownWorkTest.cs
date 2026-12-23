@@ -167,6 +167,24 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void SomebodyWithACartCarriesMore()
+    {
+        ItemDefinition cart = new() { Id = "test_cart", DisplayName = "Cart", CartCapacity = 16 };
+        _town.Town.Chests.Find(TestTown.ChestCell)!.Add(cart, 1);
+        _town.Blocks.Set(BenchCell, "carpentry_bench");
+        _town.Give("log", 30);
+        Villager carpenter = _town.AddWorker("Carpenter");
+        _town.TickUntil(() => _town.CountStock("log") == 6, maxSeconds: 30.0);
+        AssertThat(carpenter.Worker.Load.Capacity).IsEqual(24);
+        AssertThat(_town.CountStock("log")).IsEqual(6);
+
+        carpenter.Worker.ChangeJob(Jobs.None);
+        _town.TickFor(seconds: 10.0);
+        AssertThat(carpenter.Worker.Load.Capacity).IsEqual(8);
+        AssertThat(_town.Town.Chests.CountOf(cart)).IsEqual(1);
+    }
+
+    [TestCase]
     public void NobodyMakesWhatIsNotUnlockedYet()
     {
         AssertThat(_town.Town.Goals.Jobs.Contains("Smith")).IsTrue();

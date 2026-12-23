@@ -22,6 +22,7 @@ public partial class VillagerLook : Node3D
     private AnimationPlayer? _animations;
     private string _animation = "";
     private MeshInstance3D? _held;
+    private MeshInstance3D? _pulled;
 
     public void Wear(VillagerSkin skin)
     {
@@ -41,6 +42,18 @@ public partial class VillagerLook : Node3D
             Model.FindChild(HandPart, owned: false).AddChild(_held);
         }
         _held.Mesh = mesh;
+    }
+
+    /// <summary>Shown behind them.</summary>
+    /// <param name="mesh">Null for nothing.</param>
+    public void Pull(Mesh? mesh)
+    {
+        if (_pulled == null)
+        {
+            _pulled = new MeshInstance3D { Position = new Vector3(0.0f, 0.5f, -0.85f) };
+            AddChild(_pulled);
+        }
+        _pulled.Mesh = mesh;
     }
 
     public void Stand() => Play(IdleAnimation);

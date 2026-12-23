@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Finds what each villager does next: put down what they carry, then their needs, then a tool, then their job.</summary>
+/// <summary>Finds what each villager does next: put down what they carry, then their needs, then a tool and a cart, then their job.</summary>
 public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Machines machines, Chests chests, StockGoals goals, Claims claims, BuildWork building, ProductionLog production, ItemCatalog items, SeededRandom random)
 {
     /// <summary>From a chest, in blocks.</summary>
@@ -28,6 +28,10 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
             // Of another job: somebody else needs it.
             worker.ChangeTool(null);
         }
+        if (worker.Cart != null && worker.Job == Jobs.None)
+        {
+            worker.ChangeCart(null);
+        }
         if (!worker.Load.IsEmpty)
         {
             return chests.FindNearest(cell, (position, chest) => chest.FreeSpace > 0 && IsFree(worker, position)) is Vector3I store
@@ -40,6 +44,8 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
             return new Errand("Sleeping", ownBed, Sleep(worker, ownBed));
         if (FindToolErrand(worker) is Errand toolErrand)
             return toolErrand;
+        if (FindCartErrand(worker) is Errand cartErrand)
+            return cartErrand;
         return FindWork(worker);
     }
 
@@ -51,6 +57,14 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
             ? new Errand("Fetching a tool", toolbox, FetchTool(worker, kind, toolbox), IsShared: true)
             : null;
     }
+
+    /// <summary>Null when they have a cart, or when there's none to take.</summary>
+    private Errand? FindCartErrand(Worker worker) =>
+        worker.Cart == null && worker.Job != Jobs.None && chests.FindNearest(worker.Walker.Cell, (position, chest) => FindCart(chest) != null && IsFree(worker, position)) is Vector3I store
+            ? new Errand("Fetching a cart", store, FetchCart(worker, store), IsShared: true)
+            : null;
+
+    private static ItemDefinition? FindCart(Chest chest) => chest.Counts.Keys.FirstOrDefault(item => item.CartCapacity > 0);
 
     private static ItemDefinition? FindBetterTool(Worker worker, ToolKind kind, Chest chest) => chest.Counts.Keys
         .Where(item => item.Tool is ToolStats tool && tool.Kind == kind && tool.Speed > worker.GetToolSpeed(kind))
@@ -170,6 +184,17 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         {
             chest.Take(tool, 1);
             worker.ChangeTool(tool);
+        }
+    }
+
+    private IEnumerable<Step> FetchCart(Worker worker, Vector3I position)
+    {
+        yield return new GoStep(ListCellsAround(position, worker.Walker.Cell));
+        yield return new WorkStep(position, seconds: 0.5);
+        if (chests.Find(position) is Chest chest && FindCart(chest) is ItemDefinition cart)
+        {
+            chest.Take(cart, 1);
+            worker.ChangeCart(cart);
         }
     }
 

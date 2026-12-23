@@ -21,6 +21,9 @@ public partial class ItemDefinition : Resource
     /// <summary>Points it gives to who eats it, out of 100. 0 for what can't be eaten.</summary>
     [Export]
     public double Food { get; set; }
+    /// <summary>A cart: how many more items somebody with it carries. 0 for everything else.</summary>
+    [Export]
+    public int CartCapacity { get; set; }
     /// <summary>At a Trade Spot.</summary>
     [Export]
     public bool CanBeSold { get; set; }
