@@ -63,10 +63,18 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - Far away, nobody is simulated. Every hour, the chests change by the average hour of the last day of work.
 - **Guess:** stock stops at its goals, and a missing ingredient doesn't stop the rest: the town never collapses.
 
-## 9. Later
+## 9. A second town
 
+- A town flag, far from every home, starts a town with four people from the largest one. They bring their tools and
+  their jobs, but no food and no home, so the player prepares the place first.
+- Each town has its own land, chests, buildings, jobs and prices. Money, recipes and designs are shared.
+- **Guess:** 200 blocks from homes, and 128 blocks of land around the flag. The first town has all the other land, so
+  an outpost can become a town: what is around the flag goes to the new town.
+
+## 10. Later
+
+- Towns that trade, and people who move from one to the other.
 - A town map.
-- A second town. The biggest step: distant towns keep their last steady rate, so step 1's counts come first.
 
 ## Left out on purpose
 
