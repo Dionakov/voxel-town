@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System;
 using Godot;
 
@@ -30,7 +29,7 @@ public class WorldSave
         public Dictionary<string, Godot.Collections.Dictionary> Sections { get; set; } = [];
     }
 
-    private string _folder;
+    private readonly string _folder;
 
     public WorldSave(string worldName)
     {

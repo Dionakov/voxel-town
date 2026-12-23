@@ -14,7 +14,7 @@ public class GroundPlantPlacer
     /// <summary>From a column's index in a ColumnGround to those of the 4 columns around it.</summary>
     public static readonly int[] NeighborIndexOffsets = [-1, 1, -ChunkData.DataSize, ChunkData.DataSize];
 
-    private int _seed;
+    private readonly int _seed;
 
     public GroundPlantPlacer(int noiseSeed)
     {

@@ -18,7 +18,7 @@ public class Inventory : ISavedPart
     public event Action HeldChanged;
 
     private readonly ItemCatalog _items;
-    private ItemStack[] _slots = [];
+    private readonly ItemStack[] _slots = [];
     private int _revision;
     private ItemStack _held;
     public int SelectedSlot

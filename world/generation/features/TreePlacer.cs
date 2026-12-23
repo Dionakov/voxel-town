@@ -26,8 +26,8 @@ public class TreePlacer
     /// <summary>Where leaves hang from the canopy, seen from above.</summary>
     public static readonly Vector2I[] HangingStrands = [new Vector2I(3, 1), new Vector2I(-3, 0), new Vector2I(1, -3), new Vector2I(-1, 3)];
 
-    private int _seed;
-    private TerrainShape _shape;
+    private readonly int _seed;
+    private readonly TerrainShape _shape;
 
     public TreePlacer(int noiseSeed, TerrainShape shape)
     {

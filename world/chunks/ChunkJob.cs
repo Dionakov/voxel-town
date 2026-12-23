@@ -52,7 +52,7 @@ public abstract class ChunkJob
     public class MeshNode : ChunkJob
     {
         /// <summary>Snapshot taken on the main thread when the job is queued.</summary>
-        private ChunkData _data;
+        private readonly ChunkData _data;
 
         public MeshNode(ChunkData chunkData, int version)
         {

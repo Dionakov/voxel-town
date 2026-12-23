@@ -5,7 +5,7 @@ namespace VoxelTown;
 /// <summary>Large lakes at the water level of the rivers, some with an island in the middle.</summary>
 public class LakeCarver
 {
-    private FastNoiseLite _noise;
+    private readonly FastNoiseLite _noise;
 
     public LakeCarver(int noiseSeed)
     {

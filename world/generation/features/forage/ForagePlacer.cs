@@ -15,8 +15,8 @@ public class ForagePlacer
 
     private readonly IReadOnlyList<ForageKind> _kinds;
 
-    private int _seed;
-    private TerrainShape _shape;
+    private readonly int _seed;
+    private readonly TerrainShape _shape;
     private readonly PlanCache<ForagePatch> _patches;
 
     public ForagePlacer(int noiseSeed, TerrainShape shape, IReadOnlyList<ForageKind> kinds)

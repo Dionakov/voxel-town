@@ -18,9 +18,9 @@ public class LandmarkPlacer
     public const double MinBlocksToCenter = 70.0;
     private const int Salt = 0x1a4d;
 
-    private int _seed;
-    private TerrainShape _shape;
-    private NodePlacer _nodes;
+    private readonly int _seed;
+    private readonly TerrainShape _shape;
+    private readonly NodePlacer _nodes;
     private readonly IReadOnlyList<Landmark> _landmarks;
     /// <summary>Where each landmark stands, without its blocks: cheap, for whoever needs many cells.</summary>
     private readonly PlanCache<LandmarkPlan> _sites;

@@ -9,7 +9,7 @@ public partial class ChunkPresenter : Node3D
 {
     public static readonly PackedScene ChunkScene = GD.Load<PackedScene>("res://world/chunks/chunk.scn");
 
-    private ChunkMap _map;
+    private readonly ChunkMap _map;
     private List<ChunkJob> _waiting = [];
 
     public ChunkPresenter(ChunkMap map)

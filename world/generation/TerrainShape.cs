@@ -20,15 +20,15 @@ public class TerrainShape
     /// Own copies of the noises: setting this generator's seed must not change the shared
     /// resources, or two generators (game, terrain lab, tests) would overwrite each other's seed.
     /// </summary>
-    private FastNoiseLite _landformNoise;
-    private FastNoiseLite _climateNoise;
+    private readonly FastNoiseLite _landformNoise;
+    private readonly FastNoiseLite _climateNoise;
     /// <summary>Indexed by biome id.</summary>
-    private FastNoiseLite[] _heightNoises = [];
+    private readonly FastNoiseLite[] _heightNoises = [];
     private readonly int _biomeCount;
-    private BiomeDefinition[] _biomesByCell = [];
-    private RiverCarver _rivers;
-    private LakeCarver _lakes;
-    private RavineCarver _ravines;
+    private readonly BiomeDefinition[] _biomesByCell = [];
+    private readonly RiverCarver _rivers;
+    private readonly LakeCarver _lakes;
+    private readonly RavineCarver _ravines;
 
     public TerrainShape(int noiseSeed, BiomeCatalog biomes)
     {

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using System;
 using Godot;
 
 namespace VoxelTown;
@@ -23,8 +22,8 @@ public class OldRoadPlacer
     public const double MaxLength = 280.0;
     private const int Salt = 0x40ad;
 
-    private int _seed;
-    private LandmarkPlacer _landmarks;
+    private readonly int _seed;
+    private readonly LandmarkPlacer _landmarks;
     private readonly PlanCache<List<OldRoad>> _roadsAround;
 
     public OldRoadPlacer(int noiseSeed, LandmarkPlacer landmarks)
