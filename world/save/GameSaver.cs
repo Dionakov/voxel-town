@@ -3,7 +3,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Gathers what every system wants to keep and writes it to the world's save.</summary>
-public class GameSaver(WorldSave save, World world, Player player, FirstPersonCamera camera, TimeOfDay timeOfDay, Villagers villagers, Growth growth, Trade trade)
+public class GameSaver(WorldSave save, World world, Player player, FirstPersonCamera camera, TimeOfDay timeOfDay, Villagers villagers, Growth growth, Town town)
 {
     /// <summary>What tells that there's something new to save.</summary>
     private readonly record struct Progress(WorldEdits Edits, int InventoryRevision, int VillagersRevision, Vector3 PlayerPosition);
@@ -15,7 +15,7 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
     /// <summary>False when a save exists but couldn't be read: never overwrite it with a new world.</summary>
     public bool IsEnabled { get; init; } = true;
 
-    /// <summary>Everything but the world itself, which gets its seed and its edits from World.Start().</summary>
+    /// <summary>Everything but the world and the town, which get their part when they start.</summary>
     public void Restore(WorldState state)
     {
         if (state.Player != null)
@@ -41,10 +41,6 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
         if (state.Growth != null)
         {
             growth.Restore(state.Growth);
-        }
-        if (state.Trade != null)
-        {
-            trade.Restore(state.Trade);
         }
         _saved = GetProgress(state.Edits);
     }
@@ -80,7 +76,7 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
         player.Inventory.GetState(),
         villagers.GetState(),
         growth.GetState(),
-        trade.GetState());
+        town.GetState());
 
     private bool HasChanged()
     {
