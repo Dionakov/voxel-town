@@ -11,10 +11,9 @@ public partial class BlockRegistryTest
     [TestCase]
     public void OnlyGlowingBlocksCarryTheGlowFlag()
     {
-        int[] layers = BlockRegistry.GetFaceLayerTable();
         foreach (BlockType type in BlockRegistry.BlockTypes)
         {
-            bool isFlagged = layers[type.Id * BlockRegistry.FaceCount] >= BlockRegistry.GlowFlag;
+            bool isFlagged = BlockRegistry.GetFaceLayer(type.Id, (int)BlockFace.Top) >= BlockRegistry.GlowFlag;
             AssertThat(isFlagged).AppendFailureMessage(type.Name).IsEqual(type.Glows);
         }
         AssertThat(BlockRegistry.GetByKey("magma").Glows).IsTrue();

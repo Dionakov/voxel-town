@@ -78,7 +78,6 @@ public class ChunkData
         byte[] allBlocks = chunkData.Blocks;
         if (allBlocks.Count(value => value == (byte)BlockRegistry.StoneId) == allBlocks.Length)
             return true;
-        byte[] opaque = BlockRegistry.GetOpaqueTable();
         const int last = DataSize - 1;
         int columnStart = 0;
         for (int z = 0; z < DataSize; z++)
@@ -89,7 +88,7 @@ public class ChunkData
                 // An inner column only has padding at its two ends.
                 for (int y = 0; y < DataSize; y += isInnerColumn ? last : 1)
                 {
-                    if (opaque[allBlocks[columnStart + y]] == 0)
+                    if (!BlockRegistry.IsOpaque(allBlocks[columnStart + y]))
                         return false;
                 }
                 columnStart += DataSize;

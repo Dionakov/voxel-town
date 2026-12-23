@@ -40,16 +40,18 @@ public static class BlockRegistry
     /// <summary>Indexed by id.</summary>
     public static BlockType[] BlockTypes { get; set; } = [];
     private static Dictionary<StringName, BlockType> _typesByKey = [];
-    /// <summary>Properties per block id (1 or 0), so hot loops (mesher, enclosed check) skip the resource lookup.</summary>
-    private static byte[] _opaqueById = [];
-    private static byte[] _chunkMeshedById = [];
-    private static byte[] _nodePartById = [];
-    private static byte[] _shapeById = [];
-    private static int[][] _plantLayersById = [];
-    /// <summary>Texture layer per block id and face (BlockId * FaceCount + face), same reason.</summary>
-    private static int[] _faceLayers = [];
+    /// <summary>
+    /// The chunk code asks these questions for every block of every chunk. An array of plain values answers
+    /// much faster than the BlockType resource.
+    /// </summary>
+    private static readonly bool[] _isOpaqueById;
+    private static readonly bool[] _isChunkMeshedById;
+    private static readonly bool[] _isNodePartById;
+    private static readonly BlockShape[] _shapeById;
+    private static readonly int[][] _plantLayersById;
+    /// <summary>Indexed by id * CubeFaces.Count + face.</summary>
+    private static readonly int[] _faceLayers;
 
-    public const int FaceCount = 6;
     /// <summary>Added to the texture layers of glowing blocks. Same number in chunk.gdshader.</summary>
     public const int GlowFlag = 1024;
 
@@ -85,30 +87,19 @@ public static class BlockRegistry
         }
         EnrichBlocks();
 
-        _opaqueById = new byte[BlockTypes.Length];
-        _chunkMeshedById = new byte[BlockTypes.Length];
-        _nodePartById = new byte[BlockTypes.Length];
-        _shapeById = new byte[BlockTypes.Length];
-        _plantLayersById = new int[BlockTypes.Length][];
-        _faceLayers = new int[BlockTypes.Length * FaceCount];
-        foreach (BlockType type in BlockTypes)
-        {
-            _opaqueById[type.Id] = (byte)(type.IsOpaque ? 1 : 0);
-            _chunkMeshedById[type.Id] = (byte)(type.IsChunkMeshed ? 1 : 0);
-            _nodePartById[type.Id] = (byte)(type.ResourceNode != null || type.Id == NodeFillerId ? 1 : 0);
-            _shapeById[type.Id] = (byte)type.Shape;
-            List<int> plantLayers = type.PlantTextureLayers.ToList();
-            if (plantLayers.Count == 0)
-            {
-                plantLayers.Add(type.FaceTextureLayers[BlockFace.Top]);
-            }
-            _plantLayersById[type.Id] = plantLayers.ToArray();
-            foreach (BlockFace face in type.FaceTextureLayers.Keys)
-            {
-                _faceLayers[type.Id * FaceCount + (int)face] = type.FaceTextureLayers[face] + (type.Glows ? GlowFlag : 0);
-            }
-        }
+        _isOpaqueById = BlockTypes.Select(type => type.IsOpaque).ToArray();
+        _isChunkMeshedById = BlockTypes.Select(type => type.IsChunkMeshed).ToArray();
+        _isNodePartById = BlockTypes.Select(type => type.ResourceNode != null || type.Id == NodeFillerId).ToArray();
+        _shapeById = BlockTypes.Select(type => type.Shape).ToArray();
+        _plantLayersById = BlockTypes.Select(ListPlantLayers).ToArray();
+        _faceLayers = BlockTypes.SelectMany(ListFaceLayers).ToArray();
     }
+
+    private static int[] ListPlantLayers(BlockType type) =>
+        type.PlantTextureLayers.Length > 0 ? type.PlantTextureLayers : [type.FaceTextureLayers[BlockFace.Top]];
+
+    private static IEnumerable<int> ListFaceLayers(BlockType type) =>
+        Enum.GetValues<BlockFace>().Select(face => type.FaceTextureLayers[face] + (type.Glows ? GlowFlag : 0));
 
     /// <summary>
     /// C# runs a static constructor at the first use of its class, maybe in the middle of a chunk job.
@@ -167,28 +158,19 @@ public static class BlockRegistry
         return null;
     }
 
-    public static bool IsOpaque(int id) => GetOpaqueTable()[id] == 1;
+    public static bool IsOpaque(int id) => _isOpaqueById[id];
 
-    public static bool IsNodePart(int id) => GetNodePartTable()[id] == 1;
+    /// <summary>Drawn in the mesh of its chunk. Resource nodes have their own model instead.</summary>
+    public static bool IsChunkMeshed(int id) => _isChunkMeshedById[id];
 
-    /// <summary>
-    /// Hot loops (mesher): index it with the block id. 1 = opaque. Packed arrays are copy-on-write,
-    /// so returning it costs nothing.
-    /// </summary>
-    public static byte[] GetOpaqueTable() => _opaqueById;
+    public static bool IsNodePart(int id) => _isNodePartById[id];
 
-    public static byte[] GetChunkMeshedTable() => _chunkMeshedById;
+    public static BlockShape GetShape(int id) => _shapeById[id];
 
-    public static byte[] GetNodePartTable() => _nodePartById;
-
-    public static bool IsPlant(int id) => GetShapeTable()[id] == (int)BlockShape.Cross;
-
-    /// <summary>Hot loops (mesher): index it with the block id, values are BlockType.Shape.</summary>
-    public static byte[] GetShapeTable() => _shapeById;
+    public static bool IsPlant(int id) => GetShape(id) == BlockShape.Cross;
 
     /// <summary>The texture layers a CROSS block picks from. Never empty.</summary>
     public static int[] GetPlantLayers(int id) => _plantLayersById[id];
 
-    /// <summary>Hot loops (mesher): index it with BlockId * FaceCount + face.</summary>
-    public static int[] GetFaceLayerTable() => _faceLayers;
+    public static int GetFaceLayer(int id, int face) => _faceLayers[id * CubeFaces.Count + face];
 }

@@ -28,7 +28,7 @@ public static class BlockMesher
             int layer = block.FaceTextureLayers[(BlockFace)face];
             foreach (int corner in CubeFaces.TrianglesDiagonal02)
             {
-                vertices.Add(CubeFaces.CornerPositions[face * 4 + corner] - CenterOffset);
+                vertices.Add(CubeFaces.CornerPositions[face][corner] - CenterOffset);
                 normals.Add(normal);
                 uvs.Add(CubeFaces.CornerUvs[corner]);
                 uvs2.Add(new Vector2(layer, FullLightAo));
