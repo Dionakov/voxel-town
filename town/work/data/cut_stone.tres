@@ -13,4 +13,5 @@ Name = "Cut stone"
 Job = "Carpenter"
 OutputItemIds = Array[StringName]([&"stone_bricks"])
 DefaultGoal = 20
+ToolKind = 3
 Order = 41

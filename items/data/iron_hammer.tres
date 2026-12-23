@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://items/icons/spritesheet_items.png" id="1_sheet"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/ItemDefinition.cs" id="2_item"]
+[ext_resource type="Script" uid="uid://ch1povtnk1jm0" path="res://items/tools/ToolStats.cs" id="3_tool"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("1_sheet")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="Resource" id="Resource_tool"]
+script = ExtResource("3_tool")
+Kind = 3
+Speed = 2.0
+
+[resource]
+script = ExtResource("2_item")
+Id = &"iron_hammer"
+DisplayName = "Iron hammer"
+Icon = SubResource("AtlasTexture_icon")
+MaxStack = 1
+Tool = SubResource("Resource_tool")

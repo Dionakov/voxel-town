@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Finds what each villager does next: put down what they carry, then their needs, then their job.</summary>
+/// <summary>Finds what each villager does next: put down what they carry, then their needs, then a tool, then their job.</summary>
 public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Chests chests, StockGoals goals, Claims claims, BuildWork building, ProductionLog production, ItemCatalog items, SeededRandom random)
 {
     /// <summary>From a chest, in blocks.</summary>
@@ -22,6 +22,11 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     public ErrandChoice FindErrand(Worker worker, Vector3I? bed)
     {
         Vector3I cell = worker.Walker.Cell;
+        if (worker.Tool != null && worker.GetToolSpeed(goals.GetToolKind(worker.Job)) == 1.0)
+        {
+            // Of another job: somebody else needs it.
+            worker.ChangeTool(null);
+        }
         if (!worker.Load.IsEmpty)
         {
             return chests.FindNearest(cell, (position, chest) => chest.FreeSpace > 0 && IsFree(worker, position)) is Vector3I store
@@ -32,8 +37,23 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
             return new Errand("Eating", larder, Eat(worker, larder), IsShared: true);
         if (worker.Needs.IsTired && bed is Vector3I ownBed && IsFree(worker, ownBed))
             return new Errand("Sleeping", ownBed, Sleep(worker, ownBed));
+        if (FindToolErrand(worker) is Errand toolErrand)
+            return toolErrand;
         return FindWork(worker);
     }
+
+    /// <summary>Null when they have the best tool for their job that the town can give.</summary>
+    private Errand? FindToolErrand(Worker worker)
+    {
+        ToolKind kind = goals.GetToolKind(worker.Job);
+        return kind != ToolKind.None && chests.FindNearest(worker.Walker.Cell, (position, chest) => FindBetterTool(worker, kind, chest) != null && IsFree(worker, position)) is Vector3I toolbox
+            ? new Errand("Fetching a tool", toolbox, FetchTool(worker, kind, toolbox), IsShared: true)
+            : null;
+    }
+
+    private static ItemDefinition? FindBetterTool(Worker worker, ToolKind kind, Chest chest) => chest.Counts.Keys
+        .Where(item => item.Tool is ToolStats tool && tool.Kind == kind && tool.Speed > worker.GetToolSpeed(kind))
+        .MaxBy(item => item.Tool!.Speed);
 
     private ErrandChoice FindWork(Worker worker)
     {
@@ -138,6 +158,17 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         if (chests.Find(position) is Chest chest)
         {
             worker.Load.MoveTo(chest);
+        }
+    }
+
+    private IEnumerable<Step> FetchTool(Worker worker, ToolKind kind, Vector3I position)
+    {
+        yield return new GoStep(ListCellsAround(position, worker.Walker.Cell));
+        yield return new WorkStep(position, seconds: 0.5);
+        if (chests.Find(position) is Chest chest && FindBetterTool(worker, kind, chest) is ItemDefinition tool)
+        {
+            chest.Take(tool, 1);
+            worker.ChangeTool(tool);
         }
     }
 

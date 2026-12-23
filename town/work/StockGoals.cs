@@ -53,6 +53,11 @@ public class StockGoals
          orderby (double)stock / wanted
          select task).ToList();
 
+    /// <summary>The tool that makes a job faster. None for somebody who helps everywhere: they would change it all the time.</summary>
+    public ToolKind GetToolKind(string job) => job == VoxelTown.Jobs.Builder
+        ? BuildWork.ToolKind
+        : _allTasks.Where(task => task.Job == job).Select(task => task.ToolKind).FirstOrDefault(kind => kind != ToolKind.None);
+
     public GoalsState GetState() => new(_goals.ToDictionary());
 
     public void Restore(GoalsState state)

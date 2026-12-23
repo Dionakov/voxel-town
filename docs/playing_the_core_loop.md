@@ -50,6 +50,14 @@ Tick `StartFresh` on the Main node for a new world each time.
    Everybody walks 1.5 times as fast on it, and goes a little out of their way to use it.
 3. The last stage wants 30 bread in a day. Press K to see a day in 9 minutes.
 
+## The smithy
+
+1. Press N until the furnace is in the recipes. In the town screen, ask for iron ore and coal, and give somebody the
+   job of miner. The nodes are often far: put a chest beside them.
+2. Build a room with a furnace, an anvil and a door. The first anvil takes 5 iron, which you smelt yourself.
+3. Give somebody the job of smith. They keep one of each tool in the chests, and whoever needs one takes it.
+   Pickaxes, axes, hammers (carpenters, builders, smiths) and hoes make the work twice as fast.
+
 ## What to look at
 
 - **Designs.** Is the see-through copy easy to place? Do you miss a name, or moving a building?
@@ -78,6 +86,8 @@ Tick `StartFresh` on the Main node for a new world each time.
 | Room in a chest | 500 items | `town/storage/Chest.cs` |
 | Default stock goals | 20 to 40 | `DefaultGoal` in `town/work/data/` |
 | Speed on paving | 1.5 times | `WalkSpeedRatio` in `blocks/data/paving.tres` |
+| Speed of iron tools | twice | `Speed` in `items/data/iron_*.tres`; axes and pickaxes are 4, stone ones 2 |
+| Goods for one iron | 2 iron ore, 1 coal | `crafting/data/iron.tres` |
 | Stage goals | 3, 5, then 8 villagers | `progression/data/` |
 
 ## Taken from drafts that aren't approved
@@ -88,12 +98,12 @@ Tick `StartFresh` on the Main node for a new world each time.
 - **Villager needs:** only food and rest, looked after at 40. Nobody dies or leaves.
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 4 seconds to grind or bake.
 - **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
-  the seven traits, and every goal.
+  the seven traits, the smithy and all it makes, and every goal.
 
 ## Known limits
 
 - Furniture always faces the same way, also in a design that was turned.
-- Villagers sit beside their bed to sleep, and swing an empty hand to work.
+- Villagers sit beside their bed to sleep, and those without a tool swing an empty hand to work.
 - When there's no way to a workshop, villagers give up and the town screen says
   "Can't get to the millstone".
 - The frame rate with many villagers still has to be checked on the Mac.

@@ -17,4 +17,6 @@ public enum ToolKind
     None,
     Pickaxe,
     Axe,
+    Hammer,
+    Hoe,
 }

@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="3_box"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"furnace"
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("3_box")
+From = Vector3(0, 0, 0)
+To = Vector3(16, 12, 16)
+TextureLayer = 22
+
+[sub_resource type="Resource" id="Resource_box1"]
+script = ExtResource("3_box")
+From = Vector3(3, 2, -0.0)
+To = Vector3(13, 8, 0.4)
+TextureLayer = 23
+
+[sub_resource type="Resource" id="Resource_box2"]
+script = ExtResource("3_box")
+From = Vector3(3, 2, 15.6)
+To = Vector3(13, 8, 16)
+TextureLayer = 23
+
+[sub_resource type="Resource" id="Resource_box3"]
+script = ExtResource("3_box")
+From = Vector3(3, 12, 3)
+To = Vector3(13, 16, 13)
+TextureLayer = 39
+
+[resource]
+script = ExtResource("2_block")
+Name = "Furnace"
+IsSolid = true
+Hardness = 3.0
+FaceTextureLayers = Dictionary[int, int]({
+0: 39,
+1: 39,
+2: 39,
+3: 39,
+4: 39,
+5: 39
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 3
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3")])
+ToolKind = 1
+NeedsTool = true
+IsFixture = true
+IsUsable = true
+UseText = "Look at the smithy"

@@ -11,4 +11,5 @@ Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_paving")])
 Name = "Paving"
 Job = "Carpenter"
 OutputItemIds = Array[StringName]([&"paving"])
+ToolKind = 3
 Order = 42

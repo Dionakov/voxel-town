@@ -19,6 +19,7 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - An anvil turns iron into nails and tools. **Guess:** the anvil stands in the same smithy.
 - The player smelts by hand first, then gives the job to a smith.
 - Tools go into a chest. Villagers fetch the one for their job, and work faster from then on. Tools never wear out.
+- Somebody who helps everywhere takes no tool: having one job pays off.
 - **Guess:** better tools make work twice as fast, as the steel pickaxe already does. This is how a new good speeds up an old chain.
 
 ## 3. Water wheel and carts

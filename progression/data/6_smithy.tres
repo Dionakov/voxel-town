@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Stage" format=3]
+
+[ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
+[ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+
+[sub_resource type="Resource" id="Resource_goal0"]
+script = ExtResource("1_goal")
+Text = "Ask for iron ore in the town screen (T): keep 20 in chests"
+Kind = 5
+Target = &"iron_ore"
+Count = 20
+
+[sub_resource type="Resource" id="Resource_goal1"]
+script = ExtResource("1_goal")
+Text = "Build a smithy: a closed room with a furnace, an anvil and a door"
+Kind = 2
+Target = &"furnace"
+
+[sub_resource type="Resource" id="Resource_goal2"]
+script = ExtResource("1_goal")
+Text = "Make 10 iron in a day"
+Kind = 6
+Target = &"iron"
+Count = 10
+
+[sub_resource type="Resource" id="Resource_goal3"]
+script = ExtResource("1_goal")
+Text = "See 3 villagers with an iron tool: smiths make them, and the others fetch them"
+Kind = 7
+Count = 3
+
+[resource]
+script = ExtResource("2_stage")
+Name = "Smithy"
+Order = 6
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3")])
+Reward = "Your people work twice as fast with good tools."

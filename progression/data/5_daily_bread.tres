@@ -2,6 +2,15 @@
 
 [ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
 [ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+[ext_resource type="Script" path="res://crafting/Recipe.cs" id="3_recipe"]
+[ext_resource type="Resource" path="res://crafting/data/furnace.tres" id="r_furnace"]
+[ext_resource type="Resource" path="res://crafting/data/anvil.tres" id="r_anvil"]
+[ext_resource type="Resource" path="res://crafting/data/iron.tres" id="r_iron"]
+[ext_resource type="Resource" path="res://crafting/data/nails.tres" id="r_nails"]
+[ext_resource type="Resource" path="res://crafting/data/steel_pickaxe.tres" id="r_steel_pickaxe"]
+[ext_resource type="Resource" path="res://crafting/data/iron_axe.tres" id="r_iron_axe"]
+[ext_resource type="Resource" path="res://crafting/data/iron_hammer.tres" id="r_iron_hammer"]
+[ext_resource type="Resource" path="res://crafting/data/iron_hoe.tres" id="r_iron_hoe"]
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
@@ -28,4 +37,5 @@ script = ExtResource("2_stage")
 Name = "Daily bread"
 Order = 5
 Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2")])
-Reward = "The town feeds itself."
+UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_furnace"), ExtResource("r_anvil"), ExtResource("r_iron"), ExtResource("r_nails"), ExtResource("r_steel_pickaxe"), ExtResource("r_iron_axe"), ExtResource("r_iron_hammer"), ExtResource("r_iron_hoe")])
+Reward = "You can now make a furnace, and iron from ore and coal."

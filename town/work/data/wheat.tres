@@ -11,4 +11,5 @@ Name = "Wheat"
 Job = "Farmer"
 OutputItemIds = Array[StringName]([&"wheat"])
 DefaultGoal = 40
+ToolKind = 4
 Order = 50

@@ -42,6 +42,7 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 | Trade Spot | Trade counter | Door |
 | Mill | Millstone | Door |
 | Bakery | Oven | Door |
+| Smithy | Furnace | Door, anvil |
 
 - Right-click on the special block shows which rules are met.
 - **Guess:** a home sleeps one person per bed.
@@ -83,6 +84,7 @@ a box that can be made bigger when saving.
 | Farmer | Harvest ripe wheat and sow it again |
 | Miller | Grind flour in a mill |
 | Baker | Bake bread in a bakery |
+| Smith | Make iron, nails and tools in a smithy |
 
 - What construction sites are missing counts on top of the stock goals: builders are never stopped by a goal.
 - **Guess:** builders reach 3 blocks sideways and any height, take half a second per block, and throw dug ground away.
@@ -104,7 +106,8 @@ a box that can be made bigger when saving.
 | Open for trade | Build a Trade Spot, put down a chest, recruit someone, give them a job | Cut stone |
 | Camp | 3 villagers; 40 planks, 20 cut stone and 20 apples in stock | Wheat fields, millstone, oven, paving |
 | Village | A mill, a bakery, 5 villagers, 20 bread in stock | A bigger town |
-| Daily bread | 30 blocks of paving, 8 villagers, 30 bread made in a day | See [tiers.md](tiers.md) |
+| Daily bread | 30 blocks of paving, 8 villagers, 30 bread made in a day | Furnace, anvil, iron, nails, tools |
+| Smithy | 20 iron ore, a smithy, 10 iron made in a day, 3 villagers with a tool | See [tiers.md](tiers.md) |
 
 ## Left out on purpose
 

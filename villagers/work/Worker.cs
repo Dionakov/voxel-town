@@ -14,6 +14,8 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public Needs Needs { get; } = new();
     public Load Load { get; } = new(trait.CarryCapacity);
     public OutOfReach OutOfReach { get; } = new();
+    /// <summary>Theirs until they change jobs. Null for somebody who only has the basic ones that everybody has.</summary>
+    public ItemDefinition? Tool { get; private set; }
     /// <summary>Errands that couldn't be done since the last one that was: a lot of them means that the villager is stuck.</summary>
     public int FailuresInARow { get; private set; }
     /// <summary>A name from Jobs.</summary>
@@ -37,12 +39,13 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     private double _secondsToSearch;
 
     public WorkerState GetState() =>
-        new(Job, Needs.Food, Needs.Rest, Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList());
+        new(Job, Needs.Food, Needs.Rest, Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList(), Tool?.Id);
 
     public void Restore(WorkerState state, ItemCatalog items)
     {
         Job = state.Job;
         Needs.Restore(state.Food, state.Rest);
+        Tool = state.ToolId is string toolId ? items.Find(toolId) : null;
         foreach (SavedStack stack in state.Load)
         {
             if (items.Find(stack.ItemId) is ItemDefinition item)
@@ -51,6 +54,24 @@ public class Worker(Walker walker, Trait trait, Claims claims)
             }
         }
     }
+
+    /// <summary>The tool they had goes into their hands, to be put in a chest.</summary>
+    /// <param name="tool">Null to have none.</param>
+    public void ChangeTool(ItemDefinition? tool)
+    {
+        if (Tool != null)
+        {
+            Load.Add(Tool, 1);
+        }
+        Tool = tool;
+        Revision += 1;
+    }
+
+    /// <summary>How many times as fast their tool makes a kind of work: 1 without the right one.</summary>
+    public double GetToolSpeed(ToolKind kind) => Tool?.Tool is ToolStats own && own.Kind == kind ? own.Speed : 1.0;
+
+    /// <summary>Their own tool, if it's better than the basic one.</summary>
+    public ToolStats ChooseTool(ToolStats basic) => GetToolSpeed(basic.Kind) > basic.Speed ? Tool!.Tool! : basic;
 
     public void ChangeJob(string job)
     {

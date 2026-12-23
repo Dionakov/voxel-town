@@ -99,6 +99,20 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void ASmithTurnsOreIntoIronThenAHammerForThemselves()
+    {
+        BuildWorkshop(new Vector3I(-12, 1, 6), "furnace");
+        _town.Blocks.Set(new Vector3I(-11, 1, 8), "anvil");
+        _town.Give("iron_ore", 40);
+        _town.Give("coal", 20);
+        _town.Give("planks", 8);
+        Villager smith = _town.AddWorker("Smith");
+        _town.TickUntil(() => smith.Worker.Tool != null, maxSeconds: 300.0);
+        AssertThat(smith.Worker.GetToolSpeed(ToolKind.Hammer)).IsEqual(2.0);
+        AssertThat(_town.Town.Production.CountMade("iron")).IsGreater(0);
+    }
+
+    [TestCase]
     public void AStationNeedsItsBuilding()
     {
         _town.Blocks.Set(BenchCell, "millstone");
@@ -132,6 +146,24 @@ public class TownWorkTest
         AssertThat(villager.Worker.Needs.Rest).IsGreater(90.0);
         AssertThat(_town.CountStock("apple")).IsEqual(6);
         AssertThat(_town.Town.Production.CountUsed("apple")).IsEqual(4);
+    }
+
+    [TestCase]
+    public void AWorkerTakesTheToolOfTheirJobAndGivesItBack()
+    {
+        _town.Give("steel_pickaxe", 1);
+        Villager miner = _town.AddWorker("Miner");
+        _town.TickFor(seconds: 10.0);
+        AssertThat(miner.Worker.Tool?.DisplayName).IsEqual(TestContent.Items.Get("steel_pickaxe").DisplayName);
+        AssertThat(miner.Worker.GetToolSpeed(ToolKind.Pickaxe)).IsEqual(4.0);
+        AssertThat(_town.CountStock("steel_pickaxe")).IsEqual(0);
+        WorkerState saved = WorkerState.Import(Json.ParseString(Json.Stringify(miner.Worker.GetState().Export())))!;
+        AssertThat(saved.ToolId).IsEqual("steel_pickaxe");
+
+        miner.Worker.ChangeJob("Gatherer");
+        _town.TickFor(seconds: 10.0);
+        AssertThat(miner.Worker.Tool).IsNull();
+        AssertThat(_town.CountStock("steel_pickaxe")).IsEqual(1);
     }
 
     [TestCase]

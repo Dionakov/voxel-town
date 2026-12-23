@@ -22,7 +22,7 @@ public partial class FellTreesTask : WorkTask
     private IEnumerable<Step> Fell(Worker worker, TownWork work, Vector3I log)
     {
         yield return new GoStep(work.ListCellsAround(log, worker.Walker.Cell));
-        yield return work.Dig(log, Axe.Tool!);
+        yield return work.Dig(log, worker.ChooseTool(Axe.Tool!));
         ItemDefinition? seeds = worker.Load.Counts.Keys.FirstOrDefault(item => item.Block?.GrowsIntoTree != null);
         if (seeds == null || !PlaceRules.CanStandThere(seeds.Block!, log, work.Blocks.GetBlock))
             yield break;
