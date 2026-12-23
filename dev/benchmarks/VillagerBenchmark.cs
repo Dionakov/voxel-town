@@ -45,6 +45,8 @@ public partial class VillagerBenchmark : SceneTree
         _map.SetBlock(unreachable + Vector3I.Down, BlockId.Stone);
         Vector3I start = FindGround(0, 0);
         Report("one search without a way", Enumerable.Range(0, 30).Select(_ => MeasureMs(() => pathfinder.FindPath(start, unreachable))).ToList());
+        villagers.SendAllTo(unreachable);
+        Report("sent where there is no way", TimeTicks(villagers, 1200));
         villagers.Free();
         Quit();
     }
