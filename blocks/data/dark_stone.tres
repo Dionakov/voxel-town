@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="2_block"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+item_id = &"dark_stone"
+
+[resource]
+script = ExtResource("2_block")
+name = "Dark stone"
+is_solid = true
+is_opaque = true
+hardness = 5.0
+face_texture_layers = Dictionary[int, int]({
+0: 68,
+1: 68,
+2: 68,
+3: 68,
+4: 68,
+5: 68
+})
+drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+tool_kind = 1
+needs_tool = true
