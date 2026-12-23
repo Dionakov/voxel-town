@@ -36,6 +36,19 @@ public class BlockSketch : IBlockSpace
         }
     }
 
+    /// <summary>A valid home of planks, 3 blocks wide inside, with its door towards -z.</summary>
+    public void BuildHome(Vector3I bed)
+    {
+        Vector3I corner = bed - Vector3I.One;
+        Fill(corner, corner + 4 * Vector3I.One, "planks");
+        Fill(bed, bed + 2 * Vector3I.One, "air");
+        Set(bed, "bed");
+        Set(bed + new Vector3I(2, 0, 2), "table");
+        Set(bed + new Vector3I(1, 0, 2), "chair");
+        Set(bed + new Vector3I(1, 0, -1), "door");
+        Set(bed + new Vector3I(1, 1, -1), "door_top");
+    }
+
     public bool RemoveBlock(Vector3I blockPosition) => SetBlock(blockPosition, BlockId.Air);
 
     public bool IsLoaded(Vector3I blockPosition) => IsEverythingLoaded;
