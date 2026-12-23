@@ -1,0 +1,31 @@
+extends GdUnitTestSuite
+
+const INSIDE: Vector3i = Vector3i(5, 5, 5)
+const IN_PADDING: Vector3i = Vector3i(-1, 5, 5)
+
+var _canvas: ChunkCanvas
+
+func before_test() -> void:
+	_canvas = ChunkCanvas.new(ChunkData.filled_with(BlockRegistry.AIR_ID).blocks.duplicate(), ChunkData.CHUNK_BLOCK_COUNT)
+
+func test_counts_the_air_of_the_chunk_but_not_of_the_padding() -> void:
+	_canvas.put_over_air(INSIDE, BlockRegistry.STONE_ID)
+	_canvas.put_over_air(IN_PADDING, BlockRegistry.STONE_ID)
+	assert_int(_canvas.get_block(IN_PADDING)).is_equal(BlockRegistry.STONE_ID)
+	assert_int(_canvas.air_count).is_equal(ChunkData.CHUNK_BLOCK_COUNT - 1)
+
+func test_put_over_air_keeps_solid_ground() -> void:
+	_canvas.put_over_air(INSIDE, BlockRegistry.STONE_ID)
+	_canvas.put_over_air(INSIDE, BlockRegistry.LOG_ID)
+	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.STONE_ID)
+
+func test_a_trunk_goes_through_leaves_but_leaves_dont_cover_a_trunk() -> void:
+	_canvas.put_over_air(INSIDE, BlockRegistry.LEAVES_ID)
+	_canvas.put_over_air(INSIDE, BlockRegistry.LOG_ID)
+	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.LOG_ID)
+	_canvas.put_over_air(INSIDE, BlockRegistry.LEAVES_ID)
+	assert_int(_canvas.get_block(INSIDE)).is_equal(BlockRegistry.LOG_ID)
+
+func test_writes_outside_the_stored_blocks_are_dropped() -> void:
+	_canvas.put_over_air(Vector3i(17, 5, 5), BlockRegistry.STONE_ID)
+	assert_int(_canvas.air_count).is_equal(ChunkData.CHUNK_BLOCK_COUNT)
