@@ -47,6 +47,19 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void FiberDoesNotFillTheChests()
+    {
+        _town.Give("fiber", 100);
+        Vector3I log = new(10, 1, 3);
+        _town.Blocks.Fill(log, log + 3 * Vector3I.Up, "log");
+        _town.Blocks.Fill(log + new Vector3I(-2, 4, -2), log + new Vector3I(2, 5, 2), "leaves");
+        _town.AddWorker("Woodcutter");
+        _town.TickFor(seconds: 60.0);
+        AssertThat(_town.CountStock("log")).IsEqual(4);
+        AssertThat(_town.CountStock("fiber")).IsEqual(100);
+    }
+
+    [TestCase]
     public void AGathererPicksApplesAndLeavesTheTree()
     {
         _town.Blocks.Fill(new Vector3I(8, 4, 3), new Vector3I(10, 4, 3), "apple_leaves");

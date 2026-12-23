@@ -8,6 +8,8 @@ namespace VoxelTown;
 /// <summary>How much of each good the town should keep, and so what there is to do.</summary>
 public class StockGoals
 {
+    /// <summary>Of each thing that comes along with the work and has no goal, such as fiber and seeds.</summary>
+    private const int MaxByproducts = 100;
     private const string DataDir = "res://town/work/data";
 
     private readonly Chests _chests;
@@ -41,6 +43,9 @@ public class StockGoals
 
     /// <summary>What the construction sites wait for doesn't count.</summary>
     public bool IsBelowGoal(WorkTask task) => CountStock(task) < GetGoal(task);
+
+    /// <summary>False for byproducts that would only fill the chests.</summary>
+    public bool IsWorthKeeping(ItemDefinition item) => _chests.CountOf(item) < MaxByproducts || _allTasks.Any(task => task.OutputItemIds.Contains(item.Id));
 
     /// <summary>The tasks below their goal, the emptiest stock first.</summary>
     /// <param name="job">A trade, or Jobs.Any for all of them.</param>

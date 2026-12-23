@@ -164,12 +164,12 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     public DigStep Dig(Vector3I target, ToolStats tool, bool keepsDrops = true) =>
         new(target, tool, new BlockDigger(new BlockBreaker(), items, random, blocks.GetBlock), blocks, keepsDrops ? Collect : null);
 
-    /// <summary>Into the worker's hands, and it counts as made.</summary>
+    /// <summary>Into the worker's hands, and it counts as made. What the town has too much of is thrown away.</summary>
     public void Collect(Worker worker, IReadOnlyList<ItemStack> stacks)
     {
-        worker.Load.Add(stacks);
-        foreach (ItemStack stack in stacks)
+        foreach (ItemStack stack in stacks.Where(stack => goals.IsWorthKeeping(stack.Item)))
         {
+            worker.Load.Add(stack.Item, stack.Count);
             production.AddMade(stack.Item.Id, stack.Count);
         }
     }

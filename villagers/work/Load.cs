@@ -25,14 +25,6 @@ public class Load(int handCapacity)
         }
     }
 
-    public void Add(IEnumerable<ItemStack> stacks)
-    {
-        foreach (ItemStack stack in stacks)
-        {
-            Add(stack.Item, stack.Count);
-        }
-    }
-
     /// <summary>The items must be there.</summary>
     public void Remove(ItemDefinition item, int count)
     {
