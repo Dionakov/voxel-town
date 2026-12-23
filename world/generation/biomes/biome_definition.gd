@@ -35,7 +35,7 @@ func _build_column_templates_with(surface_id: int, below_id: int) -> Array[Packe
 		var below_bottom: int = maxi(surface_bottom - below_block_layers, -ChunkData.PAD_SIZE)
 		var column: PackedByteArray = PackedByteArray()
 		column.resize(ChunkData.DATA_SIZE)
-		for y: int in range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE):
+		for y: int in ChunkData.coords_with_padding:
 			var block_id: int = BlockRegistry.AIR_ID
 			if y < below_bottom:
 				block_id = BlockRegistry.STONE_ID
@@ -54,6 +54,10 @@ func get_height(raw_height_noise: float, at_biome_value: float) -> float:
 		return height
 	var core: float = clampf(1.0 - absf(at_biome_value - biome_value) * 2.0, 0.0, 1.0)
 	return lerpf(edge_height, height, rise_curve.sample(core))
+
+## Everything below this y is stone.
+func get_lowest_non_stone(surface_height: int) -> int:
+	return surface_height - 1 - below_block_layers
 
 func allows_tree_at(_surface_height: int) -> bool:
 	return true

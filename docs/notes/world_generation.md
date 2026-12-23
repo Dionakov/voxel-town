@@ -62,3 +62,21 @@ Three `&` operations handle 18 blocks each time, instead of 6 lookups per block.
 
 The other two speedups use the same idea of doing more per step. `CubeEmitter` appends the 6
 normals of a face as one array. `ChunkData.compute_is_enclosed` first checks for "all stone".
+
+
+## 2. Plan a chunk column once
+
+Before, each of the 9 chunks in a column worked out the same heights, trees and nodes again. Now
+`TerrainGenerator.generate` asks for a `ColumnPlan` first, and all 9 share it.
+
+- **`ColumnPlan`** holds the height and the biome of the 18×18 block columns, then the features that
+  stand there. It is never changed once built, so several threads can read it safely.
+- **`PlanCache`** keeps the last plans. Two threads may build the same plan at the same time. That
+  wastes a little time but gives the same result (rule 1), and is simpler than making one wait.
+- **Placers are split in two.** `plan_…` decides, once per column. `draw` writes blocks, once per chunk.
+
+The plan also lets `generate` leave early. Above the highest block, the shared `empty_chunk` is
+returned. Below `lowest_non_stone`, the shared `stone_chunk`. Neither needs its blocks filled.
+
+The arrays are flat. For column `x, z` in the chunk, the index is `(x + 1) + (z + 1) * 18`. The
+`+ 1` is the padding. `to_local` and `to_block` go the other way.

@@ -23,6 +23,11 @@ func _init(noise_seed: int) -> void:
 		height_noise.seed = noise_seed + 1 + biome.id
 		_height_noises[biome.id] = height_noise
 
+## x: the surface height, y: the biome id. Both at once, because they share the slow biome noise.
+func sample(block_x: int, block_z: int) -> Vector2i:
+	var biome_value: float = get_biome_value(block_x, block_z)
+	return Vector2i(get_surface_height_at(biome_value, block_x, block_z), get_biome_at(biome_value).id)
+
 ## 0 .. biome count - 1. The integer part picks the biomes, the fraction blends them.
 func get_biome_value(block_x: int, block_z: int) -> float:
 	var stretched_noise: float = clampf(_biome_noise.get_noise_2d(block_x, block_z) * BIOME_NOISE_STRETCH, -1.0, 1.0)

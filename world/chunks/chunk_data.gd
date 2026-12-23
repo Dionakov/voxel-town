@@ -12,6 +12,9 @@ const STRIDE_Y: int = 1
 const STRIDE_X: int = DATA_SIZE
 const STRIDE_Z: int = DATA_SIZE * DATA_SIZE
 
+## Every local coordinate stored along one axis, from -1 to 16.
+static var coords_with_padding: Array = range(-PAD_SIZE, CHUNK_SIZE + PAD_SIZE)
+
 @export var blocks: PackedByteArray
 ## Number of air blocks inside the chunk (padding not included). Kept up to date by set_block().
 var air_count: int

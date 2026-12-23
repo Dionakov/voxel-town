@@ -57,10 +57,10 @@ func _init(noise_seed: int, shape: TerrainShape) -> void:
 func get_starters() -> Array[NodePlan]:
 	return _starters
 
-func plan_nodes_near_chunk(chunk_start: Vector3i, max_blocks_away: int) -> Array[NodePlan]:
-	var first_column: Vector2i = Vector2i(chunk_start.x, chunk_start.z) - Vector2i.ONE * max_blocks_away \
+func plan_nodes_near_chunk(chunk_corner: Vector2i, max_blocks_away: int) -> Array[NodePlan]:
+	var first_column: Vector2i = chunk_corner - Vector2i.ONE * max_blocks_away \
 		- Vector2i(NodeFootprint.SIZE.x - 1, NodeFootprint.SIZE.z - 1)
-	var last_column: Vector2i = Vector2i(chunk_start.x, chunk_start.z) + Vector2i.ONE * (ChunkData.CHUNK_SIZE - 1 + max_blocks_away)
+	var last_column: Vector2i = chunk_corner + Vector2i.ONE * (ChunkData.CHUNK_SIZE - 1 + max_blocks_away)
 	var first_cell: Vector2i = _get_cell(first_column)
 	var last_cell: Vector2i = _get_cell(last_column)
 	var candidates: Array[NodePlan] = _starters.duplicate()

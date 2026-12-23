@@ -88,10 +88,9 @@ static func fill_world_shape(shape: Callable, chunk_position: Vector3i) -> Chunk
 	var blocks: PackedByteArray = PackedByteArray()
 	blocks.resize(ChunkData.DATA_BLOCK_COUNT)
 	var air_count: int = 0
-	var data_range: Array = range(-ChunkData.PAD_SIZE, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE)
-	for z: int in data_range:
-		for x: int in data_range:
-			for y: int in data_range:
+	for z: int in ChunkData.coords_with_padding:
+		for x: int in ChunkData.coords_with_padding:
+			for y: int in ChunkData.coords_with_padding:
 				var local_position: Vector3i = Vector3i(x, y, z)
 				var block_id: int = shape.call(chunk_start + local_position)
 				blocks[ChunkData.coords_to_index(local_position)] = block_id
