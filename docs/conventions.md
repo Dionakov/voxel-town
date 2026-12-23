@@ -19,6 +19,8 @@ Rules for code, the world and folders. Milestones and tasks live in the project'
 - `[Tool]` on every class that a `[Tool]` class exports or loads: without it the editor can't read that property, and saving the scene loses it.
 - `Rounding` instead of `Mathf.Round`: halves must round like the engine does, or existing worlds change.
 - One responsibility per class. Data (blocks, items, recipes) lives in `Resource` files, not in code.
+- A class gets what it needs through its constructor, or `Setup()` for a node in a scene. `Main` creates the shared objects and passes them on. No global state, except the read-only `BlockRegistry`.
+- Game rules are plain C# classes, tested without a scene. Nodes read input, call the rules and show the result.
 
 ## World
 
