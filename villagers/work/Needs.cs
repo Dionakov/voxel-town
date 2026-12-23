@@ -3,10 +3,12 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Food and rest, from 100 down to 0. A villager in need works more slowly, and never dies or leaves.</summary>
+/// <summary>Food and rest, from 100 down to 0. Rest starts higher after a night in a comfortable home. A villager in need works more slowly, and never dies or leaves.</summary>
 public class Needs
 {
     public const double Max = 100.0;
+    /// <summary>What a night in a comfortable home gives, instead of Max.</summary>
+    public const double ComfortableRest = 150.0;
     public const double FoodSecondsToEmpty = 30.0 * 60.0;
     public const double RestSecondsToEmpty = 45.0 * 60.0;
     /// <summary>Looks for food or a bed under this.</summary>
@@ -27,7 +29,7 @@ public class Needs
     public void Restore(double food, double rest)
     {
         Food = Mathf.Clamp(food, 0.0, Max);
-        Rest = Mathf.Clamp(rest, 0.0, Max);
+        Rest = Mathf.Clamp(rest, 0.0, ComfortableRest);
     }
 
     public void Tick(double delta)
@@ -38,5 +40,5 @@ public class Needs
 
     public void Eat(double food) => Food = Math.Min(Food + food, Max);
 
-    public void Sleep() => Rest = Max;
+    public void Sleep(bool isComfortable) => Rest = isComfortable ? ComfortableRest : Max;
 }

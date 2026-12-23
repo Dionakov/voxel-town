@@ -167,6 +167,20 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void ANightInAComfortableHomeLastsLonger()
+    {
+        Vector3I bed = new(-10, 1, 2);
+        _town.Blocks.BuildHome(bed);
+        _town.Blocks.Set(bed + new Vector3I(1, 0, 1), "rug");
+        _town.Blocks.Set(bed + new Vector3I(2, 0, 1), "cupboard");
+        _town.Blocks.Set(bed + new Vector3I(0, 1, 0), "lamp");
+        Villager villager = _town.AddWorker(Jobs.None, bed: bed);
+        villager.Worker.Needs.Restore(food: 100.0, rest: 30.0);
+        _town.TickFor(seconds: 80.0);
+        AssertThat(villager.Worker.Needs.Rest).IsGreater(Needs.Max);
+    }
+
+    [TestCase]
     public void SomebodyWithACartCarriesMore()
     {
         ItemDefinition cart = new() { Id = "test_cart", DisplayName = "Cart", CartCapacity = 16 };
