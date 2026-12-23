@@ -9,11 +9,6 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Villagers : Node3D
 {
-    private static readonly Color[] ShirtColors =
-    [
-        new("c0504d"), new("4f81bd"), new("9bbb59"), new("e0a030"), new("8064a2"), new("3f9c9c"), new("d9d2c0"), new("7a5a3c"),
-    ];
-
     [Export]
     public PackedScene VillagerScene { get; set; } = null!;
 
@@ -26,13 +21,15 @@ public partial class Villagers : Node3D
     private Func<Vector3I, bool> _isLoaded = null!;
     private WalkGrid _grid = null!;
     private Pathfinder _pathfinder = null!;
+    private VillagerSkins _skins = null!;
 
     /// <summary>Call once, before the first villager.</summary>
-    public void Setup(WalkGrid grid, Func<Vector3I, bool> isLoaded)
+    public void Setup(WalkGrid grid, Func<Vector3I, bool> isLoaded, VillagerSkins skins)
     {
         _grid = grid;
         _pathfinder = new Pathfinder(grid);
         _isLoaded = isLoaded;
+        _skins = skins;
     }
 
     public void Add(Vector3I cell) => Add(new VillagerState(cell, StrollCenter: cell));
@@ -59,7 +56,7 @@ public partial class Villagers : Node3D
         villager.Setup(
             walker,
             new Stroll(_grid, _pathfinder, _random, state.StrollCenter),
-            ShirtColors[_villagers.Count % ShirtColors.Length]);
+            _skins.Pick(_villagers.Count));
         AddChild(villager);
         villager.ResetPhysicsInterpolation();
         _villagers.Add(villager);

@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What a save keeps about the villagers, in the order they were added: their shirt color depends on it.</summary>
+/// <summary>What a save keeps about the villagers, in the order they were added: their skin depends on it.</summary>
 public sealed record VillagersState(IReadOnlyList<VillagerState> Villagers)
 {
     public Godot.Collections.Dictionary Export() =>

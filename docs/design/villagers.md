@@ -16,6 +16,12 @@ Edit freely. These are first guesses, made to get a villager walking. Change any
 - They stroll within 8 blocks of where they were added or last sent, with pauses of 1 to 5 seconds.
 - They never pick a place they couldn't come back from.
 
+## Look
+
+- Kenney's Blocky Characters, 1.8 blocks tall. Eight skins that look like townspeople, each used once before one comes back.
+- The pack also has robots, a ninja, a pirate, a zombie and others, which could suit rare villagers. To add a skin, drop its picture in `villagers/look/data/`.
+- The model has more animations for later, such as picking something up, using something, sitting and nodding.
+
 ## Saving
 
 - The world's save keeps where each villager is, where they are going and where they stroll.
@@ -25,4 +31,3 @@ Edit freely. These are first guesses, made to get a villager walking. Change any
 - Doors: there is no door block yet.
 - Names, faces and stats: they come with recruiting.
 - Needs, jobs and orders.
-- Art: villagers are plain boxes until there is a model or a skin for them.

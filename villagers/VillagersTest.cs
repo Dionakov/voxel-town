@@ -14,6 +14,7 @@ public partial class VillagersTest
     private const int CrowdSize = 5;
     private static readonly Vector3I FarAway = new(30, 1, 0);
 
+    private readonly VillagerSkins _skins = VillagerSkins.Load();
     private Villagers _villagers = null!;
     private Func<Vector3I, bool> _isLoaded = null!;
 
@@ -98,7 +99,7 @@ public partial class VillagersTest
     private Villagers CreateEmptyWorld()
     {
         Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-        villagers.Setup(new WalkGrid(cell => cell.Y == 0, _ => false), cell => _isLoaded(cell));
+        villagers.Setup(new WalkGrid(cell => cell.Y == 0, _ => false), cell => _isLoaded(cell), _skins);
         return villagers;
     }
 
