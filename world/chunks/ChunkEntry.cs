@@ -4,20 +4,20 @@ namespace VoxelTown;
 
 public class ChunkEntry
 {
-    public Vector3I Position { get; set; }
-    public ChunkState State { get; set; } = ChunkState.Generating;
+    public Vector3I Position { get; }
+    public ChunkState State { get; private set; } = ChunkState.Generating;
     /// <summary>
     /// Never modified in place: edits replace it with an edited copy, so a job holding the
     /// previous ChunkData keeps a consistent snapshot without a Mutex.
     /// </summary>
-    public ChunkData Data { get; set; }
-    public Chunk Node { get; set; }
+    public ChunkData Data { get; private set; }
+    public Chunk Node { get; private set; }
     /// <summary>Incremented on every edit. Mesh jobs remember the version they were built from.</summary>
-    public int Version { get; set; }
+    public int Version { get; private set; }
     /// <summary>Version of the mesh currently shown, -1 before the first one.</summary>
-    public int MeshedVersion { get; set; } = -1;
+    public int MeshedVersion { get; private set; } = -1;
     /// <summary>Set when the World forgets this entry: its pending jobs are skipped and its results dropped.</summary>
-    public bool IsUnloaded { get; set; }
+    public bool IsUnloaded { get; private set; }
     /// <summary>
     /// Its GenerateAndMesh job still waiting in the ChunkQueue (not started), if any. Lets the World
     /// move it to the front when the player comes closer.

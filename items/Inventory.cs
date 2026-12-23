@@ -18,7 +18,7 @@ public class Inventory : ISavedPart
     public event Action HeldChanged;
 
     private readonly ItemCatalog _items;
-    private readonly ItemStack[] _slots = [];
+    private readonly ItemStack[] _slots = new ItemStack[SlotsCount];
     private int _revision;
     private ItemStack _held;
     public int SelectedSlot
@@ -38,26 +38,14 @@ public class Inventory : ISavedPart
     public Inventory(ItemCatalog items)
     {
         _items = items;
-        _slots = new ItemStack[SlotsCount];
-        Array.Fill(_slots, null);
         SelectedSlot = 0;
     }
 
-    public ItemStack GetSlot(int index)
-    {
-        ItemStack slot = _slots[index];
-        if (slot == null)
-            return null;
-        return slot.Duplicate();
-    }
+    /// <summary>Null when the slot is empty.</summary>
+    public ItemStack GetSlot(int index) => _slots[index];
 
-    /// <summary>The stack on the cursor while the bag is open, or null. A copy: only the inventory changes it.</summary>
-    public ItemStack GetHeld()
-    {
-        if (_held == null)
-            return null;
-        return _held.Duplicate();
-    }
+    /// <summary>The stack on the cursor while the bag is open, or null.</summary>
+    public ItemStack GetHeld() => _held;
 
     public void ClickSlot(int index, MouseButton button)
     {
@@ -86,7 +74,7 @@ public class Inventory : ISavedPart
         if (_held == null)
             return 0;
         int leftover = Add(_held.Item, _held.Count);
-        SetHeld(Without(_held, _held.Count - leftover));
+        SetHeld(leftover == 0 ? null : new ItemStack(_held.Item, leftover));
         return leftover;
     }
 
@@ -99,93 +87,47 @@ public class Inventory : ISavedPart
 
     private void PutDown(int index, ItemStack slot, bool wholeStack)
     {
-        int slotCount = slot != null ? slot.Count : 0;
-        int spaceAvailable = _held.Item.MaxStack - slotCount;
+        int spaceAvailable = slot?.FreeSpace ?? _held.Item.MaxStack;
         int amount = Mathf.Min(spaceAvailable, wholeStack ? _held.Count : 1);
         if (amount == 0)
             return;
-        SetSlot(index, new ItemStack(_held.Item, slotCount + amount));
-        SetHeld(Without(_held, amount));
+        SetSlot(index, slot?.Plus(amount) ?? new ItemStack(_held.Item, amount));
+        SetHeld(_held.Minus(amount));
     }
 
     private void SwapWithHeld(int index, ItemStack slot)
     {
-        SetSlot(index, _held.Duplicate());
+        SetSlot(index, _held);
         SetHeld(slot);
-    }
-
-    private static ItemStack Without(ItemStack stack, int amount)
-    {
-        if (stack.Count == amount)
-            return null;
-        return new ItemStack(stack.Item, stack.Count - amount);
     }
 
     public ItemStack GetSelected() => GetSlot(SelectedSlot);
 
-    public void NextSelected()
-    {
-        if (SelectedSlot == HotbarSize - 1)
-        {
-            SelectedSlot = 0;
-        }
-        else
-        {
-            SelectedSlot += 1;
-        }
-    }
+    public void NextSelected() => SelectedSlot = Mathf.PosMod(SelectedSlot + 1, HotbarSize);
 
-    public void PreviousSelected()
-    {
-        if (SelectedSlot == 0)
-        {
-            SelectedSlot = HotbarSize - 1;
-        }
-        else
-        {
-            SelectedSlot -= 1;
-        }
-    }
+    public void PreviousSelected() => SelectedSlot = Mathf.PosMod(SelectedSlot - 1, HotbarSize);
 
-    /// <summary>Returns the number of leftover items that could not be added when the inventory is full</summary>
+    /// <summary>
+    /// Tops up the stacks of the same item first, then fills empty slots. Returns how many items didn't fit.
+    /// </summary>
     public int Add(ItemDefinition item, int count)
     {
         Debug.Assert(item != null);
         Debug.Assert(count >= 0);
-
+        int[] slotIndices = Enumerable.Range(0, SlotsCount).ToArray();
+        IEnumerable<int> sameItem = slotIndices.Where(index => _slots[index]?.Item == item);
+        IEnumerable<int> empty = slotIndices.Where(index => _slots[index] == null);
         int remaining = count;
-        for (int i = 0; i < SlotsCount; i++)
+        foreach (int index in sameItem.Concat(empty))
         {
-            if (remaining == 0)
-                return 0;
-            ItemStack slot = _slots[i];
-            if (slot != null && slot.Item == item && slot.Count < item.MaxStack)
-            {
-                int spaceAvailable = item.MaxStack - slot.Count;
-                int toAdd = Mathf.Min(spaceAvailable, remaining);
-                ItemStack newStack = slot.Duplicate();
-                newStack.Count += toAdd;
-                SetSlot(i, newStack);
-                ItemsAdded?.Invoke(i, toAdd);
-                remaining -= toAdd;
-            }
+            ItemStack slot = _slots[index];
+            int added = Mathf.Min(slot?.FreeSpace ?? item.MaxStack, remaining);
+            if (added == 0)
+                continue;
+            SetSlot(index, slot?.Plus(added) ?? new ItemStack(item, added));
+            ItemsAdded?.Invoke(index, added);
+            remaining -= added;
         }
-
-        for (int i = 0; i < SlotsCount; i++)
-        {
-            if (remaining == 0)
-                return 0;
-            ItemStack slot = _slots[i];
-            if (slot == null)
-            {
-                int spaceAvailable = item.MaxStack;
-                int toAdd = Mathf.Min(spaceAvailable, remaining);
-                SetSlot(i, new ItemStack(item, toAdd));
-                ItemsAdded?.Invoke(i, toAdd);
-                remaining -= toAdd;
-            }
-        }
-
         return remaining;
     }
 
@@ -194,30 +136,11 @@ public class Inventory : ISavedPart
         ItemStack slot = _slots[index];
         Debug.Assert(slot != null);
         Debug.Assert(slot.Count >= count);
-
-        if (slot.Count == count)
-        {
-            SetSlot(index, null);
-            return;
-        }
-
-        ItemStack newSlot = slot.Duplicate();
-        newSlot.Count -= count;
-        SetSlot(index, newSlot);
+        SetSlot(index, slot.Minus(count));
     }
 
-    public int CountOf(ItemDefinition item)
-    {
-        int count = 0;
-        foreach (ItemStack slot in _slots)
-        {
-            if (slot != null && slot.Item == item)
-            {
-                count += slot.Count;
-            }
-        }
-        return count;
-    }
+    public int CountOf(ItemDefinition item) =>
+        _slots.Where(slot => slot?.Item == item).Sum(slot => slot.Count);
 
     public int GetRevision() => _revision;
 
@@ -238,40 +161,49 @@ public class Inventory : ISavedPart
     /// </summary>
     public void ImportData(Godot.Collections.Dictionary data)
     {
-        List<Godot.Collections.Array> toAdd = [];
-        Variant savedSlots = data.GetValueOrDefault("slots", new Godot.Collections.Array());
-        if (savedSlots.VariantType != Variant.Type.Array)
-        {
-            GD.PushWarning("Inventory: saved slots aren't a list, loaded an empty inventory");
-            savedSlots = new Godot.Collections.Array();
-        }
-        if (savedSlots.AsGodotArray().Count > SlotsCount)
-        {
-            GD.PushWarning($"Inventory: {savedSlots.AsGodotArray().Count} saved slots, only the first {SlotsCount} loaded");
-        }
+        Godot.Collections.Array savedSlots = ReadSavedSlots(data);
+        // What doesn't fit in its own slot goes wherever there's room, once every slot is loaded.
+        List<ItemStack> toAdd = [];
         SetHeld(null);
         for (int index = 0; index < SlotsCount; index++)
         {
-            Variant entry = index < savedSlots.AsGodotArray().Count ? savedSlots.AsGodotArray()[index] : default;
-            SetSlot(index, ImportStack(entry, toAdd));
+            SetSlot(index, ImportStack(index < savedSlots.Count ? savedSlots[index] : default, toAdd));
         }
         ItemStack savedHeld = ImportStack(data.GetValueOrDefault("held"), toAdd);
         if (savedHeld != null)
         {
-            toAdd.Add([savedHeld.Item, savedHeld.Count]);
+            toAdd.Add(savedHeld);
         }
-        foreach (Godot.Collections.Array pair in toAdd)
+        foreach (ItemStack stack in toAdd)
         {
-            int lost = Add((ItemDefinition)pair[0], (int)pair[1]);
+            int lost = Add(stack.Item, stack.Count);
             if (lost > 0)
             {
-                GD.PushWarning($"Inventory: no room for {lost} {((ItemDefinition)pair[0]).Id} from the save, lost");
+                GD.PushWarning($"Inventory: no room for {lost} {stack.Item.Id} from the save, lost");
             }
         }
         Variant savedSelected = data.GetValueOrDefault("selected_slot", 0);
-        int selected = savedSelected.VariantType == Variant.Type.Float || savedSelected.VariantType == Variant.Type.Int ? (int)savedSelected : 0;
-        SelectedSlot = Mathf.Clamp(selected, 0, HotbarSize - 1);
+        SelectedSlot = Mathf.Clamp(IsNumber(savedSelected) ? (int)savedSelected : 0, 0, HotbarSize - 1);
     }
+
+    private static Godot.Collections.Array ReadSavedSlots(Godot.Collections.Dictionary data)
+    {
+        Variant saved = data.GetValueOrDefault("slots", new Godot.Collections.Array());
+        if (saved.VariantType != Variant.Type.Array)
+        {
+            GD.PushWarning("Inventory: saved slots aren't a list, loaded an empty inventory");
+            return [];
+        }
+        Godot.Collections.Array slots = saved.AsGodotArray();
+        if (slots.Count > SlotsCount)
+        {
+            GD.PushWarning($"Inventory: {slots.Count} saved slots, only the first {SlotsCount} loaded");
+        }
+        return slots;
+    }
+
+    /// <summary>JSON has one type of number, Godot has two.</summary>
+    private static bool IsNumber(Variant value) => value.VariantType is Variant.Type.Float or Variant.Type.Int;
 
     private static Variant ExportStack(ItemStack stack)
     {
@@ -280,23 +212,24 @@ public class Inventory : ISavedPart
         return new Godot.Collections.Array { stack.Item.Id.ToString(), stack.Count };
     }
 
-    private ItemStack ImportStack(Variant entry, List<Godot.Collections.Array> toAdd)
+    /// <summary>Null for an empty or unreadable slot. Adds what's above MaxStack to toAdd.</summary>
+    private ItemStack ImportStack(Variant saved, List<ItemStack> toAdd)
     {
-        if (entry.VariantType == Variant.Type.Nil)
+        if (saved.VariantType == Variant.Type.Nil)
             return null;
-        if (entry.VariantType != Variant.Type.Array || entry.AsGodotArray().Count != 2 || entry.AsGodotArray()[0].VariantType != Variant.Type.String
-            || !(entry.AsGodotArray()[1].VariantType == Variant.Type.Float || entry.AsGodotArray()[1].VariantType == Variant.Type.Int))
+        if (saved.VariantType != Variant.Type.Array || saved.AsGodotArray() is not [var savedId, var savedCount]
+            || savedId.VariantType != Variant.Type.String || !IsNumber(savedCount))
         {
-            GD.PushWarning($"Inventory: unreadable saved slot {entry}, loaded as empty");
+            GD.PushWarning($"Inventory: unreadable saved slot {saved}, loaded as empty");
             return null;
         }
-        ItemDefinition item = _items.Find((StringName)entry.AsGodotArray()[0]);
+        ItemDefinition item = _items.Find((StringName)savedId);
         if (item == null)
         {
-            GD.PushWarning($"Inventory: saved item '{entry.AsGodotArray()[0]}' doesn't exist anymore, loaded as empty");
+            GD.PushWarning($"Inventory: saved item '{savedId}' doesn't exist anymore, loaded as empty");
             return null;
         }
-        int count = (int)entry.AsGodotArray()[1];
+        int count = (int)savedCount;
         if (count < 1)
         {
             GD.PushWarning($"Inventory: saved count {count} of {item.Id} is below 1, loaded as empty");
@@ -305,7 +238,10 @@ public class Inventory : ISavedPart
         if (count > item.MaxStack)
         {
             GD.PushWarning($"Inventory: saved count {count} of {item.Id} is above max_stack {item.MaxStack}, split");
-            toAdd.Add([item, count - item.MaxStack]);
+            for (int left = count - item.MaxStack; left > 0; left -= item.MaxStack)
+            {
+                toAdd.Add(new ItemStack(item, Mathf.Min(left, item.MaxStack)));
+            }
         }
         return new ItemStack(item, Mathf.Min(count, item.MaxStack));
     }
