@@ -28,9 +28,12 @@ func build_column_templates() -> void:
 
 func get_height(raw_height_noise: float, at_landform: float) -> float:
 	var height: float = super.get_height(raw_height_noise, at_landform)
-	var step: float = height / step_height
-	var within_step: float = step - floorf(step)
-	return (floorf(step) + within_step * (1.0 - cliff_ratio) + (cliff_ratio if within_step > 0.5 else 0.0)) * step_height
+	var terrace: float = floorf(height / step_height)
+	# 0 at the foot of the terrace, 1 where the next one begins.
+	var progress: float = height / step_height - terrace
+	var slope: float = progress * (1.0 - cliff_ratio)
+	var cliff: float = cliff_ratio if progress > 0.5 else 0.0
+	return (terrace + slope + cliff) * step_height
 
 func get_lowest_non_stone(surface_height: int) -> int:
 	return mini(LOWEST_STRATUM, super.get_lowest_non_stone(surface_height))
