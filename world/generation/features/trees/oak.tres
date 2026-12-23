@@ -8,5 +8,6 @@
 script = ExtResource("1_species")
 log_block = ExtResource("2_log")
 leaves_block = ExtResource("3_leaves")
+canopy = 0
 min_trunk_height = 4
 max_trunk_height = 6
