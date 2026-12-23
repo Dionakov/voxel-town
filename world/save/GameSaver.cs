@@ -15,7 +15,7 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
     /// <summary>False when a save exists but couldn't be read: never overwrite it with a new world.</summary>
     public bool IsEnabled { get; init; } = true;
 
-    /// <summary>The world must already have its seed and its edits.</summary>
+    /// <summary>Everything but the world itself, which gets its seed and its edits from World.Start().</summary>
     public void Restore(WorldState state)
     {
         if (state.Player != null)
@@ -38,7 +38,7 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
         {
             villagers.Restore(state.Villagers);
         }
-        _saved = GetProgress();
+        _saved = GetProgress(state.Edits);
     }
 
     /// <summary>Returns false if nothing was saved.</summary>
@@ -51,7 +51,7 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
         }
         if (!save.Write(GetState()))
             return false;
-        _saved = GetProgress();
+        _saved = GetProgress(world.Edits);
         return true;
     }
 
@@ -64,19 +64,19 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
     }
 
     private WorldState GetState() => new(
-        world.TerrainSeed, world.Edits, player.GetState(), camera.GetState(), timeOfDay.GetState(), player.Inventory.GetState(), villagers.GetState());
+        world.TerrainGenerator.Seed, world.Edits, player.GetState(), camera.GetState(), timeOfDay.GetState(), player.Inventory.GetState(), villagers.GetState());
 
     private bool HasChanged()
     {
         if (_saved is not Progress saved)
             return true;
-        Progress current = GetProgress();
+        Progress current = GetProgress(world.Edits);
         return current.Edits != saved.Edits
             || current.InventoryRevision != saved.InventoryRevision
             || current.VillagersRevision != saved.VillagersRevision
             || current.PlayerPosition.DistanceTo(saved.PlayerPosition) > MinBlocksMoved;
     }
 
-    private Progress GetProgress() =>
-        new(world.Edits, player.Inventory.GetRevision(), villagers.Revision, player.Position);
+    private Progress GetProgress(WorldEdits edits) =>
+        new(edits, player.Inventory.GetRevision(), villagers.Revision, player.Position);
 }
