@@ -140,16 +140,32 @@ public partial class Main : Node3D
         Fixtures fixtures = new(edits, World.GetBlock);
         World.BlockChanged += fixtures.OnBlockChanged;
         GetNode<Doors>("Doors").Setup(fixtures, World, Player, villagers);
-        SetupCrafting(fixtures, items);
+        BuildingInspector buildings = new(BuildingInspector.LoadTypes(), fixtures, World);
+        World.BlockChanged += buildings.OnBlockChanged;
+        SetupScreens(fixtures, buildings, items);
         World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
     }
 
-    private void SetupCrafting(Fixtures fixtures, ItemCatalog items)
+    private void SetupScreens(Fixtures fixtures, BuildingInspector buildings, ItemCatalog items)
     {
         Crafter crafter = new(Player.Inventory, items, station => fixtures.Find(station).Any(IsInReach));
         BagScreen bagScreen = GetNode<BagScreen>("HUD/BagScreen");
         bagScreen.GetNode<CraftingPanel>("CraftingPanel").Setup(RecipeCatalog.Load(), crafter, Player.Inventory, items);
-        GetNode<BlockInteractor>("Player/BlockInteractor").BlockUsed += (_, _) => bagScreen.Open();
+        BuildingScreen buildingScreen = new(buildings);
+        GetNode("HUD").AddChild(buildingScreen);
+        GetNode<BlockInteractor>("Player/BlockInteractor").BlockUsed += OnBlockUsed;
+
+        void OnBlockUsed(Vector3I position, BlockType type)
+        {
+            if (buildings.FindType(type.Key) != null)
+            {
+                buildingScreen.Show(position, type.Key);
+            }
+            else
+            {
+                bagScreen.Open();
+            }
+        }
 
         bool IsInReach(Vector3I position) =>
             Player.Position.DistanceTo(position + Vector3.One / 2.0f) <= CraftingReach;

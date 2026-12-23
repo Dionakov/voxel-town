@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BuildingType" format=3]
+
+[ext_resource type="Script" path="res://building/BuildingType.cs" id="1_building"]
+
+[resource]
+script = ExtResource("1_building")
+Name = "Mill"
+SpecialBlock = &"millstone"
+NeededBlocks = Array[StringName]([&"door"])
+Description = "A miller grinds wheat into flour here."
