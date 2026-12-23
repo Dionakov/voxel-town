@@ -12,6 +12,7 @@ var _shape: TerrainShape
 var _nodes: NodePlacer
 var _landmarks: LandmarkPlacer
 var _ground_patches: GroundPatchPlacer
+var _old_roads: OldRoadPlacer
 var _trees: TreePlacer
 var _ground_plants: GroundPlantPlacer
 var _forage: ForagePlacer
@@ -25,6 +26,7 @@ func _init(noise_seed: int) -> void:
 	_nodes = NodePlacer.new(noise_seed, _shape)
 	_landmarks = LandmarkPlacer.new(noise_seed, _shape, _nodes)
 	_ground_patches = GroundPatchPlacer.new(noise_seed)
+	_old_roads = OldRoadPlacer.new(noise_seed, _landmarks)
 	_trees = TreePlacer.new(noise_seed, _shape)
 	_ground_plants = GroundPlantPlacer.new(noise_seed)
 	_forage = ForagePlacer.new(noise_seed, _shape)
@@ -57,6 +59,7 @@ func generate(chunk_position: Vector3i) -> ChunkData:
 	# the spots trees and nodes left.
 	var node_anchors: Array[Vector3i] = _nodes.draw_and_get_anchors_in_chunk(canvas, chunk_start, plan.nodes)
 	_ground_patches.draw(canvas, chunk_start.y, plan)
+	_old_roads.draw(canvas, chunk_start.y, plan)
 	_landmarks.draw(canvas, chunk_start, plan)
 	_trees.draw(canvas, chunk_start, plan.trees)
 	_ground_plants.draw(canvas, chunk_start.y, plan)
@@ -67,7 +70,9 @@ func _plan_column(column_start: Vector2i) -> ColumnPlan:
 	plan.nodes = _nodes.plan_nodes_near_chunk(column_start, TreePlacer.REACH + TreePlacer.NODE_CLEARANCE)
 	_landmarks.add_landmarks_to(plan)
 	plan.ground_patches = _ground_patches.plan_patches(plan)
+	_old_roads.add_roads_to(plan)
 	plan.trees = _trees.plan_trees_near_chunk(column_start, plan.nodes, plan.landmarks)
+	plan.trees = plan.trees.filter(func(tree: TreePlacer.TreePlan) -> bool: return not OldRoadPlacer.is_on_road(Vector2i(tree.base.x, tree.base.z), plan.roads))
 	plan.ground_plants = _ground_plants.plan_plants(plan)
 	_forage.add_patches_to(plan)
 	return plan
