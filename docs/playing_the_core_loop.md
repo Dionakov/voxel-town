@@ -11,13 +11,13 @@ Tick `StartFresh` on the Main node for a new world each time.
 | Key | What it does |
 |---|---|
 | E | Bag and recipes |
-| T | Town: jobs and stock goals |
+| T | Town: jobs and stock goals, the villagers, the buildings |
 | P | Designs: save the building you look at, place a copy, follow the construction sites |
 | R, up and down arrows | While placing a design: turn it, raise it, lower it |
 | H | Every key |
 | Esc | Close a screen, or pause: save, quit, settings |
 | Left click, held | Break. The lowest log fells the whole tree |
-| Right click | Use a block (bench, chest, bed, counter), pick apples or wheat, eat, or place |
+| Right click | Use a block (bench, chest, bed, counter), look after a villager, pick apples or wheat, eat, or place |
 | G | Debug: 1,000 Toxels and building materials |
 | N | Debug: finish the current stage and unlock its recipes |
 | K | Debug: time goes 5 times as fast, and back |
@@ -31,7 +31,7 @@ Tick `StartFresh` on the Main node for a new world each time.
    Right click on the bed says what is missing. The floor can't be grass or dirt.
 3. Build another room with a door and the trade counter. Right click on the counter to sell and to hire.
 4. Put down the chest and the bench outside. Press T and give the villager a job.
-5. Press K and watch. Walk up to somebody to read what they are doing.
+5. Press K and watch. Walk up to somebody to read what they are doing, or right click on them for the rest.
 6. Follow the goals in the corner, or press N to skip them.
 7. For bread: finish the Camp stage, or press N until the millstone and the oven are in the recipes. Plant wheat seeds on grass, build a room with a millstone and one with an oven, then give out the
    jobs of farmer, miller and baker.
@@ -45,10 +45,11 @@ Tick `StartFresh` on the Main node for a new world each time.
 
 ## Finding the slow point
 
-1. Right click on a millstone or an oven: it says who works there, or what they wait for.
-2. Make paving at a bench (1 cut stone gives 4) and right click on grass or dirt with it: it goes into the ground.
+1. Press T. Each good shows how many were made and used in the last day. Red means that the stock runs down.
+2. Right click on a millstone or an oven: it says who works there, or what they wait for.
+3. Make paving at a bench (1 cut stone gives 4) and right click on grass or dirt with it: it goes into the ground.
    Everybody walks 1.5 times as fast on it, and goes a little out of their way to use it.
-3. The last stage wants 30 bread in a day. Press K to see a day in 9 minutes.
+4. The last stage wants 30 bread in a day. Press K to see a day in 9 minutes.
 
 ## The smithy
 
@@ -77,7 +78,9 @@ Tick `StartFresh` on the Main node for a new world each time.
 
 - **Building by rules.** Is a closed room around one special block clear enough? Is it fun to do by hand?
 - **Watching.** Does a villager's day read well from a distance? Is the item over their head useful or ugly?
-- **Jobs and goals.** One job per villager, and stock goals for the town: enough control, or too much?
+- **Jobs and goals.** One job per villager, and stock goals for the town: enough control, or too much? Do you think in
+  numbers (the Work tab) or in people (the Villagers tab)?
+- **The screens.** `dev/labs/ui_lab.tscn` shows all of them over a sample town at once. What do you look for and not find?
 - **The farm, the mill and the bakery.** Do you want to move them closer together? That is what the loop is for.
 - **Outposts.** Resource nodes are often 40 to 80 blocks away. A chest beside one makes a miner go there.
 - **Time to the first villager without debug keys.** Nobody has timed it.
