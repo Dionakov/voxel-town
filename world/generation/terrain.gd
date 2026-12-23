@@ -1,6 +1,6 @@
 @tool
 class_name Terrain
-## The numbers that shape the terrain: change them here. What stands on it (trees, nodes, caves,
+## The numbers that shape the terrain: change them here. What stands on it (trees, nodes,
 ## landmarks) keeps its own.
 
 # Heights: the y of the first air block. Fractions are rounded once everything is carved.

@@ -13,8 +13,15 @@ var lowest_non_stone: int = Terrain.MAX_SURFACE_HEIGHT
 var max_height: int
 var nodes: Array[NodePlacer.NodePlan] = []
 var trees: Array[TreePlacer.TreePlan] = []
+var landmarks: Array[LandmarkPlan] = []
+## The blocks of those landmarks in this column, by world position.
+var landmark_blocks: Dictionary[Vector3i, int] = {}
+var highest_landmark_block: int = 0
 ## Block id by column index, instead of the surface block.
 var ground_patches: Dictionary[int, int] = {}
+var roads: Array[OldRoadPlacer.Road] = []
+## Column indices whose surface block is an old road.
+var road_columns: Dictionary[int, bool] = {}
 ## Block id by column index, on top of the surface block.
 var ground_plants: Dictionary[int, int] = {}
 

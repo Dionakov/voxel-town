@@ -1,0 +1,47 @@
+extends GdUnitTestSuite
+
+const SEEDS: Array[int] = [1, 42, 3293283]
+const CELLS_AROUND: int = 8
+
+
+func test_landmarks_stay_within_their_reach() -> void:
+	for noise_seed: int in SEEDS:
+		for plan: LandmarkPlan in _find_landmarks(noise_seed):
+			for block: Vector3i in plan.blocks:
+				var offset: Vector3i = (block - plan.origin).abs()
+				assert_int(maxi(offset.x, offset.z)).append_failure_message("%s, seed %d" % [plan.landmark.name, noise_seed]).is_less_equal(plan.landmark.reach)
+
+
+func test_landmarks_fit_under_the_top_of_the_world() -> void:
+	for noise_seed: int in SEEDS:
+		for plan: LandmarkPlan in _find_landmarks(noise_seed):
+			for block: Vector3i in plan.blocks:
+				assert_int(block.y).append_failure_message(plan.landmark.name).is_between(0, World.WORLD_HEIGHT * ChunkData.CHUNK_SIZE - 1)
+
+
+func test_every_landmark_can_be_found() -> void:
+	var found: Dictionary[String, bool] = {}
+	for noise_seed: int in SEEDS:
+		for plan: LandmarkPlan in _find_landmarks(noise_seed):
+			found[plan.landmark.name] = true
+	for landmark: Landmark in LandmarkRegistry.landmarks:
+		assert_bool(found.has(landmark.name)).append_failure_message(landmark.name).is_true()
+
+
+func test_landmarks_name_real_biomes() -> void:
+	var names: Array = BiomeRegistry.biomes.map(func(biome: BiomeDefinition) -> String: return biome.name)
+	for landmark: Landmark in LandmarkRegistry.landmarks:
+		assert_bool(landmark.biomes.any(func(biome_name: String) -> bool: return names.has(biome_name))) \
+			.append_failure_message(landmark.name).is_true()
+
+
+func _find_landmarks(noise_seed: int) -> Array[LandmarkPlan]:
+	var shape: TerrainShape = TerrainShape.new(noise_seed)
+	var placer: LandmarkPlacer = LandmarkPlacer.new(noise_seed, shape, NodePlacer.new(noise_seed, shape))
+	var landmarks: Array[LandmarkPlan] = []
+	for cell_z: int in range(-CELLS_AROUND, CELLS_AROUND + 1):
+		for cell_x: int in range(-CELLS_AROUND, CELLS_AROUND + 1):
+			var plan: LandmarkPlan = placer.get_landmark_or_null(Vector2i(cell_x, cell_z))
+			if plan:
+				landmarks.append(plan)
+	return landmarks

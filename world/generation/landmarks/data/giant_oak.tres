@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GiantTree" format=3]
+
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/giant_tree.gd" id="1_landmark"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/oak.tres" id="sp"]
+
+[resource]
+script = ExtResource("1_landmark")
+name = "Giant oak"
+biomes = Array[String](["Forest", "Plains", "Hills"])
+weight = 0.6
+reach = 12
+max_ground_rise = 6
+species = ExtResource("sp")
