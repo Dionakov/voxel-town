@@ -26,8 +26,9 @@ class_name BiomeDefinition extends Resource
 ## Replaces the ground under water and at its edge.
 @export var shore_block: BlockType = preload("res://blocks/data/sand.tres")
 ## Optional. Grows along the water.
-@export var bank_plant: BlockType
+@export var bank_plant: BlockType = preload("res://blocks/data/reeds.tres")
 @export var height_noise: FastNoiseLite = load("res://world/generation/terrain_height_noise.tres")
+## Chance per 8×8 block cell, 0..1.
 @export var tree_density: float
 ## List one twice to make it twice as common.
 @export var tree_species: Array[TreeSpecies] = [preload("res://world/generation/features/trees/oak.tres")]
