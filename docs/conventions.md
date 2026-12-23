@@ -61,7 +61,7 @@ res://
   building/            what makes a room a home, a mill...; data/
   crafting/            recipes (data/: every Recipe .tres), and crafting from the bag
   navigation/          where one can stand, and finding a path across the blocks
-  town/                trading/: prices, money, people for hire
+  town/                what people build and own; trading/ (prices, money, people for hire), storage/ (chests)
   villagers/           villagers: walking, strolling, their look/, who they are (people/)
   player/              player, hand; cameras/, targeting/ (aimed-block outline)
   ui/                  hud/, screens/, theme/ (fonts, styles), widgets/ (small pieces for screens built in code)

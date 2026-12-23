@@ -13,6 +13,7 @@ public class TownScreens
     private readonly BagScreen _bagScreen;
     private readonly BuildingScreen _buildingScreen;
     private readonly TradeScreen _tradeScreen;
+    private readonly ChestScreen _chestScreen;
 
     /// <param name="hud">Shows the screens. It already has the bag.</param>
     public TownScreens(Node hud, Town town, Player player, ItemCatalog items)
@@ -21,8 +22,10 @@ public class TownScreens
         _bagScreen = hud.GetNode<BagScreen>("BagScreen");
         _buildingScreen = new BuildingScreen(town.Buildings);
         _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, player.Inventory);
+        _chestScreen = new ChestScreen(town.Chests, player.Inventory);
         hud.AddChild(_buildingScreen);
         hud.AddChild(_tradeScreen);
+        hud.AddChild(_chestScreen);
 
         Crafter crafter = new(player.Inventory, items, station => town.Fixtures.Find(station).Any(IsInReach));
         _bagScreen.GetNode<CraftingPanel>("CraftingPanel").Setup(RecipeCatalog.Load(), crafter, player.Inventory, items);
@@ -41,6 +44,10 @@ public class TownScreens
         else if (_town.Buildings.FindType(type.Key) != null)
         {
             _buildingScreen.Show(position, type.Key);
+        }
+        else if (type.Key == Chests.BlockKey)
+        {
+            _chestScreen.Show(position);
         }
         else
         {

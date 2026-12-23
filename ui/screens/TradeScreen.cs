@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -36,7 +35,7 @@ public partial class TradeScreen : PanelScreen
     {
         Title = $"Trade Spot  -  {_trade.Toxels} Toxels";
         _goods.Clear();
-        _goods.Row([Widgets.Text("Sell from your bag", color: Widgets.Muted), .. ListGoods().Select(CreateSaleRow)]);
+        _goods.Row([Widgets.Text("Sell from your bag", color: Widgets.Muted), .. _inventory.ListItems().Where(item => item.CanBeSold).Select(CreateSaleRow)]);
         _people.Clear();
         _people.Row(
         [
@@ -48,13 +47,6 @@ public partial class TradeScreen : PanelScreen
                 _recruiter.FindFreeBed() == null ? Widgets.Bad : Widgets.Good),
         ]);
     }
-
-    private IEnumerable<ItemDefinition> ListGoods() => Enumerable.Range(0, Inventory.SlotsCount)
-        .Select(index => _inventory.GetSlot(index)?.Item)
-        .OfType<ItemDefinition>()
-        .Where(item => item.CanBeSold)
-        .Distinct()
-        .OrderBy(item => item.DisplayName);
 
     private Control CreateSaleRow(ItemDefinition item)
     {

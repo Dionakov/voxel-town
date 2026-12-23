@@ -117,7 +117,7 @@ public partial class Main : Node3D
             GD.PushError($"Couldn't load world '{WorldName}': playing a new world, saving disabled so the save isn't overwritten");
         }
         WorldEdits edits = state?.Edits ?? WorldEdits.None;
-        _town = new Town(edits, World, grid, villagers, traits, peopleMaker);
+        _town = new Town(edits, World, grid, villagers, items, traits, peopleMaker);
         World.BlockChanged += _town.OnBlockChanged;
         _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, villagers, _growth, _town) { IsEnabled = !hasSave || state != null };
 
@@ -141,7 +141,12 @@ public partial class Main : Node3D
         _town.Start(state?.Town);
         GetNode<Doors>("Doors").Setup(_town.Fixtures, World, Player, villagers);
         TownScreens screens = new(GetNode("HUD"), _town, Player, items);
-        GetNode<BlockInteractor>("Player/BlockInteractor").BlockUsed += screens.OnBlockUsed;
+        Messages messages = new();
+        GetNode("HUD").AddChild(messages);
+        BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
+        blockInteractor.BlockUsed += screens.OnBlockUsed;
+        blockInteractor.Said += messages.Say;
+        blockInteractor.ExplainProtection = _town.ExplainProtection;
         World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
     }
 

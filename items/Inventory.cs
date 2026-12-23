@@ -156,6 +156,10 @@ public class Inventory
     public int CountOf(ItemDefinition item) =>
         _slots.OfType<ItemStack>().Where(slot => slot.Item == item).Sum(slot => slot.Count);
 
+    /// <summary>One of each kind, by name.</summary>
+    public IEnumerable<ItemDefinition> ListItems() =>
+        _slots.OfType<ItemStack>().Select(slot => slot.Item).Distinct().OrderBy(item => item.DisplayName);
+
     public int GetRevision() => _revision;
 
     public InventoryState GetState() =>
