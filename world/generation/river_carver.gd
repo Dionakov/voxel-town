@@ -25,8 +25,9 @@ func move_noise(shift: Vector3) -> void:
 func carve(height: float, block_x: int, block_z: int) -> float:
 	var from_middle: float = absf(_noise.get_noise_2d(block_x, block_z))
 	if from_middle < RIVER_HALF_WIDTH:
-		var across: float = from_middle / RIVER_HALF_WIDTH
-		return lerpf(BED_HEIGHT, BANK_HEIGHT, across * across)
+		var middle_to_bank: float = from_middle / RIVER_HALF_WIDTH
+		# Squared for a rounded bed, a parabola from bank to bank, instead of a V.
+		return lerpf(BED_HEIGHT, BANK_HEIGHT, middle_to_bank ** 2)
 	var valley_half_width: float = VALLEY_HALF_WIDTH + (height - WATER_LEVEL) * VALLEY_WIDENING_PER_BLOCK
 	if from_middle >= valley_half_width:
 		return height
