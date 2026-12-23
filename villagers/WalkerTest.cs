@@ -1,0 +1,170 @@
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+namespace VoxelTown;
+
+[TestSuite]
+public partial class WalkerTest
+{
+    private const double Tick = 1.0 / 60.0;
+
+    [TestCase]
+    public void WalkingTakesTheTimeOfTheDistance()
+    {
+        Walker walker = StartWalking(FlatGround(), new(0, 1, 0), new(6, 1, 0));
+        double seconds = WalkUntilArrived(walker);
+        AssertThat(walker.Cell).IsEqual(new Vector3I(6, 1, 0));
+        AssertThat(seconds).IsEqualApprox(6.0 / new WalkerSpeeds().Walk, 0.3);
+    }
+
+    [TestCase]
+    public void StepsAreClimbedAndDropsAreFallenDown()
+    {
+        SketchedBlocks blocks = new(1,
+            "     ",
+            "     ",
+            "  #  ",
+            " ##  ",
+            "#####");
+        Walker walker = StartWalking(blocks, new(0, 1, 0), new(4, 1, 0));
+        WalkUntilArrived(walker);
+        AssertThat(walker.Cell).IsEqual(new Vector3I(4, 1, 0));
+    }
+
+    [TestCase]
+    public void TheBodyNeverEntersABlock()
+    {
+        SketchedBlocks blocks = new(1,
+            "      ",
+            "      ",
+            "  #   ",
+            " ## ~ ",
+            "######");
+        Walker walker = StartWalking(blocks, new(0, 1, 0), new(5, 1, 0));
+        while (walker.Destination != null)
+        {
+            walker.Tick(Tick);
+            AssertThat(blocks.Grid.IsSolid(walker.Cell)).AppendFailureMessage($"at {walker.Position}").IsFalse();
+        }
+        AssertThat(walker.Cell).IsEqual(new Vector3I(5, 1, 0));
+    }
+
+    [TestCase]
+    public void WaterIsSwumAcross()
+    {
+        SketchedBlocks blocks = new(1,
+            "     ",
+            "     ",
+            "#~~~#",
+            "#~~~#",
+            "#####");
+        Walker walker = StartWalking(blocks, new(0, 3, 0), new(4, 3, 0));
+        WalkUntilArrived(walker);
+        AssertThat(walker.Cell).IsEqual(new Vector3I(4, 3, 0));
+    }
+
+    [TestCase]
+    public void ABlockPlacedInTheWayIsWalkedAround()
+    {
+        SketchedBlocks blocks = FlatGround();
+        Vector3I goal = new(6, 1, 0);
+        Walker walker = StartWalking(blocks, new(0, 1, 0), goal);
+        TickFor(walker, seconds: 0.5);
+        PlaceWall(blocks, new(4, 1, 0));
+        WalkUntilArrived(walker);
+        AssertThat(walker.Cell).IsEqual(goal);
+    }
+
+    [TestCase]
+    public void AWayThatIsClosedIsGivenUp()
+    {
+        SketchedBlocks blocks = FlatGround();
+        Walker walker = StartWalking(blocks, new(0, 1, 0), new(6, 1, 0));
+        TickFor(walker, seconds: 0.5);
+        for (int z = 0; z < 3; z++)
+        {
+            PlaceWall(blocks, new(4, 1, z));
+        }
+        WalkUntilArrived(walker);
+        AssertThat(walker.Cell.X).IsLess(4);
+    }
+
+    [TestCase]
+    public void WithoutGroundTheWalkerFallsThenGoesOn()
+    {
+        SketchedBlocks blocks = new(1,
+            "    ",
+            "    ",
+            "### ",
+            "    ",
+            "####");
+        Walker walker = StartWalking(blocks, new(0, 3, 0), new(3, 1, 0));
+        TickFor(walker, seconds: 0.5);
+        blocks.Set(new(1, 2, 0), ' ');
+        blocks.Set(new(2, 2, 0), ' ');
+        WalkUntilArrived(walker);
+        AssertThat(walker.Cell).IsEqual(new Vector3I(3, 1, 0));
+    }
+
+    [TestCase]
+    public void AWalkerUnderWaterRisesToTheSurface()
+    {
+        SketchedBlocks blocks = new(1, " ", " ", "~", "~", "~", "#");
+        Walker walker = CreateWalker(blocks, new(0, 1, 0));
+        TickFor(walker, seconds: 3.0);
+        AssertThat(walker.Cell).IsEqual(new Vector3I(0, 3, 0));
+        AssertThat(walker.IsStanding).IsTrue();
+    }
+
+    [TestCase]
+    public void AWalkerInsideABlockIsLiftedOnTop()
+    {
+        SketchedBlocks blocks = FlatGround();
+        Walker walker = CreateWalker(blocks, new(2, 1, 0));
+        PlaceWall(blocks, new(2, 1, 0));
+        TickFor(walker, seconds: 0.5);
+        AssertThat(walker.Cell).IsEqual(new Vector3I(2, 3, 0));
+    }
+
+    /// <summary>7 blocks along x and 3 along z. Feet are at y = 1.</summary>
+    private static SketchedBlocks FlatGround() => new(3, "       ", "#######");
+
+    private static void PlaceWall(SketchedBlocks blocks, Vector3I cell)
+    {
+        blocks.Set(cell, '#');
+        blocks.Set(cell + Vector3I.Up, '#');
+    }
+
+    private static Walker CreateWalker(SketchedBlocks blocks, Vector3I start) =>
+        new(blocks.Grid, new Pathfinder(blocks.Grid), new WalkerSpeeds(), start);
+
+    private static Walker StartWalking(SketchedBlocks blocks, Vector3I start, Vector3I destination)
+    {
+        Walker walker = CreateWalker(blocks, start);
+        walker.GoTo(destination);
+        return walker;
+    }
+
+    private static void TickFor(Walker walker, double seconds)
+    {
+        for (int tick = 0; tick < seconds / Tick; tick++)
+        {
+            walker.Tick(Tick);
+        }
+    }
+
+    /// <summary>Returns the seconds it took. Also ends when the walker gives up.</summary>
+    private static double WalkUntilArrived(Walker walker)
+    {
+        const double timeout = 30.0;
+        double seconds = 0.0;
+        while (walker.Destination != null && seconds < timeout)
+        {
+            walker.Tick(Tick);
+            seconds += Tick;
+        }
+        AssertThat(seconds).AppendFailureMessage($"stuck at {walker.Position}").IsLess(timeout);
+        return seconds;
+    }
+}
