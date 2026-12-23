@@ -50,6 +50,17 @@ public class RecruiterTest
     }
 
     [TestCase]
+    public void SaysWhySomebodyCannotBeHired()
+    {
+        Person person = _trade.ForHire[0];
+        AssertThat(_recruiter.ExplainRefusal(person)).IsEqual("Needs a free bed");
+        _blocks.BuildHome(Bed);
+        AssertThat(_recruiter.ExplainRefusal(person)).IsNull();
+        _trade.Earn(-_trade.Toxels);
+        AssertThat(_recruiter.ExplainRefusal(person)).IsEqual("Not enough Toxels");
+    }
+
+    [TestCase]
     public void WhoIsHiredArrivesAtTheTradeSpotAndGetsTheBed()
     {
         _blocks.BuildHome(Bed);

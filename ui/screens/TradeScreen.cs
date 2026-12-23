@@ -83,7 +83,7 @@ public partial class TradeScreen : PanelScreen
         texts.AddChild(Widgets.Text($"{person.Name}, {trait.Name.ToLower()}"));
         texts.AddChild(description);
         Button hire = Widgets.Button($"Hire for {trait.Cost}", () => Hire(index));
-        hire.Disabled = !_recruiter.CanHire(person);
+        hire.Disabled = _recruiter.ExplainRefusal(person) != null;
         return new HBoxContainer().Row(texts.Expand(), hire);
     }
 
