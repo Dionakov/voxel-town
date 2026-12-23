@@ -9,6 +9,7 @@ enum Purity { IMPURE, NORMAL, PURE }
 @export var purity: Purity
 @export var crystal_color: Color
 @export var rock_layer: int
+@export var is_cave_only: bool = false
 
 func multiplier() -> float:
 	match purity:

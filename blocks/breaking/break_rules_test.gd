@@ -140,8 +140,8 @@ func test_registered_anchors() -> void:
 		assert_array([drop.min_count, drop.max_count, drop.chance]).append_failure_message(label + " drops its ore once, always") \
 			.contains_exactly([1, 1, 1.0])
 		assert_object(ItemRegistry.get_item(drop.item_id).block).append_failure_message(label + " drops a non-block item").is_null()
-	assert_int(_anchors().size()).is_equal(12)
-	assert_int(names.size()).append_failure_message("anchor names are unique").is_equal(12)
+	assert_int(_anchors().size()).is_equal(21)
+	assert_int(names.size()).append_failure_message("anchor names are unique").is_equal(21)
 
 
 func test_registered_filler() -> void:
