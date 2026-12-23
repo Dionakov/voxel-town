@@ -31,7 +31,7 @@ public class TownScreens
         screens.AddChild(_tradeScreen);
         screens.AddChild(_chestScreen);
         screens.AddChild(_villagerScreen);
-        screens.AddChild(new TownScreen(villagers, town.Goals, town.Trade));
+        screens.AddChild(new TownScreen(town, villagers, items, getPlayerPosition, _villagerScreen, _buildingScreen));
 
         Crafter crafter = new(inventory, items, station => town.Fixtures.Find(station).Any(IsInReach));
         RecipeCatalog recipes = RecipeCatalog.Load();

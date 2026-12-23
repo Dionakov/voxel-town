@@ -1,0 +1,54 @@
+using System;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>One building of the BuildingsTab.</summary>
+public partial class BuildingRow : HBoxContainer
+{
+    private static readonly StringName BedKey = "bed";
+
+    private readonly Vector3I _position;
+    private readonly BuildingInspector _buildings;
+    private readonly Workshops _workshops;
+    private readonly Villagers _villagers;
+    private readonly Func<Vector3> _getPlayerPosition;
+    private readonly BuildingType _type;
+    private readonly Label _state = Widgets.Paragraph("", Widgets.SmallFontSize);
+    private readonly Label _distance = Widgets.Text(color: Widgets.Muted);
+
+    public BuildingRow(Vector3I position, BuildingType type, BuildingInspector buildings, Workshops workshops, Villagers villagers, Func<Vector3> getPlayerPosition, Action<Vector3I, StringName> showDetails)
+    {
+        _position = position;
+        _type = type;
+        _buildings = buildings;
+        _workshops = workshops;
+        _villagers = villagers;
+        _getPlayerPosition = getPlayerPosition;
+        VBoxContainer texts = new();
+        texts.AddThemeConstantOverride("separation", 0);
+        texts.AddChild(Widgets.Text(type.Name));
+        texts.AddChild(_state);
+        this.Row(texts.Expand(), _distance, Widgets.Button("Details", () => showDetails(position, type.SpecialBlock)));
+    }
+
+    public void Refresh()
+    {
+        (_state.Text, Color color) = Describe();
+        _state.AddThemeColorOverride("font_color", color);
+        _distance.Text = $"{_getPlayerPosition().DistanceTo(_position):0} m away";
+    }
+
+    private (string Text, Color Color) Describe()
+    {
+        string[] missing = _buildings.Inspect(_position, _type.SpecialBlock)?.Rules.Where(rule => !rule.IsMet).Select(rule => rule.Text).ToArray() ?? [];
+        if (missing.Length > 0)
+            return ($"Missing: {string.Join(", ", missing)}", Widgets.Bad);
+        if (_type.SpecialBlock != BedKey)
+            return (string.Join("\n", _workshops.Describe(_position, _type.SpecialBlock).DefaultIfEmpty("Ready")), Widgets.Muted);
+        return _villagers.All.FirstOrDefault(villager => villager.Bed == _position) is Villager owner
+            ? ($"{owner.Person.Name} lives here", Widgets.Muted)
+            : ("Free: you can hire somebody", Widgets.Good);
+    }
+}

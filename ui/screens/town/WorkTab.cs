@@ -1,0 +1,87 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>A card for each job: how many people have it, what they make, and how much of it the town should keep.</summary>
+public partial class WorkTab : VBoxContainer
+{
+    private const int Columns = 2;
+    /// <summary>In rows of goods.</summary>
+    private const int CardHeadingHeight = 2;
+
+    private static readonly Dictionary<string, string> SpecialJobs = new()
+    {
+        [Jobs.Builder] = "Builds the designs you place",
+        [Jobs.Any] = "Does whatever the town needs most",
+    };
+
+    private readonly StockGoals _goals;
+    private readonly ProductionLog _production;
+    private readonly Workforce _workforce;
+    private readonly ItemCatalog _items;
+    private readonly Label _free = Widgets.Text();
+    private readonly VBoxContainer[] _columns = Enumerable.Range(0, Columns).Select(_ => new VBoxContainer().Row().Expand()).ToArray();
+    private IReadOnlyList<JobCard> _cards = [];
+    private IReadOnlyList<WorkTask> _shownTasks = [];
+
+    public WorkTab(StockGoals goals, ProductionLog production, Workforce workforce, ItemCatalog items)
+    {
+        Name = "Work";
+        _goals = goals;
+        _production = production;
+        _workforce = workforce;
+        _items = items;
+        ScrollContainer scroll = Widgets.Scroll(new HBoxContainer().Row(_columns));
+        scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
+        this.Row(_free, scroll);
+    }
+
+    public void Refresh()
+    {
+        // New goods and jobs appear when the town grows.
+        if (_cards.Count == 0 || !_shownTasks.SequenceEqual(_goals.Tasks))
+        {
+            MakeCards();
+        }
+        int free = _workforce.Count(Jobs.None);
+        _free.Text = free == 0
+            ? "Everybody has a job. Press - on a job to free somebody."
+            : $"{Widgets.Count(free, "villager")} without a job. Press + on a job to give it to one of them.";
+        _free.AddThemeColorOverride("font_color", free == 0 ? Widgets.Muted : Widgets.Good);
+        foreach (JobCard card in _cards)
+        {
+            card.Refresh();
+        }
+    }
+
+    private void MakeCards()
+    {
+        _shownTasks = _goals.Tasks.ToList();
+        _cards = _goals.Jobs.Where(job => job != Jobs.None).Select(CreateCard).ToList();
+        foreach (VBoxContainer column in _columns)
+        {
+            column.Clear();
+        }
+        LayOut();
+    }
+
+    private JobCard CreateCard(string job)
+    {
+        List<WorkTask> tasks = _shownTasks.Where(task => task.Job == job).ToList();
+        return new JobCard(job, SpecialJobs.GetValueOrDefault(job, ""), tasks, _goals, _production, _workforce, _items, Refresh);
+    }
+
+    /// <summary>Each card goes to the shortest column.</summary>
+    private void LayOut()
+    {
+        int[] heights = new int[Columns];
+        foreach (JobCard card in _cards)
+        {
+            int shortest = heights.Index().MinBy(column => column.Item).Index;
+            _columns[shortest].AddChild(card);
+            heights[shortest] += CardHeadingHeight + card.GoodsCount;
+        }
+    }
+}
