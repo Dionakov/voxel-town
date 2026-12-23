@@ -67,6 +67,22 @@ public class BuildWorkTest
     }
 
     [TestCase]
+    public void ACarpenterMakesWhatTheSiteIsMissing()
+    {
+        _town.Blocks.Set(new Vector3I(-4, 1, 0), "carpentry_bench");
+        PlanHome();
+        _town.Give("log", 40);
+        _town.Give("fiber", 10);
+        _town.AddWorker(Jobs.Builder);
+        _town.AddWorker("Carpenter");
+        _town.TickUntil(IsBuilt, maxSeconds: 900.0);
+        AssertThat(IsBuilt()).IsTrue();
+        _town.TickFor(seconds: 60.0);
+        AssertThat(_town.CountStock("bed")).IsEqual(0);
+        AssertThat(_town.Town.Goals.Tasks.Any(task => task.Id == "bed")).IsFalse();
+    }
+
+    [TestCase]
     public void SaysWhatIsMissing()
     {
         Villager builder = _town.AddWorker(Jobs.Builder);

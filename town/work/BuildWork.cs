@@ -27,6 +27,9 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
         return choices.Count > 0 ? choices[0] : ErrandChoice.None("Nothing to build");
     }
 
+    /// <summary>Without the blocks that somebody is already bringing.</summary>
+    public IReadOnlyDictionary<ItemDefinition, int> CountMissing() => sites.CountMissing(sites.All, claims.IsTaken);
+
     private ErrandChoice FindErrand(Worker worker, TownWork work, ConstructionSite site)
     {
         string name = site.Design.Name;

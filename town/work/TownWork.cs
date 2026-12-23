@@ -47,7 +47,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
             if (toBuild.Errand != null || worker.Job == Jobs.Builder)
                 return toBuild;
         }
-        List<WorkTask> tasks = goals.ListTasksToDo(worker.Job);
+        List<WorkTask> tasks = goals.ListTasksToDo(worker.Job, building.CountMissing());
         if (tasks.Count == 0)
             return ErrandChoice.None("Every stock goal is reached");
         List<ErrandChoice> choices = [];

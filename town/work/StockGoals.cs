@@ -12,19 +12,22 @@ public class StockGoals
 
     private readonly Chests _chests;
     private readonly ItemCatalog _items;
+    private readonly IReadOnlyList<WorkTask> _allTasks;
     private readonly Dictionary<string, int> _goals;
 
+    /// <summary>The tasks whose goal the player chooses.</summary>
     public IReadOnlyList<WorkTask> Tasks { get; }
     /// <summary>What the player can choose for a villager: the special jobs, then the trades in the order of their tasks.</summary>
     public IReadOnlyList<string> Jobs { get; }
 
     public StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog items)
     {
-        Tasks = tasks.OrderBy(task => task.Order).ToList();
+        _allTasks = tasks.OrderBy(task => task.Order).ToList();
+        Tasks = _allTasks.Where(task => !task.IsOnlyForSites).ToList();
         _chests = chests;
         _items = items;
         Jobs = [VoxelTown.Jobs.None, VoxelTown.Jobs.Any, VoxelTown.Jobs.Builder, .. Tasks.Select(task => task.Job).Distinct()];
-        _goals = Tasks.ToDictionary(task => task.Id, task => task.DefaultGoal);
+        _goals = _allTasks.ToDictionary(task => task.Id, task => task.DefaultGoal);
     }
 
     public static IReadOnlyList<WorkTask> LoadTasks() => ResourceLoader.ListDirectory(DataDir)
@@ -40,10 +43,15 @@ public class StockGoals
 
     /// <summary>The tasks below their goal, the emptiest stock first.</summary>
     /// <param name="job">A trade, or Jobs.Any for all of them.</param>
-    public List<WorkTask> ListTasksToDo(string job) => Tasks
-        .Where(task => (job == VoxelTown.Jobs.Any || task.Job == job) && CountStock(task) < GetGoal(task))
-        .OrderBy(task => (double)CountStock(task) / GetGoal(task))
-        .ToList();
+    /// <param name="missing">What the construction sites wait for, on top of the goals.</param>
+    public List<WorkTask> ListTasksToDo(string job, IReadOnlyDictionary<ItemDefinition, int> missing) =>
+        (from task in _allTasks
+         where job == VoxelTown.Jobs.Any || task.Job == job
+         let stock = CountStock(task)
+         let wanted = GetGoal(task) + task.OutputItemIds.Sum(itemId => missing.GetValueOrDefault(_items.Get(itemId)))
+         where stock < wanted
+         orderby (double)stock / wanted
+         select task).ToList();
 
     public GoalsState GetState() => new(_goals.ToDictionary());
 
