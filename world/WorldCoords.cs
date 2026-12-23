@@ -12,23 +12,21 @@ namespace VoxelTown;
 /// </summary>
 public static class WorldCoords
 {
+    /// <summary>2 to this power is the chunk size. Shifting bits floors, also below zero, and it is much faster than a division.</summary>
+    private const int ChunkSizeBits = 4;
+    private const int LocalMask = ChunkData.ChunkSize - 1;
+
     public static Vector3I WorldToBlock(Vector3 worldPosition) => (Vector3I)worldPosition.Floor();
 
     public static Vector3I WorldToChunk(Vector3 worldPosition) => BlockToChunk(WorldToBlock(worldPosition));
 
     public static Vector3I WorldToLocal(Vector3 worldPosition) => BlockToLocal(WorldToBlock(worldPosition));
 
-    public static Vector3I BlockToChunk(Vector3I blockPosition) =>
-        (Vector3I)((Vector3)blockPosition / ChunkData.ChunkSize).Floor();
+    public static Vector3I BlockToChunk(Vector3I blockPosition) => new(
+        blockPosition.X >> ChunkSizeBits, blockPosition.Y >> ChunkSizeBits, blockPosition.Z >> ChunkSizeBits);
 
-    public static Vector3I BlockToLocal(Vector3I blockPosition)
-    {
-        return new Vector3I(
-            Mathf.PosMod(blockPosition.X, ChunkData.ChunkSize),
-            Mathf.PosMod(blockPosition.Y, ChunkData.ChunkSize),
-            Mathf.PosMod(blockPosition.Z, ChunkData.ChunkSize)
-        );
-    }
+    public static Vector3I BlockToLocal(Vector3I blockPosition) => new(
+        blockPosition.X & LocalMask, blockPosition.Y & LocalMask, blockPosition.Z & LocalMask);
 
     /// <summary>The chunk's first block (its corner with the smallest coordinates).</summary>
     public static Vector3I ChunkToBlock(Vector3I chunkPosition) => chunkPosition * ChunkData.ChunkSize;
