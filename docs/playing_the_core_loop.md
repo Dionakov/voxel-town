@@ -71,6 +71,12 @@ Tick `StartFresh` on the Main node for a new world each time.
 2. Put a lamp, a cupboard and a rug in a home. Right click on the bed says what is still missing for comfort.
 3. Who sleeps there rests longer on one night. Homes without them work as before.
 
+## Small groups
+
+1. Have 8 villagers (V adds one), a Trade Spot, at least 2 free beds in homes, and 3 meals in the chests for each person.
+2. Within 10 minutes, a message says that a group wants to live here. The corner of the screen keeps saying so.
+3. Right click on the trade counter to welcome them or send them away. They come for free, but you don't choose who.
+
 ## What to look at
 
 - **Designs.** Is the see-through copy easy to place? Do you miss a name, or moving a building?
@@ -119,7 +125,7 @@ Tick `StartFresh` on the Main node for a new world each time.
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 4 seconds to grind or bake.
 - **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
   the seven traits, the smithy and all it makes, the water wheel, the cart, the lamp, the
-  cupboard, the rug, and every goal.
+  cupboard, the rug, the small groups, and every goal.
 
 ## Known limits
 
