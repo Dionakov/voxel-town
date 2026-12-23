@@ -46,7 +46,7 @@ public partial class Main : Node3D
         _firstPersonCamera = GetNode<FirstPersonCamera>("FirstPersonCamera");
         ItemCatalog items = ItemCatalog.Load();
         Villagers villagers = GetNode<Villagers>("Villagers");
-        villagers.Setup(new WalkGrid(World.IsSolid, World.IsWater), World.IsLoaded);
+        villagers.Setup(new WalkGrid(World.IsSolid, World.IsWater), World.IsLoaded, VillagerSkins.Load());
         GetNode<BlockInteractor>("Player/BlockInteractor").Setup(items, villagers);
         // Children are ready before their parent: everything exists, nothing has started.
         WireTargetChanged();

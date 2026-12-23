@@ -21,7 +21,7 @@ public partial class VillagerTest
         _villager.Setup(
             new Walker(FlatGround, pathfinder, new WalkerSpeeds(), Start),
             new Stroll(FlatGround, pathfinder, new SeededRandom(1), Start),
-            Colors.Red);
+            VillagerSkins.Load().Pick(0));
     }
 
     [AfterTest]
