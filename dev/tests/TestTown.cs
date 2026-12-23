@@ -1,0 +1,58 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>A small town on flat ground with one chest, and real villagers who really walk. Call Free() at the end.</summary>
+public class TestTown
+{
+    public static readonly Vector3I ChestCell = new(0, 1, 0);
+    private const double TickSeconds = 1.0 / 60.0;
+
+    public BlockSketch Blocks { get; } = new();
+    public Villagers Villagers { get; }
+    public Town Town { get; }
+    public Claims Claims => Villagers.Claims;
+
+    public TestTown()
+    {
+        Blocks.FillNaturally(new Vector3I(-25, -1, -25), new Vector3I(25, 0, 25), "grass");
+        WalkGrid grid = new(cell => BlockRegistry.GetType(Blocks.GetBlock(cell)).IsSolid, _ => false);
+        VillagerSkins skins = VillagerSkins.Load();
+        Traits traits = Traits.Load();
+        Villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
+        Villagers.Setup(grid, _ => true, skins, traits, TestContent.Items);
+        Town = new Town(WorldEdits.None, Blocks, grid, Villagers, TestContent.Items, traits, new PeopleMaker(traits, skins, new SeededRandom(1)));
+        Blocks.BlockChanged += Town.OnBlockChanged;
+        Town.Start(null);
+        Blocks.Set(ChestCell, Chests.BlockKey);
+    }
+
+    public void Free() => Villagers.Free();
+
+    public Villager AddWorker(string job, Vector3I? bed = null)
+    {
+        Villagers.Add(new VillagerState(
+            new Vector3I(2 + Villagers.Count, 1, 2),
+            StrollCenter: new Vector3I(2, 1, 2),
+            Person: new Person("Ada", "ordinary", "red_hoodie"),
+            Bed: bed,
+            Worker: new WorkerState(job, Needs.Max, Needs.Max, [])));
+        return Villagers.All[^1];
+    }
+
+    public void Give(string itemId, int count) => Town.Chests.Find(ChestCell)!.Add(TestContent.Items.Get(itemId), count);
+
+    public int CountStock(string itemId) => Town.Chests.CountOf(TestContent.Items.Get(itemId));
+
+    public void TickFor(double seconds) => TickUntil(() => false, seconds);
+
+    public void TickUntil(Func<bool> isDone, double maxSeconds)
+    {
+        for (int index = 0; index < maxSeconds / TickSeconds && !isDone(); index++)
+        {
+            Villagers.Tick(TickSeconds);
+        }
+    }
+}
