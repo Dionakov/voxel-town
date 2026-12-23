@@ -8,14 +8,12 @@ namespace VoxelTown;
 public class Minecarts
 {
     private readonly Rails _rails;
-    private readonly Chests _chests;
     private readonly ItemCatalog _items;
     private readonly Dictionary<Vector3I, Minecart> _minecarts = [];
 
-    public Minecarts(Fixtures fixtures, Rails rails, Chests chests, ItemCatalog items)
+    public Minecarts(Fixtures fixtures, Rails rails, ItemCatalog items)
     {
         _rails = rails;
-        _chests = chests;
         _items = items;
         foreach (Vector3I position in fixtures.Find(Rails.MinecartKey))
         {
@@ -69,7 +67,7 @@ public class Minecarts
 
     private void Add(Vector3I position)
     {
-        Minecart minecart = new(position, _rails, _chests);
+        Minecart minecart = new(position, _rails);
         minecart.Unloaded += count => CarriedCount += count;
         _minecarts[position] = minecart;
     }

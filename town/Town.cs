@@ -41,8 +41,8 @@ public class Town
         Machines = new Machines(Machines.LoadTypes(), Fixtures, blocks);
         Sites = new ConstructionSites(blocks, items);
         Chests = new Chests(Fixtures, items);
-        Rails = new Rails(Fixtures, Chests);
-        Minecarts = new Minecarts(Fixtures, Rails, Chests, items);
+        Rails = new Rails(Fixtures, Chests.Find);
+        Minecarts = new Minecarts(Fixtures, Rails, items);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
         _distantWork = new DistantWork(Production, Chests, Goals, items);
         Workshops = new Workshops(Goals, villagers);
