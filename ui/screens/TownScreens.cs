@@ -70,6 +70,10 @@ public class TownScreens
         {
             _chestScreen.Show(position);
         }
+        else if (_town.Minecarts.Find(position) is Minecart minecart)
+        {
+            Said?.Invoke($"Minecart: {minecart.Status}");
+        }
         else if (_town.Machines.Describe(position, type.Key) is string description)
         {
             Said?.Invoke(description);
