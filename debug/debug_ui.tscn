@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dhbs6t2fp0bw4"]
 
-[ext_resource type="Script" uid="uid://dmsiwhsvd4qxd" path="res://debug/debug_ui.gd" id="1_615uy"]
+[ext_resource type="Script" uid="uid://dmsiwhsvd4qxd" path="res://debug/DebugUi.cs" id="1_615uy"]
 
 [node name="DebugUi" type="CanvasLayer" unique_id=448114654]
 script = ExtResource("1_615uy")
