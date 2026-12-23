@@ -43,6 +43,7 @@ public static class BlockRegistry
     private static readonly bool[] _isNodePartById;
     private static readonly BlockShape[] _shapeById;
     private static readonly int[][] _plantLayersById;
+    private static readonly ModelVertex[][] _modelsById;
     /// <summary>Indexed by id * CubeFaces.Count + face.</summary>
     private static readonly int[] _faceLayers;
 
@@ -86,6 +87,7 @@ public static class BlockRegistry
         _isNodePartById = BlockTypes.Select(type => type.ResourceNode != null || type.Id == BlockId.NodeFiller).ToArray();
         _shapeById = BlockTypes.Select(type => type.Shape).ToArray();
         _plantLayersById = BlockTypes.Select(ListPlantLayers).ToArray();
+        _modelsById = BlockTypes.Select(type => ModelVertex.ListFrom(type.ModelBoxes)).ToArray();
         _faceLayers = BlockTypes.SelectMany(ListFaceLayers).ToArray();
     }
 
@@ -154,6 +156,9 @@ public static class BlockRegistry
 
     /// <summary>The texture layers a CROSS block picks from. Never empty.</summary>
     public static int[] GetPlantLayers(BlockId id) => _plantLayersById[id.Value];
+
+    /// <summary>The triangles of a MODEL block, relative to its origin.</summary>
+    public static ModelVertex[] GetModel(BlockId id) => _modelsById[id.Value];
 
     public static int GetFaceLayer(BlockId id, int face) => _faceLayers[id.Value * CubeFaces.Count + face];
 }

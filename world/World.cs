@@ -182,11 +182,11 @@ public partial class World : Node3D, IBlockSpace
 
     public bool IsWater(Vector3I blockPosition) => GetBlock(blockPosition) == BlockId.Water;
 
-    /// <summary>What the player can aim at: solid blocks and plants.</summary>
+    /// <summary>What the player can aim at: solid blocks, plants and doors.</summary>
     public bool IsTargetable(Vector3I blockPosition)
     {
         BlockId blockId = GetBlock(blockPosition);
-        return BlockRegistry.GetType(blockId).IsSolid || BlockRegistry.IsPlant(blockId);
+        return BlockRegistry.GetType(blockId).IsSolid || BlockRegistry.GetShape(blockId) is BlockShape.Cross or BlockShape.Model;
     }
 
     /// <summary>Debug and tests: the entry at this chunk position, or null.</summary>

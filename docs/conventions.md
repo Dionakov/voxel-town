@@ -51,6 +51,7 @@ res://
     textures/          the block texture array
     breaking/          breaker, break rules, crack and particles
     trees/             what counts as a tree when it's felled, and what it gives (trees/data/)
+    models/            blocks made of boxes, such as furniture
     growing/           seedlings and crops that change with time
   items/               ItemDefinition, catalog, stacks, inventory
     data/              every ItemDefinition .tres (the catalog loads this folder)

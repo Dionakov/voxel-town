@@ -1,0 +1,30 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>A corner of a triangle, relative to the block's origin.</summary>
+public readonly record struct ModelVertex(Vector3 Position, Vector3 Normal, Vector2 Uv, int TextureLayer)
+{
+    /// <summary>The triangles of a block made of boxes. A face shows the part of its tile that is at the same place.</summary>
+    public static ModelVertex[] ListFrom(IEnumerable<ModelBox> boxes) =>
+        (from box in boxes
+         from face in Enumerable.Range(0, CubeFaces.Count)
+         from corner in CubeFaces.TrianglesDiagonal02
+         select FromCorner(box, face, corner)).ToArray();
+
+    private static ModelVertex FromCorner(ModelBox box, int face, int corner)
+    {
+        Vector3[] cubeCorners = CubeFaces.CornerPositions[face];
+        Vector3 from = box.From / ModelBox.UnitsPerBlock;
+        Vector3 to = box.To / ModelBox.UnitsPerBlock;
+        Vector3 position = from + cubeCorners[corner] * (to - from);
+        // Corner 0 is the bottom left of the tile, corner 1 the top left, corner 3 the bottom right.
+        Vector3 fromBottomLeft = position - cubeCorners[0];
+        Vector2 uv = new(
+            fromBottomLeft.Dot(cubeCorners[3] - cubeCorners[0]),
+            1.0f - fromBottomLeft.Dot(cubeCorners[1] - cubeCorners[0]));
+        return new ModelVertex(position, CubeFaces.NormalVectors[face], uv, box.TextureLayer);
+    }
+}

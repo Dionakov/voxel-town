@@ -88,6 +88,9 @@ public partial class BlockType : Resource
     /// <summary>CROSS only: one is picked per block from its position. Empty = the TOP face layer.</summary>
     [Export]
     public int[] PlantTextureLayers { get; set; } = [];
+    /// <summary>MODEL only.</summary>
+    [Export]
+    public ModelBox[] ModelBoxes { get; set; } = [];
     /// <summary>Placing a block while aiming at this one replaces it instead of placing next to it.</summary>
     [Export]
     public bool IsReplaceable { get; set; }
@@ -112,6 +115,8 @@ public enum BlockShape
     Cross,
     // Water: no collision, drawn see-through, with a surface a little below the block's top.
     Liquid,
+    // Made of boxes: furniture. Takes the whole block for walking and building.
+    Model,
 }
 
 public enum BlockFace

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -10,8 +11,8 @@ public static class BlockMesher
     public static readonly Vector3 CenterOffset = new Vector3(0.5f, 0.5f, 0.5f);
 
     /// <summary>
-    /// Same vertex layout as CubeEmitter (UV2 = texture layer, AO level), so the chunk material draws it
-    /// exactly like a block in the world. The cube is 1 unit wide and centred on the origin.
+    /// Same vertex layout as in a chunk (UV2 = texture layer, AO level), so the chunk material draws it
+    /// exactly like a block in the world. The block is 1 unit wide and centred on the origin.
     /// </summary>
     public static ArrayMesh MeshBlock(BlockType block)
     {
@@ -20,17 +21,12 @@ public static class BlockMesher
         List<Vector2> uvs = [];
         List<Vector2> uvs2 = [];
 
-        for (int face = 0; face < CubeFaces.Count; face++)
+        foreach (ModelVertex vertex in ListVertices(block))
         {
-            Vector3 normal = CubeFaces.NormalVectors[face];
-            int layer = block.FaceTextureLayers[(BlockFace)face];
-            foreach (int corner in CubeFaces.TrianglesDiagonal02)
-            {
-                vertices.Add(CubeFaces.CornerPositions[face][corner] - CenterOffset);
-                normals.Add(normal);
-                uvs.Add(CubeFaces.CornerUvs[corner]);
-                uvs2.Add(new Vector2(layer, FullLightAo));
-            }
+            vertices.Add(vertex.Position - CenterOffset);
+            normals.Add(vertex.Normal);
+            uvs.Add(vertex.Uv);
+            uvs2.Add(new Vector2(vertex.TextureLayer, FullLightAo));
         }
 
         Godot.Collections.Array arrays = [];
@@ -44,4 +40,15 @@ public static class BlockMesher
         mesh.SurfaceSetMaterial(0, Material);
         return mesh;
     }
+
+    private static IEnumerable<ModelVertex> ListVertices(BlockType block) =>
+        block.Shape == BlockShape.Model
+            ? BlockRegistry.GetModel(block.Id)
+            : from face in Enumerable.Range(0, CubeFaces.Count)
+              from corner in CubeFaces.TrianglesDiagonal02
+              select new ModelVertex(
+                  CubeFaces.CornerPositions[face][corner],
+                  CubeFaces.NormalVectors[face],
+                  CubeFaces.CornerUvs[corner],
+                  block.FaceTextureLayers[(BlockFace)face]);
 }
