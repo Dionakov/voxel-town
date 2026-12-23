@@ -12,6 +12,8 @@ Tick `StartFresh` on the Main node for a new world each time.
 |---|---|
 | E | Bag and recipes |
 | T | Town: jobs and stock goals |
+| P | Designs: save the building you look at, place a copy, follow the construction sites |
+| R, up and down arrows | While placing a design: turn it, raise it, lower it |
 | H | Every key |
 | Esc | Close a screen, or pause: save, quit, settings |
 | Left click, held | Break. The lowest log fells the whole tree |
@@ -19,6 +21,7 @@ Tick `StartFresh` on the Main node for a new world each time.
 | G | Debug: 1,000 Toxels and building materials |
 | N | Debug: finish the current stage and unlock its recipes |
 | K | Debug: time goes 5 times as fast, and back |
+| J | Debug: a finished home in front of you, and a chest with what a copy takes |
 | V | Debug: add a villager without a home where you look |
 
 ## The shortest way through
@@ -33,7 +36,17 @@ Tick `StartFresh` on the Main node for a new world each time.
 7. For bread: finish the Camp stage, or press N until the millstone and the oven are in the recipes. Plant wheat seeds on grass, build a room with a millstone and one with an oven, then give out the
    jobs of farmer, miller and baker.
 
+## Trying designs in two minutes
+
+1. On flat ground, press J. Look at the home and press P, then "Save as a design", then "Save".
+2. Press P, choose "Home 1", change the planks into stone bricks if you like, and "Place it".
+3. Aim at the ground nearby and right click.
+4. Press V a few times, then T, and give those people the job of builder. Press K to go faster.
+
 ## What to look at
+
+- **Designs.** Is the see-through copy easy to place? Do you miss a name, or moving a building?
+- **Watching a site.** Do you want to see builders climb, or is their long reach fine?
 
 - **Building by rules.** Is a closed room around one special block clear enough? Is it fun to do by hand?
 - **Watching.** Does a villager's day read well from a distance? Is the item over their head useful or ugly?
@@ -71,7 +84,7 @@ Tick `StartFresh` on the Main node for a new world each time.
 
 ## Known limits
 
-- Villagers don't build, and buildings can't be saved as designs.
+- Furniture always faces the same way, also in a design that was turned.
 - Villagers sit beside their bed to sleep, and swing an empty hand to work.
 - Searching a way that doesn't exist takes about 50 ms, so an unreachable workshop can cause a small stutter
   once a minute. The town screen then says "Can't get to the millstone".

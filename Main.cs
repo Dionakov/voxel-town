@@ -170,6 +170,7 @@ public partial class Main : Node3D
         Messages messages = new();
         GetNode("HUD").AddChild(messages);
         AddChild(new DebugTown(_town, _progression, Player.Inventory, items, messages));
+        AddChild(new DebugHome(World, Player, _town.Chests, items, messages));
         GetNode("HUD").AddChild(new GoalsPanel(_progression, _town.Trade));
         _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
@@ -178,6 +179,8 @@ public partial class Main : Node3D
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
         blockInteractor.Said += messages.Say;
         blockInteractor.ExplainProtection = _town.ExplainProtection;
+        DesignPlacer placer = new(World, Player, blockInteractor, _town.Sites);
+        _ = new DesignScreens(GetNode<Screens>("Screens"), GetNode("HUD"), this, World, placer, _town, _designs, villagers, Player, items, messages.Say);
         World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
     }
 

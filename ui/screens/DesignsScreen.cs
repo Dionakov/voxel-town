@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>The saved designs, the materials of the chosen one, and the construction sites.</summary>
+public partial class DesignsScreen : PanelScreen
+{
+    private const int IconSize = 32;
+
+    private readonly DesignBook _designs;
+    private readonly Town _town;
+    private readonly Villagers _villagers;
+    private readonly Inventory _inventory;
+    private readonly ItemCatalog _items;
+    private readonly Func<Building?> _findBuilding;
+    private readonly VBoxContainer _list = new();
+    private readonly VBoxContainer _details = new();
+    private MaterialChoice? _chosen;
+
+    public event Action<Building>? CopyAsked;
+    public event Action<BuildingDesign>? PlaceAsked;
+
+    protected override string ToggleAction => "toggle_designs";
+
+    /// <param name="findBuilding">The one the player means.</param>
+    public DesignsScreen(DesignBook designs, Town town, Villagers villagers, Inventory inventory, ItemCatalog items, Func<Building?> findBuilding) : base(new Vector2(1000.0f, 540.0f))
+    {
+        _designs = designs;
+        _town = town;
+        _villagers = villagers;
+        _inventory = inventory;
+        _items = items;
+        _findBuilding = findBuilding;
+        Title = "Designs";
+        HBoxContainer columns = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
+        columns.Row(Widgets.Scroll(_list), new VSeparator(), Widgets.Scroll(_details));
+        Content.AddChild(columns);
+    }
+
+    protected override void Refresh()
+    {
+        _list.Clear();
+        _list.Row([CreateCopyRow(), new HSeparator(), .. ListDesigns(), new HSeparator(), .. ListSites()]);
+        _details.Clear();
+        _details.Row([.. ListDetails()]);
+    }
+
+    private Control CreateCopyRow()
+    {
+        if (_findBuilding() is not Building building)
+            return Wrapped("To save a design, look at a finished building, or stand inside, and open this screen.");
+        return new HBoxContainer().Row(
+            Widgets.Text($"This {building.Type.Name.ToLower()}").Expand(),
+            Widgets.Button("Save as a design", () =>
+            {
+                Close();
+                CopyAsked?.Invoke(building);
+            }));
+    }
+
+    private IEnumerable<Control> ListDesigns()
+    {
+        yield return Widgets.Text("Saved designs", color: Widgets.Muted);
+        if (_designs.All.Count == 0)
+        {
+            yield return Widgets.Text("None yet.", Widgets.SmallFontSize);
+        }
+        foreach (BuildingDesign design in _designs.All)
+        {
+            bool isChosen = _chosen?.Original == design;
+            yield return new HBoxContainer().Row(
+                Widgets.Text(isChosen ? $"> {design.Name}" : design.Name).Expand(),
+                Widgets.Button("Choose", () => Choose(design)),
+                Widgets.Button("Delete", () => Delete(design)));
+        }
+    }
+
+    private void Choose(BuildingDesign design)
+    {
+        _chosen = new MaterialChoice(design);
+        RefreshSoon();
+    }
+
+    private void Delete(BuildingDesign design)
+    {
+        _designs.Remove(design);
+        if (_chosen?.Original == design)
+        {
+            _chosen = null;
+        }
+        RefreshSoon();
+    }
+
+    private IEnumerable<Control> ListSites()
+    {
+        yield return Widgets.Text("Construction sites", color: Widgets.Muted);
+        if (_town.Sites.All.Count == 0)
+        {
+            yield return Widgets.Text("None. Choose a design and place it.", Widgets.SmallFontSize);
+        }
+        else if (_villagers.All.All(villager => villager.Worker.Job is not (Jobs.Builder or Jobs.Any)))
+        {
+            yield return Wrapped($"Nobody builds yet. Press {KeyNames.Get("toggle_town")} and give somebody the job of builder.", Widgets.Bad);
+        }
+        foreach (ConstructionSite site in _town.Sites.All)
+        {
+            yield return CreateSiteRow(site);
+        }
+    }
+
+    private Control CreateSiteRow(ConstructionSite site)
+    {
+        IReadOnlyDictionary<ItemDefinition, int> missing = _town.Sites.CountMissing([site]);
+        int total = site.Design.CountBlocks().Values.Sum();
+        string toBring = string.Join(", ", missing
+            .Select(entry => (Item: entry.Key, Count: entry.Value - _town.Chests.CountOf(entry.Key) - _villagers.All.Sum(villager => villager.Worker.Load.CountOf(entry.Key))))
+            .Where(entry => entry.Count > 0)
+            .Select(entry => $"{entry.Count} {entry.Item.DisplayName.ToLower()}"));
+        VBoxContainer texts = new();
+        texts.AddThemeConstantOverride("separation", 0);
+        texts.AddChild(Widgets.Text($"{site.Design.Name}: {total - missing.Values.Sum()} of {total} blocks"));
+        texts.AddChild(toBring == "" ? Wrapped("The chests and the builders have everything", Widgets.Good) : Wrapped($"Not in the chests yet: {toBring}", Widgets.Bad));
+        return new HBoxContainer().Row(texts.Expand(), Widgets.Button("Cancel", () =>
+        {
+            _town.Sites.Cancel(site);
+            RefreshSoon();
+        }));
+    }
+
+    private IEnumerable<Control> ListDetails()
+    {
+        if (_chosen is not MaterialChoice chosen)
+        {
+            yield return Wrapped("Choose a design to see what it takes, change its materials and place it.");
+            yield break;
+        }
+        Vector3I size = chosen.Original.Size;
+        yield return Widgets.Text(chosen.Original.Name, Widgets.TitleFontSize);
+        yield return Widgets.Text($"{size.X} x {size.Z} blocks, {size.Y} high", color: Widgets.Muted);
+        foreach ((BlockType material, int count) in chosen.Original.CountBlocks().OrderByDescending(entry => entry.Value))
+        {
+            yield return CreateMaterialRow(chosen, material, count);
+        }
+        yield return Widgets.Button("Place it", () =>
+        {
+            Close();
+            PlaceAsked?.Invoke(chosen.Result);
+        });
+        yield return Wrapped("Builders take the blocks from the chests. Carpenters make the furniture that is missing.");
+    }
+
+    private Control CreateMaterialRow(MaterialChoice chosen, BlockType material, int count)
+    {
+        ItemDefinition item = _items.FindFor(chosen.GetReplacement(material))!;
+        VBoxContainer texts = new();
+        texts.AddThemeConstantOverride("separation", 0);
+        texts.AddChild(Widgets.Text($"{count} {item.DisplayName}"));
+        texts.AddChild(Widgets.Text($"{_town.Chests.CountOf(item)} in the chests, {_inventory.CountOf(item)} in your bag", Widgets.SmallFontSize, Widgets.Muted));
+        HBoxContainer row = new HBoxContainer().Row(Widgets.Icon(item.Icon, IconSize), texts.Expand());
+        return MaterialChoice.IsMaterial(material)
+            ? row.Row(Widgets.Button("<", () => Swap(chosen, material, -1)), Widgets.Button(">", () => Swap(chosen, material, 1)))
+            : row;
+    }
+
+    private void Swap(MaterialChoice chosen, BlockType material, int offset)
+    {
+        IEnumerable<ItemDefinition> owned = _inventory.ListItems().Concat(_town.Chests.All.Values.SelectMany(chest => chest.Counts.Keys));
+        chosen.Change(material, offset, owned.Select(item => item.Block).OfType<BlockType>());
+        RefreshSoon();
+    }
+
+    private static Label Wrapped(string text, Color? color = null)
+    {
+        Label label = Widgets.Text(text, Widgets.SmallFontSize, color ?? Widgets.Muted);
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        return label.Expand();
+    }
+}

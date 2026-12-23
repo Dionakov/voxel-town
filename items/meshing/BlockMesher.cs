@@ -41,7 +41,8 @@ public static class BlockMesher
         return mesh;
     }
 
-    private static IEnumerable<ModelVertex> ListVertices(BlockType block) =>
+    /// <summary>Relative to the lowest corner of the block.</summary>
+    public static IEnumerable<ModelVertex> ListVertices(BlockType block) =>
         block.Shape == BlockShape.Model
             ? BlockRegistry.GetModel(block.Id)
             : from face in Enumerable.Range(0, CubeFaces.Count)

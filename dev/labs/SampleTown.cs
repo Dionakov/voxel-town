@@ -28,6 +28,7 @@ public class SampleTown
     };
 
     public ItemCatalog Items { get; } = ItemCatalog.Load();
+    public BlockSketch Blocks { get; } = new();
     public Inventory Inventory { get; }
     public Villagers Villagers { get; }
     public Town Town { get; }
@@ -36,7 +37,7 @@ public class SampleTown
     /// <param name="villagerCount">The ones who find no bed have no home.</param>
     public SampleTown(int villagerCount)
     {
-        BlockSketch blocks = new();
+        BlockSketch blocks = Blocks;
         blocks.Fill(new Vector3I(-25, 0, -25), new Vector3I(75, 0, 30), "grass");
         WalkGrid grid = new(cell => BlockRegistry.GetType(blocks.GetBlock(cell)).IsSolid, _ => false);
         VillagerSkins skins = VillagerSkins.Load();

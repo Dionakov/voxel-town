@@ -47,6 +47,20 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 - **Guess:** a home sleeps one person per bed.
 - **Guess:** a bench, a chest and fields need no building.
 
+## Saved designs
+
+Approved: the first building of each type is built by hand, then saved; several designs per type; other materials;
+a box that can be made bigger when saving.
+
+- P, while looking at a finished building or standing inside, saves it. P again to choose a design and place it.
+- A design keeps how deep the building sits in the ground. Untouched ground and trees stay out of it.
+- Placing it makes a construction site. **Guess:** nothing is paid in advance, and a site refuses water, resource nodes
+  and whatever people built, but takes away ground, plants and trees.
+- What is left to do is read from the world. So the player can help by hand, and saves can't get out of step.
+- **Guess:** cancelling a site leaves what is already built.
+- **Guess:** changing materials is for one copy. The saved design keeps its own.
+- Left out for now: moving a finished building, naming designs, crews.
+
 ## Trading and recruiting
 
 - The Trade Spot buys from the player's bag, in Toxels. Each sale lowers the price of that item; prices recover with time.
@@ -61,14 +75,17 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 
 | Job | Tasks |
 |---|---|
+| Builder | Clear the ground of a construction site, bring blocks from a chest, build |
 | Woodcutter | Fell trees and replant them |
 | Gatherer | Pick apples |
 | Miner | Mine a resource node |
-| Carpenter | Make planks and cut stone at a bench |
+| Carpenter | Make planks and cut stone at a bench, and the furniture that construction sites are missing |
 | Farmer | Harvest ripe wheat and sow it again |
 | Miller | Grind flour in a mill |
 | Baker | Bake bread in a bakery |
 
+- What construction sites are missing counts on top of the stock goals: builders are never stopped by a goal.
+- **Guess:** builders reach 3 blocks sideways and any height, take half a second per block, and throw dug ground away.
 - **Guess:** they work within 48 blocks of any chest, and carry 8 items. A chest beside a far mine makes an outpost.
 - A villager without work says why, in the town screen and over their head: no chest, no ripe wheat, goal reached.
 - What a villager can't get to, they leave alone for a minute. After five failures in a row they are put back beside their bed.
@@ -91,7 +108,6 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 ## Left out on purpose
 
 - A bed of the player's own that moves the respawn point: nothing makes the player respawn yet, except falling out of the world.
-- Saving a building as a design, and villagers who build. It is the largest missing piece, and the loop works without it.
 - Water, happiness, foremen, quirks beyond speed and strength, treasure, the town map, roads that speed people up.
 - Machines, carts, metal. Ore can only be sold.
 - A second town. The code keeps a town as one object, so that there can be several.

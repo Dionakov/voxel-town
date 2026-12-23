@@ -26,12 +26,16 @@ public partial class KeysScreen : PanelScreen
         new("place_block", "Use a block, pick, eat, or place"),
         new("hotbar_next", "Choose what is in your hand"),
         new("hotbar_1", "First slot in your hand, up to 9"),
+        new("turn_design", "Turn a building you are placing"),
+        new("raise_design", "Raise it"),
+        new("lower_design", "Lower it"),
     ];
 
     private static readonly KeyUse[] Opening =
     [
         new("toggle_inventory", "Bag and recipes"),
         new("toggle_town", "Town: people and stock"),
+        new("toggle_designs", "Designs and construction sites"),
         new("toggle_keys", "This list"),
         new("ui_cancel", "Close a screen, or pause"),
     ];
@@ -39,6 +43,7 @@ public partial class KeysScreen : PanelScreen
     private static readonly KeyUse[] Testing =
     [
         new("debug_give_kit", "1,000 Toxels and materials"),
+        new("debug_build_home", "A home to copy, and a full chest"),
         new("debug_finish_stage", "Finish the stage"),
         new("debug_fast_forward", "Time goes 5 times as fast"),
         new("debug_add_villager", "Add a villager"),

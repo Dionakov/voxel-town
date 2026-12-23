@@ -32,6 +32,9 @@ public partial class BlockInteractor : Node
     /// <summary>The break button is held and the player can act, whether or not it aims at a block.</summary>
     public bool IsBreaking { get; set; }
 
+    /// <summary>Something else uses the mouse buttons, such as placing a design.</summary>
+    public bool IsPaused { get; set; }
+
     /// <summary>Why a block can't be broken now. Null if it can.</summary>
     public Func<Vector3I, string?> ExplainProtection { get; set; } = _ => null;
 
@@ -57,7 +60,7 @@ public partial class BlockInteractor : Node
     public override void _PhysicsProcess(double delta)
     {
         UpdateTarget();
-        bool canAct = Player.CanAct();
+        bool canAct = Player.CanAct() && !IsPaused;
         IsBreaking = canAct && Input.IsActionPressed("break_block");
         if (IsBreaking && _target is VoxelRaycast.Hit target)
         {
@@ -122,7 +125,7 @@ public partial class BlockInteractor : Node
     private void UpdateTarget()
     {
         Camera3D camera = Player.Camera;
-        VoxelRaycast.Hit? target = VoxelRaycast.Raycast(camera.GlobalPosition, -camera.GlobalBasis.Z, Reach, World.IsTargetable);
+        VoxelRaycast.Hit? target = IsPaused ? null : VoxelRaycast.Raycast(camera.GlobalPosition, -camera.GlobalBasis.Z, Reach, World.IsTargetable);
         if (_target != target)
         {
             _target = target;
