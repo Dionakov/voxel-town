@@ -35,7 +35,7 @@ res://
   world/               World facade, coordinates, voxel raycast
     chunks/            chunk data, mesher, map, streamer, presenter, chunk shader
     generation/        terrain generator, noises, biomes/ (biomes/data/: biome .tres),
-                       features/ (nodes, trees, plants)
+                       features/ (nodes, trees, plants), landmarks/ (ruins, bridges, roads)
     environment/       time of day, sun and moon, sky
     resource_nodes/    boulders and their footprint
     save/              world saves

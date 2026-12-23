@@ -196,3 +196,30 @@ them, which is much faster than choosing block by block.
 
 **To add a biome:** copy a file, give it a new `id` and `name`, and claim a free or fallback cell. A
 cell can only have one biome, and a test checks that none is empty.
+
+
+## 7. Landmarks
+
+A landmark is a place worth walking to: a ruin, a giant tree, a bridge. There is one per 144×144 cell
+at most.
+
+| Class | Its job |
+|---|---|
+| `Landmark` | One kind. Its file says which biomes it fits and how common it is, `fits` checks the ground, `draw` builds it |
+| `LandmarkPlan` | One landmark in the world: a dictionary from position to block |
+| `LandmarkPlacer` | Decides which landmark stands where, and gives each chunk column its blocks |
+| `OldRoadPlacer` | Joins landmarks that people built, when they are less than 280 blocks apart |
+
+**Two steps again.** `_plan_site` finds the spot and the kind, and is cheap. `_plan_landmark` builds
+all its blocks, and only runs when a chunk needs them. Roads look at many cells but only need the sites.
+
+**`reach` is a promise.** A landmark may not write farther than that from its center. Chunks farther away
+don't look at it, so a block outside would be missing in some chunks. A test checks every kind.
+
+**`draw` works with offsets** from the center of the landmark at ground level. `put_box` fills a box, with air
+to clear a room. `put_support` goes down to the real ground, so nothing floats on a slope.
+
+**Good first reads:** `stone_circle.gd`, then `ruined_house.gd`, then `broken_bridge.gd`.
+
+**To add a landmark:** write a script in `kinds/` that extends `Landmark`, and a file in `data/` that uses
+it. Nothing else needs to change, because the registry loads the folder.
