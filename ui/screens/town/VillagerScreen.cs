@@ -18,6 +18,7 @@ public partial class VillagerScreen : PanelScreen
     private readonly NeedBar _food = new("Food", BarWidth);
     private readonly NeedBar _rest = new("Rest", BarWidth);
     private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Bad);
+    private readonly HBoxContainer _gear = new();
     private readonly HBoxContainer _load = new();
     private Villager? _villager;
     private JobMenu? _jobMenu;
@@ -34,6 +35,7 @@ public partial class VillagerScreen : PanelScreen
             new HBoxContainer().Row(_food.Expand(), _rest.Expand()),
             _advice,
             new HSeparator(),
+            _gear,
             _load);
     }
 
@@ -64,6 +66,7 @@ public partial class VillagerScreen : PanelScreen
         _rest.Update(worker.Needs.Rest);
         _advice.Text = string.Join("\n", ListAdvice(_villager));
         _advice.Visible = _advice.Text != "";
+        ShowGear(worker);
         ShowLoad(worker.Load);
     }
 
@@ -84,10 +87,21 @@ public partial class VillagerScreen : PanelScreen
         }
     }
 
+    private void ShowGear(Worker worker)
+    {
+        _gear.Clear();
+        ItemDefinition[] gear = new[] { worker.Tool, worker.Cart }.OfType<ItemDefinition>().ToArray();
+        _gear.Row(Widgets.Text(gear.Length == 0 ? "No tool: a good one in a chest makes many jobs faster" : "Uses", Widgets.SmallFontSize, Widgets.Muted));
+        foreach (ItemDefinition item in gear)
+        {
+            _gear.Row(Widgets.Icon(item.Icon, IconSize), Widgets.Text(item.DisplayName));
+        }
+    }
+
     private void ShowLoad(Load load)
     {
         _load.Clear();
-        _load.Row(Widgets.Text(load.Counts.Count == 0 ? "Carries nothing" : "Carries", color: Widgets.Muted));
+        _load.Row(Widgets.Text(load.Counts.Count == 0 ? "Carries nothing" : "Carries", Widgets.SmallFontSize, Widgets.Muted));
         foreach ((ItemDefinition item, int count) in load.Counts.OrderBy(entry => entry.Key.DisplayName))
         {
             _load.Row(Widgets.Icon(item.Icon, IconSize), Widgets.Text($"{item.DisplayName} ×{count}"));

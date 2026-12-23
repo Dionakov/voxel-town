@@ -12,7 +12,7 @@ public partial class BuildingsTab : VBoxContainer
 
     private readonly BuildingInspector _buildings;
     private readonly RowList<(Vector3I Position, BuildingType Type), BuildingRow> _rows;
-    private readonly Label _empty = Widgets.Paragraph("No building yet. A bed, a trade counter, a millstone or an oven makes one of the closed room around it.", color: Widgets.Muted);
+    private readonly Label _empty = Widgets.Paragraph("No building yet. A closed room with a door becomes one when you add a bed, a trade counter, a millstone...", color: Widgets.Muted);
 
     /// <param name="showDetails">Opens the screen of the building around that block.</param>
     public BuildingsTab(BuildingInspector buildings, Workshops workshops, Villagers villagers, Func<Vector3> getPlayerPosition, Action<Vector3I, StringName> showDetails)

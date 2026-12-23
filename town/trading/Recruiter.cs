@@ -12,7 +12,13 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
     public Vector3I? FindFreeBed() =>
         buildings.ListValid(BedKey).Except(villagers.All.Select(villager => villager.Bed).OfType<Vector3I>()).Cast<Vector3I?>().FirstOrDefault();
 
-    public bool CanHire(Person person) => trade.CanPay(GetTrait(person)) && FindFreeBed() != null;
+    /// <summary>Null if the person can be hired now.</summary>
+    public string? ExplainRefusal(Person person)
+    {
+        if (!trade.CanPay(GetTrait(person)))
+            return "Not enough Toxels";
+        return FindFreeBed() == null ? "Needs a free bed" : null;
+    }
 
     public Trait GetTrait(Person person) => traits.Find(person.TraitId) ?? traits.Ordinary;
 

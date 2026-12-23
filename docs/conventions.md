@@ -30,6 +30,8 @@ Rules for code, the world and folders. Milestones and tasks live in the project'
 - A screen extends `PanelScreen` (title, close button, dark background, refresh twice a second) and is a child of `Screens`. `TownScreens` creates the ones that a block opens. The HUD hides by itself while a screen is open.
 - Build screens in code from the pieces of `ui/widgets/`. Add a piece there when a second screen needs it. Sizes and colors come from `Widgets` and `game_theme.tres`, not from the screen.
 - A screen reads the model in `Refresh()` and calls it from its buttons. Rules, such as whether something can be bought, stay in the model.
+- A list that is refreshed keeps its rows with `RowList`: otherwise an open menu closes, and the list jumps when it scrolls.
+- A screen of one thing, such as a villager, has `Choose()`. Open it with `Open()`, or with `OpenOver()` to come back to the screen before.
 - When something isn't possible, say why, and what to do about it.
 - Never show a state by color alone.
 - Run `dev/labs/ui_lab.tscn` to see every screen over a sample town, without loading a world. Add new screens to it.
