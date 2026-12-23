@@ -44,7 +44,7 @@ public class SampleTown
         PeopleMaker peopleMaker = new(traits, skins, new SeededRandom(1));
         Villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
         Villagers.Setup(grid, _ => true, skins, traits, Items);
-        Town = new Town(WorldEdits.None, blocks, grid, Villagers, Items, traits, peopleMaker);
+        Town = new Town(WorldEdits.None, blocks, grid, Villagers.OverlapsBlock, Villagers, Items, traits, peopleMaker);
         blocks.BlockChanged += Town.OnBlockChanged;
         Town.Start(null);
         Town.Trade.Earn(2350);
@@ -89,7 +89,7 @@ public class SampleTown
 
     private void AddVillagers(int count, PeopleMaker peopleMaker)
     {
-        List<string> jobs = [.. Town.Goals.Trades, Jobs.Any, Jobs.None];
+        IReadOnlyList<string> jobs = Town.Goals.Jobs;
         foreach (int index in Enumerable.Range(0, count))
         {
             Person person = peopleMaker.Make((TraitKind)(index % 3), Villagers.All.Select(villager => villager.Person.Name));
