@@ -1,0 +1,96 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>Everything about one villager.</summary>
+public partial class VillagerScreen : PanelScreen
+{
+    private const float BarWidth = 200.0f;
+    private const int IconSize = 28;
+
+    private readonly StockGoals _goals;
+    private readonly Recruiter _recruiter;
+    private readonly Label _trait = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
+    private readonly HBoxContainer _job = new();
+    private readonly Label _status = Widgets.Paragraph("");
+    private readonly NeedBar _food = new("Food", BarWidth);
+    private readonly NeedBar _rest = new("Rest", BarWidth);
+    private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Bad);
+    private readonly HBoxContainer _load = new();
+    private Villager? _villager;
+    private JobMenu? _jobMenu;
+
+    public VillagerScreen(StockGoals goals, Recruiter recruiter) : base(new Vector2(480.0f, 0.0f))
+    {
+        _goals = goals;
+        _recruiter = recruiter;
+        Content.Row(
+            _trait,
+            _job,
+            _status,
+            new HSeparator(),
+            new HBoxContainer().Row(_food.Expand(), _rest.Expand()),
+            _advice,
+            new HSeparator(),
+            _load);
+    }
+
+    /// <summary>Call it before opening.</summary>
+    public void Choose(Villager villager)
+    {
+        _villager = villager;
+        Trait trait = _recruiter.GetTrait(villager.Person);
+        Title = villager.Person.Name;
+        _trait.Text = $"{trait.Name}. {trait.Description}";
+        _jobMenu = new JobMenu(villager.Worker, _goals);
+        _job.Clear();
+        _job.Row(Widgets.Text("Job").Expand(), _jobMenu);
+    }
+
+    protected override void Refresh()
+    {
+        if (_villager == null)
+        {
+            Close();
+            return;
+        }
+        Worker worker = _villager.Worker;
+        _jobMenu?.Update();
+        _status.Text = worker.Status == "" ? "Taking a walk" : worker.Status;
+        _status.AddThemeColorOverride("font_color", worker.IsBusy || worker.Job == Jobs.None ? Colors.White : Widgets.Idle);
+        _food.Update(worker.Needs.Food);
+        _rest.Update(worker.Needs.Rest);
+        _advice.Text = string.Join("\n", ListAdvice(_villager));
+        _advice.Visible = _advice.Text != "";
+        ShowLoad(worker.Load);
+    }
+
+    private IEnumerable<string> ListAdvice(Villager villager)
+    {
+        Needs needs = villager.Worker.Needs;
+        if (villager.Bed == null)
+        {
+            yield return "No home: build one, with a bed for each person.";
+        }
+        if (needs.IsHungry)
+        {
+            yield return "Hungry: keep food in a chest.";
+        }
+        if (needs.SpeedRatio < 1.0)
+        {
+            yield return $"Works at {needs.SpeedRatio * 100.0:0}% of the usual speed.";
+        }
+    }
+
+    private void ShowLoad(Load load)
+    {
+        _load.Clear();
+        _load.Row(Widgets.Text(load.Counts.Count == 0 ? "Carries nothing" : "Carries", color: Widgets.Muted));
+        foreach ((ItemDefinition item, int count) in load.Counts.OrderBy(entry => entry.Key.DisplayName))
+        {
+            _load.Row(Widgets.Icon(item.Icon, IconSize), Widgets.Text($"{item.DisplayName} ×{count}"));
+        }
+    }
+}

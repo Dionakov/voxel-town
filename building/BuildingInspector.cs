@@ -22,6 +22,12 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
     public IEnumerable<Vector3I> ListValid(StringName specialBlock) =>
         fixtures.Find(specialBlock).Where(position => Inspect(position, specialBlock)?.IsValid ?? false);
 
+    /// <summary>Every special block, whether or not its building is finished.</summary>
+    public IEnumerable<(Vector3I Position, BuildingReport Report)> ListAll() =>
+        from type in types
+        from position in fixtures.Find(type.SpecialBlock)
+        select (position, Inspect(position, type.SpecialBlock)!);
+
     /// <summary>The positions of the special blocks of comfortable buildings.</summary>
     public IEnumerable<Vector3I> ListComfortable(StringName specialBlock) =>
         fixtures.Find(specialBlock).Where(position => Inspect(position, specialBlock)?.IsComfortable ?? false);

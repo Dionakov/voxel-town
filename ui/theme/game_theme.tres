@@ -100,6 +100,58 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="Card"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.19, 0.2, 0.24, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Tab"]
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
+bg_color = Color(0.2, 0.21, 0.25, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+
+[sub_resource type="StyleBoxFlat" id="TabHover"]
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
+bg_color = Color(0.38, 0.43, 0.52, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+
+[sub_resource type="StyleBoxFlat" id="TabSelected"]
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
+bg_color = Color(0.29, 0.32, 0.39, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Menu"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.2, 0.21, 0.25, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxEmpty" id="TabPanel"]
+content_margin_top = 10.0
+
 [sub_resource type="StyleBoxEmpty" id="Nothing"]
 
 [resource]
@@ -109,6 +161,8 @@ Button/styles/disabled = SubResource("ButtonDisabled")
 Button/styles/hover = SubResource("ButtonHover")
 Button/styles/normal = SubResource("Button")
 Button/styles/pressed = SubResource("ButtonDisabled")
+Card/base_type = &"PanelContainer"
+Card/styles/panel = SubResource("Card")
 CheckButton/styles/hover = SubResource("Nothing")
 CheckButton/styles/hover_pressed = SubResource("Nothing")
 CheckButton/styles/normal = SubResource("Nothing")
@@ -119,6 +173,16 @@ EmptyBox/base_type = &"Panel"
 EmptyBox/styles/panel = SubResource("EmptyBox")
 KeyCap/base_type = &"PanelContainer"
 KeyCap/styles/panel = SubResource("KeyCap")
+OptionButton/styles/disabled = SubResource("ButtonDisabled")
+OptionButton/styles/hover = SubResource("ButtonHover")
+OptionButton/styles/normal = SubResource("Button")
+OptionButton/styles/pressed = SubResource("ButtonDisabled")
 PanelContainer/styles/panel = SubResource("Panel")
+PopupMenu/styles/hover = SubResource("ButtonHover")
+PopupMenu/styles/panel = SubResource("Menu")
 ProgressBar/styles/background = SubResource("BarBackground")
 ProgressBar/styles/fill = SubResource("BarFill")
+TabContainer/styles/panel = SubResource("TabPanel")
+TabContainer/styles/tab_hovered = SubResource("TabHover")
+TabContainer/styles/tab_selected = SubResource("TabSelected")
+TabContainer/styles/tab_unselected = SubResource("Tab")

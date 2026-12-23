@@ -39,6 +39,9 @@ public class StockGoals
 
     public int CountStock(WorkTask task) => task.OutputItemIds.Sum(itemId => _chests.CountOf(_items.Get(itemId)));
 
+    /// <summary>What the construction sites wait for doesn't count.</summary>
+    public bool IsBelowGoal(WorkTask task) => CountStock(task) < GetGoal(task);
+
     /// <summary>The tasks below their goal, the emptiest stock first.</summary>
     /// <param name="job">A trade, or Jobs.Any for all of them.</param>
     /// <param name="missing">What the construction sites wait for, on top of the goals.</param>

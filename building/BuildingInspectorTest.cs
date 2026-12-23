@@ -40,6 +40,7 @@ public class BuildingInspectorTest
         _blocks.RemoveBlock(new Vector3I(3, 4, 3));
         AssertThat(ListBrokenRules()).Contains("Closed by walls and a roof");
         AssertThat(_inspector.ListValid("bed").Any()).IsFalse();
+        AssertThat(_inspector.ListAll().Single().Position).IsEqual(Bed);
     }
 
     [TestCase]
