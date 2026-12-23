@@ -59,3 +59,13 @@ func test_the_ore_of_a_landmark_is_whole_in_the_world() -> void:
 				var block_id: int = generator.generate(WorldCoords.block_to_chunk(cell)).get_block(WorldCoords.block_to_local(cell))
 				assert_bool(BlockRegistry.is_node_part(block_id)).append_failure_message("%s, %s" % [plan.landmark.name, cell]).is_true()
 	assert_int(anchor_count).is_greater(0)
+
+
+func test_a_landmark_is_found_from_its_center_to_its_reach() -> void:
+	var shape: TerrainShape = TerrainShape.new(42)
+	var placer: LandmarkPlacer = LandmarkPlacer.new(42, shape, NodePlacer.new(42, shape))
+	for plan: LandmarkPlan in _find_landmarks(42):
+		var center: Vector2i = Vector2i(plan.origin.x, plan.origin.z)
+		assert_object(placer.find_at(center)).append_failure_message(plan.landmark.name).is_not_null()
+		var outside: LandmarkPlan = placer.find_at(center + Vector2i.RIGHT * (plan.landmark.reach + 1))
+		assert_bool(outside != null and outside.origin == plan.origin).append_failure_message(plan.landmark.name).is_false()

@@ -41,6 +41,10 @@ func get_surface_height(block_x: int, block_z: int) -> int:
 func get_biome(block_x: int, block_z: int) -> BiomeDefinition:
 	return _shape.get_biome(block_x, block_z)
 
+## The landmark that covers this column, if any.
+func find_landmark_or_null(block_x: int, block_z: int) -> LandmarkPlan:
+	return _landmarks.find_at(Vector2i(block_x, block_z))
+
 func find_nearest_node_anchor(block_x: int, block_z: int) -> Vector3i:
 	return _nodes.find_nearest(Vector2i(block_x, block_z)).anchor
 

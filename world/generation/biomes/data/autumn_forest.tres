@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://blocks/data/mushroom_brown.tres" id="10_mushroom_brown"]
 [ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="patch"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/fallen_log.tres" id="add_fallen_log"]
+[ext_resource type="Resource" path="res://world/environment/air/falling_leaves.tres" id="air"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [64.0, 90.0, -0.86, 0.79]
@@ -24,6 +25,8 @@ fractal_octaves = 4
 
 [resource]
 script = ExtResource("1_biome_definition")
+sky_tint = Color(1, 0.76, 0.5, 0.3)
+air_effect = ExtResource("air")
 id = 7
 landform = 1
 climates = Array[int]([3])

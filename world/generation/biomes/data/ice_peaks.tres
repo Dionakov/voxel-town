@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://world/generation/biomes/biome_definition.gd" id="1_biome_definition"]
 [ext_resource type="Resource" path="res://blocks/data/snow.tres" id="2_snow"]
 [ext_resource type="Resource" path="res://blocks/data/ice.tres" id="3_ice"]
+[ext_resource type="Resource" path="res://world/environment/air/snow.tres" id="air"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [86.0, 128.0, -0.4, 0.85]
@@ -21,6 +22,8 @@ fractal_type = 2
 
 [resource]
 script = ExtResource("1_biome_definition")
+sky_tint = Color(0.85, 0.95, 1, 0.5)
+air_effect = ExtResource("air")
 is_frozen = true
 id = 16
 landform = 0

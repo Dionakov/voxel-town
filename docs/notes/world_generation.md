@@ -243,3 +243,15 @@ The rest are shapes: read one when you meet it in the game and wonder how it's m
 
 **`weight` keeps things fair.** A landmark that only fits a rare biome gets a high weight, so that it is
 still found. A test looks for every kind in three worlds.
+
+
+## 9. Air, sky and names
+
+None of this changes the blocks. `BiomeAir` and `PlaceName`, two nodes in `main.tscn`, look at where the
+player is twice a second:
+
+- **`BiomeAir`** fills the air around the player with the biome's `AirEffect`: snow, petals, embers, dust, fireflies. The particles are made on the graphics card. A collider that sees the ground from above stops them at roofs.
+- It also moves **`DaySky.tint`** slowly to the biome's `sky_tint`. The tint is as bright as the sky was, so nights stay dark.
+- **`PlaceName`** shows the name of a landmark the first time, and of a biome after 2 seconds inside, so walking along a border doesn't flash names.
+
+Pictures of everything in the world: [world_generation_ideas.md](../world_generation_ideas.md).
