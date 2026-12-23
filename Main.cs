@@ -56,7 +56,7 @@ public partial class Main : Node3D
         Villagers villagers = GetNode<Villagers>("Villagers");
         VillagerSkins skins = VillagerSkins.Load();
         Traits traits = Traits.Load();
-        WalkGrid grid = new(World.IsSolid, World.IsWater);
+        WalkGrid grid = WalkGrid.Over(World);
         villagers.Setup(grid, World.IsLoaded, skins, traits, items);
         GetNode<BlockInteractor>("Player/BlockInteractor").Setup(items, villagers);
         _growth = new Growth(World, IsOccupied, new SeededRandom(GD.Randi()));

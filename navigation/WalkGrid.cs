@@ -27,6 +27,11 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
         new(1, 0, 1), new(1, 0, -1), new(-1, 0, 1), new(-1, 0, -1),
     ];
 
+    /// <summary>Sees the changes of the blocks.</summary>
+    public static WalkGrid Over(IBlockSpace blocks) => new(
+        cell => BlockRegistry.GetType(blocks.GetBlock(cell)).IsSolid,
+        cell => blocks.GetBlock(cell) == BlockId.Water);
+
     public bool IsSolid(Vector3I cell) => isSolid(cell);
 
     public bool IsWater(Vector3I cell) => isWater(cell);

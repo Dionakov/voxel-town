@@ -26,7 +26,7 @@ public class RecruiterTest
         BuildingInspector buildings = new(BuildingInspector.LoadTypes(), fixtures, _blocks);
         _blocks.BlockChanged += fixtures.OnBlockChanged;
         _blocks.BlockChanged += buildings.OnBlockChanged;
-        WalkGrid grid = new(cell => BlockRegistry.GetType(_blocks.GetBlock(cell)).IsSolid, _ => false);
+        WalkGrid grid = WalkGrid.Over(_blocks);
         VillagerSkins skins = VillagerSkins.Load();
         _villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
         _villagers.Setup(grid, _ => true, skins, AllTraits, TestContent.Items);

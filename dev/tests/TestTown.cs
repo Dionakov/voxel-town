@@ -18,7 +18,7 @@ public class TestTown
     public TestTown()
     {
         Blocks.FillNaturally(new Vector3I(-25, -1, -25), new Vector3I(25, 0, 25), "grass");
-        WalkGrid grid = new(cell => BlockRegistry.GetType(Blocks.GetBlock(cell)).IsSolid, _ => false);
+        WalkGrid grid = WalkGrid.Over(Blocks);
         VillagerSkins skins = VillagerSkins.Load();
         Traits traits = Traits.Load();
         Villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
