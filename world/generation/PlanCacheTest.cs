@@ -24,7 +24,7 @@ public partial class PlanCacheTest
     public void BuildsAPlanOnce()
     {
         PlanCache<TestPlan> cache = new(MaxPlans, BuildPlan);
-        PlanCacheTest.TestPlan plan = cache.GetPlan(new Vector2I(1, 2));
+        TestPlan plan = cache.GetPlan(new Vector2I(1, 2));
         AssertThat(plan.Position).IsEqual(new Vector2I(1, 2));
         AssertThat(cache.GetPlan(new Vector2I(1, 2))).IsSame(plan);
         AssertThat(_builtPositions).ContainsExactly(new Vector2I(1, 2));
@@ -67,7 +67,7 @@ public partial class PlanCacheTest
             for (int request = 0; request < requestsPerThread; request++)
             {
                 Vector2I position = new Vector2I(request * step % (MaxPlans * 2), 0);
-                PlanCacheTest.TestPlan plan = cache.GetPlan(position);
+                TestPlan plan = cache.GetPlan(position);
                 if (plan == null || plan.Position != position)
                 {
                     wrongCount += 1;
@@ -87,7 +87,7 @@ public partial class PlanCacheTest
         }
     }
 
-    private PlanCacheTest.TestPlan BuildPlan(Vector2I position)
+    private TestPlan BuildPlan(Vector2I position)
     {
         _builtPositions.Add(position);
         return new TestPlan(position);

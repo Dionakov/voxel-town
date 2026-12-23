@@ -49,7 +49,7 @@ public partial class RavineBridge : Landmark
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        RavineBridge.Crossing crossing = FindCrossingOrNull(new Vector2I(plan.Origin.X, plan.Origin.Z), shape);
+        Crossing crossing = FindCrossingOrNull(new Vector2I(plan.Origin.X, plan.Origin.Z), shape);
         Vector2I across = new Vector2I(crossing.Axis.Y, crossing.Axis.X);
         int length = crossing.ToStart + crossing.ToEnd;
         for (int along = -crossing.ToStart; along < crossing.ToEnd + 1; along++)
@@ -82,14 +82,14 @@ public partial class RavineBridge : Landmark
         }
     }
 
-    private RavineBridge.Crossing FindCrossingOrNull(Vector2I center, TerrainShape shape)
+    private Crossing FindCrossingOrNull(Vector2I center, TerrainShape shape)
     {
         int floorY = shape.GetSurfaceHeight(center.X, center.Y);
         if (floorY <= Terrain.WaterLevel)
             return null;
         foreach (Vector2I axis in Axes)
         {
-            RavineBridge.Crossing crossing = new();
+            Crossing crossing = new();
             crossing.Axis = axis;
             crossing.ToStart = GetBankDistance(center, -axis, floorY, shape);
             crossing.ToEnd = GetBankDistance(center, axis, floorY, shape);

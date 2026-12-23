@@ -35,7 +35,7 @@ public partial class Photographer : SceneTree
                 if (game != null)
                 {
                     game.QueueFree();
-                    await ToSignal(this, Photographer.SignalName.ProcessFrame);
+                    await ToSignal(this, SignalName.ProcessFrame);
                 }
                 game = await StartGame((int)shot["seed"]);
             }
@@ -56,7 +56,7 @@ public partial class Photographer : SceneTree
         timeOfDay.DayProgress = (double)_plan.GetValueOrDefault("time_of_day", 0.4);
         timeOfDay.IsFrozen = true;
         Root.AddChild(game);
-        await ToSignal(this, Photographer.SignalName.ProcessFrame);
+        await ToSignal(this, SignalName.ProcessFrame);
         game.Player.IsFlyMode = true;
         game.GetNode<CanvasLayer>("HUD").Visible = _plan.GetValueOrDefault("hud", false);
         game.RightHand.Hide();
@@ -73,7 +73,7 @@ public partial class Photographer : SceneTree
         FirstPersonCamera camera = (FirstPersonCamera)game.GetNode("FirstPersonCamera");
         camera.HorizontalAngle = Mathf.DegToRad((double)shot.GetValueOrDefault("yaw", 0.0));
         camera.VerticalAngle = Mathf.DegToRad((double)shot.GetValueOrDefault("pitch", -10.0));
-        await ToSignal(this, Photographer.SignalName.ProcessFrame);
+        await ToSignal(this, SignalName.ProcessFrame);
         game.World.SetFocusChunk(WorldCoords.WorldToChunk(game.Player.Position));
 
         // Chunks load much faster when nothing is drawn meanwhile.
@@ -81,7 +81,7 @@ public partial class Photographer : SceneTree
         long startUsec = (long)Time.GetTicksUsec();
         while ((long)Time.GetTicksUsec() - startUsec < LoadingTimeoutUsec)
         {
-            await ToSignal(this, Photographer.SignalName.ProcessFrame);
+            await ToSignal(this, SignalName.ProcessFrame);
             if (game.World.GetQueueStats().IsIdle && !game.World.IsLoading)
                 break;
         }

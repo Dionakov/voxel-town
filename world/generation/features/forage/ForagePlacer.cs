@@ -12,21 +12,15 @@ public class ForagePlacer
     public const int MaxPatchRadius = 8;
     private const int Salt = 0xf0a6;
 
-    public class Patch
-    {
-        public ForageKind Kind { get; set; }
-        public Vector2I Center { get; set; }
-    }
-
     private readonly IReadOnlyList<ForageKind> _kinds;
 
     private int _seed;
     private TerrainShape _shape;
-    private readonly PlanCache<ForagePlacer.Patch> _patches;
+    private readonly PlanCache<ForagePatch> _patches;
 
     public ForagePlacer(int noiseSeed, TerrainShape shape, IReadOnlyList<ForageKind> kinds)
     {
-        _patches = new PlanCache<ForagePlacer.Patch>(128, PlanPatch);
+        _patches = new PlanCache<ForagePatch>(128, PlanPatch);
         _seed = noiseSeed;
         _shape = shape;
         _kinds = kinds;
@@ -42,7 +36,7 @@ public class ForagePlacer
         {
             for (int cellX = firstCell.X; cellX < lastCell.X + 1; cellX++)
             {
-                ForagePlacer.Patch patch = _patches.GetPlan(new Vector2I(cellX, cellZ));
+                ForagePatch patch = _patches.GetPlan(new Vector2I(cellX, cellZ));
                 if (patch.Kind != null)
                 {
                     AddPatch(plan, patch);
@@ -51,7 +45,7 @@ public class ForagePlacer
         }
     }
 
-    private void AddPatch(ColumnPlan plan, ForagePlacer.Patch patch)
+    private void AddPatch(ColumnPlan plan, ForagePatch patch)
     {
         int radius = patch.Kind.PatchRadius;
         Vector2I first = (patch.Center - Vector2I.One * radius - plan.Start).Clamp(-ChunkData.PadSize, ChunkData.ChunkSize + ChunkData.PadSize);
@@ -73,12 +67,11 @@ public class ForagePlacer
         }
     }
 
-    private ForagePlacer.Patch PlanPatch(Vector2I cell)
+    private ForagePatch PlanPatch(Vector2I cell)
     {
         SeededRandom rng = new((uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, Salt)));
-        ForagePlacer.Patch patch = new();
-        patch.Center = cell * CellSize + new Vector2I(rng.NextInt(0, CellSize - 1), rng.NextInt(0, CellSize - 1));
-        string biomeName = _shape.GetBiome(patch.Center.X, patch.Center.Y).Name;
+        Vector2I center = cell * CellSize + new Vector2I(rng.NextInt(0, CellSize - 1), rng.NextInt(0, CellSize - 1));
+        string biomeName = _shape.GetBiome(center.X, center.Y).Name;
         double roll = rng.NextFraction();
         foreach (ForageKind kind in _kinds)
         {
@@ -86,11 +79,8 @@ public class ForagePlacer
                 continue;
             roll -= kind.PatchChance;
             if (roll < 0.0)
-            {
-                patch.Kind = kind;
-                break;
-            }
+                return new ForagePatch(kind, center);
         }
-        return patch;
+        return new ForagePatch(null, center);
     }
 }

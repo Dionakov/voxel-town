@@ -25,20 +25,6 @@ public class TreePlacer
     /// <summary>Where leaves hang from the canopy, seen from above.</summary>
     public static readonly Vector2I[] HangingStrands = [new Vector2I(3, 1), new Vector2I(-3, 0), new Vector2I(1, -3), new Vector2I(-1, 3)];
 
-    public class TreePlan
-    {
-        public Vector3I Base { get; set; }
-        public TreeSpecies Species { get; set; }
-        public int TrunkHeight { get; set; }
-
-        public TreePlan(Vector3I treeBase, TreeSpecies treeSpecies, int treeTrunkHeight)
-        {
-            Base = treeBase;
-            Species = treeSpecies;
-            TrunkHeight = treeTrunkHeight;
-        }
-    }
-
     private int _seed;
     private TerrainShape _shape;
 
@@ -48,20 +34,20 @@ public class TreePlacer
         _shape = shape;
     }
 
-    public List<TreePlacer.TreePlan> PlanTreesNearChunk(Vector2I chunkCorner, List<NodePlacer.NodePlan> nearbyNodes, List<LandmarkPlan> landmarks = null)
+    public List<TreePlan> PlanTreesNearChunk(Vector2I chunkCorner, List<NodePlan> nearbyNodes, List<LandmarkPlan> landmarks = null)
     {
         landmarks ??= [];
-        List<TreePlacer.TreePlan> trees = [];
+        List<TreePlan> trees = [];
         Vector2I firstCell = GetCell(chunkCorner - Vector2I.One * Reach);
         Vector2I lastCell = GetCell(chunkCorner + Vector2I.One * (ChunkData.ChunkSize - 1 + Reach));
         for (int cellZ = firstCell.Y; cellZ < lastCell.Y + 1; cellZ++)
         {
             for (int cellX = firstCell.X; cellX < lastCell.X + 1; cellX++)
             {
-                TreePlacer.TreePlan tree = Plan(new Vector2I(cellX, cellZ));
+                TreePlan tree = Plan(new Vector2I(cellX, cellZ));
                 if (tree == null || IsNearNode(tree, nearbyNodes))
                     continue;
-                if (!landmarks.Any(landmark => landmark.IsNear(new Vector2I(tree.Base.X, tree.Base.Z))))
+                if (!landmarks.Any(landmark => landmark.IsNear(tree.Column)))
                 {
                     trees.Add(tree);
                 }
@@ -70,9 +56,9 @@ public class TreePlacer
         return trees;
     }
 
-    public void Draw(ChunkCanvas canvas, Vector3I chunkStart, List<TreePlacer.TreePlan> trees)
+    public void Draw(ChunkCanvas canvas, Vector3I chunkStart, List<TreePlan> trees)
     {
-        foreach (TreePlacer.TreePlan tree in trees)
+        foreach (TreePlan tree in trees)
         {
             DrawTree(canvas, tree.Base - chunkStart, tree.Species, tree.TrunkHeight);
         }
@@ -81,7 +67,7 @@ public class TreePlacer
     private Vector2I GetCell(Vector2I column) =>
         new Vector2I(Mathf.FloorToInt(column.X / (double)CellSize), Mathf.FloorToInt(column.Y / (double)CellSize));
 
-    private TreePlacer.TreePlan Plan(Vector2I cell)
+    private TreePlan Plan(Vector2I cell)
     {
         SeededRandom rng = new((uint)GD.Hash(new Vector3I(cell.X, cell.Y, _seed)));
         // Every roll is made, tree or not: the draws must not shift from one cell to the next.
@@ -113,11 +99,11 @@ public class TreePlacer
         return Enumerable.Range(1, length - 1).All(index => _shape.GetSurfaceHeight(@base.X + step.X * index, @base.Z + step.Z * index) == @base.Y);
     }
 
-    private bool IsNearNode(TreePlacer.TreePlan tree, List<NodePlacer.NodePlan> nearbyNodes)
+    private bool IsNearNode(TreePlan tree, List<NodePlan> nearbyNodes)
     {
-        foreach (NodePlacer.NodePlan node in nearbyNodes)
+        foreach (NodePlan node in nearbyNodes)
         {
-            if (node.IsFootprintWithin(NodeClearance, new Vector2I(tree.Base.X, tree.Base.Z)))
+            if (node.IsFootprintWithin(NodeClearance, tree.Column))
                 return true;
         }
         return false;

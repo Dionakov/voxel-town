@@ -87,7 +87,7 @@ public class TerrainGenerator
         plan.GroundPatches = _groundPatches.PlanPatches(plan);
         _oldRoads.AddRoadsTo(plan);
         plan.Trees = _trees.PlanTreesNearChunk(columnStart, plan.Nodes, plan.Landmarks);
-        plan.Trees = plan.Trees.Where(tree => !OldRoadPlacer.IsOnRoad(new Vector2I(tree.Base.X, tree.Base.Z), plan.Roads)).ToList();
+        plan.Trees = plan.Trees.Where(tree => !OldRoadPlacer.IsOnRoad(tree.Column, plan.Roads)).ToList();
         plan.GroundPlants = _groundPlants.PlanPlants(plan);
         _forage.AddPatchesTo(plan);
         return plan;
@@ -97,7 +97,7 @@ public class TerrainGenerator
     private static int GetLowestNonStone(ColumnPlan plan)
     {
         int lowest = plan.LowestNonStone;
-        foreach (NodePlacer.NodePlan node in plan.Nodes)
+        foreach (NodePlan node in plan.Nodes)
         {
             lowest = Mathf.Min(lowest, node.Anchor.Y);
         }

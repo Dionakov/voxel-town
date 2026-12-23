@@ -35,7 +35,7 @@ public partial class ProfilerListener : SceneTree
     private StreamPeerTcp _connection;
     private readonly PacketPeerStream _packets = new();
     private readonly Dictionary<int, string> _functionNames = [];
-    private readonly Dictionary<int, ProfilerListener.FunctionCost> _functionCosts = [];
+    private readonly Dictionary<int, FunctionCost> _functionCosts = [];
     private int _frameCount;
     private double _frameSeconds;
     private double _processSeconds;
@@ -159,7 +159,7 @@ public partial class ProfilerListener : SceneTree
         functionIds.Sort((a, b) => _functionCosts[b].TotalSeconds.CompareTo(_functionCosts[a].TotalSeconds));
         foreach (int functionId in functionIds.Take(ShownFunctions))
         {
-            ProfilerListener.FunctionCost cost = _functionCosts[functionId];
+            FunctionCost cost = _functionCosts[functionId];
             GD.Print($"{ToMsPerFrame(cost.TotalSeconds),10:F3} {ToMsPerFrame(cost.OwnSeconds),10:F3} {cost.Calls,10}  {_functionNames.GetValueOrDefault(functionId, functionId.ToString())}");
         }
     }

@@ -17,16 +17,16 @@ public class ColumnPlan
     /// <summary>Every block below this y is stone, nodes aside.</summary>
     public int LowestNonStone { get; set; } = Terrain.MaxSurfaceHeight;
     public int MaxHeight { get; set; }
-    public List<NodePlacer.NodePlan> Nodes { get; set; } = [];
-    public List<TreePlacer.TreePlan> Trees { get; set; } = [];
+    public List<NodePlan> Nodes { get; set; } = [];
+    public List<TreePlan> Trees { get; set; } = [];
     public List<LandmarkPlan> Landmarks { get; set; } = [];
     /// <summary>The blocks of those landmarks in this column, by world position.</summary>
     public Dictionary<Vector3I, int> LandmarkBlocks { get; set; } = [];
     public int HighestLandmarkBlock { get; set; }
-    public List<NodePlacer.NodePlan> LandmarkNodes { get; set; } = [];
+    public List<NodePlan> LandmarkNodes { get; set; } = [];
     /// <summary>Block id by column index, instead of the surface block.</summary>
     public Dictionary<int, int> GroundPatches { get; set; } = [];
-    public List<OldRoadPlacer.Road> Roads { get; set; } = [];
+    public List<OldRoad> Roads { get; set; } = [];
     /// <summary>Column indices whose surface block is an old road.</summary>
     public Dictionary<int, bool> RoadColumns { get; set; } = [];
     /// <summary>Block id by column index, on top of the surface block.</summary>

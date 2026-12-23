@@ -52,12 +52,11 @@ public class LandmarkPlacer
                 LandmarkPlan site = GetSiteOrNull(cell);
                 if (site == null)
                     continue;
-                Vector2I center = new Vector2I(site.Origin.X, site.Origin.Z);
-                if (IsWithin(plan, center, site.Landmark.Reach + TreePlacer.Reach))
+                if (IsWithin(plan, site.Column, site.Landmark.Reach + TreePlacer.Reach))
                 {
                     plan.Landmarks.Add(site);
                 }
-                if (IsWithin(plan, center, site.Landmark.Reach))
+                if (IsWithin(plan, site.Column, site.Landmark.Reach))
                 {
                     LandmarkPlan landmark = GetLandmarkOrNull(cell);
                     AddNodes(plan, landmark);

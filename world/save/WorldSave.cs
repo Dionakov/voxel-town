@@ -46,7 +46,7 @@ public class WorldSave
     }
 
     /// <summary>Returns false (and the previous save is untouched) on failure.</summary>
-    public bool Write(WorldSave.State state)
+    public bool Write(State state)
     {
         long startUsec = (long)Time.GetTicksUsec();
         Error error = DirAccess.MakeDirRecursiveAbsolute(_folder);
@@ -77,7 +77,7 @@ public class WorldSave
     }
 
     /// <summary>Returns null if the save can't be read (error already reported).</summary>
-    public WorldSave.State Read()
+    public State Read()
     {
         Variant parsedWorld = ReadWithBackup(_folder.PathJoin(WorldFile), path => Json.ParseString(FileAccess.GetFileAsString(path)));
         if (parsedWorld.VariantType != Variant.Type.Dictionary)
@@ -98,7 +98,7 @@ public class WorldSave
 
         Godot.Collections.Dictionary world = parsedWorld.AsGodotDictionary();
         MoveToSections(world);
-        WorldSave.State state = new();
+        State state = new();
         // JSON numbers are all floats: each section's ImportData() converts its own.
         // Older saves hold seeds up to 2^32, which wrap around to the same terrain.
         state.TerrainSeed = unchecked((int)(long)world.GetValueOrDefault(SeedKey, 0.0));

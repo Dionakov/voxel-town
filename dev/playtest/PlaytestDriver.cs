@@ -35,7 +35,7 @@ public partial class PlaytestDriver : SceneTree
 
     private Godot.Collections.Dictionary _plan;
     private string _outputDir;
-    private readonly List<PlaytestDriver.TimedStep> _steps = [];
+    private readonly List<TimedStep> _steps = [];
     private Node _scene;
     private readonly List<double> _frameTimesMs = [];
     private long _launchUsec;
@@ -100,7 +100,7 @@ public partial class PlaytestDriver : SceneTree
         double elapsedMs = (nowUsec - _startUsec) / 1000.0;
         while (_steps.Count > 0 && _steps[0].AtMs <= elapsedMs)
         {
-            PlaytestDriver.TimedStep step = _steps.PopFront();
+            TimedStep step = _steps.PopFront();
             step.Run();
         }
         if (elapsedMs >= (double)_plan.GetValueOrDefault("duration_ms", 5000.0))

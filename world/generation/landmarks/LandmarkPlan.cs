@@ -9,6 +9,7 @@ public class LandmarkPlan
     public Landmark Landmark { get; set; }
     /// <summary>The first air block above the ground, at the center.</summary>
     public Vector3I Origin { get; set; }
+    public Vector2I Column => new(Origin.X, Origin.Z);
     public Dictionary<Vector3I, int> Blocks { get; set; } = [];
     /// <summary>Rich ore nodes, by the lowest corner of each. The blocks above don't cover them.</summary>
     public List<Vector3I> NodeAnchors { get; set; } = [];
@@ -49,5 +50,5 @@ public class LandmarkPlan
     }
 
     public bool IsNear(Vector2I column) =>
-        ((Vector2)(column - new Vector2I(Origin.X, Origin.Z))).Length() <= Landmark.Reach;
+        ((Vector2)(column - Column)).Length() <= Landmark.Reach;
 }
