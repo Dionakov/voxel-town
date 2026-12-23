@@ -27,7 +27,8 @@ public partial class SunAndMoon : DirectionalLight3D
     public bool IsDaytime { get; set; }
     public double SunAngle { get; set; }
 
-    public override void _Process(double _delta)
+    /// <summary>Called by DaySky, when the time has changed enough to see it.</summary>
+    public void FollowClock()
     {
         double time = TimeOfDay.DayProgress;
         SunAngle = Mathf.DegToRad(AngleCurve.Sample((float)time));
