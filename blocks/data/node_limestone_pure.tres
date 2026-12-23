@@ -1,27 +1,27 @@
 [gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://tjijs7s35qxm"]
 
-[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_p27bh"]
-[ext_resource type="Script" uid="uid://b82oexr8mwuyg" path="res://blocks/resource_node_type.gd" id="2_t8bkg"]
-[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="3_aeysj"]
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_p27bh"]
+[ext_resource type="Script" uid="uid://b82oexr8mwuyg" path="res://blocks/ResourceNodeType.cs" id="2_t8bkg"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="3_aeysj"]
 
 [sub_resource type="Resource" id="Resource_2w334"]
 script = ExtResource("1_p27bh")
-item_id = &"limestone"
+ItemId = &"limestone"
 metadata/_custom_type_script = "uid://b5wwij3urg65k"
 
 [sub_resource type="Resource" id="Resource_y5d4m"]
 script = ExtResource("2_t8bkg")
-kind = &"limestone"
-purity = 2
-crystal_color = Color(0.8132577, 0.8132577, 0.81325763, 1)
-rock_layer = 86
+Kind = &"limestone"
+Purity = 2
+CrystalColor = Color(0.8132577, 0.8132577, 0.81325763, 1)
+RockLayer = 86
 metadata/_custom_type_script = "uid://b82oexr8mwuyg"
 
 [resource]
 script = ExtResource("3_aeysj")
-name = "Limestone node - Pure"
-is_solid = true
-face_texture_layers = Dictionary[int, int]({
+Name = "Limestone node - Pure"
+IsSolid = true
+FaceTextureLayers = Dictionary[int, int]({
 0: 82,
 1: 82,
 2: 82,
@@ -29,9 +29,9 @@ face_texture_layers = Dictionary[int, int]({
 4: 82,
 5: 82
 })
-drops = Array[ExtResource("1_p27bh")]([SubResource("Resource_2w334")])
-tool_kind = 1
-needs_tool = true
-resource_node = SubResource("Resource_y5d4m")
-is_chunk_meshed = false
+Drops = Array[ExtResource("1_p27bh")]([SubResource("Resource_2w334")])
+ToolKind = 1
+NeedsTool = true
+ResourceNode = SubResource("Resource_y5d4m")
+IsChunkMeshed = false
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

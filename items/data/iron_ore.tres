@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemDefinition" format=4 uid="uid://bbe13nnhn3llp"]
 
 [ext_resource type="Texture2D" uid="uid://dufiksxir8ih2" path="res://items/icons/spritesheet_items.png" id="1_1stxu"]
-[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="1_vgbwb"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/ItemDefinition.cs" id="1_vgbwb"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_kytpj"]
 atlas = ExtResource("1_1stxu")
@@ -40,8 +40,8 @@ _surfaces = [{
 
 [resource]
 script = ExtResource("1_vgbwb")
-id = &"iron_ore"
-display_name = "Iron ore"
-icon = SubResource("AtlasTexture_kytpj")
-mesh = SubResource("ArrayMesh_kutox")
+Id = &"iron_ore"
+DisplayName = "Iron ore"
+Icon = SubResource("AtlasTexture_kytpj")
+Mesh = SubResource("ArrayMesh_kutox")
 metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

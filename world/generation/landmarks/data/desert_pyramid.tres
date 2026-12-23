@@ -1,17 +1,17 @@
 [gd_resource type="Resource" script_class="StepPyramid" format=3]
 
-[ext_resource type="Script" path="res://world/generation/landmarks/kinds/step_pyramid.gd" id="1_landmark"]
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/StepPyramid.cs" id="1_landmark"]
 [ext_resource type="Resource" path="res://blocks/data/limestone_block.tres" id="2_walls"]
 [ext_resource type="Resource" path="res://blocks/data/sand.tres" id="3_worn"]
 
 [resource]
 script = ExtResource("1_landmark")
-walls = ExtResource("2_walls")
-worn_walls = ExtResource("3_worn")
-wear = 0.25
-name = "Desert pyramid"
-biomes = Array[String](["Desert"])
-weight = 4.0
-reach = 12
-max_ground_rise = 5
-is_built_by_people = true
+Walls = ExtResource("2_walls")
+WornWalls = ExtResource("3_worn")
+Wear = 0.25
+Name = "Desert pyramid"
+Biomes = Array[String](["Desert"])
+Weight = 4.0
+Reach = 12
+MaxGroundRise = 5
+IsBuiltByPeople = true

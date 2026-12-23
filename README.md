@@ -23,7 +23,7 @@ The town leads, and exploration and machines serve it. The design, with its pill
 - **Endless chunked world**: 16×16×16 chunks are generated and meshed on worker threads, then streamed in and out around the player (`world/chunks/`: `ChunkMap`, `ChunkStreamer`, `ChunkPresenter`).
 - **Meshing**: one mesh per chunk with hidden-face culling, baked per-vertex ambient occlusion, a block texture array and cross-shaped plants that sway in a wind shader (`world/chunks/meshing/`).
 - **Terrain generation**: noise-based biomes (mountains, hills, plains, desert) with trees and ground plants placed deterministically from the seed (`world/generation/`). Resource nodes have their blocks and models, but only one test node is placed so far.
-- **Player**: first- and third-person cameras, walking, sprinting and flying. Blocks are picked with a DDA voxel raycast (`world/voxel_raycast.gd`).
+- **Player**: first- and third-person cameras, walking, sprinting and flying. Blocks are picked with a DDA voxel raycast (`world/VoxelRaycast.cs`).
 - **Look**: a custom sky shader, a sun and moon driven by the time of day, fog and tonemapping (`world/environment/`).
 - **Saving**: the seed plus only the blocks you changed, saved in per-system sections (`world/save/`).
 - **Items**: data-driven `Resource` definitions, an inventory with a hotbar and a bag, generated item icons and meshes (`items/`).
@@ -31,9 +31,9 @@ The town leads, and exploration and machines serve it. The design, with its pill
 
 ## Running it
 
-1. Install [Godot 4.7](https://godotengine.org/download) (standard build, not .NET).
+1. Install [Godot 4.8, **.NET edition**](https://godotengine.org/download) and the [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 2. Clone the repo and open `project.godot`.
-3. Press **F5**.
+3. Press **F5**. Godot builds the C# code first.
 
 ### Controls
 
@@ -51,20 +51,20 @@ The town leads, and exploration and machines serve it. The design, with its pill
 
 ## Tests
 
-Unit and snapshot tests use [gdUnit4](https://github.com/MikeSchulze/gdUnit4) and sit next to the code they test (`*_test.gd`).
+Unit and snapshot tests use [gdUnit4Net](https://github.com/MikeSchulze/gdUnit4Net) and sit next to the code they test (`*Test.cs`).
 
 ```sh
-make test                      # every suite (headless)
-make test TESTS=res://items    # one folder or file
-make snapshots                 # re-record terrain and mesh snapshot baselines
-make hooks                     # run the tests before every commit
+make test                        # every test (headless)
+make test TESTS=InventoryTest    # one class or test
+make snapshots                   # re-record terrain and mesh snapshot baselines
+make hooks                       # run the tests before every commit
 ```
 
 `dev/run_tests.sh` looks for Godot in `/Applications`. Set `GODOT_BIN` if yours is installed somewhere else.
 
 The snapshot tests save the generated terrain and the chunk meshes for fixed seeds. That's how the refactors of the generator and the mesher were checked to change nothing.
 
-Known issue: `dev/tests/world_race_test.tscn` predates the gdUnit4 migration and currently fails.
+Known issue: `dev/tests/world_race_test.tscn` has one check that fails, as it did before the move to C#.
 
 ## Scripted playtests
 
@@ -73,7 +73,7 @@ Known issue: `dev/tests/world_race_test.tscn` predates the gdUnit4 migration and
 ```sh
 dev/playtest/playtest.sh                        # the example plan
 dev/playtest/playtest.sh my_plan.json           # your own plan
-dev/playtest/playtest.sh --profile              # also the cost of each script function
+dev/playtest/playtest.sh --profile              # also the cost of each GDScript function (C# needs a .NET profiler)
 ```
 
 The plan format is described at the top of the script. A game window opens and captures the mouse until the run ends.

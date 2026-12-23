@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="SunkenTemple" format=3]
 
-[ext_resource type="Script" path="res://world/generation/landmarks/kinds/sunken_temple.gd" id="1_landmark"]
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/SunkenTemple.cs" id="1_landmark"]
 
 [resource]
 script = ExtResource("1_landmark")
-name = "Sunken temple"
-biomes = Array[String](["Plains", "Hills", "Forest", "Jungle", "Desert", "Savanna", "Blossom grove", "Mountains", "High plateau", "Marsh"])
-weight = 0.6
-reach = 11
-clear_radius = 11
+Name = "Sunken temple"
+Biomes = Array[String](["Plains", "Hills", "Forest", "Jungle", "Desert", "Savanna", "Blossom grove", "Mountains", "High plateau", "Marsh"])
+Weight = 0.6
+Reach = 11
+ClearRadius = 11

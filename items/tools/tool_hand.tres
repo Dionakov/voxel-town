@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="ToolStats" format=3 uid="uid://3vjuim03onko"]
 
-[ext_resource type="Script" uid="uid://ch1povtnk1jm0" path="res://items/tools/tool_stats.gd" id="1_m8mop"]
+[ext_resource type="Script" uid="uid://ch1povtnk1jm0" path="res://items/tools/ToolStats.cs" id="1_m8mop"]
 
 [resource]
 script = ExtResource("1_m8mop")
-speed = 1.0
+Speed = 1.0
 metadata/_custom_type_script = "uid://ch1povtnk1jm0"

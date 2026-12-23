@@ -51,9 +51,9 @@ A slice through a finished world:
 see-through are drawn. Most blocks are buried, so most of the work was finding out that there was
 nothing to draw.
 
-`_find_visible_blocks` answers that for a whole column of blocks at once, in two steps.
-`_read_columns` turns each column into one number, where bit `y` is 1 if the block at height `y` is
-opaque. `_remove_buried_blocks` then finds the blocks that are opaque and whose 6 neighbors are too:
+`FindVisibleBlocks` answers that for a whole column of blocks at once, in two steps.
+`ReadColumns` turns each column into one number, where bit `y` is 1 if the block at height `y` is
+opaque. `RemoveBuriedBlocks` then finds the blocks that are opaque and whose 6 neighbors are too:
 
 ```
 around  = left & right & front & back      (4 other columns, same bit)
@@ -76,13 +76,13 @@ Before, each of the 9 chunks in a column worked out the same heights, trees and 
   stand there. It is never changed once built, so several threads can read it safely.
 - **`PlanCache`** keeps the last plans. Two threads may build the same plan at the same time. That
   wastes a little time but gives the same result (rule 1), and is simpler than making one wait.
-- **Placers are split in two.** `plan_…` decides, once per column. `draw` writes blocks, once per chunk.
+- **Placers are split in two.** `plan_…` decides, once per column. `Draw` writes blocks, once per chunk.
 
-The plan also lets `generate` leave early. Above the highest block, the shared `empty_chunk` is
-returned. Below `lowest_non_stone`, the shared `stone_chunk`. Neither needs its blocks filled.
+The plan also lets `Generate` leave early. Above the highest block, the shared `EmptyChunk` is
+returned. Below `LowestNonStone`, the shared `StoneChunk`. Neither needs its blocks filled.
 
 The arrays are flat. For column `x, z` in the chunk, the index is `(x + 1) + (z + 1) * 18`. The
-`+ 1` is the padding. `to_local` and `to_block` go the other way.
+`+ 1` is the padding. `ToLocal` and `ToBlock` go the other way.
 
 
 ## 3. Where biomes are: landform and climate
@@ -98,23 +98,23 @@ in `TerrainShape`:
 `BiomeRegistry.build_grid` fills the grid from the biome files. A biome lists the `climates` it
 claims in its `landform` row. One biome per row claims none: it is the fallback for every free cell.
 
-**Heights blend, biomes don't.** Near a border the heights of both biomes are mixed (`_get_height`
-across landforms, `_get_row_height` across climates), so there is no cliff. `BLEND_START`
-and `BLEND_END` keep the mix narrow, and away from a border only one noise is computed. The blocks can't blend, so
-`_get_biome_id` shifts each column by a tiny random amount (the *jitter*), which mixes the two
+**Heights blend, biomes don't.** Near a border the heights of both biomes are mixed (`GetHeight`
+across landforms, `GetRowHeight` across climates), so there is no cliff. `BlendStart`
+and `BlendEnd` keep the mix narrow, and away from a border only one noise is computed. The blocks can't blend, so
+`GetBiomeId` shifts each column by a tiny random amount (the *jitter*), which mixes the two
 grounds along the line.
 
 **A good start.** Godot's noises are 0 at their origin for every seed, so every world used to start on
-the same border. `_move_to_a_good_start` slides all the noises together to a random place, checks
+the same border. `MoveToAGoodStart` slides all the noises together to a random place, checks
 the center, and tries again until it likes it: open plains around, other biomes within 160 blocks.
 
-**Numbers to play with:** `LANDFORM_JITTER`, `START_VARIETY_RADIUS`, and `frequency` in
+**Numbers to play with:** `LandformJitter`, `StartVarietyRadius`, and `frequency` in
 `biome_noise.tres` and `climate_noise.tres`. Look at the result with `world_tour.sh map`.
 
 
 ## 4. Water, rivers, lakes and ravines
 
-**Water never flows.** It is a block placed by the generator, always up to `WATER_LEVEL` (63). In
+**Water never flows.** It is a block placed by the generator, always up to `WaterLevel` (63). In
 `TerrainGenerator._fill_columns`, a column whose surface is lower gets water on top, and sand or
 clay as its bed. When a block next to water is removed, `World.remove_block` puts water in its place
 instead of air.
@@ -160,7 +160,7 @@ fallen logs are species too: they are placed the same way, and only the drawing 
 first wins: nodes, then trees, then plants. The exception is a trunk, which may replace leaves.
 
 **To add a kind of tree:** copy a file in `features/trees/`, change its blocks, and add it to
-`tree_species` in a biome.
+`TreeSpecies` in a biome.
 
 
 ## 6. Twenty biomes
@@ -170,10 +170,10 @@ Almost everything here is data: one file per biome in `biomes/data/`. The main f
 | Field | Meaning |
 |---|---|
 | `landform`, `climates` | Its cells in the grid (chapter 3) |
-| `height_noise`, `height_curve` | The noise gives a number, the curve turns it into a height. A flat curve gives plains, a steep one gives cliffs |
-| `rise_curve`, `edge_height` | For tall biomes: start low at the border and rise towards the middle |
-| `surface_block`, `below_block`, `shore_block` | What the ground is made of |
-| `tree_density`, `tree_species`, `ground_plants` | What grows there |
+| `HeightNoise`, `HeightCurve` | The noise gives a number, the curve turns it into a height. A flat curve gives plains, a steep one gives cliffs |
+| `RiseCurve`, `EdgeHeight` | For tall biomes: start low at the border and rise towards the middle |
+| `SurfaceBlock`, `BelowBlock`, `ShoreBlock` | What the ground is made of |
+| `TreeDensity`, `TreeSpecies`, `GroundPlants` | What grows there |
 
 Which biome sits where:
 
@@ -191,7 +191,7 @@ the rock by its height, so layers run level through every cliff, and rounds the 
 `VolcanicBiome` replaces the ground with magma where a noise is close to 0: the river trick again.
 
 **Columns come from templates.** A biome builds its possible columns once
-(`_build_column_templates_with`): "surface at 5", "surface at 6" and so on. Filling a chunk copies
+(`BuildColumnTemplatesWith`): "surface at 5", "surface at 6" and so on. Filling a chunk copies
 them, which is much faster than choosing block by block.
 
 **To add a biome:** copy a file, give it a new `id` and `name`, and claim a free or fallback cell. A
@@ -205,21 +205,21 @@ at most.
 
 | Class | Its job |
 |---|---|
-| `Landmark` | One kind. Its file says which biomes it fits and how common it is, `fits` checks the ground, `draw` builds it |
+| `Landmark` | One kind. Its file says which biomes it fits and how common it is, `fits` checks the ground, `Draw` builds it |
 | `LandmarkPlan` | One landmark in the world: a dictionary from position to block |
 | `LandmarkPlacer` | Decides which landmark stands where, and gives each chunk column its blocks |
 | `OldRoadPlacer` | Joins landmarks that people built, when they are less than 280 blocks apart |
 
-**Two steps again.** `_plan_site` finds the spot and the kind, and is cheap. `_plan_landmark` builds
+**Two steps again.** `PlanSite` finds the spot and the kind, and is cheap. `PlanLandmark` builds
 all its blocks, and only runs when a chunk needs them. Roads look at many cells but only need the sites.
 
 **`reach` is a promise.** A landmark may not write farther than that from its center. Chunks farther away
 don't look at it, so a block outside would be missing in some chunks. A test checks every kind.
 
-**`draw` works with offsets** from the center of the landmark at ground level. `put_box` fills a box, with air
-to clear a room. `put_support` goes down to the real ground, so nothing floats on a slope.
+**`Draw` works with offsets** from the center of the landmark at ground level. `PutBox` fills a box, with air
+to clear a room. `PutSupport` goes down to the real ground, so nothing floats on a slope.
 
-**Good first reads:** `stone_circle.gd`, then `ruined_house.gd`, then `broken_bridge.gd`.
+**Good first reads:** `StoneCircle.cs`, then `RuinedHouse.cs`, then `BrokenBridge.cs`.
 
 **To add a landmark:** write a script in `kinds/` that extends `Landmark`, and a file in `data/` that uses
 it. Nothing else needs to change, because the registry loads the folder.
@@ -232,12 +232,12 @@ something new:
 
 | Kind | What to look at |
 |---|---|
-| `lake_landmark.gd` | A base class for what stands on a lake bed: shipwrecks, reefs, sunken temples |
-| `abandoned_mine.gd` | Looks in four directions for a hillside to dig into. `node_anchors` puts an ore node at the end |
-| `ravine_bridge.gd` | `find_center` lets it leave the picked spot: it looks around for a ravine narrow enough to cross |
-| `mountain_stream.gd` | Walks downhill one step at a time to find where the water goes |
-| `sinkhole.gd` | A ledge that winds down along the wall |
-| `step_pyramid.gd` | One script, two landmarks: the jungle temple and the desert pyramid only differ by their file |
+| `LakeLandmark.cs` | A base class for what stands on a lake bed: shipwrecks, reefs, sunken temples |
+| `AbandonedMine.cs` | Looks in four directions for a hillside to dig into. `NodeAnchors` puts an ore node at the end |
+| `RavineBridge.cs` | `FindCenter` lets it leave the picked spot: it looks around for a ravine narrow enough to cross |
+| `MountainStream.cs` | Walks downhill one step at a time to find where the water goes |
+| `Sinkhole.cs` | A ledge that winds down along the wall |
+| `StepPyramid.cs` | One script, two landmarks: the jungle temple and the desert pyramid only differ by their file |
 
 The rest are shapes: read one when you meet it in the game and wonder how it's made.
 
@@ -251,7 +251,7 @@ None of this changes the blocks. `BiomeAir` and `PlaceName`, two nodes in `main.
 player is twice a second:
 
 - **`BiomeAir`** fills the air around the player with the biome's `AirEffect`: snow, petals, embers, dust, fireflies. The particles are made on the graphics card. A collider that sees the ground from above stops them at roofs.
-- It also moves **`DaySky.tint`** slowly to the biome's `sky_tint`. The tint is as bright as the sky was, so nights stay dark.
+- It also moves **`DaySky.Tint`** slowly to the biome's `SkyTint`. The tint is as bright as the sky was, so nights stay dark.
 - **`PlaceName`** shows the name of a landmark the first time, and of a biome after 2 seconds inside, so walking along a border doesn't flash names.
 
 Pictures of everything in the world: [world_generation_ideas.md](../world_generation_ideas.md).

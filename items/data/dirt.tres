@@ -3,7 +3,7 @@
 [ext_resource type="Resource" uid="uid://khueesof7mbl" path="res://blocks/data/dirt.tres" id="1_haixp"]
 [ext_resource type="Texture2D" uid="uid://dix1ne4hbk1oh" path="res://items/icons/block_tiles.png" id="2_atnho"]
 [ext_resource type="Material" uid="uid://dopoj2qdueopk" path="res://world/chunks/chunk_material.tres" id="3_hmtm7"]
-[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="3_mo1g3"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/ItemDefinition.cs" id="3_mo1g3"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1eokp"]
 atlas = ExtResource("2_atnho")
@@ -23,9 +23,9 @@ _surfaces = [{
 
 [resource]
 script = ExtResource("3_mo1g3")
-id = &"dirt"
-display_name = "Dirt"
-icon = SubResource("AtlasTexture_1eokp")
-block = ExtResource("1_haixp")
-mesh = SubResource("ArrayMesh_5hdoo")
+Id = &"dirt"
+DisplayName = "Dirt"
+Icon = SubResource("AtlasTexture_1eokp")
+Block = ExtResource("1_haixp")
+Mesh = SubResource("ArrayMesh_5hdoo")
 metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

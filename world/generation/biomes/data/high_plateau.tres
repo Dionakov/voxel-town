@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="BiomeDefinition" format=3]
 
-[ext_resource type="Script" path="res://world/generation/biomes/biome_definition.gd" id="1_biome_definition"]
+[ext_resource type="Script" path="res://world/generation/biomes/BiomeDefinition.cs" id="1_biome_definition"]
 [ext_resource type="Resource" path="res://blocks/data/grass.tres" id="2_grass"]
 [ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="3_dirt"]
-[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="4_tree_species"]
+[ext_resource type="Script" path="res://world/generation/features/TreeSpecies.cs" id="4_tree_species"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/pine.tres" id="5_pine"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/boulder.tres" id="6_boulder"]
-[ext_resource type="Script" path="res://blocks/block_type.gd" id="7_block_type"]
+[ext_resource type="Script" path="res://blocks/BlockType.cs" id="7_block_type"]
 [ext_resource type="Resource" path="res://blocks/data/tall_grass.tres" id="8_tall_grass"]
 [ext_resource type="Resource" path="res://blocks/data/flower_white.tres" id="9_flower_white"]
 [ext_resource type="Resource" path="res://blocks/data/flower_blue.tres" id="10_flower_blue"]
@@ -27,26 +27,26 @@ fractal_octaves = 2
 
 [resource]
 script = ExtResource("1_biome_definition")
-id = 20
-landform = 0
-climates = Array[int]([1])
-name = "High plateau"
-height_curve = SubResource("Curve_height")
-rise_curve = SubResource("Curve_rise")
-edge_height = 78.0
-surface_block = ExtResource("2_grass")
-below_block = ExtResource("3_dirt")
-below_block_layers = 3
-height_noise = SubResource("FastNoiseLite_height")
-tree_density = 0.12
-tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_pine"), ExtResource("5_pine"), ExtResource("6_boulder")])
-weight_by_node_kind = Dictionary[StringName, int]({
+Id = 20
+Landform = 0
+Climates = Array[int]([1])
+Name = "High plateau"
+HeightCurve = SubResource("Curve_height")
+RiseCurve = SubResource("Curve_rise")
+EdgeHeight = 78.0
+SurfaceBlock = ExtResource("2_grass")
+BelowBlock = ExtResource("3_dirt")
+BelowBlockLayers = 3
+HeightNoise = SubResource("FastNoiseLite_height")
+TreeDensity = 0.12
+TreeSpecies = Array[ExtResource("4_tree_species")]([ExtResource("5_pine"), ExtResource("5_pine"), ExtResource("6_boulder")])
+WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,
 &"limestone": 25
 })
-ground_plants = Dictionary[ExtResource("7_block_type"), float]({
+GroundPlants = Dictionary[ExtResource("7_block_type"), float]({
 ExtResource("8_tall_grass"): 0.25,
 ExtResource("9_flower_white"): 0.03,
 ExtResource("10_flower_blue"): 0.03

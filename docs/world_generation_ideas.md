@@ -14,10 +14,10 @@ What each biome offers and lacks, now and maybe later: [design/biomes.md](design
 
 - A biome: delete its file in `world/generation/biomes/data/`. Plains, hills, mountains or desert take its place.
 - A landmark: delete its file in `world/generation/landmarks/data/`. If a landmark lives only in a biome you drop, delete it too.
-- Mixed borders: set the two `JITTER` numbers in `terrain.gd` to 0.
+- Mixed borders: set the two `Jitter` numbers in `Terrain.cs` to 0.
 - Wild wheat, flower fields: delete their files in `world/generation/features/forage/data/`.
-- Clay: set `CLAY_NOISE_THRESHOLD` in `terrain.gd` to 1.
-- Patches of bare ground: remove `patch_block` from the biomes in `world/generation/biomes/data/`.
+- Clay: set `ClayNoiseThreshold` in `Terrain.cs` to 1.
+- Patches of bare ground: remove `PatchBlock` from the biomes in `world/generation/biomes/data/`.
 - Place names: delete the `PlaceName` node in `main.tscn`.
 - Cactus and dead bushes, the glow of magma: `git revert` their commit.
 - The rest (climate, rivers, lakes, roads): tell Claude, because later ideas were built on top.
@@ -154,7 +154,7 @@ Snow falls in cold biomes, petals under pink trees, leaves in autumn, embers ove
 
 The sky and the distance slowly take a color as you walk into a biome: greenish in the marsh, red over volcanoes, sandy in the desert.
 
-**Opinion:** keep. Cheap, and it changes the mood more than any block. The colors are `sky_tint` in each biome file.
+**Opinion:** keep. Cheap, and it changes the mood more than any block. The colors are `SkyTint` in each biome file.
 
 ![A sky for each biome](images/world_ideas/sky_tint.jpg)
 

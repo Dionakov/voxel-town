@@ -1,0 +1,43 @@
+using Godot;
+
+namespace VoxelTown;
+
+[Tool]
+[GlobalClass]
+public partial class ResourceNodeType : Resource
+{
+    public const double BaseHardness = 4.0;
+
+    [Export]
+    public StringName Kind { get; set; }
+    [Export]
+    public NodePurity Purity { get; set; }
+    [Export]
+    public Color CrystalColor { get; set; }
+    [Export]
+    public int RockLayer { get; set; }
+
+    public double Multiplier()
+    {
+        switch (Purity)
+        {
+            case NodePurity.Impure:
+                return 0.5;
+            case NodePurity.Normal:
+                return 1.0;
+            case NodePurity.Pure:
+                return 2.0;
+        }
+        GD.PrintErr("Unknown purity ", Purity);
+        return 1.0;
+    }
+
+    public double Hardness() => BaseHardness / Multiplier();
+}
+
+public enum NodePurity
+{
+    Impure,
+    Normal,
+    Pure,
+}

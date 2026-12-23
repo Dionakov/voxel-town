@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="VolcanicBiome" format=3]
 
-[ext_resource type="Script" path="res://world/generation/biomes/volcanic_biome.gd" id="1_volcanic_biome"]
+[ext_resource type="Script" path="res://world/generation/biomes/VolcanicBiome.cs" id="1_volcanic_biome"]
 [ext_resource type="Resource" path="res://blocks/data/magma.tres" id="magma"]
 [ext_resource type="Resource" path="res://blocks/data/basalt.tres" id="2_basalt"]
-[ext_resource type="Script" path="res://blocks/block_type.gd" id="3_block_type"]
+[ext_resource type="Script" path="res://blocks/BlockType.cs" id="3_block_type"]
 [ext_resource type="Resource" path="res://blocks/data/dead_bush.tres" id="4_dead_bush"]
 [ext_resource type="Resource" path="res://world/environment/air/embers.tres" id="air"]
 
@@ -28,28 +28,28 @@ fractal_type = 2
 
 [resource]
 script = ExtResource("1_volcanic_biome")
-sky_tint = Color(0.6, 0.32, 0.25, 0.6)
-air_effect = ExtResource("air")
-id = 19
-landform = 0
-climates = Array[int]([3])
-name = "Volcanic land"
-height_curve = SubResource("Curve_height")
-rise_curve = SubResource("Curve_rise")
-edge_height = 80.0
-shore_block = ExtResource("2_basalt")
-surface_block = ExtResource("2_basalt")
-below_block = ExtResource("2_basalt")
-below_block_layers = 4
-height_noise = SubResource("FastNoiseLite_height")
-weight_by_node_kind = Dictionary[StringName, int]({
+SkyTint = Color(0.6, 0.32, 0.25, 0.6)
+AirEffect = ExtResource("air")
+Id = 19
+Landform = 0
+Climates = Array[int]([3])
+Name = "Volcanic land"
+HeightCurve = SubResource("Curve_height")
+RiseCurve = SubResource("Curve_rise")
+EdgeHeight = 80.0
+ShoreBlock = ExtResource("2_basalt")
+SurfaceBlock = ExtResource("2_basalt")
+BelowBlock = ExtResource("2_basalt")
+BelowBlockLayers = 4
+HeightNoise = SubResource("FastNoiseLite_height")
+WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,
 &"limestone": 25
 })
-ground_plants = Dictionary[ExtResource("3_block_type"), float]({
+GroundPlants = Dictionary[ExtResource("3_block_type"), float]({
 ExtResource("4_dead_bush"): 0.01
 })
-magma_block = ExtResource("magma")
-crack_noise = SubResource("FastNoiseLite_crack")
+MagmaBlock = ExtResource("magma")
+CrackNoise = SubResource("FastNoiseLite_crack")

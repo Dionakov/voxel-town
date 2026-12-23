@@ -1,0 +1,164 @@
+using System.Collections.Generic;
+using System;
+using Godot;
+
+namespace VoxelTown;
+
+[GlobalClass]
+public partial class DebugUi : CanvasLayer
+{
+    private int _day = 1;
+    private string _time = "";
+    private int _sunElevation;
+    private int _fps = -1;
+    private string _worstFrameTime = "?";
+    private string _chunkJobs = "?";
+    private string _averageJobDuration = "";
+    private string _selectedItem = "Empty";
+    private string _playerWorldPosition = "";
+    private Vector3I _playerChunkPosition = Vector3I.Zero;
+    private Vector3I _playerLocalPosition = Vector3I.Zero;
+    private string _playerBiome = "Unknown";
+    private string _playerTarget = "None";
+
+    [Export]
+    public Player Player { get; set; }
+    [Export]
+    public World World { get; set; }
+    [Export]
+    public TimeOfDay TimeOfDay { get; set; }
+    [Export]
+    public SunAndMoon SunAndMoon { get; set; }
+
+    /// <summary>Longest frame seen in the current 1-second window, and how much of the window has passed.</summary>
+    private double _worstFrameSecondsInWindow;
+    private double _windowElapsedSeconds;
+
+    public override void _Ready()
+    {
+        World.JobStats += OnWorldJobStats;
+        UpdateText();
+    }
+
+    public override void _Process(double delta)
+    {
+        TrackWorstFrame(delta);
+        if (!Visible)
+            return;
+        _fps = Rounding.RoundToInt(Engine.GetFramesPerSecond());
+        if (TimeOfDay != null)
+        {
+            _time = TimeOfDay.GetFormattedTime();
+        }
+        if (SunAndMoon != null)
+        {
+            _sunElevation = Rounding.RoundToInt(Mathf.RadToDeg(Mathf.Asin(SunAndMoon.GetSunElevation())));
+        }
+        World.QueueStats queueStats = World.GetQueueStats();
+        _chunkJobs = $"{queueStats.Pending} pending, {queueStats.Running} running, {queueStats.WaitingToApply} to apply";
+        _selectedItem = DescribeSelectedItem();
+        UpdateText();
+    }
+
+    /// <summary>FPS is an average and hides a single slow frame; this number shows it.</summary>
+    private void TrackWorstFrame(double delta)
+    {
+        _worstFrameSecondsInWindow = Mathf.Max(_worstFrameSecondsInWindow, delta);
+        _windowElapsedSeconds += delta;
+        if (_windowElapsedSeconds >= 1.0)
+        {
+            _worstFrameTime = $"{(_worstFrameSecondsInWindow * 1000.0):F1}";
+            _worstFrameSecondsInWindow = 0.0;
+            _windowElapsedSeconds = 0.0;
+        }
+    }
+
+    public override void _PhysicsProcess(double _delta)
+    {
+        if (Player != null)
+        {
+            Vector3 worldPos = Player.GlobalPosition;
+            _playerWorldPosition = $"({worldPos.X:F2}, {worldPos.Y:F2}, {worldPos.Z:F2})";
+            _playerLocalPosition = WorldCoords.WorldToLocal(worldPos);
+            _playerChunkPosition = WorldCoords.WorldToChunk(worldPos);
+        }
+    }
+
+    private void UpdateText()
+    {
+        GetNode<Label>("Label").Text = $"""
+            Day {_day}, {_time} (Sun {_sunElevation}°)
+            	FPS: {_fps}
+            	Worst frame (last 1 s): {_worstFrameTime}ms
+            	Chunk jobs: {_chunkJobs}
+            	Job stats (avg duration, measured rate):
+            {_averageJobDuration}
+            	Selected item: {_selectedItem}
+            	World pos: {_playerWorldPosition}
+            	Chunk pos: {_playerChunkPosition}
+            	Local pos: {_playerLocalPosition}
+            	Biome: {_playerBiome}
+            	Target: {_playerTarget}
+            """;
+    }
+
+    public override void _Input(InputEvent @event)
+    {
+        if (@event.IsActionPressed("toggle_debug"))
+        {
+            Visible = !Visible;
+        }
+        else if (@event.IsActionPressed("debug_print_chunks"))
+        {
+            PrintChunkCounts();
+        }
+    }
+
+    /// <summary>Walks every chunk entry, so only on demand (C key).</summary>
+    private void PrintChunkCounts()
+    {
+        World.ChunkCounts counts = World.CountChunks();
+        GD.Print($"Chunk entries: {counts.Entries} (with data: {counts.WithData}, with a node: {counts.WithNode}), per state: {string.Join(", ", counts.CountByState)}");
+        GD.Print($"Jobs: {World.GetQueueStats()}");
+    }
+
+    private string DescribeSelectedItem()
+    {
+        ItemStack selectedStack = Player.Inventory != null ? Player.Inventory.GetSelected() : null;
+        if (selectedStack == null)
+            return "Empty";
+        return $"{selectedStack.Item.DisplayName} x{selectedStack.Count}";
+    }
+
+    public void OnBlockInteractorTargetChanged(VoxelRaycast.Hit target)
+    {
+        if (target.NoHit)
+        {
+            _playerTarget = "None";
+            return;
+        }
+        _playerTarget = $"{BlockRegistry.GetType(World.GetBlock(target.Position)).Name} at {target.Position}, normal {target.Normal}, distance {target.Distance:F2}";
+    }
+
+    private void OnWorldJobStats(Dictionary<ChunkJobType, double> averageDurationUsPerType, Dictionary<ChunkJobType, double> completedPerSecondPerType)
+    {
+        _averageJobDuration = "";
+        foreach (ChunkJobType type in Enum.GetValues<ChunkJobType>())
+        {
+            if (averageDurationUsPerType.ContainsKey(type))
+            {
+                _averageJobDuration += $"\t  {type}: {averageDurationUsPerType[type] / 1000.0:F2}ms, {completedPerSecondPerType[type]:F0}/s\n";
+            }
+        }
+    }
+
+    private void OnPlayerBiomeChanged(BiomeDefinition _old, BiomeDefinition @new)
+    {
+        _playerBiome = @new.Name;
+    }
+
+    private void OnDayChanged(int _old, int @new)
+    {
+        _day = @new;
+    }
+}

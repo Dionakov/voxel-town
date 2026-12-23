@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="BiomeDefinition" format=3]
 
-[ext_resource type="Script" path="res://world/generation/biomes/biome_definition.gd" id="1_biome_definition"]
+[ext_resource type="Script" path="res://world/generation/biomes/BiomeDefinition.cs" id="1_biome_definition"]
 [ext_resource type="Resource" path="res://blocks/data/snowy_dirt.tres" id="2_snowy_dirt"]
 [ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="3_dirt"]
-[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="4_tree_species"]
+[ext_resource type="Script" path="res://world/generation/features/TreeSpecies.cs" id="4_tree_species"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/snowy_pine.tres" id="5_snowy_pine"]
 [ext_resource type="Resource" path="res://world/environment/air/snow.tres" id="air"]
 
@@ -18,21 +18,21 @@ fractal_octaves = 4
 
 [resource]
 script = ExtResource("1_biome_definition")
-sky_tint = Color(0.92, 0.96, 1, 0.5)
-air_effect = ExtResource("air")
-id = 10
-landform = 1
-climates = Array[int]([0])
-name = "Snowy forest"
-height_curve = SubResource("Curve_height")
-surface_block = ExtResource("2_snowy_dirt")
-below_block = ExtResource("3_dirt")
-below_block_layers = 3
-is_frozen = true
-height_noise = SubResource("FastNoiseLite_height")
-tree_density = 0.7
-tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_snowy_pine")])
-weight_by_node_kind = Dictionary[StringName, int]({
+SkyTint = Color(0.92, 0.96, 1, 0.5)
+AirEffect = ExtResource("air")
+Id = 10
+Landform = 1
+Climates = Array[int]([0])
+Name = "Snowy forest"
+HeightCurve = SubResource("Curve_height")
+SurfaceBlock = ExtResource("2_snowy_dirt")
+BelowBlock = ExtResource("3_dirt")
+BelowBlockLayers = 3
+IsFrozen = true
+HeightNoise = SubResource("FastNoiseLite_height")
+TreeDensity = 0.7
+TreeSpecies = Array[ExtResource("4_tree_species")]([ExtResource("5_snowy_pine")])
+WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,

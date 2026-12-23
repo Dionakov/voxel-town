@@ -45,7 +45,7 @@ with no blocks under it (special cases everywhere, avoid).
 
 ### 2. ★ Permanence
 **Proposal:** mining **never removes it**. Nothing can replace it (world, villagers,
-later systems): `set_block` refuses on the anchor and its fillers. Saved edits that
+later systems): `SetBlock` refuses on the anchor and its fillers. Saved edits that
 land on a node's footprint are ignored. You can build around and over it.
 **Alternatives:** removable but regrows.
 **Your call:**

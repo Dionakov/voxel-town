@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="BiomeDefinition" format=3 uid="uid://c16vsluj4m4h1"]
 
 [ext_resource type="Resource" uid="uid://cfh55jess5cad" path="res://blocks/data/sand.tres" id="1_hu2ys"]
-[ext_resource type="Script" uid="uid://r7yhetl2kvkw" path="res://world/generation/biomes/biome_definition.gd" id="2_gjq7k"]
+[ext_resource type="Script" uid="uid://r7yhetl2kvkw" path="res://world/generation/biomes/BiomeDefinition.cs" id="2_gjq7k"]
 
-[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="sp"]
+[ext_resource type="Script" path="res://world/generation/features/TreeSpecies.cs" id="sp"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/cactus.tres" id="cactus"]
-[ext_resource type="Script" path="res://blocks/block_type.gd" id="bt"]
+[ext_resource type="Script" path="res://blocks/BlockType.cs" id="bt"]
 [ext_resource type="Resource" path="res://blocks/data/dead_bush.tres" id="bush"]
 [ext_resource type="Resource" path="res://blocks/data/limestone_block.tres" id="patch"]
 [ext_resource type="Resource" path="res://world/environment/air/dust.tres" id="air"]
@@ -23,25 +23,25 @@ fractal_octaves = 1
 
 [resource]
 script = ExtResource("2_gjq7k")
-sky_tint = Color(1, 0.82, 0.55, 0.45)
-air_effect = ExtResource("air")
-id = 2
-landform = 3
-name = "Desert"
-height_curve = SubResource("Curve_h68sp")
-edge_height = null
-surface_block = ExtResource("1_hu2ys")
-patch_block = ExtResource("patch")
-patch_threshold = 0.45
-below_block = ExtResource("1_hu2ys")
-below_block_layers = 2
-tree_density = 0.12
-tree_species = Array[ExtResource("sp")]([ExtResource("cactus")])
-ground_plants = Dictionary[ExtResource("bt"), float]({
+SkyTint = Color(1, 0.82, 0.55, 0.45)
+AirEffect = ExtResource("air")
+Id = 2
+Landform = 3
+Name = "Desert"
+HeightCurve = SubResource("Curve_h68sp")
+EdgeHeight = null
+SurfaceBlock = ExtResource("1_hu2ys")
+PatchBlock = ExtResource("patch")
+PatchThreshold = 0.45
+BelowBlock = ExtResource("1_hu2ys")
+BelowBlockLayers = 2
+TreeDensity = 0.12
+TreeSpecies = Array[ExtResource("sp")]([ExtResource("cactus")])
+GroundPlants = Dictionary[ExtResource("bt"), float]({
 ExtResource("bush"): 0.012
 })
-height_noise = SubResource("FastNoiseLite_hu2ys")
-weight_by_node_kind = Dictionary[StringName, int]({
+HeightNoise = SubResource("FastNoiseLite_hu2ys")
+WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,

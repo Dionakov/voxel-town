@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://crjdi872j8vlc"]
 
-[ext_resource type="Script" uid="uid://cl1rsllssddu6" path="res://player/cameras/first_person_camera.gd" id="1_hi63x"]
+[ext_resource type="Script" uid="uid://cl1rsllssddu6" path="res://player/cameras/FirstPersonCamera.cs" id="1_hi63x"]
 
 [node name="FirstPersonCamera" type="Node3D" unique_id=1077249198]
 top_level = true

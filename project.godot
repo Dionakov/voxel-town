@@ -82,7 +82,7 @@ Shortcuts/Brush/Cycle_Swatch_Color=Object(Shortcut,"resource_local_to_scene":fal
 
 config/name="voxel-town"
 run/main_scene="uid://f0l4l645pdys"
-config/features=PackedStringArray("4.7", "Forward Plus")
+config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
 [display]
@@ -90,9 +90,13 @@ config/icon="res://icon.svg"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[dotnet]
+
+project/assembly_name="VoxelTown"
+
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/godot_vim/plugin.cfg", "res://addons/terminal/plugin.cfg", "res://addons/ziva_installer/plugin.cfg")
+enabled=PackedStringArray("res://addons/godot_vim/plugin.cfg", "res://addons/terminal/plugin.cfg", "res://addons/ziva_installer/plugin.cfg")
 
 [input]
 

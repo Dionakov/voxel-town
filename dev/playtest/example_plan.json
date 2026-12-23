@@ -2,7 +2,7 @@
 	"scene": "res://main.tscn",
 	"duration_ms": 5000,
 	"vsync": false,
-	"properties": {"new_world_seed": 3293283},
+	"properties": {"NewWorldSeed": 3293283},
 	"inputs": [
 		{"at_ms": 300, "click": [576, 324]},
 		{"at_ms": 500, "action": "toggle_debug"},

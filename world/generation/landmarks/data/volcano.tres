@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="Volcano" format=3]
 
-[ext_resource type="Script" path="res://world/generation/landmarks/kinds/volcano.gd" id="1_landmark"]
+[ext_resource type="Script" path="res://world/generation/landmarks/kinds/Volcano.cs" id="1_landmark"]
 
 [resource]
 script = ExtResource("1_landmark")
-name = "Volcano"
-weight = 12.0
-biomes = Array[String](["Volcanic land"])
-reach = 22
-max_ground_rise = 22
+Name = "Volcano"
+Weight = 12.0
+Biomes = Array[String](["Volcanic land"])
+Reach = 22
+MaxGroundRise = 22

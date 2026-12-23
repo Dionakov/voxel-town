@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cdc8cleetxldn"]
 
-[ext_resource type="Script" uid="uid://dmd2nskohu6a" path="res://ui/screens/bag_screen.gd" id="1_lye3b"]
+[ext_resource type="Script" uid="uid://dmd2nskohu6a" path="res://ui/screens/BagScreen.cs" id="1_lye3b"]
 [ext_resource type="Texture2D" uid="uid://dix1ne4hbk1oh" path="res://items/icons/block_tiles.png" id="2_2kuwv"]
 [ext_resource type="LabelSettings" uid="uid://sfxa4ep1rywi" path="res://ui/theme/stack_label_settings.tres" id="3_h8a8g"]
 

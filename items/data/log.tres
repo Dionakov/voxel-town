@@ -2,7 +2,7 @@
 
 [ext_resource type="Resource" uid="uid://bolff1tgaly5u" path="res://blocks/data/log.tres" id="1_8s88a"]
 [ext_resource type="Texture2D" uid="uid://dix1ne4hbk1oh" path="res://items/icons/block_tiles.png" id="2_jowv0"]
-[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="3_00knc"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/ItemDefinition.cs" id="3_00knc"]
 [ext_resource type="Material" uid="uid://dopoj2qdueopk" path="res://world/chunks/chunk_material.tres" id="3_jowv0"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1eokp"]
@@ -23,9 +23,9 @@ _surfaces = [{
 
 [resource]
 script = ExtResource("3_00knc")
-id = &"log"
-display_name = "Log"
-icon = SubResource("AtlasTexture_1eokp")
-block = ExtResource("1_8s88a")
-mesh = SubResource("ArrayMesh_kao4b")
+Id = &"log"
+DisplayName = "Log"
+Icon = SubResource("AtlasTexture_1eokp")
+Block = ExtResource("1_8s88a")
+Mesh = SubResource("ArrayMesh_kao4b")
 metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

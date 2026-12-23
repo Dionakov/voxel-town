@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemDefinition" format=4 uid="uid://c3ih448uwq22o"]
 
-[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="1_ibxla"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/ItemDefinition.cs" id="1_ibxla"]
 [ext_resource type="Resource" uid="uid://bdsi6b0jhriul" path="res://blocks/data/stone.tres" id="1_ssk1t"]
 [ext_resource type="Texture2D" uid="uid://dix1ne4hbk1oh" path="res://items/icons/block_tiles.png" id="2_7pa6j"]
 [ext_resource type="Material" uid="uid://dopoj2qdueopk" path="res://world/chunks/chunk_material.tres" id="3_b21ia"]
@@ -23,9 +23,9 @@ _surfaces = [{
 
 [resource]
 script = ExtResource("1_ibxla")
-id = &"stone"
-display_name = "Stone"
-icon = SubResource("AtlasTexture_1eokp")
-block = ExtResource("1_ssk1t")
-mesh = SubResource("ArrayMesh_wcd5k")
+Id = &"stone"
+DisplayName = "Stone"
+Icon = SubResource("AtlasTexture_1eokp")
+Block = ExtResource("1_ssk1t")
+Mesh = SubResource("ArrayMesh_wcd5k")
 metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

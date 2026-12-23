@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="BlockType" format=3 uid="uid://dqpgvty0fha1"]
 
-[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/drop.gd" id="1_sh8qi"]
-[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/block_type.gd" id="2_cvj4w"]
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_sh8qi"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_cvj4w"]
 
 [resource]
 script = ExtResource("2_cvj4w")
-name = "Resource node"
-is_solid = true
-is_chunk_meshed = false
+Name = "Resource node"
+IsSolid = true
+IsChunkMeshed = false
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

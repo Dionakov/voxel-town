@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="BiomeDefinition" format=3]
 
-[ext_resource type="Script" path="res://world/generation/biomes/biome_definition.gd" id="1_biome_definition"]
+[ext_resource type="Script" path="res://world/generation/biomes/BiomeDefinition.cs" id="1_biome_definition"]
 [ext_resource type="Resource" path="res://blocks/data/grass.tres" id="2_grass"]
 [ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="3_dirt"]
-[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="4_tree_species"]
+[ext_resource type="Script" path="res://world/generation/features/TreeSpecies.cs" id="4_tree_species"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/oak.tres" id="5_oak"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/birch.tres" id="6_birch"]
-[ext_resource type="Script" path="res://blocks/block_type.gd" id="7_block_type"]
+[ext_resource type="Script" path="res://blocks/BlockType.cs" id="7_block_type"]
 [ext_resource type="Resource" path="res://blocks/data/tall_grass.tres" id="8_tall_grass"]
 [ext_resource type="Resource" path="res://blocks/data/mushroom_brown.tres" id="9_mushroom_brown"]
 [ext_resource type="Resource" path="res://blocks/data/mushroom_red.tres" id="10_mushroom_red"]
@@ -25,27 +25,27 @@ fractal_octaves = 4
 
 [resource]
 script = ExtResource("1_biome_definition")
-air_effect = ExtResource("air")
-id = 4
-landform = 3
-climates = Array[int]([2])
-name = "Forest"
-height_curve = SubResource("Curve_height")
-surface_block = ExtResource("2_grass")
-patch_block = ExtResource("patch")
-patch_threshold = 0.3
-below_block = ExtResource("3_dirt")
-below_block_layers = 3
-height_noise = SubResource("FastNoiseLite_height")
-tree_density = 0.95
-tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_oak"), ExtResource("5_oak"), ExtResource("6_birch"), ExtResource("5_oak"), ExtResource("5_oak"), ExtResource("6_birch"), ExtResource("add_fallen_log")])
-weight_by_node_kind = Dictionary[StringName, int]({
+AirEffect = ExtResource("air")
+Id = 4
+Landform = 3
+Climates = Array[int]([2])
+Name = "Forest"
+HeightCurve = SubResource("Curve_height")
+SurfaceBlock = ExtResource("2_grass")
+PatchBlock = ExtResource("patch")
+PatchThreshold = 0.3
+BelowBlock = ExtResource("3_dirt")
+BelowBlockLayers = 3
+HeightNoise = SubResource("FastNoiseLite_height")
+TreeDensity = 0.95
+TreeSpecies = Array[ExtResource("4_tree_species")]([ExtResource("5_oak"), ExtResource("5_oak"), ExtResource("6_birch"), ExtResource("5_oak"), ExtResource("5_oak"), ExtResource("6_birch"), ExtResource("add_fallen_log")])
+WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,
 &"limestone": 25
 })
-ground_plants = Dictionary[ExtResource("7_block_type"), float]({
+GroundPlants = Dictionary[ExtResource("7_block_type"), float]({
 ExtResource("8_tall_grass"): 0.12,
 ExtResource("9_mushroom_brown"): 0.006,
 ExtResource("10_mushroom_red"): 0.004

@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="ItemDefinition" format=4 uid="uid://cdcv5g6v7c4bk"]
 
 [ext_resource type="Texture2D" uid="uid://dufiksxir8ih2" path="res://items/icons/spritesheet_items.png" id="1_ya7kt"]
-[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/item_definition.gd" id="2_votxw"]
-[ext_resource type="Script" uid="uid://ch1povtnk1jm0" path="res://items/tools/tool_stats.gd" id="3_2i5xd"]
+[ext_resource type="Script" uid="uid://bf30yfpvxtmvq" path="res://items/ItemDefinition.cs" id="2_votxw"]
+[ext_resource type="Script" uid="uid://ch1povtnk1jm0" path="res://items/tools/ToolStats.cs" id="3_2i5xd"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bvdrt"]
 atlas = ExtResource("1_ya7kt")
@@ -41,16 +41,16 @@ _surfaces = [{
 
 [sub_resource type="Resource" id="Resource_xwn6i"]
 script = ExtResource("3_2i5xd")
-kind = 1
-speed = 4.0
+Kind = 1
+Speed = 4.0
 metadata/_custom_type_script = "uid://ch1povtnk1jm0"
 
 [resource]
 script = ExtResource("2_votxw")
-id = &"steel_pickaxe"
-display_name = "Steel Pickaxe"
-icon = SubResource("AtlasTexture_bvdrt")
-max_stack = 1
-tool = SubResource("Resource_xwn6i")
-mesh = SubResource("ArrayMesh_p5kqe")
+Id = &"steel_pickaxe"
+DisplayName = "Steel Pickaxe"
+Icon = SubResource("AtlasTexture_bvdrt")
+MaxStack = 1
+Tool = SubResource("Resource_xwn6i")
+Mesh = SubResource("ArrayMesh_p5kqe")
 metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

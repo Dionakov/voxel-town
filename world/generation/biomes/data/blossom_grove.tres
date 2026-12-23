@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="BiomeDefinition" format=3]
 
-[ext_resource type="Script" path="res://world/generation/biomes/biome_definition.gd" id="1_biome_definition"]
+[ext_resource type="Script" path="res://world/generation/biomes/BiomeDefinition.cs" id="1_biome_definition"]
 [ext_resource type="Resource" path="res://blocks/data/grass.tres" id="2_grass"]
 [ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="3_dirt"]
-[ext_resource type="Script" path="res://world/generation/features/tree_species.gd" id="4_tree_species"]
+[ext_resource type="Script" path="res://world/generation/features/TreeSpecies.cs" id="4_tree_species"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/blossom.tres" id="5_blossom"]
-[ext_resource type="Script" path="res://blocks/block_type.gd" id="6_block_type"]
+[ext_resource type="Script" path="res://blocks/BlockType.cs" id="6_block_type"]
 [ext_resource type="Resource" path="res://blocks/data/tall_grass.tres" id="7_tall_grass"]
 [ext_resource type="Resource" path="res://blocks/data/flower_white.tres" id="8_flower_white"]
 [ext_resource type="Resource" path="res://blocks/data/flower_red.tres" id="9_flower_red"]
@@ -22,26 +22,26 @@ fractal_octaves = 4
 
 [resource]
 script = ExtResource("1_biome_definition")
-sky_tint = Color(1, 0.76, 0.88, 0.35)
-air_effect = ExtResource("air")
-id = 17
-landform = 2
-climates = Array[int]([3])
-name = "Blossom grove"
-height_curve = SubResource("Curve_height")
-surface_block = ExtResource("2_grass")
-below_block = ExtResource("3_dirt")
-below_block_layers = 3
-height_noise = SubResource("FastNoiseLite_height")
-tree_density = 0.38
-tree_species = Array[ExtResource("4_tree_species")]([ExtResource("5_blossom")])
-weight_by_node_kind = Dictionary[StringName, int]({
+SkyTint = Color(1, 0.76, 0.88, 0.35)
+AirEffect = ExtResource("air")
+Id = 17
+Landform = 2
+Climates = Array[int]([3])
+Name = "Blossom grove"
+HeightCurve = SubResource("Curve_height")
+SurfaceBlock = ExtResource("2_grass")
+BelowBlock = ExtResource("3_dirt")
+BelowBlockLayers = 3
+HeightNoise = SubResource("FastNoiseLite_height")
+TreeDensity = 0.38
+TreeSpecies = Array[ExtResource("4_tree_species")]([ExtResource("5_blossom")])
+WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,
 &"limestone": 25
 })
-ground_plants = Dictionary[ExtResource("6_block_type"), float]({
+GroundPlants = Dictionary[ExtResource("6_block_type"), float]({
 ExtResource("7_tall_grass"): 0.12,
 ExtResource("8_flower_white"): 0.04,
 ExtResource("9_flower_red"): 0.015
