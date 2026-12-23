@@ -32,6 +32,9 @@ public sealed class WorldEdits
     /// <summary>By chunk position.</summary>
     public IReadOnlyDictionary<Vector3I, ChunkEdits> Chunks => _chunks;
 
+    public bool Contains(Vector3I blockPosition) =>
+        _chunks.TryGetValue(WorldCoords.BlockToChunk(blockPosition), out ChunkEdits? edits) && edits.Blocks.ContainsKey(WorldCoords.BlockToLocal(blockPosition));
+
     public WorldEdits With(Vector3I chunkPosition, Vector3I localPosition, BlockId blockId) =>
         new(_chunks.SetItem(chunkPosition, _chunks.GetValueOrDefault(chunkPosition, ChunkEdits.None).With(localPosition, blockId)));
 

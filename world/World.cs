@@ -159,6 +159,8 @@ public partial class World : Node3D, IBlockSpace
 
     public bool IsLoaded(Vector3I blockPosition) => _map.IsLoaded(blockPosition);
 
+    public bool IsEdited(Vector3I blockPosition) => _map.Edits.Contains(blockPosition);
+
     /// <summary>Returns air outside the loaded chunks.</summary>
     public BlockId GetBlock(Vector3I blockPosition) => _map.GetBlock(blockPosition);
 

@@ -110,6 +110,8 @@ public partial class BlockType : Resource
     [Export]
     public bool IsReplaceable { get; set; }
 
+    public bool IsTreePart => IsTrunk || TreeLoot != null;
+
     public double GetHardness() => ResourceNode != null ? ResourceNode.Hardness() : Hardness;
 }
 

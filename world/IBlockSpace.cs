@@ -17,6 +17,9 @@ public interface IBlockSpace
 
     bool IsLoaded(Vector3I blockPosition);
 
+    /// <summary>Somebody dug or built there, or something grew: it isn't what the terrain generator made.</summary>
+    bool IsEdited(Vector3I blockPosition);
+
     /// <summary>The positions of some kinds of blocks in one chunk. None if it isn't loaded.</summary>
     IReadOnlyList<Vector3I> ListBlocks(Vector3I chunkPosition, IReadOnlySet<BlockId> wanted);
 }

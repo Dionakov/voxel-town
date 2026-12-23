@@ -11,6 +11,7 @@ public class BlockSketch : IBlockSpace
     public event Action<Vector3I>? BlockChanged;
 
     private readonly Dictionary<Vector3I, BlockId> _blocks = [];
+    private readonly HashSet<Vector3I> _natural = [];
 
     public bool IsEverythingLoaded { get; set; } = true;
 
@@ -21,6 +22,7 @@ public class BlockSketch : IBlockSpace
     public bool SetBlock(Vector3I blockPosition, BlockId blockId)
     {
         _blocks[blockPosition] = blockId;
+        _natural.Remove(blockPosition);
         BlockChanged?.Invoke(blockPosition);
         return true;
     }
@@ -34,6 +36,13 @@ public class BlockSketch : IBlockSpace
         {
             Set(cell, key);
         }
+    }
+
+    /// <summary>Like Fill(), but as if the terrain generator had made it.</summary>
+    public void FillNaturally(Vector3I first, Vector3I last, string key)
+    {
+        Fill(first, last, key);
+        _natural.UnionWith(ListBox(first, last));
     }
 
     /// <summary>A valid home of planks, 3 blocks wide inside, with its door towards -z.</summary>
@@ -52,6 +61,8 @@ public class BlockSketch : IBlockSpace
     public bool RemoveBlock(Vector3I blockPosition) => SetBlock(blockPosition, BlockId.Air);
 
     public bool IsLoaded(Vector3I blockPosition) => IsEverythingLoaded;
+
+    public bool IsEdited(Vector3I blockPosition) => _blocks.ContainsKey(blockPosition) && !_natural.Contains(blockPosition);
 
     public IReadOnlyList<Vector3I> ListBlocks(Vector3I chunkPosition, IReadOnlySet<BlockId> wanted) => _blocks
         .Where(entry => wanted.Contains(entry.Value) && WorldCoords.BlockToChunk(entry.Key) == chunkPosition)
