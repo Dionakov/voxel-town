@@ -49,13 +49,13 @@ public partial class StepPyramid : Landmark
         int halfBase = StepCount * 2;
         plan.PutBox(new Vector3I(-halfBase, 0, 0), new Vector3I(halfBase, 2, 0), BlockRegistry.AirId);
         plan.PutBox(new Vector3I(0, 0, -halfBase), new Vector3I(0, 2, halfBase), BlockRegistry.AirId);
-        plan.Put(Vector3I.Zero, Walls.GetId());
-        plan.Put(Vector3I.Up, Crystal.GetId());
+        plan.Put(Vector3I.Zero, Walls.Id);
+        plan.Put(Vector3I.Up, Crystal.Id);
         foreach (Vector2I corner in new Vector2I[] { new Vector2I(-1, -1), new Vector2I(1, -1), new Vector2I(-1, 1), new Vector2I(1, 1) })
         {
-            plan.Put(new Vector3I(corner.X * RoomHalf, RoomHeight - 1, corner.Y * RoomHalf), Crystal.GetId());
+            plan.Put(new Vector3I(corner.X * RoomHalf, RoomHeight - 1, corner.Y * RoomHalf), Crystal.Id);
         }
     }
 
-    private int PickWall(RandomNumberGenerator rng) => (rng.Randf() < Wear ? WornWalls : Walls).GetId();
+    private int PickWall(RandomNumberGenerator rng) => (rng.Randf() < Wear ? WornWalls : Walls).Id;
 }

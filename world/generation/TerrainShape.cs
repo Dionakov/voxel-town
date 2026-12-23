@@ -24,20 +24,22 @@ public class TerrainShape
     private FastNoiseLite _climateNoise;
     /// <summary>Indexed by biome id.</summary>
     private FastNoiseLite[] _heightNoises = [];
-    private int[] _biomeIdsByCell = [];
+    private readonly int _biomeCount;
+    private BiomeDefinition[] _biomesByCell = [];
     private RiverCarver _rivers;
     private LakeCarver _lakes;
     private RavineCarver _ravines;
 
-    public TerrainShape(int noiseSeed)
+    public TerrainShape(int noiseSeed, BiomeCatalog biomes)
     {
-        _biomeIdsByCell = BiomeRegistry.BuildGrid(Terrain.LandformCount, Terrain.ClimateCount);
+        _biomeCount = biomes.All.Count;
+        _biomesByCell = biomes.BuildGrid(Terrain.LandformCount, Terrain.ClimateCount);
         _landformNoise = (FastNoiseLite)(GD.Load<Resource>("res://world/generation/biome_noise.tres") as FastNoiseLite).Duplicate();
         _landformNoise.Seed = noiseSeed;
         _climateNoise = (FastNoiseLite)(GD.Load<Resource>("res://world/generation/climate_noise.tres") as FastNoiseLite).Duplicate();
         _climateNoise.Seed = noiseSeed - 1;
-        _heightNoises = new FastNoiseLite[BiomeRegistry.Biomes[^1].Id + 1];
-        foreach (BiomeDefinition biome in BiomeRegistry.Biomes)
+        _heightNoises = new FastNoiseLite[biomes.All[^1].Id + 1];
+        foreach (BiomeDefinition biome in biomes.All)
         {
             FastNoiseLite heightNoise = (FastNoiseLite)biome.HeightNoise.Duplicate();
             heightNoise.Seed = noiseSeed + 1 + biome.Id;
@@ -49,21 +51,23 @@ public class TerrainShape
         MoveToAGoodStart(noiseSeed);
     }
 
-    /// <summary>x: the surface height, y: the biome id. Both at once, because they share the slow noises.</summary>
-    public Vector2I Sample(int blockX, int blockZ)
+    public readonly record struct Column(int SurfaceHeight, BiomeDefinition Biome);
+
+    /// <summary>The height and the biome at once, because they share the slow noises.</summary>
+    public Column Sample(int blockX, int blockZ)
     {
         double landform = GetLandform(blockX, blockZ);
         double climate = GetClimate(blockX, blockZ);
         double height = _rivers.Carve(GetHeight(landform, climate, blockX, blockZ), blockX, blockZ);
         height = _lakes.Carve(height, blockX, blockZ);
         height = _ravines.Carve(height, blockX, blockZ);
-        return new Vector2I(Rounding.RoundToInt(height), GetBiomeId(landform, climate, blockX, blockZ));
+        return new Column(Rounding.RoundToInt(height), GetBiome(landform, climate, blockX, blockZ));
     }
 
     public BiomeDefinition GetBiome(int blockX, int blockZ) =>
-        BiomeRegistry.GetBiome(GetBiomeId(GetLandform(blockX, blockZ), GetClimate(blockX, blockZ), blockX, blockZ));
+        GetBiome(GetLandform(blockX, blockZ), GetClimate(blockX, blockZ), blockX, blockZ);
 
-    public int GetSurfaceHeight(int blockX, int blockZ) => Sample(blockX, blockZ).X;
+    public int GetSurfaceHeight(int blockX, int blockZ) => Sample(blockX, blockZ).SurfaceHeight;
 
     /// <summary>Cheap: skips the height of the ground, so some low ground passes for a ravine.</summary>
     public bool IsInRavine(int blockX, int blockZ) => _ravines.IsOpenAt(blockX, blockZ);
@@ -85,14 +89,14 @@ public class TerrainShape
     /// The biome of the nearest cell. The jitter moves each column a little, at random and always the
     /// same way, so that near a border some columns fall on the other side.
     /// </summary>
-    private int GetBiomeId(double landform, double climate, int blockX, int blockZ)
+    private BiomeDefinition GetBiome(double landform, double climate, int blockX, int blockZ)
     {
         long columnHash = (uint)GD.Hash(new Vector2I(blockX, blockZ));
         double landformJitter = (HashRandom.GetByteFraction(columnHash, 0) - 0.5) * Terrain.LandformJitter;
         double climateJitter = (HashRandom.GetByteFraction(columnHash, 1) - 0.5) * Terrain.ClimateJitter;
         int row = Mathf.Clamp(Rounding.RoundToInt(landform + landformJitter), 0, Terrain.LandformCount - 1);
-        int column = Mathf.Clamp(Rounding.RoundToInt(climate + climateJitter), 0, Terrain.ClimateCount - 1);
-        return _biomeIdsByCell[row * Terrain.ClimateCount + column];
+        int cellColumn = Mathf.Clamp(Rounding.RoundToInt(climate + climateJitter), 0, Terrain.ClimateCount - 1);
+        return _biomesByCell[row * Terrain.ClimateCount + cellColumn];
     }
 
     /// <summary>Blends the biomes of the 4 cells around, sharply: far from a border only one counts.</summary>
@@ -108,18 +112,18 @@ public class TerrainShape
 
     private double GetRowHeight(int row, double landform, double climate, int blockX, int blockZ)
     {
-        int colderId = _biomeIdsByCell[row * Terrain.ClimateCount + Mathf.FloorToInt(climate)];
-        int warmerId = _biomeIdsByCell[row * Terrain.ClimateCount + Mathf.CeilToInt(climate)];
+        BiomeDefinition colder = _biomesByCell[row * Terrain.ClimateCount + Mathf.FloorToInt(climate)];
+        BiomeDefinition warmer = _biomesByCell[row * Terrain.ClimateCount + Mathf.CeilToInt(climate)];
         double weight = Mathf.SmoothStep(Terrain.BlendStart, Terrain.BlendEnd, climate - Mathf.Floor(climate));
-        if (weight == 0.0 || colderId == warmerId)
-            return GetBiomeHeight(colderId, landform, blockX, blockZ);
+        if (weight == 0.0 || colder == warmer)
+            return GetBiomeHeight(colder, landform, blockX, blockZ);
         if (weight == 1.0)
-            return GetBiomeHeight(warmerId, landform, blockX, blockZ);
-        return Mathf.Lerp(GetBiomeHeight(colderId, landform, blockX, blockZ), GetBiomeHeight(warmerId, landform, blockX, blockZ), weight);
+            return GetBiomeHeight(warmer, landform, blockX, blockZ);
+        return Mathf.Lerp(GetBiomeHeight(colder, landform, blockX, blockZ), GetBiomeHeight(warmer, landform, blockX, blockZ), weight);
     }
 
-    private double GetBiomeHeight(int biomeId, double landform, int blockX, int blockZ) =>
-        BiomeRegistry.GetBiome(biomeId).GetHeight(_heightNoises[biomeId].GetNoise2D(blockX, blockZ), landform);
+    private double GetBiomeHeight(BiomeDefinition biome, double landform, int blockX, int blockZ) =>
+        biome.GetHeight(_heightNoises[biome.Id].GetNoise2D(blockX, blockZ), landform);
 
     /// <summary>
     /// Noises are 0 at their origin for every seed, so every world used to start on the same border
@@ -168,7 +172,7 @@ public class TerrainShape
             nearbyBiomes[GetBiome(far.X, far.Y)] = true;
         }
         bool hasWoodNearby = nearbyBiomes.Keys.Any(biome => biome.TreeDensity >= Terrain.WoodedTreeDensity);
-        bool hasVarietyNearby = nearbyBiomes.Count >= Mathf.Min(Terrain.MinBiomesNearStart, BiomeRegistry.Biomes.Count);
+        bool hasVarietyNearby = nearbyBiomes.Count >= Mathf.Min(Terrain.MinBiomesNearStart, _biomeCount);
         return hasWoodNearby && hasVarietyNearby;
     }
 

@@ -51,10 +51,10 @@ public partial class AbandonedMine : Landmark
                 if (Mathf.Abs(side) < 2)
                 {
                     plan.PutBox(spot, spot + Vector3I.Up * 2, BlockRegistry.AirId);
-                    plan.Put(spot + Vector3I.Down, Rubble.GetId());
+                    plan.Put(spot + Vector3I.Down, Rubble.Id);
                     if (Mathf.Abs(side) == 1 && rng.Randf() < RubbleChance)
                     {
-                        plan.Put(spot, Rubble.GetId());
+                        plan.Put(spot, Rubble.Id);
                     }
                 }
                 else if (hasFrame)
@@ -64,7 +64,7 @@ public partial class AbandonedMine : Landmark
                 }
                 if (hasFrame)
                 {
-                    plan.Put(spot + Vector3I.Up * 3, Planks.GetId());
+                    plan.Put(spot + Vector3I.Up * 3, Planks.Id);
                 }
             }
         }
@@ -80,7 +80,7 @@ public partial class AbandonedMine : Landmark
             {
                 Vector3I spot = ToOffset(direction, distance, side, floorY);
                 plan.PutBox(spot, spot + Vector3I.Up * (RoomHeight - 1), BlockRegistry.AirId);
-                plan.Put(spot + Vector3I.Down, Rubble.GetId());
+                plan.Put(spot + Vector3I.Down, Rubble.Id);
                 bool isCorner = Mathf.Abs(side) == RoomHalfWidth && (distance == GalleryLength || distance == Reach - 1);
                 if (isCorner)
                 {
@@ -88,7 +88,7 @@ public partial class AbandonedMine : Landmark
                 }
                 else if (Mathf.Abs(side) == RoomHalfWidth && rng.Randf() < RubbleChance)
                 {
-                    plan.Put(spot, Rubble.GetId());
+                    plan.Put(spot, Rubble.Id);
                 }
             }
         }

@@ -20,17 +20,19 @@ public class LandmarkPlacer
     private int _seed;
     private TerrainShape _shape;
     private NodePlacer _nodes;
+    private readonly IReadOnlyList<Landmark> _landmarks;
     /// <summary>Where each landmark stands, without its blocks: cheap, for whoever needs many cells.</summary>
     private readonly PlanCache<LandmarkPlan> _sites;
     private readonly PlanCache<LandmarkPlan> _plans;
 
-    public LandmarkPlacer(int noiseSeed, TerrainShape shape, NodePlacer nodes)
+    public LandmarkPlacer(int noiseSeed, TerrainShape shape, NodePlacer nodes, IReadOnlyList<Landmark> landmarks)
     {
         _sites = new PlanCache<LandmarkPlan>(512, PlanSite);
         _plans = new PlanCache<LandmarkPlan>(64, PlanLandmark);
         _seed = noiseSeed;
         _shape = shape;
         _nodes = nodes;
+        _landmarks = landmarks;
     }
 
     /// <summary>
@@ -179,7 +181,7 @@ public class LandmarkPlacer
 
     private Landmark PickLandmarkOrNull(string biomeName, bool isInWater, double roll)
     {
-        List<Landmark> fitting = LandmarkRegistry.Landmarks.Where(landmark => landmark.StandsInWater() == isInWater && landmark.Biomes.Contains(biomeName)).ToList();
+        List<Landmark> fitting = _landmarks.Where(landmark => landmark.StandsInWater() == isInWater && landmark.Biomes.Contains(biomeName)).ToList();
         if (fitting.Count == 0)
             return null;
         float[] weights = fitting.Select(landmark => (float)landmark.Weight).ToArray();

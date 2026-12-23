@@ -54,9 +54,10 @@ public partial class BagScreen : Control
 
     private void FillForEditor()
     {
-        Inventory inventory = new();
-        inventory.Add(ItemRegistry.GetItem("stone"), 57);
-        inventory.Add(ItemRegistry.GetItem("dirt"), 999);
+        ItemCatalog items = ItemCatalog.Load();
+        Inventory inventory = new(items);
+        inventory.Add(items.Find("stone"), 57);
+        inventory.Add(items.Find("dirt"), 999);
         Bind(inventory);
     }
 

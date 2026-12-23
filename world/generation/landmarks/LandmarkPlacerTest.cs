@@ -55,7 +55,7 @@ public partial class LandmarkPlacerTest
                 found[plan.Landmark.Name] = true;
             }
         }
-        foreach (Landmark landmark in LandmarkRegistry.Landmarks)
+        foreach (Landmark landmark in TestContent.World.Landmarks)
         {
             AssertThat(found.ContainsKey(landmark.Name)).AppendFailureMessage(landmark.Name).IsTrue();
         }
@@ -64,8 +64,8 @@ public partial class LandmarkPlacerTest
     [TestCase]
     public void LandmarksNameRealBiomes()
     {
-        List<string> names = BiomeRegistry.Biomes.Select(biome => biome.Name).ToList();
-        foreach (Landmark landmark in LandmarkRegistry.Landmarks)
+        List<string> names = TestContent.World.Biomes.All.Select(biome => biome.Name).ToList();
+        foreach (Landmark landmark in TestContent.World.Landmarks)
         {
             AssertThat(landmark.Biomes.Any(biomeName => names.Contains(biomeName)))
                 .AppendFailureMessage(landmark.Name).IsTrue();
@@ -74,8 +74,8 @@ public partial class LandmarkPlacerTest
 
     private List<LandmarkPlan> FindLandmarks(int noiseSeed)
     {
-        TerrainShape shape = new(noiseSeed);
-        LandmarkPlacer placer = new(noiseSeed, shape, new(noiseSeed, shape));
+        TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
+        LandmarkPlacer placer = new(noiseSeed, shape, new(noiseSeed, shape), TestContent.World.Landmarks);
         List<LandmarkPlan> landmarks = [];
         for (int cellZ = -CellsAround; cellZ < CellsAround + 1; cellZ++)
         {
@@ -94,7 +94,7 @@ public partial class LandmarkPlacerTest
     [TestCase]
     public void TheOreOfALandmarkIsWholeInTheWorld()
     {
-        TerrainGenerator generator = new(42);
+        TerrainGenerator generator = new(42, TestContent.World);
         int anchorCount = 0;
         foreach (LandmarkPlan plan in FindLandmarks(42))
         {
@@ -116,8 +116,8 @@ public partial class LandmarkPlacerTest
     [TestCase]
     public void ALandmarkIsFoundFromItsCenterToItsReach()
     {
-        TerrainShape shape = new(42);
-        LandmarkPlacer placer = new(42, shape, new(42, shape));
+        TerrainShape shape = new(42, TestContent.World.Biomes);
+        LandmarkPlacer placer = new(42, shape, new(42, shape), TestContent.World.Landmarks);
         foreach (LandmarkPlan plan in FindLandmarks(42))
         {
             Vector2I center = new Vector2I(plan.Origin.X, plan.Origin.Z);

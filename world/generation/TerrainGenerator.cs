@@ -24,23 +24,22 @@ public class TerrainGenerator
     private readonly FastNoiseLite _clayNoise = new();
     private readonly PlanCache<ColumnPlan> _plans;
 
-    public TerrainGenerator(int noiseSeed)
+    public TerrainGenerator(int noiseSeed, WorldContent content)
     {
-        BlockRegistry.EnsureLoaded();
         _plans = new PlanCache<ColumnPlan>(MaxColumnPlans, PlanColumn);
-        _shape = new TerrainShape(noiseSeed);
+        _shape = new TerrainShape(noiseSeed, content.Biomes);
         _clayNoise.Seed = noiseSeed - 3;
         _clayNoise.Frequency = 0.05f;
         _nodes = new NodePlacer(noiseSeed, _shape);
-        _landmarks = new LandmarkPlacer(noiseSeed, _shape, _nodes);
+        _landmarks = new LandmarkPlacer(noiseSeed, _shape, _nodes, content.Landmarks);
         _groundPatches = new GroundPatchPlacer(noiseSeed);
         _oldRoads = new OldRoadPlacer(noiseSeed, _landmarks);
         _trees = new TreePlacer(noiseSeed, _shape);
         _groundPlants = new GroundPlantPlacer(noiseSeed);
-        _forage = new ForagePlacer(noiseSeed, _shape);
+        _forage = new ForagePlacer(noiseSeed, _shape, content.ForageKinds);
         // Rebuilt here rather than once so the terrain lab picks up edited biomes. They don't
         // depend on the seed, so rebuilding them on the shared biomes is harmless.
-        foreach (BiomeDefinition biome in BiomeRegistry.Biomes)
+        foreach (BiomeDefinition biome in content.Biomes.All)
         {
             biome.BuildColumnTemplates();
         }
@@ -112,7 +111,7 @@ public class TerrainGenerator
         for (int index = 0; index < plan.Heights.Length; index++)
         {
             int surfaceHeight = plan.Heights[index];
-            BiomeDefinition biome = BiomeRegistry.GetBiome(plan.BiomeIds[index]);
+            BiomeDefinition biome = plan.Biomes[index];
             Vector2I block = plan.ToBlock(index);
             biome.GetColumn(surfaceHeight, chunkStartY, block.X, block.Y).CopyTo(blocks, index * ChunkData.DataSize);
             if (surfaceHeight <= Terrain.WaterLevel)
@@ -130,7 +129,7 @@ public class TerrainGenerator
     private int GetWaterBedId(BiomeDefinition biome, Vector2I block)
     {
         bool isClay = !biome.IsFrozen && _clayNoise.GetNoise2D(block.X, block.Y) > Terrain.ClayNoiseThreshold;
-        return isClay ? Clay.GetId() : biome.ShoreBlock.Id;
+        return isClay ? Clay.Id : biome.ShoreBlock.Id;
     }
 
     /// <summary>How many of the chunk's own blocks, padding excluded, are at topHeight or higher.</summary>

@@ -20,7 +20,7 @@ public partial class TerrainGeneratorSnapshotTest
     [TestCase]
     public void ChunksMatchTheBaseline()
     {
-        TerrainGenerator generator = new(Seed);
+        TerrainGenerator generator = new(Seed, TestContent.World);
         Godot.Collections.Dictionary hashes = new();
         foreach (Vector3I chunkPosition in BuildPositions())
         {

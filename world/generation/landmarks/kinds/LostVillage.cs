@@ -39,7 +39,7 @@ public partial class LostVillage : Landmark
             {
                 if (rng.Randf() < 0.75)
                 {
-                    plan.Put(OnGround(plan, middle + side, shape) + Vector3I.Down, Path.GetId());
+                    plan.Put(OnGround(plan, middle + side, shape) + Vector3I.Down, Path.Id);
                 }
             }
         }
@@ -64,7 +64,7 @@ public partial class LostVillage : Landmark
         {
             plan.PutBox(new Vector3I(x, 1, 0), new Vector3I(x, 2, 0), BlockRegistry.LogId);
         }
-        plan.PutBox(new Vector3I(-1, 3, 0), new Vector3I(1, 3, 0), RuinedHouse.Planks.GetId());
+        plan.PutBox(new Vector3I(-1, 3, 0), new Vector3I(1, 3, 0), RuinedHouse.Planks.Id);
     }
 
     private static Vector3I OnGround(LandmarkPlan plan, Vector2I column, TerrainShape shape)

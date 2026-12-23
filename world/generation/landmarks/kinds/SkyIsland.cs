@@ -46,7 +46,7 @@ public partial class SkyIsland : Landmark
                     }
                     else if (rng.Randf() < 0.12)
                     {
-                        blockId = Crystal.GetId();
+                        blockId = Crystal.Id;
                     }
                     plan.Put(new Vector3I(x, surface - y, z), blockId);
                 }

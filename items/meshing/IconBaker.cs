@@ -18,11 +18,11 @@ public static class IconBaker
     /// <summary>Vertical extent of a unit cube seen from CameraRotationDegrees (~1.57), plus a margin.</summary>
     public const double CameraSize = 1.7;
 
-    public async static Task BakeBlockIcons(Node parent)
+    public async static Task BakeBlockIcons(Node parent, ItemCatalog items)
     {
         Environment environment = CreateEnvironment();
         Dictionary<ItemDefinition, SubViewport> viewports = [];
-        foreach (ItemDefinition item in ItemRegistry.Items.Values)
+        foreach (ItemDefinition item in items.All)
         {
             if (item.Block != null && item.Mesh != null)
             {

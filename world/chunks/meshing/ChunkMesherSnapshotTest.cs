@@ -53,7 +53,7 @@ public partial class ChunkMesherSnapshotTest
             ["two_block_wide_tunnel"] = ChunkHelper.FillTwoBlockWideTunnel(),
             ["border_crossing"] = ChunkHelper.FillBorderCrossing(),
         };
-        TerrainGenerator generator = new(Seed);
+        TerrainGenerator generator = new(Seed, TestContent.World);
         for (int z = -3; z < 3; z++)
         {
             for (int x = -3; x < 3; x++)

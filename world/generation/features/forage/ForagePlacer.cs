@@ -10,7 +10,6 @@ public class ForagePlacer
 {
     public const int CellSize = 24;
     public const int MaxPatchRadius = 8;
-    public const string KindsDir = "res://world/generation/features/forage/data";
     private const int Salt = 0xf0a6;
 
     public class Patch
@@ -19,24 +18,18 @@ public class ForagePlacer
         public Vector2I Center { get; set; }
     }
 
-    public static List<ForageKind> Kinds { get; set; } = [];
+    private readonly IReadOnlyList<ForageKind> _kinds;
 
     private int _seed;
     private TerrainShape _shape;
     private readonly PlanCache<ForagePlacer.Patch> _patches;
 
-    static ForagePlacer()
-    {
-        List<string> files = ResourceLoader.ListDirectory(KindsDir).Where(file => file.EndsWith(".tres")).ToList();
-        files.Sort();
-        Kinds = files.Select(file => GD.Load<ForageKind>(KindsDir.PathJoin(file))).ToList();
-    }
-
-    public ForagePlacer(int noiseSeed, TerrainShape shape)
+    public ForagePlacer(int noiseSeed, TerrainShape shape, IReadOnlyList<ForageKind> kinds)
     {
         _patches = new PlanCache<ForagePlacer.Patch>(128, PlanPatch);
         _seed = noiseSeed;
         _shape = shape;
+        _kinds = kinds;
     }
 
     /// <summary>Block id by column index (see ColumnPlan), added to plan.ground_plants.</summary>
@@ -88,7 +81,7 @@ public class ForagePlacer
         patch.Center = cell * CellSize + new Vector2I(rng.RandiRange(0, CellSize - 1), rng.RandiRange(0, CellSize - 1));
         string biomeName = _shape.GetBiome(patch.Center.X, patch.Center.Y).Name;
         double roll = rng.Randf();
-        foreach (ForageKind kind in Kinds)
+        foreach (ForageKind kind in _kinds)
         {
             if (!kind.Biomes.Contains(biomeName))
                 continue;

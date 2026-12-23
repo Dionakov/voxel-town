@@ -27,9 +27,16 @@ public partial class BlockInteractor : Node
     public bool IsBreaking { get; set; }
 
     private VoxelRaycast.Hit _target = VoxelRaycast.Hit.BuildNoHit();
+    private ItemCatalog _items;
     private readonly BlockBreaker _breaker = new();
     private Boulder _shakenBoulder;
     private readonly RandomNumberGenerator _dropRng = new();
+
+    /// <summary>Call once, before the first frame.</summary>
+    public void Setup(ItemCatalog items)
+    {
+        _items = items;
+    }
 
     public override void _Ready()
     {
@@ -145,7 +152,7 @@ public partial class BlockInteractor : Node
 
     private bool CollectDrops(BlockType blockType)
     {
-        List<ItemStack> stacks = BreakRules.RollDrops(blockType, GetSelectedTool(), _dropRng);
+        List<ItemStack> stacks = BreakRules.RollDrops(blockType, GetSelectedTool(), _items, _dropRng);
         foreach (ItemStack stack in stacks)
         {
             int lost = Player.Inventory.Add(stack.Item, stack.Count);

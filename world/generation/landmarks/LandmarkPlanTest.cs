@@ -23,7 +23,7 @@ public partial class LandmarkPlanTest
     [TestCase]
     public void ASupportFillsFromTheGroundToJustUnderTheOffset()
     {
-        TerrainShape shape = new(1);
+        TerrainShape shape = new(1, TestContent.World.Biomes);
         int ground = shape.GetSurfaceHeight(Origin.X, Origin.Z);
         LandmarkPlan plan = new(null, new Vector3I(Origin.X, ground + 3, Origin.Z));
         plan.PutSupport(Vector3I.Zero, BlockRegistry.StoneId, shape);

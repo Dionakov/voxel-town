@@ -35,7 +35,7 @@ public partial class GiantMushrooms : Landmark
     {
         int ground = shape.GetSurfaceHeight(plan.Origin.X + @base.X, plan.Origin.Z + @base.Y) - plan.Origin.Y;
         int top = ground + height;
-        plan.PutBox(new Vector3I(@base.X, ground, @base.Y), new Vector3I(@base.X, top - 1, @base.Y), Stem.GetId());
+        plan.PutBox(new Vector3I(@base.X, ground, @base.Y), new Vector3I(@base.X, top - 1, @base.Y), Stem.Id);
         int capRadius = 2 + height / 5;
         for (int z = -capRadius; z < capRadius + 1; z++)
         {
@@ -45,7 +45,7 @@ public partial class GiantMushrooms : Landmark
                 if (fromStem > capRadius + 0.3)
                     continue;
                 bool isRim = fromStem > capRadius - 0.8;
-                plan.Put(new Vector3I(@base.X + x, isRim ? top - 1 : top, @base.Y + z), Cap.GetId());
+                plan.Put(new Vector3I(@base.X + x, isRim ? top - 1 : top, @base.Y + z), Cap.Id);
             }
         }
     }

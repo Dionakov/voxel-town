@@ -39,7 +39,7 @@ public partial class Watchtower : Landmark
                     else if (!isWall)
                     {
                         bool isStair = IsStair(x, z, y);
-                        plan.Put(new Vector3I(x, y, z), isStair ? RuinedHouse.Planks.GetId() : BlockRegistry.AirId);
+                        plan.Put(new Vector3I(x, y, z), isStair ? RuinedHouse.Planks.Id : BlockRegistry.AirId);
                     }
                 }
                 // The parapet has lost most of its blocks.

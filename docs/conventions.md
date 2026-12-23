@@ -19,6 +19,8 @@ Rules for code, the world and folders. Milestones and tasks live in the project'
 - `[Tool]` on every class that a `[Tool]` class exports or loads: without it the editor can't read that property, and saving the scene loses it.
 - `Rounding` instead of `Mathf.Round`: halves must round like the engine does, or existing worlds change.
 - One responsibility per class. Data (blocks, items, recipes) lives in `Resource` files, not in code.
+- A class gets what it needs through its constructor, or `Setup()` for a node in a scene. `Main` creates the shared objects and passes them on. No global state, except the read-only `BlockRegistry`.
+- Game rules are plain C# classes, tested without a scene. Nodes read input, call the rules and show the result.
 
 ## World
 
@@ -41,12 +43,12 @@ res://
     environment/       time of day, sun and moon, sky
     resource_nodes/    boulders and their footprint
     save/              world saves
-  blocks/              BlockType, registry, drops, resource node types
+  blocks/              BlockType, registry (global, read-only), drops, resource node types
     data/              every BlockType .tres (the registry loads this folder)
     textures/          the block texture array
     breaking/          breaker, break rules, crack and particles
-  items/               ItemDefinition, registry, stacks, inventory
-    data/              every ItemDefinition .tres (the registry loads this folder)
+  items/               ItemDefinition, catalog, stacks, inventory
+    data/              every ItemDefinition .tres (the catalog loads this folder)
     tools/  meshing/  icons/
   player/              player, hand; cameras/, targeting/ (aimed-block outline)
   ui/                  hud/, screens/, theme/ (fonts, styles)
@@ -57,7 +59,7 @@ res://
 ```
 
 - **Folders are game features, not file types.** No `shaders/` or `scenes/`: a shader lives next to the thing that uses it.
-- **Data a registry loads goes in a `data/` folder** of its feature, and nothing else goes there.
+- **Data that code loads by folder goes in a `data/` folder** of its feature, and nothing else goes there.
 - **A folder past about 15 files splits** into sub-features.
 - **Tests sit next to the code** (`*Test.cs`). Only tests that need the whole game go in `dev/tests/`.
 - **Game folders hold only the game.** Labs and benchmarks go in `dev/`, sources in `art_src/`.

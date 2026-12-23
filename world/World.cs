@@ -112,10 +112,10 @@ public partial class World : Node3D
     }
 
     /// <summary>Call once, before Start(), GetSpawnPosition() and GetBiome().</summary>
-    public void Setup(int newTerrainSeed, Dictionary<Vector3I, Dictionary<int, int>> edits)
+    public void Setup(int newTerrainSeed, Dictionary<Vector3I, Dictionary<int, int>> edits, WorldContent content)
     {
         TerrainSeed = newTerrainSeed;
-        TerrainGenerator = new TerrainGenerator(TerrainSeed);
+        TerrainGenerator = new TerrainGenerator(TerrainSeed, content);
         _map.SetEdits(edits);
         _streamer = new ChunkStreamer(_map, _queue, TerrainGenerator, LoadRadius, LoadRadius + UnloadRadiusDelta, WorldHeight, LookDirectionWeight);
     }

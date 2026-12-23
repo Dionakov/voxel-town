@@ -40,7 +40,7 @@ public partial class NodePlacerTest
     {
         for (int noiseSeed = 0; noiseSeed < 100; noiseSeed++)
         {
-            TerrainShape shape = new(noiseSeed);
+            TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
             foreach (NodePlacer.NodePlan starter in Placer(noiseSeed).GetStarters())
             {
                 AssertThat(shape.GetSurfaceHeight(starter.Anchor.X, starter.Anchor.Z))
@@ -106,7 +106,7 @@ public partial class NodePlacerTest
     [TestCase]
     public void EveryBiomeHasTheSameWeights()
     {
-        foreach (BiomeDefinition biome in BiomeRegistry.Biomes)
+        foreach (BiomeDefinition biome in TestContent.World.Biomes.All)
         {
             AssertThat(biome.WeightByNodeKind).AppendFailureMessage(biome.Name)
                 .IsEqual(new Godot.Collections.Dictionary<StringName, int> { ["coal"] = 25, ["iron"] = 25, ["copper"] = 25, ["limestone"] = 25 });
@@ -157,7 +157,7 @@ public partial class NodePlacerTest
     [TestCase]
     public void TheGroundRarelyBuriesABoulder()
     {
-        TerrainShape shape = new(42);
+        TerrainShape shape = new(42, TestContent.World.Biomes);
         List<NodePlacer.NodePlan> nodes = PlanSquareOfCellsAroundCenter(new(42, shape), SampleCellsPerSide);
         int buriedCount = 0;
         foreach (NodePlacer.NodePlan node in nodes)
@@ -181,7 +181,7 @@ public partial class NodePlacerTest
     {
         foreach (int noiseSeed in new int[] { 42, 3293283 })
         {
-            TerrainGenerator generator = new(noiseSeed);
+            TerrainGenerator generator = new(noiseSeed, TestContent.World);
             foreach (NodePlacer.NodePlan starter in Placer(noiseSeed).GetStarters())
             {
                 Vector3I center = WorldCoords.BlockToChunk(starter.Anchor);
@@ -204,7 +204,7 @@ public partial class NodePlacerTest
     {
         foreach (int noiseSeed in Seeds)
         {
-            TerrainGenerator generator = new(noiseSeed);
+            TerrainGenerator generator = new(noiseSeed, TestContent.World);
             NodePlacer placer = Placer(noiseSeed);
             List<NodePlacer.NodePlan> nodes = PlanSquareOfCellsAroundCenter(placer, 4);
             nodes.AddRange(placer.GetStarters());
@@ -234,7 +234,7 @@ public partial class NodePlacerTest
         int removedCount = 0;
         foreach (int noiseSeed in Seeds)
         {
-            TerrainShape shape = new(noiseSeed);
+            TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
             NodePlacer placer = new(noiseSeed, shape);
             TreePlacer trees = new(noiseSeed, shape);
             List<NodePlacer.NodePlan> noNodes = [];
@@ -289,7 +289,7 @@ public partial class NodePlacerTest
     {
         NodePlacer.NodePlan node = Placer(42).GetStarters()[0];
         Vector3I chunkPosition = WorldCoords.BlockToChunk(node.Anchor);
-        ChunkData data = new TerrainGenerator(42).Generate(chunkPosition).Duplicate();
+        ChunkData data = new TerrainGenerator(42, TestContent.World).Generate(chunkPosition).Duplicate();
         Vector3I onNode = WorldCoords.BlockToLocal(node.Anchor);
         Vector3I beside = new Vector3I(Mathf.PosMod(onNode.X + 8, 16), onNode.Y, onNode.Z);
         Dictionary<int, int> edits = new()
@@ -302,7 +302,7 @@ public partial class NodePlacerTest
         AssertThat(data.GetBlock(beside)).IsEqual(BlockRegistry.LogId);
     }
 
-    private NodePlacer Placer(int noiseSeed) => new NodePlacer(noiseSeed, new TerrainShape(noiseSeed));
+    private NodePlacer Placer(int noiseSeed) => new NodePlacer(noiseSeed, new TerrainShape(noiseSeed, TestContent.World.Biomes));
 
     private ResourceNodeType NodeType(NodePlacer.NodePlan node) => BlockRegistry.GetType(node.BlockId).ResourceNode;
 

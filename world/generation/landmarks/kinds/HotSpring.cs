@@ -66,15 +66,15 @@ public partial class HotSpring : Landmark
             plan.PutBox(new Vector3I(column.X, waterLevel, column.Y), new Vector3I(column.X, Mathf.Max(ground, waterLevel), column.Y), BlockRegistry.AirId);
             plan.PutBox(new Vector3I(column.X, waterLevel - PoolDepth, column.Y), new Vector3I(column.X, waterLevel - 1, column.Y), BlockRegistry.WaterId);
             BlockType bed = fromShore < -1.5 ? Heat : Rim;
-            plan.Put(new Vector3I(column.X, waterLevel - PoolDepth - 1, column.Y), bed.GetId());
+            plan.Put(new Vector3I(column.X, waterLevel - PoolDepth - 1, column.Y), bed.Id);
         }
         else if (fromShore < 1.6)
         {
-            plan.PutBox(new Vector3I(column.X, waterLevel - PoolDepth - 1, column.Y), new Vector3I(column.X, Mathf.Max(ground, waterLevel) - 1, column.Y), Rim.GetId());
+            plan.PutBox(new Vector3I(column.X, waterLevel - PoolDepth - 1, column.Y), new Vector3I(column.X, Mathf.Max(ground, waterLevel) - 1, column.Y), Rim.Id);
         }
         else if (fromShore < 4.0 && ((Vector2)column).Length() <= Reach)
         {
-            plan.Put(new Vector3I(column.X, ground - 1, column.Y), WarmGround.GetId());
+            plan.Put(new Vector3I(column.X, ground - 1, column.Y), WarmGround.Id);
         }
     }
 }

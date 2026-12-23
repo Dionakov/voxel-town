@@ -39,14 +39,14 @@ public partial class GatePath : Landmark
         for (int across = -GateHalfWidth - 1; across < GateHalfWidth + 2; across++)
         {
             Vector3I foot = OnGround(plan, shape, isAlongX, along, across);
-            plan.Put(new Vector3I(foot.X, top, foot.Z), Gate.GetId());
+            plan.Put(new Vector3I(foot.X, top, foot.Z), Gate.Id);
             if (Mathf.Abs(across) <= GateHalfWidth)
             {
-                plan.Put(new Vector3I(foot.X, top - 2, foot.Z), Gate.GetId());
+                plan.Put(new Vector3I(foot.X, top - 2, foot.Z), Gate.Id);
             }
             if (Mathf.Abs(across) == GateHalfWidth)
             {
-                plan.PutBox(foot, new Vector3I(foot.X, top, foot.Z), Gate.GetId());
+                plan.PutBox(foot, new Vector3I(foot.X, top, foot.Z), Gate.Id);
             }
         }
     }
@@ -61,7 +61,7 @@ public partial class GatePath : Landmark
             }
         }
         plan.PutBox(center, center + Vector3I.Up, BlockRegistry.StoneId);
-        plan.Put(center + Vector3I.Up * 2, ShrineLight.GetId());
+        plan.Put(center + Vector3I.Up * 2, ShrineLight.Id);
     }
 
     private Vector3I OnGround(LandmarkPlan plan, TerrainShape shape, bool isAlongX, int along, int across)

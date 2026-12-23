@@ -38,7 +38,7 @@ public partial class RuinedHouse : Landmark
                 {
                     if (rng.Randf() < 0.7)
                     {
-                        plan.Put(center + new Vector3I(x, -1, z), Planks.GetId());
+                        plan.Put(center + new Vector3I(x, -1, z), Planks.Id);
                     }
                     continue;
                 }
@@ -64,5 +64,5 @@ public partial class RuinedHouse : Landmark
         }
     }
 
-    public static int PickBrick(RandomNumberGenerator rng) => (rng.Randf() < 0.4 ? MossyBricks : StoneBricks).GetId();
+    public static int PickBrick(RandomNumberGenerator rng) => (rng.Randf() < 0.4 ? MossyBricks : StoneBricks).Id;
 }

@@ -17,6 +17,7 @@ public class Inventory : ISavedPart
     public event Action<int, int> ItemsAdded;
     public event Action HeldChanged;
 
+    private readonly ItemCatalog _items;
     private ItemStack[] _slots = [];
     private int _revision;
     private ItemStack _held;
@@ -34,8 +35,9 @@ public class Inventory : ISavedPart
         }
     }
 
-    public Inventory()
+    public Inventory(ItemCatalog items)
     {
+        _items = items;
         _slots = new ItemStack[SlotsCount];
         Array.Fill(_slots, null);
         SelectedSlot = 0;
@@ -278,7 +280,7 @@ public class Inventory : ISavedPart
         return new Godot.Collections.Array { stack.Item.Id.ToString(), stack.Count };
     }
 
-    private static ItemStack ImportStack(Variant entry, List<Godot.Collections.Array> toAdd)
+    private ItemStack ImportStack(Variant entry, List<Godot.Collections.Array> toAdd)
     {
         if (entry.VariantType == Variant.Type.Nil)
             return null;
@@ -288,7 +290,7 @@ public class Inventory : ISavedPart
             GD.PushWarning($"Inventory: unreadable saved slot {entry}, loaded as empty");
             return null;
         }
-        ItemDefinition item = ItemRegistry.GetItem((StringName)entry.AsGodotArray()[0]);
+        ItemDefinition item = _items.Find((StringName)entry.AsGodotArray()[0]);
         if (item == null)
         {
             GD.PushWarning($"Inventory: saved item '{entry.AsGodotArray()[0]}' doesn't exist anymore, loaded as empty");

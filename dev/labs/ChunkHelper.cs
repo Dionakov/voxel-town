@@ -29,7 +29,7 @@ public static class ChunkHelper
         return data;
     }
 
-    public static ChunkData FillNormal(Vector3I chunkPosition) => new TerrainGenerator(3923).Generate(chunkPosition);
+    public static ChunkData FillNormal(Vector3I chunkPosition) => new TerrainGenerator(3923, WorldContent.Load()).Generate(chunkPosition);
 
     public static ChunkData FillFull() => TerrainGenerator.StoneChunk.Duplicate();
 

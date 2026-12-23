@@ -18,7 +18,7 @@ public partial class InventoryTest
     [TestCase]
     public void SlotsStartEmpty()
     {
-        Inventory inventory = new();
+        Inventory inventory = new(TestContent.Items);
         List<int> occupied = Enumerable.Range(0, Inventory.SlotsCount).Where(index => inventory.GetSlot(index) != null).ToList();
         AssertThat(occupied).IsEmpty();
     }
@@ -26,7 +26,7 @@ public partial class InventoryTest
     [TestCase]
     public void AddFillsFirstEmptySlots()
     {
-        Inventory inventory = new();
+        Inventory inventory = new(TestContent.Items);
         AssertThat(inventory.Add(Item("stone"), 50)).IsZero();
         AssertThat(inventory.Add(Item("dirt"), 55)).IsZero();
         AssertThat(DescribeSlots(inventory, 2)).ContainsExactly("stone x50", "dirt x55");
@@ -43,7 +43,7 @@ public partial class InventoryTest
     [TestCase]
     public void AddReturnsLeftoverWhenFull()
     {
-        Inventory inventory = new();
+        Inventory inventory = new(TestContent.Items);
         for (int i = 0; i < Inventory.SlotsCount - 1; i++)
         {
             inventory.Add(Item("stone"), 100);
@@ -81,7 +81,7 @@ public partial class InventoryTest
     [TestCase]
     public void CountOf()
     {
-        Inventory inventory = new();
+        Inventory inventory = new(TestContent.Items);
         AssertThat(inventory.CountOf(Item("stone"))).IsZero();
         inventory.Add(Item("stone"), 150);
         inventory.Add(Item("dirt"), 55);
@@ -133,7 +133,7 @@ public partial class InventoryTest
     [TestCase]
     public void ReturnHeldToEmptyInventory()
     {
-        Inventory inventory = new();
+        Inventory inventory = new(TestContent.Items);
         inventory.SetHeld(Parse("stone x30"));
         AssertThat(inventory.ReturnHeld()).IsZero();
         AssertThat(Describe(inventory.GetHeld())).IsEqual(Empty);
@@ -153,7 +153,7 @@ public partial class InventoryTest
     [TestCase]
     public void ReturnHeldKeepsLeftoverWhenFull()
     {
-        Inventory inventory = new();
+        Inventory inventory = new(TestContent.Items);
         for (int i = 0; i < Inventory.SlotsCount - 1; i++)
         {
             inventory.Add(Item("dirt"), 100);
@@ -171,7 +171,7 @@ public partial class InventoryTest
         Inventory original = InventoryWith(["stone x50", "dirt x55"]);
         original.SelectedSlot = 6;
         Godot.Collections.Dictionary data = (Godot.Collections.Dictionary)Json.ParseString(Json.Stringify(original.ExportData()));
-        Inventory loaded = new();
+        Inventory loaded = new(TestContent.Items);
         loaded.ImportData(data);
         AssertThat(DescribeSlots(loaded, 3)).ContainsExactly("stone x50", "dirt x55", Empty);
         AssertThat(loaded.SelectedSlot).IsEqual(6);
@@ -182,7 +182,7 @@ public partial class InventoryTest
     {
         Inventory original = InventoryWith(["stone x50"]);
         original.SetHeld(Parse("dirt x10"));
-        Inventory loaded = new();
+        Inventory loaded = new(TestContent.Items);
         loaded.ImportData(original.ExportData());
         AssertThat(DescribeSlots(loaded, 2)).ContainsExactly("stone x50", "dirt x10");
         AssertThat(Describe(loaded.GetHeld())).IsEqual(Empty);
@@ -191,7 +191,7 @@ public partial class InventoryTest
     [TestCase]
     public void ImportUnknownItemLoadsAsEmpty()
     {
-        Inventory inventory = new();
+        Inventory inventory = new(TestContent.Items);
         inventory.ImportData(new() { ["slots"] = new Godot.Collections.Array { new Godot.Collections.Array { "unobtainium", 5 }, new Godot.Collections.Array { "stone", 3 } } });
         AssertThat(DescribeSlots(inventory, 2)).ContainsExactly(Empty, "stone x3");
     }
@@ -199,7 +199,7 @@ public partial class InventoryTest
     [TestCase]
     public void ImportSplitsCountAboveMaxStack()
     {
-        Inventory inventory = new();
+        Inventory inventory = new(TestContent.Items);
         inventory.ImportData(new() { ["slots"] = new Godot.Collections.Array { new Godot.Collections.Array { "stone", 250 }, default, new Godot.Collections.Array { "dirt", 5 } } });
         AssertThat(DescribeSlots(inventory, 4)).ContainsExactly("stone x100", "stone x100", "dirt x5", "stone x50");
         AssertThat(inventory.CountOf(Item("stone"))).IsEqual(250);
@@ -208,7 +208,7 @@ public partial class InventoryTest
     [TestCase]
     public void ImportIgnoresBrokenEntries()
     {
-        Inventory inventory = new();
+        Inventory inventory = new(TestContent.Items);
         inventory.ImportData(new() { ["slots"] = new Godot.Collections.Array { new Godot.Collections.Array { "stone", 0 }, new Godot.Collections.Array { "stone", -3 }, "garbage", new Godot.Collections.Array { "stone" }, new Godot.Collections.Array { 42, 5 } } });
         AssertThat(inventory.CountOf(Item("stone"))).IsZero();
         inventory.ImportData(new() { ["slots"] = "garbage" });
@@ -228,7 +228,7 @@ public partial class InventoryTest
     [TestCase]
     public void ImportClampsSelectedSlot()
     {
-        Inventory inventory = new();
+        Inventory inventory = new(TestContent.Items);
         inventory.ImportData(new() { ["selected_slot"] = 42 });
         AssertThat(inventory.SelectedSlot).IsEqual(Inventory.HotbarSize - 1);
         inventory.ImportData(new() { ["selected_slot"] = "garbage" });
@@ -238,7 +238,7 @@ public partial class InventoryTest
     [TestCase]
     public void RevisionChangesOnEveryChange()
     {
-        Inventory inventory = new();
+        Inventory inventory = new(TestContent.Items);
         int revision = inventory.GetRevision();
         inventory.Add(Item("stone"), 10);
         AssertThat(inventory.GetRevision()).AppendFailureMessage("add").IsNotEqual(revision);
@@ -287,7 +287,7 @@ public partial class InventoryTest
 
     private Inventory InventoryWith(Godot.Collections.Array stacks)
     {
-        Inventory inventory = new();
+        Inventory inventory = new(TestContent.Items);
         foreach (string text in stacks)
         {
             ItemStack stack = Parse(text);
@@ -299,7 +299,7 @@ public partial class InventoryTest
         return inventory;
     }
 
-    private ItemDefinition Item(StringName id) => ItemRegistry.GetItem(id);
+    private ItemDefinition Item(StringName id) => TestContent.Items.Find(id);
 
     private ItemStack Parse(string text)
     {

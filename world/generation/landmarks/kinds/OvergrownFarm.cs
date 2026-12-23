@@ -34,7 +34,7 @@ public partial class OvergrownFarm : Landmark
                 plan.Put(new Vector3I(x, -2, z), BlockRegistry.DirtId);
                 if (!isChannel && rng.Randf() < 0.8)
                 {
-                    plan.Put(new Vector3I(x, 0, z), Wheat.GetId());
+                    plan.Put(new Vector3I(x, 0, z), Wheat.Id);
                 }
             }
         }
@@ -49,7 +49,7 @@ public partial class OvergrownFarm : Landmark
         }
         else if (rng.Randf() < 0.7)
         {
-            plan.Put(foot, Planks.GetId());
+            plan.Put(foot, Planks.Id);
         }
     }
 }

@@ -13,13 +13,14 @@ public partial class ColumnCost : SceneTree
 
     public override void _Initialize()
     {
+        WorldContent content = WorldContent.Load();
         int generateUsec = 0;
         int meshUsec = 0;
         int triangleCount = 0;
         int slowestUsec = 0;
         foreach (int worldSeed in Seeds)
         {
-            TerrainGenerator generator = new(worldSeed);
+            TerrainGenerator generator = new(worldSeed, content);
             RandomNumberGenerator rng = new();
             rng.Seed = 7;
             List<Vector2I> columns = [];

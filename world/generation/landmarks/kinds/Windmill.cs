@@ -34,13 +34,13 @@ public partial class Windmill : Landmark
                 }
                 if (fromCenter <= TowerRadius)
                 {
-                    plan.PutSupport(new Vector3I(x, 0, z), Planks.GetId(), shape);
+                    plan.PutSupport(new Vector3I(x, 0, z), Planks.Id, shape);
                 }
                 for (int layer = 0; layer < 4; layer++)
                 {
                     if (fromCenter <= TowerRadius - layer)
                     {
-                        plan.Put(new Vector3I(x, Height + layer, z), Roof.GetId());
+                        plan.Put(new Vector3I(x, Height + layer, z), Roof.Id);
                     }
                 }
             }
@@ -66,7 +66,7 @@ public partial class Windmill : Landmark
                 plan.Put(beam, BlockRegistry.LogId);
                 if (step > 1)
                 {
-                    plan.Put(beam + new Vector3I(0, -outwards.X, 0), Planks.GetId());
+                    plan.Put(beam + new Vector3I(0, -outwards.X, 0), Planks.Id);
                 }
             }
         }

@@ -58,22 +58,22 @@ public partial class BreakRulesTest
     public void StoneByHandDropsNothing()
     {
         BlockType stone = Block(4.0, Pickaxe, true, [Drop("stone", 1, 1, 1.0)]);
-        AssertThat(Describe(BreakRules.RollDrops(stone, Tool(None, 1.0), Rng()))).IsEmpty();
-        AssertThat(Describe(BreakRules.RollDrops(stone, Tool(Axe, 2.0), Rng()))).IsEmpty();
+        AssertThat(Describe(BreakRules.RollDrops(stone, Tool(None, 1.0), TestContent.Items, Rng()))).IsEmpty();
+        AssertThat(Describe(BreakRules.RollDrops(stone, Tool(Axe, 2.0), TestContent.Items, Rng()))).IsEmpty();
     }
 
     [TestCase]
     public void StoneWithPickaxeDropsOneStone()
     {
         BlockType stone = Block(4.0, Pickaxe, true, [Drop("stone", 1, 1, 1.0)]);
-        AssertThat(Describe(BreakRules.RollDrops(stone, Tool(Pickaxe, 2.0), Rng()))).ContainsExactly("stone x1");
+        AssertThat(Describe(BreakRules.RollDrops(stone, Tool(Pickaxe, 2.0), TestContent.Items, Rng()))).ContainsExactly("stone x1");
     }
 
     [TestCase]
     public void GrassDropsDirt()
     {
         BlockType grass = BlockRegistry.GetType(BlockRegistry.GrassId);
-        AssertThat(Describe(BreakRules.RollDrops(grass, Tool(None, 1.0), Rng()))).ContainsExactly("dirt x1");
+        AssertThat(Describe(BreakRules.RollDrops(grass, Tool(None, 1.0), TestContent.Items, Rng()))).ContainsExactly("dirt x1");
     }
 
     [TestCase]
@@ -84,7 +84,7 @@ public partial class BreakRulesTest
         int sticks = 0;
         for (int i = 0; i < 1000; i++)
         {
-            foreach (ItemStack stack in BreakRules.RollDrops(leaves, Tool(None, 1.0), rng))
+            foreach (ItemStack stack in BreakRules.RollDrops(leaves, Tool(None, 1.0), TestContent.Items, rng))
             {
                 sticks += stack.Count;
             }
@@ -100,7 +100,7 @@ public partial class BreakRulesTest
         Dictionary<int, bool> seen = [];
         for (int i = 0; i < 200; i++)
         {
-            List<ItemStack> stacks = BreakRules.RollDrops(block, Tool(None, 1.0), rng);
+            List<ItemStack> stacks = BreakRules.RollDrops(block, Tool(None, 1.0), TestContent.Items, rng);
             seen[stacks.Count == 0 ? 0 : stacks[0].Count] = true;
         }
         AssertThat(seen.Keys).AppendFailureMessage("a count of 0 must give no stack")
@@ -117,8 +117,8 @@ public partial class BreakRulesTest
         RandomNumberGenerator rngB = Rng();
         for (int i = 0; i < 50; i++)
         {
-            first.Add(Describe(BreakRules.RollDrops(leaves, Tool(None, 1.0), rngA)).ToString());
-            second.Add(Describe(BreakRules.RollDrops(leaves, Tool(None, 1.0), rngB)).ToString());
+            first.Add(Describe(BreakRules.RollDrops(leaves, Tool(None, 1.0), TestContent.Items, rngA)).ToString());
+            second.Add(Describe(BreakRules.RollDrops(leaves, Tool(None, 1.0), TestContent.Items, rngB)).ToString());
         }
         AssertThat(second).ContainsExactly(first.ToArray());
     }
@@ -146,8 +146,8 @@ public partial class BreakRulesTest
     public void NodeByHandDropsNothing()
     {
         BlockType node = Registered("node_iron_normal.tres");
-        AssertThat(Describe(BreakRules.RollDrops(node, Hand(), Rng()))).IsEmpty();
-        AssertThat(Describe(BreakRules.RollDrops(node, ItemTool("stone_axe"), Rng()))).IsEmpty();
+        AssertThat(Describe(BreakRules.RollDrops(node, Hand(), TestContent.Items, Rng()))).IsEmpty();
+        AssertThat(Describe(BreakRules.RollDrops(node, ItemTool("stone_axe"), TestContent.Items, Rng()))).IsEmpty();
         AssertThat(BreakRules.CanHarvest(node, Hand())).IsFalse();
     }
 
@@ -159,7 +159,7 @@ public partial class BreakRulesTest
     {
         BlockType node = Registered(file);
         StringName ore = node.Drops[0].ItemId;
-        AssertThat(Describe(BreakRules.RollDrops(node, ItemTool("stone_pickaxe"), Rng())))
+        AssertThat(Describe(BreakRules.RollDrops(node, ItemTool("stone_pickaxe"), TestContent.Items, Rng())))
             .ContainsExactly($"{ore} x1");
     }
 
@@ -178,7 +178,7 @@ public partial class BreakRulesTest
             Drop drop = type.Drops[0];
             AssertThat(new double[] { drop.MinCount, drop.MaxCount, drop.Chance }).AppendFailureMessage(label + " drops its ore once, always")
                 .ContainsExactly(1, 1, 1);
-            AssertThat(ItemRegistry.GetItem(drop.ItemId).Block).AppendFailureMessage(label + " drops a non-block item").IsNull();
+            AssertThat(TestContent.Items.Find(drop.ItemId).Block).AppendFailureMessage(label + " drops a non-block item").IsNull();
         }
         AssertThat(Anchors().Count).IsEqual(12);
         AssertThat(names.Count).AppendFailureMessage("anchor names are unique").IsEqual(12);
@@ -236,7 +236,7 @@ public partial class BreakRulesTest
         return null;
     }
 
-    private ToolStats ItemTool(StringName itemId) => ItemRegistry.GetItem(itemId).Tool;
+    private ToolStats ItemTool(StringName itemId) => TestContent.Items.Find(itemId).Tool;
 
     private ToolStats Hand() => GD.Load<ToolStats>("res://items/tools/tool_hand.tres");
 
