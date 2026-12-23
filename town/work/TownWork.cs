@@ -6,7 +6,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Finds what each villager does next: put down what they carry, then their needs, then a tool, then their job.</summary>
-public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Chests chests, StockGoals goals, Claims claims, BuildWork building, ProductionLog production, ItemCatalog items, SeededRandom random)
+public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Machines machines, Chests chests, StockGoals goals, Claims claims, BuildWork building, ProductionLog production, ItemCatalog items, SeededRandom random)
 {
     /// <summary>From a chest, in blocks.</summary>
     public const int WorkDistance = 48;
@@ -15,6 +15,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     public IBlockSpace Blocks => blocks;
     public Chests Chests => chests;
+    public Machines Machines => machines;
     public ProductionLog Production => production;
     public ItemCatalog Items => items;
     public SeededRandom Random => random;

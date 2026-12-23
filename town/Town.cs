@@ -9,6 +9,7 @@ public class Town
 {
     public Fixtures Fixtures { get; }
     public BuildingInspector Buildings { get; }
+    public Machines Machines { get; }
     public ConstructionSites Sites { get; }
     public Chests Chests { get; }
     public StockGoals Goals { get; }
@@ -28,12 +29,13 @@ public class Town
         _items = items;
         Fixtures = new Fixtures(edits, blocks.GetBlock);
         Buildings = new BuildingInspector(BuildingInspector.LoadTypes(), Fixtures, blocks);
+        Machines = new Machines(Machines.LoadTypes(), Fixtures, blocks);
         Sites = new ConstructionSites(blocks, items);
         Chests = new Chests(Fixtures, items);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
         Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
-        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Chests, Goals, villagers.Claims, building, Production, items, new SeededRandom(GD.Randi()));
+        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Production, items, new SeededRandom(GD.Randi()));
         Trade = new Trade(new PriceBook(), peopleMaker);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
     }

@@ -170,6 +170,7 @@ public partial class Main : Node3D
         Messages messages = AddHud(blockInteractor, villagers);
         AddChild(new DebugTown(_town, _progression, Player.Inventory, items, messages));
         AddChild(new DebugHome(World, Player, _town.Chests, items, messages));
+        screens.Said += messages.Say;
         blockInteractor.BlockUsed += screens.OnBlockUsed;
         blockInteractor.TreeFelled += () => _progression.Report(Progression.FellTree);
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
