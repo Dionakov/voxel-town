@@ -1,0 +1,94 @@
+using System.Linq;
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+namespace VoxelTown;
+
+[TestSuite]
+[RequireGodotRuntime]
+public class ArrivalsTest
+{
+    private static readonly Vector3I TradeCounter = new(-10, 1, -15);
+
+    private TestTown _town = null!;
+    private Arrivals _arrivals = null!;
+
+    [BeforeTest]
+    public void BeforeTest()
+    {
+        _town = new TestTown();
+        _arrivals = _town.Town.Arrivals;
+        // Like a home, with a counter for a bed.
+        _town.Blocks.BuildHome(TradeCounter);
+        _town.Blocks.Set(TradeCounter, "trade_counter");
+        for (int index = 0; index < Arrivals.MinVillagers; index++)
+        {
+            _town.AddWorker(Jobs.None);
+        }
+        _town.Give("bread", 100);
+        BuildHomes(3);
+    }
+
+    [AfterTest]
+    public void AfterTest() => _town.Free();
+
+    [TestCase]
+    public void AGroupAsForManyAsTheFreeBedsWaitsForAnAnswer()
+    {
+        WaitForGroup();
+        AssertThat(_arrivals.Group).HasSize(3);
+        AssertThat(_town.Villagers.Count).AppendFailureMessage("nobody comes unasked").IsEqual(Arrivals.MinVillagers);
+        AssertThat(_arrivals.Welcome(TradeCounter)).IsTrue();
+        AssertThat(_town.Villagers.Count).IsEqual(Arrivals.MinVillagers + 3);
+        AssertThat(_arrivals.Group).IsEmpty();
+    }
+
+    [TestCase]
+    public void WhoIsSentAwayLeavesRoomForAnotherGroupLater()
+    {
+        WaitForGroup();
+        _arrivals.SendAway();
+        _arrivals.Tick(1.0);
+        AssertThat(_arrivals.Group).IsEmpty();
+        WaitForGroup();
+        AssertThat(_arrivals.Group).IsNotEmpty();
+    }
+
+    [TestCase]
+    public void NobodyComesToATownWithoutEnoughFood()
+    {
+        _town.Town.Chests.Find(TestTown.ChestCell)!.Take(TestContent.Items.Get("bread"), 80);
+        WaitForGroup();
+        AssertThat(_arrivals.Group).IsEmpty();
+    }
+
+    [TestCase]
+    public void AGroupWaitsWhenItsBedsAreGone()
+    {
+        WaitForGroup();
+        _town.Blocks.RemoveBlock(GetBed(0));
+        AssertThat(_arrivals.Welcome(TradeCounter)).IsFalse();
+        AssertThat(_arrivals.Group).HasSize(3);
+    }
+
+    [TestCase]
+    public void ASaveKeepsWhoWaits()
+    {
+        WaitForGroup();
+        ArrivalsState state = ArrivalsState.Import(_arrivals.GetState().Export());
+        AssertThat(state.Group.ToArray()).ContainsExactly(_arrivals.Group.ToArray());
+    }
+
+    private void WaitForGroup() => _arrivals.Tick(Arrivals.SecondsBetweenGroups + 1.0);
+
+    private void BuildHomes(int count)
+    {
+        for (int index = 0; index < count; index++)
+        {
+            _town.Blocks.BuildHome(GetBed(index));
+        }
+    }
+
+    private static Vector3I GetBed(int index) => new(-20 + 6 * index, 1, 12);
+}
