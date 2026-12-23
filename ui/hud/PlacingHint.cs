@@ -13,8 +13,8 @@ public partial class PlacingHint : Label
         AddThemeColorOverride("font_shadow_color", Colors.Black);
         SetAnchorsAndOffsetsPreset(LayoutPreset.CenterBottom);
         GrowHorizontal = GrowDirection.Both;
-        OffsetTop = -165.0f;
-        OffsetBottom = -135.0f;
+        OffsetTop = -250.0f;
+        OffsetBottom = -220.0f;
     }
 
     /// <summary>Null hides it.</summary>

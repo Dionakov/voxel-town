@@ -35,6 +35,7 @@ public partial class GoalsPanel : PanelContainer
     private static Control CreateKeys() => new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }.Row(
         Widgets.KeyCap(KeyNames.Get("toggle_inventory")), Widgets.Text("Bag", Widgets.SmallFontSize, Widgets.Muted),
         Widgets.KeyCap(KeyNames.Get("toggle_town")), Widgets.Text("Town", Widgets.SmallFontSize, Widgets.Muted),
+        Widgets.KeyCap(KeyNames.Get("toggle_designs")), Widgets.Text("Designs", Widgets.SmallFontSize, Widgets.Muted),
         Widgets.KeyCap(KeyNames.Get("toggle_keys")), Widgets.Text("Keys", Widgets.SmallFontSize, Widgets.Muted));
 
     public override void _Process(double delta)
