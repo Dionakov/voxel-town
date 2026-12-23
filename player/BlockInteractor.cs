@@ -233,11 +233,16 @@ public partial class BlockInteractor : Node
         if (item == null || item.Block == null)
             return;
 
-        Vector3I target = PlaceRules.ChoosePosition(hit, World.GetBlock);
+        Vector3I target = PlaceRules.ChoosePosition(item.Block, hit, World.GetBlock);
         if (!PlaceRules.CanStandThere(item.Block, target, World.GetBlock) || Player.OverlapsBlock(target) || _villagers.OverlapsBlock(target))
             return;
         if (World.SetBlock(target, item.Block.Id))
         {
+            Vector3I above = target + Vector3I.Up;
+            if (item.Block.ReplacesGround && BlockRegistry.IsPlant(World.GetBlock(above)))
+            {
+                World.RemoveBlock(above);
+            }
             if (PairedBlocks.FindOtherHalf(target, item.Block) is Vector3I otherHalf)
             {
                 World.SetBlock(otherHalf, BlockRegistry.GetByKey(item.Block.OtherHalf).Id);

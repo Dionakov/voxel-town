@@ -39,7 +39,7 @@ public class SampleTown
     {
         BlockSketch blocks = Blocks;
         blocks.Fill(new Vector3I(-25, 0, -25), new Vector3I(75, 0, 30), "grass");
-        WalkGrid grid = new(cell => BlockRegistry.GetType(blocks.GetBlock(cell)).IsSolid, _ => false);
+        WalkGrid grid = WalkGrid.Over(blocks);
         VillagerSkins skins = VillagerSkins.Load();
         Traits traits = Traits.Load();
         PeopleMaker peopleMaker = new(traits, skins, new SeededRandom(1));

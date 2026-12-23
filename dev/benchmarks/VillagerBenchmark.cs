@@ -28,7 +28,8 @@ public partial class VillagerBenchmark : SceneTree
         LoadChunks();
         _grid = new WalkGrid(
             cell => BlockRegistry.GetType(_map.GetBlock(cell)).IsSolid,
-            cell => _map.GetBlock(cell) == BlockId.Water);
+            cell => _map.GetBlock(cell) == BlockId.Water,
+            block => BlockRegistry.GetType(_map.GetBlock(block)).WalkSpeedRatio);
         Pathfinder pathfinder = new(_grid);
 
         Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };

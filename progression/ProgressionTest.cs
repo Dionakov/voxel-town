@@ -70,7 +70,7 @@ public class ProgressionTest
             {
                 GoalKind.Deed => goal.Target.ToString() is Progression.FellTree or Progression.Eat,
                 GoalKind.Fixture or GoalKind.Building => blocks.Contains(goal.Target),
-                GoalKind.Stock => TestContent.Items.Find(goal.Target) != null,
+                GoalKind.Stock or GoalKind.MadePerDay => TestContent.Items.Find(goal.Target) != null,
                 _ => true,
             };
             AssertThat(exists).AppendFailureMessage(goal.Text).IsTrue();

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"paving"
+
+[resource]
+script = ExtResource("2_block")
+Name = "Paving"
+IsSolid = true
+IsOpaque = true
+Hardness = 1.5
+FaceTextureLayers = Dictionary[int, int]({
+0: 77,
+1: 77,
+2: 77,
+3: 77,
+4: 77,
+5: 77
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+ToolKind = 1
+NeedsTool = true
+WalkSpeedRatio = 1.5
+ReplacesGround = true
+IsFixture = true

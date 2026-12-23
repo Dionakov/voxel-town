@@ -141,7 +141,7 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
         }
         // A jumping walker waits in front of the block until its feet are above it.
         float wallDistance = isBelowNextCell ? 0.5f + HalfWidth : 0.0f;
-        double speed = grid.IsWater(Cell) ? speeds.Swim : speeds.Walk;
+        double speed = grid.IsWater(Cell) ? speeds.Swim : speeds.Walk * grid.GetSpeedRatio(Cell);
         float move = Mathf.Clamp(distance - wallDistance, 0.0f, (float)(speed * SpeedRatio * delta));
         Position += Facing * move;
     }

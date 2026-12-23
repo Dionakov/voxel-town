@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://crafting/data/oven.tres" id="r_oven"]
 [ext_resource type="Resource" path="res://crafting/data/flour.tres" id="r_flour"]
 [ext_resource type="Resource" path="res://crafting/data/bread.tres" id="r_bread"]
+[ext_resource type="Resource" path="res://crafting/data/paving.tres" id="r_paving"]
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
@@ -40,5 +41,5 @@ script = ExtResource("2_stage")
 Name = "Camp"
 Order = 3
 Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3")])
-UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_millstone"), ExtResource("r_oven"), ExtResource("r_flour"), ExtResource("r_bread")])
-Reward = "You can now make a millstone and an oven."
+UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_millstone"), ExtResource("r_oven"), ExtResource("r_flour"), ExtResource("r_bread"), ExtResource("r_paving")])
+Reward = "You can now make a millstone, an oven and paving. People walk faster on paving."

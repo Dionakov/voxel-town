@@ -40,7 +40,7 @@ public partial class PathfinderTest
     [TestCase]
     public void AWayTooLongIsGivenUp()
     {
-        WalkGrid grid = new(cell => cell.Y == 0 || cell == new Vector3I(1000, 2, 0), _ => false);
+        WalkGrid grid = new(cell => cell.Y == 0 || cell == new Vector3I(1000, 2, 0), _ => false, _ => 1.0);
         AssertThat(new Pathfinder(grid).FindPath(new(0, 1, 0), new(1000, 3, 0)) == null).IsTrue();
     }
 
@@ -77,6 +77,18 @@ public partial class PathfinderTest
         }
         AssertThat(parts).IsGreater(1);
         AssertThat(search.Path!).ContainsExactly(new Pathfinder(grid).FindPath(start, goal)!);
+    }
+
+    [TestCase]
+    public void ARoadIsWorthAShortDetour()
+    {
+        SketchedBlocks blocks = new(12, new string(' ', 30), new string('#', 30));
+        for (int x = 0; x < 30; x++)
+        {
+            blocks.Set(new(x, 0, 3), '=');
+        }
+        AssertThat(FindPath(blocks, new(0, 1, 0), new(29, 1, 0)).Count(cell => cell.Z == 3)).IsGreater(20);
+        AssertThat(FindPath(blocks, new(0, 1, 11), new(8, 1, 11)).Any(cell => cell.Z == 3)).IsFalse();
     }
 
     private static IReadOnlyList<Vector3I> FindPath(SketchedBlocks blocks, Vector3I start, Vector3I goal) =>

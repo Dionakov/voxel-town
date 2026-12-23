@@ -10,6 +10,12 @@ namespace VoxelTown;
 /// </summary>
 public class PathSearch
 {
+    /// <summary>
+    /// Between the cost of ordinary ground, which would never look for a road beside the way, and the cost of a
+    /// road, which would always give the cheapest way but look at many more cells.
+    /// </summary>
+    private const float EstimateRatio = 0.8f;
+
     public Vector3I Start { get; }
     public bool IsOver { get; private set; }
     /// <summary>The cells to walk through, without the start. Null while the search goes on, or if there's no way.</summary>
@@ -75,13 +81,13 @@ public class PathSearch
         }
     }
 
-    /// <summary>The cost on flat ground without obstacles. Never more than the real cost, or paths would not be the cheapest.</summary>
+    /// <summary>The cost on flat ground without obstacles.</summary>
     private static float EstimateCost(Vector3I from, Vector3I to)
     {
         Vector3I distance = (to - from).Abs();
         int diagonalSteps = Mathf.Min(distance.X, distance.Z);
         int straightSteps = Mathf.Max(distance.X, distance.Z) - diagonalSteps;
-        return diagonalSteps * Mathf.Sqrt2 + straightSteps + distance.Y * WalkGrid.HeightCost;
+        return EstimateRatio * (diagonalSteps * Mathf.Sqrt2 + straightSteps) + distance.Y * WalkGrid.HeightCost;
     }
 
     private List<Vector3I> BuildPath()

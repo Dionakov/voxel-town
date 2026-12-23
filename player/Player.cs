@@ -98,12 +98,14 @@ public partial class Player : CharacterBody3D
     /// <summary>Water reaches the hips.</summary>
     public bool IsSwimming() => World.IsWater(WorldCoords.WorldToBlock(Position + Vector3.Up * 0.8f));
 
+    private double GetGroundSpeedRatio() => BlockRegistry.GetType(World.GetBlock(WorldCoords.WorldToBlock(Position + 0.5f * Vector3.Down))).WalkSpeedRatio;
+
     /// <summary>Built from the exported values each time, so changing them in the inspector works while playing.</summary>
     private MovementRules GetRules() => new()
     {
         Gravity = Gravity,
         JumpHeight = JumpHeight,
-        WalkSpeed = WalkSpeed * Hunger.SpeedRatio,
+        WalkSpeed = WalkSpeed * Hunger.SpeedRatio * GetGroundSpeedRatio(),
         SprintSpeedRelative = SprintSpeedRelative,
         GroundAcceleration = GroundAcceleration,
         AirAcceleration = AirAcceleration,

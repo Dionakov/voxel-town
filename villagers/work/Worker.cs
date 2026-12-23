@@ -24,6 +24,8 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public double WorkSpeed => trait.WorkSpeedRatio * Needs.SpeedRatio;
     /// <summary>Null when there is nothing to do.</summary>
     public Step? CurrentStep { get; private set; }
+    /// <summary>The block of the errand. Null when there is nothing to do.</summary>
+    public Vector3I? Target => _errand?.Target;
     public bool IsBusy => _errand != null;
     /// <summary>Looking for an errand is slow, so the owner of a crowd decides when each one happens.</summary>
     public bool WantsErrand => _errand == null && _secondsToSearch <= 0.0;

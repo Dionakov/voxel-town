@@ -15,7 +15,7 @@ public partial class StrollTest
     public void WalksStayAroundTheCenter()
     {
         Vector3I center = new(100, 1, 100);
-        List<Vector3I> destinations = ListDestinations(new WalkGrid(cell => cell.Y == 0, _ => false), center);
+        List<Vector3I> destinations = ListDestinations(new WalkGrid(cell => cell.Y == 0, _ => false, _ => 1.0), center);
         AssertThat(destinations.Distinct().Count()).IsGreater(10);
         AssertThat(destinations.All(cell => IsWithin(Stroll.Radius, cell - center))).IsTrue();
     }
@@ -23,7 +23,7 @@ public partial class StrollTest
     [TestCase]
     public void PausesSeparateTheWalks()
     {
-        Stroll stroll = CreateStroll(new WalkGrid(cell => cell.Y == 0, _ => false), new(0, 1, 0));
+        Stroll stroll = CreateStroll(new WalkGrid(cell => cell.Y == 0, _ => false, _ => 1.0), new(0, 1, 0));
         while (stroll.Tick(new(0, 1, 0), 0.1) == null)
         {
         }
@@ -36,7 +36,8 @@ public partial class StrollTest
         // Ground at x < 0, a pit 3 blocks deep at 0 <= x < 4, water after that.
         WalkGrid grid = new(
             cell => cell.Y <= (cell.X < 0 ? 0 : -3),
-            cell => cell.X >= 4 && cell.Y > -3 && cell.Y <= 0);
+            cell => cell.X >= 4 && cell.Y > -3 && cell.Y <= 0,
+            _ => 1.0);
         List<Vector3I> destinations = ListDestinations(grid, new(-1, 1, 0));
         AssertThat(destinations.Count).IsGreater(0);
         AssertThat(destinations.All(cell => cell.X < 0)).IsTrue();

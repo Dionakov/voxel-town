@@ -28,6 +28,7 @@ public partial class FellTreesTask : WorkTask
             yield break;
         yield return new WorkStep(log, seconds: 1.0);
         worker.Load.Remove(seeds, 1);
+        work.Production.AddUsed(seeds.Id, 1);
         work.Blocks.SetBlock(log, seeds.Block!.Id);
     }
 }

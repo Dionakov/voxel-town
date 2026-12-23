@@ -3,8 +3,8 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Which rules a building meets, to fix the ones it doesn't.</summary>
-public partial class BuildingScreen(BuildingInspector inspector) : PanelScreen(new Vector2(380.0f, 0.0f))
+/// <summary>Which rules a building meets, to fix the ones it doesn't, and who works there.</summary>
+public partial class BuildingScreen(BuildingInspector inspector, Workshops workshops) : PanelScreen(new Vector2(380.0f, 0.0f))
 {
     private Vector3I _position;
     private StringName _specialBlock = "";
@@ -30,6 +30,7 @@ public partial class BuildingScreen(BuildingInspector inspector) : PanelScreen(n
             Description(report.Type.Description),
             .. report.Rules.Select(rule => Widgets.Text($"{(rule.IsMet ? "OK" : "Missing")}:  {rule.Text}", color: rule.IsMet ? Widgets.Good : Widgets.Bad)),
             Widgets.Text(report.IsValid ? $"Ready to use. Press {KeyNames.Get("toggle_designs")} to save it as a design." : "Not in use until nothing is missing."),
+            .. workshops.Describe(_position, _specialBlock).Select(line => Widgets.Paragraph(line)),
         ]);
     }
 

@@ -5,11 +5,16 @@ namespace VoxelTown;
 
 public static class PlaceRules
 {
-    /// <summary>Where a new block goes: against the aimed face, or in place of a plant.</summary>
-    public static Vector3I ChoosePosition(VoxelRaycast.Hit aimed, Func<Vector3I, BlockId> getBlock)
+    /// <summary>Where a new block goes: against the aimed face, in place of a plant, or in place of the ground.</summary>
+    public static Vector3I ChoosePosition(BlockType block, VoxelRaycast.Hit aimed, Func<Vector3I, BlockId> getBlock)
     {
-        bool isReplaceable = BlockRegistry.GetType(getBlock(aimed.Position)).IsReplaceable;
-        return isReplaceable ? aimed.Position : aimed.GetNeighborPosition();
+        bool isPlantAimed = GetType(aimed.Position).IsReplaceable;
+        Vector3I ground = isPlantAimed ? aimed.Position + Vector3I.Down : aimed.Position;
+        if (block.ReplacesGround && GetType(ground).Ground != GroundKind.None)
+            return ground;
+        return isPlantAimed ? aimed.Position : aimed.GetNeighborPosition();
+
+        BlockType GetType(Vector3I cell) => BlockRegistry.GetType(getBlock(cell));
     }
 
     public static bool CanStandThere(BlockType block, Vector3I position, Func<Vector3I, BlockId> getBlock)
