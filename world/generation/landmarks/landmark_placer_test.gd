@@ -45,3 +45,17 @@ func _find_landmarks(noise_seed: int) -> Array[LandmarkPlan]:
 			if plan:
 				landmarks.append(plan)
 	return landmarks
+
+
+func test_the_ore_of_a_landmark_is_whole_in_the_world() -> void:
+	var generator: TerrainGenerator = TerrainGenerator.new(42)
+	var anchor_count: int = 0
+	for plan: LandmarkPlan in _find_landmarks(42):
+		for anchor: Vector3i in plan.node_anchors:
+			anchor_count += 1
+			var chunk: ChunkData = generator.generate(WorldCoords.block_to_chunk(anchor))
+			assert_array(chunk.node_anchors).append_failure_message(plan.landmark.name).contains([WorldCoords.block_to_local(anchor)])
+			for cell: Vector3i in NodeFootprint.get_cells(anchor):
+				var block_id: int = generator.generate(WorldCoords.block_to_chunk(cell)).get_block(WorldCoords.block_to_local(cell))
+				assert_bool(BlockRegistry.is_node_part(block_id)).append_failure_message("%s, %s" % [plan.landmark.name, cell]).is_true()
+	assert_int(anchor_count).is_greater(0)
