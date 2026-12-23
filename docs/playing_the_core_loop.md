@@ -43,6 +43,13 @@ Tick `StartFresh` on the Main node for a new world each time.
 3. Aim at the ground nearby and right click.
 4. Press V a few times, then T, and give those people the job of builder. Press K to go faster.
 
+## Finding the slow point
+
+1. Right click on a millstone or an oven: it says who works there, or what they wait for.
+2. Make paving at a bench (1 cut stone gives 4) and right click on grass or dirt with it: it goes into the ground.
+   Everybody walks 1.5 times as fast on it, and goes a little out of their way to use it.
+3. The last stage wants 30 bread in a day. Press K to see a day in 9 minutes.
+
 ## What to look at
 
 - **Designs.** Is the see-through copy easy to place? Do you miss a name, or moving a building?
@@ -70,7 +77,8 @@ Tick `StartFresh` on the Main node for a new world each time.
 | Distance from a chest | 48 blocks | `town/work/TownWork.cs` |
 | Room in a chest | 500 items | `town/storage/Chest.cs` |
 | Default stock goals | 20 to 40 | `DefaultGoal` in `town/work/data/` |
-| Stage goals | 3 then 5 villagers | `progression/data/` |
+| Speed on paving | 1.5 times | `WalkSpeedRatio` in `blocks/data/paving.tres` |
+| Stage goals | 3, 5, then 8 villagers | `progression/data/` |
 
 ## Taken from drafts that aren't approved
 

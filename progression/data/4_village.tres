@@ -33,4 +33,4 @@ script = ExtResource("2_stage")
 Name = "Village"
 Order = 4
 Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3")])
-Reward = "The town feeds itself."
+Reward = "Now make enough for a bigger town."

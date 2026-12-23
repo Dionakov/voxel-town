@@ -102,8 +102,9 @@ a box that can be made bigger when saving.
 |---|---|---|
 | Settle in | Fell a tree, eat, craft a bench, build a home | Trade counter, chest |
 | Open for trade | Build a Trade Spot, put down a chest, recruit someone, give them a job | Cut stone |
-| Camp | 3 villagers; 40 planks, 20 cut stone and 20 apples in stock | Wheat fields, millstone, oven |
-| Village | A mill, a bakery, 5 villagers, 20 bread in stock | The end of this version |
+| Camp | 3 villagers; 40 planks, 20 cut stone and 20 apples in stock | Wheat fields, millstone, oven, paving |
+| Village | A mill, a bakery, 5 villagers, 20 bread in stock | A bigger town |
+| Daily bread | 30 blocks of paving, 8 villagers, 30 bread made in a day | See [tiers.md](tiers.md) |
 
 ## Left out on purpose
 

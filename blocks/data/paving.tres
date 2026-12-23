@@ -26,3 +26,4 @@ ToolKind = 1
 NeedsTool = true
 WalkSpeedRatio = 1.5
 ReplacesGround = true
+IsFixture = true
