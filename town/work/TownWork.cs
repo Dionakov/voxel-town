@@ -6,7 +6,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Finds what each villager does next: put down what they carry, then their needs, then their job.</summary>
-public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Chests chests, StockGoals goals, Claims claims, BuildWork building, ItemCatalog items, SeededRandom random)
+public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Chests chests, StockGoals goals, Claims claims, BuildWork building, ProductionLog production, ItemCatalog items, SeededRandom random)
 {
     /// <summary>From a chest, in blocks.</summary>
     public const int WorkDistance = 48;
@@ -15,6 +15,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     public IBlockSpace Blocks => blocks;
     public Chests Chests => chests;
+    public ProductionLog Production => production;
     public ItemCatalog Items => items;
     public SeededRandom Random => random;
 
@@ -118,7 +119,17 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
          select cell).ToList();
 
     public DigStep Dig(Vector3I target, ToolStats tool, bool keepsDrops = true) =>
-        new(target, tool, new BlockDigger(new BlockBreaker(), items, random, blocks.GetBlock), blocks, keepsDrops);
+        new(target, tool, new BlockDigger(new BlockBreaker(), items, random, blocks.GetBlock), blocks, keepsDrops ? Collect : null);
+
+    /// <summary>Into the worker's hands, and it counts as made.</summary>
+    public void Collect(Worker worker, IReadOnlyList<ItemStack> stacks)
+    {
+        worker.Load.Add(stacks);
+        foreach (ItemStack stack in stacks)
+        {
+            production.AddMade(stack.Item.Id, stack.Count);
+        }
+    }
 
     private IEnumerable<Step> PutDown(Worker worker, Vector3I position)
     {
@@ -136,6 +147,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         while (chests.Find(position) is Chest chest && FindMeal(chest) is ItemDefinition meal && worker.Needs.Food + meal.Food <= Needs.Max)
         {
             chest.Take(meal, 1);
+            production.AddUsed(meal.Id, 1);
             yield return new WorkStep(position, SecondsPerMeal);
             worker.Needs.Eat(meal.Food);
         }

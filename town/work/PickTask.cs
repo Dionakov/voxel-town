@@ -36,7 +36,7 @@ public partial class PickTask : WorkTask
             BlockType type = BlockRegistry.GetType(work.Blocks.GetBlock(plant));
             if (IsRipe(type))
             {
-                worker.Load.Add(BreakRules.RollDrops(type.PickDrops, work.Items, work.Random));
+                work.Collect(worker, BreakRules.RollDrops(type.PickDrops, work.Items, work.Random));
                 work.Blocks.SetBlock(plant, BlockRegistry.GetByKey(type.PickedBlock).Id);
             }
         }

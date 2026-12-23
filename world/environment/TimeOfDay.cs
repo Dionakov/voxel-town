@@ -9,6 +9,7 @@ public partial class TimeOfDay : Node
     [Signal]
     public delegate void DayChangedEventHandler(int old, int @new);
 
+    public const int DefaultDayLengthSeconds = 45 * 60;
     public const int DebugSpeedUpRatio = 60;
     public const double DebugAdvanceTimeDelta = 1.0 / 24;
 
@@ -28,7 +29,7 @@ public partial class TimeOfDay : Node
     [Export]
     public double DayProgress { get; set; }
     [Export]
-    public int DayLengthSeconds { get; set; } = 45 * 60;
+    public int DayLengthSeconds { get; set; } = DefaultDayLengthSeconds;
     [Export]
     public double SpeedMultiplier { get; set; } = 1;
     [Export]

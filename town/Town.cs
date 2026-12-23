@@ -12,6 +12,7 @@ public class Town
     public ConstructionSites Sites { get; }
     public Chests Chests { get; }
     public StockGoals Goals { get; }
+    public ProductionLog Production { get; } = new(TimeOfDay.DefaultDayLengthSeconds);
     public Trade Trade { get; }
     public Recruiter Recruiter { get; }
 
@@ -30,12 +31,12 @@ public class Town
         Chests = new Chests(Fixtures, items);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
         BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
-        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Chests, Goals, villagers.Claims, building, items, new SeededRandom(GD.Randi()));
+        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Chests, Goals, villagers.Claims, building, Production, items, new SeededRandom(GD.Randi()));
         Trade = new Trade(new PriceBook(), peopleMaker);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
     }
 
-    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState());
+    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState());
 
     /// <summary>Call once, after the villagers are back.</summary>
     /// <param name="state">Null for a new town.</param>
@@ -56,6 +57,10 @@ public class Town
         if (state?.Sites != null)
         {
             Sites.Restore(state.Sites);
+        }
+        if (state?.Production != null)
+        {
+            Production.Restore(state.Production);
         }
         Trade.FillForHire(_villagers.All.Select(villager => villager.Person.Name));
     }
@@ -82,5 +87,9 @@ public class Town
     public string? ExplainProtection(Vector3I position) =>
         Chests.Find(position) is { IsEmpty: false } ? "Empty the chest before you break it" : null;
 
-    public void Tick(double delta) => Trade.Prices.Tick(delta);
+    public void Tick(double delta)
+    {
+        Trade.Prices.Tick(delta);
+        Production.Tick(delta);
+    }
 }

@@ -42,8 +42,13 @@ public partial class CraftTask : WorkTask
         for (int batch = 0; batch < batches; batch++)
         {
             yield return new WorkStep(station, recipe.Seconds);
-            MoveIngredients(recipe, 1, work.Items, worker.Load.Remove);
+            MoveIngredients(recipe, 1, work.Items, (item, count) =>
+            {
+                worker.Load.Remove(item, count);
+                work.Production.AddUsed(item.Id, count);
+            });
             worker.Load.Add(work.Items.Get(recipe.OutputItemId), recipe.OutputCount);
+            work.Production.AddMade(recipe.OutputItemId, recipe.OutputCount);
         }
     }
 
