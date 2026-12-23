@@ -25,6 +25,16 @@ const MAX_REACH: int = int((MAX_STEPS + FORK_STEPS) * STEP_BLOCKS + CHAMBER_RADI
 ## Under a river, the roof is at least this thick.
 const ROOF_UNDER_WATER: int = 4
 const MIN_BLOCKS_TO_CENTER: float = 90.0
+## All equally likely.
+const THEMES: Array[ChamberTheme] = [
+	preload("res://world/generation/features/chambers/mushrooms.tres"),
+	preload("res://world/generation/features/chambers/pool.tres"),
+]
+const LINING_THICKNESS: float = 1.5
+## The last bubbles of a tunnel get the lining of its chamber: a hint of what comes.
+const LINED_TUNNEL_BUBBLES: int = 7
+const POOL_INNER_RADIUS: float = 2.6
+const POOL_OUTER_RADIUS: float = 5.5
 
 const _SALT: int = 0xcafe
 
@@ -33,6 +43,9 @@ class Bubble:
 	var radius: float
 	## Nothing is dug below it.
 	var floor_y: float
+	## Null for plain tunnels.
+	var theme: ChamberTheme
+	var is_chamber: bool = false
 
 	func _init(bubble_center: Vector3, bubble_radius: float, bubble_floor_y: float) -> void:
 		center = bubble_center
@@ -74,6 +87,9 @@ func add_caves_to(plan: ColumnPlan) -> void:
 
 func dig(canvas: ChunkCanvas, chunk_start: Vector3i, plan: ColumnPlan) -> void:
 	for bubble: Bubble in plan.cave_bubbles:
+		if bubble.theme and bubble.theme.lining:
+			_line_bubble(canvas, chunk_start, bubble)
+	for bubble: Bubble in plan.cave_bubbles:
 		_dig_bubble(canvas, chunk_start, bubble, plan)
 	# Another tunnel may pass right under a chamber.
 	for node: NodePlacer.NodePlan in plan.cave_nodes:
@@ -84,8 +100,51 @@ func dig(canvas: ChunkCanvas, chunk_start: Vector3i, plan: ColumnPlan) -> void:
 func get_cave(cell: Vector2i) -> CavePlan:
 	return _plans.get_plan(cell)
 
+## After the nodes: decor goes where they left room.
+func decorate_chambers(canvas: ChunkCanvas, chunk_start: Vector3i, plan: ColumnPlan) -> void:
+	for bubble: Bubble in plan.cave_bubbles:
+		var floor_y: int = ceili(bubble.floor_y) - chunk_start.y
+		if not bubble.is_chamber or floor_y - 1 < -ChunkData.PAD_SIZE or floor_y > ChunkData.CHUNK_SIZE:
+			continue
+		for index: int in plan.heights.size():
+			var local: Vector2i = ColumnPlan.to_local(index)
+			var block: Vector2i = plan.to_block(index)
+			var from_center: float = Vector2(block.x + 0.5, block.y + 0.5).distance_to(Vector2(bubble.center.x, bubble.center.z))
+			if from_center >= bubble.radius:
+				continue
+			_decorate_floor(canvas, Vector3i(local.x, floor_y, local.y), bubble.theme, from_center, hash(Vector4i(block.x, block.y, _seed, _SALT)))
+
+static func _decorate_floor(canvas: ChunkCanvas, on_floor: Vector3i, theme: ChamberTheme, from_center: float, random: int) -> void:
+	var ground: Vector3i = on_floor + Vector3i.DOWN
+	if canvas.get_block(on_floor) != BlockRegistry.AIR_ID or not BlockRegistry.is_opaque(canvas.get_block(ground)):
+		return
+	if theme.has_pool and from_center > POOL_INNER_RADIUS and from_center < POOL_OUTER_RADIUS:
+		canvas.force_put(ground, theme.pool_block.id)
+		return
+	var roll: float = HashRandom.get_fraction(random)
+	for plant: BlockType in theme.floor_plants:
+		roll -= theme.floor_plants[plant]
+		if roll < 0.0:
+			canvas.put_over_air(on_floor, plant.id)
+			return
+
 static func is_dug(block: Vector3i, bubbles: Array[Bubble]) -> bool:
 	return bubbles.any(func(bubble: Bubble) -> bool: return bubble.contains(block))
+
+func _line_bubble(canvas: ChunkCanvas, chunk_start: Vector3i, bubble: Bubble) -> void:
+	var outer_radius: float = bubble.radius + LINING_THICKNESS
+	var local_center: Vector3 = bubble.center - Vector3(chunk_start) - Vector3.ONE * 0.5
+	var first: Vector3i = Vector3i((local_center - Vector3.ONE * outer_radius).ceil()).clampi(-ChunkData.PAD_SIZE, ChunkData.DATA_SIZE)
+	var last: Vector3i = Vector3i((local_center + Vector3.ONE * outer_radius).floor()).clampi(-ChunkData.PAD_SIZE - 1, ChunkData.CHUNK_SIZE + ChunkData.PAD_SIZE - 1)
+	for z: int in range(first.z, last.z + 1):
+		for x: int in range(first.x, last.x + 1):
+			for y: int in range(first.y, last.y + 1):
+				if Vector3(x, y, z).distance_squared_to(local_center) < outer_radius * outer_radius:
+					var is_gem: bool = bubble.theme.gem and _roll_block(chunk_start + Vector3i(x, y, z)) < bubble.theme.gem_chance
+					canvas.replace_rock(Vector3i(x, y, z), bubble.theme.gem.id if is_gem else bubble.theme.lining.id)
+
+func _roll_block(block: Vector3i) -> float:
+	return HashRandom.get_fraction(hash(Vector4i(block.x, block.y, block.z, _seed)))
 
 func _dig_bubble(canvas: ChunkCanvas, chunk_start: Vector3i, bubble: Bubble, plan: ColumnPlan) -> void:
 	var local_center: Vector3 = bubble.center - Vector3(chunk_start) - Vector3.ONE * 0.5
@@ -151,6 +210,12 @@ func _add_tunnel(plan: CavePlan, rng: RandomNumberGenerator, start: Vector3, sta
 
 func _add_chamber(plan: CavePlan, rng: RandomNumberGenerator, center: Vector3) -> void:
 	var floor_y: float = floorf(center.y - NODE_FLOOR_DEPTH)
-	plan.bubbles.append(Bubble.new(center, CHAMBER_RADIUS, floor_y))
+	var chamber: Bubble = Bubble.new(center, CHAMBER_RADIUS, floor_y)
+	chamber.is_chamber = true
+	chamber.theme = THEMES[rng.randi_range(0, THEMES.size() - 1)]
+	for bubble: Bubble in plan.bubbles.slice(-LINED_TUNNEL_BUBBLES):
+		if not bubble.is_chamber:
+			bubble.theme = chamber.theme
+	plan.bubbles.append(chamber)
 	var anchor: Vector3i = Vector3i(roundi(center.x), int(floor_y) - 1, roundi(center.z))
 	plan.nodes.append(_nodes.plan_cave_node(anchor, rng))

@@ -63,3 +63,22 @@ func test_cave_only_kinds_are_never_on_the_surface() -> void:
 			if BlockRegistry.get_type(node.block_id).resource_node.is_cave_only:
 				cave_only_count += 1
 	assert_int(cave_only_count).is_greater(0)
+
+
+func test_a_theme_lines_its_chamber_and_digs_a_pool_around_the_middle() -> void:
+	var shape: TerrainShape = TerrainShape.new(1)
+	var placer: CavePlacer = CavePlacer.new(1, shape, NodePlacer.new(1, shape))
+	var canvas: ChunkCanvas = ChunkCanvas.new(ChunkData.filled_with(BlockRegistry.STONE_ID).blocks.duplicate(), 0)
+	var plan: ColumnPlan = ColumnPlan.new(Vector2i.ZERO, shape)
+	var chamber: CavePlacer.Bubble = CavePlacer.Bubble.new(Vector3(8, 8, 8), 6.0, 5.0)
+	chamber.is_chamber = true
+	chamber.theme = ChamberTheme.new()
+	chamber.theme.lining = BlockRegistry.get_type(BlockRegistry.DIRT_ID)
+	chamber.theme.has_pool = true
+	plan.cave_bubbles = [chamber]
+	placer.dig(canvas, Vector3i.ZERO, plan)
+	placer.decorate_chambers(canvas, Vector3i.ZERO, plan)
+	assert_int(canvas.get_block(Vector3i(8, 8, 8))).is_equal(BlockRegistry.AIR_ID)
+	assert_int(canvas.get_block(Vector3i(8, 14, 8))).is_equal(BlockRegistry.DIRT_ID)
+	assert_int(canvas.get_block(Vector3i(8, 4, 8))).is_equal(BlockRegistry.DIRT_ID)
+	assert_int(canvas.get_block(Vector3i(12, 4, 8))).is_equal(BlockRegistry.WATER_ID)

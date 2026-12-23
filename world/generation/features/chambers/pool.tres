@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ChamberTheme" format=3]
+
+[ext_resource type="Script" path="res://world/generation/features/chamber_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://blocks/block_type.gd" id="block"]
+[ext_resource type="Resource" path="res://blocks/data/reeds.tres" id="reeds"]
+
+[resource]
+script = ExtResource("1_theme")
+floor_plants = Dictionary[ExtResource("block"), float]({
+ExtResource("reeds"): 0.05
+})
+has_pool = true
