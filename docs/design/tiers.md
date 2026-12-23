@@ -58,7 +58,12 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - **Guess:** it runs by itself, without fuel. The design wants later machines to need people to run or service them.
 - **Guess:** 60 goods at 6 blocks per second, so one line carries as much as five people with hand carts.
 
-## 8. Later
+## 8. A town that goes on without the player
+
+- Far away, nobody is simulated. Every hour, the chests change by the average hour of the last day of work.
+- **Guess:** stock stops at its goals, and a missing ingredient doesn't stop the rest: the town never collapses.
+
+## 9. Later
 
 - A town map.
 - A second town. The biggest step: distant towns keep their last steady rate, so step 1's counts come first.

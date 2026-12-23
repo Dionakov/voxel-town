@@ -88,6 +88,12 @@ Tick `StartFresh` on the Main node for a new world each time.
 4. The minecart leaves by itself with up to 60 goods and comes back. Food and tools stay in the mine, for the miners.
    Right click on its place beside the chest says what it does or needs.
 
+## Far away
+
+When you are so far that the world around your people isn't loaded (about 500 blocks), they stand still, and the chests
+change instead as in the last day that they worked: up to each stock goal, and never below zero. On your way back, a
+message says what changed.
+
 ## Small groups
 
 1. Have 8 villagers (V adds one), a Trade Spot, at least 2 free beds in homes, and 3 meals in the chests for each person.
