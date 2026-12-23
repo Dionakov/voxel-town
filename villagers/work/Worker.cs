@@ -156,7 +156,7 @@ public class Worker(Walker walker, Trait trait, Claims claims)
                 GoToNextStep();
                 break;
             case StepResult.Failed:
-                OutOfReach.Add(_errand!.Target);
+                OutOfReach.Add(CurrentStep is GoStep walk ? walk.Block : _errand!.Target);
                 FailuresInARow += 1;
                 Stop();
                 _secondsToSearch = SecondsBetweenSearches;

@@ -24,7 +24,7 @@ public partial class MineTask : WorkTask
             .SelectMany(cell => work.ListCellsAround(cell, worker.Walker.Cell))
             .Distinct()
             .OrderBy(cell => (cell - worker.Walker.Cell).LengthSquared());
-        yield return new GoStep(cells);
+        yield return new GoStep(node, cells);
         while (!worker.Load.IsFull)
         {
             yield return work.Dig(node, worker.ChooseTool(Pickaxe.Tool!));

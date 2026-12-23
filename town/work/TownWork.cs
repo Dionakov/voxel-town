@@ -169,7 +169,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     private IEnumerable<Step> PutDown(Worker worker, Vector3I position)
     {
-        yield return new GoStep(ListCellsAround(position, worker.Walker.Cell));
+        yield return new GoStep(position, ListCellsAround(position, worker.Walker.Cell));
         yield return new WorkStep(position, seconds: 0.5);
         if (chests.Find(position) is Chest chest)
         {
@@ -179,7 +179,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     private IEnumerable<Step> FetchTool(Worker worker, ToolKind kind, Vector3I position)
     {
-        yield return new GoStep(ListCellsAround(position, worker.Walker.Cell));
+        yield return new GoStep(position, ListCellsAround(position, worker.Walker.Cell));
         yield return new WorkStep(position, seconds: 0.5);
         if (chests.Find(position) is Chest chest && FindBetterTool(worker, kind, chest) is ItemDefinition tool)
         {
@@ -190,7 +190,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     private IEnumerable<Step> FetchCart(Worker worker, Vector3I position)
     {
-        yield return new GoStep(ListCellsAround(position, worker.Walker.Cell));
+        yield return new GoStep(position, ListCellsAround(position, worker.Walker.Cell));
         yield return new WorkStep(position, seconds: 0.5);
         if (chests.Find(position) is Chest chest && FindCart(chest) is ItemDefinition cart)
         {
@@ -201,7 +201,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     private IEnumerable<Step> Eat(Worker worker, Vector3I position)
     {
-        yield return new GoStep(ListCellsAround(position, worker.Walker.Cell));
+        yield return new GoStep(position, ListCellsAround(position, worker.Walker.Cell));
         while (chests.Find(position) is Chest chest && FindMeal(chest) is ItemDefinition meal && worker.Needs.Food + meal.Food <= Needs.Max)
         {
             chest.Take(meal, 1);
@@ -213,7 +213,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     private IEnumerable<Step> Sleep(Worker worker, Vector3I bed)
     {
-        yield return new GoStep(ListCellsAround(bed, worker.Walker.Cell));
+        yield return new GoStep(bed, ListCellsAround(bed, worker.Walker.Cell));
         yield return new WorkStep(bed, SleepSeconds, isResting: true);
         worker.Needs.Sleep(isComfortable: buildings.Inspect(bed, BedKey)?.IsComfortable ?? false);
     }

@@ -25,7 +25,7 @@ public partial class CraftTask : WorkTask
             return ErrandChoice.None(work.ExplainNoStation(worker, Station));
         foreach (Recipe recipe in Recipes)
         {
-            if (work.Chests.FindNearest(worker.Walker.Cell, (_, content) => CountBatches(recipe, work.Items, content.CountOf) > 0) is Vector3I source)
+            if (work.Chests.FindNearest(worker.Walker.Cell, (position, content) => !worker.OutOfReach.Contains(position) && CountBatches(recipe, work.Items, content.CountOf) > 0) is Vector3I source)
                 return new Errand($"Making {Name.ToLower()}", station, Craft(worker, work, recipe, source, station));
         }
         string missing = string.Join(" and ", Recipes[0].Ingredients.Select(ingredient => work.Items.Get(ingredient.ItemId).DisplayName.ToLower()));
@@ -34,13 +34,13 @@ public partial class CraftTask : WorkTask
 
     private IEnumerable<Step> Craft(Worker worker, TownWork work, Recipe recipe, Vector3I source, Vector3I station)
     {
-        yield return new GoStep(work.ListCellsAround(source, worker.Walker.Cell));
+        yield return new GoStep(source, work.ListCellsAround(source, worker.Walker.Cell));
         if (work.Chests.Find(source) is not Chest chest)
             yield break;
         // At least one batch, even for somebody who carries little.
         int batches = Math.Min(CountBatches(recipe, work.Items, chest.CountOf), Math.Max(worker.Load.Capacity / recipe.Ingredients.Sum(ingredient => ingredient.Count), 1));
         MoveIngredients(recipe, batches, work.Items, (item, count) => worker.Load.Add(item, chest.Take(item, count)));
-        yield return new GoStep(work.ListCellsAround(station, worker.Walker.Cell));
+        yield return new GoStep(station, work.ListCellsAround(station, worker.Walker.Cell));
         for (int batch = 0; batch < batches; batch++)
         {
             yield return new WorkStep(station, recipe.Seconds / worker.GetToolSpeed(ToolKind) / work.Machines.GetSpeedRatio(station, Station));

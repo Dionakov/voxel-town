@@ -4,10 +4,13 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Walks to the first cell of the list that can be reached.</summary>
-public class GoStep(IEnumerable<Vector3I> cells) : Step
+/// <param name="block">What the villager goes to.</param>
+public class GoStep(Vector3I block, IEnumerable<Vector3I> cells) : Step
 {
     /// <summary>A search without result is slow.</summary>
     private const int MaxTries = 2;
+
+    public Vector3I Block => block;
 
     private readonly Queue<Vector3I> _cells = new(cells);
     private Vector3I? _goal;

@@ -55,11 +55,11 @@ public partial class FellTreesTask : WorkTask
 
     private static IEnumerable<Step> Plant(Worker worker, TownWork work, Vector3I store, Vector3I cell)
     {
-        yield return new GoStep(work.ListCellsAround(store, worker.Walker.Cell));
+        yield return new GoStep(store, work.ListCellsAround(store, worker.Walker.Cell));
         if (work.Chests.Find(store) is not Chest chest || FindSeeds(chest.Counts.Keys) is not ItemDefinition seeds)
             yield break;
         worker.Load.Add(seeds, chest.Take(seeds, 1));
-        yield return new GoStep(work.ListCellsAround(cell, worker.Walker.Cell));
+        yield return new GoStep(cell, work.ListCellsAround(cell, worker.Walker.Cell));
         yield return PlantStep(cell);
         PutSeeds(worker, work, seeds, cell);
     }
@@ -75,7 +75,7 @@ public partial class FellTreesTask : WorkTask
 
     private IEnumerable<Step> Fell(Worker worker, TownWork work, Vector3I log)
     {
-        yield return new GoStep(work.ListCellsAround(log, worker.Walker.Cell));
+        yield return new GoStep(log, work.ListCellsAround(log, worker.Walker.Cell));
         yield return work.Dig(log, worker.ChooseTool(Axe.Tool!));
         if (FindSeeds(worker.Load.Counts.Keys) is not ItemDefinition seeds || !PlaceRules.CanStandThere(seeds.Block!, log, work.Blocks.GetBlock))
             yield break;

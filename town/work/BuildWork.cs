@@ -101,7 +101,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
                 continue;
             if (!IsInReach(worker.Walker.Cell, cell))
             {
-                yield return new GoStep(ListCellsToStand(site, cell, worker.Walker.Cell));
+                yield return new GoStep(cell, ListCellsToStand(site, cell, worker.Walker.Cell));
             }
             BlockType type = BlockRegistry.GetType(blocks.GetBlock(cell));
             yield return work.Dig(cell, new ToolStats { Kind = type.ToolKind, Speed = ToolSpeed }, keepsDrops: type.Ground == GroundKind.None);
@@ -111,7 +111,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     private IEnumerable<Step> Build(Worker worker, TownWork work, ConstructionSite site, List<Vector3I> cells, Vector3I source)
     {
         using Claims.Hold hold = claims.TakeAll(cells);
-        yield return new GoStep(work.ListCellsAround(source, worker.Walker.Cell));
+        yield return new GoStep(source, work.ListCellsAround(source, worker.Walker.Cell));
         if (chests.Find(source) is not Chest chest)
             yield break;
         foreach (ItemDefinition item in cells.Select(cell => GetItem(site, cell)))
@@ -124,7 +124,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
                 continue;
             if (!IsInReach(worker.Walker.Cell, cell))
             {
-                yield return new GoStep(ListCellsToStand(site, cell, worker.Walker.Cell));
+                yield return new GoStep(cell, ListCellsToStand(site, cell, worker.Walker.Cell));
             }
             yield return new WorkStep(cell, SecondsPerBlock / worker.GetToolSpeed(ToolKind));
             if (CanPlace(worker, site, cell) && !IsAnybodyIn(site, cell))
