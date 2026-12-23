@@ -24,7 +24,7 @@ Edit freely. These are first guesses, made to get a villager walking. Change any
 
 ## Saving
 
-- The world's save keeps where each villager is, where they are going and where they stroll.
+- The world's save keeps where each villager is, where they are going, where they stroll and their skin.
 
 ## Not decided or not built
 

@@ -56,7 +56,7 @@ public partial class Villagers : Node3D
         villager.Setup(
             walker,
             new Stroll(_grid, _pathfinder, _random, state.StrollCenter),
-            _skins.Pick(_villagers.Count));
+            _skins.Find(state.SkinName) ?? _skins.Pick(_villagers.Count));
         AddChild(villager);
         villager.ResetPhysicsInterpolation();
         _villagers.Add(villager);

@@ -64,6 +64,22 @@ public partial class VillagersTest
     }
 
     [TestCase]
+    public void SavedVillagersKeepTheirSkin()
+    {
+        string skinOfAnother = _skins.Pick(3).Name;
+        AssertThat(LoadFirstVillager(savedSkin: skinOfAnother).SkinName).IsEqual(skinOfAnother);
+    }
+
+    [TestCase]
+    public void SavesWithoutAKnownSkinStillLoad()
+    {
+        string firstSkin = _skins.Pick(0).Name;
+        AssertThat(LoadFirstVillager(savedSkin: default).SkinName).AppendFailureMessage("no skin").IsEqual(firstSkin);
+        AssertThat(LoadFirstVillager(savedSkin: "unknown").SkinName).AppendFailureMessage("unknown skin").IsEqual(firstSkin);
+        AssertThat(LoadFirstVillager(savedSkin: 42).SkinName).AppendFailureMessage("not a name").IsEqual(firstSkin);
+    }
+
+    [TestCase]
     public void UnreadableVillagersAreSkipped()
     {
         Godot.Collections.Dictionary data = _villagers.GetState().Export();
@@ -101,6 +117,22 @@ public partial class VillagersTest
         Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
         villagers.Setup(new WalkGrid(cell => cell.Y == 0, _ => false), cell => _isLoaded(cell), _skins);
         return villagers;
+    }
+
+    /// <param name="savedSkin">Replaces what the save says. Nil removes it, as in older saves.</param>
+    private VillagerState LoadFirstVillager(Variant savedSkin)
+    {
+        Godot.Collections.Dictionary data = _villagers.GetState().Export();
+        Godot.Collections.Dictionary firstVillager = data["list"].AsGodotArray()[0].AsGodotDictionary();
+        firstVillager.Remove("skin");
+        if (savedSkin.VariantType != Variant.Type.Nil)
+        {
+            firstVillager["skin"] = savedSkin;
+        }
+        Villagers loaded = SaveAndLoad(data);
+        VillagerState state = ListStates(loaded)[0];
+        loaded.Free();
+        return state;
     }
 
     /// <summary>Through JSON, like the world's save.</summary>

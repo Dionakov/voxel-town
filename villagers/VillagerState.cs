@@ -5,7 +5,8 @@ namespace VoxelTown;
 
 /// <summary>What a save keeps about one villager.</summary>
 /// <param name="Destination">Null when there is nowhere to go.</param>
-public readonly record struct VillagerState(Vector3I Cell, Vector3I StrollCenter, Vector3I? Destination = null)
+/// <param name="SkinName">Null for a new villager, and in saves from before there were skins.</param>
+public readonly record struct VillagerState(Vector3I Cell, Vector3I StrollCenter, Vector3I? Destination = null, string? SkinName = null)
 {
     public Godot.Collections.Dictionary Export()
     {
@@ -13,6 +14,10 @@ public readonly record struct VillagerState(Vector3I Cell, Vector3I StrollCenter
         if (Destination != null)
         {
             data["destination"] = ExportCell(Destination.Value);
+        }
+        if (SkinName != null)
+        {
+            data["skin"] = SkinName;
         }
         return data;
     }
@@ -28,10 +33,13 @@ public readonly record struct VillagerState(Vector3I Cell, Vector3I StrollCenter
         return new VillagerState(
             cell,
             ImportCell(villager.GetValueOrDefault("stroll_center")) ?? cell,
-            ImportCell(villager.GetValueOrDefault("destination")));
+            ImportCell(villager.GetValueOrDefault("destination")),
+            ImportName(villager.GetValueOrDefault("skin")));
     }
 
     private static Godot.Collections.Array ExportCell(Vector3I cell) => [cell.X, cell.Y, cell.Z];
+
+    private static string? ImportName(Variant data) => data.VariantType == Variant.Type.String ? data.AsString() : null;
 
     /// <summary>JSON numbers are all floats.</summary>
     private static Vector3I? ImportCell(Variant data)
