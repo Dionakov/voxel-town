@@ -35,6 +35,17 @@ public class CrafterTest
     }
 
     [TestCase]
+    public void SeveralAtOnceOrNone()
+    {
+        _inventory.Add(Log, 5);
+        AssertThat(_crafter.Craft(CreateRecipe(station: ""), times: 3)).IsFalse();
+        AssertThat(_inventory.CountOf(Log)).IsEqual(5);
+        AssertThat(_crafter.Craft(CreateRecipe(station: ""), times: 2)).IsTrue();
+        AssertThat(_inventory.CountOf(Log)).IsEqual(1);
+        AssertThat(_inventory.CountOf(Planks)).IsEqual(8);
+    }
+
+    [TestCase]
     public void AStationMustBeInReach()
     {
         _inventory.Add(Log, 2);

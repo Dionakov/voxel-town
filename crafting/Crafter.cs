@@ -10,22 +10,22 @@ public class Crafter(Inventory inventory, ItemCatalog items, Func<StringName, bo
 {
     public bool IsStationInReach(Recipe recipe) => recipe.Station.IsEmpty || isStationInReach(recipe.Station);
 
-    public bool HasIngredients(Recipe recipe) =>
-        recipe.Ingredients.All(ingredient => inventory.CountOf(items.Get(ingredient.ItemId)) >= ingredient.Count);
+    public bool HasIngredients(Recipe recipe, int times = 1) =>
+        recipe.Ingredients.All(ingredient => inventory.CountOf(items.Get(ingredient.ItemId)) >= ingredient.Count * times);
 
-    public bool CanCraft(Recipe recipe) =>
-        IsStationInReach(recipe) && HasIngredients(recipe) && inventory.HasRoomFor(items.Get(recipe.OutputItemId), recipe.OutputCount);
+    public bool CanCraft(Recipe recipe, int times = 1) =>
+        IsStationInReach(recipe) && HasIngredients(recipe, times) && inventory.HasRoomFor(items.Get(recipe.OutputItemId), recipe.OutputCount * times);
 
-    /// <summary>Returns false, and changes nothing, when it can't be crafted.</summary>
-    public bool Craft(Recipe recipe)
+    /// <summary>Returns false, and changes nothing, when it can't be crafted that many times.</summary>
+    public bool Craft(Recipe recipe, int times = 1)
     {
-        if (!CanCraft(recipe))
+        if (!CanCraft(recipe, times))
             return false;
         foreach (Ingredient ingredient in recipe.Ingredients)
         {
-            inventory.Remove(items.Get(ingredient.ItemId), ingredient.Count);
+            inventory.Remove(items.Get(ingredient.ItemId), ingredient.Count * times);
         }
-        inventory.Add(items.Get(recipe.OutputItemId), recipe.OutputCount);
+        inventory.Add(items.Get(recipe.OutputItemId), recipe.OutputCount * times);
         return true;
     }
 }
