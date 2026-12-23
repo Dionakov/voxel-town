@@ -267,3 +267,14 @@ func _find_trunk_columns(trees: TreePlacer, chunk_start: Vector3i, nodes: Array[
 				trunks.append(column)
 			index = canvas.blocks.find(BlockRegistry.LOG_ID, index + 1)
 	return trunks
+
+
+func test_cave_nodes_are_never_impure_and_always_pure_at_the_bottom() -> void:
+	var placer: NodePlacer = _placer(1)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 1
+	for roll_index: int in 200:
+		var at_top: NodePlacer.NodePlan = placer.plan_cave_node(Vector3i(0, int(NodePlacer.CAVE_TOP_Y), 0), rng)
+		var at_bottom: NodePlacer.NodePlan = placer.plan_cave_node(Vector3i(0, int(NodePlacer.CAVE_BOTTOM_Y), 0), rng)
+		assert_int(_node_type(at_top).purity).is_not_equal(ResourceNodeType.Purity.IMPURE)
+		assert_int(_node_type(at_bottom).purity).is_equal(ResourceNodeType.Purity.PURE)
