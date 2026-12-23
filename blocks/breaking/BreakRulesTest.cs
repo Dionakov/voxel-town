@@ -116,8 +116,8 @@ public partial class BreakRulesTest
         SeededRandom rngB = Rng();
         for (int i = 0; i < 50; i++)
         {
-            first.Add(Describe(BreakRules.RollDrops(leaves, Tool(None, 1.0), TestContent.Items, rngA)).ToString());
-            second.Add(Describe(BreakRules.RollDrops(leaves, Tool(None, 1.0), TestContent.Items, rngB)).ToString());
+            first.Add(string.Join(", ", Describe(BreakRules.RollDrops(leaves, Tool(None, 1.0), TestContent.Items, rngA))));
+            second.Add(string.Join(", ", Describe(BreakRules.RollDrops(leaves, Tool(None, 1.0), TestContent.Items, rngB))));
         }
         AssertThat(second).ContainsExactly(first.ToArray());
     }
