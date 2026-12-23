@@ -53,6 +53,15 @@ public partial class VillagersTest
     }
 
     [TestCase]
+    public void TheNearestVillagerOnALineIsFound()
+    {
+        Vector3 eyes = new(0.5f, 2.0f, -3.0f);
+        AssertThat(_villagers.FindOnLine(eyes, eyes + 20.0f * Vector3.Back)).IsSame(_villagers.All[0]);
+        AssertThat(_villagers.FindOnLine(eyes, eyes + Vector3.Back)).IsNull();
+        AssertThat(_villagers.FindOnLine(eyes, eyes + 20.0f * Vector3.Forward)).IsNull();
+    }
+
+    [TestCase]
     public void SavedVillagersGoOnWithTheirOrder()
     {
         _villagers.SendAllTo(FarAway);

@@ -7,6 +7,7 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Villager : Node3D
 {
+    private const float ArmWidth = 0.15f;
     private static readonly Vector3 BodySize = new(0.6f, 1.8f, 0.6f);
 
     [Export]
@@ -86,11 +87,12 @@ public partial class Villager : Node3D
         }
     }
 
-    public bool OverlapsBlock(Vector3I blockPosition)
-    {
-        Vector3 corner = _walker.Position - new Vector3(BodySize.X, 0.0f, BodySize.Z) / 2.0f;
-        return new Aabb(corner, BodySize).Intersects(new Aabb(blockPosition, Vector3.One));
-    }
+    private Aabb Body => new(_walker.Position - new Vector3(BodySize.X, 0.0f, BodySize.Z) / 2.0f, BodySize);
+
+    public bool OverlapsBlock(Vector3I blockPosition) => Body.Intersects(new Aabb(blockPosition, Vector3.One));
+
+    /// <summary>A little wider than the body: the arms count.</summary>
+    public bool IsBetween(Vector3 start, Vector3 end) => Body.Grow(ArmWidth).IntersectsSegment(start, end);
 
     private void ShowMove(Vector3 move, double delta)
     {

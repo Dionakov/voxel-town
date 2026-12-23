@@ -108,6 +108,11 @@ public partial class Villagers : Node3D
     public bool OverlapsBlock(Vector3I blockPosition) =>
         _villagers.Any(villager => villager.OverlapsBlock(blockPosition));
 
+    /// <summary>The nearest to the start, among the villagers on that line. Null if there's none.</summary>
+    public Villager? FindOnLine(Vector3 start, Vector3 end) => _villagers
+        .Where(villager => villager.IsBetween(start, end))
+        .MinBy(villager => villager.Position.DistanceSquaredTo(start));
+
     public override void _PhysicsProcess(double delta) => Tick(delta);
 
     public void Tick(double delta)
