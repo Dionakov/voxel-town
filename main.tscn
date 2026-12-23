@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://ui/hud/PlaceName.cs" id="29_place"]
 [ext_resource type="Script" path="res://debug/DebugTeleports.cs" id="31_teleports"]
 [ext_resource type="LabelSettings" path="res://ui/theme/place_name_settings.tres" id="30_place"]
+[ext_resource type="Script" path="res://ui/screens/Screens.cs" id="43_screens"]
 
 [ext_resource type="Script" path="res://world/environment/BiomeAir.cs" id="31_air"]
 [ext_resource type="Theme" path="res://ui/theme/game_theme.tres" id="40_theme"]
@@ -250,7 +251,10 @@ script = ExtResource("42_doors")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=759323310]
 
-[node name="WaterOverlay" type="ColorRect" parent="HUD" node_paths=PackedStringArray("World")]
+[node name="WaterTint" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="WaterOverlay" type="ColorRect" parent="WaterTint" node_paths=PackedStringArray("World")]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
@@ -311,7 +315,12 @@ show_percentage = false
 script = ExtResource("41_hunger")
 Player = NodePath("../../Player")
 
-[node name="BagScreen" parent="HUD" unique_id=176909464 instance=ExtResource("14_074og")]
+[node name="Screens" type="CanvasLayer" parent="." node_paths=PackedStringArray("Hud")]
+layer = 2
+script = ExtResource("43_screens")
+Hud = NodePath("../HUD")
+
+[node name="BagScreen" parent="Screens" unique_id=176909464 instance=ExtResource("14_074og")]
 
 [node name="LoadingScreen" type="CanvasLayer" parent="." unique_id=115895035]
 layer = 6

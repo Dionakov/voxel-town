@@ -15,18 +15,18 @@ public class TownScreens
     private readonly TradeScreen _tradeScreen;
     private readonly ChestScreen _chestScreen;
 
-    /// <param name="hud">Shows the screens. It already has the bag.</param>
-    public TownScreens(Node hud, Town town, Villagers villagers, Player player, ItemCatalog items, Progression progression)
+    /// <param name="screens">It already has the bag.</param>
+    public TownScreens(Screens screens, Town town, Villagers villagers, Player player, ItemCatalog items, Progression progression)
     {
         _town = town;
-        _bagScreen = hud.GetNode<BagScreen>("BagScreen");
+        _bagScreen = screens.GetNode<BagScreen>("BagScreen");
         _buildingScreen = new BuildingScreen(town.Buildings);
         _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, player.Inventory);
         _chestScreen = new ChestScreen(town.Chests, player.Inventory);
-        hud.AddChild(_buildingScreen);
-        hud.AddChild(_tradeScreen);
-        hud.AddChild(_chestScreen);
-        hud.AddChild(new TownScreen(villagers, town.Goals, town.Trade));
+        screens.AddChild(_buildingScreen);
+        screens.AddChild(_tradeScreen);
+        screens.AddChild(_chestScreen);
+        screens.AddChild(new TownScreen(villagers, town.Goals, town.Trade));
 
         Crafter crafter = new(player.Inventory, items, station => town.Fixtures.Find(station).Any(IsInReach));
         _bagScreen.GetNode<CraftingPanel>("CraftingPanel").Setup(RecipeCatalog.Load(), crafter, player.Inventory, items, progression);

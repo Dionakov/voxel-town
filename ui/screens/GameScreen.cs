@@ -1,9 +1,8 @@
-using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A screen over the game. While it's open the mouse is free, and the player can't act.</summary>
+/// <summary>A screen over the game, child of Screens. While it's open the mouse is free, and the player can't act.</summary>
 [Tool]
 [GlobalClass]
 public partial class GameScreen : Control
@@ -26,15 +25,12 @@ public partial class GameScreen : Control
             Close();
             GetViewport().SetInputAsHandled();
         }
-        else if (!Visible && ToggleAction != "" && @event.IsActionPressed(ToggleAction) && !IsAnyOpen(GetParent()))
+        else if (!Visible && ToggleAction != "" && @event.IsActionPressed(ToggleAction) && !GetParent<Screens>().IsAnyOpen)
         {
             Open();
             GetViewport().SetInputAsHandled();
         }
     }
-
-    /// <param name="hud">The parent of every screen.</param>
-    public static bool IsAnyOpen(Node hud) => hud.GetChildren().OfType<GameScreen>().Any(screen => screen.Visible);
 
     public void Open()
     {
