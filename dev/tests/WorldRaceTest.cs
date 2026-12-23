@@ -59,17 +59,17 @@ public partial class WorldRaceTest : Node
     {
         Vector3I blockPosition = WorldCoords.WorldToBlock(_player.GlobalPosition) + Vector3I.Down;
         ChunkEntry chunk = _world.GetChunkEntry(WorldCoords.BlockToChunk(blockPosition))!;
-        _world.SetBlock(blockPosition, BlockRegistry.AirId);
-        Check("data changes immediately", _world.GetBlock(blockPosition) == BlockRegistry.AirId);
+        _world.SetBlock(blockPosition, BlockId.Air);
+        Check("data changes immediately", _world.GetBlock(blockPosition) == BlockId.Air);
         Check("chunk stays READY while re-meshing (still solid for raycast/physics)", chunk.IsReady());
 
         // Second edit while the first re-mesh job is still sleeping.
         await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
         Vector3I secondPosition = blockPosition + Vector3I.Down;
-        _world.SetBlock(secondPosition, BlockRegistry.AirId);
+        _world.SetBlock(secondPosition, BlockId.Air);
 
         await ToSignal(GetTree().CreateTimer(JobDelayMs * 3 / 1000.0), SceneTreeTimer.SignalName.Timeout);
-        Check("both edits kept in the data", _world.GetBlock(blockPosition) == BlockRegistry.AirId && _world.GetBlock(secondPosition) == BlockRegistry.AirId);
+        Check("both edits kept in the data", _world.GetBlock(blockPosition) == BlockId.Air && _world.GetBlock(secondPosition) == BlockId.Air);
         Check($"shown mesh is the latest version (v{chunk.MeshedVersion} == v{chunk.Version})", chunk.MeshedVersion == chunk.Version);
     }
 
@@ -90,14 +90,14 @@ public partial class WorldRaceTest : Node
         Vector3I chunkPosition = WorldCoords.WorldToChunk(_player.GlobalPosition);
         // Local (0, 5, 0): touches the -X, -Z and -X-Z neighbors.
         Vector3I blockPosition = chunkPosition * ChunkData.ChunkSize + new Vector3I(0, 5, 0);
-        _world.SetBlock(blockPosition, BlockRegistry.DirtId);
+        _world.SetBlock(blockPosition, BlockId.Dirt);
         foreach (Vector3I offset in new Vector3I[] { new Vector3I(-1, 0, 0), new Vector3I(0, 0, -1), new Vector3I(-1, 0, -1) })
         {
             ChunkEntry? neighbor = _world.GetChunkEntry(chunkPosition + offset);
             if (neighbor == null || !neighbor.HasData())
                 continue;
             Vector3I paddingPosition = new Vector3I(0, 5, 0) - offset * ChunkData.ChunkSize;
-            Check($"neighbor {offset} padding {paddingPosition} updated", neighbor.Data.GetBlock(paddingPosition) == BlockRegistry.DirtId);
+            Check($"neighbor {offset} padding {paddingPosition} updated", neighbor.Data.GetBlock(paddingPosition) == BlockId.Dirt);
         }
     }
 
@@ -144,7 +144,7 @@ public partial class WorldRaceTest : Node
         // Local (15, 6, 15): touches the +X, +Z and +X+Z neighbors.
         Vector3I localPosition = new Vector3I(15, 6, 15);
         Vector3I blockPosition = here * ChunkData.ChunkSize + localPosition;
-        _world.SetBlock(blockPosition, BlockRegistry.DirtId);
+        _world.SetBlock(blockPosition, BlockId.Dirt);
 
         _world.SetFocusChunk(here + new Vector3I(100, 0, 0));
         Check("chunk unloaded", _world.GetChunkEntry(here) == null);
@@ -155,11 +155,11 @@ public partial class WorldRaceTest : Node
             Check("chunks reloaded in time", false);
             return;
         }
-        Check("edit back after reload", _world.GetBlock(blockPosition) == BlockRegistry.DirtId);
+        Check("edit back after reload", _world.GetBlock(blockPosition) == BlockId.Dirt);
         foreach (Vector3I offset in offsets[1..])
         {
             Vector3I paddingPosition = localPosition - offset * ChunkData.ChunkSize;
-            Check($"reloaded neighbor {offset} padding {paddingPosition} has the edit", _world.GetChunkEntry(here + offset)?.Data?.GetBlock(paddingPosition) == BlockRegistry.DirtId);
+            Check($"reloaded neighbor {offset} padding {paddingPosition} has the edit", _world.GetChunkEntry(here + offset)?.Data?.GetBlock(paddingPosition) == BlockId.Dirt);
         }
     }
 
@@ -196,7 +196,7 @@ public partial class WorldRaceTest : Node
                             localPosition[axis] = offset[axis] > 0 ? 15 : 0;
                         }
                     }
-                    int blockId = loaded.Data.GetBlock(localPosition) != BlockRegistry.DirtId ? BlockRegistry.DirtId : BlockRegistry.StoneId;
+                    BlockId blockId = loaded.Data.GetBlock(localPosition) != BlockId.Dirt ? BlockId.Dirt : BlockId.Stone;
                     _world.SetBlock(farAway * ChunkData.ChunkSize + localPosition, blockId);
                     Check("generating neighbor marked stale", generating.HasStaleEdits);
                     while (!generating.IsReady() || generating.MeshedVersion != generating.Version)

@@ -15,7 +15,7 @@ public partial class OldForge : Landmark
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        plan.PutBox(new Vector3I(-HalfWidth, 0, -HalfWidth), new Vector3I(HalfWidth, ChimneyHeight, HalfWidth), BlockRegistry.AirId);
+        plan.PutBox(new Vector3I(-HalfWidth, 0, -HalfWidth), new Vector3I(HalfWidth, ChimneyHeight, HalfWidth), BlockId.Air);
         for (int x = -HalfWidth; x < HalfWidth + 1; x++)
         {
             for (int z = -HalfWidth; z < HalfWidth + 1; z++)
@@ -41,8 +41,8 @@ public partial class OldForge : Landmark
     private void DrawFurnace(LandmarkPlan plan, Vector3I middle)
     {
         plan.PutBox(middle + new Vector3I(-1, 0, -1), middle + new Vector3I(1, ChimneyHeight, 1), Bricks.Id);
-        plan.PutBox(middle + new Vector3I(0, 1, 0), middle + new Vector3I(0, ChimneyHeight, 0), BlockRegistry.AirId);
+        plan.PutBox(middle + new Vector3I(0, 1, 0), middle + new Vector3I(0, ChimneyHeight, 0), BlockId.Air);
         plan.Put(middle, Fire.Id);
-        plan.PutBox(middle + new Vector3I(0, 0, 1), middle + new Vector3I(0, 1, 1), BlockRegistry.AirId);
+        plan.PutBox(middle + new Vector3I(0, 0, 1), middle + new Vector3I(0, 1, 1), BlockId.Air);
     }
 }

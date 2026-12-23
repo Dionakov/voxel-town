@@ -4,7 +4,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Block faces with ambient occlusion. UV2: x = texture layer, y = AO level (0..3).</summary>
-public class CubeEmitter(byte[] blocks) : SurfaceEmitter
+public class CubeEmitter(BlockId[] blocks) : SurfaceEmitter
 {
     /// <summary>
     /// Debug (chunk lab): false = always split quads along the same diagonal.
@@ -20,12 +20,12 @@ public class CubeEmitter(byte[] blocks) : SurfaceEmitter
         .Select(face => (BlockFace)face is BlockFace.Top or BlockFace.Front or BlockFace.Left)
         .ToArray();
 
-    public void AddBlock(Vector3I local, int blockId)
+    public void AddBlock(Vector3I local, BlockId blockId)
     {
         int index = ChunkData.CoordsToIndex(local);
         for (int face = 0; face < CubeFaces.Count; face++)
         {
-            int neighborId = blocks[index + ChunkMesher.NeighborOffsets[face]];
+            BlockId neighborId = blocks[index + ChunkMesher.NeighborOffsets[face]];
             bool isInsideLeaves = neighborId == blockId;
             if (BlockRegistry.IsOpaque(neighborId) || (isInsideLeaves && !IsFaceDrawnInsideLeaves[face]))
                 continue;

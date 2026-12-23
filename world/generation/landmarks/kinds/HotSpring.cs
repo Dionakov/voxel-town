@@ -63,8 +63,8 @@ public partial class HotSpring : Landmark
         int ground = shape.GetSurfaceHeight(plan.Origin.X + column.X, plan.Origin.Z + column.Y) - plan.Origin.Y;
         if (fromShore < 0.0)
         {
-            plan.PutBox(new Vector3I(column.X, waterLevel, column.Y), new Vector3I(column.X, Mathf.Max(ground, waterLevel), column.Y), BlockRegistry.AirId);
-            plan.PutBox(new Vector3I(column.X, waterLevel - PoolDepth, column.Y), new Vector3I(column.X, waterLevel - 1, column.Y), BlockRegistry.WaterId);
+            plan.PutBox(new Vector3I(column.X, waterLevel, column.Y), new Vector3I(column.X, Mathf.Max(ground, waterLevel), column.Y), BlockId.Air);
+            plan.PutBox(new Vector3I(column.X, waterLevel - PoolDepth, column.Y), new Vector3I(column.X, waterLevel - 1, column.Y), BlockId.Water);
             BlockType bed = fromShore < -1.5 ? Heat : Rim;
             plan.Put(new Vector3I(column.X, waterLevel - PoolDepth - 1, column.Y), bed.Id);
         }

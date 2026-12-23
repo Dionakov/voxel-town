@@ -45,14 +45,14 @@ public static class BoulderMesher
     public const double RadiusJitter = 0.1;
     public const double HeightJitter = 0.07;
 
-    public static readonly Dictionary<NodePurity, int> CrystalCounts = new()
+    public static readonly IReadOnlyDictionary<NodePurity, int> CrystalCounts = new Dictionary<NodePurity, int>
     {
         [NodePurity.Impure] = 2,
         [NodePurity.Normal] = 4,
         [NodePurity.Pure] = 7,
     };
 
-    private static readonly Dictionary<int, ArrayMesh> _meshesById = [];
+    private static readonly Dictionary<BlockId, ArrayMesh> _meshesById = [];
 
     public static ArrayMesh MeshBoulder(BlockType block)
     {

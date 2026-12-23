@@ -27,8 +27,8 @@ public partial class Igloos : Landmark
             for (int z = -1; z < 2; z++)
             {
                 bool isPit = x == 0 && z == 0;
-                plan.Put(new Vector3I(x, -1, z), BlockRegistry.StoneId);
-                plan.Put(new Vector3I(x, 0, z), isPit ? BlockRegistry.LogId : BlockRegistry.AirId);
+                plan.Put(new Vector3I(x, -1, z), BlockId.Stone);
+                plan.Put(new Vector3I(x, 0, z), isPit ? BlockId.Log : BlockId.Air);
             }
         }
     }
@@ -48,7 +48,7 @@ public partial class Igloos : Landmark
                         continue;
                     bool isWall = fromCenter > Radius - 1.1;
                     Vector3I spot = new Vector3I(center.X + x, ground + y, center.Y + z);
-                    plan.Put(spot, isWall ? Snow.Id : BlockRegistry.AirId);
+                    plan.Put(spot, isWall ? Snow.Id : BlockId.Air);
                     if (y == 0)
                     {
                         plan.PutSupport(spot, Snow.Id, shape);
@@ -62,7 +62,7 @@ public partial class Igloos : Landmark
         for (int distance = 2; distance < half + 1; distance++)
         {
             Vector2I spot = center + door * distance;
-            plan.PutBox(new Vector3I(spot.X, ground, spot.Y), new Vector3I(spot.X, ground + 1, spot.Y), BlockRegistry.AirId);
+            plan.PutBox(new Vector3I(spot.X, ground, spot.Y), new Vector3I(spot.X, ground + 1, spot.Y), BlockId.Air);
         }
     }
 }

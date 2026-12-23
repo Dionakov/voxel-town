@@ -152,7 +152,7 @@ public partial class BlockInteractor : Node
 
     private bool CollectDrops(BlockType blockType)
     {
-        List<ItemStack> stacks = BreakRules.RollDrops(blockType, GetSelectedTool(), _items, _dropRng);
+        IReadOnlyList<ItemStack> stacks = BreakRules.RollDrops(blockType, GetSelectedTool(), _items, _dropRng);
         foreach (ItemStack stack in stacks)
         {
             int lost = Player.Inventory.Add(stack.Item, stack.Count);

@@ -8,7 +8,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public partial class ChunkMesherTest
 {
-    public const int Stone = BlockRegistry.StoneId;
+    public static readonly BlockId Stone = BlockId.Stone;
 
     /// <summary>[side1, side2, corner] -> AO level.</summary>
     [TestCase(false, false, false, 3)]
@@ -33,7 +33,7 @@ public partial class ChunkMesherTest
     [TestCase]
     public void EmptyChunkHasNoFaces()
     {
-        AssertThat(FaceCount(ChunkData.FilledWith(BlockRegistry.AirId))).IsZero();
+        AssertThat(FaceCount(ChunkData.FilledWith(BlockId.Air))).IsZero();
     }
 
     [TestCase]
@@ -59,7 +59,7 @@ public partial class ChunkMesherTest
     [TestCase]
     public void BlockAgainstANeighborBlockHidesThatFace()
     {
-        ChunkData data = ChunkData.FilledWith(BlockRegistry.AirId);
+        ChunkData data = ChunkData.FilledWith(BlockId.Air);
         data.SetBlock(new Vector3I(15, 5, 5), Stone);
         data.SetBlock(new Vector3I(16, 5, 5), Stone);
         AssertThat(FaceCount(data)).IsEqual(5);
@@ -68,19 +68,19 @@ public partial class ChunkMesherTest
     [TestCase]
     public void TwoLeafBlocksShareTheFaceBetweenThem()
     {
-        ChunkData data = ChunkData.FilledWith(BlockRegistry.AirId);
-        data.SetBlock(new Vector3I(4, 4, 4), BlockRegistry.LeavesId);
+        ChunkData data = ChunkData.FilledWith(BlockId.Air);
+        data.SetBlock(new Vector3I(4, 4, 4), BlockId.Leaves);
         foreach (Vector3I direction in new Vector3I[] { Vector3I.Right, Vector3I.Up, Vector3I.Back })
         {
-            data.SetBlock(new Vector3I(4, 4, 4) + direction, BlockRegistry.LeavesId);
+            data.SetBlock(new Vector3I(4, 4, 4) + direction, BlockId.Leaves);
             AssertThat(FaceCount(data)).AppendFailureMessage(direction.ToString()).IsEqual(11);
-            data.SetBlock(new Vector3I(4, 4, 4) + direction, BlockRegistry.AirId);
+            data.SetBlock(new Vector3I(4, 4, 4) + direction, BlockId.Air);
         }
     }
 
     private ChunkData FullChunk()
     {
-        ChunkData data = ChunkData.FilledWith(BlockRegistry.AirId);
+        ChunkData data = ChunkData.FilledWith(BlockId.Air);
         for (int x = 0; x < ChunkData.ChunkSize; x++)
         {
             for (int y = 0; y < ChunkData.ChunkSize; y++)
@@ -106,9 +106,9 @@ public partial class ChunkMesherTest
     [TestCase]
     public void WaterDrawsItsSurfaceAndHidesFacesBetweenWaterBlocks()
     {
-        ChunkData data = ChunkData.FilledWith(BlockRegistry.AirId);
-        data.SetBlock(new Vector3I(4, 4, 4), BlockRegistry.WaterId);
-        data.SetBlock(new Vector3I(5, 4, 4), BlockRegistry.WaterId);
+        ChunkData data = ChunkData.FilledWith(BlockId.Air);
+        data.SetBlock(new Vector3I(4, 4, 4), BlockId.Water);
+        data.SetBlock(new Vector3I(5, 4, 4), BlockId.Water);
         ChunkSurfaces surfaces = ChunkMesher.Build(data);
         AssertThat(surfaces.Blocks).IsEmpty();
         Vector3[] vertices = (Vector3[])surfaces.Water[(int)Mesh.ArrayType.Vertex];

@@ -35,7 +35,7 @@ public class NodePlacer
 
     private readonly int _seed;
     private readonly TerrainShape _shape;
-    private readonly Dictionary<(StringName Kind, NodePurity Purity), int> _blockIds;
+    private readonly Dictionary<(StringName Kind, NodePurity Purity), BlockId> _blockIds;
     /// <summary>In block id order.</summary>
     private readonly StringName[] _kinds;
     private readonly List<NodePlan> _starters;
@@ -50,9 +50,9 @@ public class NodePlacer
         _starters = PlanStartersAroundCenter();
     }
 
-    public List<NodePlan> GetStarters() => _starters;
+    public IReadOnlyList<NodePlan> GetStarters() => _starters;
 
-    public List<NodePlan> PlanNodesNearChunk(Vector2I chunkCorner, int maxBlocksAway)
+    public IReadOnlyList<NodePlan> PlanNodesNearChunk(Vector2I chunkCorner, int maxBlocksAway)
     {
         Vector2I firstColumn = chunkCorner - Vector2I.One * maxBlocksAway
             - new Vector2I(NodeFootprint.Size.X - 1, NodeFootprint.Size.Z - 1);
@@ -69,7 +69,7 @@ public class NodePlacer
         return candidates.Where(node => node.Column == node.Column.Clamp(firstColumn, lastColumn)).ToList();
     }
 
-    public List<Vector3I> DrawAndGetAnchorsInChunk(ChunkCanvas canvas, Vector3I chunkStart, IEnumerable<NodePlan> nodes)
+    public IReadOnlyList<Vector3I> DrawAndGetAnchorsInChunk(ChunkCanvas canvas, Vector3I chunkStart, IEnumerable<NodePlan> nodes)
     {
         List<Vector3I> localAnchors = [];
         foreach (NodePlan node in nodes)
@@ -81,7 +81,7 @@ public class NodePlacer
             }
             foreach (Vector3I cell in NodeFootprint.GetCells(localAnchor))
             {
-                canvas.ForcePut(cell, cell == localAnchor ? node.BlockId : BlockRegistry.NodeFillerId);
+                canvas.ForcePut(cell, cell == localAnchor ? node.BlockId : BlockId.NodeFiller);
             }
         }
         return localAnchors;
@@ -159,7 +159,7 @@ public class NodePlacer
     }
 
     /// <summary>Water counts as the steepest ground.</summary>
-    public static Vector2I PickFirstFlatOrFlattestSpot(List<Vector2I> spots, Func<int, int, int> getSurfaceHeight)
+    public static Vector2I PickFirstFlatOrFlattestSpot(IReadOnlyList<Vector2I> spots, Func<int, int, int> getSurfaceHeight)
     {
         Vector2I flattest = spots[0];
         int smallestRise = 2 * Terrain.MaxSurfaceHeight;

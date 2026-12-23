@@ -24,7 +24,7 @@ public partial class World : Node3D
     /// <summary>The focus chunk and the one below it are ready.</summary>
     [Signal]
     public delegate void AreaReadyEventHandler(World world);
-    public event Action<Dictionary<ChunkJobType, double>, Dictionary<ChunkJobType, double>>? JobStats;
+    public event Action<IReadOnlyDictionary<ChunkJobType, double>, IReadOnlyDictionary<ChunkJobType, double>>? JobStats;
 
     /// <summary>In chunks.</summary>
     [Export]
@@ -112,18 +112,15 @@ public partial class World : Node3D
     }
 
     /// <summary>Call once, before Start(), GetSpawnPosition() and GetBiome().</summary>
-    public void Setup(int newTerrainSeed, Dictionary<Vector3I, Dictionary<int, int>> edits, WorldContent content)
+    public void Setup(int newTerrainSeed, WorldEdits edits, WorldContent content)
     {
         TerrainSeed = newTerrainSeed;
         TerrainGenerator = new TerrainGenerator(TerrainSeed, content);
-        _map.SetEdits(edits);
+        _map.Edits = edits;
         _streamer = new ChunkStreamer(_map, _queue, TerrainGenerator, LoadRadius, LoadRadius + UnloadRadiusDelta, WorldHeight, LookDirectionWeight);
     }
 
-    /// <summary>For saving. Don't modify it.</summary>
-    public Dictionary<Vector3I, Dictionary<int, int>> GetEdits() => _map.GetEdits();
-
-    public int GetEditRevision() => _map.GetEditRevision();
+    public WorldEdits Edits => _map.Edits;
 
     /// <summary>Behind the loading screen, so the first scan isn't spread over frames.</summary>
     public void Start(Vector3I focusBlockPosition)
@@ -169,13 +166,13 @@ public partial class World : Node3D
         TerrainGenerator.GetBiome(blockPosition.X, blockPosition.Z);
 
     /// <summary>Returns air outside the loaded chunks.</summary>
-    public int GetBlock(Vector3I blockPosition) => _map.GetBlock(blockPosition);
+    public BlockId GetBlock(Vector3I blockPosition) => _map.GetBlock(blockPosition);
 
     /// <summary>
     /// Returns false (and changes nothing) if the block's chunk isn't loaded.
     /// That's normal gameplay (e.g. building above the world), not an error.
     /// </summary>
-    public bool SetBlock(Vector3I blockPosition, int blockId) => _map.SetBlock(blockPosition, blockId);
+    public bool SetBlock(Vector3I blockPosition, BlockId blockId) => _map.SetBlock(blockPosition, blockId);
 
     /// <summary>Leaves whatever fills the empty space: air, or water next to water. Returns false like SetBlock().</summary>
     public bool RemoveBlock(Vector3I blockPosition) => _map.RemoveBlock(blockPosition);
@@ -189,12 +186,12 @@ public partial class World : Node3D
 
     public bool IsSolid(Vector3I blockPosition) => BlockRegistry.GetType(GetBlock(blockPosition)).IsSolid;
 
-    public bool IsWater(Vector3I blockPosition) => GetBlock(blockPosition) == BlockRegistry.WaterId;
+    public bool IsWater(Vector3I blockPosition) => GetBlock(blockPosition) == BlockId.Water;
 
     /// <summary>What the player can aim at: solid blocks and plants.</summary>
     public bool IsTargetable(Vector3I blockPosition)
     {
-        int blockId = GetBlock(blockPosition);
+        BlockId blockId = GetBlock(blockPosition);
         return BlockRegistry.GetType(blockId).IsSolid || BlockRegistry.IsPlant(blockId);
     }
 
@@ -211,7 +208,7 @@ public partial class World : Node3D
         return new QueueStats(_queue.GetPendingCount(), _queue.GetRunningCount(), _presenter.GetWaitingCount());
     }
 
-    public readonly record struct ChunkCounts(int Entries, int WithData, int WithNode, Dictionary<string, int> CountByState);
+    public readonly record struct ChunkCounts(int Entries, int WithData, int WithNode, IReadOnlyDictionary<string, int> CountByState);
 
     /// <summary>Walks every entry: call it on demand, not every frame.</summary>
     public ChunkCounts CountChunks()

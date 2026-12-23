@@ -14,7 +14,7 @@ public static class VisibleBlocks
     /// <summary>One number per column of ChunkData.Blocks, padding included. Bit 0 is the lowest block.</summary>
     private readonly record struct ColumnMasks(int[] Opaque, int[] SeeThrough);
 
-    public static IEnumerable<Vector3I> FindIn(byte[] blocks)
+    public static IEnumerable<Vector3I> FindIn(BlockId[] blocks)
     {
         ColumnMasks masks = ReadColumns(blocks);
         for (int z = 0; z < ChunkData.ChunkSize; z++)
@@ -30,14 +30,14 @@ public static class VisibleBlocks
         }
     }
 
-    private static ColumnMasks ReadColumns(byte[] blocks)
+    private static ColumnMasks ReadColumns(BlockId[] blocks)
     {
         const int columnCount = ChunkData.DataSize * ChunkData.DataSize;
         ColumnMasks masks = new(new int[columnCount], new int[columnCount]);
         for (int index = 0; index < blocks.Length; index++)
         {
-            int blockId = blocks[index];
-            if (blockId == BlockRegistry.AirId)
+            BlockId blockId = blocks[index];
+            if (blockId == BlockId.Air)
                 continue;
             int[] mask = BlockRegistry.IsOpaque(blockId) ? masks.Opaque : masks.SeeThrough;
             mask[index / ChunkData.DataSize] |= 1 << (index % ChunkData.DataSize);

@@ -1,0 +1,10 @@
+namespace VoxelTown;
+
+/// <summary>Everything a save keeps. A part is null when the save doesn't have it: that system stays as it started.</summary>
+public sealed record WorldState(
+    int TerrainSeed,
+    WorldEdits Edits,
+    PlayerState? Player = null,
+    CameraState? Camera = null,
+    TimeState? Time = null,
+    InventoryState? Inventory = null);

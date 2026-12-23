@@ -22,7 +22,7 @@ public static class BreakRules
 
     public static bool CanHarvest(BlockType block, ToolStats tool) => !block.NeedsTool || block.ToolKind == tool.Kind;
 
-    public static List<ItemStack> RollDrops(BlockType block, ToolStats tool, ItemCatalog items, SeededRandom rng)
+    public static IReadOnlyList<ItemStack> RollDrops(BlockType block, ToolStats tool, ItemCatalog items, SeededRandom rng)
     {
         List<ItemStack> stacks = [];
         if (!CanHarvest(block, tool))

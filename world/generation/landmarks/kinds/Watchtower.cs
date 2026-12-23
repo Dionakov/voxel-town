@@ -39,7 +39,7 @@ public partial class Watchtower : Landmark
                     else if (!isWall)
                     {
                         bool isStair = IsStair(x, z, y);
-                        plan.Put(new Vector3I(x, y, z), isStair ? RuinedHouse.Planks.Id : BlockRegistry.AirId);
+                        plan.Put(new Vector3I(x, y, z), isStair ? RuinedHouse.Planks.Id : BlockId.Air);
                     }
                 }
                 // The parapet has lost most of its blocks.
@@ -49,7 +49,7 @@ public partial class Watchtower : Landmark
                 }
             }
         }
-        plan.PutBox(new Vector3I(0, 0, half - 1), new Vector3I(0, 1, half), BlockRegistry.AirId);
+        plan.PutBox(new Vector3I(0, 0, half - 1), new Vector3I(0, 1, half), BlockId.Air);
     }
 
     /// <summary>The ring of blocks inside the wall goes up one block every twelfth of a turn.</summary>

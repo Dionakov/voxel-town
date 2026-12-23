@@ -44,7 +44,7 @@ public partial class FishingHut : Landmark
                     bool isWindow = z == 0 && y == 1;
                     if (isCorner)
                     {
-                        plan.Put(new Vector3I(x, onIce + y, z), BlockRegistry.LogId);
+                        plan.Put(new Vector3I(x, onIce + y, z), BlockId.Log);
                     }
                     else if (isWall && !isDoor && !isWindow)
                     {
@@ -58,7 +58,7 @@ public partial class FishingHut : Landmark
             int half = HalfWidth + 1 - layer;
             plan.PutBox(new Vector3I(-half, onIce + WallHeight + layer, -HalfWidth), new Vector3I(half, onIce + WallHeight + layer, HalfWidth), Roof.Id);
         }
-        plan.Put(new Vector3I(0, onIce - 1, HoleDistance), BlockRegistry.WaterId);
-        plan.PutBox(new Vector3I(1, onIce, HoleDistance), new Vector3I(1, onIce + 1, HoleDistance), BlockRegistry.LogId);
+        plan.Put(new Vector3I(0, onIce - 1, HoleDistance), BlockId.Water);
+        plan.PutBox(new Vector3I(1, onIce, HoleDistance), new Vector3I(1, onIce + 1, HoleDistance), BlockId.Log);
     }
 }

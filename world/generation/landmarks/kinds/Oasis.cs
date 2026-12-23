@@ -25,13 +25,13 @@ public partial class Oasis : Landmark
                 double fromCenter = new Vector2(x, z).Length() + Mathf.Sin(Mathf.Atan2((double)z, x) * 3.0) * 0.9;
                 if (fromCenter > PoolRadius + 3.2)
                     continue;
-                plan.PutBox(new Vector3I(x, 0, z), new Vector3I(x, 4, z), BlockRegistry.AirId);
-                plan.Put(new Vector3I(x, -4, z), BlockRegistry.DirtId);
+                plan.PutBox(new Vector3I(x, 0, z), new Vector3I(x, 4, z), BlockId.Air);
+                plan.Put(new Vector3I(x, -4, z), BlockId.Dirt);
                 int depth = fromCenter > PoolRadius ? 0 : (fromCenter > PoolRadius - 1.5 ? 1 : 2);
                 for (int y = -3; y < 0; y++)
                 {
                     bool isWater = y >= -depth;
-                    plan.Put(new Vector3I(x, y, z), isWater ? BlockRegistry.WaterId : (y == -1 ? BlockRegistry.GrassId : BlockRegistry.DirtId));
+                    plan.Put(new Vector3I(x, y, z), isWater ? BlockId.Water : (y == -1 ? BlockId.Grass : BlockId.Dirt));
                 }
                 if (depth == 0 && rng.NextFraction() < 0.3)
                 {
@@ -51,7 +51,7 @@ public partial class Oasis : Landmark
     {
         for (int y = 0; y < height; y++)
         {
-            plan.Put(foot + new Vector3I(0, y, 0), BlockRegistry.LogId);
+            plan.Put(foot + new Vector3I(0, y, 0), BlockId.Log);
         }
         Vector3I top = foot + new Vector3I(0, height, 0);
         plan.Put(top, PalmLeaves.Id);

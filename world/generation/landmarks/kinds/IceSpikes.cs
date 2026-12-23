@@ -34,9 +34,9 @@ public partial class IceSpikes : Landmark
                         {
                             if (y == 0)
                             {
-                                plan.PutSupport(new Vector3I(x, 0, z), BlockRegistry.IceId, shape);
+                                plan.PutSupport(new Vector3I(x, 0, z), BlockId.Ice, shape);
                             }
-                            plan.Put(new Vector3I(x, y, z), BlockRegistry.IceId);
+                            plan.Put(new Vector3I(x, y, z), BlockId.Ice);
                         }
                     }
                 }

@@ -27,7 +27,7 @@ public partial class StiltHuts : Landmark
                 }
                 if (Mathf.Abs(z) == 1 && Mathf.PosMod(x, 4) == 0)
                 {
-                    plan.PutSupport(new Vector3I(x, FloorY, z), BlockRegistry.LogId, shape);
+                    plan.PutSupport(new Vector3I(x, FloorY, z), BlockId.Log, shape);
                 }
             }
         }
@@ -61,14 +61,14 @@ public partial class StiltHuts : Landmark
                 bool isDoor = x == 0 && z == HutHalfWidth * doorSide;
                 if (isCorner)
                 {
-                    plan.PutSupport(floorSpot, BlockRegistry.LogId, shape);
+                    plan.PutSupport(floorSpot, BlockId.Log, shape);
                 }
                 for (int y = 1; y < WallHeight + 1; y++)
                 {
                     bool isWindow = y == 2 && x * z == 0;
                     if (isCorner)
                     {
-                        plan.Put(floorSpot + Vector3I.Up * y, BlockRegistry.LogId);
+                        plan.Put(floorSpot + Vector3I.Up * y, BlockId.Log);
                     }
                     else if (isWall && !isWindow && !(isDoor && y < WallHeight) && rng.NextFraction() > LostPlankChance)
                     {

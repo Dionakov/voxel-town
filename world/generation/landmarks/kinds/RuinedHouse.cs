@@ -23,7 +23,7 @@ public partial class RuinedHouse : Landmark
     public static void DrawHouse(LandmarkPlan plan, Vector3I center, int wallHeight, SeededRandom rng, TerrainShape shape)
     {
         Vector2I half = new Vector2I(rng.NextInt(3, 5), rng.NextInt(3, 4));
-        plan.PutBox(center + new Vector3I(-half.X, 0, -half.Y), center + new Vector3I(half.X, wallHeight + 1, half.Y), BlockRegistry.AirId);
+        plan.PutBox(center + new Vector3I(-half.X, 0, -half.Y), center + new Vector3I(half.X, wallHeight + 1, half.Y), BlockId.Air);
         // Walls crumble from one corner to the opposite one.
         Vector2 intactCorner = new Vector2(rng.NextFraction() < 0.5f ? half.X : -half.X, rng.NextFraction() < 0.5f ? half.Y : -half.Y);
         int doorX = rng.NextInt(-half.X + 2, half.X - 2);
@@ -53,7 +53,7 @@ public partial class RuinedHouse : Landmark
                     bool isWindow = y == 1 && !isCorner && (x + z) % 3 == 0;
                     if (isCorner)
                     {
-                        plan.Put(center + new Vector3I(x, y, z), BlockRegistry.LogId);
+                        plan.Put(center + new Vector3I(x, y, z), BlockId.Log);
                     }
                     else if (!isWindow)
                     {
@@ -64,5 +64,5 @@ public partial class RuinedHouse : Landmark
         }
     }
 
-    public static int PickBrick(SeededRandom rng) => (rng.NextFraction() < 0.4 ? MossyBricks : StoneBricks).Id;
+    public static BlockId PickBrick(SeededRandom rng) => (rng.NextFraction() < 0.4 ? MossyBricks : StoneBricks).Id;
 }

@@ -160,9 +160,9 @@ public partial class InventoryTest
     {
         Inventory original = InventoryWith(["stone x50", "dirt x55"]);
         original.SelectedSlot = 6;
-        Godot.Collections.Dictionary data = (Godot.Collections.Dictionary)Json.ParseString(Json.Stringify(original.ExportData()));
+        Godot.Collections.Dictionary data = (Godot.Collections.Dictionary)Json.ParseString(Json.Stringify(original.GetState().Export()));
         Inventory loaded = new(TestContent.Items);
-        loaded.ImportData(data);
+        loaded.Restore(InventoryState.Import(data));
         AssertThat(DescribeSlots(loaded, 3)).ContainsExactly("stone x50", "dirt x55", Empty);
         AssertThat(loaded.SelectedSlot).IsEqual(6);
     }
@@ -173,7 +173,7 @@ public partial class InventoryTest
         Inventory original = InventoryWith(["stone x50"]);
         original.SetHeld(Parse("dirt x10"));
         Inventory loaded = new(TestContent.Items);
-        loaded.ImportData(original.ExportData());
+        loaded.Restore(original.GetState());
         AssertThat(DescribeSlots(loaded, 2)).ContainsExactly("stone x50", "dirt x10");
         AssertThat(Describe(loaded.GetHeld())).IsEqual(Empty);
     }
@@ -182,7 +182,7 @@ public partial class InventoryTest
     public void ImportUnknownItemLoadsAsEmpty()
     {
         Inventory inventory = new(TestContent.Items);
-        inventory.ImportData(new() { ["slots"] = new Godot.Collections.Array { new Godot.Collections.Array { "unobtainium", 5 }, new Godot.Collections.Array { "stone", 3 } } });
+        inventory.Restore(InventoryState.Import(new() { ["slots"] = new Godot.Collections.Array { new Godot.Collections.Array { "unobtainium", 5 }, new Godot.Collections.Array { "stone", 3 } } }));
         AssertThat(DescribeSlots(inventory, 2)).ContainsExactly(Empty, "stone x3");
     }
 
@@ -190,7 +190,7 @@ public partial class InventoryTest
     public void ImportSplitsCountAboveMaxStack()
     {
         Inventory inventory = new(TestContent.Items);
-        inventory.ImportData(new() { ["slots"] = new Godot.Collections.Array { new Godot.Collections.Array { "stone", 250 }, default, new Godot.Collections.Array { "dirt", 5 } } });
+        inventory.Restore(InventoryState.Import(new() { ["slots"] = new Godot.Collections.Array { new Godot.Collections.Array { "stone", 250 }, default, new Godot.Collections.Array { "dirt", 5 } } }));
         AssertThat(DescribeSlots(inventory, 4)).ContainsExactly("stone x100", "stone x100", "dirt x5", "stone x50");
         AssertThat(inventory.CountOf(Item("stone"))).IsEqual(250);
     }
@@ -199,9 +199,9 @@ public partial class InventoryTest
     public void ImportIgnoresBrokenEntries()
     {
         Inventory inventory = new(TestContent.Items);
-        inventory.ImportData(new() { ["slots"] = new Godot.Collections.Array { new Godot.Collections.Array { "stone", 0 }, new Godot.Collections.Array { "stone", -3 }, "garbage", new Godot.Collections.Array { "stone" }, new Godot.Collections.Array { 42, 5 } } });
+        inventory.Restore(InventoryState.Import(new() { ["slots"] = new Godot.Collections.Array { new Godot.Collections.Array { "stone", 0 }, new Godot.Collections.Array { "stone", -3 }, "garbage", new Godot.Collections.Array { "stone" }, new Godot.Collections.Array { 42, 5 } } }));
         AssertThat(inventory.CountOf(Item("stone"))).IsZero();
-        inventory.ImportData(new() { ["slots"] = "garbage" });
+        inventory.Restore(InventoryState.Import(new() { ["slots"] = "garbage" }));
         AssertThat(Describe(inventory.GetSlot(0))).IsEqual(Empty);
     }
 
@@ -210,7 +210,7 @@ public partial class InventoryTest
     {
         Inventory inventory = InventoryWith(["stone x50"]);
         inventory.SelectedSlot = 4;
-        inventory.ImportData(new());
+        inventory.Restore(InventoryState.Import(new()));
         AssertThat(Describe(inventory.GetSlot(0))).IsEqual(Empty);
         AssertThat(inventory.SelectedSlot).IsZero();
     }
@@ -219,9 +219,9 @@ public partial class InventoryTest
     public void ImportClampsSelectedSlot()
     {
         Inventory inventory = new(TestContent.Items);
-        inventory.ImportData(new() { ["selected_slot"] = 42 });
+        inventory.Restore(InventoryState.Import(new() { ["selected_slot"] = 42 }));
         AssertThat(inventory.SelectedSlot).IsEqual(Inventory.HotbarSize - 1);
-        inventory.ImportData(new() { ["selected_slot"] = "garbage" });
+        inventory.Restore(InventoryState.Import(new() { ["selected_slot"] = "garbage" }));
         AssertThat(inventory.SelectedSlot).IsZero();
     }
 
@@ -239,7 +239,7 @@ public partial class InventoryTest
         inventory.ClickSlot(0, Left);
         AssertThat(inventory.GetRevision()).AppendFailureMessage("click").IsNotEqual(revision);
         revision = inventory.GetRevision();
-        inventory.ExportData();
+        inventory.GetState();
         inventory.GetSlot(0);
         AssertThat(inventory.GetRevision()).AppendFailureMessage("reads").IsEqual(revision);
     }

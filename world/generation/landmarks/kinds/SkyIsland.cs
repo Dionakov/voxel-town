@@ -35,14 +35,14 @@ public partial class SkyIsland : Landmark
                 int depth = 2 + Rounding.RoundToInt(inside * 9.0 + rng.NextFloat(-0.8f, 0.8f));
                 for (int y = 0; y < depth; y++)
                 {
-                    int blockId = BlockRegistry.StoneId;
+                    BlockId blockId = BlockId.Stone;
                     if (y == 0)
                     {
-                        blockId = BlockRegistry.GrassId;
+                        blockId = BlockId.Grass;
                     }
                     else if (y < 3)
                     {
-                        blockId = BlockRegistry.DirtId;
+                        blockId = BlockId.Dirt;
                     }
                     else if (rng.NextFraction() < 0.12)
                     {
@@ -60,8 +60,8 @@ public partial class SkyIsland : Landmark
         for (int y = 3; y < 6; y++)
         {
             int half = y == 5 ? 1 : 2;
-            plan.PutBox(foot + new Vector3I(-half, y, -half), foot + new Vector3I(half, y, half), BlockRegistry.LeavesId);
+            plan.PutBox(foot + new Vector3I(-half, y, -half), foot + new Vector3I(half, y, half), BlockId.Leaves);
         }
-        plan.PutBox(foot, foot + new Vector3I(0, 4, 0), BlockRegistry.LogId);
+        plan.PutBox(foot, foot + new Vector3I(0, 4, 0), BlockId.Log);
     }
 }

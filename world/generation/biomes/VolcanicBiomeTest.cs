@@ -27,7 +27,7 @@ public partial class VolcanicBiomeTest
         biome.CrackNoise = new FastNoiseLite();
         biome.CrackWidth = crackWidth;
         biome.BuildColumnTemplates();
-        byte[] column = biome.GetColumn(SurfaceHeight, ChunkStartY, 5, 5);
+        BlockId[] column = biome.GetColumn(SurfaceHeight, ChunkStartY, 5, 5);
         return BlockRegistry.GetType(column[SurfaceHeight - 1 - ChunkStartY + ChunkData.PadSize]);
     }
 }

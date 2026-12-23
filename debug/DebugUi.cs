@@ -147,7 +147,7 @@ public partial class DebugUi : CanvasLayer
         _playerTarget = $"{BlockRegistry.GetType(World.GetBlock(target.Position)).Name} at {target.Position}, normal {target.Normal}, distance {target.Distance:F2}";
     }
 
-    private void OnWorldJobStats(Dictionary<ChunkJobType, double> averageDurationUsPerType, Dictionary<ChunkJobType, double> completedPerSecondPerType)
+    private void OnWorldJobStats(IReadOnlyDictionary<ChunkJobType, double> averageDurationUsPerType, IReadOnlyDictionary<ChunkJobType, double> completedPerSecondPerType)
     {
         _averageJobDuration = "";
         foreach (ChunkJobType type in Enum.GetValues<ChunkJobType>())

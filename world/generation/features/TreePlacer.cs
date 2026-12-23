@@ -35,7 +35,7 @@ public class TreePlacer
         _shape = shape;
     }
 
-    public List<TreePlan> PlanTreesNearChunk(Vector2I chunkCorner, List<NodePlan> nearbyNodes, List<LandmarkPlan> nearbyLandmarks, List<OldRoad> nearbyRoads)
+    public IReadOnlyList<TreePlan> PlanTreesNearChunk(Vector2I chunkCorner, IReadOnlyList<NodePlan> nearbyNodes, IReadOnlyList<LandmarkPlan> nearbyLandmarks, IReadOnlyList<OldRoad> nearbyRoads)
     {
         List<TreePlan> trees = [];
         Vector2I firstColumn = chunkCorner - Vector2I.One * Reach;
@@ -117,7 +117,7 @@ public class TreePlacer
         }
     }
 
-    private void DrawTrunk(ChunkCanvas canvas, Vector3I localBase, Vector3I step, int length, int logId)
+    private void DrawTrunk(ChunkCanvas canvas, Vector3I localBase, Vector3I step, int length, BlockId logId)
     {
         for (int index = 0; index < length; index++)
         {
@@ -128,7 +128,7 @@ public class TreePlacer
     /// <summary>top: just above the trunk. The shapes are described in TreeSpecies.Canopy.</summary>
     private void DrawCanopy(ChunkCanvas canvas, Vector3I top, TreeSpecies species, int trunkHeight)
     {
-        int leavesId = species.LeavesBlock.Id;
+        BlockId leavesId = species.LeavesBlock.Id;
         switch (species.Canopy)
         {
             case CanopyShape.Round:
@@ -157,7 +157,7 @@ public class TreePlacer
         }
     }
 
-    private void DrawConeCanopy(ChunkCanvas canvas, Vector3I top, int trunkHeight, int leavesId)
+    private void DrawConeCanopy(ChunkCanvas canvas, Vector3I top, int trunkHeight, BlockId leavesId)
     {
         DrawLeafDisc(canvas, top + Vector3I.Up, 0, leavesId);
         for (int layersDown = 0; layersDown < trunkHeight - 1; layersDown++)
@@ -168,7 +168,7 @@ public class TreePlacer
         }
     }
 
-    private void DrawHangingCanopy(ChunkCanvas canvas, Vector3I top, int trunkHeight, int leavesId)
+    private void DrawHangingCanopy(ChunkCanvas canvas, Vector3I top, int trunkHeight, BlockId leavesId)
     {
         DrawLeafDisc(canvas, top + Vector3I.Down * 2, MaxCanopyRadius, leavesId);
         DrawLeafDisc(canvas, top + Vector3I.Down, MaxCanopyRadius, leavesId);
@@ -184,7 +184,7 @@ public class TreePlacer
         }
     }
 
-    private void DrawBoulder(ChunkCanvas canvas, Vector3I localBase, int size, int blockId)
+    private void DrawBoulder(ChunkCanvas canvas, Vector3I localBase, int size, BlockId blockId)
     {
         // A bit more than a whole number, or single blocks would stick out on each side.
         double radius = size + 0.4;
@@ -204,7 +204,7 @@ public class TreePlacer
         }
     }
 
-    private void DrawLeafSquare(ChunkCanvas canvas, Vector3I localCenter, int radius, int leavesId)
+    private void DrawLeafSquare(ChunkCanvas canvas, Vector3I localCenter, int radius, BlockId leavesId)
     {
         for (int z = -radius; z < radius + 1; z++)
         {
@@ -216,7 +216,7 @@ public class TreePlacer
     }
 
     /// <summary>A square without its corners.</summary>
-    private void DrawLeafDisc(ChunkCanvas canvas, Vector3I localCenter, int radius, int leavesId)
+    private void DrawLeafDisc(ChunkCanvas canvas, Vector3I localCenter, int radius, BlockId leavesId)
     {
         for (int z = -radius; z < radius + 1; z++)
         {

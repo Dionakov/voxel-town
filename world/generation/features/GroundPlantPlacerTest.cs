@@ -13,7 +13,7 @@ public partial class GroundPlantPlacerTest
     public void EachPlantTakesItsShareOfTheRoll()
     {
         BlockType tallGrass = BlockRegistry.GetByKey("tall_grass");
-        BlockType leaves = BlockRegistry.GetType(BlockRegistry.LeavesId);
+        BlockType leaves = BlockRegistry.GetType(BlockId.Leaves);
         BiomeDefinition biome = new();
         biome.GroundPlants = new() { [tallGrass] = 0.3, [leaves] = 0.1 };
         AssertThat(GroundPlantPlacer.PickGroundPlantOrNull(biome, 0.0)).IsSame(tallGrass);

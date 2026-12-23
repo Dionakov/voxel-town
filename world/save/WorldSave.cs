@@ -9,7 +9,8 @@ namespace VoxelTown;
 /// Knows the save files and their formats; nothing else does. One folder per world:
 /// - world.json: seed, block palette, and one section per saved system. JSON: readable when
 /// something's wrong.
-/// - edits.bin: the edit store (ChunkMap), with FileAccess.store_var(). Never objects.
+/// - edits.bin: the WorldEdits, with FileAccess.store_var(): chunk position -> {block index -> block id}.
+/// Never objects.
 /// The world is the generator plus the edits: chunks are never saved.
 /// </summary>
 public class WorldSave
@@ -17,17 +18,12 @@ public class WorldSave
     public const string WorldsDir = "user://worlds";
     public const string WorldFile = "world.json";
     public const string EditsFile = "edits.bin";
-    public const string SeedKey = "seed";
-    public const string BlocksKey = "blocks";
-
-    public class State
-    {
-        public int TerrainSeed { get; set; }
-        /// <summary>Chunk position -> {edit index -> block id}, see ChunkMap.</summary>
-        public Dictionary<Vector3I, Dictionary<int, int>> Edits { get; set; } = [];
-        /// <summary>Section name -> what that system's ExportData() returned: plain data only.</summary>
-        public Dictionary<string, Godot.Collections.Dictionary> Sections { get; set; } = [];
-    }
+    private const string SeedKey = "seed";
+    private const string BlocksKey = "blocks";
+    private const string PlayerKey = "player";
+    private const string CameraKey = "camera";
+    private const string TimeKey = "time";
+    private const string InventoryKey = "inventory";
 
     private readonly string _folder;
 
@@ -45,7 +41,7 @@ public class WorldSave
     }
 
     /// <summary>Returns false (and the previous save is untouched) on failure.</summary>
-    public bool Write(State state)
+    public bool Write(WorldState state)
     {
         long startUsec = (long)Time.GetTicksUsec();
         Error error = DirAccess.MakeDirRecursiveAbsolute(_folder);
@@ -55,15 +51,7 @@ public class WorldSave
             return false;
         }
 
-        Godot.Collections.Dictionary world = new();
-        foreach (string sectionName in state.Sections.Keys)
-        {
-            Debug.Assert(sectionName != SeedKey && sectionName != BlocksKey, $"Reserved save key: {sectionName}");
-            world[sectionName] = state.Sections[sectionName];
-        }
-        world[SeedKey] = state.TerrainSeed;
-        // Block names in id order: ids are assigned at startup and may change, names don't.
-        world[BlocksKey] = GetBlockNames().ToArray();
+        Godot.Collections.Dictionary world = Export(state);
         string worldPath = _folder.PathJoin(WorldFile);
         string editsPath = _folder.PathJoin(EditsFile);
         if (!WriteSafely(worldPath, file => file.StoreString(Json.Stringify(world, "\t"))))
@@ -71,12 +59,12 @@ public class WorldSave
         if (!WriteSafely(editsPath, file => file.StoreVar(ToGodotDictionary(state.Edits))))
             return false;
 
-        GD.Print($"Saved world in {((long)Time.GetTicksUsec() - startUsec) / 1000.0:F2} ms: {WorldFile} {GetFileSize(worldPath)} B, {EditsFile} {GetFileSize(editsPath)} B ({state.Edits.Count} edited chunks)");
+        GD.Print($"Saved world in {((long)Time.GetTicksUsec() - startUsec) / 1000.0:F2} ms: {WorldFile} {GetFileSize(worldPath)} B, {EditsFile} {GetFileSize(editsPath)} B ({state.Edits.Chunks.Count} edited chunks)");
         return true;
     }
 
     /// <summary>Returns null if the save can't be read (error already reported).</summary>
-    public State? Read()
+    public WorldState? Read()
     {
         Variant parsedWorld = ReadWithBackup(_folder.PathJoin(WorldFile), path => Json.ParseString(FileAccess.GetFileAsString(path)));
         if (parsedWorld.VariantType != Variant.Type.Dictionary)
@@ -97,80 +85,119 @@ public class WorldSave
 
         Godot.Collections.Dictionary world = parsedWorld.AsGodotDictionary();
         MoveToSections(world);
-        State state = new();
-        // JSON numbers are all floats: each section's ImportData() converts its own.
-        // Older saves hold seeds up to 2^32, which wrap around to the same terrain.
-        state.TerrainSeed = unchecked((int)(long)world.GetValueOrDefault(SeedKey, 0.0));
-        state.Edits = RemapEdits((Godot.Collections.Dictionary)edits, world.GetValueOrDefault(BlocksKey, new Godot.Collections.Array()));
-        foreach (string key in world.Keys)
+        return Import(world, edits.AsGodotDictionary());
+    }
+
+    /// <summary>What goes in world.json: everything but the edits.</summary>
+    private static Godot.Collections.Dictionary Export(WorldState state)
+    {
+        Godot.Collections.Dictionary world = new()
         {
-            if (key != SeedKey && key != BlocksKey && world[key].VariantType == Variant.Type.Dictionary)
+            [SeedKey] = state.TerrainSeed,
+            // Block names in id order: ids are assigned at startup and may change, names don't.
+            [BlocksKey] = GetBlockNames().ToArray(),
+        };
+        AddSection(PlayerKey, state.Player?.Export());
+        AddSection(CameraKey, state.Camera?.Export());
+        AddSection(TimeKey, state.Time?.Export());
+        AddSection(InventoryKey, state.Inventory?.Export());
+        return world;
+
+        void AddSection(string key, Godot.Collections.Dictionary? section)
+        {
+            if (section != null)
             {
-                state.Sections[key] = (Godot.Collections.Dictionary)world[key];
+                world[key] = section;
             }
         }
-        return state;
+    }
+
+    private static WorldState Import(Godot.Collections.Dictionary world, Godot.Collections.Dictionary edits)
+    {
+        return new WorldState(
+            // JSON numbers are all floats. Older saves hold seeds up to 2^32, which wrap around to the same terrain.
+            unchecked((int)(long)world.GetValueOrDefault(SeedKey, 0.0)),
+            RemapEdits(edits, world.GetValueOrDefault(BlocksKey, new Godot.Collections.Array())),
+            ImportSection(PlayerKey, PlayerState.Import),
+            ImportSection(CameraKey, CameraState.Import),
+            ImportSection(TimeKey, TimeState.Import),
+            ImportSection(InventoryKey, InventoryState.Import));
+
+        T? ImportSection<T>(string key, Func<Godot.Collections.Dictionary, T?> import) where T : class
+        {
+            Variant section = world.GetValueOrDefault(key);
+            return section.VariantType == Variant.Type.Dictionary ? import(section.AsGodotDictionary()) : null;
+        }
     }
 
     /// <summary>Saves from before sections kept the time at the top level and the camera angles in "player".</summary>
     private static void MoveToSections(Godot.Collections.Dictionary world)
     {
-        if (world.ContainsKey("time"))
+        if (world.ContainsKey(TimeKey))
             return;
-        world["time"] = new Godot.Collections.Dictionary { ["day"] = world.GetValueOrDefault("day", 1), ["time_of_day"] = world.GetValueOrDefault("time_of_day", 0.0) };
-        if (world.GetValueOrDefault("player").Obj is Godot.Collections.Dictionary player)
+        world[TimeKey] = new Godot.Collections.Dictionary { ["day"] = world.GetValueOrDefault("day", 1), ["time_of_day"] = world.GetValueOrDefault("time_of_day", 0.0) };
+        if (world.GetValueOrDefault(PlayerKey).Obj is Godot.Collections.Dictionary player)
         {
-            world["camera"] = new Godot.Collections.Dictionary { ["horizontal_angle"] = player.GetValueOrDefault("horizontal_angle", 0.0), ["vertical_angle"] = player.GetValueOrDefault("vertical_angle", 0.0) };
+            world[CameraKey] = new Godot.Collections.Dictionary { ["horizontal_angle"] = player.GetValueOrDefault("horizontal_angle", 0.0), ["vertical_angle"] = player.GetValueOrDefault("vertical_angle", 0.0) };
         }
     }
 
     /// <summary>Saved id -> current id, by name. A block that no longer exists becomes air.</summary>
-    private static Dictionary<Vector3I, Dictionary<int, int>> RemapEdits(Godot.Collections.Dictionary savedEdits, Godot.Collections.Array savedBlockNames)
+    private static WorldEdits RemapEdits(Godot.Collections.Dictionary savedEdits, Godot.Collections.Array savedBlockNames)
     {
-        Dictionary<string, int> currentIdByName = [];
+        Dictionary<string, BlockId> currentIdByName = [];
         foreach (BlockType type in BlockRegistry.BlockTypes)
         {
             currentIdByName[type.Name] = type.Id;
         }
-        List<int> currentIds = [];
+        List<BlockId> currentIds = [];
         foreach (string savedName in savedBlockNames)
         {
             if (!currentIdByName.ContainsKey(savedName))
             {
                 GD.PushWarning($"Saved block '{savedName}' doesn't exist anymore: loaded as air");
             }
-            currentIds.Add(currentIdByName.GetValueOrDefault(savedName, BlockRegistry.AirId));
+            currentIds.Add(currentIdByName.GetValueOrDefault(savedName, BlockId.Air));
         }
 
-        Dictionary<Vector3I, Dictionary<int, int>> edits = [];
+        Dictionary<Vector3I, ChunkEdits> edits = [];
         foreach (Vector3I chunkPosition in savedEdits.Keys)
         {
             Godot.Collections.Dictionary savedChunkEdits = (Godot.Collections.Dictionary)savedEdits[chunkPosition];
-            Dictionary<int, int> chunkEdits = [];
+            Dictionary<Vector3I, BlockId> blocks = [];
             foreach (int index in savedChunkEdits.Keys)
             {
                 int savedId = (int)savedChunkEdits[index];
-                chunkEdits[index] = savedId < currentIds.Count ? currentIds[savedId] : BlockRegistry.AirId;
+                blocks[FromSavedIndex(index)] = savedId < currentIds.Count ? currentIds[savedId] : BlockId.Air;
             }
-            edits[chunkPosition] = chunkEdits;
+            edits[chunkPosition] = ChunkEdits.From(blocks);
         }
-        return edits;
+        return WorldEdits.From(edits);
     }
 
-    private static Godot.Collections.Dictionary ToGodotDictionary(Dictionary<Vector3I, Dictionary<int, int>> edits)
+    private static Godot.Collections.Dictionary ToGodotDictionary(WorldEdits edits)
     {
         Godot.Collections.Dictionary saved = [];
-        foreach ((Vector3I chunkPosition, Dictionary<int, int> chunkEdits) in edits)
+        foreach ((Vector3I chunkPosition, ChunkEdits chunkEdits) in edits.Chunks)
         {
             Godot.Collections.Dictionary savedChunkEdits = [];
-            foreach ((int index, int blockId) in chunkEdits)
+            foreach ((Vector3I localPosition, BlockId blockId) in chunkEdits.Blocks)
             {
-                savedChunkEdits[index] = blockId;
+                savedChunkEdits[ToSavedIndex(localPosition)] = (int)blockId.Value;
             }
             saved[chunkPosition] = savedChunkEdits;
         }
         return saved;
     }
+
+    /// <summary>0..4095 over the 16³ chunk. Not ChunkData.CoordsToIndex(), which counts the padding too.</summary>
+    private static int ToSavedIndex(Vector3I localPosition) =>
+        localPosition.Y + localPosition.X * ChunkData.ChunkSize + localPosition.Z * ChunkData.ChunkSize * ChunkData.ChunkSize;
+
+    private static Vector3I FromSavedIndex(int index) => new(
+        index / ChunkData.ChunkSize % ChunkData.ChunkSize,
+        index % ChunkData.ChunkSize,
+        index / (ChunkData.ChunkSize * ChunkData.ChunkSize));
 
     private static List<string> GetBlockNames()
     {

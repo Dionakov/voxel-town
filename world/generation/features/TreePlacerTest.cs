@@ -96,14 +96,14 @@ public partial class TreePlacerTest
     {
         TreeSpecies species = new();
         species.Canopy = canopy;
-        species.LogBlock = BlockRegistry.GetType(BlockRegistry.LogId);
-        species.LeavesBlock = BlockRegistry.GetType(BlockRegistry.LeavesId);
+        species.LogBlock = BlockRegistry.GetType(BlockId.Log);
+        species.LeavesBlock = BlockRegistry.GetType(BlockId.Leaves);
         return species;
     }
 
     private List<Vector3I> DrawAndGetCells(TreeSpecies species, int trunkHeight)
     {
-        ChunkCanvas canvas = new([.. ChunkData.FilledWith(BlockRegistry.AirId).Blocks], ChunkData.ChunkBlockCount);
+        ChunkCanvas canvas = new([.. ChunkData.FilledWith(BlockId.Air).Blocks], ChunkData.ChunkBlockCount);
         TreePlacer placer = new(0, null!); // Draw() doesn't use the shape.
         placer.Draw(canvas, Vector3I.Zero, [new TreePlan(Base, species, trunkHeight)]);
         List<Vector3I> cells = [];
@@ -113,7 +113,7 @@ public partial class TreePlacerTest
             {
                 foreach (int z in ChunkData.CoordsWithPadding)
                 {
-                    if (canvas.GetBlock(new Vector3I(x, y, z)) != BlockRegistry.AirId)
+                    if (canvas.GetBlock(new Vector3I(x, y, z)) != BlockId.Air)
                     {
                         cells.Add(new Vector3I(x, y, z));
                     }

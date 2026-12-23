@@ -14,14 +14,14 @@ public static class ChunkMesher
 
     public static ChunkSurfaces Build(ChunkData chunk, Vector3I chunkPosition = default)
     {
-        byte[] blocks = chunk.Blocks;
+        BlockId[] blocks = chunk.Blocks;
         CubeEmitter cubes = new(blocks);
         PlantEmitter plants = new(chunkPosition);
         WaterEmitter water = new(blocks);
 
         foreach (Vector3I local in VisibleBlocks.FindIn(blocks))
         {
-            int blockId = blocks[ChunkData.CoordsToIndex(local)];
+            BlockId blockId = blocks[ChunkData.CoordsToIndex(local)];
             if (!BlockRegistry.IsChunkMeshed(blockId))
                 continue;
             switch (BlockRegistry.GetShape(blockId))

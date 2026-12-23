@@ -25,7 +25,7 @@ public partial class StrataBiome : BiomeDefinition
     public double CliffRatio { get; set; } = 0.75;
 
     /// <summary>Block id by world y.</summary>
-    private List<byte> _rockByY = [];
+    private List<BlockId> _rockByY = [];
 
     public override void BuildColumnTemplates()
     {
@@ -34,7 +34,7 @@ public partial class StrataBiome : BiomeDefinition
         for (int y = 0; y < HighestStratum + 1; y++)
         {
             bool isStratum = y >= LowestStratum;
-            _rockByY.Add((byte)(isStratum ? BlockRegistry.GetByKey(Strata[(y - LowestStratum) % Strata.Length]).Id : BlockRegistry.StoneId));
+            _rockByY.Add(isStratum ? BlockRegistry.GetByKey(Strata[(y - LowestStratum) % Strata.Length]).Id : BlockId.Stone);
         }
     }
 
@@ -52,9 +52,9 @@ public partial class StrataBiome : BiomeDefinition
     public override int GetLowestNonStone(int surfaceHeight) =>
         Mathf.Min(LowestStratum, base.GetLowestNonStone(surfaceHeight));
 
-    public override byte[] GetColumn(int surfaceHeight, int chunkStartY, int blockX, int blockZ)
+    public override BlockId[] GetColumn(int surfaceHeight, int chunkStartY, int blockX, int blockZ)
     {
-        byte[] column = base.GetColumn(surfaceHeight, chunkStartY, blockX, blockZ);
+        BlockId[] column = base.GetColumn(surfaceHeight, chunkStartY, blockX, blockZ);
         int firstY = Mathf.Max(LowestStratum, chunkStartY - ChunkData.PadSize);
         int lastY = Mathf.Min(surfaceHeight - 1 - BelowBlockLayers, chunkStartY + ChunkData.ChunkSize);
         if (firstY > lastY)

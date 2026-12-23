@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Godot;
 
 namespace VoxelTown;
@@ -67,8 +66,8 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
     /// Loads a chunk: generates and meshes in one go. Possible because the generator also fills the
     /// padding, so no neighbor has to be loaded first. Chunks with nothing to draw are only generated.
     /// </summary>
-    /// <param name="editsAround">Snapshot from ChunkMap.GetEditsAround(), taken on the main thread.</param>
-    public class GenerateAndMesh(ChunkEntry chunk, TerrainGenerator generator, Dictionary<Vector3I, Dictionary<int, int>> editsAround)
+    /// <param name="edits">As they are when the job is created: later ones are applied when it's done, see ChunkEntry.HasStaleEdits.</param>
+    public class GenerateAndMesh(ChunkEntry chunk, TerrainGenerator generator, WorldEdits edits)
         : ChunkJob(chunk, ChunkJobType.GenerateAndMesh)
     {
         /// <summary>Empty until the job has run.</summary>
@@ -82,13 +81,7 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
 
         public override void Run()
         {
-            ResultData = generator.Generate(ChunkPosition);
-            if (editsAround.Count > 0)
-            {
-                // generate() may return the shared EmptyChunk / StoneChunk: edit our own copy.
-                ResultData = ResultData.Duplicate();
-                ChunkMap.ApplyEdits(ResultData, editsAround);
-            }
+            ResultData = edits.ApplyTo(generator.Generate(ChunkPosition), ChunkPosition);
             if (ResultData.NeedsMesh())
             {
                 ResultSurfaces = ChunkMesher.Build(ResultData, ChunkPosition);

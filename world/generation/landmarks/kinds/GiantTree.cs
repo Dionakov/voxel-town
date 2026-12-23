@@ -20,7 +20,7 @@ public partial class GiantTree : Landmark
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         int height = rng.NextInt(MinHeight, MaxHeight);
-        int logId = Species.LogBlock.Id;
+        BlockId logId = Species.LogBlock.Id;
         for (int z = -1; z < 2; z++)
         {
             for (int x = -1; x < 2; x++)
@@ -68,7 +68,7 @@ public partial class GiantTree : Landmark
                     Vector3I block = plan.Origin + center + new Vector3I(x, y, z);
                     if (fromCenter <= radius && !plan.Blocks.ContainsKey(block))
                     {
-                        plan.Blocks[block] = Species.LeavesBlock.Id;
+                        plan.PutAt(block, Species.LeavesBlock.Id);
                     }
                 }
             }

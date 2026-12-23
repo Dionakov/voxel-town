@@ -30,7 +30,7 @@ public partial class Windmill : Landmark
                     bool isDoor = z > 0 && x == 0 && y < 2;
                     bool isWindow = y % 4 == 3 && x * z == 0;
                     bool isWall = fromCenter > radius - 1.1 && !isDoor && !isWindow;
-                    plan.Put(new Vector3I(x, y, z), isWall ? RuinedHouse.PickBrick(rng) : BlockRegistry.AirId);
+                    plan.Put(new Vector3I(x, y, z), isWall ? RuinedHouse.PickBrick(rng) : BlockId.Air);
                 }
                 if (fromCenter <= TowerRadius)
                 {
@@ -52,7 +52,7 @@ public partial class Windmill : Landmark
     {
         for (int z = 2; z < hub.Z + 1; z++)
         {
-            plan.Put(new Vector3I(0, hub.Y, z), BlockRegistry.LogId);
+            plan.Put(new Vector3I(0, hub.Y, z), BlockId.Log);
         }
         for (int turn = 0; turn < 4; turn++)
         {
@@ -63,7 +63,7 @@ public partial class Windmill : Landmark
                 Vector3I beam = hub + new Vector3I(outwards.X * step, outwards.Y * step, 0);
                 if (beam.Y < 1)
                     break;
-                plan.Put(beam, BlockRegistry.LogId);
+                plan.Put(beam, BlockId.Log);
                 if (step > 1)
                 {
                     plan.Put(beam + new Vector3I(0, -outwards.X, 0), Planks.Id);

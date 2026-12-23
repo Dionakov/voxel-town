@@ -14,7 +14,7 @@ public partial class Shipwreck : LakeLandmark
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape _shape)
     {
         bool isAlongX = rng.NextFraction() < 0.5f;
-        int planks = RuinedHouse.Planks.Id;
+        BlockId planks = RuinedHouse.Planks.Id;
         for (int along = -HalfLength; along < HalfLength + 1; along++)
         {
             // Pointed at the bow, blunt at the stern.
@@ -37,10 +37,10 @@ public partial class Shipwreck : LakeLandmark
             }
         }
         int mastHeight = Terrain.WaterLevel - plan.Origin.Y + rng.NextInt(4, 7);
-        plan.PutBox(new Vector3I(0, 0, 0), new Vector3I(0, mastHeight, 0), BlockRegistry.LogId);
+        plan.PutBox(new Vector3I(0, 0, 0), new Vector3I(0, mastHeight, 0), BlockId.Log);
         for (int side = -3; side < 4; side++)
         {
-            plan.Put(Turn(new Vector3I(0, mastHeight, side), isAlongX), BlockRegistry.LogId);
+            plan.Put(Turn(new Vector3I(0, mastHeight, side), isAlongX), BlockId.Log);
         }
     }
 

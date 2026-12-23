@@ -4,7 +4,7 @@ namespace VoxelTown;
 
 [Tool] // DaySky and SunAndMoon run in the editor and read it.
 [GlobalClass]
-public partial class TimeOfDay : Node, ISavedPart
+public partial class TimeOfDay : Node
 {
     [Signal]
     public delegate void DayChangedEventHandler(int old, int @new);
@@ -34,13 +34,12 @@ public partial class TimeOfDay : Node, ISavedPart
     [Export]
     public bool IsFrozen { get; set; }
 
-    /// <summary>For the save: plain data.</summary>
-    public Godot.Collections.Dictionary ExportData() => new() { ["day"] = Day, ["time_of_day"] = DayProgress };
+    public TimeState GetState() => new(Day, DayProgress);
 
-    public void ImportData(Godot.Collections.Dictionary data)
+    public void Restore(TimeState state)
     {
-        Day = data.GetValueOrDefault("day", 1);
-        DayProgress = (double)data.GetValueOrDefault("time_of_day", 0.0);
+        Day = state.Day;
+        DayProgress = state.DayProgress;
     }
 
     public string GetFormattedTime()

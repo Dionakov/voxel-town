@@ -30,7 +30,7 @@ public partial class SunkenTemple : LakeLandmark
                 }
             }
         }
-        plan.PutBox(new Vector3I(0, 1, 0), new Vector3I(0, 2, 0), BlockRegistry.StoneId);
+        plan.PutBox(new Vector3I(0, 1, 0), new Vector3I(0, 2, 0), BlockId.Stone);
         plan.Put(new Vector3I(0, 3, 0), Light.Id);
     }
 

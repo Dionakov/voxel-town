@@ -23,7 +23,7 @@ public partial class GatePath : Landmark
             {
                 Vector3I stone = OnGround(plan, shape, isAlongX, along, across);
                 plan.Put(stone + Vector3I.Down, RuinedHouse.PickBrick(rng));
-                plan.Put(stone, BlockRegistry.AirId);
+                plan.Put(stone, BlockId.Air);
             }
             if (along < last - 2 && Mathf.PosMod(along + last, BlocksBetweenGates) == 0)
             {
@@ -60,7 +60,7 @@ public partial class GatePath : Landmark
                 plan.PutBox(center + new Vector3I(x, -2, z), center + new Vector3I(x, -1, z), RuinedHouse.PickBrick(rng));
             }
         }
-        plan.PutBox(center, center + Vector3I.Up, BlockRegistry.StoneId);
+        plan.PutBox(center, center + Vector3I.Up, BlockId.Stone);
         plan.Put(center + Vector3I.Up * 2, ShrineLight.Id);
     }
 

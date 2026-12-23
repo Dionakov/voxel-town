@@ -18,12 +18,12 @@ public partial class StrataBiomeTest
         biome.SurfaceBlock = BlockRegistry.GetByKey("red_sand");
         biome.BelowBlock = BlockRegistry.GetByKey("red_sand");
         biome.BuildColumnTemplates();
-        byte[] low = biome.GetColumn(ChunkStartY + 10, ChunkStartY, 0, 0);
-        byte[] high = biome.GetColumn(ChunkStartY + 15, ChunkStartY, 0, 0);
-        byte[] rock = low[..(9 + ChunkData.PadSize)];
+        BlockId[] low = biome.GetColumn(ChunkStartY + 10, ChunkStartY, 0, 0);
+        BlockId[] high = biome.GetColumn(ChunkStartY + 15, ChunkStartY, 0, 0);
+        BlockId[] rock = low[..(9 + ChunkData.PadSize)];
         AssertThat(rock).IsEqual(high[..(9 + ChunkData.PadSize)]);
-        AssertThat(rock.Contains((byte)BlockRegistry.GetByKey("red_rock").Id)).IsTrue();
-        AssertThat(rock.Contains((byte)BlockRegistry.GetByKey("terracotta").Id)).IsTrue();
+        AssertThat(rock.Contains(BlockRegistry.GetByKey("red_rock").Id)).IsTrue();
+        AssertThat(rock.Contains(BlockRegistry.GetByKey("terracotta").Id)).IsTrue();
     }
 
     [TestCase]

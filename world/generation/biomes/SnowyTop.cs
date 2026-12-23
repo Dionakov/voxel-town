@@ -10,9 +10,9 @@ public partial class SnowyTop : BiomeDefinition
     public int HeightThreshold { get; set; } = 85;
     public BlockType SnowBlock { get; set; } = GD.Load<BlockType>("res://blocks/data/snow.tres");
 
-    public override byte[] GetColumn(int surfaceHeight, int chunkStartY, int blockX, int blockZ)
+    public override BlockId[] GetColumn(int surfaceHeight, int chunkStartY, int blockX, int blockZ)
     {
-        byte[] column = base.GetColumn(surfaceHeight, chunkStartY, blockX, blockZ);
+        BlockId[] column = base.GetColumn(surfaceHeight, chunkStartY, blockX, blockZ);
         double wobbledThreshold = Rounding.Round(HeightThreshold + (Mathf.Sin((blockX + blockZ) / 100.0) * 3));
         if (surfaceHeight < wobbledThreshold)
             return column;
@@ -20,7 +20,7 @@ public partial class SnowyTop : BiomeDefinition
         if (topBlockIndex >= 0 && topBlockIndex < ChunkData.DataSize)
         {
             column = [.. column];
-            column[topBlockIndex] = (byte)SnowBlock.Id;
+            column[topBlockIndex] = SnowBlock.Id;
         }
         return column;
     }
