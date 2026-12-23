@@ -15,7 +15,8 @@ public class BlockBreaker
     private double _breakSeconds;
 
     /// <summary>Returns true once the block is broken. Starts over when the target, its block or the tool changes.</summary>
-    public bool Update(double delta, Vector3I target, BlockType blockType, ToolStats tool)
+    /// <param name="blockCount">How many blocks of that type to break at once.</param>
+    public bool Update(double delta, Vector3I target, BlockType blockType, ToolStats tool, int blockCount = 1)
     {
         if (blockType != _blockType || target != _target || tool != _tool)
         {
@@ -23,7 +24,7 @@ public class BlockBreaker
             _target = target;
             _tool = tool;
             _elapsedSeconds = 0.0;
-            _breakSeconds = BreakRules.BreakSeconds(blockType, tool);
+            _breakSeconds = BreakRules.BreakSeconds(blockType, tool) * blockCount;
         }
         _elapsedSeconds += delta;
         ProgressChanged?.Invoke(_target, GetProgressRatio(), _blockType);

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 
 namespace VoxelTown;
@@ -13,6 +15,15 @@ public record ItemStack
         Debug.Assert(count > 0 && count <= item.MaxStack, $"A stack can't hold {count} items");
         Item = item;
         Count = count;
+    }
+
+    /// <summary>As few stacks as possible. None for a count of 0.</summary>
+    public static IEnumerable<ItemStack> Split(ItemDefinition item, int count)
+    {
+        for (int left = count; left > 0; left -= item.MaxStack)
+        {
+            yield return new ItemStack(item, Math.Min(left, item.MaxStack));
+        }
     }
 
     public int FreeSpace => Item.MaxStack - Count;

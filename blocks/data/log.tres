@@ -22,5 +22,6 @@ FaceTextureLayers = Dictionary[int, int]({
 5: 1
 })
 Drops = Array[ExtResource("1_h11bd")]([SubResource("Resource_5bcet")])
+IsTrunk = true
 ToolKind = 2
 metadata/_custom_type_script = "uid://bb3dtrr8ur6vx"

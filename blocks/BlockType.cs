@@ -43,6 +43,12 @@ public partial class BlockType : Resource
     public bool Glows { get; set; }
     [Export]
     public Drop[] Drops { get; set; } = [];
+    /// <summary>Part of a tree, if there are leaves above it: breaking one fells the whole tree.</summary>
+    [Export]
+    public bool IsTrunk { get; set; }
+    /// <summary>Leaves only: what the whole tree gives when it's felled.</summary>
+    [Export]
+    public TreeLoot? TreeLoot { get; set; }
     [Export]
     public ToolKind ToolKind { get; set; }
     [Export]

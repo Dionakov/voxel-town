@@ -88,11 +88,11 @@ public partial class BlockInteractor : Node
         if (progress.Finished is not BlockDigger.DugBlock dug)
             return;
         CollectDrops(dug.Drops);
-        if (progress.NodeAnchor == null)
+        foreach (Vector3I removed in dug.ToRemove)
         {
-            World.RemoveBlock(dug.Position);
+            World.RemoveBlock(removed);
         }
-        else if (dug.Drops.Count > 0)
+        if (progress.NodeAnchor != null && dug.Drops.Count > 0)
         {
             EmitSignal(SignalName.NodeGaveOre, dug.Type.ResourceNode!);
             boulder?.Pop();
