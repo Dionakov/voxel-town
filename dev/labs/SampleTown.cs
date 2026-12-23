@@ -50,10 +50,11 @@ public class SampleTown
         PeopleMaker peopleMaker = new(traits, skins, new SeededRandom(1));
         Villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
         Villagers.Setup(grid, _ => true, skins, traits, Items);
-        Town = new Town(WorldEdits.None, blocks, grid, Villagers.OverlapsBlock, Villagers, Items, traits, peopleMaker);
+        Purse purse = new();
+        purse.Earn(2350);
+        Town = new Town(WorldEdits.None, blocks, grid, Villagers.OverlapsBlock, Villagers, Items, traits, peopleMaker, purse);
         blocks.BlockChanged += Town.OnBlockChanged;
         Town.Start(null);
-        Town.Trade.Earn(2350);
         Progression = new Progression(Progression.LoadStages(), Town.CountFor);
         Inventory = new Inventory(Items);
 

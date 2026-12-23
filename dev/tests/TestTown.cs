@@ -25,7 +25,7 @@ public class TestTown
         Traits traits = Traits.Load();
         Villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
         Villagers.Setup(grid, _ => IsLoaded, skins, traits, TestContent.Items);
-        Town = new Town(WorldEdits.None, Blocks, grid, Villagers.OverlapsBlock, Villagers, TestContent.Items, traits, new PeopleMaker(traits, skins, new SeededRandom(1)));
+        Town = new Town(WorldEdits.None, Blocks, grid, Villagers.OverlapsBlock, Villagers, TestContent.Items, traits, new PeopleMaker(traits, skins, new SeededRandom(1)), new Purse());
         Blocks.BlockChanged += Town.OnBlockChanged;
         Town.Start(null);
         Blocks.Set(ChestCell, Chests.BlockKey);

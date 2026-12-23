@@ -41,6 +41,7 @@ public partial class Main : Node3D
     private Vector3I _spawnPosition;
     private GameSaver _saver = null!;
     private Growth _growth = null!;
+    private readonly Purse _purse = new();
     private Town _town = null!;
     private Progression _progression = null!;
     private readonly DesignBook _designs = new();
@@ -140,7 +141,7 @@ public partial class Main : Node3D
             GD.PushError($"Couldn't load world '{WorldName}': playing a new world, saving disabled so the save isn't overwritten");
         }
         WorldEdits edits = state?.Edits ?? WorldEdits.None;
-        _town = new Town(edits, World, grid, isOccupied, villagers, items, traits, peopleMaker);
+        _town = new Town(edits, World, grid, isOccupied, villagers, items, traits, peopleMaker, _purse);
         World.BlockChanged += _town.OnBlockChanged;
         _progression = new Progression(Progression.LoadStages(), _town.CountFor);
         _town.Goals.IsRecipeUnlocked = _progression.IsUnlocked;
@@ -172,7 +173,7 @@ public partial class Main : Node3D
         TownScreens screens = new(GetNode<Screens>("Screens"), _town, villagers, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         Messages messages = AddHud(blockInteractor, villagers);
-        AddChild(new DebugTown(_town, _progression, Player.Inventory, items, messages));
+        AddChild(new DebugTown(_purse, _progression, Player.Inventory, items, messages));
         AddChild(new DebugHome(World, Player, _town.Chests, items, messages));
         screens.Said += messages.Say;
         blockInteractor.BlockUsed += screens.OnBlockUsed;

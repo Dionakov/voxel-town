@@ -32,7 +32,7 @@ public class Town
 
     /// <param name="edits">Holds what was built before.</param>
     /// <param name="isOccupied">Somebody is there, so no block can be.</param>
-    public Town(WorldEdits edits, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Villagers villagers, ItemCatalog items, Traits traits, PeopleMaker peopleMaker)
+    public Town(WorldEdits edits, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Villagers villagers, ItemCatalog items, Traits traits, PeopleMaker peopleMaker, Purse purse)
     {
         _villagers = villagers;
         _items = items;
@@ -49,7 +49,7 @@ public class Town
         BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
         Crews = new Crews(Crews.LoadTypes(), villagers, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));
         villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Crews, Production, items, new SeededRandom(GD.Randi()));
-        Trade = new Trade(new PriceBook(), peopleMaker);
+        Trade = new Trade(new PriceBook(), peopleMaker, purse);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
         Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker);
     }

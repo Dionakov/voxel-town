@@ -4,7 +4,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Debug keys to see the whole loop quickly: a kit of goods and money (G), the next stage (N), and faster time (K).</summary>
-public partial class DebugTown(Town town, Progression progression, Inventory inventory, ItemCatalog items, Messages messages) : Node
+public partial class DebugTown(Purse purse, Progression progression, Inventory inventory, ItemCatalog items, Messages messages) : Node
 {
     private const int KitToxels = 1000;
     private const double FastTimeScale = 5.0;
@@ -46,7 +46,7 @@ public partial class DebugTown(Town town, Progression progression, Inventory inv
 
     private void GiveKit()
     {
-        town.Trade.Earn(KitToxels);
+        purse.Earn(KitToxels);
         foreach ((string itemId, int count) in Kit)
         {
             inventory.Add(items.Get(itemId), count);
