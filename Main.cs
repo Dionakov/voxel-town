@@ -143,7 +143,7 @@ public partial class Main : Node3D
         Vector3 lookDirection = Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle);
         _town.Start(state?.Town);
         GetNode<Doors>("Doors").Setup(_town.Fixtures, World, Player, villagers);
-        TownScreens screens = new(GetNode<Screens>("Screens"), _town, villagers, Player, items, _progression);
+        TownScreens screens = new(GetNode<Screens>("Screens"), _town, villagers, Player.Inventory, () => Player.Position, items, _progression);
         Messages messages = new();
         GetNode("HUD").AddChild(messages);
         AddChild(new DebugTown(_town, _progression, Player.Inventory, items, messages));

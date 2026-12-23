@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Godot;
 
@@ -16,23 +17,23 @@ public class TownScreens
     private readonly ChestScreen _chestScreen;
 
     /// <param name="screens">It already has the bag.</param>
-    public TownScreens(Screens screens, Town town, Villagers villagers, Player player, ItemCatalog items, Progression progression)
+    public TownScreens(Screens screens, Town town, Villagers villagers, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items, Progression progression)
     {
         _town = town;
         _bagScreen = screens.GetNode<BagScreen>("BagScreen");
         _buildingScreen = new BuildingScreen(town.Buildings);
-        _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, player.Inventory);
-        _chestScreen = new ChestScreen(town.Chests, player.Inventory);
+        _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, inventory);
+        _chestScreen = new ChestScreen(town.Chests, inventory);
         screens.AddChild(_buildingScreen);
         screens.AddChild(_tradeScreen);
         screens.AddChild(_chestScreen);
         screens.AddChild(new TownScreen(villagers, town.Goals, town.Trade));
 
-        Crafter crafter = new(player.Inventory, items, station => town.Fixtures.Find(station).Any(IsInReach));
-        _bagScreen.GetNode<CraftingPanel>("CraftingPanel").Setup(RecipeCatalog.Load(), crafter, player.Inventory, items, progression);
+        Crafter crafter = new(inventory, items, station => town.Fixtures.Find(station).Any(IsInReach));
+        _bagScreen.GetNode<CraftingPanel>("CraftingPanel").Setup(RecipeCatalog.Load(), crafter, inventory, items, progression);
 
         bool IsInReach(Vector3I position) =>
-            player.Position.DistanceTo(position + Vector3.One / 2.0f) <= CraftingReach;
+            getPlayerPosition().DistanceTo(position + Vector3.One / 2.0f) <= CraftingReach;
     }
 
     public void OnBlockUsed(Vector3I position, BlockType type)
