@@ -6,17 +6,19 @@ Rules for code, the world and folders. Milestones and tasks live in the project'
 
 | Topic | Choice |
 |---|---|
-| Engine | Godot 4.7, GDScript, Forward+ |
+| Engine | Godot 4.8 (.NET edition), C#, Forward+ |
 | Look | Blocky, 16×16 pixel textures |
 | Players | Single-player |
 | Addons | Only for generic chores (debug console, UI helpers, tests) |
 
 ## Code
 
-- Typed GDScript everywhere: `var count: int = 0`, `func build() -> void:`.
-- Descriptive names (`block_index`, not `i`), except for domain terms (`uv`, `lerp`, `normal`).
-- `class_name` on reusable scripts.
-- One responsibility per script. Data (blocks, items, recipes) lives in `Resource` files, not in code.
+- C# with explicit types: `int count = 0`, or `new()` when the type is already written on the left.
+- Descriptive names (`blockIndex`, not `i`), except for domain terms (`uv`, `lerp`, `normal`).
+- One class per file, named like its file, in the `VoxelTown` namespace. `[GlobalClass]` when scenes or `.tres` files use it.
+- `[Tool]` on every class that a `[Tool]` class exports or loads: without it the editor can't read that property, and saving the scene loses it.
+- `Rounding` instead of `Mathf.Round`: halves must round like the engine does, or existing worlds change.
+- One responsibility per class. Data (blocks, items, recipes) lives in `Resource` files, not in code.
 
 ## World
 
@@ -28,10 +30,10 @@ Rules for code, the world and folders. Milestones and tasks live in the project'
 
 ```
 res://
-  main.tscn  main.gd   the starting scene, nothing else at the root
+  main.tscn  Main.cs   the starting scene, nothing else at the root
   DESIGN.md
   docs/                conventions, design/ (decisions per feature), notes/, images/ (ignored by Godot)
-  common/              small helpers used everywhere (utils.gd)
+  common/              small helpers used everywhere (Utils.cs)
   world/               World facade, coordinates, voxel raycast
     chunks/            chunk data, mesher, map, streamer, presenter, chunk shader
     generation/        terrain generator, noises, biomes/ (biomes/data/: biome .tres),
@@ -57,7 +59,7 @@ res://
 - **Folders are game features, not file types.** No `shaders/` or `scenes/`: a shader lives next to the thing that uses it.
 - **Data a registry loads goes in a `data/` folder** of its feature, and nothing else goes there.
 - **A folder past about 15 files splits** into sub-features.
-- **Tests sit next to the code** (`*_test.gd`). Only tests that need the whole game go in `dev/tests/`.
+- **Tests sit next to the code** (`*Test.cs`). Only tests that need the whole game go in `dev/tests/`.
 - **Game folders hold only the game.** Labs and benchmarks go in `dev/`, sources in `art_src/`.
 - **Create a folder when its first file arrives**, not before.
 
