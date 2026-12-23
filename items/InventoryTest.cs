@@ -52,6 +52,42 @@ public partial class InventoryTest
     }
 
     [TestCase]
+    public void MoveAcrossGoesToTheOtherPartOfTheBag()
+    {
+        Inventory inventory = InventoryWith(["stone x50"]);
+        inventory.MoveAcross(0);
+        AssertThat(inventory.GetSlot(0)).IsNull();
+        AssertThat(Describe(inventory.GetSlot(Inventory.HotbarSize))).IsEqual("stone x50");
+        inventory.MoveAcross(Inventory.HotbarSize);
+        AssertThat(Describe(inventory.GetSlot(0))).IsEqual("stone x50");
+    }
+
+    [TestCase]
+    public void MoveAcrossLeavesWhatDoesNotFit()
+    {
+        Inventory inventory = new(TestContent.Items);
+        inventory.Add(Item("stone"), 100 * Inventory.SlotsCount);
+        inventory.RemoveFromSlot(Inventory.HotbarSize, 30);
+        inventory.MoveAcross(0);
+        AssertThat(Describe(inventory.GetSlot(0))).IsEqual("stone x70");
+        AssertThat(Describe(inventory.GetSlot(Inventory.HotbarSize))).IsEqual("stone x100");
+    }
+
+    [TestCase]
+    public void SortMergesTheBagAndLeavesTheHotbar()
+    {
+        Inventory inventory = InventoryWith(["stone x50", "dirt x55"]);
+        inventory.Add(Item("stone"), 60);
+        inventory.Swap(1, Inventory.HotbarSize + 5);
+        inventory.Swap(2, Inventory.HotbarSize + 3);
+        inventory.Sort();
+        AssertThat(Describe(inventory.GetSlot(0))).IsEqual("stone x100");
+        AssertThat(Describe(inventory.GetSlot(Inventory.HotbarSize))).IsEqual("dirt x55");
+        AssertThat(Describe(inventory.GetSlot(Inventory.HotbarSize + 1))).IsEqual("stone x10");
+        AssertThat(inventory.GetSlot(Inventory.HotbarSize + 5)).IsNull();
+    }
+
+    [TestCase]
     public void AStackDoesNotChangeAfterItIsRead()
     {
         Inventory inventory = InventoryWith(["stone x50"]);

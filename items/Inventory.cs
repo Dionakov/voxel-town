@@ -71,6 +71,37 @@ public class Inventory
         }
     }
 
+    /// <summary>From the hotbar to the rest of the bag, or back. What doesn't fit stays.</summary>
+    public void MoveAcross(int index)
+    {
+        if (GetSlot(index) is not ItemStack stack)
+            return;
+        IEnumerable<int> otherPart = Enumerable.Range(0, SlotsCount).Where(other => (other < HotbarSize) != (index < HotbarSize));
+        int leftover = AddTo(otherPart, stack.Item, stack.Count);
+        SetSlot(index, leftover == 0 ? null : new ItemStack(stack.Item, leftover));
+    }
+
+    public void Swap(int first, int second)
+    {
+        ItemStack? stack = GetSlot(first);
+        SetSlot(first, GetSlot(second));
+        SetSlot(second, stack);
+    }
+
+    /// <summary>By name, in as few stacks as possible. The hotbar stays: the player chose its order.</summary>
+    public void Sort()
+    {
+        List<ItemStack> sorted = _slots.Skip(HotbarSize).OfType<ItemStack>()
+            .GroupBy(stack => stack.Item, stack => stack.Count)
+            .OrderBy(counts => counts.Key.DisplayName)
+            .SelectMany(counts => ItemStack.Split(counts.Key, counts.Sum()))
+            .ToList();
+        for (int index = HotbarSize; index < SlotsCount; index++)
+        {
+            SetSlot(index, sorted.ElementAtOrDefault(index - HotbarSize));
+        }
+    }
+
     public int ReturnHeld()
     {
         if (_held == null)
@@ -106,12 +137,14 @@ public class Inventory
     /// <summary>
     /// Tops up the stacks of the same item first, then fills empty slots. Returns how many items didn't fit.
     /// </summary>
-    public int Add(ItemDefinition item, int count)
+    public int Add(ItemDefinition item, int count) => AddTo(Enumerable.Range(0, SlotsCount), item, count);
+
+    private int AddTo(IEnumerable<int> slotIndices, ItemDefinition item, int count)
     {
         Debug.Assert(count >= 0);
-        int[] slotIndices = Enumerable.Range(0, SlotsCount).ToArray();
-        IEnumerable<int> sameItem = slotIndices.Where(index => _slots[index]?.Item == item);
-        IEnumerable<int> empty = slotIndices.Where(index => _slots[index] == null);
+        int[] indices = slotIndices.ToArray();
+        IEnumerable<int> sameItem = indices.Where(index => _slots[index]?.Item == item);
+        IEnumerable<int> empty = indices.Where(index => _slots[index] == null);
         int remaining = count;
         foreach (int index in sameItem.Concat(empty))
         {
