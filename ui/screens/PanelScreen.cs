@@ -6,6 +6,7 @@ namespace VoxelTown;
 public abstract partial class PanelScreen : GameScreen
 {
     private const double RefreshSeconds = 0.5;
+    private static readonly Color BackdropColor = new(0.0f, 0.0f, 0.0f, 0.35f);
 
     private readonly Label _title = Widgets.Text(fontSize: Widgets.TitleFontSize).Expand();
     private double _secondsToRefresh;
@@ -26,6 +27,11 @@ public abstract partial class PanelScreen : GameScreen
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
         Content.AddThemeConstantOverride("separation", 8);
 
+        // It also catches the clicks beside the panel: they would capture the mouse for the game.
+        ColorRect backdrop = new() { Color = BackdropColor };
+        backdrop.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(backdrop);
+
         CenterContainer center = new() { MouseFilter = MouseFilterEnum.Ignore };
         center.SetAnchorsPreset(LayoutPreset.FullRect);
         PanelContainer panel = new() { CustomMinimumSize = minimumSize };
@@ -43,7 +49,8 @@ public abstract partial class PanelScreen : GameScreen
     public override void _Process(double delta)
     {
         _secondsToRefresh -= delta;
-        if (!Visible || _secondsToRefresh > 0.0)
+        // A button that is replaced between press and release would lose the click.
+        if (!Visible || _secondsToRefresh > 0.0 || Input.IsMouseButtonPressed(MouseButton.Left))
             return;
         _secondsToRefresh = RefreshSeconds;
         Refresh();

@@ -25,6 +25,15 @@ Rules for code, the world and folders. Milestones and tasks live in the project'
 - A class gets what it needs through its constructor, or `Setup()` for a node in a scene. `Main` creates the shared objects and passes them on. No global state, except the read-only `BlockRegistry`.
 - Game rules are plain C# classes, tested without a scene. Nodes read input, call the rules and show the result.
 
+## Screens and HUD
+
+- A screen extends `PanelScreen` (title, close button, dark background, refresh twice a second) and is a child of `Screens`. `TownScreens` creates the ones that a block opens. The HUD hides by itself while a screen is open.
+- Build screens in code from the pieces of `ui/widgets/`. Add a piece there when a second screen needs it. Sizes and colors come from `Widgets` and `game_theme.tres`, not from the screen.
+- A screen reads the model in `Refresh()` and calls it from its buttons. Rules, such as whether something can be bought, stay in the model.
+- When something isn't possible, say why, and what to do about it.
+- Never show a state by color alone.
+- Run `dev/labs/ui_lab.tscn` to see every screen over a sample town, without loading a world. Add new screens to it.
+
 ## World
 
 - 1 block = 1 meter. Y is up.

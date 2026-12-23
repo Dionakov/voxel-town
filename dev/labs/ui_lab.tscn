@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/labs/UiLab.cs" id="1_lab"]
+[ext_resource type="Script" path="res://ui/screens/Screens.cs" id="2_screens"]
+[ext_resource type="PackedScene" uid="uid://cdc8cleetxldn" path="res://ui/screens/bag_screen.tscn" id="3_bag"]
+[ext_resource type="PackedScene" uid="uid://bgtjm0mg8y82e" path="res://ui/hud/hotbar.tscn" id="4_hotbar"]
+
+[node name="UiLab" type="Node"]
+script = ExtResource("1_lab")
+
+[node name="Ground" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Color" type="ColorRect" parent="Ground"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.36, 0.62, 0.42, 1)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Hotbar" parent="HUD" instance=ExtResource("4_hotbar")]
+
+[node name="Screens" type="CanvasLayer" parent="." node_paths=PackedStringArray("Hud")]
+layer = 2
+script = ExtResource("2_screens")
+Hud = NodePath("../HUD")
+
+[node name="BagScreen" parent="Screens" instance=ExtResource("3_bag")]
