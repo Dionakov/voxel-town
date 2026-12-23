@@ -67,7 +67,7 @@ res://
   items/               ItemDefinition, catalog, stacks, inventory
     data/              every ItemDefinition .tres (the catalog loads this folder)
     tools/  meshing/  icons/
-  building/            what makes a room a home, a mill...; data/
+  building/            what makes a room a home, a mill...; data/, designs/ (copies of buildings), sites/ (where a design is being built)
   crafting/            recipes (data/: every Recipe .tres), and crafting from the bag
   navigation/          where one can stand, and finding a path across the blocks
   town/                what people build and own; trading/ (prices, money, people for hire), storage/ (chests), work/ (tasks, stock goals)
@@ -89,7 +89,7 @@ res://
 - **Game folders hold only the game.** Labs and benchmarks go in `dev/`, sources in `art_src/`.
 - **Create a folder when its first file arrives**, not before.
 
-Planned: saved designs and construction sites in `building/`, new folders `machines/`, `logistics/`.
+Planned: new folders `machines/`, `logistics/`.
 
 ## Design decisions
 
