@@ -43,6 +43,7 @@ public partial class KeysScreen : PanelScreen
     private static readonly KeyUse[] Testing =
     [
         new("debug_give_kit", "1,000 Toxels and materials"),
+        new("debug_build_home", "A home to copy, and a full chest"),
         new("debug_finish_stage", "Finish the stage"),
         new("debug_fast_forward", "Time goes 5 times as fast"),
         new("debug_add_villager", "Add a villager"),
