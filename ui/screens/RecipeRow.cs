@@ -1,54 +1,60 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One recipe of the crafting panel: what it makes, what it takes, and a button.</summary>
+/// <summary>One recipe: what it makes, what it takes, and buttons to make one or several.</summary>
 public partial class RecipeRow : HBoxContainer
 {
     private const int IconSize = 40;
+    private const int IngredientIconSize = 22;
+    private const int Several = 5;
 
-    private readonly Recipe _recipe;
+    public Recipe Recipe { get; }
+
     private readonly Crafter _crafter;
     private readonly Inventory _inventory;
     private readonly ItemCatalog _items;
     private readonly TextureRect _icon;
-    private readonly Label _ingredients = Widgets.Text(fontSize: Widgets.SmallFontSize);
-    private readonly Button _craft;
+    private readonly List<(Ingredient Ingredient, TextureRect Icon, Label Label)> _ingredients;
+    private readonly Button _craftOne;
+    private readonly Button _craftSeveral;
 
     public RecipeRow(Recipe recipe, Crafter crafter, Inventory inventory, ItemCatalog items)
     {
-        _recipe = recipe;
+        Recipe = recipe;
         _crafter = crafter;
         _inventory = inventory;
         _items = items;
         ItemDefinition output = items.Get(recipe.OutputItemId);
         string count = recipe.OutputCount == 1 ? "" : $" ×{recipe.OutputCount}";
         _icon = Widgets.Icon(output.Icon, IconSize);
-        _craft = Widgets.Button("Craft", () => crafter.Craft(recipe));
+        _craftOne = Widgets.Button("Craft", () => crafter.Craft(recipe));
+        _craftSeveral = Widgets.Button($"×{Several}", () => crafter.Craft(recipe, Several));
+        _ingredients = recipe.Ingredients
+            .Select(ingredient => (ingredient, Widgets.Icon(null, IngredientIconSize), Widgets.Text(fontSize: Widgets.SmallFontSize)))
+            .ToList();
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(Widgets.Text(output.DisplayName + count));
-        texts.AddChild(_ingredients);
-        this.Row(_icon, texts.Expand(), _craft).Expand();
+        texts.AddChild(new HBoxContainer().Row(_ingredients.SelectMany(entry => new Control[] { entry.Icon, entry.Label }).ToArray()));
+        this.Row(_icon, texts.Expand(), _craftOne, _craftSeveral).Expand();
     }
 
     public void Refresh()
     {
         // Block icons are drawn a moment after the game starts.
-        _icon.Texture = _items.Get(_recipe.OutputItemId).Icon;
-        _craft.Disabled = !_crafter.CanCraft(_recipe);
-        bool isStationInReach = _crafter.IsStationInReach(_recipe);
-        _ingredients.Text = isStationInReach
-            ? string.Join(", ", _recipe.Ingredients.Select(Describe))
-            : $"At a {BlockRegistry.GetByKey(_recipe.Station).Name.ToLower()}";
-        bool isPossible = isStationInReach && _crafter.HasIngredients(_recipe);
-        _ingredients.AddThemeColorOverride("font_color", isPossible ? Widgets.Good : Widgets.Muted);
-    }
-
-    private string Describe(Ingredient ingredient)
-    {
-        ItemDefinition item = _items.Get(ingredient.ItemId);
-        return $"{item.DisplayName} {_inventory.CountOf(item)}/{ingredient.Count}";
+        _icon.Texture = _items.Get(Recipe.OutputItemId).Icon;
+        foreach ((Ingredient ingredient, TextureRect icon, Label label) in _ingredients)
+        {
+            ItemDefinition item = _items.Get(ingredient.ItemId);
+            int owned = _inventory.CountOf(item);
+            icon.Texture = item.Icon;
+            label.Text = $"{owned}/{ingredient.Count} {item.DisplayName.ToLower()}";
+            label.AddThemeColorOverride("font_color", owned >= ingredient.Count ? Widgets.Good : Widgets.Bad);
+        }
+        _craftOne.Disabled = !_crafter.CanCraft(Recipe);
+        _craftSeveral.Disabled = !_crafter.CanCraft(Recipe, Several);
     }
 }

@@ -1,123 +1,148 @@
-using System.Diagnostics;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
-[Tool]
-[GlobalClass]
-public partial class BagScreen : GameScreen
+/// <summary>The bag on the left, the recipes on the right, and what the item under the mouse is good for.</summary>
+public partial class BagScreen : PanelScreen
 {
-    public static readonly PackedScene ItemSlotScene = GD.Load<PackedScene>("res://ui/hud/item_slot.tscn");
+    private const int Columns = Inventory.HotbarSize;
+    private const float FactsHeight = 112.0f;
+    private const string Help = "Click: take all or put down.  Right click: half, or one.\nShift and click: from the bag to the hotbar, or back.\n1 to 9: into that slot of the hotbar.";
+    private static readonly PackedScene ItemSlotScene = GD.Load<PackedScene>("res://ui/hud/item_slot.tscn");
 
-    [ExportToolButton("Fill for editor")]
-    public Callable FillForEditorButton => Callable.From(FillForEditor);
-
-    private ItemSlot[] _slots = [];
-    private Inventory? _inventory;
-
-    public override void _Ready()
-    {
-        GetNode<Control>("HeldStack").Hide();
-        _slots = new ItemSlot[Inventory.SlotsCount];
-        for (int i = 0; i < Inventory.SlotsCount; i++)
-        {
-            ItemSlot slot = ItemSlotScene.Instantiate<ItemSlot>();
-            int index = i; // A lambda would see the last value of i.
-            slot.GuiInput += @event => OnSlotGuiInput(@event, index);
-            if (i < Inventory.HotbarSize)
-            {
-                GetNode<HBoxContainer>("Panel/HotbarSlots").AddChild(slot);
-            }
-            else
-            {
-                GetNode<GridContainer>("Panel/BagSlots").AddChild(slot);
-            }
-            _slots[i] = slot;
-        }
-        if (!Engine.IsEditorHint())
-        {
-            Hide();
-        }
-        else
-        {
-            FillForEditor();
-        }
-    }
-
-    public override void _Process(double _delta)
-    {
-        if (GetNode<Control>("HeldStack").Visible)
-        {
-            GetNode<Control>("HeldStack").SetGlobalPosition(GetGlobalMousePosition() - GetNode<Control>("HeldStack").Size / 2.0f);
-        }
-    }
-
-    private void FillForEditor()
-    {
-        ItemCatalog items = ItemCatalog.Load();
-        Inventory inventory = new(items);
-        inventory.Add(items.Get("stone"), 57);
-        inventory.Add(items.Get("dirt"), 999);
-        Bind(inventory);
-    }
+    private readonly Inventory _inventory;
+    private readonly ItemFacts _facts;
+    private readonly CraftingPanel _crafting;
+    private readonly ItemSlot[] _slots;
+    private readonly VBoxContainer _description = new() { CustomMinimumSize = new Vector2(0.0f, FactsHeight) };
+    private readonly ItemSlot _held;
+    private int? _hovered;
 
     protected override string ToggleAction => "toggle_inventory";
 
-    protected override void OnClosed() => _inventory?.ReturnHeld();
-
-    public void Bind(Inventory inventory)
+    public BagScreen(Inventory inventory, ItemFacts facts, CraftingPanel crafting) : base(new Vector2(1080.0f, 540.0f))
     {
-        if (_inventory != null)
-        {
-            _inventory.SlotChanged -= OnInventorySlotChanged;
-            _inventory.HeldChanged -= OnInventoryHeldChanged;
-        }
         _inventory = inventory;
-        _inventory.SlotChanged += OnInventorySlotChanged;
-        _inventory.HeldChanged += OnInventoryHeldChanged;
-        Redraw();
+        _facts = facts;
+        _crafting = crafting;
+        Title = "Bag and recipes";
+        _slots = Enumerable.Range(0, Inventory.SlotsCount).Select(CreateSlot).ToArray();
+        _held = ItemSlotScene.Instantiate<ItemSlot>();
+        _held.MouseFilter = MouseFilterEnum.Ignore;
+
+        VBoxContainer bag = new VBoxContainer().Row(
+            new HBoxContainer().Row(Widgets.Text("Bag", color: Widgets.Muted).Expand(), Widgets.Button("Sort", inventory.Sort)),
+            CreateGrid(_slots.Skip(Inventory.HotbarSize)),
+            Widgets.Text("Hotbar", color: Widgets.Muted),
+            CreateGrid(_slots.Take(Inventory.HotbarSize)),
+            new HSeparator(),
+            _description);
+        HBoxContainer columns = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
+        Content.AddChild(columns.Row(bag, new VSeparator(), crafting.Expand()));
+        AddChild(_held);
+
+        inventory.SlotChanged += _ => RefreshSoon();
+        inventory.HeldChanged += ShowHeld;
     }
 
-    public void Redraw()
+    public override void _Ready()
     {
-        for (int i = 0; i < Inventory.SlotsCount; i++)
+        _held.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        ShowHeld();
+    }
+
+    private ItemSlot CreateSlot(int index)
+    {
+        ItemSlot slot = ItemSlotScene.Instantiate<ItemSlot>();
+        slot.GuiInput += @event => OnSlotInput(@event, index);
+        slot.MouseEntered += () => Hover(index);
+        slot.MouseExited += () => Hover(null);
+        return slot;
+    }
+
+    private static GridContainer CreateGrid(IEnumerable<ItemSlot> slots)
+    {
+        GridContainer grid = new() { Columns = Columns };
+        foreach (ItemSlot slot in slots)
         {
-            OnInventorySlotChanged(i);
+            grid.AddChild(slot);
         }
-        OnInventoryHeldChanged();
+        return grid;
     }
 
-    private void OnSlotGuiInput(InputEvent @event, int index)
+    public override void _Process(double delta)
     {
-        if (@event is InputEventMouseButton mouseButton && mouseButton.IsPressed())
+        base._Process(delta);
+        _held.GlobalPosition = GetGlobalMousePosition() - _held.Size / 2.0f;
+    }
+
+    /// <summary>The keys of the hotbar put the item under the mouse there.</summary>
+    public override void _Input(InputEvent @event)
+    {
+        base._Input(@event);
+        if (!Visible || _hovered is not int hovered)
+            return;
+        foreach (int hotbarSlot in Enumerable.Range(0, Inventory.HotbarSize).Where(slot => @event.IsActionPressed($"hotbar_{slot + 1}")))
         {
-            _inventory?.ClickSlot(index, mouseButton.ButtonIndex);
+            _inventory.Swap(hovered, hotbarSlot);
         }
     }
 
-    private void OnInventorySlotChanged(int index)
-    {
-        Debug.Assert(index >= 0);
-        Debug.Assert(index < Inventory.SlotsCount);
+    protected override void OnClosed() => _inventory.ReturnHeld();
 
-        ItemSlot slot = _slots[index];
-        slot.ShowStack(_inventory?.GetSlot(index));
+    protected override void Refresh()
+    {
+        for (int index = 0; index < _slots.Length; index++)
+        {
+            _slots[index].ShowStack(_inventory.GetSlot(index));
+            _slots[index].SetSelected(index == _inventory.SelectedSlot || index == _hovered);
+        }
+        _crafting.Refresh();
+        ShowDescription();
     }
 
-    private void OnInventoryHeldChanged()
+    private void Hover(int? index)
     {
-        ItemStack? held = _inventory?.GetHeld();
-        if (held == null)
+        _hovered = index;
+        RefreshSoon();
+    }
+
+    private void OnSlotInput(InputEvent @event, int index)
+    {
+        if (@event is not InputEventMouseButton { Pressed: true } click)
+            return;
+        if (click is { ShiftPressed: true, ButtonIndex: MouseButton.Left })
         {
-            GetNode<Control>("HeldStack").Hide();
-            GetNode<TextureRect>("HeldStack/Icon").Texture = null;
-            GetNode<Label>("HeldStack/Label").Text = "";
+            _inventory.MoveAcross(index);
         }
         else
         {
-            GetNode<Control>("HeldStack").Show();
-            GetNode<TextureRect>("HeldStack/Icon").Texture = held.Item.Icon;
-            GetNode<Label>("HeldStack/Label").Text = ItemSlot.CountText(held.Count);
+            _inventory.ClickSlot(index, click.ButtonIndex);
         }
+    }
+
+    private void ShowDescription()
+    {
+        _description.Clear();
+        ItemStack? stack = _inventory.GetHeld() ?? (_hovered is int index ? _inventory.GetSlot(index) : null);
+        if (stack?.Item is ItemDefinition item)
+        {
+            _description.AddChild(Widgets.Text($"{item.DisplayName}  ({_inventory.CountOf(item) + (_inventory.GetHeld() == stack ? stack.Count : 0)} in all)"));
+            _description.AddChild(Widgets.Paragraph(string.Join("\n", _facts.List(item)), Widgets.SmallFontSize, Widgets.Muted));
+        }
+        else
+        {
+            _description.AddChild(Widgets.Paragraph(Help, Widgets.SmallFontSize, Widgets.Muted));
+        }
+    }
+
+    private void ShowHeld()
+    {
+        ItemStack? held = _inventory.GetHeld();
+        _held.Visible = held != null;
+        _held.ShowStack(held);
+        RefreshSoon();
     }
 }

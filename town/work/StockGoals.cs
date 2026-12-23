@@ -30,10 +30,7 @@ public class StockGoals
         _goals = _allTasks.ToDictionary(task => task.Id, task => task.DefaultGoal);
     }
 
-    public static IReadOnlyList<WorkTask> LoadTasks() => ResourceLoader.ListDirectory(DataDir)
-        .Where(file => file.EndsWith(".tres"))
-        .Select(file => GD.Load<WorkTask>($"{DataDir}/{file}"))
-        .ToList();
+    public static IReadOnlyList<WorkTask> LoadTasks() => DataFolder.Load<WorkTask>(DataDir);
 
     public int GetGoal(WorkTask task) => _goals[task.Id];
 

@@ -1,0 +1,31 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace VoxelTown;
+
+/// <summary>What an item is good for, in a few short lines made from the game's data.</summary>
+public class ItemFacts(IReadOnlyList<Recipe> recipes, ItemCatalog items, Progression progression)
+{
+    public IEnumerable<string> List(ItemDefinition item)
+    {
+        if (item.Food > 0.0)
+            yield return $"Food: gives back {item.Food:0} out of {Hunger.Max:0}.";
+        if (item.Tool is ToolStats { Kind: ToolKind.Axe } axe)
+            yield return $"Breaks wood {axe.Speed:0.#} times as fast.";
+        if (item.Tool is ToolStats { Kind: ToolKind.Pickaxe } pickaxe)
+            yield return $"Breaks stone {pickaxe.Speed:0.#} times as fast, and mines ore.";
+        if (item.Block is { NeedsSoil: true })
+            yield return "Plant it on grass or dirt.";
+        string uses = string.Join(", ", ListUses(item));
+        if (uses != "")
+            yield return $"Used for: {uses}.";
+        if (item.CanBeSold)
+            yield return $"Sells for {item.Price} at a Trade Spot, less after each sale.";
+    }
+
+    /// <summary>What the player already knows how to make with it.</summary>
+    private IEnumerable<string> ListUses(ItemDefinition item) => recipes
+        .Where(recipe => progression.IsUnlocked(recipe) && recipe.Ingredients.Any(ingredient => ingredient.ItemId == item.Id))
+        .Select(recipe => items.Get(recipe.OutputItemId).DisplayName.ToLower())
+        .Distinct();
+}

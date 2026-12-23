@@ -36,14 +36,25 @@ public abstract partial class PanelScreen : GameScreen
         AddChild(backdrop);
 
         CenterContainer center = new() { MouseFilter = MouseFilterEnum.Ignore };
-        center.SetAnchorsPreset(LayoutPreset.FullRect);
-        center.AnchorRight = widthShare;
         PanelContainer panel = new() { CustomMinimumSize = minimumSize };
         panel.AddChild(new VBoxContainer().Row(
             new HBoxContainer().Row([_title, .. hasCloseButton ? [Widgets.Button("Close", Close)] : Array.Empty<Control>()]),
             Content));
         center.AddChild(panel);
         AddChild(center);
+        Resized += FitPanel;
+        center.MinimumSizeChanged += FitPanel;
+
+        void FitPanel() => Fit(center, new Vector2(Size.X * widthShare, Size.Y));
+    }
+
+    /// <summary>Shrinks a panel that is larger than its room, which a small window or large texts can cause.</summary>
+    private static void Fit(Control center, Vector2 room)
+    {
+        Vector2 needed = center.GetCombinedMinimumSize();
+        float scale = Mathf.Min(1.0f, Mathf.Min(room.X / needed.X, room.Y / needed.Y));
+        center.Scale = scale * Vector2.One;
+        center.Size = room / scale;
     }
 
     /// <summary>Twice a second. Nothing to do for a screen that never changes.</summary>

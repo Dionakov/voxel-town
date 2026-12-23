@@ -11,10 +11,7 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
 
     private readonly Dictionary<Vector3I, BuildingReport> _reports = [];
 
-    public static IReadOnlyList<BuildingType> LoadTypes() => ResourceLoader.ListDirectory(DataDir)
-        .Where(file => file.EndsWith(".tres"))
-        .Select(file => GD.Load<BuildingType>($"{DataDir}/{file}"))
-        .ToList();
+    public static IReadOnlyList<BuildingType> LoadTypes() => DataFolder.Load<BuildingType>(DataDir);
 
     public void OnBlockChanged(Vector3I _position) => _reports.Clear();
 
