@@ -30,7 +30,7 @@ public class TownScreens
         _buildingScreen = new BuildingScreen(town.Buildings, town.Workshops);
         _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, inventory);
         _chestScreen = new ChestScreen(town.Chests, inventory);
-        _villagerScreen = new VillagerScreen(town.Goals, town.Recruiter);
+        _villagerScreen = new VillagerScreen(town.Goals, town.Crews, town.Recruiter);
         screens.AddChild(_buildingScreen);
         screens.AddChild(_tradeScreen);
         screens.AddChild(_chestScreen);

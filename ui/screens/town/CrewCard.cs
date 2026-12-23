@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>One crew of the CrewsTab.</summary>
+public partial class CrewCard : PanelContainer
+{
+    private const string Nobody = "Nobody";
+    private const float MenuWidth = 180.0f;
+
+    private readonly CrewType _crew;
+    private readonly Crews _crews;
+    private readonly Workforce _workforce;
+    private readonly Label _count = Widgets.Text();
+    private readonly Button _remove;
+    private readonly Button _add;
+    private readonly Label _staff = Widgets.Paragraph("");
+    private readonly OptionButton _foreman = new() { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(MenuWidth, 0.0f) };
+    private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Bad);
+    /// <summary>In the foreman menu, after "Nobody".</summary>
+    private IReadOnlyList<Villager> _candidates = [];
+
+    /// <param name="onStaffChanged">After somebody joined or left: the other cards depend on it.</param>
+    public CrewCard(CrewType crew, Crews crews, Workforce workforce, Action onStaffChanged)
+    {
+        _crew = crew;
+        _crews = crews;
+        _workforce = workforce;
+        ThemeTypeVariation = "Card";
+        _remove = Widgets.Button("-", () => Change(() => crews.Remove(crew)));
+        _add = Widgets.Button("+", () => Change(() => crews.Add(crew)));
+        _foreman.ItemSelected += index => Change(() => crews.ChooseForeman(crew, index == 0 ? null : _candidates[(int)index - 1]));
+        FillMenu();
+        AddChild(new VBoxContainer().Row(
+            new HBoxContainer().Row(Widgets.Text(crew.Name).Expand(), _count, _remove, _add),
+            Widgets.Paragraph($"Shares the jobs of {string.Join(", ", crew.Jobs).ToLower()}", Widgets.SmallFontSize, Widgets.Muted),
+            new HBoxContainer().Row(Widgets.Text("Foreman").Expand(), _foreman),
+            _staff,
+            _advice));
+
+        void Change(Action change)
+        {
+            change();
+            onStaffChanged();
+        }
+    }
+
+    public void Refresh()
+    {
+        IReadOnlyList<Villager> members = _crews.ListMembers(_crew);
+        _count.Text = Widgets.Count(members.Count, "villager");
+        _count.AddThemeColorOverride("font_color", members.Count == 0 ? Widgets.Muted : Colors.White);
+        _remove.Disabled = members.Count == 0;
+        _add.Disabled = _workforce.Count(Jobs.None) == 0;
+        _staff.Text = DescribeStaff(members);
+        _staff.Visible = _staff.Text != "";
+        if (!_candidates.SequenceEqual(members))
+        {
+            _candidates = members;
+            FillMenu();
+        }
+        Villager? foreman = _crews.FindForeman(_crew);
+        _foreman.Select(foreman == null ? 0 : _candidates.ToList().IndexOf(foreman) + 1);
+        _foreman.Disabled = members.Count == 0;
+        _advice.Visible = members.Count > 0 && (foreman == null || members.Count == 1);
+        _advice.Text = foreman == null ? "Without a foreman, everybody keeps the job they have." : "The foreman needs people to lead.";
+    }
+
+    /// <summary>"3 farmers, 1 miller. 1 has nothing to do."</summary>
+    private static string DescribeStaff(IReadOnlyList<Villager> members)
+    {
+        List<Worker> workers = members.Select(member => member.Worker).Where(worker => worker.Job != Jobs.Foreman).ToList();
+        if (workers.Count == 0)
+            return "";
+        string jobs = string.Join(", ", workers.GroupBy(worker => worker.Job).OrderByDescending(job => job.Count()).Select(job => Widgets.Count(job.Count(), job.Key.ToLower())));
+        int idle = workers.Count(worker => worker.IsIdle);
+        return idle == 0 ? jobs : $"{jobs}. Nothing to do: {idle}";
+    }
+
+    private void FillMenu()
+    {
+        _foreman.Clear();
+        foreach (string name in _candidates.Select(villager => villager.Person.Name).Prepend(Nobody))
+        {
+            _foreman.AddItem(name);
+        }
+    }
+}
