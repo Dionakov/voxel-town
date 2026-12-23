@@ -167,6 +167,8 @@ public partial class Main : Node3D
         GetNode<Doors>("Doors").Setup(_town.Fixtures, World, Player, villagers);
         AddChild(new Lamps(_town.Fixtures));
         AddChild(new WaterWheels(_town.Fixtures, _town.Machines, World));
+        AddChild(new RailsView(_town.Fixtures, _town.Rails));
+        AddChild(new MinecartsView(_town.Fixtures, _town.Minecarts));
         TownScreens screens = new(GetNode<Screens>("Screens"), _town, villagers, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         Messages messages = AddHud(blockInteractor, villagers);

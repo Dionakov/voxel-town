@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="3_box"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"minecart"
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("3_box")
+From = Vector3(2.5, 4, 1)
+To = Vector3(13.5, 5.5, 15)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box1"]
+script = ExtResource("3_box")
+From = Vector3(2.5, 5.5, 1)
+To = Vector3(4, 12, 15)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box2"]
+script = ExtResource("3_box")
+From = Vector3(12, 5.5, 1)
+To = Vector3(13.5, 12, 15)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box3"]
+script = ExtResource("3_box")
+From = Vector3(4, 5.5, 1)
+To = Vector3(12, 12, 2.5)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box4"]
+script = ExtResource("3_box")
+From = Vector3(4, 5.5, 13.5)
+To = Vector3(12, 12, 15)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box5"]
+script = ExtResource("3_box")
+From = Vector3(2.8, 2, 2.5)
+To = Vector3(4.8, 5, 5.5)
+TextureLayer = 86
+
+[sub_resource type="Resource" id="Resource_box6"]
+script = ExtResource("3_box")
+From = Vector3(11.2, 2, 2.5)
+To = Vector3(13.2, 5, 5.5)
+TextureLayer = 86
+
+[sub_resource type="Resource" id="Resource_box7"]
+script = ExtResource("3_box")
+From = Vector3(2.8, 2, 10.5)
+To = Vector3(4.8, 5, 13.5)
+TextureLayer = 86
+
+[sub_resource type="Resource" id="Resource_box8"]
+script = ExtResource("3_box")
+From = Vector3(11.2, 2, 10.5)
+To = Vector3(13.2, 5, 13.5)
+TextureLayer = 86
+
+[resource]
+script = ExtResource("2_block")
+Name = "Minecart"
+Hardness = 1.5
+FaceTextureLayers = Dictionary[int, int]({
+0: 68,
+1: 68,
+2: 68,
+3: 68,
+4: 68,
+5: 68
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 3
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3"), SubResource("Resource_box4"), SubResource("Resource_box5"), SubResource("Resource_box6"), SubResource("Resource_box7"), SubResource("Resource_box8")])
+ToolKind = 1
+IsFixture = true
+IsUsable = true
+UseText = "Look at the minecart"
+IsChunkMeshed = false
