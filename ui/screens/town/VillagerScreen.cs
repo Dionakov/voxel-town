@@ -18,7 +18,7 @@ public partial class VillagerScreen : PanelScreen
     private readonly NeedBar _food = new("Food", BarWidth);
     private readonly NeedBar _rest = new("Rest", BarWidth);
     private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Bad);
-    private readonly HBoxContainer _tool = new();
+    private readonly HBoxContainer _gear = new();
     private readonly HBoxContainer _load = new();
     private Villager? _villager;
     private JobMenu? _jobMenu;
@@ -35,7 +35,7 @@ public partial class VillagerScreen : PanelScreen
             new HBoxContainer().Row(_food.Expand(), _rest.Expand()),
             _advice,
             new HSeparator(),
-            _tool,
+            _gear,
             _load);
     }
 
@@ -66,7 +66,7 @@ public partial class VillagerScreen : PanelScreen
         _rest.Update(worker.Needs.Rest);
         _advice.Text = string.Join("\n", ListAdvice(_villager));
         _advice.Visible = _advice.Text != "";
-        ShowTool(worker.Tool);
+        ShowGear(worker);
         ShowLoad(worker.Load);
     }
 
@@ -87,13 +87,14 @@ public partial class VillagerScreen : PanelScreen
         }
     }
 
-    private void ShowTool(ItemDefinition? tool)
+    private void ShowGear(Worker worker)
     {
-        _tool.Clear();
-        _tool.Row(Widgets.Text(tool == null ? "No tool: a good one in a chest makes many jobs faster" : "Tool", Widgets.SmallFontSize, Widgets.Muted));
-        if (tool != null)
+        _gear.Clear();
+        ItemDefinition[] gear = new[] { worker.Tool, worker.Cart }.OfType<ItemDefinition>().ToArray();
+        _gear.Row(Widgets.Text(gear.Length == 0 ? "No tool: a good one in a chest makes many jobs faster" : "Uses", Widgets.SmallFontSize, Widgets.Muted));
+        foreach (ItemDefinition item in gear)
         {
-            _tool.Row(Widgets.Icon(tool.Icon, IconSize), Widgets.Text(tool.DisplayName));
+            _gear.Row(Widgets.Icon(item.Icon, IconSize), Widgets.Text(item.DisplayName));
         }
     }
 
