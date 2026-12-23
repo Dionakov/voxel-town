@@ -32,7 +32,7 @@ public partial class VillagerBenchmark : SceneTree
         Pathfinder pathfinder = new(_grid);
 
         Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-        villagers.Setup(_grid, _map.IsLoaded, VillagerSkins.Load());
+        villagers.Setup(_grid, _map.IsLoaded, VillagerSkins.Load(), Traits.Load());
         for (int index = 0; index < VillagerCount; index++)
         {
             villagers.Add(FindGround(index % 6 * 3, index / 6 * 3));

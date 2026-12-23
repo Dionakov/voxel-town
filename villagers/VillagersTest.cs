@@ -67,16 +67,16 @@ public partial class VillagersTest
     public void SavedVillagersKeepTheirSkin()
     {
         string skinOfAnother = _skins.Pick(3).Name;
-        AssertThat(LoadFirstVillager(savedSkin: skinOfAnother).SkinName).IsEqual(skinOfAnother);
+        AssertThat(LoadFirstVillager(savedSkin: skinOfAnother).Person!.SkinName).IsEqual(skinOfAnother);
     }
 
     [TestCase]
     public void SavesWithoutAKnownSkinStillLoad()
     {
         string firstSkin = _skins.Pick(0).Name;
-        AssertThat(LoadFirstVillager(savedSkin: default).SkinName).AppendFailureMessage("no skin").IsEqual(firstSkin);
-        AssertThat(LoadFirstVillager(savedSkin: "unknown").SkinName).AppendFailureMessage("unknown skin").IsEqual(firstSkin);
-        AssertThat(LoadFirstVillager(savedSkin: 42).SkinName).AppendFailureMessage("not a name").IsEqual(firstSkin);
+        AssertThat(LoadFirstVillager(savedSkin: default).Person!.SkinName).AppendFailureMessage("no skin").IsEqual(firstSkin);
+        AssertThat(LoadFirstVillager(savedSkin: "unknown").Person!.SkinName).AppendFailureMessage("unknown skin").IsEqual(firstSkin);
+        AssertThat(LoadFirstVillager(savedSkin: 42).Person!.SkinName).AppendFailureMessage("not a name").IsEqual(firstSkin);
     }
 
     [TestCase]
@@ -115,7 +115,7 @@ public partial class VillagersTest
     private Villagers CreateEmptyWorld()
     {
         Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-        villagers.Setup(new WalkGrid(cell => cell.Y == 0, _ => false), cell => _isLoaded(cell), _skins);
+        villagers.Setup(new WalkGrid(cell => cell.Y == 0, _ => false), cell => _isLoaded(cell), _skins, Traits.Load());
         return villagers;
     }
 
@@ -124,7 +124,7 @@ public partial class VillagersTest
     {
         Godot.Collections.Dictionary data = _villagers.GetState().Export();
         Godot.Collections.Dictionary firstVillager = data["list"].AsGodotArray()[0].AsGodotDictionary();
-        firstVillager.Remove("skin");
+        firstVillager.Remove("person");
         if (savedSkin.VariantType != Variant.Type.Nil)
         {
             firstVillager["skin"] = savedSkin;

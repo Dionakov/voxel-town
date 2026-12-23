@@ -4,8 +4,10 @@ namespace VoxelTown;
 
 /// <summary>What a save keeps about one villager.</summary>
 /// <param name="Destination">Null when there is nowhere to go.</param>
-/// <param name="SkinName">Null for a new villager, and in saves from before there were skins.</param>
-public readonly record struct VillagerState(Vector3I Cell, Vector3I StrollCenter, Vector3I? Destination = null, string? SkinName = null)
+/// <param name="SkinName">Only in saves from before villagers had names.</param>
+/// <param name="Person">Null in those saves too.</param>
+/// <param name="Bed">Null for somebody without a home.</param>
+public readonly record struct VillagerState(Vector3I Cell, Vector3I StrollCenter, Vector3I? Destination = null, string? SkinName = null, Person? Person = null, Vector3I? Bed = null)
 {
     public Godot.Collections.Dictionary Export()
     {
@@ -17,6 +19,14 @@ public readonly record struct VillagerState(Vector3I Cell, Vector3I StrollCenter
         if (SkinName != null)
         {
             data["skin"] = SkinName;
+        }
+        if (Person != null)
+        {
+            data["person"] = Person.Export();
+        }
+        if (Bed != null)
+        {
+            data["bed"] = SavedCells.Export(Bed.Value);
         }
         return data;
     }
@@ -33,7 +43,9 @@ public readonly record struct VillagerState(Vector3I Cell, Vector3I StrollCenter
             cell,
             SavedCells.Import(villager.GetValueOrDefault("stroll_center")) ?? cell,
             SavedCells.Import(villager.GetValueOrDefault("destination")),
-            ImportName(villager.GetValueOrDefault("skin")));
+            ImportName(villager.GetValueOrDefault("skin")),
+            Person.Import(villager.GetValueOrDefault("person")),
+            SavedCells.Import(villager.GetValueOrDefault("bed")));
     }
 
     private static string? ImportName(Variant data) => data.VariantType == Variant.Type.String ? data.AsString() : null;

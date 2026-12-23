@@ -21,7 +21,9 @@ public partial class VillagerTest
         _villager.Setup(
             new Walker(FlatGround, pathfinder, new WalkerSpeeds(), Start),
             new Stroll(FlatGround, pathfinder, new SeededRandom(1), Start),
-            VillagerSkins.Load().Pick(0));
+            new Person("Ada", "ordinary", "red_hoodie"),
+            VillagerSkins.Load().Pick(0),
+            bed: null);
     }
 
     [AfterTest]

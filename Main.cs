@@ -52,7 +52,7 @@ public partial class Main : Node3D
         _firstPersonCamera = GetNode<FirstPersonCamera>("FirstPersonCamera");
         ItemCatalog items = ItemCatalog.Load();
         Villagers villagers = GetNode<Villagers>("Villagers");
-        villagers.Setup(new WalkGrid(World.IsSolid, World.IsWater), World.IsLoaded, VillagerSkins.Load());
+        villagers.Setup(new WalkGrid(World.IsSolid, World.IsWater), World.IsLoaded, VillagerSkins.Load(), Traits.Load());
         GetNode<BlockInteractor>("Player/BlockInteractor").Setup(items, villagers);
         _growth = new Growth(World, cell => Player.OverlapsBlock(cell) || villagers.OverlapsBlock(cell), new SeededRandom(GD.Randi()));
         World.BlockChanged += _growth.OnBlockChanged;

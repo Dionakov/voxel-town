@@ -12,6 +12,7 @@ public partial class Villagers : Node3D
     [Export]
     public PackedScene VillagerScene { get; set; } = null!;
 
+    public IReadOnlyList<Villager> All => _villagers;
     public int Count => _villagers.Count;
     public IEnumerable<Vector3> Positions => _villagers.Select(villager => villager.Position);
     /// <summary>Changes when villagers are added or get an order, not when they walk: strolling isn't worth a save.</summary>
@@ -23,14 +24,18 @@ public partial class Villagers : Node3D
     private WalkGrid _grid = null!;
     private Pathfinder _pathfinder = null!;
     private VillagerSkins _skins = null!;
+    private Traits _traits = null!;
+    private PeopleMaker _peopleMaker = null!;
 
     /// <summary>Call once, before the first villager.</summary>
-    public void Setup(WalkGrid grid, Func<Vector3I, bool> isLoaded, VillagerSkins skins)
+    public void Setup(WalkGrid grid, Func<Vector3I, bool> isLoaded, VillagerSkins skins, Traits traits)
     {
         _grid = grid;
         _pathfinder = new Pathfinder(grid);
         _isLoaded = isLoaded;
         _skins = skins;
+        _traits = traits;
+        _peopleMaker = new PeopleMaker(traits, skins, _random);
     }
 
     public void Add(Vector3I cell) => Add(new VillagerState(cell, StrollCenter: cell));
@@ -46,10 +51,12 @@ public partial class Villagers : Node3D
         }
     }
 
-    private void Add(VillagerState state)
+    public void Add(VillagerState state)
     {
+        Person person = state.Person ?? MakePerson(state.SkinName);
+        Trait trait = _traits.Find(person.TraitId) ?? _traits.Ordinary;
         Villager villager = VillagerScene.Instantiate<Villager>();
-        Walker walker = new(_grid, _pathfinder, new WalkerSpeeds(), state.Cell);
+        Walker walker = new(_grid, _pathfinder, new WalkerSpeeds { Walk = WalkerSpeeds.DefaultWalk * trait.WalkSpeedRatio }, state.Cell);
         if (state.Destination is Vector3I destination)
         {
             walker.GoTo(destination);
@@ -57,11 +64,20 @@ public partial class Villagers : Node3D
         villager.Setup(
             walker,
             new Stroll(_grid, _pathfinder, _random, state.StrollCenter),
-            _skins.Find(state.SkinName) ?? _skins.Pick(_villagers.Count));
+            person,
+            _skins.Find(person.SkinName) ?? _skins.Pick(_villagers.Count),
+            state.Bed);
         AddChild(villager);
         villager.ResetPhysicsInterpolation();
         _villagers.Add(villager);
         Revision += 1;
+    }
+
+    /// <summary>For villagers from debug keys and old saves.</summary>
+    private Person MakePerson(string? skinName)
+    {
+        Person person = _peopleMaker.Make(TraitKind.Ordinary, _villagers.Select(villager => villager.Person.Name));
+        return person with { SkinName = (_skins.Find(skinName) ?? _skins.Pick(_villagers.Count)).Name };
     }
 
     public void SendAllTo(Vector3I cell)
