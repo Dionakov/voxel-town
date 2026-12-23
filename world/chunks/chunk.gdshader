@@ -15,7 +15,7 @@ uniform vec4 ao_curve = vec4(0.45, 0.65, 0.85, 1.0);   // brightness for levels 
 // Below 1 only for the held block: pulls it towards the camera so it draws in front of walls.
 uniform float z_clip_scale = 1.0;
 
-// Same number in block_registry.gd.
+// Same number in BlockRegistry.cs.
 const int GLOW_FLAG = 1024;
 varying flat int texture_layer;
 varying flat float glow;

@@ -1,0 +1,100 @@
+using Godot;
+
+namespace VoxelTown;
+
+public class ChunkEntry
+{
+    public Vector3I Position { get; set; }
+    public ChunkState State { get; set; } = ChunkState.Generating;
+    /// <summary>
+    /// Never modified in place: edits replace it with an edited copy, so a job holding the
+    /// previous ChunkData keeps a consistent snapshot without a Mutex.
+    /// </summary>
+    public ChunkData Data { get; set; }
+    public Chunk Node { get; set; }
+    /// <summary>Incremented on every edit. Mesh jobs remember the version they were built from.</summary>
+    public int Version { get; set; }
+    /// <summary>Version of the mesh currently shown, -1 before the first one.</summary>
+    public int MeshedVersion { get; set; } = -1;
+    /// <summary>Set when the World forgets this entry: its pending jobs are skipped and its results dropped.</summary>
+    public bool IsUnloaded { get; set; }
+    /// <summary>
+    /// Its GenerateAndMesh job still waiting in the ChunkQueue (not started), if any. Lets the World
+    /// move it to the front when the player comes closer.
+    /// </summary>
+    public ChunkJob QueuedJob { get; set; }
+    /// <summary>
+    /// Set when an edit touched this chunk's padding while it was generating: its job's edit
+    /// snapshot is older than the store. ChunkPresenter applies the store again when it arrives.
+    /// </summary>
+    public bool HasStaleEdits { get; set; }
+
+    public ChunkEntry(Vector3I position)
+    {
+        Position = position;
+    }
+
+    public bool IsReady() => State == ChunkState.Ready;
+
+    public bool IsGenerating() => State == ChunkState.Generating;
+
+    /// <summary>The blocks can be read (and edited), whatever the state of the mesh.</summary>
+    public bool HasData() => Data != null;
+
+    /// <summary>newNode is null when there is nothing to draw.</summary>
+    public void Loaded(ChunkData chunkData, Chunk newNode)
+    {
+        Data = chunkData;
+        Meshed(newNode, Version);
+    }
+
+    /// <summary>newNode is null when there is nothing to draw (the chunk became empty or enclosed).</summary>
+    public void Meshed(Chunk newNode, int meshVersion)
+    {
+        State = ChunkState.Ready;
+        MeshedVersion = meshVersion;
+        if (Node != null && Node != newNode)
+        {
+            Node.QueueFree();
+        }
+        Node = newNode;
+        if (Node != null)
+        {
+            // World sits at the origin, so local position == global position.
+            Node.Position = Position * ChunkData.ChunkSize;
+        }
+    }
+
+    public bool NeedsMesh() => Data.NeedsMesh();
+
+    public void Unload()
+    {
+        IsUnloaded = true;
+        if (Node != null)
+        {
+            Node.QueueFree();
+            Node = null;
+        }
+    }
+
+    public void SetBlock(Vector3I localPosition, int blockId)
+    {
+        Data = Data.Duplicate();
+        Data.SetBlock(localPosition, blockId);
+        Version += 1;
+    }
+
+    public void ReplaceData(ChunkData newData)
+    {
+        Data = newData;
+        Version += 1;
+    }
+}
+
+public enum ChunkState
+{
+    // Initial state: its GenerateAndMesh job is waiting or running. No data yet.
+    Generating,
+    // Data, mesh and collision applied (or nothing to draw). Stays READY while an edit re-meshes it.
+    Ready,
+}
