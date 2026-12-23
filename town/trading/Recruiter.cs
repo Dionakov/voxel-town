@@ -1,0 +1,31 @@
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>Brings the people who are hired into the town. Each needs a free bed in a valid home.</summary>
+public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, Villagers villagers, WalkGrid grid)
+{
+    private const string BedKey = "bed";
+
+    /// <summary>Null when every bed of a valid home is taken.</summary>
+    public Vector3I? FindFreeBed() =>
+        buildings.ListValid(BedKey).Except(villagers.All.Select(villager => villager.Bed).OfType<Vector3I>()).Cast<Vector3I?>().FirstOrDefault();
+
+    public bool CanHire(Person person) => trade.CanPay(GetTrait(person)) && FindFreeBed() != null;
+
+    public Trait GetTrait(Person person) => traits.Find(person.TraitId) ?? traits.Ordinary;
+
+    /// <summary>Returns false, and changes nothing, when it isn't possible.</summary>
+    /// <param name="index">In the people for hire.</param>
+    /// <param name="tradeCounter">Where they arrive.</param>
+    public bool Hire(int index, Vector3I tradeCounter)
+    {
+        Person person = trade.ForHire[index];
+        if (!trade.CanPay(GetTrait(person)) || FindFreeBed() is not Vector3I bed || grid.FindCellBeside(tradeCounter) is not Vector3I cell)
+            return false;
+        trade.Hire(index, GetTrait(person), villagers.All.Select(villager => villager.Person.Name));
+        villagers.Add(new VillagerState(cell, StrollCenter: cell, Person: person, Bed: bed));
+        return true;
+    }
+}

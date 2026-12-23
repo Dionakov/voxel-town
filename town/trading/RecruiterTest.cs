@@ -1,0 +1,64 @@
+using System.Linq;
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+namespace VoxelTown;
+
+[TestSuite]
+[RequireGodotRuntime]
+public class RecruiterTest
+{
+    private static readonly Vector3I Bed = new(1, 1, 1);
+    private static readonly Vector3I TradeCounter = new(10, 1, 1);
+    private static readonly Traits AllTraits = Traits.Load();
+
+    private BlockSketch _blocks = null!;
+    private Villagers _villagers = null!;
+    private Trade _trade = null!;
+    private Recruiter _recruiter = null!;
+
+    [BeforeTest]
+    public void BeforeTest()
+    {
+        _blocks = new BlockSketch();
+        Fixtures fixtures = new(WorldEdits.None, _blocks.GetBlock);
+        BuildingInspector buildings = new(BuildingInspector.LoadTypes(), fixtures, _blocks);
+        _blocks.BlockChanged += fixtures.OnBlockChanged;
+        _blocks.BlockChanged += buildings.OnBlockChanged;
+        WalkGrid grid = new(cell => BlockRegistry.GetType(_blocks.GetBlock(cell)).IsSolid, _ => false);
+        VillagerSkins skins = VillagerSkins.Load();
+        _villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
+        _villagers.Setup(grid, _ => true, skins, AllTraits);
+        _trade = new Trade(new PriceBook(), new PeopleMaker(AllTraits, skins, new SeededRandom(1)));
+        _trade.FillForHire([]);
+        _recruiter = new Recruiter(_trade, AllTraits, buildings, _villagers, grid);
+
+        _blocks.Fill(new Vector3I(-5, 0, -5), new Vector3I(15, 0, 15), "planks");
+        _blocks.Set(TradeCounter, "trade_counter");
+        _trade.Earn(5000);
+    }
+
+    [AfterTest]
+    public void AfterTest() => _villagers.Free();
+
+    [TestCase]
+    public void NobodyComesWithoutAHome()
+    {
+        AssertThat(_recruiter.Hire(0, TradeCounter)).IsFalse();
+        AssertThat(_trade.Toxels).IsEqual(5000);
+    }
+
+    [TestCase]
+    public void WhoIsHiredArrivesAtTheTradeSpotAndGetsTheBed()
+    {
+        _blocks.BuildHome(Bed);
+        Person person = _trade.ForHire[0];
+        AssertThat(_recruiter.Hire(0, TradeCounter)).IsTrue();
+        Villager villager = _villagers.All.Single();
+        AssertThat(villager.Person).IsEqual(person);
+        AssertThat(villager.Bed!.Value).IsEqual(Bed);
+        AssertThat((villager.Cell - TradeCounter).LengthSquared()).IsLessEqual(2);
+        AssertThat(_recruiter.Hire(0, TradeCounter)).AppendFailureMessage("one person per bed").IsFalse();
+    }
+}

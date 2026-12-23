@@ -26,6 +26,7 @@ public class WorldSave
     private const string InventoryKey = "inventory";
     private const string VillagersKey = "villagers";
     private const string GrowthKey = "growth";
+    private const string TradeKey = "trade";
 
     private readonly string _folder;
 
@@ -105,6 +106,7 @@ public class WorldSave
         AddSection(InventoryKey, state.Inventory?.Export());
         AddSection(VillagersKey, state.Villagers?.Export());
         AddSection(GrowthKey, state.Growth?.Export());
+        AddSection(TradeKey, state.Trade?.Export());
         return world;
 
         void AddSection(string key, Godot.Collections.Dictionary? section)
@@ -127,7 +129,8 @@ public class WorldSave
             ImportSection(TimeKey, TimeState.Import),
             ImportSection(InventoryKey, InventoryState.Import),
             ImportSection(VillagersKey, VillagersState.Import),
-            ImportSection(GrowthKey, GrowthState.Import));
+            ImportSection(GrowthKey, GrowthState.Import),
+            ImportSection(TradeKey, TradeState.Import));
 
         T? ImportSection<T>(string key, Func<Godot.Collections.Dictionary, T?> import) where T : class
         {
