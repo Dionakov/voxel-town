@@ -70,6 +70,15 @@ public class Town
     /// <summary>However high or deep.</summary>
     public static bool IsAround(Vector3I position, Vector3I flag) => new Vector2I(position.X - flag.X, position.Z - flag.Z).Length() <= Radius;
 
+    /// <summary>Somebody comes from another town, with their tool, their cart and their job. They leave their crew.</summary>
+    /// <param name="bed">Null for no home yet.</param>
+    public void TakeIn(VillagerState person, Vector3I cell, Vector3I? bed)
+    {
+        WorkerState worker = person.Worker!;
+        string job = worker.Job == Jobs.Foreman ? Jobs.None : worker.Job;
+        Villagers.Add(person with { Cell = cell, StrollCenter = cell, Destination = null, Bed = bed, Worker = worker with { Job = job, CrewId = null } });
+    }
+
     public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState(), Orders.GetState());
 
     /// <summary>Call once, after the villagers are back.</summary>

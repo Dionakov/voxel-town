@@ -42,7 +42,7 @@ public class UseScreens
     }
 
     public void OnVillagerUsed(Villager villager) =>
-        _townScreens[_towns.All.First(town => town.Villagers.All.Contains(villager))].ShowVillager(villager);
+        _townScreens[_towns.FindTownOf(villager)].ShowVillager(villager);
 
     public void OnBlockUsed(Vector3I position, BlockType type)
     {

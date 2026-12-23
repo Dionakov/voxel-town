@@ -103,6 +103,17 @@ public class Towns
         .OfType<Villager>()
         .MinBy(villager => villager.Position.DistanceSquaredTo(start));
 
+    /// <summary>To a free bed of another town. Returns false, and changes nothing, when there's none.</summary>
+    public bool Move(Villager villager, Town destination)
+    {
+        if (destination.Recruiter.FindFreeBed() is not Vector3I bed || _country.Grid.FindCellBeside(bed) is not Vector3I cell)
+            return false;
+        destination.TakeIn(FindTownOf(villager).Villagers.Remove(villager), cell, bed);
+        return true;
+    }
+
+    public Town FindTownOf(Villager villager) => _towns.First(town => town.Villagers.All.Contains(villager));
+
     /// <summary>How many of what a goal wants there are, in all the towns.</summary>
     public int CountFor(Goal goal) =>
         goal.Kind == GoalKind.GoodsBetweenTowns ? Shipments.DeliveredCount : _towns.Sum(town => town.CountFor(goal));
