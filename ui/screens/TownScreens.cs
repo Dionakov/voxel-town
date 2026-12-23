@@ -16,6 +16,7 @@ public class TownScreens
     private readonly TradeScreen _tradeScreen;
     private readonly ChestScreen _chestScreen;
     private readonly VillagerScreen _villagerScreen;
+    private readonly TownScreen _townScreen;
     private readonly AskScreen _askScreen = new();
     /// <summary>The player already had the question once, and may just want to trade.</summary>
     private IReadOnlyList<Person> _askedGroup = [];
@@ -34,7 +35,8 @@ public class TownScreens
         screens.AddChild(_askScreen);
         town.PlayerCameBack += changes => Said?.Invoke($"{town.Name}, while you were away: {AwayReport.Describe(changes)}");
         town.Arrivals.GroupCame += () => Said?.Invoke($"{town.Arrivals.Group.Count} people want to live in the {town.Name.ToLower()}. Answer them at the trade counter.");
-        screens.AddChild(new TownScreen(town, items, getPlayerPosition, isPlayerHere, _villagerScreen, _buildingScreen));
+        _townScreen = new TownScreen(town, items, getPlayerPosition, isPlayerHere, _villagerScreen, _buildingScreen);
+        screens.AddChild(_townScreen);
     }
 
     public void ShowVillager(Villager villager)
@@ -67,6 +69,10 @@ public class TownScreens
         else if (_town.Machines.Describe(position, type.Key) is string description)
         {
             Said?.Invoke(description);
+        }
+        else if (position == _town.Flag)
+        {
+            _townScreen.Open();
         }
         else
         {

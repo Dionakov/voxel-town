@@ -10,6 +10,7 @@ public class Town
 {
     /// <summary>How far a town with a flag goes around it, in blocks.</summary>
     public const int Radius = 128;
+    public static readonly StringName FlagKey = "town_flag";
 
     public string Name { get; }
     /// <summary>The middle of its land. Null for the first town, which has all the land that no other town has.</summary>

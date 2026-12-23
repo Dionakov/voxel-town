@@ -59,7 +59,7 @@ public partial class GoalsPanel : PanelContainer
         {
             int jobless = town.Villagers.All.Count(villager => villager.Worker.Job == Jobs.None);
             _lines.AddChild(new HBoxContainer().Row(
-                Widgets.Text(Widgets.Count(town.Villagers.Count, "villager"), Widgets.SmallFontSize).Expand(),
+                Widgets.Text($"{town.Name}: {Widgets.Count(town.Villagers.Count, "villager")}", Widgets.SmallFontSize).Expand(),
                 Widgets.Text(jobless == 0 ? "" : $"{jobless} without a job", Widgets.SmallFontSize, Widgets.Bad)));
         }
         if (town.Arrivals.Group.Count > 0)
