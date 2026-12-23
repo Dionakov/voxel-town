@@ -35,6 +35,8 @@
 [ext_resource type="LabelSettings" path="res://ui/theme/place_name_settings.tres" id="30_place"]
 
 [ext_resource type="Script" path="res://world/environment/BiomeAir.cs" id="31_air"]
+[ext_resource type="Script" uid="uid://br3xoydas0lam" path="res://villagers/Villagers.cs" id="32_villagers"]
+[ext_resource type="PackedScene" path="res://villagers/villager.tscn" id="33_villager"]
 
 [sub_resource type="Gradient" id="Gradient_ycdy4"]
 offsets = PackedFloat32Array(0.14887218, 0.24064171, 0.5, 0.7433155, 0.837594)
@@ -202,6 +204,10 @@ environment = SubResource("Environment_e7lfn")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.725765, 0)
 FirstPersonCamera = NodePath("../FirstPersonCamera")
 World = NodePath("../World")
+
+[node name="Villagers" type="Node3D" parent="."]
+script = ExtResource("32_villagers")
+VillagerScene = ExtResource("33_villager")
 
 [node name="BiomeAir" type="Node3D" parent="." node_paths=PackedStringArray("World", "Player", "TimeOfDay", "DaySky")]
 script = ExtResource("31_air")

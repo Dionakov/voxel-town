@@ -46,6 +46,7 @@ public partial class Main : Node3D
         _firstPersonCamera = GetNode<FirstPersonCamera>("FirstPersonCamera");
         ItemCatalog items = ItemCatalog.Load();
         GetNode<BlockInteractor>("Player/BlockInteractor").Setup(items);
+        GetNode<Villagers>("Villagers").Setup(World);
         // Children are ready before their parent: everything exists, nothing has started.
         WireTargetChanged();
         UpdateFog();
