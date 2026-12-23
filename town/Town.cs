@@ -17,6 +17,7 @@ public class Town
     public Workshops Workshops { get; }
     public Trade Trade { get; }
     public Recruiter Recruiter { get; }
+    public Arrivals Arrivals { get; }
 
     private readonly Villagers _villagers;
     private readonly ItemCatalog _items;
@@ -38,9 +39,10 @@ public class Town
         villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Production, items, new SeededRandom(GD.Randi()));
         Trade = new Trade(new PriceBook(), peopleMaker);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
+        Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker);
     }
 
-    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState());
+    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState());
 
     /// <summary>Call once, after the villagers are back.</summary>
     /// <param name="state">Null for a new town.</param>
@@ -65,6 +67,10 @@ public class Town
         if (state?.Production != null)
         {
             Production.Restore(state.Production);
+        }
+        if (state?.Arrivals != null)
+        {
+            Arrivals.Restore(state.Arrivals);
         }
         Trade.FillForHire(_villagers.All.Select(villager => villager.Person.Name));
     }
@@ -99,5 +105,6 @@ public class Town
     {
         Trade.Prices.Tick(delta);
         Production.Tick(delta);
+        Arrivals.Tick(delta);
     }
 }

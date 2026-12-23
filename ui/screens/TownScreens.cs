@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -10,7 +11,7 @@ public class TownScreens
     /// <summary>From a station to craft with it, in blocks.</summary>
     private const float CraftingReach = 6.0f;
 
-    /// <summary>Something to tell the player, about a block without a screen.</summary>
+    /// <summary>Something to tell the player, such as about a block without a screen.</summary>
     public event Action<string>? Said;
 
     private readonly Town _town;
@@ -19,6 +20,9 @@ public class TownScreens
     private readonly TradeScreen _tradeScreen;
     private readonly ChestScreen _chestScreen;
     private readonly VillagerScreen _villagerScreen;
+    private readonly AskScreen _askScreen = new();
+    /// <summary>The player already had the question once, and may just want to trade.</summary>
+    private IReadOnlyList<Person> _askedGroup = [];
 
     public TownScreens(Screens screens, Town town, Villagers villagers, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items, Progression progression)
     {
@@ -31,6 +35,8 @@ public class TownScreens
         screens.AddChild(_tradeScreen);
         screens.AddChild(_chestScreen);
         screens.AddChild(_villagerScreen);
+        screens.AddChild(_askScreen);
+        town.Arrivals.GroupCame += () => Said?.Invoke($"{town.Arrivals.Group.Count} people want to live here. Answer them at the trade counter.");
         screens.AddChild(new TownScreen(town, villagers, items, getPlayerPosition, _villagerScreen, _buildingScreen));
 
         Crafter crafter = new(inventory, items, station => town.Fixtures.Find(station).Any(IsInReach));
@@ -53,7 +59,7 @@ public class TownScreens
         bool isValidBuilding = _town.Buildings.Inspect(position, type.Key)?.IsValid ?? false;
         if (type.Key == "trade_counter" && isValidBuilding)
         {
-            _tradeScreen.Show(position);
+            UseTradeCounter(position);
         }
         else if (_town.Buildings.FindType(type.Key) != null)
         {
@@ -72,5 +78,32 @@ public class TownScreens
         {
             _bagScreen.Open();
         }
+    }
+
+    /// <summary>A new group comes first. Later the question follows the trade.</summary>
+    private void UseTradeCounter(Vector3I position)
+    {
+        IReadOnlyList<Person> group = _town.Arrivals.Group;
+        if (group.Count == 0 || ReferenceEquals(group, _askedGroup))
+        {
+            _tradeScreen.Show(position);
+        }
+        if (group.Count > 0)
+        {
+            _askedGroup = group;
+            AskAboutGroup(group, position);
+        }
+    }
+
+    private void AskAboutGroup(IReadOnlyList<Person> group, Vector3I tradeCounter)
+    {
+        string people = string.Join("\n", group.Select(person => $"{person.Name}: {_town.Recruiter.GetTrait(person).Name}"));
+        _askScreen.Ask(
+            $"{group.Count} people want to live here",
+            $"They come for free. Each needs a free bed, food and a job.\n\n{people}",
+            "Welcome them",
+            () => Said?.Invoke(_town.Arrivals.Welcome(tradeCounter) ? "They moved in. Give them a job in the town screen." : $"They need {group.Count} free beds in homes. They keep waiting."),
+            "Send them away",
+            _town.Arrivals.SendAway);
     }
 }

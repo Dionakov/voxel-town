@@ -39,7 +39,7 @@ public partial class UiLab : Node
         GetNode("HUD").AddChild(messages);
         GetNode("HUD").AddChild(gains);
         GetNode("HUD").AddChild(new AimHintPanel(() => AimHint.Describe(BlockRegistry.GetByKey("chest"), BlockInteractor.ToolHand)));
-        GetNode("HUD").AddChild(new GoalsPanel(sample.Progression, sample.Town.Trade, sample.Villagers, timeOfDay));
+        GetNode("HUD").AddChild(new GoalsPanel(sample.Progression, sample.Town, sample.Villagers, timeOfDay));
         TownScreens townScreens = new(screens, sample.Town, sample.Villagers, sample.Inventory, () => new Vector3(4.0f, 1.0f, 2.0f), sample.Items, sample.Progression);
         SettingsStore settings = new("user://ui_lab_settings.json");
         settings.Changed += changed => GetWindow().ContentScaleFactor = (float)changed.InterfaceScale;

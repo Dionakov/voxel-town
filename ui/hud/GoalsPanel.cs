@@ -11,16 +11,16 @@ public partial class GoalsPanel : PanelContainer
     private const string FinishedText = "You reached the end of this version. The town is yours!";
 
     private readonly Progression _progression;
-    private readonly Trade _trade;
+    private readonly Town _town;
     private readonly Villagers _villagers;
     private readonly TimeOfDay _timeOfDay;
     private readonly VBoxContainer _lines = new();
     private double _secondsToRefresh;
 
-    public GoalsPanel(Progression progression, Trade trade, Villagers villagers, TimeOfDay timeOfDay)
+    public GoalsPanel(Progression progression, Town town, Villagers villagers, TimeOfDay timeOfDay)
     {
         _progression = progression;
-        _trade = trade;
+        _town = town;
         _villagers = villagers;
         _timeOfDay = timeOfDay;
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
@@ -52,7 +52,7 @@ public partial class GoalsPanel : PanelContainer
         _lines.Clear();
         _lines.Row(
             new HBoxContainer().Row(
-                Widgets.Text(Widgets.FormatToxels(_trade.Toxels)).Expand(),
+                Widgets.Text(Widgets.FormatToxels(_town.Trade.Toxels)).Expand(),
                 Widgets.Text($"Day {_timeOfDay.Day}, {_timeOfDay.GetFormattedTime()}", Widgets.SmallFontSize, Widgets.Muted)));
         if (_villagers.Count > 0)
         {
@@ -60,6 +60,10 @@ public partial class GoalsPanel : PanelContainer
             _lines.AddChild(new HBoxContainer().Row(
                 Widgets.Text(Widgets.Count(_villagers.Count, "villager"), Widgets.SmallFontSize).Expand(),
                 Widgets.Text(jobless == 0 ? "" : $"{jobless} without a job", Widgets.SmallFontSize, Widgets.Bad)));
+        }
+        if (_town.Arrivals.Group.Count > 0)
+        {
+            _lines.AddChild(Widgets.Text($"{_town.Arrivals.Group.Count} people ask to join, at the trade counter", Widgets.SmallFontSize, Widgets.Good));
         }
         _lines.AddChild(new HSeparator());
         if (_progression.CurrentStage is not Stage stage)
