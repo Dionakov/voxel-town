@@ -15,6 +15,7 @@ Rules for code, the world and folders. Milestones and tasks live in the project'
 
 - C# with explicit types: `int count = 0`, or `new()` when the type is already written on the left.
 - Descriptive names (`blockIndex`, not `i`), except for domain terms (`uv`, `lerp`, `normal`).
+- A type without `?` is never null, and the compiler checks it. `= null!` is only for what the scene or `_Ready()` sets. A method that may find nothing returns a `?` type.
 - One class per file, named like its file, in the `VoxelTown` namespace. `[GlobalClass]` when scenes or `.tres` files use it.
 - `[Tool]` on every class that a `[Tool]` class exports or loads: without it the editor can't read that property, and saving the scene loses it.
 - `Rounding` instead of `Mathf.Round`: halves must round like the engine does, or existing worlds change.

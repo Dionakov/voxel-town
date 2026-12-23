@@ -22,14 +22,14 @@ public partial class DebugUi : CanvasLayer
     private string _playerTarget = "None";
 
     [Export]
-    public Player Player { get; set; }
+    public Player? Player { get; set; }
     /// <summary>Null in the labs, which show chunks without a world.</summary>
     [Export]
-    public World World { get; set; }
+    public World? World { get; set; }
     [Export]
-    public TimeOfDay TimeOfDay { get; set; }
+    public TimeOfDay? TimeOfDay { get; set; }
     [Export]
-    public SunAndMoon SunAndMoon { get; set; }
+    public SunAndMoon? SunAndMoon { get; set; }
 
     /// <summary>Longest frame seen in the current 1-second window, and how much of the window has passed.</summary>
     private double _worstFrameSecondsInWindow;
@@ -117,21 +117,21 @@ public partial class DebugUi : CanvasLayer
         }
         else if (@event.IsActionPressed("debug_print_chunks") && World != null)
         {
-            PrintChunkCounts();
+            PrintChunkCounts(World);
         }
     }
 
     /// <summary>Walks every chunk entry, so only on demand (C key).</summary>
-    private void PrintChunkCounts()
+    private static void PrintChunkCounts(World world)
     {
-        World.ChunkCounts counts = World.CountChunks();
+        World.ChunkCounts counts = world.CountChunks();
         GD.Print($"Chunk entries: {counts.Entries} (with data: {counts.WithData}, with a node: {counts.WithNode}), per state: {string.Join(", ", counts.CountByState)}");
-        GD.Print($"Jobs: {World.GetQueueStats()}");
+        GD.Print($"Jobs: {world.GetQueueStats()}");
     }
 
     private string DescribeSelectedItem()
     {
-        ItemStack selectedStack = Player?.Inventory?.GetSelected();
+        ItemStack? selectedStack = Player?.Inventory?.GetSelected();
         if (selectedStack == null)
             return "Empty";
         return $"{selectedStack.Item.DisplayName} x{selectedStack.Count}";
@@ -139,7 +139,7 @@ public partial class DebugUi : CanvasLayer
 
     public void OnBlockInteractorTargetChanged(VoxelRaycast.Hit target)
     {
-        if (target.NoHit)
+        if (target.NoHit || World == null)
         {
             _playerTarget = "None";
             return;

@@ -7,7 +7,7 @@ namespace VoxelTown;
 public partial class Drop : Resource
 {
     [Export]
-    public StringName ItemId { get; set; }
+    public StringName ItemId { get; set; } = null!;
     [Export]
     public int MinCount { get; set; } = 1;
     [Export]

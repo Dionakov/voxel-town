@@ -9,12 +9,12 @@ namespace VoxelTown;
 public partial class VolcanicBiome : BiomeDefinition
 {
     [Export]
-    public BlockType MagmaBlock { get; set; }
+    public BlockType MagmaBlock { get; set; } = null!;
     /// <summary>The larger, the wider the cracks: they follow the zero line of a noise.</summary>
     [Export(PropertyHint.Range, "0.0,0.3")]
     public double CrackWidth { get; set; } = 0.05;
     [Export]
-    public FastNoiseLite CrackNoise { get; set; }
+    public FastNoiseLite CrackNoise { get; set; } = null!;
 
     private List<byte[]> _magmaColumnTemplates = [];
 

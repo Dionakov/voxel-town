@@ -10,16 +10,16 @@ public partial class BlockInteractor : Node
 {
     public static readonly ToolStats ToolHand = GD.Load<ToolStats>("res://items/tools/tool_hand.tres");
 
-    public event Action<VoxelRaycast.Hit> TargetChanged;
+    public event Action<VoxelRaycast.Hit>? TargetChanged;
     [Signal]
-    public delegate void BreakProgressChangedEventHandler(Vector3I position, double progress, BlockType blockType);
+    public delegate void BreakProgressChangedEventHandler(Vector3I position, double progress, BlockType? blockType);
     [Signal]
-    public delegate void NodeGaveOreEventHandler(BlockType blockType);
+    public delegate void NodeGaveOreEventHandler(ResourceNodeType node);
 
     [Export]
-    public Player Player { get; set; }
+    public Player Player { get; set; } = null!;
     [Export]
-    public World World { get; set; }
+    public World World { get; set; } = null!;
     [Export]
     public double Reach { get; set; } = 5.0;
 
@@ -27,9 +27,9 @@ public partial class BlockInteractor : Node
     public bool IsBreaking { get; set; }
 
     private VoxelRaycast.Hit _target = VoxelRaycast.Hit.BuildNoHit();
-    private ItemCatalog _items;
+    private ItemCatalog _items = null!;
     private readonly BlockBreaker _breaker = new();
-    private Boulder _shakenBoulder;
+    private Boulder? _shakenBoulder;
     private readonly SeededRandom _dropRng = new(GD.Randi());
 
     /// <summary>Call once, before the first frame.</summary>
@@ -41,7 +41,7 @@ public partial class BlockInteractor : Node
     public override void _Ready()
     {
         _breaker.ProgressChanged += (position, progress, blockType) =>
-            EmitSignal(SignalName.BreakProgressChanged, position, progress, blockType);
+            EmitSignal(SignalName.BreakProgressChanged, position, progress, blockType!); // Godot signals take null.
     }
 
     public override void _PhysicsProcess(double delta)
@@ -84,7 +84,7 @@ public partial class BlockInteractor : Node
 
     private ToolStats GetSelectedTool()
     {
-        ItemDefinition item = Player.SelectedItem();
+        ItemDefinition? item = Player.SelectedItem();
         if (item == null || item.Tool == null)
             return ToolHand;
         return item.Tool;
@@ -105,7 +105,7 @@ public partial class BlockInteractor : Node
     private void MineNode(double delta, Vector3I anchor)
     {
         BlockType blockType = BlockRegistry.GetType(World.GetBlock(anchor));
-        Boulder boulder = World.FindBoulder(anchor);
+        Boulder? boulder = World.FindBoulder(anchor);
         bool isCycleDone = _breaker.Update(delta, anchor, blockType, GetSelectedTool());
         ShakeBoulder(boulder, _breaker.GetProgressRatio());
         if (!isCycleDone)
@@ -114,7 +114,7 @@ public partial class BlockInteractor : Node
         bool gaveOre = CollectDrops(blockType);
         if (gaveOre)
         {
-            EmitSignal(SignalName.NodeGaveOre, blockType);
+            EmitSignal(SignalName.NodeGaveOre, blockType.ResourceNode!);
             if (boulder != null)
             {
                 boulder.Pop();
@@ -128,7 +128,7 @@ public partial class BlockInteractor : Node
         StopShakingBoulder();
     }
 
-    private void ShakeBoulder(Boulder boulder, double progressRatio)
+    private void ShakeBoulder(Boulder? boulder, double progressRatio)
     {
         if (boulder != _shakenBoulder)
         {
@@ -168,7 +168,7 @@ public partial class BlockInteractor : Node
     {
         if (_target.NoHit)
             return;
-        ItemDefinition item = Player.SelectedItem();
+        ItemDefinition? item = Player.SelectedItem();
         if (item == null || item.Block == null)
             return;
 

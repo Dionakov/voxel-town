@@ -42,9 +42,10 @@ public class TreePlacer
         Vector2I lastColumn = chunkCorner + Vector2I.One * (ChunkData.ChunkSize - 1 + Reach);
         foreach (Vector2I cell in Grid.GetCells(firstColumn, lastColumn))
         {
-            TreePlan tree = Plan(cell);
-            bool isFree = tree != null
-                && !nearbyNodes.Any(node => node.IsFootprintWithin(NodeClearance, tree.Column))
+            TreePlan? tree = Plan(cell);
+            if (tree == null)
+                continue;
+            bool isFree = !nearbyNodes.Any(node => node.IsFootprintWithin(NodeClearance, tree.Column))
                 && !nearbyLandmarks.Any(landmark => landmark.IsNear(tree.Column))
                 && !nearbyRoads.Any(road => road.Covers(tree.Column));
             if (isFree)
@@ -63,7 +64,7 @@ public class TreePlacer
         }
     }
 
-    private TreePlan Plan(Vector2I cell)
+    private TreePlan? Plan(Vector2I cell)
     {
         SeededRandom rng = new((uint)GD.Hash(new Vector3I(cell.X, cell.Y, _seed)));
         // Every roll is made, tree or not: the draws must not shift from one cell to the next.

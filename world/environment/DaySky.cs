@@ -11,13 +11,13 @@ namespace VoxelTown;
 public partial class DaySky : Node
 {
     [Export]
-    public TimeOfDay Clock { get; set; }
+    public TimeOfDay Clock { get; set; } = null!;
     [Export]
-    public WorldEnvironment Env { get; set; }
+    public WorldEnvironment Env { get; set; } = null!;
     [Export]
-    public Gradient ZenithColors { get; set; }
+    public Gradient ZenithColors { get; set; } = null!;
     [Export]
-    public Gradient HorizonColors { get; set; }
+    public Gradient HorizonColors { get; set; } = null!;
 
     public const double ZenithTintShare = 0.5;
     /// <summary>
@@ -55,7 +55,7 @@ public partial class DaySky : Node
         SunAndMoon sunAndMoon = GetNode<SunAndMoon>("SunPivot/SunAndMoon");
         sunAndMoon.FollowClock();
         double timeOfDay = Clock.DayProgress;
-        ShaderMaterial skyMaterial = Env.Environment.Sky.SkyMaterial as ShaderMaterial;
+        ShaderMaterial skyMaterial = (ShaderMaterial)Env.Environment.Sky.SkyMaterial;
         Color horizonColor = ApplyTint(HorizonColors.Sample((float)timeOfDay), Tint.A);
 
         skyMaterial.SetShaderParameter("zenith_color", ApplyTint(ZenithColors.Sample((float)timeOfDay), Tint.A * ZenithTintShare));

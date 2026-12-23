@@ -13,7 +13,7 @@ public partial class ChunkLab : Node3D
     public static readonly Vector3I[] BorderNeighborOffsets = [new Vector3I(1, 0, 0), new Vector3I(0, 0, 1), new Vector3I(1, 0, 1)];
 
     [Export]
-    public CanvasLayer DebugUi { get; set; }
+    public CanvasLayer DebugUi { get; set; } = null!;
     [Export]
     public ChunkTestShape TestShape
     {
@@ -37,7 +37,7 @@ public partial class ChunkLab : Node3D
         }
     } = true;
     [Export]
-    public Chunk Chunk { get; set; }
+    public Chunk? Chunk { get; set; }
     [ExportToolButton("Rebuild shapes")]
     public Callable RebuildShapes => Callable.From(BuildShapesAndRebuild);
 
@@ -81,7 +81,7 @@ public partial class ChunkLab : Node3D
             return;
         foreach (Vector3I offset in BorderNeighborOffsets)
         {
-            Chunk neighbor = ChunkScene.Instantiate() as Chunk;
+            Chunk neighbor = ChunkScene.Instantiate<Chunk>();
             AddChild(neighbor);
             neighbor.Position = Chunk.Position + (Vector3)(offset * ChunkData.ChunkSize);
             neighbor.Rebuild(ChunkHelper.FillBorderCrossing(offset));

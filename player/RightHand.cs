@@ -8,9 +8,9 @@ public partial class RightHand : MeshInstance3D
     public static readonly Mesh HandMesh = GD.Load<Mesh>("res://player/hand_mesh.tres");
 
     [Export]
-    public Player Player { get; set; }
+    public Player Player { get; set; } = null!;
     [Export]
-    public BlockInteractor BlockInteractor { get; set; }
+    public BlockInteractor BlockInteractor { get; set; } = null!;
 
     public static readonly Vector3 SwingOffset = new Vector3(-0.1f, 0.0f, -0.1f);
     public const double SwingRollDegrees = -10.0;
@@ -18,7 +18,7 @@ public partial class RightHand : MeshInstance3D
     public const double ReturnDuration = 0.08;
     public const double BlockScale = 0.35;
 
-    private Tween _swing;
+    private Tween? _swing;
     private Vector3 _restPosition;
     private Vector3 _restRotationDegrees;
 
@@ -59,7 +59,7 @@ public partial class RightHand : MeshInstance3D
     private void ReturnToRest()
     {
         // Button released mid-swing: go back to rest quickly instead of snapping.
-        _swing.Kill();
+        _swing?.Kill();
         _swing = CreateTween().SetEase(Tween.EaseType.Out);
         _swing.TweenProperty(this, "position", _restPosition, ReturnDuration);
         _swing.Parallel().TweenProperty(this, "rotation_degrees", _restRotationDegrees, ReturnDuration);
@@ -67,20 +67,9 @@ public partial class RightHand : MeshInstance3D
 
     public void OnInventorySelectedSlotChanged(int _old, int _new)
     {
-        ItemDefinition selectedItem = Player.SelectedItem();
+        ItemDefinition? selectedItem = Player.SelectedItem();
         Scale = Vector3.One * (float)(selectedItem != null && selectedItem.Block != null ? BlockScale : 1.0);
-        if (selectedItem == null)
-        {
-            Mesh = HandMesh;
-        }
-        else if (selectedItem.Mesh == null)
-        {
-            Mesh = null;
-        }
-        else
-        {
-            Mesh = selectedItem.Mesh;
-        }
+        Mesh = selectedItem == null ? HandMesh : selectedItem.Mesh;
         UseViewmodelMaterials();
     }
 

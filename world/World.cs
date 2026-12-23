@@ -24,7 +24,7 @@ public partial class World : Node3D
     /// <summary>The focus chunk and the one below it are ready.</summary>
     [Signal]
     public delegate void AreaReadyEventHandler(World world);
-    public event Action<Dictionary<ChunkJobType, double>, Dictionary<ChunkJobType, double>> JobStats;
+    public event Action<Dictionary<ChunkJobType, double>, Dictionary<ChunkJobType, double>>? JobStats;
 
     /// <summary>In chunks.</summary>
     [Export]
@@ -77,12 +77,12 @@ public partial class World : Node3D
         }
     }
 
-    public TerrainGenerator TerrainGenerator { get; set; }
+    public TerrainGenerator TerrainGenerator { get; set; } = null!;
     public int TerrainSeed { get; set; }
     private readonly ChunkMap _map = new();
     private readonly ChunkQueue _queue = new();
-    private ChunkStreamer _streamer;
-    private ChunkPresenter _presenter;
+    private ChunkStreamer? _streamer;
+    private ChunkPresenter _presenter = null!;
     /// <summary>The streamer's center only follows its column.</summary>
     private Vector3I _focusChunk;
 
@@ -141,6 +141,8 @@ public partial class World : Node3D
 
     public void SetFocusChunk(Vector3I chunkPosition)
     {
+        if (_streamer == null)
+            return;
         _focusChunk = chunkPosition;
         Vector3I center = _streamer.GetCenter();
         if (center.X != chunkPosition.X || center.Z != chunkPosition.Z)
@@ -156,10 +158,7 @@ public partial class World : Node3D
     /// <summary>Chunks in front of direction load first. Cheap to call every frame.</summary>
     public void SetFocusDirection(Vector3 direction)
     {
-        if (_streamer != null)
-        {
-            _streamer.SetLookDirection(direction);
-        }
+        _streamer?.SetLookDirection(direction);
     }
 
     /// <summary>Uses the generator, not the chunks, so it works before anything is loaded.</summary>
@@ -183,7 +182,7 @@ public partial class World : Node3D
 
     public Vector3I? FindNodeAnchor(Vector3I blockPosition) => NodeFootprint.FindAnchor(blockPosition, GetBlock);
 
-    public Boulder FindBoulder(Vector3I anchor) => _presenter.FindBoulder(anchor);
+    public Boulder? FindBoulder(Vector3I anchor) => _presenter.FindBoulder(anchor);
 
     public Vector3I FindNearestNodeAnchor(Vector3I blockPosition) =>
         TerrainGenerator.FindNearestNodeAnchor(blockPosition.X, blockPosition.Z);
@@ -200,7 +199,7 @@ public partial class World : Node3D
     }
 
     /// <summary>Debug and tests: the entry at this chunk position, or null.</summary>
-    public ChunkEntry GetChunkEntry(Vector3I chunkPosition) => _map.GetEntry(chunkPosition);
+    public ChunkEntry? GetChunkEntry(Vector3I chunkPosition) => _map.GetEntry(chunkPosition);
 
     public readonly record struct QueueStats(int Pending, int Running, int WaitingToApply)
     {

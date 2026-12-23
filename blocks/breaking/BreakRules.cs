@@ -34,7 +34,7 @@ public static class BreakRules
             int count = rng.NextInt(drop.MinCount, drop.MaxCount);
             if (count > 0)
             {
-                stacks.Add(new ItemStack(items.Find(drop.ItemId), count));
+                stacks.Add(new ItemStack(items.Get(drop.ItemId), count));
             }
         }
         return stacks;

@@ -77,8 +77,12 @@ public partial class ChunkPresenter : Node3D
     private void OnChunkLoaded(ChunkJob.GenerateAndMesh job)
     {
         ChunkEntry entry = job.Chunk;
-        entry.Loaded(job.ResultData, BuildNode(entry, job.ResultSurfaces, job.ResultData));
-        AddBoulders(entry);
+        Chunk? chunkNode = BuildNode(entry, job.ResultSurfaces, job.ResultData);
+        entry.Loaded(job.ResultData, chunkNode);
+        if (chunkNode != null)
+        {
+            AddBoulders(chunkNode, entry.Position, job.ResultData);
+        }
         if (entry.HasStaleEdits)
         {
             _map.ApplyLateEdits(entry);
@@ -95,7 +99,7 @@ public partial class ChunkPresenter : Node3D
             job.Discard();
             return;
         }
-        entry.Meshed(BuildNode(entry, job.ResultSurfaces, entry.Data), job.DataVersion);
+        entry.Meshed(BuildNode(entry, job.ResultSurfaces, job.Data), job.DataVersion);
     }
 
     /// <summary>
@@ -103,11 +107,11 @@ public partial class ChunkPresenter : Node3D
     /// node anchors always gets one: its boulders live under it. An edit reuses the node that's
     /// already shown: no free + instantiate, no flicker, and the boulders stay.
     /// </summary>
-    private Chunk BuildNode(ChunkEntry entry, ChunkSurfaces surfaces, ChunkData data)
+    private Chunk? BuildNode(ChunkEntry entry, ChunkSurfaces surfaces, ChunkData data)
     {
         if (surfaces.IsEmpty() && data.NodeAnchors.Count == 0)
             return null;
-        Chunk chunkNode = entry.Node;
+        Chunk? chunkNode = entry.Node;
         if (chunkNode == null)
         {
             chunkNode = ChunkScene.Instantiate<Chunk>();
@@ -117,9 +121,9 @@ public partial class ChunkPresenter : Node3D
         return chunkNode;
     }
 
-    public Boulder FindBoulder(Vector3I anchor)
+    public Boulder? FindBoulder(Vector3I anchor)
     {
-        ChunkEntry entry = _map.GetEntry(WorldCoords.BlockToChunk(anchor));
+        ChunkEntry? entry = _map.GetEntry(WorldCoords.BlockToChunk(anchor));
         if (entry == null || entry.Node == null)
             return null;
         foreach (Node child in entry.Node.GetChildren())
@@ -131,13 +135,13 @@ public partial class ChunkPresenter : Node3D
     }
 
     /// <summary>One boulder per anchor, under the chunk node: freed with it when the chunk unloads.</summary>
-    private void AddBoulders(ChunkEntry entry)
+    private static void AddBoulders(Chunk chunkNode, Vector3I chunkPosition, ChunkData data)
     {
-        Vector3I chunkOrigin = entry.Position * ChunkData.ChunkSize;
-        foreach (Vector3I localAnchor in entry.Data.NodeAnchors)
+        Vector3I chunkOrigin = chunkPosition * ChunkData.ChunkSize;
+        foreach (Vector3I localAnchor in data.NodeAnchors)
         {
-            BlockType block = BlockRegistry.GetType(entry.Data.GetBlock(localAnchor));
-            entry.Node.AddChild(new Boulder(chunkOrigin + localAnchor, localAnchor, block));
+            BlockType block = BlockRegistry.GetType(data.GetBlock(localAnchor));
+            chunkNode.AddChild(new Boulder(chunkOrigin + localAnchor, localAnchor, block));
         }
     }
 }

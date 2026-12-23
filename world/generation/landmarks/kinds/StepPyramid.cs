@@ -12,9 +12,9 @@ public partial class StepPyramid : Landmark
     public const int RoomHeight = 4;
 
     [Export]
-    public BlockType Walls { get; set; }
+    public BlockType Walls { get; set; } = null!;
     [Export]
-    public BlockType WornWalls { get; set; }
+    public BlockType WornWalls { get; set; } = null!;
     /// <summary>How many of the wall blocks are worn, and how many of the outer ones are missing.</summary>
     [Export(PropertyHint.Range, "0.0,1.0")]
     public double Wear { get; set; } = 0.35;

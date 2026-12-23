@@ -28,14 +28,14 @@ public class GroundPlantPlacer
         for (int index = 0; index < ground.Biomes.Length; index++)
         {
             BiomeDefinition biome = ground.Biomes[index];
-            bool isBank = biome.BankPlant != null && !biome.IsFrozen && IsNextToWater(ground, index);
-            if (biome.GroundPlants.Count == 0 && !isBank)
+            BlockType? bankPlant = !biome.IsFrozen && IsNextToWater(ground, index) ? biome.BankPlant : null;
+            if (biome.GroundPlants.Count == 0 && bankPlant == null)
                 continue;
             Vector2I block = ground.ToBlock(index);
             double roll = Roll(block.X, block.Y);
-            if (!isBank)
+            if (bankPlant == null)
             {
-                BlockType plant = PickGroundPlantOrNull(biome, roll);
+                BlockType? plant = PickGroundPlantOrNull(biome, roll);
                 if (plant != null)
                 {
                     plants[index] = plant.Id;
@@ -43,14 +43,14 @@ public class GroundPlantPlacer
             }
             else if (roll < BankPlantChance)
             {
-                plants[index] = biome.BankPlant.Id;
+                plants[index] = bankPlant.Id;
             }
         }
         return plants;
     }
 
     /// <summary>roll: 0..1. Each plant takes a share of that range as wide as its chance; what's left is bare.</summary>
-    internal static BlockType PickGroundPlantOrNull(BiomeDefinition biome, double roll)
+    internal static BlockType? PickGroundPlantOrNull(BiomeDefinition biome, double roll)
     {
         foreach (BlockType plant in biome.GroundPlants.Keys)
         {

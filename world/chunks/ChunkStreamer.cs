@@ -112,7 +112,7 @@ public class ChunkStreamer
             foreach (int layer in _scanLayers)
             {
                 Vector3I chunkPosition = new Vector3I(_center.X + offset.X, layer, _center.Z + offset.Y);
-                ChunkEntry entry = _map.GetEntry(chunkPosition);
+                ChunkEntry? entry = _map.GetEntry(chunkPosition);
                 if (entry == null)
                 {
                     entry = _map.Add(chunkPosition);

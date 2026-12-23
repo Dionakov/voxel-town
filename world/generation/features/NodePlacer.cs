@@ -45,8 +45,8 @@ public class NodePlacer
         _seed = noiseSeed;
         _shape = shape;
         BlockType[] nodeBlocks = BlockRegistry.BlockTypes.Where(type => type.ResourceNode != null).ToArray();
-        _blockIds = nodeBlocks.ToDictionary(type => (type.ResourceNode.Kind, type.ResourceNode.Purity), type => type.Id);
-        _kinds = nodeBlocks.Select(type => type.ResourceNode.Kind).Distinct().ToArray();
+        _blockIds = nodeBlocks.ToDictionary(type => (type.ResourceNode!.Kind, type.ResourceNode.Purity), type => type.Id);
+        _kinds = nodeBlocks.Select(type => type.ResourceNode!.Kind).Distinct().ToArray();
         _starters = PlanStartersAroundCenter();
     }
 
@@ -60,7 +60,7 @@ public class NodePlacer
         List<NodePlan> candidates = [.. _starters];
         foreach (Vector2I cell in Grid.GetCells(firstColumn, lastColumn))
         {
-            NodePlan node = PlanNodeOrNull(cell);
+            NodePlan? node = PlanNodeOrNull(cell);
             if (node != null)
             {
                 candidates.Add(node);
@@ -95,7 +95,7 @@ public class NodePlacer
         return new NodePlan(anchor, _blockIds[(kind, purity)]);
     }
 
-    public NodePlan PlanNodeOrNull(Vector2I cell)
+    public NodePlan? PlanNodeOrNull(Vector2I cell)
     {
         SeededRandom rng = new((uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, CellSalt)));
         // Changing the order or the number of these rolls moves the nodes of every existing world.
@@ -125,7 +125,7 @@ public class NodePlacer
 
     public NodePlan FindNearest(Vector2I column)
     {
-        NodePlan nearest = null;
+        NodePlan? nearest = null;
         double nearestDistance = double.PositiveInfinity;
         foreach (NodePlan starter in _starters)
         {
@@ -137,7 +137,7 @@ public class NodePlacer
         }
         Vector2I centerCell = Grid.GetCell(column);
         int ring = 0;
-        while (GetMinDistanceToRing(ring) < nearestDistance)
+        while (nearest == null || GetMinDistanceToRing(ring) < nearestDistance)
         {
             for (int cellZ = -ring; cellZ < ring + 1; cellZ++)
             {
@@ -145,7 +145,7 @@ public class NodePlacer
                 {
                     if (Mathf.Max(Mathf.Abs(cellX), Mathf.Abs(cellZ)) != ring)
                         continue;
-                    NodePlan node = PlanNodeOrNull(centerCell + new Vector2I(cellX, cellZ));
+                    NodePlan? node = PlanNodeOrNull(centerCell + new Vector2I(cellX, cellZ));
                     if (node != null && node.Column.DistanceTo(column) < nearestDistance)
                     {
                         nearest = node;

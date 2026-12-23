@@ -9,7 +9,7 @@ namespace VoxelTown;
 public partial class GiantTree : Landmark
 {
     [Export]
-    public TreeSpecies Species { get; set; }
+    public TreeSpecies Species { get; set; } = null!;
     [Export]
     public int MinHeight { get; set; } = 17;
     [Export]

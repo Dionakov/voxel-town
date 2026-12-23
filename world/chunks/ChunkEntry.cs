@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using Godot;
 
 namespace VoxelTown;
@@ -10,8 +12,8 @@ public class ChunkEntry
     /// Never modified in place: edits replace it with an edited copy, so a job holding the
     /// previous ChunkData keeps a consistent snapshot without a Mutex.
     /// </summary>
-    public ChunkData Data { get; private set; }
-    public Chunk Node { get; private set; }
+    public ChunkData? Data { get; private set; }
+    public Chunk? Node { get; private set; }
     /// <summary>Incremented on every edit. Mesh jobs remember the version they were built from.</summary>
     public int Version { get; private set; }
     /// <summary>Version of the mesh currently shown, -1 before the first one.</summary>
@@ -22,7 +24,7 @@ public class ChunkEntry
     /// Its GenerateAndMesh job still waiting in the ChunkQueue (not started), if any. Lets the World
     /// move it to the front when the player comes closer.
     /// </summary>
-    public ChunkJob QueuedJob { get; set; }
+    public ChunkJob? QueuedJob { get; set; }
     /// <summary>
     /// Set when an edit touched this chunk's padding while it was generating: its job's edit
     /// snapshot is older than the store. ChunkPresenter applies the store again when it arrives.
@@ -39,17 +41,18 @@ public class ChunkEntry
     public bool IsGenerating() => State == ChunkState.Generating;
 
     /// <summary>The blocks can be read (and edited), whatever the state of the mesh.</summary>
+    [MemberNotNullWhen(true, nameof(Data))]
     public bool HasData() => Data != null;
 
     /// <summary>newNode is null when there is nothing to draw.</summary>
-    public void Loaded(ChunkData chunkData, Chunk newNode)
+    public void Loaded(ChunkData chunkData, Chunk? newNode)
     {
         Data = chunkData;
         Meshed(newNode, Version);
     }
 
     /// <summary>newNode is null when there is nothing to draw (the chunk became empty or enclosed).</summary>
-    public void Meshed(Chunk newNode, int meshVersion)
+    public void Meshed(Chunk? newNode, int meshVersion)
     {
         State = ChunkState.Ready;
         MeshedVersion = meshVersion;
@@ -65,8 +68,6 @@ public class ChunkEntry
         }
     }
 
-    public bool NeedsMesh() => Data.NeedsMesh();
-
     public void Unload()
     {
         IsUnloaded = true;
@@ -79,6 +80,7 @@ public class ChunkEntry
 
     public void SetBlock(Vector3I localPosition, int blockId)
     {
+        Debug.Assert(HasData(), "Only a loaded chunk can be edited");
         Data = Data.Duplicate();
         Data.SetBlock(localPosition, blockId);
         Version += 1;

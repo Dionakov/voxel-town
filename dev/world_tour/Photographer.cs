@@ -14,8 +14,8 @@ public partial class Photographer : SceneTree
     public const int FramesBeforePhoto = 6;
     public const int LoadingTimeoutUsec = (int)240_000_000;
 
-    private Godot.Collections.Dictionary _plan;
-    private string _outputDir;
+    private Godot.Collections.Dictionary _plan = null!;
+    private string _outputDir = null!;
 
     public override void _Initialize()
     {
@@ -27,7 +27,7 @@ public partial class Photographer : SceneTree
 
     private async Task TakePhotos()
     {
-        Main game = null;
+        Main? game = null;
         foreach (Godot.Collections.Dictionary shot in _plan["shots"].AsGodotArray())
         {
             if (game == null || game.NewWorldSeed != (int)shot["seed"])
@@ -67,7 +67,7 @@ public partial class Photographer : SceneTree
     {
         Vector2I column = new Vector2I((int)shot["at"].AsGodotArray()[0], (int)shot["at"].AsGodotArray()[1]);
         double eyeY = shot.GetValueOrDefault("y", game.World.GetSpawnPosition(column).Y + (double)shot.GetValueOrDefault("above_ground", 2.0));
-        double playerEyesY = (game.GetNode("Player/PlayerEyes") as Node3D).Position.Y;
+        double playerEyesY = game.GetNode<Node3D>("Player/PlayerEyes").Position.Y;
         game.Player.Respawn(new Vector3((float)(column.X + 0.5), (float)(eyeY - playerEyesY), (float)(column.Y + 0.5)));
         game.Player.SetPhysicsProcess(false);
         FirstPersonCamera camera = (FirstPersonCamera)game.GetNode("FirstPersonCamera");

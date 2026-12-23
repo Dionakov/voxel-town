@@ -7,7 +7,7 @@ namespace VoxelTown;
 public partial class HandAnchor : Node3D
 {
     [Export]
-    public Player Player { get; set; }
+    public Player Player { get; set; } = null!;
     [ExportGroup("Walk bob")]
     [Export]
     public double StrideLength { get; set; } = 2.0;
@@ -26,11 +26,11 @@ public partial class HandAnchor : Node3D
     private Transform3D _restTransform;
     private double _phase;
     private double _strength;
-    private Camera3D _camera;
+    private Camera3D _camera = null!;
 
     public override void _Ready()
     {
-        _camera = GetParent() as Camera3D;
+        _camera = GetParent<Camera3D>();
         _restTransform = Transform;
     }
 

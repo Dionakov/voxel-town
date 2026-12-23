@@ -85,8 +85,7 @@ public class ChunkMap
                 for (int dz = -1; dz < 2; dz++)
                 {
                     Vector3I offset = new Vector3I(dx, dy, dz);
-                    Dictionary<int, int> chunkEdits = _edits.GetValueOrDefault(chunkPosition + offset);
-                    if (chunkEdits != null)
+                    if (_edits.TryGetValue(chunkPosition + offset, out Dictionary<int, int>? chunkEdits))
                     {
                         editsAround[offset] = chunkEdits;
                     }
@@ -103,6 +102,8 @@ public class ChunkMap
     public void ApplyLateEdits(ChunkEntry entry)
     {
         entry.HasStaleEdits = false;
+        if (!entry.HasData())
+            return;
         ChunkData data = entry.Data.Duplicate();
         ApplyEdits(data, GetEditsAround(entry.Position));
         entry.ReplaceData(data);
@@ -111,7 +112,7 @@ public class ChunkMap
 
     public int Size() => _entries.Count;
 
-    public ChunkEntry GetEntry(Vector3I chunkPosition) => _entries.GetValueOrDefault(chunkPosition);
+    public ChunkEntry? GetEntry(Vector3I chunkPosition) => _entries.GetValueOrDefault(chunkPosition);
 
     /// <summary>A copy: safe to iterate while entries are added or removed.</summary>
     public List<ChunkEntry> GetEntries()
@@ -129,7 +130,7 @@ public class ChunkMap
 
     public void Remove(Vector3I chunkPosition)
     {
-        ChunkEntry entry = _entries.GetValueOrDefault(chunkPosition);
+        ChunkEntry? entry = _entries.GetValueOrDefault(chunkPosition);
         if (entry == null)
             return;
         entry.Unload();
@@ -145,14 +146,14 @@ public class ChunkMap
 
     public bool IsReady(Vector3I chunkPosition)
     {
-        ChunkEntry entry = _entries.GetValueOrDefault(chunkPosition);
+        ChunkEntry? entry = _entries.GetValueOrDefault(chunkPosition);
         return entry != null && entry.IsReady();
     }
 
     /// <summary>Returns air outside the loaded chunks.</summary>
     public int GetBlock(Vector3I blockPosition)
     {
-        ChunkEntry entry = _entries.GetValueOrDefault(WorldCoords.BlockToChunk(blockPosition));
+        ChunkEntry? entry = _entries.GetValueOrDefault(WorldCoords.BlockToChunk(blockPosition));
         // Data is what counts, not the mesh: a chunk being re-meshed after an edit is still solid.
         if (entry == null || !entry.HasData())
             return BlockRegistry.AirId;
@@ -166,7 +167,7 @@ public class ChunkMap
     public bool SetBlock(Vector3I blockPosition, int blockId)
     {
         Vector3I chunkPosition = WorldCoords.BlockToChunk(blockPosition);
-        ChunkEntry entry = _entries.GetValueOrDefault(chunkPosition);
+        ChunkEntry? entry = _entries.GetValueOrDefault(chunkPosition);
         if (entry == null || !entry.HasData())
             return false;
 
@@ -183,7 +184,7 @@ public class ChunkMap
         // The block is also in the padding of every neighbor touching it: 1 on a face, 3 on an edge, 7 on a corner.
         foreach (Vector3I offset in GetNeighborOffsets(localPosition))
         {
-            ChunkEntry neighbor = _entries.GetValueOrDefault(chunkPosition + offset);
+            ChunkEntry? neighbor = _entries.GetValueOrDefault(chunkPosition + offset);
             // Missing: above/below the world or not loaded. The store has the edit for when it loads.
             if (neighbor == null)
                 continue;

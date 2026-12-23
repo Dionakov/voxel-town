@@ -15,8 +15,8 @@ public partial class WorldRaceTest : Node
     public static readonly PackedScene MainScene = GD.Load<PackedScene>("res://main.tscn");
     public const int JobDelayMs = 300;
 
-    private World _world;
-    private Player _player;
+    private World _world = null!;
+    private Player _player = null!;
     private int _failures;
 
     public override void _Ready()
@@ -58,7 +58,7 @@ public partial class WorldRaceTest : Node
     private async Task TestEditDuringJob()
     {
         Vector3I blockPosition = WorldCoords.WorldToBlock(_player.GlobalPosition) + Vector3I.Down;
-        ChunkEntry chunk = _world.GetChunkEntry(WorldCoords.BlockToChunk(blockPosition));
+        ChunkEntry chunk = _world.GetChunkEntry(WorldCoords.BlockToChunk(blockPosition))!;
         _world.SetBlock(blockPosition, BlockRegistry.AirId);
         Check("data changes immediately", _world.GetBlock(blockPosition) == BlockRegistry.AirId);
         Check("chunk stays READY while re-meshing (still solid for raycast/physics)", chunk.IsReady());
@@ -78,7 +78,7 @@ public partial class WorldRaceTest : Node
         Vector3I chunkPosition = WorldCoords.WorldToChunk(_player.GlobalPosition);
         foreach (Vector3I offset in new Vector3I[] { new Vector3I(-1, 0, 0), new Vector3I(0, 0, -1), new Vector3I(-1, 0, -1) })
         {
-            while (!_world.GetChunkEntry(chunkPosition + offset).HasData())
+            while (_world.GetChunkEntry(chunkPosition + offset)?.Data == null)
             {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
@@ -93,7 +93,7 @@ public partial class WorldRaceTest : Node
         _world.SetBlock(blockPosition, BlockRegistry.DirtId);
         foreach (Vector3I offset in new Vector3I[] { new Vector3I(-1, 0, 0), new Vector3I(0, 0, -1), new Vector3I(-1, 0, -1) })
         {
-            ChunkEntry neighbor = _world.GetChunkEntry(chunkPosition + offset);
+            ChunkEntry? neighbor = _world.GetChunkEntry(chunkPosition + offset);
             if (neighbor == null || !neighbor.HasData())
                 continue;
             Vector3I paddingPosition = new Vector3I(0, 5, 0) - offset * ChunkData.ChunkSize;
@@ -115,9 +115,9 @@ public partial class WorldRaceTest : Node
         Dictionary<Vector3I, int> nodesPerPosition = [];
         foreach (Node child in _world.GetNode("Chunks").GetChildren())
         {
-            if (child is Chunk && !child.IsQueuedForDeletion())
+            if (child is Chunk chunk && !child.IsQueuedForDeletion())
             {
-                Vector3I position = WorldCoords.WorldToChunk((child as Chunk).Position);
+                Vector3I position = WorldCoords.WorldToChunk(chunk.Position);
                 nodesPerPosition[position] = nodesPerPosition.GetValueOrDefault(position, 0) + 1;
             }
         }
@@ -127,7 +127,7 @@ public partial class WorldRaceTest : Node
         int staleNodes = 0;
         foreach (Vector3I chunkPosition in nodesPerPosition.Keys)
         {
-            ChunkEntry entry = _world.GetChunkEntry(chunkPosition);
+            ChunkEntry? entry = _world.GetChunkEntry(chunkPosition);
             if (entry == null || entry.Node == null || entry.Node.Position != (Vector3)(chunkPosition * ChunkData.ChunkSize))
             {
                 staleNodes += 1;
@@ -159,7 +159,7 @@ public partial class WorldRaceTest : Node
         foreach (Vector3I offset in offsets[1..])
         {
             Vector3I paddingPosition = localPosition - offset * ChunkData.ChunkSize;
-            Check($"reloaded neighbor {offset} padding {paddingPosition} has the edit", _world.GetChunkEntry(here + offset).Data.GetBlock(paddingPosition) == BlockRegistry.DirtId);
+            Check($"reloaded neighbor {offset} padding {paddingPosition} has the edit", _world.GetChunkEntry(here + offset)?.Data?.GetBlock(paddingPosition) == BlockRegistry.DirtId);
         }
     }
 
@@ -179,12 +179,12 @@ public partial class WorldRaceTest : Node
         long deadlineMsec = (long)Time.GetTicksMsec() + 10000;
         while ((long)Time.GetTicksMsec() < deadlineMsec)
         {
-            ChunkEntry loaded = _world.GetChunkEntry(farAway);
+            ChunkEntry? loaded = _world.GetChunkEntry(farAway);
             if (loaded != null && loaded.HasData())
             {
                 foreach (Vector3I offset in faceOffsets)
                 {
-                    ChunkEntry generating = _world.GetChunkEntry(farAway + offset);
+                    ChunkEntry? generating = _world.GetChunkEntry(farAway + offset);
                     if (generating == null || generating.HasData())
                         continue;
                     // The block of the loaded chunk on the face touching the generating one.
@@ -209,7 +209,7 @@ public partial class WorldRaceTest : Node
                         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                     }
                     Vector3I paddingPosition = localPosition - offset * ChunkData.ChunkSize;
-                    Check($"late neighbor {offset} padding {paddingPosition} has the edit", generating.Data.GetBlock(paddingPosition) == blockId);
+                    Check($"late neighbor {offset} padding {paddingPosition} has the edit", generating.Data?.GetBlock(paddingPosition) == blockId);
                     Check("late neighbor no longer stale", !generating.HasStaleEdits);
                     return;
                 }
@@ -227,7 +227,7 @@ public partial class WorldRaceTest : Node
         {
             while (true)
             {
-                ChunkEntry entry = _world.GetChunkEntry(center + offset);
+                ChunkEntry? entry = _world.GetChunkEntry(center + offset);
                 if (entry != null && entry.HasData())
                     break;
                 if ((long)Time.GetTicksMsec() > deadlineMsec)

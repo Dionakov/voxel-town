@@ -22,7 +22,7 @@ public class GameSaver(WorldSave save, World world, Player player, IReadOnlyDict
     {
         foreach ((string sectionName, ISavedPart part) in parts)
         {
-            if (state.Sections.TryGetValue(sectionName, out Godot.Collections.Dictionary section))
+            if (state.Sections.TryGetValue(sectionName, out Godot.Collections.Dictionary? section))
             {
                 part.ImportData(section);
             }

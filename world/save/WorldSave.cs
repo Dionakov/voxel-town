@@ -76,7 +76,7 @@ public class WorldSave
     }
 
     /// <summary>Returns null if the save can't be read (error already reported).</summary>
-    public State Read()
+    public State? Read()
     {
         Variant parsedWorld = ReadWithBackup(_folder.PathJoin(WorldFile), path => Json.ParseString(FileAccess.GetFileAsString(path)));
         if (parsedWorld.VariantType != Variant.Type.Dictionary)

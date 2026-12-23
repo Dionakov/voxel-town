@@ -7,9 +7,9 @@ namespace VoxelTown;
 public partial class TreeSpecies : Resource
 {
     [Export]
-    public BlockType LogBlock { get; set; }
+    public BlockType LogBlock { get; set; } = null!;
     [Export]
-    public BlockType LeavesBlock { get; set; }
+    public BlockType LeavesBlock { get; set; } = null!;
     [Export]
     public CanopyShape Canopy { get; set; }
     [Export]

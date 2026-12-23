@@ -21,7 +21,7 @@ public partial class Boulder : Node3D
 
     public Vector3I Anchor { get; set; }
     private MeshInstance3D _model;
-    private Tween _pop;
+    private Tween? _pop;
 
     /// <summary>localAnchor: the anchor's position inside the chunk (the parent chunk node is at the chunk's origin).</summary>
     public Boulder(Vector3I worldAnchor, Vector3I localAnchor, BlockType block)

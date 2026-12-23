@@ -55,7 +55,7 @@ public partial class InventoryTest
     public void AStackDoesNotChangeAfterItIsRead()
     {
         Inventory inventory = InventoryWith(["stone x50"]);
-        ItemStack before = inventory.GetSlot(0);
+        ItemStack? before = inventory.GetSlot(0);
         inventory.Add(Item("stone"), 30);
         AssertThat(Describe(before)).IsEqual("stone x50");
         AssertThat(Describe(inventory.GetSlot(0))).IsEqual("stone x80");
@@ -280,7 +280,7 @@ public partial class InventoryTest
         Inventory inventory = new(TestContent.Items);
         foreach (string text in stacks)
         {
-            ItemStack stack = Parse(text);
+            ItemStack? stack = Parse(text);
             if (stack != null)
             {
                 inventory.Add(stack.Item, stack.Count);
@@ -289,9 +289,9 @@ public partial class InventoryTest
         return inventory;
     }
 
-    private ItemDefinition Item(StringName id) => TestContent.Items.Find(id);
+    private ItemDefinition Item(StringName id) => TestContent.Items.Get(id);
 
-    private ItemStack Parse(string text)
+    private ItemStack? Parse(string text)
     {
         if (text == Empty)
             return null;
@@ -299,7 +299,7 @@ public partial class InventoryTest
         return new ItemStack(Item(parts[0]), parts[1].ToInt());
     }
 
-    private string Describe(ItemStack stack)
+    private string Describe(ItemStack? stack)
     {
         if (stack == null)
             return Empty;

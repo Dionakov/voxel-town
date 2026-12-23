@@ -6,7 +6,7 @@ namespace VoxelTown;
 public partial class TargetBlockOutline : MeshInstance3D
 {
     [Export]
-    public World World { get; set; }
+    public World World { get; set; } = null!;
     [Export]
     public Material Material { get; set; } = GD.Load<Material>("res://player/targeting/outline_material.tres");
     [Export]

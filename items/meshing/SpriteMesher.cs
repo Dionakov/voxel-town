@@ -11,7 +11,7 @@ public class SpriteMesher
     private readonly List<Vector3> _vertices = [];
     private readonly List<Vector3> _normals = [];
     private readonly List<Vector2> _uvs = [];
-    private Image _image;
+    private Image _image = null!;
 
     public static ArrayMesh MeshTexture(Texture2D texture)
     {

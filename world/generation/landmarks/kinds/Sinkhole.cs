@@ -19,9 +19,9 @@ public partial class Sinkhole : Landmark
     public int MaxDepth { get; set; } = 26;
     /// <summary>Hangs from the edge.</summary>
     [Export]
-    public BlockType Vines { get; set; }
+    public BlockType Vines { get; set; } = null!;
     [Export]
-    public BlockType Wall { get; set; }
+    public BlockType Wall { get; set; } = null!;
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {

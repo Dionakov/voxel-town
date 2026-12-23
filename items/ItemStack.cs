@@ -10,7 +10,6 @@ public record ItemStack
 
     public ItemStack(ItemDefinition item, int count)
     {
-        Debug.Assert(item != null);
         Debug.Assert(count > 0 && count <= item.MaxStack, $"A stack can't hold {count} items");
         Item = item;
         Count = count;
@@ -21,5 +20,5 @@ public record ItemStack
     public ItemStack Plus(int amount) => new(Item, Count + amount);
 
     /// <summary>Null when nothing is left.</summary>
-    public ItemStack Minus(int amount) => amount == Count ? null : new(Item, Count - amount);
+    public ItemStack? Minus(int amount) => amount == Count ? null : new(Item, Count - amount);
 }

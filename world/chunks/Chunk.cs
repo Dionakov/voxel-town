@@ -62,7 +62,7 @@ public partial class Chunk : MeshInstance3D
         GetNode<CollisionShape3D>("StaticBody3D/CollisionShape3D").Shape = shape;
     }
 
-    private static ArrayMesh ToMesh(Godot.Collections.Array arrays, Material material)
+    private static ArrayMesh? ToMesh(Godot.Collections.Array arrays, Material material)
     {
         if (arrays.Count == 0)
             return null;

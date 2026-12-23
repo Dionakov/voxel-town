@@ -5,11 +5,12 @@ namespace VoxelTown;
 
 public class BlockBreaker
 {
-    public event Action<Vector3I, double, BlockType> ProgressChanged;
+    /// <summary>The block type is null when breaking stops.</summary>
+    public event Action<Vector3I, double, BlockType?>? ProgressChanged;
 
-    private BlockType _blockType;
+    private BlockType? _blockType;
     private Vector3I _target;
-    private ToolStats _tool;
+    private ToolStats? _tool;
     private double _elapsedSeconds;
     private double _breakSeconds;
 

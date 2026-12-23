@@ -17,13 +17,13 @@ public partial class DebugTeleports : Node
     };
 
     [Export]
-    public World World { get; set; }
+    public World World { get; set; } = null!;
     [Export]
-    public Player Player { get; set; }
+    public Player Player { get; set; } = null!;
     [Export]
-    public Node3D PlayerEyes { get; set; }
+    public Node3D PlayerEyes { get; set; } = null!;
     [Export]
-    public FirstPersonCamera Camera { get; set; }
+    public FirstPersonCamera Camera { get; set; } = null!;
 
     public override void _Input(InputEvent @event)
     {

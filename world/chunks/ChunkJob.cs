@@ -22,7 +22,6 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
     public int DurationUs { get; private set; }
 
     // Outputs. Plain data only: the main thread turns them into a mesh, a shape and a node.
-    public ChunkData ResultData { get; private set; }
     public ChunkSurfaces ResultSurfaces { get; private set; } = new();
 
     public abstract void Run();
@@ -41,16 +40,15 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
     public bool IsCancelled() => Chunk.IsUnloaded;
 
     /// <summary>For a result that will never be applied. Results are plain data, so there's nothing to free.</summary>
-    public void Discard()
+    public virtual void Discard()
     {
-        ResultSurfaces = null;
-        ResultData = null;
+        ResultSurfaces = new ChunkSurfaces();
     }
 
     /// <summary>Meshes the chunk's blocks as they are now, on the main thread, when the job is created.</summary>
-    public class Mesh(ChunkEntry chunk) : ChunkJob(chunk, ChunkJobType.Mesh)
+    public class Mesh(ChunkEntry chunk, ChunkData data) : ChunkJob(chunk, ChunkJobType.Mesh)
     {
-        private readonly ChunkData _data = chunk.Data;
+        public ChunkData Data { get; } = data;
 
         /// <summary>The ChunkEntry.Version of those blocks.</summary>
         public int DataVersion { get; } = chunk.Version;
@@ -58,9 +56,9 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
         public override void Run()
         {
             // The edit may have made the chunk empty or enclosed: no surfaces = remove the old node.
-            if (_data.NeedsMesh())
+            if (Data.NeedsMesh())
             {
-                ResultSurfaces = ChunkMesher.Build(_data, ChunkPosition);
+                ResultSurfaces = ChunkMesher.Build(Data, ChunkPosition);
             }
         }
     }
@@ -73,6 +71,15 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
     public class GenerateAndMesh(ChunkEntry chunk, TerrainGenerator generator, Dictionary<Vector3I, Dictionary<int, int>> editsAround)
         : ChunkJob(chunk, ChunkJobType.GenerateAndMesh)
     {
+        /// <summary>Empty until the job has run.</summary>
+        public ChunkData ResultData { get; private set; } = TerrainGenerator.EmptyChunk;
+
+        public override void Discard()
+        {
+            base.Discard();
+            ResultData = TerrainGenerator.EmptyChunk;
+        }
+
         public override void Run()
         {
             ResultData = generator.Generate(ChunkPosition);

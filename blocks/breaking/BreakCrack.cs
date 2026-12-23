@@ -17,22 +17,22 @@ public partial class BreakCrack : MeshInstance3D
     public const int CollisionHalfSize = 4;
 
     [Export]
-    public World World { get; set; }
+    public World World { get; set; } = null!;
     [Export]
     public double ParticleSpeedMin { get; set; } = 1.0;
     [Export]
     public double ParticleSpeedMax { get; set; } = 2.0;
 
-    private GpuParticles3D _particles;
-    private Timer _timer;
+    private GpuParticles3D _particles = null!;
+    private Timer _timer = null!;
 
-    public ShaderMaterial ShaderMaterial { get; set; }
+    public ShaderMaterial ShaderMaterial { get; set; } = null!;
     /// <summary>Color of the block being broken; each burst is emitted with it and keeps it.</summary>
     private Color _burstColor = Colors.White;
     private Vector3I _faceNormal = Vector3I.Back;
     private Vector3I _targetPosition;
 
-    private ShaderMaterial _particleMaterial;
+    private ShaderMaterial _particleMaterial = null!;
     /// <summary>One R8 image per z slice; reused on every rebuild.</summary>
     private readonly Godot.Collections.Array<Image> _collisionImages = [];
     private readonly ImageTexture3D _collisionTexture = new();
@@ -45,7 +45,7 @@ public partial class BreakCrack : MeshInstance3D
         _particles = GetNode<GpuParticles3D>("ParticlesEmitter");
         _timer = GetNode<Timer>("BurstTimer");
         TopLevel = true;
-        ShaderMaterial = (Mesh as BoxMesh).Material as ShaderMaterial;
+        ShaderMaterial = (ShaderMaterial)((BoxMesh)Mesh).Material;
         _timer.Timeout += () => EmitBurst(BurstSize, _burstColor);
         ShaderMaterial.SetShaderParameter("progress", 0.0);
 
@@ -54,7 +54,7 @@ public partial class BreakCrack : MeshInstance3D
             _collisionImages.Add(Image.CreateEmpty(CollisionSize, CollisionSize, false, Image.Format.R8));
         }
         _collisionTexture.Create(Image.Format.R8, CollisionSize, CollisionSize, CollisionSize, false, _collisionImages);
-        _particleMaterial = _particles.ProcessMaterial as ShaderMaterial;
+        _particleMaterial = (ShaderMaterial)_particles.ProcessMaterial;
         _particleMaterial.SetShaderParameter("solid_blocks", _collisionTexture);
     }
 
@@ -92,7 +92,7 @@ public partial class BreakCrack : MeshInstance3D
         }
     }
 
-    private void OnBlockInteractorBreakProgressChanged(Vector3I position, double progress, BlockType blockType)
+    private void OnBlockInteractorBreakProgressChanged(Vector3I position, double progress, BlockType? blockType)
     {
         bool isNode = blockType != null && blockType.ResourceNode != null;
         if (isNode)
@@ -130,9 +130,9 @@ public partial class BreakCrack : MeshInstance3D
         }
     }
 
-    private void OnBlockInteractorNodeGaveOre(BlockType blockType)
+    private void OnBlockInteractorNodeGaveOre(ResourceNodeType node)
     {
-        EmitBurst(OreBurstSize, blockType.ResourceNode.CrystalColor);
+        EmitBurst(OreBurstSize, node.CrystalColor);
     }
 
     private void EmitBurst(int size, Color color)

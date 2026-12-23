@@ -13,7 +13,7 @@ public class RiverCarver
 
     public RiverCarver(int noiseSeed)
     {
-        _noise = (FastNoiseLite)(GD.Load<Resource>("res://world/generation/river_noise.tres") as FastNoiseLite).Duplicate();
+        _noise = (FastNoiseLite)GD.Load<FastNoiseLite>("res://world/generation/river_noise.tres").Duplicate();
         _noise.Seed = noiseSeed - 2;
     }
 
