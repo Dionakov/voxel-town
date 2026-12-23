@@ -70,10 +70,12 @@ func _get_climate(block_x: int, block_z: int) -> float:
 	var stretched_noise: float = clampf(_climate_noise.get_noise_2d(block_x, block_z) * CLIMATE_NOISE_STRETCH, -1.0, 1.0)
 	return (stretched_noise + 1.0) / 2.0 * (CLIMATE_COUNT - 1)
 
+## The biome of the nearest cell. The jitter moves each column a little, at random and always the
+## same way, so that near a border some columns fall on the other side.
 func _get_biome_id(landform: float, climate: float, block_x: int, block_z: int) -> int:
-	var random: int = hash(Vector2i(block_x, block_z))
-	var landform_jitter: float = ((random & 0xFF) / 255.0 - 0.5) * LANDFORM_JITTER
-	var climate_jitter: float = (((random >> 8) & 0xFF) / 255.0 - 0.5) * CLIMATE_JITTER
+	var column_hash: int = hash(Vector2i(block_x, block_z))
+	var landform_jitter: float = (HashRandom.get_byte_fraction(column_hash, 0) - 0.5) * LANDFORM_JITTER
+	var climate_jitter: float = (HashRandom.get_byte_fraction(column_hash, 1) - 0.5) * CLIMATE_JITTER
 	var row: int = clampi(roundi(landform + landform_jitter), 0, LANDFORM_COUNT - 1)
 	var column: int = clampi(roundi(climate + climate_jitter), 0, CLIMATE_COUNT - 1)
 	return _biome_ids_by_cell[row * CLIMATE_COUNT + column]

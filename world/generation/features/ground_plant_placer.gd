@@ -30,4 +30,4 @@ func draw(canvas: ChunkCanvas, chunk_start_y: int, plan: ColumnPlan) -> void:
 
 ## 0..1, fixed per column and seed.
 func _roll(block_x: int, block_z: int) -> float:
-	return (hash(Vector4i(block_x, block_z, _seed, 0x9a55)) & 0xFFFF) / 65536.0
+	return HashRandom.get_fraction(hash(Vector4i(block_x, block_z, _seed, 0x9a55)))
