@@ -58,6 +58,12 @@ Tick `StartFresh` on the Main node for a new world each time.
 3. Give somebody the job of smith. They keep one of each tool in the chests, and whoever needs one takes it.
    Pickaxes, axes, hammers (carpenters, builders, smiths) and hoes make the work twice as fast.
 
+## Water wheel and carts
+
+1. Finish the Smithy stage, or press N. Both need nails.
+2. Put the wheel beside water, 8 blocks or less from a millstone. It turns if it works. Right click says why it doesn't.
+3. Carpenters keep one hand cart in the chests, and whoever has a job takes it. They carry 24 items instead of 8.
+
 ## What to look at
 
 - **Designs.** Is the see-through copy easy to place? Do you miss a name, or moving a building?
@@ -87,8 +93,10 @@ Tick `StartFresh` on the Main node for a new world each time.
 | Default stock goals | 20 to 40 | `DefaultGoal` in `town/work/data/` |
 | Speed on paving | 1.5 times | `WalkSpeedRatio` in `blocks/data/paving.tres` |
 | Speed of iron tools | twice | `Speed` in `items/data/iron_*.tres`; axes and pickaxes are 4, stone ones 2 |
+| Speed near a water wheel | 3 times, 8 blocks around | `machines/data/water_wheel.tres` |
+| Items in a cart | 16 more | `CartCapacity` in `items/data/hand_cart.tres` |
 | Goods for one iron | 2 iron ore, 1 coal | `crafting/data/iron.tres` |
-| Stage goals | 3, 5, then 8 villagers | `progression/data/` |
+| Stage goals | 3, 5, 8, then 12 villagers | `progression/data/` |
 
 ## Taken from drafts that aren't approved
 
@@ -98,7 +106,7 @@ Tick `StartFresh` on the Main node for a new world each time.
 - **Villager needs:** only food and rest, looked after at 40. Nobody dies or leaves.
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 4 seconds to grind or bake.
 - **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
-  the seven traits, the smithy and all it makes, and every goal.
+  the seven traits, the smithy and all it makes, the water wheel, the cart, and every goal.
 
 ## Known limits
 

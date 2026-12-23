@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Stage" format=3]
+
+[ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
+[ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+
+[sub_resource type="Resource" id="Resource_goal0"]
+script = ExtResource("1_goal")
+Text = "Put a water wheel beside water, 8 blocks or less from a millstone"
+Kind = 1
+Target = &"water_wheel"
+
+[sub_resource type="Resource" id="Resource_goal1"]
+script = ExtResource("1_goal")
+Text = "See 3 villagers with a cart"
+Kind = 8
+Count = 3
+
+[sub_resource type="Resource" id="Resource_goal2"]
+script = ExtResource("1_goal")
+Text = "Have 12 villagers"
+Kind = 3
+Count = 12
+
+[sub_resource type="Resource" id="Resource_goal3"]
+script = ExtResource("1_goal")
+Text = "Make 50 bread in a day"
+Kind = 6
+Target = &"bread"
+Count = 50
+
+[resource]
+script = ExtResource("2_stage")
+Name = "Wheels"
+Order = 7
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3")])
+Reward = "Fewer hands feed more people."
