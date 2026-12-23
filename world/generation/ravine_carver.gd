@@ -34,6 +34,8 @@ func move_noise(shift: Vector3) -> void:
 func is_open_at(block_x: int, block_z: int) -> bool:
 	return absf(_path_noise.get_noise_2d(block_x, block_z)) < FLOOR_HALF_WIDTH and _opening_noise.get_noise_2d(block_x, block_z) > OPENING_END
 
+## height: the surface height of a column, in blocks, before the ravine. Returns it once carved: the
+## floor or a wall in a ravine, height itself elsewhere and on low ground.
 func carve(height: float, block_x: int, block_z: int) -> float:
 	if height <= LOWEST_GROUND:
 		return height

@@ -22,6 +22,8 @@ func _init(noise_seed: int) -> void:
 func move_noise(shift: Vector3) -> void:
 	_noise.offset = shift
 
+## height: the surface height of a column, in blocks, before the river. Returns it once carved: the
+## bed in the river, the side of the valley next to it, height itself farther away.
 func carve(height: float, block_x: int, block_z: int) -> float:
 	# The noise is negative on one bank and positive on the other: without its sign, it grows with
 	# the distance to the middle.

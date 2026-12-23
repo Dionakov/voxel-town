@@ -19,6 +19,8 @@ func _init(noise_seed: int) -> void:
 func move_noise(shift: Vector3) -> void:
 	_noise.offset = shift
 
+## height: the surface height of a column, in blocks, before the lake. Returns it once carved: the
+## shore, the bed or the island in a lake, height itself elsewhere.
 func carve(height: float, block_x: int, block_z: int) -> float:
 	var noise: float = _noise.get_noise_2d(block_x, block_z)
 	if noise <= SHORE_START:
