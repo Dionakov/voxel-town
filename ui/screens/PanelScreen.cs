@@ -21,7 +21,8 @@ public abstract partial class PanelScreen : GameScreen
     }
 
     /// <param name="hasCloseButton">Off for a menu with a button of its own for it.</param>
-    protected PanelScreen(Vector2 minimumSize, bool hasCloseButton = true)
+    /// <param name="widthShare">The panel is in the middle of this part of the window, from the left. Below 1, the world shows beside it.</param>
+    protected PanelScreen(Vector2 minimumSize, bool hasCloseButton = true, float widthShare = 1.0f)
     {
         Hide();
         SetAnchorsPreset(LayoutPreset.FullRect);
@@ -36,6 +37,7 @@ public abstract partial class PanelScreen : GameScreen
 
         CenterContainer center = new() { MouseFilter = MouseFilterEnum.Ignore };
         center.SetAnchorsPreset(LayoutPreset.FullRect);
+        center.AnchorRight = widthShare;
         PanelContainer panel = new() { CustomMinimumSize = minimumSize };
         panel.AddChild(new VBoxContainer().Row(
             new HBoxContainer().Row([_title, .. hasCloseButton ? [Widgets.Button("Close", Close)] : Array.Empty<Control>()]),

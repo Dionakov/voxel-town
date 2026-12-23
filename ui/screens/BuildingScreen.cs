@@ -29,7 +29,7 @@ public partial class BuildingScreen(BuildingInspector inspector) : PanelScreen(n
         [
             Description(report.Type.Description),
             .. report.Rules.Select(rule => Widgets.Text($"{(rule.IsMet ? "OK" : "Missing")}:  {rule.Text}", color: rule.IsMet ? Widgets.Good : Widgets.Bad)),
-            Widgets.Text(report.IsValid ? "Ready to use." : "Not in use until nothing is missing."),
+            Widgets.Text(report.IsValid ? $"Ready to use. Press {KeyNames.Get("toggle_designs")} to save it as a design." : "Not in use until nothing is missing."),
         ]);
     }
 

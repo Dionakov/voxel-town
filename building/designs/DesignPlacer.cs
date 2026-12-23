@@ -21,6 +21,8 @@ public partial class DesignPlacer(World world, Player player, BlockInteractor in
     private ConstructionSite? _aimed;
     private string? _problem;
 
+    private static string CancelHint => $"{KeyNames.Get("break_block")}: cancel";
+
     public override void _Ready() => AddChild(_ghost);
 
     public void Start(BuildingDesign design)
@@ -93,13 +95,13 @@ public partial class DesignPlacer(World world, Player player, BlockInteractor in
         _ghost.Visible = aimed != null;
         if (aimed == null)
         {
-            HintChanged?.Invoke("Aim at the ground  -  Left click: cancel");
+            HintChanged?.Invoke($"Aim at the ground  -  {CancelHint}");
             return;
         }
         _ghost.Position = aimed.Origin;
         _problem = sites.ExplainProblem(aimed);
         _ghost.SetInstanceShaderParameter("tint", _problem == null ? Good : Bad);
-        HintChanged?.Invoke($"{_problem ?? "Right click: build here"}  -  R: turn  -  Up and down arrows: height  -  Left click: cancel");
+        HintChanged?.Invoke($"{_problem ?? $"{KeyNames.Get("place_block")}: build here"}  -  {KeyNames.Get("turn_design")}: turn  -  {KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: height  -  {CancelHint}");
     }
 
     /// <summary>The middle of the building goes on the aimed block.</summary>

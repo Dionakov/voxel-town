@@ -178,6 +178,8 @@ public partial class Main : Node3D
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
         blockInteractor.Said += messages.Say;
         blockInteractor.ExplainProtection = _town.ExplainProtection;
+        DesignPlacer placer = new(World, Player, blockInteractor, _town.Sites);
+        _ = new DesignScreens(GetNode<Screens>("Screens"), GetNode("HUD"), this, World, placer, _town, _designs, villagers, Player, items, messages.Say);
         World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
     }
 
