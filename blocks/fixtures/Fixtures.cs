@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
 /// <summary>
-/// Where the furniture, doors, stations and crops that people put down are, in the whole world: looking for
+/// Where the furniture, doors, stations and crops that people put down are, in the world or in one town: looking for
 /// a chest or a door block by block would take too long. The terrain generator makes none of them.
 /// </summary>
 public class Fixtures
@@ -39,12 +40,47 @@ public class Fixtures
 
     public void OnBlockChanged(Vector3I position)
     {
-        if (_types.Remove(position, out BlockType? previous))
+        Remove(position);
+        Add(position, BlockRegistry.GetType(_getBlock(position)));
+    }
+
+    /// <summary>Those of some places only. They follow these ones from then on.</summary>
+    public Fixtures CreatePart(Func<Vector3I, bool> isInside)
+    {
+        Fixtures part = new(WorldEdits.None, _getBlock);
+        foreach ((Vector3I position, BlockType type) in _types)
         {
-            _positionsByKey[previous.Key].Remove(position);
+            AddToPart(position, type);
+        }
+        Added += AddToPart;
+        Removed += part.Remove;
+        return part;
+
+        void AddToPart(Vector3I position, BlockType type)
+        {
+            if (isInside(position))
+            {
+                part.Add(position, type);
+            }
+        }
+    }
+
+    /// <summary>For a part that got smaller. The blocks stay in the world.</summary>
+    public void GiveUp(Func<Vector3I, bool> isOutside)
+    {
+        foreach (Vector3I position in _types.Keys.Where(isOutside).ToList())
+        {
+            Remove(position);
+        }
+    }
+
+    private void Remove(Vector3I position)
+    {
+        if (_types.Remove(position, out BlockType? type))
+        {
+            _positionsByKey[type.Key].Remove(position);
             Removed?.Invoke(position);
         }
-        Add(position, BlockRegistry.GetType(_getBlock(position)));
     }
 
     private void Add(Vector3I position, BlockType type)
