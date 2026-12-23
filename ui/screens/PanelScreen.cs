@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 namespace VoxelTown;
@@ -19,7 +20,8 @@ public abstract partial class PanelScreen : GameScreen
         set => _title.Text = value;
     }
 
-    protected PanelScreen(Vector2 minimumSize)
+    /// <param name="hasCloseButton">Off for a menu with a button of its own for it.</param>
+    protected PanelScreen(Vector2 minimumSize, bool hasCloseButton = true)
     {
         Hide();
         SetAnchorsPreset(LayoutPreset.FullRect);
@@ -36,13 +38,14 @@ public abstract partial class PanelScreen : GameScreen
         center.SetAnchorsPreset(LayoutPreset.FullRect);
         PanelContainer panel = new() { CustomMinimumSize = minimumSize };
         panel.AddChild(new VBoxContainer().Row(
-            new HBoxContainer().Row(_title, Widgets.Button("Close", Close)),
+            new HBoxContainer().Row([_title, .. hasCloseButton ? [Widgets.Button("Close", Close)] : Array.Empty<Control>()]),
             Content));
         center.AddChild(panel);
         AddChild(center);
     }
 
-    protected abstract void Refresh();
+    /// <summary>Twice a second. Nothing to do for a screen that never changes.</summary>
+    protected virtual void Refresh() { }
 
     protected override void OnOpened() => _secondsToRefresh = 0.0;
 
