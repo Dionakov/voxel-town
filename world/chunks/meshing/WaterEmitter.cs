@@ -33,10 +33,7 @@ public class WaterEmitter : SurfaceEmitter
         {
             Vector3 position = CubeFaces.CornerPositions[face][corner];
             position.Y *= (float)height;
-            _vertices.Add(blockOrigin + position);
-            _normals.Add(CubeFaces.NormalVectors[face]);
-            _uvs.Add(CubeFaces.CornerUvs[corner]);
-            _uvs2.Add(Vector2.Zero);
+            AddVertex(blockOrigin + position, CubeFaces.NormalVectors[face], CubeFaces.CornerUvs[corner], Vector2.Zero);
         }
     }
 }

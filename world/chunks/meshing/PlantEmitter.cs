@@ -7,7 +7,7 @@ namespace VoxelTown;
 /// CROSS blocks: two quads crossed in an X, with a random texture, offset, height and twist per
 /// block. UV2: x = texture layer, y = random 0..1 per plant (wind phase).
 /// </summary>
-public class PlantEmitter : SurfaceEmitter
+public class PlantEmitter(Vector3I chunkPosition) : SurfaceEmitter
 {
     public const double HalfWidth = 0.6;
     public const double MaxOffset = 0.2;
@@ -19,13 +19,7 @@ public class PlantEmitter : SurfaceEmitter
     /// The random look comes from the world position, not the local one: otherwise every chunk
     /// would repeat the same pattern.
     /// </summary>
-    private Vector3I _chunkOrigin;
-    private readonly Vector3[] _corners = [Vector3.Zero, Vector3.Zero, Vector3.Zero, Vector3.Zero];
-
-    public PlantEmitter(Vector3I chunkPosition)
-    {
-        _chunkOrigin = chunkPosition * ChunkData.ChunkSize;
-    }
+    private readonly Vector3I _chunkOrigin = chunkPosition * ChunkData.ChunkSize;
 
     public void AddPlant(Vector3I local, int blockId)
     {
@@ -44,17 +38,11 @@ public class PlantEmitter : SurfaceEmitter
         {
             double angle = Math.PI / 4.0 + twist + quad * Math.PI / 2.0;
             Vector3 halfWidth = new Vector3((float)Mathf.Cos(angle), 0.0f, (float)Mathf.Sin(angle)) * (float)HalfWidth;
-            _corners[0] = baseCenter - halfWidth;
-            _corners[1] = baseCenter - halfWidth + up;
-            _corners[2] = baseCenter + halfWidth + up;
-            _corners[3] = baseCenter + halfWidth;
+            Vector3[] corners = [baseCenter - halfWidth, baseCenter - halfWidth + up, baseCenter + halfWidth + up, baseCenter + halfWidth];
             foreach (int corner in CubeFaces.TrianglesDiagonal02)
             {
-                _vertices.Add(_corners[corner]);
                 // Up, not the quad's own normal: lit like the ground under it, from every side.
-                _normals.Add(Vector3.Up);
-                _uvs.Add(CubeFaces.CornerUvs[corner]);
-                _uvs2.Add(new Vector2(layer, (float)phase));
+                AddVertex(corners[corner], Vector3.Up, CubeFaces.CornerUvs[corner], new Vector2(layer, (float)phase));
             }
         }
     }
