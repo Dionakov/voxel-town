@@ -51,7 +51,7 @@ public partial class Main : Node3D
         VillagerSkins skins = VillagerSkins.Load();
         Traits traits = Traits.Load();
         WalkGrid grid = new(World.IsSolid, World.IsWater);
-        villagers.Setup(grid, World.IsLoaded, skins, traits);
+        villagers.Setup(grid, World.IsLoaded, skins, traits, items);
         GetNode<BlockInteractor>("Player/BlockInteractor").Setup(items, villagers);
         _growth = new Growth(World, cell => Player.OverlapsBlock(cell) || villagers.OverlapsBlock(cell), new SeededRandom(GD.Randi()));
         World.BlockChanged += _growth.OnBlockChanged;

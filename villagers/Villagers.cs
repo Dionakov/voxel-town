@@ -15,8 +15,13 @@ public partial class Villagers : Node3D
     public IReadOnlyList<Villager> All => _villagers;
     public int Count => _villagers.Count;
     public IEnumerable<Vector3> Positions => _villagers.Select(villager => villager.Position);
-    /// <summary>Changes when villagers are added or get an order, not when they walk: strolling isn't worth a save.</summary>
-    public int Revision { get; private set; }
+    /// <summary>Changes when villagers are added get an order or end an errand, not when they walk: strolling isn't worth a save.</summary>
+    public int Revision => _changeCount + _villagers.Sum(villager => villager.Worker.Revision);
+    public Claims Claims { get; } = new();
+    /// <summary>Tells villagers what to do. Without it they stroll.</summary>
+    public TownWork? Work { get; set; }
+
+    private int _changeCount;
 
     private readonly List<Villager> _villagers = [];
     private readonly SeededRandom _random = new(GD.Randi());
@@ -25,16 +30,18 @@ public partial class Villagers : Node3D
     private Pathfinder _pathfinder = null!;
     private VillagerSkins _skins = null!;
     private Traits _traits = null!;
+    private ItemCatalog _items = null!;
     private PeopleMaker _peopleMaker = null!;
 
     /// <summary>Call once, before the first villager.</summary>
-    public void Setup(WalkGrid grid, Func<Vector3I, bool> isLoaded, VillagerSkins skins, Traits traits)
+    public void Setup(WalkGrid grid, Func<Vector3I, bool> isLoaded, VillagerSkins skins, Traits traits, ItemCatalog items)
     {
         _grid = grid;
         _pathfinder = new Pathfinder(grid);
         _isLoaded = isLoaded;
         _skins = skins;
         _traits = traits;
+        _items = items;
         _peopleMaker = new PeopleMaker(traits, skins, _random);
     }
 
@@ -61,8 +68,13 @@ public partial class Villagers : Node3D
         {
             walker.GoTo(destination);
         }
+        Worker worker = new(walker, trait, Claims);
+        if (state.Worker != null)
+        {
+            worker.Restore(state.Worker, _items);
+        }
         villager.Setup(
-            walker,
+            worker,
             new Stroll(_grid, _pathfinder, _random, state.StrollCenter),
             person,
             _skins.Find(person.SkinName) ?? _skins.Pick(_villagers.Count),
@@ -70,7 +82,7 @@ public partial class Villagers : Node3D
         AddChild(villager);
         villager.ResetPhysicsInterpolation();
         _villagers.Add(villager);
-        Revision += 1;
+        _changeCount += 1;
     }
 
     /// <summary>For villagers from debug keys and old saves.</summary>
@@ -86,7 +98,7 @@ public partial class Villagers : Node3D
         {
             villager.SendTo(cell);
         }
-        Revision += 1;
+        _changeCount += 1;
     }
 
     public bool OverlapsBlock(Vector3I blockPosition) =>
@@ -100,6 +112,12 @@ public partial class Villagers : Node3D
         List<Villager> present = _villagers.Where(villager => _isLoaded(villager.Cell)).ToList();
         // One search per tick at most: a crowd that gets an order would freeze the game for several frames.
         present.Find(CanFindPath)?.FindPath();
+        Claims.Tick(delta);
+        // One errand per tick at most, for the same reason.
+        if (Work != null && present.Find(villager => villager.Worker.WantsErrand) is Villager idle)
+        {
+            idle.Worker.Start(Work.FindErrand(idle.Worker, idle.Bed));
+        }
         foreach (Villager villager in present)
         {
             villager.Tick(delta);

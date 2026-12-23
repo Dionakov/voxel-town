@@ -9,6 +9,7 @@ public class Town
     public Fixtures Fixtures { get; }
     public BuildingInspector Buildings { get; }
     public Chests Chests { get; }
+    public StockGoals Goals { get; }
     public Trade Trade { get; }
     public Recruiter Recruiter { get; }
 
@@ -21,11 +22,13 @@ public class Town
         Fixtures = new Fixtures(edits, blocks.GetBlock);
         Buildings = new BuildingInspector(BuildingInspector.LoadTypes(), Fixtures, blocks);
         Chests = new Chests(Fixtures, items);
+        Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
+        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Chests, Goals, villagers.Claims, items, new SeededRandom(GD.Randi()));
         Trade = new Trade(new PriceBook(), peopleMaker);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
     }
 
-    public TownState GetState() => new(Trade.GetState(), Chests.GetState());
+    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState());
 
     /// <summary>Call once, after the villagers are back.</summary>
     /// <param name="state">Null for a new town.</param>
@@ -38,6 +41,10 @@ public class Town
         if (state?.Chests != null)
         {
             Chests.Restore(state.Chests);
+        }
+        if (state?.Goals != null)
+        {
+            Goals.Restore(state.Goals);
         }
         Trade.FillForHire(_villagers.All.Select(villager => villager.Person.Name));
     }
