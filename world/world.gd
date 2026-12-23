@@ -7,7 +7,7 @@ class_name World extends Node3D
 ## World doesn't know the player: Main gives it a focus with start(), set_focus_chunk() and
 ## set_focus_direction().
 
-## In chunks. Covers TerrainShape.MAX_HEIGHT plus a tree on top.
+## In chunks. Covers Terrain.MAX_SURFACE_HEIGHT plus a tree on top.
 const WORLD_HEIGHT: int = 9
 
 signal area_loading
@@ -125,6 +125,10 @@ func get_block(block_position: Vector3i) -> int:
 func set_block(block_position: Vector3i, block_id: int) -> bool:
 	return _map.set_block(block_position, block_id)
 
+## Leaves whatever fills the empty space: air, or water next to water. Returns false like set_block().
+func remove_block(block_position: Vector3i) -> bool:
+	return _map.remove_block(block_position)
+
 func find_node_anchor(block_position: Vector3i) -> Variant:
 	return NodeFootprint.find_anchor(block_position, get_block)
 
@@ -136,6 +140,9 @@ func find_nearest_node_anchor(block_position: Vector3i) -> Vector3i:
 
 func is_solid(block_position: Vector3i) -> bool:
 	return BlockRegistry.get_type(get_block(block_position)).is_solid
+
+func is_water(block_position: Vector3i) -> bool:
+	return get_block(block_position) == BlockRegistry.WATER_ID
 
 ## What the player can aim at: solid blocks and plants.
 func is_targetable(block_position: Vector3i) -> bool:

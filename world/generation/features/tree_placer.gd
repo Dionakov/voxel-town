@@ -60,7 +60,7 @@ func _plan(cell: Vector2i) -> TreePlan:
 	if roll >= biome.tree_density:
 		return null
 	var base: Vector3i = Vector3i(column.x, _shape.get_surface_height(column.x, column.y), column.y)
-	if not biome.allows_tree_at(base.y):
+	if base.y <= Terrain.WATER_LEVEL or not biome.allows_tree_at(base.y):
 		return null
 	return TreePlan.new(base, trunk_height)
 

@@ -56,7 +56,7 @@ func _break_block(delta: float) -> void:
 	if not _breaker.update(delta, _target.position, block_type, _get_selected_tool()):
 		return
 	_collect_drops(block_type)
-	world.set_block(_target.position, BlockRegistry.AIR_ID)
+	world.remove_block(_target.position)
 	_breaker.reset()
 
 ## Breaks the anchor rather than the aimed block: sweeping across the boulder must not restart the cycle.

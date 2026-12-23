@@ -24,6 +24,7 @@ static func build(chunk_data: ChunkData, chunk_position: Vector3i = Vector3i.ZER
 	var blocks: PackedByteArray = chunk_data.blocks
 	var cubes: CubeEmitter = CubeEmitter.new(blocks)
 	var plants: PlantEmitter = PlantEmitter.new(chunk_position)
+	var water: WaterEmitter = WaterEmitter.new()
 
 	# Locals: much faster than members or static lookups in the hot loop.
 	var opaque: PackedByteArray = BlockRegistry.get_opaque_table()
@@ -51,12 +52,15 @@ static func build(chunk_data: ChunkData, chunk_position: Vector3i = Vector3i.ZER
 				if shapes[block_id] == BlockType.Shape.CROSS:
 					plants.add_plant(Vector3i(x, y, z), block_id)
 					continue
+				if shapes[block_id] == BlockType.Shape.LIQUID:
+					water.add_block(Vector3i(x, y, z), blocks, index, neighbor_offsets)
+					continue
 				var layers_start: int = block_id * CubeFaces.COUNT
 				for face: int in CubeFaces.COUNT:
 					if opaque[blocks[index + neighbor_offsets[face]]] == 0:
 						cubes.add_face(Vector3(x, y, z), index, face, face_layers[layers_start + face])
 
-	return ChunkSurfaces.new(cubes.to_arrays(), plants.to_arrays())
+	return ChunkSurfaces.new(cubes.to_arrays(), plants.to_arrays(), water.to_arrays())
 
 ## One number per column of the chunk (x + z * CHUNK_SIZE). Bit y is 1 where a block may have a face
 ## to draw: opaque blocks buried in opaque ones and air are left out. Testing a whole column with

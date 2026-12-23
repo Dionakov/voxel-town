@@ -28,6 +28,7 @@
 [ext_resource type="Shader" uid="uid://crsnnq8j72wnj" path="res://blocks/breaking/break_crack.gdshader" id="21_ryguw"]
 [ext_resource type="Shader" uid="uid://caos6jsdf4nhh" path="res://blocks/breaking/break_particles.gdshader" id="25_0odxb"]
 [ext_resource type="Script" uid="uid://cgb4p1dawmspv" path="res://player/block_interactor.gd" id="26_blkin"]
+[ext_resource type="Script" path="res://ui/hud/water_overlay.gd" id="28_water"]
 [ext_resource type="Script" uid="uid://b4n3y5gbneeby" path="res://player/hand_anchor.gd" id="27_handbob"]
 
 [sub_resource type="Gradient" id="Gradient_ycdy4"]
@@ -225,6 +226,18 @@ player = NodePath("../../../../Player")
 block_interactor = NodePath("../../../../Player/BlockInteractor")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=759323310]
+
+[node name="WaterOverlay" type="ColorRect" parent="HUD" node_paths=PackedStringArray("world")]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.08, 0.3, 0.6, 0.45)
+script = ExtResource("28_water")
+world = NodePath("../../World")
 
 [node name="Crosshair" type="ColorRect" parent="HUD" unique_id=436898240]
 anchors_preset = 8

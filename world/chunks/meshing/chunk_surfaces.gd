@@ -5,10 +5,12 @@ class_name ChunkSurfaces extends RefCounted
 
 var blocks: Array
 var plants: Array
+var water: Array
 
-func _init(block_arrays: Array = [], plant_arrays: Array = []) -> void:
+func _init(block_arrays: Array = [], plant_arrays: Array = [], water_arrays: Array = []) -> void:
 	blocks = block_arrays
 	plants = plant_arrays
+	water = water_arrays
 
 func is_empty() -> bool:
-	return blocks.is_empty() and plants.is_empty()
+	return blocks.is_empty() and plants.is_empty() and water.is_empty()

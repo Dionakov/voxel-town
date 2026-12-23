@@ -19,6 +19,8 @@ class_name BiomeDefinition extends Resource
 @export var surface_block: BlockType
 @export var below_block: BlockType
 @export var below_block_layers: int
+## Replaces the ground under water and at its edge.
+@export var shore_block: BlockType = preload("res://blocks/data/sand.tres")
 @export var height_noise: FastNoiseLite = load("res://world/generation/terrain_height_noise.tres")
 @export var tree_density: float
 ## Reordering the kinds changes the nodes of existing worlds.

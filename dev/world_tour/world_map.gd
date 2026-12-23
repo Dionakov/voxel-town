@@ -7,6 +7,7 @@ const TILES_PER_ROW: int = 9
 const SHADE_PER_BLOCK_OF_SLOPE: float = 0.12
 const MARKER_RADIUS_PIXELS: int = 4
 
+var _water_color: Color
 var _color_by_biome_id: Dictionary[int, Color] = {}
 
 
@@ -33,6 +34,8 @@ func _initialize() -> void:
 			height_to_the_west = height
 			var light: float = clampf(1.0 + slope * SHADE_PER_BLOCK_OF_SLOPE, 0.5, 1.4)
 			var color: Color = _color_by_biome_id[biome.id] * light * remap(height, 60.0, 128.0, 0.85, 1.25)
+			if height < Terrain.WATER_LEVEL:
+				color = _water_color
 			image.set_pixel(pixel_x, pixel_y, color)
 
 	@warning_ignore("integer_division")
@@ -48,6 +51,7 @@ func _initialize() -> void:
 func _read_biome_colors() -> void:
 	# From the .png: a headless run has no texture data.
 	var sheet: Image = Image.load_from_file(ProjectSettings.globalize_path(TILES_PATH))
+	_water_color = _get_tile_color(sheet, BlockRegistry.get_type(BlockRegistry.WATER_ID)).darkened(0.35)
 	for biome: BiomeDefinition in BiomeRegistry.biomes:
 		_color_by_biome_id[biome.id] = _get_tile_color(sheet, biome.surface_block)
 

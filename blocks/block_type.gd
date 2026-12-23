@@ -36,6 +36,8 @@ enum Shape {
 	CUBE,
 	## Two crossed quads (tall grass): no collision, sways in the wind.
 	CROSS,
+	## Water: no collision, drawn see-through, with a surface a little below the block's top.
+	LIQUID,
 }
 
 enum Face {
@@ -46,6 +48,10 @@ enum Face {
 	LEFT,
 	RIGHT
 }
+
+## For a preloaded constant: GDScript reads CONSTANT.id while compiling, before it's assigned.
+func get_id() -> int:
+	return id
 
 func get_hardness() -> float:
 	return resource_node.hardness() if resource_node else hardness

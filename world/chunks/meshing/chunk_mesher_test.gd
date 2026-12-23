@@ -60,3 +60,15 @@ func _face_count(data: ChunkData) -> int:
 	var vertices: PackedVector3Array = block_arrays[Mesh.ARRAY_VERTEX]
 	@warning_ignore("integer_division")
 	return vertices.size() / 6
+
+
+func test_water_draws_its_surface_and_hides_faces_between_water_blocks() -> void:
+	var data: ChunkData = ChunkData.filled_with(BlockRegistry.AIR_ID)
+	data.set_block(Vector3i(4, 4, 4), BlockRegistry.WATER_ID)
+	data.set_block(Vector3i(5, 4, 4), BlockRegistry.WATER_ID)
+	var surfaces: ChunkSurfaces = ChunkMesher.build(data)
+	assert_array(surfaces.blocks).is_empty()
+	var vertices: PackedVector3Array = surfaces.water[Mesh.ARRAY_VERTEX]
+	assert_int(vertices.size()).is_equal(10 * 6)
+	for vertex: Vector3 in vertices:
+		assert_float(vertex.y).is_less_equal(4.0 + WaterEmitter.SURFACE_HEIGHT + 0.001)

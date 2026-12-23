@@ -3,6 +3,7 @@ class_name TerrainGenerator extends RefCounted
 ## Builds a chunk's blocks: the biome columns, then the features drawn over them.
 
 const MAX_COLUMN_PLANS: int = 64
+const CLAY: BlockType = preload("res://blocks/data/clay.tres")
 
 static var empty_chunk: ChunkData = ChunkData.filled_with(BlockRegistry.AIR_ID)
 static var stone_chunk: ChunkData = ChunkData.filled_with(BlockRegistry.STONE_ID)
@@ -11,10 +12,13 @@ var _shape: TerrainShape
 var _nodes: NodePlacer
 var _trees: TreePlacer
 var _ground_plants: GroundPlantPlacer
+var _clay_noise: FastNoiseLite = FastNoiseLite.new()
 var _plans: PlanCache = PlanCache.new(MAX_COLUMN_PLANS, _plan_column)
 
 func _init(noise_seed: int) -> void:
 	_shape = TerrainShape.new(noise_seed)
+	_clay_noise.seed = noise_seed - 3
+	_clay_noise.frequency = 0.05
 	_nodes = NodePlacer.new(noise_seed, _shape)
 	_trees = TreePlacer.new(noise_seed, _shape)
 	_ground_plants = GroundPlantPlacer.new(noise_seed)
@@ -36,7 +40,7 @@ func find_nearest_node_anchor(block_x: int, block_z: int) -> Vector3i:
 func generate(chunk_position: Vector3i) -> ChunkData:
 	var chunk_start: Vector3i = chunk_position * ChunkData.CHUNK_SIZE
 	var plan: ColumnPlan = _plans.get_plan(Vector2i(chunk_start.x, chunk_start.z))
-	var highest_block: int = plan.max_height + TreePlacer.MAX_HEIGHT
+	var highest_block: int = maxi(plan.max_height, Terrain.WATER_LEVEL) + TreePlacer.MAX_HEIGHT
 	if chunk_start.y > highest_block + ChunkData.PAD_SIZE:
 		return empty_chunk
 	if chunk_start.y + ChunkData.CHUNK_SIZE < _get_lowest_non_stone(plan):
@@ -67,15 +71,32 @@ static func _get_lowest_non_stone(plan: ColumnPlan) -> int:
 func _fill_columns(plan: ColumnPlan, chunk_start_y: int) -> ChunkCanvas:
 	var blocks: PackedByteArray = PackedByteArray()
 	var air_count: int = 0
-	var biome_id: int = -1
-	var biome: BiomeDefinition
 	for index: int in plan.heights.size():
 		var surface_height: int = plan.heights[index]
+		var biome: BiomeDefinition = BiomeRegistry.get_biome(plan.biome_ids[index])
 		var block: Vector2i = plan.to_block(index)
-		if plan.biome_ids[index] != biome_id:
-			biome_id = plan.biome_ids[index]
-			biome = BiomeRegistry.get_biome(biome_id)
 		blocks.append_array(biome.get_column(surface_height, chunk_start_y, block.x, block.y))
+		if surface_height <= Terrain.WATER_LEVEL:
+			_add_water(blocks, index * ChunkData.DATA_SIZE, surface_height, chunk_start_y, _get_water_bed_id(biome, block))
 		if not ColumnPlan.is_padding(index):
-			air_count += ChunkData.CHUNK_SIZE - clampi(surface_height - chunk_start_y, 0, ChunkData.CHUNK_SIZE)
+			air_count += _count_air_above(maxi(surface_height, Terrain.WATER_LEVEL), chunk_start_y)
 	return ChunkCanvas.new(blocks, air_count)
+
+func _get_water_bed_id(biome: BiomeDefinition, block: Vector2i) -> int:
+	var is_clay: bool = _clay_noise.get_noise_2d(block.x, block.y) > Terrain.CLAY_NOISE_THRESHOLD
+	return CLAY.get_id() if is_clay else biome.shore_block.id
+
+## How many of the chunk's own blocks, padding excluded, are at top_height or higher.
+static func _count_air_above(top_height: int, chunk_start_y: int) -> int:
+	return ChunkData.CHUNK_SIZE - clampi(top_height - chunk_start_y, 0, ChunkData.CHUNK_SIZE)
+
+## Puts the bed and the water in one column of blocks. column_first_index: where the column,
+## padding included, starts in blocks.
+static func _add_water(blocks: PackedByteArray, column_first_index: int, surface_height: int, chunk_start_y: int, bed_id: int) -> void:
+	var bed_y: int = surface_height - 1
+	var top_water_y: int = Terrain.WATER_LEVEL - 1
+	var lowest_stored_y: int = chunk_start_y - ChunkData.PAD_SIZE
+	var highest_stored_y: int = lowest_stored_y + ChunkData.DATA_SIZE - 1
+	for y: int in range(maxi(bed_y, lowest_stored_y), mini(top_water_y, highest_stored_y) + 1):
+		var block_index: int = column_first_index + y - lowest_stored_y
+		blocks[block_index] = bed_id if y == bed_y else BlockRegistry.WATER_ID
