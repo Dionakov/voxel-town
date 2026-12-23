@@ -1,0 +1,53 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>Asks the player yes or no. A question waits until no other screen is open. Closing it answers nothing.</summary>
+public partial class AskScreen : PanelScreen
+{
+    private const float MinimumWidth = 460.0f;
+
+    private readonly record struct Question(string Title, string Text, string Yes, Action OnYes, string No, Action? OnNo);
+
+    private readonly Queue<Question> _waiting = new();
+    private readonly Label _text = Widgets.Paragraph("");
+    private readonly HBoxContainer _buttons = new() { Alignment = BoxContainer.AlignmentMode.End };
+
+    public AskScreen() : base(new Vector2(MinimumWidth, 0.0f), hasCloseButton: false) => Content.Row(_text, _buttons);
+
+    /// <param name="yes">On the button, such as "Let them in".</param>
+    /// <param name="no">For a no that differs from not answering now. Without it there is no such button.</param>
+    public void Ask(string title, string text, string yes, Action onYes, string no = "", Action? onNo = null) =>
+        _waiting.Enqueue(new Question(title, text, yes, onYes, no, onNo));
+
+    public override void _Process(double delta)
+    {
+        base._Process(delta);
+        if (_waiting.Count > 0 && !GetParent<Screens>().IsAnyOpen)
+        {
+            ShowQuestion(_waiting.Dequeue());
+        }
+    }
+
+    private void ShowQuestion(Question question)
+    {
+        Title = question.Title;
+        _text.Text = question.Text;
+        _buttons.Clear();
+        _buttons.Row(Widgets.Button("Not now", Close));
+        if (question.No != "")
+        {
+            AddAnswer(question.No, question.OnNo);
+        }
+        AddAnswer(question.Yes, question.OnYes);
+        Open();
+    }
+
+    private void AddAnswer(string text, Action? onChosen) => _buttons.AddChild(Widgets.Button(text, () =>
+    {
+        Close();
+        onChosen?.Invoke();
+    }));
+}
