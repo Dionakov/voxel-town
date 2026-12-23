@@ -9,7 +9,7 @@ public class LakeCarver
 
     public LakeCarver(int noiseSeed)
     {
-        _noise = (FastNoiseLite)(GD.Load<Resource>("res://world/generation/lake_noise.tres") as FastNoiseLite).Duplicate();
+        _noise = (FastNoiseLite)GD.Load<FastNoiseLite>("res://world/generation/lake_noise.tres").Duplicate();
         _noise.Seed = noiseSeed - 4;
     }
 

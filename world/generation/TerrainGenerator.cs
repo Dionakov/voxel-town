@@ -50,7 +50,7 @@ public class TerrainGenerator
     public BiomeDefinition GetBiome(int blockX, int blockZ) => _shape.GetBiome(blockX, blockZ);
 
     /// <summary>The landmark that covers this column, if any.</summary>
-    public LandmarkPlan FindLandmarkOrNull(int blockX, int blockZ) => _landmarks.FindAt(new Vector2I(blockX, blockZ));
+    public LandmarkPlan? FindLandmarkOrNull(int blockX, int blockZ) => _landmarks.FindAt(new Vector2I(blockX, blockZ));
 
     public Vector3I FindNearestNodeAnchor(int blockX, int blockZ) =>
         _nodes.FindNearest(new Vector2I(blockX, blockZ)).Anchor;

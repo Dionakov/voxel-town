@@ -11,7 +11,7 @@ public partial class ChunkCanvasTest
     public static readonly Vector3I Inside = new Vector3I(5, 5, 5);
     public static readonly Vector3I InPadding = new Vector3I(-1, 5, 5);
 
-    private ChunkCanvas _canvas;
+    private ChunkCanvas _canvas = null!;
 
     [BeforeTest]
     public void BeforeTest()

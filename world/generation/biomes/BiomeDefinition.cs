@@ -20,29 +20,29 @@ public partial class BiomeDefinition : Resource
     [Export]
     public int[] Climates { get; set; } = [];
     [Export]
-    public string Name { get; set; }
+    public string Name { get; set; } = null!;
     /// <summary>The world center is placed in one of these.</summary>
     [Export]
     public bool IsGoodStart { get; set; }
     [Export]
-    public Curve HeightCurve { get; set; }
+    public Curve HeightCurve { get; set; } = null!;
     /// <summary>
     /// Optional. How much of HeightCurve applies, from the biome's border (0) to its core (1);
     /// the rest is EdgeHeight. Lets a tall biome meet a flat one without a cliff. Null = all of it.
     /// </summary>
     [Export]
-    public Curve RiseCurve { get; set; }
+    public Curve? RiseCurve { get; set; }
     [Export]
     public double EdgeHeight { get; set; }
     [Export]
-    public BlockType SurfaceBlock { get; set; }
+    public BlockType SurfaceBlock { get; set; } = null!;
     [Export]
-    public BlockType BelowBlock { get; set; }
+    public BlockType BelowBlock { get; set; } = null!;
     [Export]
     public int BelowBlockLayers { get; set; }
     /// <summary>Optional. Replaces SurfaceBlock in patches.</summary>
     [Export]
-    public BlockType PatchBlock { get; set; }
+    public BlockType? PatchBlock { get; set; }
     /// <summary>The lower, the more patches: 0 covers half the biome.</summary>
     [Export(PropertyHint.Range, "0.0,1.0")]
     public double PatchThreshold { get; set; } = 0.35;
@@ -51,7 +51,7 @@ public partial class BiomeDefinition : Resource
     public BlockType ShoreBlock { get; set; } = GD.Load<BlockType>("res://blocks/data/sand.tres");
     /// <summary>Optional. Grows along the water.</summary>
     [Export]
-    public BlockType BankPlant { get; set; } = GD.Load<BlockType>("res://blocks/data/reeds.tres");
+    public BlockType? BankPlant { get; set; } = GD.Load<BlockType>("res://blocks/data/reeds.tres");
     /// <summary>Water freezes over: the top block is ice.</summary>
     [Export]
     public bool IsFrozen { get; set; }
@@ -65,7 +65,7 @@ public partial class BiomeDefinition : Resource
     public TreeSpecies[] TreeSpecies { get; set; } = [GD.Load<TreeSpecies>("res://world/generation/features/trees/oak.tres")];
     /// <summary>Optional. What floats in the air.</summary>
     [Export]
-    public AirEffect AirEffect { get; set; }
+    public AirEffect? AirEffect { get; set; }
     /// <summary>Colors the sky and the distance. The alpha says how much.</summary>
     [Export]
     public Color SkyTint { get; set; } = Colors.Transparent;

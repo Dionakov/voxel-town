@@ -23,13 +23,13 @@ public class LandmarkPlacer
     private readonly NodePlacer _nodes;
     private readonly IReadOnlyList<Landmark> _landmarks;
     /// <summary>Where each landmark stands, without its blocks: cheap, for whoever needs many cells.</summary>
-    private readonly PlanCache<LandmarkPlan> _sites;
-    private readonly PlanCache<LandmarkPlan> _plans;
+    private readonly PlanCache<LandmarkPlan?> _sites;
+    private readonly PlanCache<LandmarkPlan?> _plans;
 
     public LandmarkPlacer(int noiseSeed, TerrainShape shape, NodePlacer nodes, IReadOnlyList<Landmark> landmarks)
     {
-        _sites = new PlanCache<LandmarkPlan>(512, PlanSite);
-        _plans = new PlanCache<LandmarkPlan>(64, PlanLandmark);
+        _sites = new PlanCache<LandmarkPlan?>(512, PlanSite);
+        _plans = new PlanCache<LandmarkPlan?>(64, PlanLandmark);
         _seed = noiseSeed;
         _shape = shape;
         _nodes = nodes;
@@ -45,6 +45,7 @@ public class LandmarkPlacer
     {
         List<LandmarkPlan> landmarks = FindSitesWithin(ground, 0)
             .Select(site => GetLandmarkOrNull(Grid.GetCell(site.Column)))
+            .OfType<LandmarkPlan>()
             .ToList();
         Dictionary<Vector3I, int> blocks = [];
         foreach ((Vector3I block, int blockId) in landmarks.SelectMany(landmark => landmark.Blocks))
@@ -67,7 +68,8 @@ public class LandmarkPlacer
         Vector2I lastColumn = ground.Start + Vector2I.One * (ChunkData.ChunkSize - 1) + margin;
         return Grid.GetCells(ground.Start - margin, lastColumn)
             .Select(GetSiteOrNull)
-            .Where(site => site != null && ground.IsWithin(site.Landmark.Reach + distance, site.Column));
+            .OfType<LandmarkPlan>()
+            .Where(site => ground.IsWithin(site.Landmark.Reach + distance, site.Column));
     }
 
     public void Draw(ChunkCanvas canvas, Vector3I chunkStart, LandmarkPieces pieces)
@@ -82,48 +84,39 @@ public class LandmarkPlacer
         }
     }
 
-    /// <summary>The caches can't hold null, so a cell without a landmark has a plan whose landmark is null.</summary>
-    public LandmarkPlan GetLandmarkOrNull(Vector2I cell)
-    {
-        if (GetSiteOrNull(cell) == null)
-            return null;
-        return _plans.GetPlan(cell);
-    }
+    public LandmarkPlan? GetLandmarkOrNull(Vector2I cell) => _plans.GetPlan(cell);
 
     /// <summary>Null when no landmark covers the column.</summary>
-    public LandmarkPlan FindAt(Vector2I column)
+    public LandmarkPlan? FindAt(Vector2I column)
     {
         Vector2I margin = Vector2I.One * MaxReach;
         foreach (Vector2I cell in Grid.GetCells(column - margin, column + margin))
         {
-            LandmarkPlan site = GetSiteOrNull(cell);
+            LandmarkPlan? site = GetSiteOrNull(cell);
             if (site != null && site.IsNear(column))
                 return site;
         }
         return null;
     }
 
-    public LandmarkPlan GetSiteOrNull(Vector2I cell)
-    {
-        LandmarkPlan site = _sites.GetPlan(cell);
-        return site.Landmark != null ? site : null;
-    }
+    public LandmarkPlan? GetSiteOrNull(Vector2I cell) => _sites.GetPlan(cell);
 
-    private LandmarkPlan PlanLandmark(Vector2I cell)
+    private LandmarkPlan? PlanLandmark(Vector2I cell)
     {
-        LandmarkPlan site = GetSiteOrNull(cell);
+        LandmarkPlan? site = GetSiteOrNull(cell);
+        if (site == null)
+            return null;
         LandmarkPlan plan = new(site.Landmark, site.Origin);
         SeededRandom rng = new((uint)GD.Hash(site.Origin));
         site.Landmark.Draw(plan, rng, _shape);
         return plan;
     }
 
-    private LandmarkPlan PlanSite(Vector2I cell)
+    private LandmarkPlan? PlanSite(Vector2I cell)
     {
         SeededRandom rng = new((uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, Salt)));
-        LandmarkPlan nothing = new(null, Vector3I.Zero);
         if (rng.NextFraction() >= LandmarkChance)
-            return nothing;
+            return null;
         bool isRiverCell = rng.NextFraction() < RiverCellShare;
         for (int spotIndex = 0; spotIndex < (isRiverCell ? RiverSpotsTried : SpotsTried); spotIndex++)
         {
@@ -131,7 +124,7 @@ public class LandmarkPlacer
             int ground = _shape.GetSurfaceHeight(column.X, column.Y);
             if (isRiverCell != (ground < Terrain.WaterLevel))
                 continue;
-            Landmark landmark = PickLandmarkOrNull(_shape.GetBiome(column.X, column.Y).Name, isRiverCell, rng.NextFraction());
+            Landmark? landmark = PickLandmarkOrNull(_shape.GetBiome(column.X, column.Y).Name, isRiverCell, rng.NextFraction());
             if (landmark == null)
                 continue;
             // In its own cell, or chunks far from the cell would miss it.
@@ -141,10 +134,10 @@ public class LandmarkPlacer
                 continue;
             return new LandmarkPlan(landmark, new Vector3I(column.X, ground, column.Y));
         }
-        return nothing;
+        return null;
     }
 
-    private Landmark PickLandmarkOrNull(string biomeName, bool isInWater, double roll)
+    private Landmark? PickLandmarkOrNull(string biomeName, bool isInWater, double roll)
     {
         List<Landmark> fitting = _landmarks.Where(landmark => landmark.StandsInWater() == isInWater && landmark.Biomes.Contains(biomeName)).ToList();
         if (fitting.Count == 0)

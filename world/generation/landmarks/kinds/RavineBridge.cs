@@ -22,14 +22,8 @@ public partial class RavineBridge : Landmark
     [Export]
     public int MaxBankDifference { get; set; } = 3;
 
-    public class Crossing
-    {
-        public Vector2I Axis { get; set; }
-        /// <summary>Blocks from the center to the first ground at the height of the deck, on each side.</summary>
-        public int ToStart { get; set; }
-        public int ToEnd { get; set; }
-        public int DeckY { get; set; }
-    }
+    /// <summary>ToStart, ToEnd: blocks from the center to the first ground at the height of the deck, on each side.</summary>
+    private record Crossing(Vector2I Axis, int ToStart, int ToEnd, int DeckY);
 
     public override Vector2I FindCenter(Vector2I column, TerrainShape shape)
     {
@@ -49,7 +43,9 @@ public partial class RavineBridge : Landmark
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        Crossing crossing = FindCrossingOrNull(new Vector2I(plan.Origin.X, plan.Origin.Z), shape);
+        Crossing? crossing = FindCrossingOrNull(new Vector2I(plan.Origin.X, plan.Origin.Z), shape);
+        if (crossing == null)
+            return;
         Vector2I across = new Vector2I(crossing.Axis.Y, crossing.Axis.X);
         int length = crossing.ToStart + crossing.ToEnd;
         for (int along = -crossing.ToStart; along < crossing.ToEnd + 1; along++)
@@ -82,28 +78,23 @@ public partial class RavineBridge : Landmark
         }
     }
 
-    private Crossing FindCrossingOrNull(Vector2I center, TerrainShape shape)
+    private Crossing? FindCrossingOrNull(Vector2I center, TerrainShape shape)
     {
         int floorY = shape.GetSurfaceHeight(center.X, center.Y);
         if (floorY <= Terrain.WaterLevel)
             return null;
         foreach (Vector2I axis in Axes)
         {
-            Crossing crossing = new();
-            crossing.Axis = axis;
-            crossing.ToStart = GetBankDistance(center, -axis, floorY, shape);
-            crossing.ToEnd = GetBankDistance(center, axis, floorY, shape);
-            if (Mathf.Max(crossing.ToStart, crossing.ToEnd) >= Reach)
+            int toStart = GetBankDistance(center, -axis, floorY, shape);
+            int toEnd = GetBankDistance(center, axis, floorY, shape);
+            if (Mathf.Max(toStart, toEnd) >= Reach)
                 continue;
-            Vector2I start = center - axis * crossing.ToStart;
-            Vector2I end = center + axis * crossing.ToEnd;
+            Vector2I start = center - axis * toStart;
+            Vector2I end = center + axis * toEnd;
             int startY = shape.GetSurfaceHeight(start.X, start.Y);
             int endY = shape.GetSurfaceHeight(end.X, end.Y);
             if (Mathf.Abs(startY - endY) <= MaxBankDifference)
-            {
-                crossing.DeckY = Mathf.Min(startY, endY);
-                return crossing;
-            }
+                return new Crossing(axis, toStart, toEnd, Mathf.Min(startY, endY));
         }
         return null;
     }

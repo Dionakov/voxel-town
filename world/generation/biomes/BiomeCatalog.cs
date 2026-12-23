@@ -30,7 +30,7 @@ public class BiomeCatalog
         List<BiomeDefinition> ofLandform = All.Where(biome => biome.Landform == landform).ToList();
         List<BiomeDefinition> claiming = ofLandform.Where(biome => biome.Climates.Contains(climate)).ToList();
         Debug.Assert(claiming.Count <= 1, $"Several biomes claim landform {landform}, climate {climate}");
-        BiomeDefinition picked = claiming.FirstOrDefault() ?? ofLandform.FirstOrDefault(biome => biome.Climates.Length == 0);
+        BiomeDefinition? picked = claiming.FirstOrDefault() ?? ofLandform.FirstOrDefault(biome => biome.Climates.Length == 0);
         Debug.Assert(picked != null, $"Landform {landform} needs a biome with no climates, to fill the gaps");
         return picked;
     }

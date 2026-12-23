@@ -17,11 +17,11 @@ public class ForagePlacer
 
     private readonly int _seed;
     private readonly TerrainShape _shape;
-    private readonly PlanCache<ForagePatch> _patches;
+    private readonly PlanCache<ForagePatch?> _patches;
 
     public ForagePlacer(int noiseSeed, TerrainShape shape, IReadOnlyList<ForageKind> kinds)
     {
-        _patches = new PlanCache<ForagePatch>(128, PlanPatch);
+        _patches = new PlanCache<ForagePatch?>(128, PlanPatch);
         _seed = noiseSeed;
         _shape = shape;
         _kinds = kinds;
@@ -35,8 +35,8 @@ public class ForagePlacer
         Vector2I lastColumn = ground.Start + Vector2I.One * (ChunkData.ChunkSize - 1) + margin;
         foreach (Vector2I cell in Grid.GetCells(ground.Start - margin, lastColumn))
         {
-            ForagePatch patch = _patches.GetPlan(cell);
-            if (patch.Kind != null)
+            ForagePatch? patch = _patches.GetPlan(cell);
+            if (patch != null)
             {
                 AddPatch(plants, ground, patch);
             }
@@ -66,7 +66,7 @@ public class ForagePlacer
         }
     }
 
-    private ForagePatch PlanPatch(Vector2I cell)
+    private ForagePatch? PlanPatch(Vector2I cell)
     {
         SeededRandom rng = new((uint)GD.Hash(new Vector4I(cell.X, cell.Y, _seed, Salt)));
         Vector2I center = cell * CellSize + new Vector2I(rng.NextInt(0, CellSize - 1), rng.NextInt(0, CellSize - 1));
@@ -80,6 +80,6 @@ public class ForagePlacer
             if (roll < 0.0)
                 return new ForagePatch(kind, center);
         }
-        return new ForagePatch(null, center);
+        return null;
     }
 }

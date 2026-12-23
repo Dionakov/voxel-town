@@ -9,7 +9,7 @@ namespace VoxelTown;
 public partial class RockArch : Landmark
 {
     [Export]
-    public BlockType Rock { get; set; }
+    public BlockType Rock { get; set; } = null!;
     [Export]
     public double HalfSpan { get; set; } = 9.0;
     [Export]

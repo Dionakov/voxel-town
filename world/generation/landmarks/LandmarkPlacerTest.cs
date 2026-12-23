@@ -81,7 +81,7 @@ public partial class LandmarkPlacerTest
         {
             for (int cellX = -CellsAround; cellX < CellsAround + 1; cellX++)
             {
-                LandmarkPlan plan = placer.GetLandmarkOrNull(new Vector2I(cellX, cellZ));
+                LandmarkPlan? plan = placer.GetLandmarkOrNull(new Vector2I(cellX, cellZ));
                 if (plan != null)
                 {
                     landmarks.Add(plan);
@@ -122,7 +122,7 @@ public partial class LandmarkPlacerTest
         {
             Vector2I center = new Vector2I(plan.Origin.X, plan.Origin.Z);
             AssertThat(placer.FindAt(center)).AppendFailureMessage(plan.Landmark.Name).IsNotNull();
-            LandmarkPlan outside = placer.FindAt(center + Vector2I.Right * (plan.Landmark.Reach + 1));
+            LandmarkPlan? outside = placer.FindAt(center + Vector2I.Right * (plan.Landmark.Reach + 1));
             AssertThat(outside != null && outside.Origin == plan.Origin).AppendFailureMessage(plan.Landmark.Name).IsFalse();
         }
     }

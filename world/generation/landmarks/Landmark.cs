@@ -12,7 +12,7 @@ public abstract partial class Landmark : Resource
     public const int HighestGround = 112;
 
     [Export]
-    public string Name { get; set; }
+    public string Name { get; set; } = null!;
     /// <summary>Names of the biomes it can stand in.</summary>
     [Export]
     public string[] Biomes { get; set; } = [];

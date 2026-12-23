@@ -304,7 +304,7 @@ public partial class NodePlacerTest
 
     private NodePlacer Placer(int noiseSeed) => new NodePlacer(noiseSeed, new TerrainShape(noiseSeed, TestContent.World.Biomes));
 
-    private ResourceNodeType NodeType(NodePlan node) => BlockRegistry.GetType(node.BlockId).ResourceNode;
+    private ResourceNodeType NodeType(NodePlan node) => BlockRegistry.GetType(node.BlockId).ResourceNode!;
 
     private List<NodePlan> PlanSquareOfCellsAroundCenter(NodePlacer placer, int cellsPerSide)
     {
@@ -314,7 +314,7 @@ public partial class NodePlacerTest
         {
             for (int cellX = first; cellX < first + cellsPerSide; cellX++)
             {
-                NodePlan node = placer.PlanNodeOrNull(new Vector2I(cellX, cellZ));
+                NodePlan? node = placer.PlanNodeOrNull(new Vector2I(cellX, cellZ));
                 if (node != null)
                 {
                     nodes.Add(node);

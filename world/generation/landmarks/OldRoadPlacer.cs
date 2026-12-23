@@ -64,18 +64,18 @@ public class OldRoadPlacer
 
     private IEnumerable<OldRoad> PlanRoadsFrom(Vector2I cell)
     {
-        LandmarkPlan from = GetBuiltSiteOrNull(cell);
+        LandmarkPlan? from = GetBuiltSiteOrNull(cell);
         if (from == null)
             return [];
         return NeighborCells.Select(neighbor => GetBuiltSiteOrNull(cell + neighbor))
-            .Where(to => to != null)
+            .OfType<LandmarkPlan>()
             .Select(to => new OldRoad(from, to))
             .Where(road => road.Length <= MaxLength);
     }
 
-    private LandmarkPlan GetBuiltSiteOrNull(Vector2I cell)
+    private LandmarkPlan? GetBuiltSiteOrNull(Vector2I cell)
     {
-        LandmarkPlan site = _landmarks.GetSiteOrNull(cell);
+        LandmarkPlan? site = _landmarks.GetSiteOrNull(cell);
         return site != null && site.Landmark.IsBuiltByPeople ? site : null;
     }
 

@@ -22,8 +22,8 @@ public class TerrainShape
     /// </summary>
     private readonly FastNoiseLite _landformNoise;
     private readonly FastNoiseLite _climateNoise;
-    /// <summary>Indexed by biome id.</summary>
-    private readonly FastNoiseLite[] _heightNoises = [];
+    /// <summary>Indexed by biome id. Null for the ids no biome has.</summary>
+    private readonly FastNoiseLite?[] _heightNoises = [];
     private readonly int _biomeCount;
     private readonly BiomeDefinition[] _biomesByCell = [];
     private readonly RiverCarver _rivers;
@@ -34,11 +34,11 @@ public class TerrainShape
     {
         _biomeCount = biomes.All.Count;
         _biomesByCell = biomes.BuildGrid(Terrain.LandformCount, Terrain.ClimateCount);
-        _landformNoise = (FastNoiseLite)(GD.Load<Resource>("res://world/generation/biome_noise.tres") as FastNoiseLite).Duplicate();
+        _landformNoise = (FastNoiseLite)GD.Load<FastNoiseLite>("res://world/generation/biome_noise.tres").Duplicate();
         _landformNoise.Seed = noiseSeed;
-        _climateNoise = (FastNoiseLite)(GD.Load<Resource>("res://world/generation/climate_noise.tres") as FastNoiseLite).Duplicate();
+        _climateNoise = (FastNoiseLite)GD.Load<FastNoiseLite>("res://world/generation/climate_noise.tres").Duplicate();
         _climateNoise.Seed = noiseSeed - 1;
-        _heightNoises = new FastNoiseLite[biomes.All[^1].Id + 1];
+        _heightNoises = new FastNoiseLite?[biomes.All[^1].Id + 1];
         foreach (BiomeDefinition biome in biomes.All)
         {
             FastNoiseLite heightNoise = (FastNoiseLite)biome.HeightNoise.Duplicate();
@@ -123,7 +123,7 @@ public class TerrainShape
     }
 
     private double GetBiomeHeight(BiomeDefinition biome, double landform, int blockX, int blockZ) =>
-        biome.GetHeight(_heightNoises[biome.Id].GetNoise2D(blockX, blockZ), landform);
+        biome.GetHeight(_heightNoises[biome.Id]!.GetNoise2D(blockX, blockZ), landform);
 
     /// <summary>
     /// Noises are 0 at their origin for every seed, so every world used to start on the same border
@@ -143,12 +143,9 @@ public class TerrainShape
             _rivers.MoveNoise(shift);
             _lakes.MoveNoise(shift);
             _ravines.MoveNoise(shift);
-            foreach (FastNoiseLite heightNoise in _heightNoises)
+            foreach (FastNoiseLite heightNoise in _heightNoises.OfType<FastNoiseLite>())
             {
-                if (heightNoise != null)
-                {
-                    heightNoise.Offset = shift;
-                }
+                heightNoise.Offset = shift;
             }
             if (IsCenterAGoodStart())
                 return;

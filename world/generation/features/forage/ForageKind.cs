@@ -8,7 +8,7 @@ namespace VoxelTown;
 public partial class ForageKind : Resource
 {
     [Export]
-    public BlockType Block { get; set; }
+    public BlockType Block { get; set; } = null!;
     /// <summary>Names of the biomes where a patch can have its center.</summary>
     [Export]
     public string[] Biomes { get; set; } = [];
