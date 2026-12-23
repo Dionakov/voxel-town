@@ -38,22 +38,19 @@ public partial class BlockInteractor : Node
     /// <summary>Something else uses the mouse buttons, such as placing a design.</summary>
     public bool IsPaused { get; set; }
 
-    /// <summary>Why a block can't be broken now. Null if it can.</summary>
-    public Func<Vector3I, string?> ExplainProtection { get; set; } = _ => null;
-
     /// <summary>Null when no block is in reach.</summary>
     private VoxelRaycast.Hit? _target;
-    private Villagers _villagers = null!;
+    private Towns _towns = null!;
     private BlockDigger _digger = null!;
     private ItemCatalog _items = null!;
     private readonly SeededRandom _random = new(GD.Randi());
     private Boulder? _shakenBoulder;
 
     /// <summary>Call once, before the first frame.</summary>
-    public void Setup(ItemCatalog items, Villagers villagers)
+    public void Setup(ItemCatalog items, Towns towns)
     {
         _items = items;
-        _villagers = villagers;
+        _towns = towns;
         BlockBreaker breaker = new();
         breaker.ProgressChanged += (position, progress, blockType) =>
             EmitSignal(SignalName.BreakProgressChanged, position, progress, blockType!); // Godot signals take null.
@@ -149,7 +146,7 @@ public partial class BlockInteractor : Node
         Vector3 eyes = Player.Camera.GlobalPosition;
         Vector3 direction = -Player.Camera.GlobalBasis.Z;
         double distance = VoxelRaycast.Raycast(eyes, direction, Reach, World.IsSolid)?.Distance ?? Reach;
-        return _villagers.FindOnLine(eyes, eyes + direction * (float)distance);
+        return _towns.FindOnLine(eyes, eyes + direction * (float)distance);
     }
 
     /// <summary>What to tell the player about what they aim at. Null for nothing.</summary>
@@ -173,7 +170,7 @@ public partial class BlockInteractor : Node
 
     private void Dig(double delta, Vector3I position)
     {
-        if (ExplainProtection(position) is string explanation)
+        if (_towns.ExplainProtection(position) is string explanation)
         {
             Said?.Invoke(explanation);
             StopBreaking();
@@ -253,7 +250,7 @@ public partial class BlockInteractor : Node
             return;
 
         Vector3I target = PlaceRules.ChoosePosition(item.Block, hit, World.GetBlock);
-        if (!PlaceRules.CanStandThere(item.Block, target, World.GetBlock) || Player.OverlapsBlock(target) || _villagers.OverlapsBlock(target))
+        if (!PlaceRules.CanStandThere(item.Block, target, World.GetBlock) || Player.OverlapsBlock(target) || _towns.IsAnybodyAt(target))
             return;
         if (World.SetBlock(target, item.Block.Id))
         {

@@ -11,8 +11,9 @@ public class TestTown
     private const double TickSeconds = 1.0 / 60.0;
 
     public BlockSketch Blocks { get; } = new();
-    public Villagers Villagers { get; }
-    public Town Town { get; }
+    public Towns Towns { get; }
+    public Town Town => Towns.First;
+    public Villagers Villagers => Town.Villagers;
     /// <summary>False when the player is far away.</summary>
     public bool IsLoaded { get; set; } = true;
     public Claims Claims => Villagers.Claims;
@@ -23,15 +24,26 @@ public class TestTown
         WalkGrid grid = WalkGrid.Over(Blocks);
         VillagerSkins skins = VillagerSkins.Load();
         Traits traits = Traits.Load();
-        Villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-        Villagers.Setup(grid, _ => IsLoaded, skins, traits, TestContent.Items);
-        Town = new Town(WorldEdits.None, Blocks, grid, Villagers.OverlapsBlock, Villagers, TestContent.Items, traits, new PeopleMaker(traits, skins, new SeededRandom(1)), new Purse());
-        Blocks.BlockChanged += Town.OnBlockChanged;
+        Towns = new Towns(WorldEdits.None, Blocks, grid, CreateVillagers, _ => false, TestContent.Items, traits, new PeopleMaker(traits, skins, new SeededRandom(1)));
+        Blocks.BlockChanged += Towns.OnBlockChanged;
         Town.Start(null);
         Blocks.Set(ChestCell, Chests.BlockKey);
+
+        Villagers CreateVillagers()
+        {
+            Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
+            villagers.Setup(grid, _ => IsLoaded, skins, traits, TestContent.Items);
+            return villagers;
+        }
     }
 
-    public void Free() => Villagers.Free();
+    public void Free()
+    {
+        foreach (Town town in Towns.All)
+        {
+            town.Villagers.Free();
+        }
+    }
 
     public Villager AddWorker(string job, Vector3I? bed = null)
     {

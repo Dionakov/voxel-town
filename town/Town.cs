@@ -21,7 +21,6 @@ public class Town
     public Trade Trade { get; }
     public Recruiter Recruiter { get; }
     public Arrivals Arrivals { get; }
-    public Rails Rails { get; }
     public Minecarts Minecarts { get; }
 
     /// <summary>The player is back after a while. With how the stock changed meanwhile.</summary>
@@ -30,19 +29,18 @@ public class Town
     private readonly DistantWork _distantWork;
     private readonly ItemCatalog _items;
 
-    /// <param name="edits">Holds what was built before.</param>
-    /// <param name="isOccupied">Somebody is there, so no block can be.</param>
-    public Town(WorldEdits edits, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Villagers villagers, ItemCatalog items, Traits traits, PeopleMaker peopleMaker, Purse purse)
+    /// <param name="fixtures">The ones of this town.</param>
+    public Town(Country country, Fixtures fixtures, Villagers villagers)
     {
+        (IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Rails rails, Purse purse, ItemCatalog items, Traits traits, PeopleMaker peopleMaker) = country;
         Villagers = villagers;
         _items = items;
-        Fixtures = new Fixtures(edits, blocks.GetBlock);
+        Fixtures = fixtures;
         Buildings = new BuildingInspector(BuildingInspector.LoadTypes(), Fixtures, blocks);
         Machines = new Machines(Machines.LoadTypes(), Fixtures, blocks);
         Sites = new ConstructionSites(blocks, items);
         Chests = new Chests(Fixtures, items);
-        Rails = new Rails(Fixtures, Chests.Find);
-        Minecarts = new Minecarts(Fixtures, Rails, items);
+        Minecarts = new Minecarts(Fixtures, rails, items);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
         _distantWork = new DistantWork(Production, Chests, Goals, items);
         Workshops = new Workshops(Goals, villagers);
@@ -91,9 +89,9 @@ public class Town
         Trade.FillForHire(Villagers.All.Select(villager => villager.Person.Name));
     }
 
+    /// <summary>Call after its fixtures know it.</summary>
     public void OnBlockChanged(Vector3I position)
     {
-        Fixtures.OnBlockChanged(position);
         Buildings.OnBlockChanged(position);
         Sites.OnBlockChanged(position);
     }
