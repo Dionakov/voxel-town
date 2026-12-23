@@ -83,12 +83,12 @@ public partial class BreakCrack : MeshInstance3D
         _particleMaterial.SetShaderParameter("collision_enabled", true);
     }
 
-    public void OnBlockInteractorTargetChanged(VoxelRaycast.Hit target)
+    public void OnBlockInteractorTargetChanged(VoxelRaycast.Hit? target)
     {
-        if (!target.NoHit)
+        if (target is VoxelRaycast.Hit hit)
         {
-            _faceNormal = target.Normal;
-            _targetPosition = target.Position;
+            _faceNormal = hit.Normal;
+            _targetPosition = hit.Position;
         }
     }
 

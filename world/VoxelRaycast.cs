@@ -9,39 +9,15 @@ public static class VoxelRaycast
     // failsafe just in case
     public const int MaxIterations = 300;
 
-    public class Hit
+    /// <param name="Position">The block that was hit.</param>
+    /// <param name="Normal">From that block towards the side the ray came from.</param>
+    public readonly record struct Hit(Vector3I Position, Vector3I Normal, double Distance)
     {
-        public bool NoHit { get; set; }
-        public Vector3I Position { get; set; }
-        public Vector3I Normal { get; set; }
-        public double Distance { get; set; }
-
-        public static Hit BuildNoHit()
-        {
-            Hit hit = new Hit();
-            hit.NoHit = true;
-            return hit;
-        }
-
-        public static Hit BuildHit(Vector3I position, Vector3I normal, double distance)
-        {
-            Hit hit = new Hit();
-            hit.Position = position;
-            hit.Normal = normal;
-            hit.Distance = distance;
-            return hit;
-        }
-
         public Vector3I GetNeighborPosition() => Position + Normal;
-
-        public override string ToString() =>
-            $"Hit[no_hit: {NoHit}, position: {Position}, normal: {Normal}, distance: {Distance}]";
-
-        public bool Equals(Hit other) =>
-            other.NoHit == NoHit && other.Position == Position && other.Normal == Normal && Mathf.IsEqualApprox(other.Distance, Distance);
     }
 
-    public static Hit Raycast(Vector3 start, Vector3 direction, double maxDistance, Func<Vector3I, bool> hitCondition)
+    /// <summary>The first block that meets the condition, or null.</summary>
+    public static Hit? Raycast(Vector3 start, Vector3 direction, double maxDistance, Func<Vector3I, bool> hitCondition)
     {
         direction = direction.Normalized();
         Vector3I step = (Vector3I)direction.Sign();
@@ -68,7 +44,7 @@ public static class VoxelRaycast
         {
             int closestDirection = (int)distanceToNext.MinAxisIndex();
             if (distanceToNext[closestDirection] > maxDistance)
-                return Hit.BuildNoHit();
+                return null;
 
             Vector3I hitNormal;
             switch (closestDirection)
@@ -84,17 +60,17 @@ public static class VoxelRaycast
                     break;
                 default:
                     GD.PrintErr("Unknown axis ", closestDirection);
-                    return Hit.BuildNoHit();
+                    return null;
             }
 
             newPosition -= hitNormal;
 
             if (hitCondition(newPosition))
-                return Hit.BuildHit(newPosition, hitNormal, distanceToNext[closestDirection]);
+                return new Hit(newPosition, hitNormal, distanceToNext[closestDirection]);
 
             distanceToNext[closestDirection] += distancePerBlock[closestDirection];
         }
 
-        return Hit.BuildNoHit();
+        return null;
     }
 }

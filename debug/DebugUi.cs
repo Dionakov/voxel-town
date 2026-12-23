@@ -137,14 +137,14 @@ public partial class DebugUi : CanvasLayer
         return $"{selectedStack.Item.DisplayName} x{selectedStack.Count}";
     }
 
-    public void OnBlockInteractorTargetChanged(VoxelRaycast.Hit target)
+    public void OnBlockInteractorTargetChanged(VoxelRaycast.Hit? target)
     {
-        if (target.NoHit || World == null)
+        if (target is not VoxelRaycast.Hit hit || World == null)
         {
             _playerTarget = "None";
             return;
         }
-        _playerTarget = $"{BlockRegistry.GetType(World.GetBlock(target.Position)).Name} at {target.Position}, normal {target.Normal}, distance {target.Distance:F2}";
+        _playerTarget = $"{BlockRegistry.GetType(World.GetBlock(hit.Position)).Name} at {hit.Position}, normal {hit.Normal}, distance {hit.Distance:F2}";
     }
 
     private void OnWorldJobStats(IReadOnlyDictionary<ChunkJobType, double> averageDurationUsPerType, IReadOnlyDictionary<ChunkJobType, double> completedPerSecondPerType)

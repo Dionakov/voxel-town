@@ -10,7 +10,7 @@ public partial class BlockInteractor : Node
 {
     public static readonly ToolStats ToolHand = GD.Load<ToolStats>("res://items/tools/tool_hand.tres");
 
-    public event Action<VoxelRaycast.Hit>? TargetChanged;
+    public event Action<VoxelRaycast.Hit?>? TargetChanged;
     [Signal]
     public delegate void BreakProgressChangedEventHandler(Vector3I position, double progress, BlockType? blockType);
     [Signal]
@@ -26,24 +26,20 @@ public partial class BlockInteractor : Node
     /// <summary>The break button is held and the player can act, whether or not it aims at a block.</summary>
     public bool IsBreaking { get; set; }
 
-    private VoxelRaycast.Hit _target = VoxelRaycast.Hit.BuildNoHit();
-    private ItemCatalog _items = null!;
+    /// <summary>Null when no block is in reach.</summary>
+    private VoxelRaycast.Hit? _target;
     private Villagers _villagers = null!;
-    private readonly BlockBreaker _breaker = new();
+    private BlockDigger _digger = null!;
     private Boulder? _shakenBoulder;
-    private readonly SeededRandom _dropRng = new(GD.Randi());
 
     /// <summary>Call once, before the first frame.</summary>
     public void Setup(ItemCatalog items, Villagers villagers)
     {
-        _items = items;
         _villagers = villagers;
-    }
-
-    public override void _Ready()
-    {
-        _breaker.ProgressChanged += (position, progress, blockType) =>
+        BlockBreaker breaker = new();
+        breaker.ProgressChanged += (position, progress, blockType) =>
             EmitSignal(SignalName.BreakProgressChanged, position, progress, blockType!); // Godot signals take null.
+        _digger = new BlockDigger(breaker, items, new SeededRandom(GD.Randi()), World.GetBlock);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -51,17 +47,9 @@ public partial class BlockInteractor : Node
         UpdateTarget();
         bool canAct = Player.CanAct();
         IsBreaking = canAct && Input.IsActionPressed("break_block");
-        if (IsBreaking && !_target.NoHit)
+        if (IsBreaking && _target is VoxelRaycast.Hit target)
         {
-            Vector3I? nodeAnchor = World.FindNodeAnchor(_target.Position);
-            if (nodeAnchor != null)
-            {
-                MineNode(delta, nodeAnchor.Value);
-            }
-            else
-            {
-                BreakBlock(delta);
-            }
+            Dig(delta, target.Position);
         }
         else
         {
@@ -76,8 +64,8 @@ public partial class BlockInteractor : Node
     private void UpdateTarget()
     {
         Camera3D camera = Player.Camera;
-        VoxelRaycast.Hit target = VoxelRaycast.Raycast(camera.GlobalPosition, -camera.GlobalBasis.Z, Reach, World.IsTargetable);
-        if (!_target.Equals(target))
+        VoxelRaycast.Hit? target = VoxelRaycast.Raycast(camera.GlobalPosition, -camera.GlobalBasis.Z, Reach, World.IsTargetable);
+        if (_target != target)
         {
             _target = target;
             TargetChanged?.Invoke(target);
@@ -92,41 +80,28 @@ public partial class BlockInteractor : Node
         return item.Tool;
     }
 
-    private void BreakBlock(double delta)
+    private void Dig(double delta, Vector3I position)
     {
-        StopShakingBoulder();
-        BlockType blockType = BlockRegistry.GetType(World.GetBlock(_target.Position));
-        if (!_breaker.Update(delta, _target.Position, blockType, GetSelectedTool()))
+        BlockDigger.Progress progress = _digger.Dig(delta, position, GetSelectedTool());
+        Boulder? boulder = progress.NodeAnchor is Vector3I anchor ? World.FindBoulder(anchor) : null;
+        ShakeBoulder(boulder, progress.Ratio);
+        if (progress.Finished is not BlockDigger.DugBlock dug)
             return;
-        CollectDrops(blockType);
-        World.RemoveBlock(_target.Position);
-        _breaker.Reset();
-    }
-
-    /// <summary>Breaks the anchor rather than the aimed block: sweeping across the boulder must not restart the cycle.</summary>
-    private void MineNode(double delta, Vector3I anchor)
-    {
-        BlockType blockType = BlockRegistry.GetType(World.GetBlock(anchor));
-        Boulder? boulder = World.FindBoulder(anchor);
-        bool isCycleDone = _breaker.Update(delta, anchor, blockType, GetSelectedTool());
-        ShakeBoulder(boulder, _breaker.GetProgressRatio());
-        if (!isCycleDone)
-            return;
-        _breaker.StartNextCycle();
-        bool gaveOre = CollectDrops(blockType);
-        if (gaveOre)
+        CollectDrops(dug.Drops);
+        if (progress.NodeAnchor == null)
         {
-            EmitSignal(SignalName.NodeGaveOre, blockType.ResourceNode!);
-            if (boulder != null)
-            {
-                boulder.Pop();
-            }
+            World.RemoveBlock(dug.Position);
+        }
+        else if (dug.Drops.Count > 0)
+        {
+            EmitSignal(SignalName.NodeGaveOre, dug.Type.ResourceNode!);
+            boulder?.Pop();
         }
     }
 
     private void StopBreaking()
     {
-        _breaker.Reset();
+        _digger.Stop();
         StopShakingBoulder();
     }
 
@@ -152,9 +127,8 @@ public partial class BlockInteractor : Node
         _shakenBoulder = null;
     }
 
-    private bool CollectDrops(BlockType blockType)
+    private void CollectDrops(IReadOnlyList<ItemStack> stacks)
     {
-        IReadOnlyList<ItemStack> stacks = BreakRules.RollDrops(blockType, GetSelectedTool(), _items, _dropRng);
         foreach (ItemStack stack in stacks)
         {
             int lost = Player.Inventory.Add(stack.Item, stack.Count);
@@ -163,22 +137,17 @@ public partial class BlockInteractor : Node
                 GD.Print($"Inventory full: {lost} {stack.Item.DisplayName} lost");
             }
         }
-        return stacks.Count > 0;
     }
 
     private void PlaceBlock()
     {
-        if (_target.NoHit)
+        if (_target is not VoxelRaycast.Hit hit)
             return;
         ItemDefinition? item = Player.SelectedItem();
         if (item == null || item.Block == null)
             return;
 
-        Vector3I target = _target.GetNeighborPosition();
-        if (BlockRegistry.GetType(World.GetBlock(_target.Position)).IsReplaceable)
-        {
-            target = _target.Position;
-        }
+        Vector3I target = PlaceRules.ChoosePosition(hit, World.GetBlock);
         if (Player.OverlapsBlock(target) || _villagers.OverlapsBlock(target))
             return;
         if (World.SetBlock(target, item.Block.Id))

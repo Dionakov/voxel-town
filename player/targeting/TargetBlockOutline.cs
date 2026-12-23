@@ -20,13 +20,13 @@ public partial class TargetBlockOutline : MeshInstance3D
         Hide();
     }
 
-    public void OnBlockInteractorTargetChanged(VoxelRaycast.Hit target)
+    public void OnBlockInteractorTargetChanged(VoxelRaycast.Hit? target)
     {
         Hide();
-        if (target.NoHit)
+        if (target is not VoxelRaycast.Hit hit)
             return;
-        Vector3I? nodeAnchor = World.FindNodeAnchor(target.Position);
-        GlobalPosition = nodeAnchor ?? target.Position;
+        Vector3I? nodeAnchor = World.FindNodeAnchor(hit.Position);
+        GlobalPosition = nodeAnchor ?? hit.Position;
         Scale = nodeAnchor == null ? Vector3.One : (Vector3)NodeFootprint.Size;
         Show();
     }
