@@ -44,8 +44,7 @@ public class Founder(Towns towns, WalkGrid grid)
         Town town = towns.Add(flag);
         foreach (Villager pioneer in pioneers)
         {
-            VillagerState state = previous.Remove(pioneer);
-            town.Villagers.Add(state with { Cell = cell, StrollCenter = cell, Destination = null, Bed = null, Worker = state.Worker! with { CrewId = null } });
+            town.TakeIn(previous.Remove(pioneer), cell, bed: null);
         }
         town.Start(null);
         return town;

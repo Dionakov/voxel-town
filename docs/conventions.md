@@ -72,7 +72,7 @@ res://
   building/            what makes a room a home, a mill...; data/, designs/ (copies of buildings), sites/ (where a design is being built)
   crafting/            recipes (data/: every Recipe .tres), and crafting from the bag
   navigation/          where one can stand, and finding a path across the blocks
-  town/                what people build and own; trading/ (prices, money, people for hire), storage/ (chests), work/ (tasks, stock goals), production/ (what is made and used in a day)
+  town/                what people build and own; trading/ (prices, money, people for hire), storage/ (chests), work/ (tasks, stock goals), production/ (what is made and used in a day), shipping/ (goods between towns)
   machines/            what makes work faster around it, such as a water wheel; data/
   progression/         stages, their goals and what they unlock; data/
   villagers/           villagers: walking, strolling, their look/, who they are (people/), what they do (work/)

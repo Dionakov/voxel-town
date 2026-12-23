@@ -43,4 +43,6 @@ public enum GoalKind
     Towns,
     /// <summary>In every town but the first one.</summary>
     VillagersInNewTowns,
+    /// <summary>That arrived because a town ordered them.</summary>
+    GoodsBetweenTowns,
 }

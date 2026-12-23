@@ -37,6 +37,9 @@ public class StockGoals
 
     public int GetGoal(WorkTask task) => _goals[task.Id];
 
+    /// <summary>0 without one.</summary>
+    public int GetGoal(ItemDefinition item) => ListTasksFor(item).Select(GetGoal).DefaultIfEmpty(0).Max();
+
     public void SetGoal(WorkTask task, int goal) => _goals[task.Id] = Math.Max(goal, 0);
 
     public int CountStock(WorkTask task) => task.OutputItemIds.Sum(itemId => _chests.CountOf(_items.Get(itemId)));

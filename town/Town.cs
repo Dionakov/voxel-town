@@ -26,6 +26,8 @@ public class Town
     public Workshops Workshops { get; }
     public Crews Crews { get; }
     public Trade Trade { get; }
+    /// <summary>From other towns.</summary>
+    public Orders Orders { get; }
     public Recruiter Recruiter { get; }
     public Arrivals Arrivals { get; }
     public Minecarts Minecarts { get; }
@@ -57,6 +59,7 @@ public class Town
         Crews = new Crews(Crews.LoadTypes(), villagers, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));
         villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Crews, Production, items, new SeededRandom(GD.Randi()));
         Trade = new Trade(new PriceBook(), peopleMaker, purse);
+        Orders = new Orders(items);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
         Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker);
     }
@@ -67,7 +70,16 @@ public class Town
     /// <summary>However high or deep.</summary>
     public static bool IsAround(Vector3I position, Vector3I flag) => new Vector2I(position.X - flag.X, position.Z - flag.Z).Length() <= Radius;
 
-    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState());
+    /// <summary>Somebody comes from another town, with their tool, their cart and their job. They leave their crew.</summary>
+    /// <param name="bed">Null for no home yet.</param>
+    public void TakeIn(VillagerState person, Vector3I cell, Vector3I? bed)
+    {
+        WorkerState worker = person.Worker!;
+        string job = worker.Job == Jobs.Foreman ? Jobs.None : worker.Job;
+        Villagers.Add(person with { Cell = cell, StrollCenter = cell, Destination = null, Bed = bed, Worker = worker with { Job = job, CrewId = null } });
+    }
+
+    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState(), Orders.GetState());
 
     /// <summary>Call once, after the villagers are back.</summary>
     /// <param name="state">Null for a new town.</param>
@@ -100,6 +112,10 @@ public class Town
         if (state?.Minecarts != null)
         {
             Minecarts.Restore(state.Minecarts);
+        }
+        if (state?.Orders != null)
+        {
+            Orders.Restore(state.Orders);
         }
         Trade.FillForHire(Villagers.All.Select(villager => villager.Person.Name));
     }

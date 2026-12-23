@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The work, the crews, the people and the buildings of the town, one tab each.</summary>
+/// <summary>The work, the crews, the people and the buildings of the town, and what it orders from other towns, one tab each.</summary>
 public partial class TownScreen : PanelScreen
 {
     private readonly Town _town;
@@ -15,7 +15,7 @@ public partial class TownScreen : PanelScreen
     protected override bool CanToggle => _isPlayerHere();
 
     /// <param name="isPlayerHere">And not in another town.</param>
-    public TownScreen(Town town, ItemCatalog items, Func<Vector3> getPlayerPosition, Func<bool> isPlayerHere, VillagerScreen villagerScreen, BuildingScreen buildingScreen)
+    public TownScreen(Town town, Towns towns, ItemCatalog items, Func<Vector3> getPlayerPosition, Func<bool> isPlayerHere, VillagerScreen villagerScreen, BuildingScreen buildingScreen)
         : base(new Vector2(1060.0f, 580.0f))
     {
         _town = town;
@@ -37,6 +37,7 @@ public partial class TownScreen : PanelScreen
         _tabs.AddChild(crews);
         _tabs.AddChild(people);
         _tabs.AddChild(buildings);
+        _tabs.AddChild(new OrdersTab(town, towns));
         _tabs.TabChanged += _ => Refresh();
         Content.AddChild(_tabs);
     }
@@ -57,6 +58,9 @@ public partial class TownScreen : PanelScreen
                 break;
             case BuildingsTab buildings:
                 buildings.Refresh();
+                break;
+            case OrdersTab orders:
+                orders.Refresh();
                 break;
         }
     }

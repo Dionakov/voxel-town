@@ -12,6 +12,7 @@ public class Towns
     public Fixtures Fixtures { get; }
     public Rails Rails { get; }
     public Purse Purse { get; } = new();
+    public Shipments Shipments { get; }
     /// <summary>The first one is where the game started.</summary>
     public IReadOnlyList<Town> All => _towns;
     public Town First => _towns[0];
@@ -31,6 +32,7 @@ public class Towns
     {
         Fixtures = new Fixtures(edits, blocks.GetBlock);
         Rails = new Rails(Fixtures, position => FindAt(position).Chests.Find(position));
+        Shipments = new Shipments(this, items);
         _createVillagers = createVillagers;
         _country = new Country(blocks, grid, cell => isPlayerAt(cell) || IsAnybodyAt(cell), Rails, Purse, items, traits, peopleMaker);
         _towns.Add(new Town(_country, Fixtures.CreatePart(position => !IsAroundFlag(position)), createVillagers(), GetNextName()));
@@ -64,7 +66,7 @@ public class Towns
     public NewTownsState GetNewTownsState() => new(_towns
         .Where(town => town.Flag != null)
         .Select(town => new NewTownState(town.Flag!.Value, town.Villagers.GetState(), town.GetState()))
-        .ToList());
+        .ToList(), Shipments.GetState());
 
     /// <summary>Call before the first town starts, so that it doesn't look for the goods of the others.</summary>
     public void Restore(NewTownsState state)
@@ -75,6 +77,7 @@ public class Towns
             town.Villagers.Restore(saved.Villagers);
             town.Start(saved.Town);
         }
+        Shipments.Restore(state.Shipments);
     }
 
     /// <summary>What the first town already had there: the goods in the chests and minecarts, and the construction sites.</summary>
@@ -100,8 +103,20 @@ public class Towns
         .OfType<Villager>()
         .MinBy(villager => villager.Position.DistanceSquaredTo(start));
 
+    /// <summary>To a free bed of another town. Returns false, and changes nothing, when there's none.</summary>
+    public bool Move(Villager villager, Town destination)
+    {
+        if (destination.Recruiter.FindFreeBed() is not Vector3I bed || _country.Grid.FindCellBeside(bed) is not Vector3I cell)
+            return false;
+        destination.TakeIn(FindTownOf(villager).Villagers.Remove(villager), cell, bed);
+        return true;
+    }
+
+    public Town FindTownOf(Villager villager) => _towns.First(town => town.Villagers.All.Contains(villager));
+
     /// <summary>How many of what a goal wants there are, in all the towns.</summary>
-    public int CountFor(Goal goal) => _towns.Sum(town => town.CountFor(goal));
+    public int CountFor(Goal goal) =>
+        goal.Kind == GoalKind.GoodsBetweenTowns ? Shipments.DeliveredCount : _towns.Sum(town => town.CountFor(goal));
 
     /// <summary>Null if that block can be broken.</summary>
     public string? ExplainProtection(Vector3I position) => FindAt(position).ExplainProtection(position);
@@ -121,5 +136,6 @@ public class Towns
         {
             town.Tick(delta);
         }
+        Shipments.Tick(delta);
     }
 }

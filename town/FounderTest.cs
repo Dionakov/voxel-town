@@ -121,6 +121,21 @@ public class FounderTest
     }
 
     [TestCase]
+    public void SomebodyMovesToAFreeBedOfTheOtherTown()
+    {
+        Town town = _founder.Found(Flag);
+        Villager foreman = _town.Villagers.All[0];
+        foreman.Worker.ChangeJob(Jobs.Foreman, "food");
+        AssertThat(_town.Towns.Move(foreman, town)).IsFalse();
+        _town.Blocks.BuildHome(Outpost);
+        AssertThat(_town.Towns.Move(foreman, town)).IsTrue();
+        Villager moved = town.Villagers.All[^1];
+        AssertThat(moved.Bed!.Value).IsEqual(Outpost);
+        AssertThat(moved.Worker.Job).IsEqual(Jobs.None);
+        AssertThat(_town.Villagers.Count).IsEqual(Founder.MinVillagers - Founder.PioneerCount - 1);
+    }
+
+    [TestCase]
     public void AnotherTownMustBeFarAndLargeEnough()
     {
         _town.Blocks.Set(Flag + new Vector3I(-150, 0, 0), "bed");

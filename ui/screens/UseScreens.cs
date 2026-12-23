@@ -26,7 +26,7 @@ public class UseScreens
         _founder = founder;
         towns.ForEach(town =>
         {
-            TownScreens townScreens = new(screens, town, inventory, getPlayerPosition, () => towns.FindAt(WorldCoords.WorldToBlock(getPlayerPosition())) == town, items);
+            TownScreens townScreens = new(screens, town, towns, inventory, getPlayerPosition, () => towns.FindAt(WorldCoords.WorldToBlock(getPlayerPosition())) == town, items);
             townScreens.Said += text => Said?.Invoke(text);
             _townScreens[town] = townScreens;
         });
@@ -42,7 +42,7 @@ public class UseScreens
     }
 
     public void OnVillagerUsed(Villager villager) =>
-        _townScreens[_towns.All.First(town => town.Villagers.All.Contains(villager))].ShowVillager(villager);
+        _townScreens[_towns.FindTownOf(villager)].ShowVillager(villager);
 
     public void OnBlockUsed(Vector3I position, BlockType type)
     {

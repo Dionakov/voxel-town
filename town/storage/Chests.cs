@@ -38,6 +38,28 @@ public class Chests
     /// <summary>In all the chests together.</summary>
     public int CountOf(ItemDefinition item) => _chests.Values.Sum(chest => chest.CountOf(item));
 
+    /// <summary>Into any of them. Returns how many fit.</summary>
+    public int Add(ItemDefinition item, int count)
+    {
+        int added = 0;
+        foreach (Chest chest in _chests.Values)
+        {
+            added += count - added - chest.Add(item, count - added);
+        }
+        return added;
+    }
+
+    /// <summary>Out of any of them. Returns how many there were to take, up to count.</summary>
+    public int Take(ItemDefinition item, int count)
+    {
+        int taken = 0;
+        foreach (Chest chest in _chests.Values)
+        {
+            taken += chest.Take(item, count - taken);
+        }
+        return taken;
+    }
+
     /// <summary>Null if no chest will do.</summary>
     public Vector3I? FindNearest(Vector3I from, Func<Vector3I, Chest, bool> willDo) => _chests
         .Where(entry => willDo(entry.Key, entry.Value))
