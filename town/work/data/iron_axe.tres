@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CraftTask" format=3]
+
+[ext_resource type="Script" path="res://town/work/CraftTask.cs" id="1_task"]
+[ext_resource type="Script" path="res://crafting/Recipe.cs" id="2_recipe"]
+[ext_resource type="Resource" path="res://crafting/data/iron_axe.tres" id="r_iron_axe"]
+
+[resource]
+script = ExtResource("1_task")
+Station = &"anvil"
+Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_iron_axe")])
+Name = "Iron axes"
+Job = "Smith"
+OutputItemIds = Array[StringName]([&"iron_axe"])
+DefaultGoal = 1
+ToolKind = 3
+Order = 83

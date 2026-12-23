@@ -99,6 +99,20 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void ASmithTurnsOreIntoIronThenAHammerForThemselves()
+    {
+        BuildWorkshop(new Vector3I(-12, 1, 6), "furnace");
+        _town.Blocks.Set(new Vector3I(-11, 1, 8), "anvil");
+        _town.Give("iron_ore", 40);
+        _town.Give("coal", 20);
+        _town.Give("planks", 8);
+        Villager smith = _town.AddWorker("Smith");
+        _town.TickUntil(() => smith.Worker.Tool != null, maxSeconds: 300.0);
+        AssertThat(smith.Worker.GetToolSpeed(ToolKind.Hammer)).IsEqual(2.0);
+        AssertThat(_town.Town.Production.CountMade("iron")).IsGreater(0);
+    }
+
+    [TestCase]
     public void AStationNeedsItsBuilding()
     {
         _town.Blocks.Set(BenchCell, "millstone");

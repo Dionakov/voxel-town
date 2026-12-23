@@ -13,4 +13,5 @@ Name = "Planks"
 Job = "Carpenter"
 OutputItemIds = Array[StringName]([&"planks"])
 DefaultGoal = 40
+ToolKind = 3
 Order = 40

@@ -48,7 +48,7 @@ metadata/_custom_type_script = "uid://ch1povtnk1jm0"
 [resource]
 script = ExtResource("2_votxw")
 Id = &"steel_pickaxe"
-DisplayName = "Steel Pickaxe"
+DisplayName = "Iron pickaxe"
 Icon = SubResource("AtlasTexture_bvdrt")
 MaxStack = 1
 Tool = SubResource("Resource_xwn6i")
