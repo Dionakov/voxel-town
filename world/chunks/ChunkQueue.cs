@@ -13,7 +13,7 @@ public class ChunkQueue
     public const double StatsWindowSeconds = 1.0;
 
     /// <summary>Emitted every StatsWindowSeconds. Rates are measured (jobs completed per second), not 1 / duration.</summary>
-    public event Action<Dictionary<ChunkJobType, double>, Dictionary<ChunkJobType, double>> JobStats;
+    public event Action<Dictionary<ChunkJobType, double>, Dictionary<ChunkJobType, double>>? JobStats;
 
     /// <summary>About 2 per worker, so a worker never waits for the next frame's top-up. Keeps 2 cores for main + render.</summary>
     private static readonly int MaxJobsInFlight = Mathf.Max(2, (OS.GetProcessorCount() - 2) * 2);
@@ -48,7 +48,9 @@ public class ChunkQueue
     /// </summary>
     public void RemeshChunk(ChunkEntry chunk)
     {
-        ChunkJob job = new ChunkJob.Mesh(chunk) { IsHighPriority = true, ArtificialDelayMs = ArtificialDelayMs };
+        if (!chunk.HasData())
+            return;
+        ChunkJob job = new ChunkJob.Mesh(chunk, chunk.Data) { IsHighPriority = true, ArtificialDelayMs = ArtificialDelayMs };
         // Edits must feel instant: don't wait for a free slot.
         if (UseThreads)
         {
@@ -88,7 +90,7 @@ public class ChunkQueue
         _highPriorityPending.Clear();
     }
 
-    private ChunkJob PopNextJob()
+    private ChunkJob? PopNextJob()
     {
         while (_highPriorityPending.Count > 0)
         {
@@ -125,7 +127,7 @@ public class ChunkQueue
     {
         while (_runningJobs.Count < MaxJobsInFlight)
         {
-            ChunkJob job = PopNextJob();
+            ChunkJob? job = PopNextJob();
             if (job == null)
                 return;
             StartJob(job);
@@ -162,7 +164,7 @@ public class ChunkQueue
             long startUsec = (long)Time.GetTicksUsec();
             while ((long)Time.GetTicksUsec() - startUsec < MainThreadBudgetUsec)
             {
-                ChunkJob job = PopNextJob();
+                ChunkJob? job = PopNextJob();
                 if (job == null)
                     break;
                 MarkStarted(job);

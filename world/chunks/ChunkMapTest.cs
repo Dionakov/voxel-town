@@ -10,7 +10,7 @@ public partial class ChunkMapTest
 {
     public static readonly Vector3I Removed = new Vector3I(5, 5, 5);
 
-    private ChunkMap _map;
+    private ChunkMap _map = null!;
 
     [BeforeTest]
     public void BeforeTest()
