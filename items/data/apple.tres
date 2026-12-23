@@ -13,3 +13,5 @@ Id = &"apple"
 DisplayName = "Apple"
 Icon = SubResource("AtlasTexture_icon")
 Food = 15.0
+CanBeSold = true
+Price = 5

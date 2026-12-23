@@ -44,4 +44,6 @@ Id = &"copper_ore"
 DisplayName = "Copper ore"
 Icon = SubResource("AtlasTexture_r7jrl")
 Mesh = SubResource("ArrayMesh_6kfky")
+CanBeSold = true
+Price = 10
 metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

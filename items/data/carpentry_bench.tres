@@ -8,3 +8,6 @@ script = ExtResource("2_item")
 Id = &"carpentry_bench"
 DisplayName = "Carpentry bench"
 Block = ExtResource("3_block")
+CanBeSold = true
+Price = 30
+PriceDrop = 0.05

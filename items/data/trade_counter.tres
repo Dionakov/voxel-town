@@ -8,3 +8,6 @@ script = ExtResource("2_item")
 Id = &"trade_counter"
 DisplayName = "Trade counter"
 Block = ExtResource("3_block")
+CanBeSold = true
+Price = 68
+PriceDrop = 0.05

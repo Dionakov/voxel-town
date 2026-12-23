@@ -40,4 +40,6 @@ Id = &"limestone"
 DisplayName = "Limestone"
 Icon = ExtResource("1_ogknq")
 Mesh = SubResource("ArrayMesh_yoxin")
+CanBeSold = true
+Price = 8
 metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

@@ -44,4 +44,6 @@ Id = &"iron_ore"
 DisplayName = "Iron ore"
 Icon = SubResource("AtlasTexture_kytpj")
 Mesh = SubResource("ArrayMesh_kutox")
+CanBeSold = true
+Price = 10
 metadata/_custom_type_script = "uid://bf30yfpvxtmvq"

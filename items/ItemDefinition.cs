@@ -21,6 +21,15 @@ public partial class ItemDefinition : Resource
     /// <summary>Points it gives to who eats it, out of 100. 0 for what can't be eaten.</summary>
     [Export]
     public double Food { get; set; }
+    /// <summary>At a Trade Spot.</summary>
+    [Export]
+    public bool CanBeSold { get; set; }
+    /// <summary>In Toxels, before any sale lowers it.</summary>
+    [Export]
+    public int Price { get; set; }
+    /// <summary>How much of the full price each sale takes off, from 0 to 1: more for what people need less of.</summary>
+    [Export]
+    public double PriceDrop { get; set; } = 0.01;
     [Export]
     public Mesh? Mesh { get; set; }
 

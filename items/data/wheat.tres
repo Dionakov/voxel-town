@@ -12,3 +12,5 @@ script = ExtResource("2_item")
 Id = &"wheat"
 DisplayName = "Wheat"
 Icon = SubResource("AtlasTexture_icon")
+CanBeSold = true
+Price = 4

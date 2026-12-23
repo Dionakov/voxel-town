@@ -28,4 +28,6 @@ DisplayName = "Stone"
 Icon = SubResource("AtlasTexture_1eokp")
 Block = ExtResource("1_ssk1t")
 Mesh = SubResource("ArrayMesh_wcd5k")
+CanBeSold = true
+Price = 8
 metadata/_custom_type_script = "uid://bf30yfpvxtmvq"
