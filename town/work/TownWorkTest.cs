@@ -119,7 +119,7 @@ public class TownWorkTest
         Give("wheat", 10);
         Villager miller = AddWorker("Miller");
         TickFor(seconds: 1.0);
-        AssertThat(miller.Worker.Status).IsEqual("No free millstone in a valid building");
+        AssertThat(miller.Worker.Status).IsEqual("No valid mill with a millstone");
     }
 
     [TestCase]
@@ -169,6 +169,26 @@ public class TownWorkTest
         TickFor(seconds: 5.0);
         AssertThat(gatherer.Worker.IsBusy).IsFalse();
         AssertThat(gatherer.Worker.Status).IsEqual("No ripe apples nearby");
+    }
+
+    [TestCase]
+    public void AStuckVillagerIsBroughtHome()
+    {
+        Vector3I bed = new(-10, 1, 2);
+        _blocks.BuildHome(bed);
+        foreach (int x in Enumerable.Range(5, 6))
+        {
+            _blocks.Set(new Vector3I(x, 1, 5), Chests.BlockKey);
+        }
+        Villager villager = AddWorker("Woodcutter", bed);
+        villager.Worker.Load.Add(TestContent.Items.Get("log"), 3);
+        // Four walls around them.
+        foreach (Vector3I side in new[] { Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
+        {
+            _blocks.Fill(villager.Cell + side, villager.Cell + side + 2 * Vector3I.Up, "stone");
+        }
+        TickFor(seconds: 60.0);
+        AssertThat(CountStock("log")).IsEqual(3);
     }
 
     [TestCase]

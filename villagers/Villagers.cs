@@ -9,6 +9,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Villagers : Node3D
 {
+    private const int FailuresWhenStuck = 5;
+
     [Export]
     public PackedScene VillagerScene { get; set; } = null!;
 
@@ -112,7 +114,6 @@ public partial class Villagers : Node3D
         List<Villager> present = _villagers.Where(villager => _isLoaded(villager.Cell)).ToList();
         // One search per tick at most: a crowd that gets an order would freeze the game for several frames.
         present.Find(CanFindPath)?.FindPath();
-        Claims.Tick(delta);
         // One errand per tick at most, for the same reason.
         if (Work != null && present.Find(villager => villager.Worker.WantsErrand) is Villager idle)
         {
@@ -120,6 +121,10 @@ public partial class Villagers : Node3D
         }
         foreach (Villager villager in present)
         {
+            if (villager.Worker.FailuresInARow >= FailuresWhenStuck && villager.Bed is Vector3I bed && _isLoaded(bed) && _grid.FindCellBeside(bed) is Vector3I cell)
+            {
+                villager.Worker.Rescue(cell);
+            }
             villager.Tick(delta);
         }
     }

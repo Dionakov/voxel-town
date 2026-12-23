@@ -38,6 +38,14 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
         _path.Clear();
     }
 
+    public void PutAt(Vector3I cell)
+    {
+        Stop();
+        _stepStart = cell;
+        _verticalSpeed = 0.0;
+        Position = GetCenter(cell);
+    }
+
     /// <summary>Stays where it is, or lands first.</summary>
     public void Stop()
     {

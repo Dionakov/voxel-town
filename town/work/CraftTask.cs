@@ -19,8 +19,8 @@ public partial class CraftTask : WorkTask
 
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest)
     {
-        if (work.FindFreeStation(Station, worker.Walker.Cell) is not Vector3I station)
-            return ErrandChoice.None($"No free {BlockRegistry.GetByKey(Station).Name.ToLower()} in a valid building");
+        if (work.FindStation(worker, Station) is not Vector3I station)
+            return ErrandChoice.None(work.ExplainNoStation(worker, Station));
         foreach (Recipe recipe in Recipes)
         {
             if (work.Chests.FindNearest(worker.Walker.Cell, (_, content) => CountBatches(recipe, work.Items, content.CountOf) > 0) is Vector3I source)

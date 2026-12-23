@@ -17,21 +17,20 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     public Chests Chests => chests;
     public ItemCatalog Items => items;
     public SeededRandom Random => random;
-    public Claims Claims => claims;
 
     public ErrandChoice FindErrand(Worker worker, Vector3I? bed)
     {
         Vector3I cell = worker.Walker.Cell;
         if (!worker.Load.IsEmpty)
         {
-            return chests.FindNearest(cell, (position, chest) => chest.FreeSpace > 0 && Claims.IsFree(position)) is Vector3I store
-                ? new Errand("Carrying things to a chest", Target: null, PutDown(worker, store))
-                : ErrandChoice.None("No chest with room");
+            return chests.FindNearest(cell, (position, chest) => chest.FreeSpace > 0 && IsFree(worker, position)) is Vector3I store
+                ? new Errand("Carrying things to a chest", store, PutDown(worker, store), IsShared: true)
+                : ErrandChoice.None("No chest with room in reach");
         }
-        if (worker.Needs.IsHungry && chests.FindNearest(cell, (_, chest) => FindMeal(chest) != null) is Vector3I larder)
-            return new Errand("Eating", Target: null, Eat(worker, larder));
-        if (worker.Needs.IsTired && bed != null)
-            return new Errand("Sleeping", Target: null, Sleep(worker, bed.Value));
+        if (worker.Needs.IsHungry && chests.FindNearest(cell, (position, chest) => FindMeal(chest) != null && IsFree(worker, position)) is Vector3I larder)
+            return new Errand("Eating", larder, Eat(worker, larder), IsShared: true);
+        if (worker.Needs.IsTired && bed is Vector3I ownBed && IsFree(worker, ownBed))
+            return new Errand("Sleeping", ownBed, Sleep(worker, ownBed));
         return FindWork(worker);
     }
 
@@ -71,18 +70,33 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     }
 
     /// <summary>The nearest block that nobody works on. Null if there's none in that distance.</summary>
-    public Vector3I? FindNearest(Vector3I center, Func<BlockType, bool> isWanted, Func<Vector3I, bool>? isGood = null, int maxDistance = WorkDistance)
+    public Vector3I? FindNearest(Worker worker, Vector3I center, Func<BlockType, bool> isWanted, Func<Vector3I, bool>? isGood = null, int maxDistance = WorkDistance)
     {
         HashSet<BlockId> wanted = BlockRegistry.BlockTypes.Where(isWanted).Select(type => type.Id).ToHashSet();
-        return BlockSearch.FindNearest(blocks, center, maxDistance, wanted, position => Claims.IsFree(position) && (isGood?.Invoke(position) ?? true));
+        return BlockSearch.FindNearest(blocks, center, maxDistance, wanted, position => IsFree(worker, position) && (isGood?.Invoke(position) ?? true));
     }
 
-    public Vector3I? FindFreeStation(StringName blockKey, Vector3I from) =>
-        (buildings.FindType(blockKey) != null ? buildings.ListValid(blockKey) : fixtures.Find(blockKey))
-            .Where(Claims.IsFree)
-            .OrderBy(position => (position - from).LengthSquared())
-            .Cast<Vector3I?>()
-            .FirstOrDefault();
+    public Vector3I? FindStation(Worker worker, StringName blockKey) => ListStations(blockKey)
+        .Where(position => IsFree(worker, position))
+        .OrderBy(position => (position - worker.Walker.Cell).LengthSquared())
+        .Cast<Vector3I?>()
+        .FirstOrDefault();
+
+    /// <summary>Why FindStation() has nothing.</summary>
+    public string ExplainNoStation(Worker worker, StringName blockKey)
+    {
+        string station = BlockRegistry.GetByKey(blockKey).Name.ToLower();
+        if (ListStations(blockKey).Any(worker.OutOfReach.Contains))
+            return $"Can't get to the {station}";
+        if (ListStations(blockKey).Any())
+            return $"Somebody else is at the {station}";
+        return buildings.FindType(blockKey) is BuildingType type ? $"No valid {type.Name.ToLower()} with a {station}" : $"No {station}";
+    }
+
+    private IEnumerable<Vector3I> ListStations(StringName blockKey) =>
+        buildings.FindType(blockKey) != null ? buildings.ListValid(blockKey) : fixtures.Find(blockKey);
+
+    private bool IsFree(Worker worker, Vector3I target) => !claims.IsTaken(target) && !worker.OutOfReach.Contains(target);
 
     /// <summary>Where to stand to reach a block, the nearest to the origin first.</summary>
     /// <param name="reachSideways">1 is right beside it, never across a corner: there could be a wall between.</param>

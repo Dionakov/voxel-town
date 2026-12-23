@@ -13,6 +13,9 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public Walker Walker => walker;
     public Needs Needs { get; } = new();
     public Load Load { get; } = new(trait.CarryCapacity);
+    public OutOfReach OutOfReach { get; } = new();
+    /// <summary>Errands that couldn't be done since the last one that was: a lot of them means that the villager is stuck.</summary>
+    public int FailuresInARow { get; private set; }
     /// <summary>A name from Jobs.</summary>
     public string Job { get; private set; } = Jobs.None;
     /// <summary>What the villager is doing, or why nothing.</summary>
@@ -68,19 +71,27 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         Status = errand.Description;
         _errand = errand;
         _steps = errand.Steps.GetEnumerator();
-        if (errand.Target is Vector3I target)
+        if (!errand.IsShared)
         {
-            claims.Take(target);
+            claims.Take(errand.Target);
         }
         GoToNextStep();
+    }
+
+    /// <summary>Out of a pit, for example.</summary>
+    public void Rescue(Vector3I cell)
+    {
+        Stop();
+        FailuresInARow = 0;
+        walker.PutAt(cell);
     }
 
     /// <summary>Gives up the errand. What's in the hands stays there.</summary>
     public void Stop()
     {
-        if (_errand?.Target is Vector3I target)
+        if (_errand is { IsShared: false })
         {
-            claims.Release(target);
+            claims.Release(_errand.Target);
         }
         _steps?.Dispose();
         _steps = null;
@@ -92,6 +103,7 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public void Tick(double delta)
     {
         Needs.Tick(delta);
+        OutOfReach.Tick(delta);
         walker.SpeedRatio = Needs.SpeedRatio;
         _secondsToSearch = Math.Max(_secondsToSearch - delta, 0.0);
         switch (CurrentStep?.Tick(this, delta))
@@ -100,10 +112,8 @@ public class Worker(Walker walker, Trait trait, Claims claims)
                 GoToNextStep();
                 break;
             case StepResult.Failed:
-                if (_errand?.Target is Vector3I target)
-                {
-                    claims.AvoidForAWhile(target);
-                }
+                OutOfReach.Add(_errand!.Target);
+                FailuresInARow += 1;
                 Stop();
                 _secondsToSearch = SecondsBetweenSearches;
                 break;
@@ -118,6 +128,7 @@ public class Worker(Walker walker, Trait trait, Claims claims)
             return;
         }
         Revision += 1;
+        FailuresInARow = 0;
         Stop();
     }
 }
