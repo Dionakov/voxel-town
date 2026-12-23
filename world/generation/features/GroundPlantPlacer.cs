@@ -25,9 +25,9 @@ public class GroundPlantPlacer
     public Dictionary<int, int> PlanPlants(ColumnPlan plan)
     {
         Dictionary<int, int> plants = [];
-        for (int index = 0; index < plan.BiomeIds.Length; index++)
+        for (int index = 0; index < plan.Biomes.Length; index++)
         {
-            BiomeDefinition biome = BiomeRegistry.GetBiome(plan.BiomeIds[index]);
+            BiomeDefinition biome = plan.Biomes[index];
             bool isBank = biome.BankPlant != null && !biome.IsFrozen && IsNextToWater(plan, index);
             if (biome.GroundPlants.Count == 0 && !isBank)
                 continue;
@@ -83,7 +83,7 @@ public class GroundPlantPlacer
                 continue;
             Vector2I column = ColumnPlan.ToLocal(index);
             Vector3I spot = new Vector3I(column.X, localY, column.Y);
-            BiomeDefinition biome = BiomeRegistry.GetBiome(plan.BiomeIds[index]);
+            BiomeDefinition biome = plan.Biomes[index];
             int groundId = canvas.GetBlock(spot + Vector3I.Down);
             bool isSurface = groundId == biome.SurfaceBlock.Id;
             bool isShore = plan.Heights[index] <= Terrain.WaterLevel && groundId == biome.ShoreBlock.Id;

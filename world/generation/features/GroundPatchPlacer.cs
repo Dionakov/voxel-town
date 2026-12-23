@@ -24,9 +24,9 @@ public class GroundPatchPlacer
     public Dictionary<int, int> PlanPatches(ColumnPlan plan)
     {
         Dictionary<int, int> patches = [];
-        for (int index = 0; index < plan.BiomeIds.Length; index++)
+        for (int index = 0; index < plan.Biomes.Length; index++)
         {
-            BiomeDefinition biome = BiomeRegistry.GetBiome(plan.BiomeIds[index]);
+            BiomeDefinition biome = plan.Biomes[index];
             if (biome.PatchBlock == null || plan.Heights[index] <= Terrain.WaterLevel)
                 continue;
             Vector2I block = plan.ToBlock(index);

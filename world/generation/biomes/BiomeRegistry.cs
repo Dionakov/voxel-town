@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System;
 using Godot;
 
 namespace VoxelTown;
@@ -11,8 +10,6 @@ public static class BiomeRegistry
     public static string BaseDir { get; set; } = "res://world/generation/biomes/data";
 
     public static List<BiomeDefinition> Biomes { get; set; } = [];
-    /// <summary>Indexed by id: null where no biome has that id.</summary>
-    private static BiomeDefinition[] _biomesById = [];
 
     static BiomeRegistry()
     {
@@ -22,27 +19,22 @@ public static class BiomeRegistry
             .Select(file => GD.Load<BiomeDefinition>(BaseDir + "/" + file)).ToList();
         Biomes.Sort((a, b) => a.Id.CompareTo(b.Id));
 
-        _biomesById = new BiomeDefinition[Biomes[^1].Id + 1];
         foreach (BiomeDefinition biome in Biomes)
         {
-            Debug.Assert(_biomesById[biome.Id] == null, $"Cannot register biome {biome.Name} because id {biome.Id} is already taken");
-            _biomesById[biome.Id] = biome;
+            Debug.Assert(Biomes.Count(other => other.Id == biome.Id) == 1, $"Two biomes have the id {biome.Id}");
         }
     }
 
-    public static BiomeDefinition GetBiome(int id) => _biomesById[id];
-
-    /// <summary>Biome ids by landform * climateCount + climate.</summary>
-    public static int[] BuildGrid(int landformCount, int climateCount)
+    /// <summary>The biomes by landform * climateCount + climate.</summary>
+    public static BiomeDefinition[] BuildGrid(int landformCount, int climateCount)
     {
-        int[] grid = new int[landformCount * climateCount];
-        Array.Fill(grid, -1);
+        BiomeDefinition[] grid = new BiomeDefinition[landformCount * climateCount];
         foreach (BiomeDefinition biome in Biomes)
         {
             foreach (int climate in biome.Climates)
             {
-                Debug.Assert(grid[biome.Landform * climateCount + climate] == -1, $"Biome {biome.Name} claims a taken cell");
-                grid[biome.Landform * climateCount + climate] = biome.Id;
+                Debug.Assert(grid[biome.Landform * climateCount + climate] == null, $"Biome {biome.Name} claims a taken cell");
+                grid[biome.Landform * climateCount + climate] = biome;
             }
         }
         foreach (BiomeDefinition biome in Biomes)
@@ -52,13 +44,13 @@ public static class BiomeRegistry
             for (int climate = 0; climate < climateCount; climate++)
             {
                 int cell = biome.Landform * climateCount + climate;
-                if (grid[cell] == -1)
+                if (grid[cell] == null)
                 {
-                    grid[cell] = biome.Id;
+                    grid[cell] = biome;
                 }
             }
         }
-        Debug.Assert(!grid.Contains(-1), "Each landform needs a biome with no climates, to fill the gaps");
+        Debug.Assert(!grid.Contains(null), "Each landform needs a biome with no climates, to fill the gaps");
         return grid;
     }
 }

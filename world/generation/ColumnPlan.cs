@@ -13,7 +13,7 @@ public class ColumnPlan
     public Vector2I Start { get; set; }
     /// <summary>Index: (x + PadSize) + (z + PadSize) * DataSize, with x and z local to the chunk.</summary>
     public int[] Heights { get; set; } = [];
-    public byte[] BiomeIds { get; set; } = [];
+    public BiomeDefinition[] Biomes { get; set; } = [];
     /// <summary>Every block below this y is stone, nodes aside.</summary>
     public int LowestNonStone { get; set; } = Terrain.MaxSurfaceHeight;
     public int MaxHeight { get; set; }
@@ -36,15 +36,15 @@ public class ColumnPlan
     {
         Start = columnStart;
         Heights = new int[ChunkData.DataSize * ChunkData.DataSize];
-        BiomeIds = new byte[ChunkData.DataSize * ChunkData.DataSize];
+        Biomes = new BiomeDefinition[ChunkData.DataSize * ChunkData.DataSize];
         for (int index = 0; index < Heights.Length; index++)
         {
             Vector2I block = ToBlock(index);
-            Vector2I heightAndBiome = shape.Sample(block.X, block.Y);
-            Heights[index] = heightAndBiome.X;
-            BiomeIds[index] = (byte)heightAndBiome.Y;
-            MaxHeight = Mathf.Max(MaxHeight, heightAndBiome.X);
-            LowestNonStone = Mathf.Min(LowestNonStone, BiomeRegistry.GetBiome(heightAndBiome.Y).GetLowestNonStone(heightAndBiome.X));
+            TerrainShape.Column column = shape.Sample(block.X, block.Y);
+            Heights[index] = column.SurfaceHeight;
+            Biomes[index] = column.Biome;
+            MaxHeight = Mathf.Max(MaxHeight, column.SurfaceHeight);
+            LowestNonStone = Mathf.Min(LowestNonStone, column.Biome.GetLowestNonStone(column.SurfaceHeight));
         }
     }
 

@@ -112,7 +112,7 @@ public class TerrainGenerator
         for (int index = 0; index < plan.Heights.Length; index++)
         {
             int surfaceHeight = plan.Heights[index];
-            BiomeDefinition biome = BiomeRegistry.GetBiome(plan.BiomeIds[index]);
+            BiomeDefinition biome = plan.Biomes[index];
             Vector2I block = plan.ToBlock(index);
             biome.GetColumn(surfaceHeight, chunkStartY, block.X, block.Y).CopyTo(blocks, index * ChunkData.DataSize);
             if (surfaceHeight <= Terrain.WaterLevel)

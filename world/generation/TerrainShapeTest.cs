@@ -31,7 +31,7 @@ public partial class TerrainShapeTest
             for (int sampleIndex = 0; sampleIndex < 5000; sampleIndex++)
             {
                 Vector2I column = new Vector2I(rng.RandiRange(-20000, 20000), rng.RandiRange(-20000, 20000));
-                AssertThat(shape.Sample(column.X, column.Y).X).AppendFailureMessage($"seed {noiseSeed}, column {column}")
+                AssertThat(shape.Sample(column.X, column.Y).SurfaceHeight).AppendFailureMessage($"seed {noiseSeed}, column {column}")
                     .IsBetween(Terrain.MinSurfaceHeight, Terrain.MaxSurfaceHeight);
             }
         }
@@ -40,9 +40,9 @@ public partial class TerrainShapeTest
     [TestCase]
     public void EveryGridCellHasABiome()
     {
-        int[] grid = BiomeRegistry.BuildGrid(Terrain.LandformCount, Terrain.ClimateCount);
+        BiomeDefinition[] grid = BiomeRegistry.BuildGrid(Terrain.LandformCount, Terrain.ClimateCount);
         AssertThat(grid.Length).IsEqual(Terrain.LandformCount * Terrain.ClimateCount);
-        AssertThat(grid.Contains(-1)).IsFalse();
+        AssertThat(grid.Contains(null)).IsFalse();
     }
 
     [TestCase]
