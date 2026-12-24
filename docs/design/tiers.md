@@ -75,8 +75,9 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 
 - A town orders goods, and the town that has the most to spare sends them. Both need a Trade Spot, so the player builds
   that first, as in the first town.
-- **Guess:** the trips are only counted. The design wants villagers to build the road and towns to trade over it, so
-  later a road or rails should make trips faster, and people should carry the goods.
+- Carriers bring the goods: a job that the player gives, so trade costs people and carts. They bring goods back too.
+- **Guess:** nobody sees them between the towns. They leave from the Trade Spot and come back to it after the walk. The
+  design wants towns to trade over a road that villagers built, so later a road should make trips faster.
 - People move for good to a free bed in the other town.
 
 ## 11. A town map
@@ -111,7 +112,7 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 
 ## 15. Later
 
-- People who carry the goods between towns, faster on a road.
+- Carriers who walk on the road between towns, and go faster on it.
 
 ## Left out on purpose
 
