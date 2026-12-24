@@ -1,0 +1,66 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+# A new push to a pull request stops the checks of the push before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GODOT_NAME: Godot_v4.8-stable_mono_linux_x86_64
+
+jobs:
+  tests:
+    name: Style and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Check the style
+        run: make check
+      - uses: actions/cache@v6
+        id: godot
+        with:
+          path: ~/godot
+          key: ${{ env.GODOT_NAME }}
+      - name: Download Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/4.8-stable/$GODOT_NAME.zip"
+          unzip -q godot.zip -d ~/godot
+          rm godot.zip
+      - name: Run the tests
+        run: GODOT_BIN=$(ls ~/godot/$GODOT_NAME/Godot*64) make test
+
+  inspection:
+    name: JetBrains inspection
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      # The same inspections as in Rider. The warnings show up on the changed lines of the pull request.
+      - uses: JetBrains/ReSharper-InspectCode@v2026.3.0
+        id: inspect
+        with:
+          solution: VoxelTown.sln
+          sEverity: WARNING
+          tool-version: 2026.3.2
+      - name: Fail if there is any warning
+        env:
+          REPORT: ${{ steps.inspect.outputs.report-file }}
+        run: |
+          jq -r '.runs[].results[] | "\(.locations[0].physicalLocation | "\(.artifactLocation.uri):\(.region.startLine)") \(.ruleId): \(.message.text)"' "$REPORT"
+          jq -e '[.runs[].results[]] | length == 0' "$REPORT"
