@@ -28,17 +28,11 @@ public partial class Villagers : Node3D
     /// <summary>Whether the world is loaded around at least one villager. If not, nobody moves or works.</summary>
     public bool IsAnybodyThere => _villagers.Any(IsPresent);
     public IEnumerable<Vector3> Positions => ListVisible().Select(villager => villager.Position);
-    /// <summary>
-    /// Changes when a villager is added or removed, gets an order or ends an errand, so that the game knows there is
-    /// something to save. Strolling doesn't change it.
-    /// </summary>
-    public int Revision => _changeCount + _villagers.Sum(villager => villager.Worker.Revision);
     public Claims Claims { get; } = new();
     public Footfall Footfall { get; } = new();
     /// <summary>Finds work for the villagers. Without it, they only stroll.</summary>
     public TownWork? Work { get; set; }
 
-    private int _changeCount;
     /// <summary>The index of the last villager who was given an errand, in the list of villagers whose chunk is loaded.</summary>
     private int _lastAsked;
 
@@ -105,7 +99,6 @@ public partial class Villagers : Node3D
         AddChild(villager);
         villager.ResetPhysicsInterpolation();
         _villagers.Add(villager);
-        _changeCount += 1;
     }
 
     /// <summary>Removes the villager from this town. Returns their state, so that they can be added to another town.</summary>
@@ -117,7 +110,6 @@ public partial class Villagers : Node3D
         VillagerState state = villager.GetState();
         _villagers.Remove(villager);
         villager.QueueFree();
-        _changeCount += 1;
         return state;
     }
 
@@ -134,7 +126,6 @@ public partial class Villagers : Node3D
         {
             villager.SendTo(cell);
         }
-        _changeCount += 1;
     }
 
     public bool OverlapsBlock(Vector3I blockPosition) =>
