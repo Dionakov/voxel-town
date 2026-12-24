@@ -266,6 +266,19 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void WhatSomebodyMadeStaysInTheSave()
+    {
+        _town.Blocks.Set(BenchCell, "carpentry_bench");
+        _town.Give("log", 2);
+        Worker carpenter = _town.AddWorker("Carpenter").Worker;
+        carpenter.AddBuilt();
+        _town.TickUntil(() => _town.CountStock("planks") > 0, maxSeconds: 60.0);
+        WorkerState saved = WorkerState.Import(carpenter.GetState().Export())!;
+        AssertThat(saved.Made!["planks"]).IsEqual(_town.CountStock("planks"));
+        AssertThat(saved.BlocksBuilt).IsEqual(1);
+    }
+
+    [TestCase]
     public void AWoodcutterWaitsForSeedlings()
     {
         _town.Blocks.Set(new Vector3I(10, 1, 10), "oak_seedling");

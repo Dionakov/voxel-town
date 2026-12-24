@@ -13,6 +13,9 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     /// <summary>Why somebody waits when all is well.</summary>
     public const string GoalsReached = "Every stock goal is reached";
 
+    /// <summary>Somebody made, gathered or earned some of an item.</summary>
+    public event Action<Worker, StringName, int>? Made;
+
     private readonly DailyLife _dailyLife = new(buildings);
     private readonly Equipment _equipment = new(goals);
     private readonly Dictionary<string, Func<Worker, TownWork, ErrandChoice>> _specialJobs = [];
@@ -26,6 +29,14 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     /// <summary>A job from Jobs that isn't about stock goals.</summary>
     public void AddSpecialJob(string job, Func<Worker, TownWork, ErrandChoice> findErrand) => _specialJobs[job] = findErrand;
+
+    /// <summary>For the town and for the villager.</summary>
+    public void AddMade(Worker worker, StringName itemId, int count)
+    {
+        production.AddMade(itemId, count);
+        worker.AddMade(itemId, count);
+        Made?.Invoke(worker, itemId, count);
+    }
 
     public bool IsUnlocked(Recipe recipe) => goals.IsRecipeUnlocked(recipe);
 
@@ -144,7 +155,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         foreach (ItemStack stack in stacks.Where(stack => goals.IsWorthKeeping(stack.Item)))
         {
             worker.Load.Add(stack.Item, stack.Count);
-            production.AddMade(stack.Item.Id, stack.Count);
+            AddMade(worker, stack.Item.Id, stack.Count);
         }
     }
 

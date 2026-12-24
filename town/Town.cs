@@ -27,6 +27,7 @@ public class Town
     public StockGoals Goals { get; }
     public ProductionLog Production { get; } = new(TimeOfDay.DefaultDayLengthSeconds);
     public TownHistory History { get; }
+    public Records Records { get; }
     public Workshops Workshops { get; }
     public Crews Crews { get; }
     public Trade Trade { get; }
@@ -70,6 +71,14 @@ public class Town
         work.AddSpecialJob(Jobs.Foreman, Crews.FindRound);
         work.AddSpecialJob(Jobs.Merchant, Sales.FindErrand);
         villagers.Work = work;
+        Records = new Records(villagers);
+        work.Made += (worker, itemId, count) =>
+        {
+            if (items.Find(itemId) is ItemDefinition item && Goals.GetGoal(item) > 0)
+            {
+                Records.OnMade(worker, item, count);
+            }
+        };
         Orders = new Orders(items);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
         Sites.Finished += site =>

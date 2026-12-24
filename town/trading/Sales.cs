@@ -62,7 +62,7 @@ public class Sales(Trade trade, Chests chests, Func<ItemDefinition, int> countSp
         TakeGoods(chest, merchant.Load);
         yield return new GoStep(counter, work.ListCellsAround(counter, merchant.Walker.Cell));
         yield return new WorkStep(counter, SecondsToSell);
-        SellAll(merchant.Load);
+        SellAll(merchant, work);
     }
 
     private void TakeGoods(Chest chest, Load load)
@@ -74,13 +74,13 @@ public class Sales(Trade trade, Chests chests, Func<ItemDefinition, int> countSp
         }
     }
 
-    private void SellAll(Load load)
+    private void SellAll(Worker merchant, TownWork work)
     {
-        foreach ((ItemDefinition item, int count) in load.Counts.ToList())
+        foreach ((ItemDefinition item, int count) in merchant.Load.Counts.ToList())
         {
-            load.Remove(item, count);
+            merchant.Load.Remove(item, count);
             production.AddUsed(item.Id, count);
-            production.AddMade(Purse.CurrencyId, trade.Sell(item, count));
+            work.AddMade(merchant, Purse.CurrencyId, trade.Sell(item, count));
         }
     }
 
