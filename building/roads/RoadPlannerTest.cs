@@ -98,6 +98,45 @@ public class RoadPlannerTest
         AssertThat(ListPaved(Plan(Start, End)!).Where(cell => cell.X is >= 10 and <= 14).All(cell => cell.Z > 5)).IsTrue();
     }
 
+    [TestCase]
+    public void RailsLeadFromChestToChestAndKeepAwayFromOthers()
+    {
+        foreach (Vector3I chest in new[] { new Vector3I(0, 1, 0), new Vector3I(20, 1, 1), new Vector3I(40, 1, 0) })
+        {
+            _blocks.Set(chest, Chests.BlockKey);
+        }
+        _blocks.Fill(new Vector3I(30, 0, -10), new Vector3I(31, 0, 10), RoadKind.Paved.BlockKey);
+        List<Vector3I> rails = ListRails(new Vector3I(0, 1, 0), new Vector3I(40, 1, 0));
+        AssertThat(rails).Contains(new Vector3I(1, 1, 0), new Vector3I(39, 1, 0));
+        AssertThat(rails.All(cell => cell.Y == 1 && (cell - new Vector3I(20, 1, 1)).LengthSquared() > 1)).IsTrue();
+        AssertThat(rails.Zip(rails.Skip(1)).All(pair => (pair.Second - pair.First).LengthSquared() == 1)).IsTrue();
+    }
+
+    [TestCase]
+    public void RailsStartBesideTheMinecart()
+    {
+        Vector3I minecart = new(1, 1, 0);
+        _blocks.Set(minecart, Rails.MinecartKey);
+        AssertThat(ListRails(minecart + Vector3I.Down, End)).Contains(minecart + Vector3I.Right);
+    }
+
+    [TestCase]
+    public void ARoadCrossesPlannedRails()
+    {
+        _blocks.FillNaturally(new Vector3I(12, 1, 0), new Vector3I(12, 1, 0), "tall_grass");
+        IReadOnlyList<ConstructionSite> rails = new RoadPlanner(RoadKind.Railway, _blocks, WalkGrid.Over(_blocks)).Plan(Start, End, [])!;
+        List<Vector3I> road = ListPaved(Plan(new Vector3I(12, 0, 8), new Vector3I(12, 0, -8), [.. rails])!);
+        AssertThat(road.Count).IsBetween(34, 40);
+        AssertThat(road.Any(cell => cell == new Vector3I(12, 0, 0))).IsFalse();
+    }
+
+    private List<Vector3I> ListRails(Vector3I from, Vector3I to) =>
+        new RoadPlanner(RoadKind.Railway, _blocks, WalkGrid.Over(_blocks)).Plan(from, to, [])!
+            .SelectMany(site => site.Cells)
+            .Where(entry => entry.Value.Key == Rails.BlockKey)
+            .Select(entry => entry.Key)
+            .ToList();
+
     private IReadOnlyList<ConstructionSite>? Plan(Vector3I from, Vector3I to, params ConstructionSite[] sites) => _planner.Plan(from, to, sites);
 
     private static List<Vector3I> ListPaved(IEnumerable<ConstructionSite> sites) =>
