@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Stage" format=3]
+
+[ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
+[ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+
+[sub_resource type="Resource" id="Resource_goal0"]
+script = ExtResource("1_goal")
+Text = "Build a sawmill: a closed room with a saw bench and a door"
+Kind = 2
+Target = &"saw"
+
+[sub_resource type="Resource" id="Resource_goal1"]
+script = ExtResource("1_goal")
+Text = "Make 150 planks in a day"
+Kind = 6
+Target = &"planks"
+Count = 150
+
+[sub_resource type="Resource" id="Resource_goal2"]
+script = ExtResource("1_goal")
+Text = "Have 45 villagers in all your towns"
+Kind = 3
+Count = 45
+
+[resource]
+script = ExtResource("2_stage")
+Name = "Sawmill"
+Order = 13
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2")])
+Reward = "Planks are no longer the limit. Homes are."

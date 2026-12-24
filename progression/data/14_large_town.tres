@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Stage" format=3]
+
+[ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
+[ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+
+[sub_resource type="Resource" id="Resource_goal0"]
+script = ExtResource("1_goal")
+Text = "Have 60 villagers in all your towns"
+Kind = 3
+Count = 60
+
+[sub_resource type="Resource" id="Resource_goal1"]
+script = ExtResource("1_goal")
+Text = "Make 150 bread in a day"
+Kind = 6
+Target = &"bread"
+Count = 150
+
+[sub_resource type="Resource" id="Resource_goal2"]
+script = ExtResource("1_goal")
+Text = "Have 400 blocks of paving"
+Kind = 1
+Target = &"paving"
+Count = 400
+
+[resource]
+script = ExtResource("2_stage")
+Name = "A large town"
+Order = 14
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2")])
+Reward = "So many people that you no longer know every name."

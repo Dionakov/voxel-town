@@ -128,6 +128,16 @@ Tick `StartFresh` on the Main node for a new world each time.
    ordered itself. Nobody is seen on the way: the trip only takes the time of the walk.
 4. To move somebody to the other town, right click on them. They need a free bed there, and arrive at once.
 
+## The sawmill and a town of 100
+
+1. After "Towns that trade" you can make a saw bench (6 iron, 10 nails, 10 planks). A closed room with it and a door is a
+   sawmill.
+2. A sawyer gets 6 planks from a log instead of 4. A water wheel 8 blocks or less away makes it 3 times as fast.
+3. The last stages ask for 45, 60 and 100 villagers. Drag rows of homes on the map to keep up.
+
+A tick with 100 villagers took about 2 ms on average in the cloud, and 26 ms at worst. Drawing 100 villagers was not
+checked.
+
 ## Far away
 
 When you are so far that the world around your people isn't loaded (about 500 blocks), they stand still, and the chests
@@ -226,7 +236,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | Roads | 2 blocks wide, about 40,000 cells searched per click, a block up costs as much as 2 blocks around | `building/roads/RoadPlanner.cs` |
 | Rows of a design | at most 30 copies, streets of 2 blocks | `building/designs/DesignRows.cs` |
 | What the map shows | 20 to 240 blocks from top to bottom | `ui/screens/map/MapScreen.cs` |
-| Stage goals | 3, 5, 8, 12, 15, 20, 25, then 35 villagers | `progression/data/` |
+| Stage goals | 3, 5, 8, 12, 15, 20, 25, 35, 45, 60, then 100 villagers | `progression/data/` |
 
 ## Taken from drafts that aren't approved
 
@@ -236,7 +246,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 - **Villager needs:** only food and rest, looked after at 40. Nobody dies or leaves.
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 4 seconds to grind or bake.
 - **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
-  the seven traits, the smithy and all it makes, the water wheel, the cart, the lamp, the
+  the seven traits, the smithy and all it makes, the water wheel, the cart, the sawmill, the lamp, the
   cupboard, the rug, the small groups, the crews and what a foreman does, the rails and minecarts, how a second town starts and what towns send each other, and every goal.
 
 ## Known limits

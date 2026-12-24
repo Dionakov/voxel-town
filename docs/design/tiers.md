@@ -94,7 +94,14 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
   ground is dirt or paving.
 - A road between two far towns is drawn piece by piece, because only the loaded world can be planned.
 
-## 13. Later
+## 13. The sawmill and a large town
+
+- A second use for the water wheel, so that a place beside water is worth more: mill or sawmill, or both.
+- It is another way to make planks, which gives more from each log. The carpenter's way stays.
+- After it, the stages only ask for people, bread and roads. **Guess:** by then the player has all the tools, and growth is
+  the reward.
+
+## 14. Later
 
 - People who carry the goods between towns, faster on a road.
 

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Stage" format=3]
+
+[ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
+[ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+
+[sub_resource type="Resource" id="Resource_goal0"]
+script = ExtResource("1_goal")
+Text = "Have 100 villagers in all your towns"
+Kind = 3
+Count = 100
+
+[resource]
+script = ExtResource("2_stage")
+Name = "A hundred people"
+Order = 15
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0")])
+Reward = "A hundred people live in what you built. This is the last stage for now."
