@@ -6,24 +6,24 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Sends what a town ordered from the town that has the most of it. Both need a Trade Spot. Like distant
-/// towns, the trips are only counted, not shown.
+/// Carriers bring what a town ordered from another town that has it to spare. Both need a Trade Spot. Like
+/// distant towns, the trips are only counted: nobody sees the carriers between the towns.
 /// </summary>
-public class Shipments(Towns towns, ItemCatalog items)
+public class Shipments(Towns towns)
 {
-    public const int MaxCount = 40;
     /// <summary>In blocks per second, in a straight line: as fast as people walk.</summary>
     public const double Speed = WalkerSpeeds.DefaultWalk;
     /// <summary>Of its own stock goal: a town never sends the rest.</summary>
     private const double KeptShare = 0.5;
     private const double SecondsBetweenChecks = 5.0;
+    private const double SecondsToLoad = 2.0;
     private const string TradeCounterKey = "trade_counter";
 
-    private readonly List<Shipment> _shipments = [];
+    private readonly List<Trip> _trips = [];
     private double _secondsToCheck;
 
-    public IReadOnlyList<Shipment> All => _shipments;
-    /// <summary>How many goods arrived since the first shipment.</summary>
+    public IReadOnlyList<Trip> All => _trips;
+    /// <summary>How many goods arrived since the first trip.</summary>
     public int DeliveredCount { get; private set; }
 
     public static Vector3I? FindTradeSpot(Town town) => town.Buildings.ListValid(TradeCounterKey).Cast<Vector3I?>().FirstOrDefault();
@@ -36,63 +36,128 @@ public class Shipments(Towns towns, ItemCatalog items)
     }
 
     public int CountUnderway(Town to, ItemDefinition item) =>
-        _shipments.Where(shipment => shipment.To == to && shipment.Item == item).Sum(shipment => shipment.Count);
+        _trips.Where(trip => trip.End == to).Sum(trip => trip.Carrier.Load.CountOf(item));
+
+    /// <summary>What a carrier does: loads at the Trade Spot, and leaves.</summary>
+    public ErrandChoice FindErrand(Town home, Worker carrier, TownWork work)
+    {
+        if (FindTradeSpot(home) is not Vector3I counter)
+            return ErrandChoice.None("Needs a Trade Spot to leave from");
+        return FindDestination(home) is Town destination
+            ? new Errand($"Loading goods for the {destination.Name.ToLower()}", counter, LoadAndLeave(home, carrier, counter, work), IsShared: true)
+            : ErrandChoice.None("No other town has ordered what this one can spare");
+    }
+
+    private IEnumerable<Step> LoadAndLeave(Town home, Worker carrier, Vector3I counter, TownWork work)
+    {
+        yield return new GoStep(counter, work.ListCellsAround(counter, carrier.Walker.Cell));
+        yield return new WorkStep(counter, SecondsToLoad);
+        Leave(home, carrier);
+    }
+
+    private void Leave(Town home, Worker carrier)
+    {
+        if (FindDestination(home) is not Town destination || FindTradeSpot(home) is not Vector3I start || FindTradeSpot(destination) is not Vector3I end)
+            return;
+        LoadOrders(home, destination, carrier.Load);
+        carrier.Leave();
+        _trips.Add(new Trip(carrier, home, destination, start.DistanceTo(end) / Speed));
+    }
+
+    /// <summary>The town that lacks the most of what this one can spare. Null if there's none.</summary>
+    private Town? FindDestination(Town home) => towns.All
+        .Where(town => town != home && FindTradeSpot(town) != null)
+        .Select(town => (Town: town, Count: town.Orders.All.Keys.Sum(item => CountToSend(home, town, item))))
+        .Where(candidate => candidate.Count > 0)
+        .OrderByDescending(candidate => candidate.Count)
+        .FirstOrDefault().Town;
+
+    private int CountToSend(Town from, Town to, ItemDefinition item) =>
+        Math.Clamp(to.Orders.Get(item) - to.Chests.CountOf(item) - CountUnderway(to, item), 0, CountSpare(from, item));
+
+    private void LoadOrders(Town from, Town to, Load load)
+    {
+        foreach (ItemDefinition item in to.Orders.All.Keys)
+        {
+            load.Add(item, from.Chests.Take(item, Math.Min(CountToSend(from, to, item), load.FreeSpace)));
+        }
+    }
 
     public void Tick(double delta)
     {
-        foreach (Shipment shipment in _shipments)
+        foreach (Trip trip in _trips)
         {
-            DeliveredCount += shipment.Tick(delta);
+            trip.Tick(delta);
         }
-        _shipments.RemoveAll(shipment => shipment.Count == 0);
+        foreach (Trip trip in _trips.Where(trip => trip.HasArrived).ToList())
+        {
+            Arrive(trip);
+        }
         _secondsToCheck -= delta;
         if (_secondsToCheck <= 0.0)
         {
             _secondsToCheck = SecondsBetweenChecks;
-            SendOrders();
+            LeaveUnseen();
         }
     }
 
-    private void SendOrders()
+    private void Arrive(Trip trip)
     {
-        if (towns.All.Count < 2)
-            return;
-        foreach (Town town in towns.All)
+        Load load = trip.Carrier.Load;
+        DeliveredCount += trip.End.Chests.Unload(load);
+        if (trip.IsReturning)
         {
-            // One trip at a time for each kind of goods.
-            foreach ((ItemDefinition item, int wanted) in town.Orders.All.Where(order => CountUnderway(town, order.Key) == 0))
+            // What doesn't fit stays with them, as after any other work.
+            _trips.Remove(trip);
+            trip.Carrier.ComeBack();
+        }
+        else if (load.IsEmpty)
+        {
+            LoadOrders(trip.Destination, trip.Home, load);
+            trip.TurnBack();
+        }
+    }
+
+    /// <summary>From the towns that are too far from the player for people to walk around.</summary>
+    private void LeaveUnseen()
+    {
+        foreach (Town town in towns.All.Where(town => !town.Villagers.IsAnybodyThere))
+        {
+            foreach (Worker carrier in ListCarriers(town).Where(carrier => !carrier.IsAway && carrier.Load.IsEmpty))
             {
-                Send(town, item, Math.Min(wanted - town.Chests.CountOf(item), MaxCount));
+                carrier.Stop();
+                Leave(town, carrier);
             }
         }
     }
 
-    private void Send(Town to, ItemDefinition item, int count)
-    {
-        if (count <= 0 || FindTradeSpot(to) is not Vector3I end)
-            return;
-        Town? from = towns.All
-            .Where(town => town != to && CountSpare(town, item) > 0 && FindTradeSpot(town) != null)
-            .MaxBy(town => CountSpare(town, item));
-        if (from == null)
-            return;
-        int sent = from.Chests.Take(item, Math.Min(count, CountSpare(from, item)));
-        _shipments.Add(new Shipment(to, item, sent, end.DistanceTo(FindTradeSpot(from)!.Value) / Speed));
-    }
+    public static IEnumerable<Worker> ListCarriers(Town town) =>
+        town.Villagers.All.Select(villager => villager.Worker).Where(worker => worker.Job == Jobs.Carrier);
 
-    public ShipmentsState GetState() => new(DeliveredCount, _shipments
-        .Select(shipment => new ShipmentState(IndexOf(shipment.To), new SavedStack(shipment.Item.Id, shipment.Count), shipment.SecondsLeft))
-        .ToList());
+    public ShipmentsState GetState() => new(DeliveredCount, _trips.Select(GetState).ToList());
 
-    /// <summary>Call once every town is back.</summary>
+    private TripState GetState(Trip trip) => new(
+        IndexOf(trip.Home),
+        IndexOf(trip.Destination),
+        trip.Home.Villagers.All.Index().First(entry => entry.Item.Worker == trip.Carrier).Index,
+        trip.SecondsEachWay,
+        trip.SecondsLeft,
+        trip.IsReturning);
+
+    /// <summary>Call once every town and its villagers are back.</summary>
     public void Restore(ShipmentsState state)
     {
         DeliveredCount = state.DeliveredCount;
-        foreach (ShipmentState saved in state.Shipments)
+        foreach (TripState saved in state.Trips)
         {
-            if (towns.All.ElementAtOrDefault(saved.ToTown) is Town to && items.Find(saved.Goods.ItemId) is ItemDefinition item)
+            if (towns.All.ElementAtOrDefault(saved.HomeIndex) is Town home
+                && towns.All.ElementAtOrDefault(saved.DestinationIndex) is Town destination
+                && home.Villagers.All.ElementAtOrDefault(saved.CarrierIndex) is Villager villager)
             {
-                _shipments.Add(new Shipment(to, item, saved.Goods.Count, saved.SecondsLeft));
+                Trip trip = new(villager.Worker, home, destination, saved.SecondsEachWay);
+                trip.Continue(saved.SecondsLeft, saved.IsReturning);
+                villager.Worker.Leave();
+                _trips.Add(trip);
             }
         }
     }

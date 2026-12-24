@@ -84,7 +84,7 @@ public partial class VillagerScreen : PanelScreen
         {
             bool hasRoom = destination.Recruiter.FindFreeBed() != null;
             Button move = Widgets.Button(hasRoom ? $"Move to the {destination.Name.ToLower()}" : $"No free bed in the {destination.Name.ToLower()}", () => Move(villager, destination));
-            move.Disabled = !hasRoom;
+            move.Disabled = !hasRoom || villager.Worker.IsAway;
             _moves.AddChild(move);
         }
     }

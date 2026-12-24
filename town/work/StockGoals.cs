@@ -23,11 +23,15 @@ public class StockGoals
 
     /// <summary>Nobody makes what the player can't make yet.</summary>
     public Func<Recipe, bool> IsRecipeUnlocked { get; set; } = recipe => recipe.Improves == null;
+    /// <summary>Whether there are towns to bring goods to.</summary>
+    public Func<bool> HasNeighbours { get; set; } = () => false;
     /// <summary>The tasks whose goal the player chooses.</summary>
     public IReadOnlyList<WorkTask> Tasks => _allTasks.Where(task => !task.IsOnlyForSites && task.IsUnlocked(IsRecipeUnlocked)).ToList();
     /// <summary>What the player can choose for a villager: the special jobs, then the trades in the order of their tasks.</summary>
     public IReadOnlyList<string> Jobs =>
-        [VoxelTown.Jobs.None, VoxelTown.Jobs.Any, VoxelTown.Jobs.Builder, .. Tasks.Select(task => task.Job).Distinct()];
+        [VoxelTown.Jobs.None, VoxelTown.Jobs.Any, VoxelTown.Jobs.Builder, .. ListCarriers(), .. Tasks.Select(task => task.Job).Distinct()];
+
+    private IEnumerable<string> ListCarriers() => HasNeighbours() ? [VoxelTown.Jobs.Carrier] : [];
 
     public StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog items, Func<int> countVillagers)
     {

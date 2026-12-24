@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
-Text = "Bring 100 goods from one town to another, in the Orders tab"
+Text = "Bring 100 goods from one town to another: order them in the Orders tab, and make somebody a Carrier"
 Kind = 14
 Count = 100
 

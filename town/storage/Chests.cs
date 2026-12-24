@@ -49,6 +49,19 @@ public class Chests
         return added;
     }
 
+    /// <summary>Into any of them. What doesn't fit stays in the load. Returns how many did.</summary>
+    public int Unload(Load load)
+    {
+        int unloaded = 0;
+        foreach ((ItemDefinition item, int count) in load.Counts.ToList())
+        {
+            int added = Add(item, count);
+            load.Remove(item, added);
+            unloaded += added;
+        }
+        return unloaded;
+    }
+
     /// <summary>Out of any of them. Returns how many there were to take, up to count.</summary>
     public int Take(ItemDefinition item, int count)
     {

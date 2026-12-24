@@ -14,6 +14,7 @@ public partial class WorkTab : VBoxContainer
     private static readonly Dictionary<string, string> SpecialJobs = new()
     {
         [Jobs.Builder] = "Builds the designs you place",
+        [Jobs.Carrier] = "Brings what other towns ordered. A cart helps a lot",
         [Jobs.Any] = "Does whatever the town needs most",
     };
 
@@ -25,6 +26,7 @@ public partial class WorkTab : VBoxContainer
     private readonly VBoxContainer[] _columns = Enumerable.Range(0, Columns).Select(_ => new VBoxContainer().Row().Expand()).ToArray();
     private IReadOnlyList<JobCard> _cards = [];
     private IReadOnlyList<WorkTask> _shownTasks = [];
+    private IReadOnlyList<string> _shownJobs = [];
 
     public WorkTab(StockGoals goals, ProductionLog production, Workforce workforce, ItemCatalog items)
     {
@@ -41,7 +43,7 @@ public partial class WorkTab : VBoxContainer
     public void Refresh()
     {
         // New goods and jobs appear when the town grows.
-        if (_cards.Count == 0 || !_shownTasks.SequenceEqual(_goals.Tasks))
+        if (_cards.Count == 0 || !_shownTasks.SequenceEqual(_goals.Tasks) || !_shownJobs.SequenceEqual(_goals.Jobs))
         {
             MakeCards();
         }
@@ -59,7 +61,8 @@ public partial class WorkTab : VBoxContainer
     private void MakeCards()
     {
         _shownTasks = _goals.Tasks.ToList();
-        _cards = _goals.Jobs.Where(job => job != Jobs.None).Select(CreateCard).ToList();
+        _shownJobs = _goals.Jobs;
+        _cards = _shownJobs.Where(job => job != Jobs.None).Select(CreateCard).ToList();
         foreach (VBoxContainer column in _columns)
         {
             column.Clear();

@@ -29,9 +29,9 @@ public class Founder(Towns towns, WalkGrid grid)
         return grid.FindCellBeside(flag) == null ? "There is no room to stand beside the flag" : null;
     }
 
-    /// <summary>The ones who would go: those who came last, but no foreman.</summary>
+    /// <summary>The ones who would go: those who came last, but no foreman and nobody who is away.</summary>
     public IReadOnlyList<Villager> ListPioneers() => FindLargestTown().Villagers.All
-        .Where(villager => villager.Worker.Job != Jobs.Foreman)
+        .Where(villager => villager.Worker.Job != Jobs.Foreman && !villager.Worker.IsAway)
         .TakeLast(PioneerCount)
         .ToList();
 

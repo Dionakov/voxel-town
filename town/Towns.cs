@@ -32,10 +32,17 @@ public class Towns
     {
         Fixtures = new Fixtures(edits, blocks.GetBlock);
         Rails = new Rails(Fixtures, position => FindAt(position).Chests.Find(position));
-        Shipments = new Shipments(this, items);
+        Shipments = new Shipments(this);
         _createVillagers = createVillagers;
         _country = new Country(blocks, grid, cell => isPlayerAt(cell) || IsAnybodyAt(cell), Rails, Purse, items, traits, peopleMaker);
         _towns.Add(new Town(_country, Fixtures.CreatePart(position => !IsAroundFlag(position)), createVillagers(), GetNextName()));
+        ForEach(OpenToTrade);
+    }
+
+    private void OpenToTrade(Town town)
+    {
+        town.Goals.HasNeighbours = () => _towns.Count > 1;
+        town.Villagers.Work!.FindTrip = (worker, work) => Shipments.FindErrand(town, worker, work);
     }
 
     /// <summary>The town that this place belongs to.</summary>
@@ -103,10 +110,10 @@ public class Towns
         .OfType<Villager>()
         .MinBy(villager => villager.Position.DistanceSquaredTo(start));
 
-    /// <summary>To a free bed of another town. Returns false, and changes nothing, when there's none.</summary>
+    /// <summary>To a free bed of another town. Returns false, and changes nothing, when there's none or while the villager is away.</summary>
     public bool Move(Villager villager, Town destination)
     {
-        if (destination.Recruiter.FindFreeBed() is not Vector3I bed || _country.Grid.FindCellBeside(bed) is not Vector3I cell)
+        if (villager.Worker.IsAway || destination.Recruiter.FindFreeBed() is not Vector3I bed || _country.Grid.FindCellBeside(bed) is not Vector3I cell)
             return false;
         destination.TakeIn(FindTownOf(villager).Villagers.Remove(villager), cell, bed);
         return true;

@@ -8,6 +8,8 @@ public static class Jobs
     public const string Any = "Helps everywhere";
     /// <summary>Works on the construction sites.</summary>
     public const string Builder = "Builder";
+    /// <summary>Brings goods to other towns: see Shipments.</summary>
+    public const string Carrier = "Carrier";
     /// <summary>Leads a crew: see Crews.</summary>
     public const string Foreman = "Foreman";
 }
