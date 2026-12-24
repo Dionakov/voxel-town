@@ -296,9 +296,13 @@ public class TownWorkTest
         {
             _town.Town.Goals.SetGoal(task, 0);
         }
+        WorkTask mining = _town.Town.Goals.Tasks.Single(task => task.Id == "iron_ore");
         _town.Give("coal", 10);
         Worker smith = _town.AddWorker("Smith").Worker;
         _town.TickFor(seconds: 1.0);
+        AssertThat(smith.Status).IsEqual("No iron ore (stock goal 0) in the chests");
+        _town.Town.Goals.SetGoal(mining, 10);
+        _town.TickFor(seconds: 3.0);
         AssertThat(smith.Status).IsEqual("No iron ore in the chests");
         _town.Give("iron_ore", 1);
         _town.TickFor(seconds: 3.0);

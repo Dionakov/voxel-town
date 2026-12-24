@@ -29,18 +29,21 @@ public partial class CraftTask : WorkTask
             if (CountBatches(recipe, work.Items, item => work.CountInReach(worker, item)) > 0)
                 return new Errand($"Making {Name.ToLower()}", station, Craft(worker, work, recipe, station));
         }
-        return ErrandChoice.None(ExplainShortage(known.FirstOrDefault() ?? Recipes[0], work.Items, item => work.CountInReach(worker, item)));
+        return ErrandChoice.None(ExplainShortage(known.FirstOrDefault() ?? Recipes[0], work, item => work.CountInReach(worker, item)));
     }
 
     /// <summary>Names only what is missing for that recipe, so that the player knows what to look into.</summary>
-    private static string ExplainShortage(Recipe recipe, ItemCatalog items, Func<ItemDefinition, int> countOf)
+    private static string ExplainShortage(Recipe recipe, TownWork work, Func<ItemDefinition, int> countOf)
     {
         List<ItemDefinition> missing = recipe.Ingredients
-            .Where(ingredient => countOf(items.Get(ingredient.ItemId)) < ingredient.Count)
-            .Select(ingredient => items.Get(ingredient.ItemId))
+            .Where(ingredient => countOf(work.Items.Get(ingredient.ItemId)) < ingredient.Count)
+            .Select(ingredient => work.Items.Get(ingredient.ItemId))
             .ToList();
         string amount = missing.All(item => countOf(item) == 0) ? "No" : "Not enough";
-        return $"{amount} {string.Join(" and ", missing.Select(item => item.DisplayName.ToLower()))} in the chests";
+        return $"{amount} {string.Join(" and ", missing.Select(NameMissing))} in the chests";
+
+        // The most common reason is that the player never asked for it.
+        string NameMissing(ItemDefinition item) => work.HasEmptyGoal(item) ? $"{item.DisplayName.ToLower()} (stock goal 0)" : item.DisplayName.ToLower();
     }
 
     private IEnumerable<Step> Craft(Worker worker, TownWork work, Recipe recipe, Vector3I station)

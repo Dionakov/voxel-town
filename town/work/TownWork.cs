@@ -40,6 +40,9 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 
     public bool IsUnlocked(Recipe recipe) => goals.IsRecipeUnlocked(recipe);
 
+    /// <inheritdoc cref="StockGoals.HasEmptyGoal"/>
+    public bool HasEmptyGoal(ItemDefinition item) => goals.HasEmptyGoal(item);
+
     public ErrandChoice FindErrand(Worker worker, Vector3I? bed)
     {
         _equipment.GiveUpUseless(worker);
