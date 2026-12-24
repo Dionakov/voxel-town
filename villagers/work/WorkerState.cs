@@ -5,7 +5,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>What a save keeps about a villager's work. The errand isn't kept: the villager looks for another one.</summary>
-public sealed record WorkerState(string Job, double Food, double Rest, IReadOnlyList<SavedStack> Load, string? ToolId = null, string? CartId = null, string? CrewId = null)
+public sealed record WorkerState(string Job, double Food, double Rest, IReadOnlyList<SavedStack> Load, string? ToolId = null, string? CartId = null, string? CrewId = null, IReadOnlyDictionary<StringName, int>? Made = null, int BlocksBuilt = 0)
 {
     public Godot.Collections.Dictionary Export() => new()
     {
@@ -16,6 +16,8 @@ public sealed record WorkerState(string Job, double Food, double Rest, IReadOnly
         ["tool"] = ToolId ?? "",
         ["cart"] = CartId ?? "",
         ["crew"] = CrewId ?? "",
+        ["made"] = SavedCounts.Export(Made ?? new Dictionary<StringName, int>()),
+        ["built"] = BlocksBuilt,
     };
 
     /// <summary>Null in saves from before villagers worked.</summary>
@@ -31,7 +33,9 @@ public sealed record WorkerState(string Job, double Food, double Rest, IReadOnly
             worker.GetValueOrDefault("load", new Godot.Collections.Array()).Select(SavedStack.Import).OfType<SavedStack>().ToList(),
             ReadId("tool"),
             ReadId("cart"),
-            ReadId("crew"));
+            ReadId("crew"),
+            SavedCounts.Import(worker.GetValueOrDefault("made")),
+            worker.GetValueOrDefault("built", 0));
 
         string? ReadId(string key) => worker.GetValueOrDefault(key, "") is { Length: > 0 } id ? id : null;
     }

@@ -46,12 +46,18 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     /// <summary>Counts the errands that ended.</summary>
     public int Revision { get; private set; }
 
+    /// <summary>All that they made, gathered or earned since they came, by the id of the items.</summary>
+    public IReadOnlyDictionary<StringName, int> Made => _made;
+    /// <summary>Since they came.</summary>
+    public int BlocksBuilt { get; private set; }
+
+    private readonly Dictionary<StringName, int> _made = [];
     private Errand? _errand;
     private IEnumerator<Step>? _steps;
     private double _secondsToSearch;
 
     public WorkerState GetState() =>
-        new(Job, Needs.Food, Needs.Rest, Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList(), Tool?.Id, Cart?.Id, CrewId);
+        new(Job, Needs.Food, Needs.Rest, Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList(), Tool?.Id, Cart?.Id, CrewId, _made.ToDictionary(), BlocksBuilt);
 
     public void Restore(WorkerState state, ItemCatalog items)
     {
@@ -60,6 +66,11 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         Needs.Restore(state.Food, state.Rest);
         Tool = state.ToolId is string toolId ? items.Find(toolId) : null;
         SetCart(state.CartId is string cartId ? items.Find(cartId) : null);
+        BlocksBuilt = state.BlocksBuilt;
+        foreach ((StringName itemId, int count) in state.Made ?? new Dictionary<StringName, int>())
+        {
+            AddMade(itemId, count);
+        }
         foreach (SavedStack stack in state.Load)
         {
             if (items.Find(stack.ItemId) is ItemDefinition item)
@@ -68,6 +79,10 @@ public class Worker(Walker walker, Trait trait, Claims claims)
             }
         }
     }
+
+    public void AddMade(StringName itemId, int count) => _made[itemId] = _made.GetValueOrDefault(itemId) + count;
+
+    public void AddBuilt() => BlocksBuilt += 1;
 
     /// <summary>The tool they had goes into their hands, to be put in a chest.</summary>
     /// <param name="tool">Null to have none.</param>

@@ -68,7 +68,7 @@ public partial class CraftTask : WorkTask
                 work.Production.AddUsed(ingredient.ItemId, ingredient.Count);
             }
             worker.Load.Add(work.Items.Get(recipe.OutputItemId), recipe.OutputCount);
-            work.Production.AddMade(recipe.OutputItemId, recipe.OutputCount);
+            work.AddMade(worker, recipe.OutputItemId, recipe.OutputCount);
         }
     }
 

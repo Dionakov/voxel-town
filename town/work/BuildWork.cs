@@ -177,6 +177,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
             {
                 worker.Load.Remove(GetItem(site, cell), 1);
                 work.Production.AddUsed(GetItem(site, cell).Id, 1);
+                worker.AddBuilt();
                 Place(site.Find(cell)!, cell);
             }
         }
