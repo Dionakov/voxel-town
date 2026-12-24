@@ -146,11 +146,13 @@ When you are so far that the world around your people isn't loaded (about 500 bl
 change instead as in the last day that they worked: up to each stock goal, and never below zero. On your way back, a
 message says what changed.
 
-## Small groups
+## Groups who want to live here
 
 1. Have 8 villagers (V adds one), a Trade Spot, at least 2 free beds in homes, and 3 meals in the chests for each person.
 2. Within 10 minutes, a message says that a group wants to live here. The corner of the screen keeps saying so.
 3. Right click on the trade counter to welcome them or send them away. They come for free, but you don't choose who.
+
+A group has up to 4 people in a small town. A town of 60 or more can get 12 at once, if it has the beds and the food.
 
 ## What to look at
 
@@ -224,7 +226,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | Items in a cart | 16 more | `CartCapacity` in `items/data/hand_cart.tres` |
 | Rest after a night in a comfortable home | 150 instead of 100 | `villagers/work/Needs.cs` |
 | Light of a lamp | 7 blocks around | `blocks/fixtures/Lamps.cs` |
-| Small groups | Every 10 minutes, 2 to 4 people, from 8 villagers, with 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
+| Groups | Every 10 minutes, 2 to 4 people, or up to a fifth of the town and 12 at most, from 8 villagers, with 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
 | Goods for one iron | 2 iron ore, 1 coal | `crafting/data/iron.tres` |
 | Crews | From 8 villagers | `VillagersNeeded` in `town/crews/Crews.cs` |
 | Jobs of each crew | Food; wood and building; mining and metal | `town/crews/data/` |
