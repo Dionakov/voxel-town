@@ -122,6 +122,16 @@ public class RoadPlannerTest
     }
 
     [TestCase]
+    public void ItLeadsToAHouseThatIsClicked()
+    {
+        Vector3I bed = new(30, 1, 0);
+        _blocks.BuildHome(bed);
+        AssertThat(ListPaved(Plan(Start, bed)!).Max(cell => cell.X)).IsBetween(25, 30);
+        Vector3I roof = Enumerable.Range(1, 8).Select(height => bed + height * Vector3I.Up).Last(cell => _blocks.GetKey(cell) != "air");
+        AssertThat(ListPaved(Plan(Start, roof)!).Max(cell => cell.X)).IsBetween(25, 30);
+    }
+
+    [TestCase]
     public void FieldsAreLeftAlone()
     {
         _blocks.Fill(new Vector3I(10, 1, -10), new Vector3I(14, 1, 5), "oak_seedling");
