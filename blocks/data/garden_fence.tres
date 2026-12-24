@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="3_box"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"garden_fence"
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("3_box")
+From = Vector3(6, 0, 6)
+To = Vector3(10, 14, 10)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box1"]
+script = ExtResource("3_box")
+From = Vector3(5.5, 14, 5.5)
+To = Vector3(10.5, 15, 10.5)
+TextureLayer = 9
+
+[sub_resource type="Resource" id="Resource_box2"]
+script = ExtResource("3_box")
+From = Vector3(7.3, 4, 0)
+To = Vector3(8.7, 6, 6)
+TextureLayer = 9
+Part = 1
+
+[sub_resource type="Resource" id="Resource_box3"]
+script = ExtResource("3_box")
+From = Vector3(7.3, 9, 0)
+To = Vector3(8.7, 11, 6)
+TextureLayer = 9
+Part = 1
+
+[sub_resource type="Resource" id="Resource_box4"]
+script = ExtResource("3_box")
+From = Vector3(6.6, 1, 0.7)
+To = Vector3(9.4, 12, 2.5)
+TextureLayer = 104
+Part = 1
+
+[sub_resource type="Resource" id="Resource_box5"]
+script = ExtResource("3_box")
+From = Vector3(7.2, 12, 1.1)
+To = Vector3(8.8, 13, 2.0999999999999996)
+TextureLayer = 104
+Part = 1
+
+[sub_resource type="Resource" id="Resource_box6"]
+script = ExtResource("3_box")
+From = Vector3(6.6, 1, 3.7)
+To = Vector3(9.4, 12, 5.5)
+TextureLayer = 104
+Part = 1
+
+[sub_resource type="Resource" id="Resource_box7"]
+script = ExtResource("3_box")
+From = Vector3(7.2, 12, 4.1000000000000005)
+To = Vector3(8.8, 13, 5.1)
+TextureLayer = 104
+Part = 1
+
+[resource]
+script = ExtResource("2_block")
+Name = "Garden fence"
+IsSolid = true
+Hardness = 1.0
+FaceTextureLayers = Dictionary[int, int]({
+0: 9,
+1: 9,
+2: 9,
+3: 9,
+4: 9,
+5: 9
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 3
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3"), SubResource("Resource_box4"), SubResource("Resource_box5"), SubResource("Resource_box6"), SubResource("Resource_box7")])
+JoinsWalls = true
+ToolKind = 2
