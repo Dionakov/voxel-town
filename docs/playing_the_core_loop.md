@@ -195,6 +195,8 @@ A group has up to 4 people in a small town. A town of 60 or more can get 12 at o
    corner of the screen shows the way. So the first chest you find leads to all the others.
 4. There are seven plans. No stage needs them.
 
+The same corner shows the way back: an arrow to each town, and one to the nearest chest that you left far from all of them.
+
 ## What to look at
 
 - **Designs.** Is the see-through copy easy to place? Do you miss a name, or moving a building?
@@ -287,7 +289,8 @@ No stage goal or price was changed after these games.
 | Recent time of a job | the last 5 minutes count most; a line from 50% on the way or waiting | `villagers/work/TimeUse.cs`, `ui/screens/town/JobCard.cs` |
 | What pioneers bring | 40 bread, 20 wheat seeds, 200 planks, furniture for 4 homes, at most what their town can spare | `town/founding/data/` |
 | An old chest | 2 kinds of goods, 100 to 300 Toxels | `exploring/data/` and `exploring/OldChests.cs` |
-| Old maps | They lead up to about 600 blocks away, and the arrow shows from 48 blocks from your chests | `world/generation/TerrainGenerator.cs`, `Main.cs` |
+| Old maps | They lead up to about 600 blocks away, and the arrow shows from 48 blocks from your chests | `world/generation/TerrainGenerator.cs`, `exploring/WaysHome.cs` |
+| Arrows home | From 48 blocks from your chests. A chest 100 blocks from every town counts as a place of its own | `exploring/WaysHome.cs` |
 | Better recipes | 25 to 50% more from the same goods | the recipes with `Improves` in `crafting/data/` |
 | Stage goals | 3, 5, 8, 12, 15, 20, 25, 35, 45, 60, then 100 villagers | `progression/data/` |
 
