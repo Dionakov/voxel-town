@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="3_box"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"wall_banner"
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("3_box")
+From = Vector3(1, 14.6, 14)
+To = Vector3(15, 15.8, 15.4)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box1"]
+script = ExtResource("3_box")
+From = Vector3(2.5, 3, 14.6)
+To = Vector3(13.5, 14.6, 15.4)
+TextureLayer = 88
+
+[sub_resource type="Resource" id="Resource_box2"]
+script = ExtResource("3_box")
+From = Vector3(2.5, 0.8, 14.6)
+To = Vector3(5.5, 3, 15.4)
+TextureLayer = 88
+
+[sub_resource type="Resource" id="Resource_box3"]
+script = ExtResource("3_box")
+From = Vector3(10.5, 0.8, 14.6)
+To = Vector3(13.5, 3, 15.4)
+TextureLayer = 88
+
+[sub_resource type="Resource" id="Resource_box4"]
+script = ExtResource("3_box")
+From = Vector3(3.5, 3, 14.3)
+To = Vector3(4.3, 14.6, 14.6)
+TextureLayer = 61
+
+[sub_resource type="Resource" id="Resource_box5"]
+script = ExtResource("3_box")
+From = Vector3(11.7, 3, 14.3)
+To = Vector3(12.5, 14.6, 14.6)
+TextureLayer = 61
+
+[sub_resource type="Resource" id="Resource_box6"]
+script = ExtResource("3_box")
+From = Vector3(6.4, 6.4, 14.3)
+To = Vector3(9.6, 11.4, 14.6)
+TextureLayer = 94
+
+[sub_resource type="Resource" id="Resource_box7"]
+script = ExtResource("3_box")
+From = Vector3(5.4, 7.4, 14.2)
+To = Vector3(10.6, 10.4, 14.6)
+TextureLayer = 94
+
+[resource]
+script = ExtResource("2_block")
+Name = "Wall banner"
+Hardness = 0.5
+FaceTextureLayers = Dictionary[int, int]({
+0: 88,
+1: 88,
+2: 88,
+3: 88,
+4: 88,
+5: 88
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 3
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3"), SubResource("Resource_box4"), SubResource("Resource_box5"), SubResource("Resource_box6"), SubResource("Resource_box7")])
+Facing = 1
+IsFixture = true
