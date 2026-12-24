@@ -31,7 +31,7 @@ public class UseScreens
         _items = items;
         towns.ForEach(town =>
         {
-            TownScreens townScreens = new(screens, town, towns, inventory, getPlayerPosition, () => towns.FindAt(WorldCoords.WorldToBlock(getPlayerPosition())) == town, items);
+            TownScreens townScreens = new(screens, town, towns, inventory, getPlayerPosition, () => towns.FindAt(WorldCoords.WorldToBlock(getPlayerPosition())) == town, progression, items);
             townScreens.Said += text => Said?.Invoke(text);
             townScreens.MoveAsked += building => MoveAsked?.Invoke(building);
             _townScreens[town] = townScreens;

@@ -40,6 +40,16 @@ public class ProgressionTest
     }
 
     [TestCase]
+    public void TheNextStagesFollowTheCurrentOne()
+    {
+        AssertThat(_progression.FinishedStages.Count).IsEqual(0);
+        AssertThat(_progression.NextStages.Single().Name).IsEqual("Second");
+        _progression.FinishStage();
+        AssertThat(_progression.FinishedStages.Single().Name).IsEqual("First");
+        AssertThat(_progression.NextStages.Count).IsEqual(0);
+    }
+
+    [TestCase]
     public void NothingIsLeftAfterTheLastStage()
     {
         _villagers = 9;
