@@ -71,6 +71,9 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - **Guess:** 200 blocks from homes, and 128 blocks of land around the flag. The first town has all the other land, so
   an outpost can become a town: what is around the flag goes to the new town.
 
+- Pioneers bring supplies, so that a new town starts faster than the first one. What they bring depends on the old town, so
+  preparing pays off. **Guess:** furniture for four homes and a Trade Spot, bread, planks and cut stone.
+
 ## 10. Towns that trade
 
 - A town orders goods, and the town that has the most to spare sends them. Both need a Trade Spot, so the player builds

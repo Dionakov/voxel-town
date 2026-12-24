@@ -88,9 +88,18 @@ public class UseScreens
         string pioneers = string.Join(", ", _founder.ListPioneers().Select(villager => villager.Person.Name));
         _askScreen.Ask(
             "Found a new town here?",
-            $"{pioneers} will leave their homes and come here now, with their tools. They keep their jobs.\n\nEach town has its own chests, buildings and jobs. You share the money and the recipes. The new town goes {Town.Radius} blocks around the flag, which stays here.",
+            $"{pioneers} will leave their homes and come here now, with their tools. They keep their jobs.\n\n{DescribeSupplies()}\n\nEach town has its own chests, buildings and jobs. You share the money and the recipes. The new town goes {Town.Radius} blocks around the flag, which stays here.",
             "Found the town",
             () => Found(flag));
+    }
+
+    private string DescribeSupplies()
+    {
+        ILookup<bool, (ItemDefinition Item, int Count)> supplies = _founder.ListSupplies().ToLookup(supply => supply.Count > 0);
+        string brought = string.Join(", ", supplies[true].Select(supply => $"{supply.Item.DisplayName.ToLower()} ×{supply.Count}"));
+        string missing = string.Join(", ", supplies[false].Select(supply => supply.Item.DisplayName.ToLower()));
+        return (brought == "" ? "They bring nothing." : $"They bring a chest with {brought}.")
+            + (missing == "" ? "" : $" Their town can't spare any {missing}. To have them here, put some in its chests first.");
     }
 
     private void Found(Vector3I flag)
@@ -102,6 +111,6 @@ public class UseScreens
             return;
         }
         Town town = _founder.Found(flag);
-        Said?.Invoke($"The {town.Name.ToLower()} is founded. Its people need a chest with food, and homes.");
+        Said?.Invoke($"The {town.Name.ToLower()} is founded. What its people brought is in the chest beside the flag. They need homes.");
     }
 }

@@ -168,7 +168,7 @@ public partial class Main : Node3D
         AddChild(new RailsView(_towns.Fixtures, _towns.Rails));
         AddChild(new MinecartsView(_towns));
         OldChests oldChests = new(World, OldChests.LoadLoot(), items, Player.Inventory, _towns.Purse, _progression, new SeededRandom(GD.Randi()));
-        UseScreens screens = new(GetNode<Screens>("Screens"), _towns, new Founder(_towns, WalkGrid.Over(World)), oldChests, Player.Inventory, () => Player.Position, items, _progression);
+        UseScreens screens = new(GetNode<Screens>("Screens"), _towns, new Founder(_towns, World, Founder.LoadSupplies(), items), oldChests, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _towns);
         Messages messages = AddHud(blockInteractor);
