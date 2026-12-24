@@ -110,10 +110,9 @@ public partial class DesignsScreen : PanelScreen
         {
             yield return site.IsDemolition ? CreateDemolitionRow(site) : CreateSiteRow(site.Design.Name, [site]);
         }
-        List<ConstructionSite> roads = Town.Sites.All.Where(site => site.IsRoad).ToList();
-        if (roads.Count > 0)
+        foreach (IGrouping<string, ConstructionSite> parts in Town.Sites.All.Where(site => site.IsRoad).GroupBy(site => site.Design.Name))
         {
-            yield return CreateSiteRow("Roads", roads);
+            yield return CreateSiteRow(parts.Key, parts.ToList());
         }
     }
 

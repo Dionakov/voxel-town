@@ -65,7 +65,7 @@ public partial class MapScreen : GameScreen
         _title.Text = _towns.FindAt(WorldCoords.WorldToBlock(_getPlayerPosition())).Name;
         ShowHint(null);
         _designButtons.Clear();
-        _designButtons.Row([Widgets.Button("Draw a road", DrawRoad), .. _designs.All.Select(design => Widgets.Button(design.Name, () => PlaceDesign(design)))]);
+        _designButtons.Row([Widgets.Button("Draw a road", () => DrawRoad(RoadKind.Paved)), Widgets.Button("Draw rails", () => DrawRoad(RoadKind.Railway)), .. _designs.All.Select(design => Widgets.Button(design.Name, () => PlaceDesign(design)))]);
     }
 
     protected override void OnClosed()
@@ -75,10 +75,10 @@ public partial class MapScreen : GameScreen
         _previousCamera?.MakeCurrent();
     }
 
-    private void DrawRoad()
+    private void DrawRoad(RoadKind kind)
     {
         _placer.Stop();
-        _roads.Start();
+        _roads.Start(kind);
     }
 
     private void PlaceDesign(BuildingDesign design)
@@ -100,7 +100,7 @@ public partial class MapScreen : GameScreen
 
     private void ShowHint(string? placing) => _hint.Text = placing ?? (_designs.All.Count == 0
         ? "Move with the walking keys, zoom with the wheel. Saved designs show up below."
-        : "Move with the walking keys, zoom with the wheel. Draw a road, or choose a design to place it:");
+        : "Move with the walking keys, zoom with the wheel. Draw something, or choose a design to place it:");
 
     public override void _GuiInput(InputEvent @event)
     {

@@ -41,12 +41,12 @@ public class DesignScreens
             town.Sites.Finished += site => SayFinished(town, site);
         });
 
-        // A road is made of many sites.
+        // A road is made of many sites. Rails too.
         void SayFinished(Town town, ConstructionSite site)
         {
-            if (!site.IsRoad || !town.Sites.All.Any(other => other.IsRoad))
+            if (!site.IsRoad || !town.Sites.All.Any(other => other.Design.SpecialBlock == site.Design.SpecialBlock))
             {
-                say(site.IsDemolition ? $"The {site.Design.Name.ToLower()} is taken down." : $"{site.Design.Name} is built!");
+                say(site.IsDemolition ? $"The {site.Design.Name.ToLower()} is taken down." : $"{site.Design.Name}: all built!");
             }
         }
 
