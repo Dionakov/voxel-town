@@ -7,9 +7,9 @@ namespace VoxelTown;
 /// <summary>Builds a chunk's blocks: the biome columns, then the features drawn over them.</summary>
 public class TerrainGenerator
 {
-    public const int MaxColumnPlans = 64;
+    private const int MaxColumnPlans = 64;
     private const int RuinCellsAround = 4;
-    public static readonly BlockType Clay = GD.Load<BlockType>("res://blocks/data/clay.tres");
+    private static readonly BlockType Clay = GD.Load<BlockType>("res://blocks/data/clay.tres");
 
     public static readonly ChunkData EmptyChunk = ChunkData.FilledWith(BlockId.Air);
     public static readonly ChunkData StoneChunk = ChunkData.FilledWith(BlockId.Stone);

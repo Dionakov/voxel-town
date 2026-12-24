@@ -11,15 +11,15 @@ namespace VoxelTown;
 [Tool]
 public partial class TerrainGeneratorBenchmark : EditorScript
 {
-    public const int Passes = 5;
-    public const int SingleChunkRuns = 500;
+    private const int Passes = 5;
+    private const int SingleChunkRuns = 500;
 
     public override void _Run()
     {
         RunButton();
     }
 
-    public static void RunButton()
+    private static void RunButton()
     {
         TimeSnapshotChunks();
         TimeSingleChunk();
@@ -57,7 +57,7 @@ public partial class TerrainGeneratorBenchmark : EditorScript
     }
 
     /// <summary>Prints the first biome's column templates (debug aid, not run by default).</summary>
-    public static void PrintColumnTemplates()
+    private static void PrintColumnTemplates()
     {
         WorldContent content = WorldContent.Load();
         // Creating a generator builds the column templates of the biomes.
@@ -67,9 +67,9 @@ public partial class TerrainGeneratorBenchmark : EditorScript
         for (int h = 0; h < templates[0].Length; h++)
         {
             string line = $"[b]{(h - 1),2}[/b] ";
-            for (int v = 0; v < templates.Count; v++)
+            foreach (BlockId[] template in templates)
             {
-                string block = $"{templates[v][h]} ";
+                string block = $"{template[h]} ";
                 bool isNeighbor = h == 0 || h == templates[0].Length - 1;
                 line += $"[color={(isNeighbor ? "red" : "green")}]{block}[/color]";
             }

@@ -11,15 +11,15 @@ namespace VoxelTown;
 public partial class Boulder : Node3D
 {
     /// <summary>Same layer as chunk.scn's StaticBody3D.</summary>
-    public const int CollisionLayer = 1;
-    public static readonly Vector3 ModelOrigin = new(1.0f, 0.5f, 1.0f);
+    private const int CollisionLayer = 1;
+    private static readonly Vector3 ModelOrigin = new(1.0f, 0.5f, 1.0f);
 
-    public const double MinShakeMeters = 0.003;
-    public const double MaxShakeMeters = 0.015;
-    public const double PopScale = 1.06;
-    public const double PopSeconds = 0.12;
+    private const double MinShakeMeters = 0.003;
+    private const double MaxShakeMeters = 0.015;
+    private const double PopScale = 1.06;
+    private const double PopSeconds = 0.12;
 
-    public Vector3I Anchor { get; set; }
+    public Vector3I Anchor { get; private set; }
     private MeshInstance3D _model;
     private Tween? _pop;
 

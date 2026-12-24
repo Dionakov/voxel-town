@@ -7,9 +7,9 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class StepPyramid : Landmark
 {
-    public static readonly BlockType Crystal = GD.Load<BlockType>("res://blocks/data/glow_crystal.tres");
-    public const int RoomHalf = 2;
-    public const int RoomHeight = 4;
+    private static readonly BlockType Crystal = GD.Load<BlockType>("res://blocks/data/glow_crystal.tres");
+    private const int RoomHalf = 2;
+    private const int RoomHeight = 4;
 
     [Export]
     public BlockType Walls { get; set; } = null!;

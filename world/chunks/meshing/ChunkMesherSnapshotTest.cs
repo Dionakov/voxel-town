@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using GdUnit4;
 using System.Runtime.InteropServices;
+using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
 
@@ -14,8 +14,8 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class ChunkMesherSnapshotTest
 {
-    public const string BaselinePath = "res://world/chunks/meshing/chunk_mesher_snapshot.json";
-    public const int Seed = 3293283;
+    private const string BaselinePath = "res://world/chunks/meshing/chunk_mesher_snapshot.json";
+    private const int Seed = 3293283;
 
     [TestCase]
     public void MeshesMatchTheBaseline()

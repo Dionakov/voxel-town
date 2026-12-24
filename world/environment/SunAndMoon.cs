@@ -6,8 +6,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class SunAndMoon : DirectionalLight3D
 {
-    public static readonly double DayStartLightAngle = Mathf.DegToRad(0.0);
-    public static readonly double DayEndLightAngle = Mathf.DegToRad(-180.0);
+    private static readonly double DayStartLightAngle = Mathf.DegToRad(0.0);
+    private static readonly double DayEndLightAngle = Mathf.DegToRad(-180.0);
 
     [Export]
     public TimeOfDay TimeOfDay { get; set; } = null!;
@@ -24,8 +24,8 @@ public partial class SunAndMoon : DirectionalLight3D
     [Export]
     public Gradient MoonColor { get; set; } = null!;
 
-    public bool IsDaytime { get; set; }
-    public double SunAngle { get; set; }
+    private bool IsDaytime { get; set; }
+    public double SunAngle { get; private set; }
 
     /// <summary>Turns the light to match the time. DaySky calls it when the time has changed enough to be visible.</summary>
     public void FollowClock()
@@ -52,7 +52,7 @@ public partial class SunAndMoon : DirectionalLight3D
     }
 
     /// <summary>Unit vector from the ground toward the body the light follows (sun by day, moon by night).</summary>
-    public Vector3 GetDirectionToLight() => GlobalBasis.Z;
+    private Vector3 GetDirectionToLight() => GlobalBasis.Z;
 
     public Vector3 GetSunDirection() => IsDaytime ? GetDirectionToLight() : -GetDirectionToLight();
 
@@ -63,5 +63,5 @@ public partial class SunAndMoon : DirectionalLight3D
     public double GetSunElevation() => GetSunDirection().Y;
 
     /// <summary>Sine of the moon's elevation: 1 at the zenith, 0 on the horizon, negative below it.</summary>
-    public double GetMoonElevation() => GetMoonDirection().Y;
+    private double GetMoonElevation() => GetMoonDirection().Y;
 }

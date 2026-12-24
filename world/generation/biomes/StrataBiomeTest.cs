@@ -1,5 +1,5 @@
-using GdUnit4;
 using System.Linq;
+using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
 
@@ -9,7 +9,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class StrataBiomeTest
 {
-    public const int ChunkStartY = 80;
+    private const int ChunkStartY = 80;
 
     [TestCase]
     public void LayersRunLevelUnderGroundOfDifferentHeights()

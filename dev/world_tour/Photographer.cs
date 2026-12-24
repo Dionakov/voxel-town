@@ -11,8 +11,8 @@ namespace VoxelTown;
 /// </summary>
 public partial class Photographer : SceneTree
 {
-    public const int FramesBeforePhoto = 6;
-    public const int LoadingTimeoutUsec = 240_000_000;
+    private const int FramesBeforePhoto = 6;
+    private const int LoadingTimeoutUsec = 240_000_000;
 
     private Godot.Collections.Dictionary _plan = null!;
     private string _outputDir = null!;

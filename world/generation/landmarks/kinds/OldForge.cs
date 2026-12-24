@@ -7,11 +7,11 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class OldForge : Landmark
 {
-    public static readonly BlockType Bricks = GD.Load<BlockType>("res://blocks/data/stone_bricks.tres");
-    public static readonly BlockType Fire = GD.Load<BlockType>("res://blocks/data/magma.tres");
-    public const int HalfWidth = 4;
-    public const int WallHeight = 3;
-    public const int ChimneyHeight = 11;
+    private static readonly BlockType Bricks = GD.Load<BlockType>("res://blocks/data/stone_bricks.tres");
+    private static readonly BlockType Fire = GD.Load<BlockType>("res://blocks/data/magma.tres");
+    private const int HalfWidth = 4;
+    private const int WallHeight = 3;
+    private const int ChimneyHeight = 11;
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {

@@ -6,7 +6,7 @@ namespace VoxelTown;
 /// <param name="Wanted">How many items the town wants: the stock goal plus what the construction sites need. For building, the number of sites.</param>
 public sealed record Duty(string Id, string Name, string Job, WorkTask? Task, int Stock, int Wanted)
 {
-    public const string BuildingId = "building";
+    private const string BuildingId = "building";
 
     public bool IsToDo => Stock < Wanted;
     /// <summary>The share of the wanted amount that is missing: 1 if there is nothing yet, 0 if there is enough.</summary>

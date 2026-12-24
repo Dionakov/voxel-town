@@ -1,5 +1,5 @@
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace VoxelTown;
@@ -10,7 +10,7 @@ namespace VoxelTown;
 /// </summary>
 public class ChunkQueue
 {
-    public const double StatsWindowSeconds = 1.0;
+    private const double StatsWindowSeconds = 1.0;
 
     /// <summary>Emitted every StatsWindowSeconds. Rates are measured (jobs completed per second), not 1 / duration.</summary>
     public event Action<IReadOnlyDictionary<ChunkJobType, double>, IReadOnlyDictionary<ChunkJobType, double>>? JobStats;

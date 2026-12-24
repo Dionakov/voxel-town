@@ -39,8 +39,12 @@ jobs:
           curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/4.8-stable/$GODOT_NAME.zip"
           unzip -q godot.zip -d ~/godot
           rm godot.zip
+      - name: Find Godot
+        run: echo "GODOT_BIN=$(ls ~/godot/$GODOT_NAME/Godot*64)" >> "$GITHUB_ENV"
+      - name: Start the game
+        run: make start
       - name: Run the tests
-        run: GODOT_BIN=$(ls ~/godot/$GODOT_NAME/Godot*64) make test
+        run: make test
 
   inspection:
     name: JetBrains inspection
@@ -51,14 +55,14 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v7
-      # The same inspections as in Rider. The warnings show up on the changed lines of the pull request.
+      # The same inspections as in Rider. The warnings and suggestions show up on the changed lines of the pull request.
       - uses: JetBrains/ReSharper-InspectCode@v2026.3.0
         id: inspect
         with:
           solution: VoxelTown.sln
-          sEverity: WARNING
+          sEverity: SUGGESTION
           tool-version: 2026.3.2
-      - name: Fail if there is any warning
+      - name: Fail if there is any warning or suggestion
         env:
           REPORT: ${{ steps.inspect.outputs.report-file }}
         run: |

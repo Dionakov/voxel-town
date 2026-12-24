@@ -12,7 +12,7 @@ public partial class LoadingScreen : CanvasLayer
 
     private readonly Label _tip = Widgets.Paragraph("", color: Widgets.Muted);
 
-    public int LoadingStartTimeUs { get; set; }
+    private int LoadingStartTimeUs { get; set; }
 
     public override void _Ready()
     {

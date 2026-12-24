@@ -9,7 +9,7 @@ namespace VoxelTown;
 public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
 {
     /// <summary>The length of road in one construction site, in blocks. Short sites are faster to save and to build.</summary>
-    public const int PartLength = 24;
+    private const int PartLength = 24;
     /// <summary>
     /// How many cells to explore before giving up. It is enough for a few hundred blocks around some hills and lakes.
     /// </summary>

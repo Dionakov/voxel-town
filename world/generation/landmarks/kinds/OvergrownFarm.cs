@@ -7,8 +7,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class OvergrownFarm : Landmark
 {
-    public static readonly BlockType Wheat = GD.Load<BlockType>("res://blocks/data/wild_wheat.tres");
-    public static readonly BlockType Planks = GD.Load<BlockType>("res://blocks/data/planks.tres");
+    private static readonly BlockType Wheat = GD.Load<BlockType>("res://blocks/data/wild_wheat.tres");
+    private static readonly BlockType Planks = GD.Load<BlockType>("res://blocks/data/planks.tres");
 
     [Export]
     public int HalfLength { get; set; } = 7;

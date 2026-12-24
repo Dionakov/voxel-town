@@ -10,11 +10,11 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class BreakRulesTest
 {
-    public const ToolKind None = ToolKind.None;
-    public const ToolKind Pickaxe = ToolKind.Pickaxe;
-    public const ToolKind Axe = ToolKind.Axe;
-    public const double Slow = BreakRules.CannotHarvestTimeRatio;
-    public const double Epsilon = 0.0001;
+    private const ToolKind None = ToolKind.None;
+    private const ToolKind Pickaxe = ToolKind.Pickaxe;
+    private const ToolKind Axe = ToolKind.Axe;
+    private const double Slow = BreakRules.CannotHarvestTimeRatio;
+    private const double Epsilon = 0.0001;
 
     // Blocks that need no tool: always harvestable, the right tool only speeds things up.
     [TestCase(0.6, None, false, None, 1.0, 0.6, true)] // hand on soft block

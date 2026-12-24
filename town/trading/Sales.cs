@@ -16,8 +16,8 @@ public class Sales(Trade trade, Chests chests, Func<ItemDefinition, int> countSp
     /// Merchants start to sell an item when its price is at least this share of the full price. They stop before the
     /// price falls below LowestRatio.
     /// </summary>
-    public const double GoodRatio = 0.9;
-    public const double LowestRatio = 0.7;
+    private const double GoodRatio = 0.9;
+    private const double LowestRatio = 0.7;
     private const double SecondsToLoad = 0.5;
     private const double SecondsToSell = 2.0;
     private const string TradeCounterKey = "trade_counter";

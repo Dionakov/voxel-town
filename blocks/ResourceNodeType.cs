@@ -6,7 +6,7 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class ResourceNodeType : Resource
 {
-    public const double BaseHardness = 4.0;
+    private const double BaseHardness = 4.0;
 
     [Export]
     public StringName Kind { get; set; } = null!;
@@ -17,7 +17,7 @@ public partial class ResourceNodeType : Resource
     [Export]
     public int RockLayer { get; set; }
 
-    public double Multiplier()
+    private double Multiplier()
     {
         switch (Purity)
         {

@@ -11,9 +11,9 @@ public class Needs
 {
     public const double Max = 100.0;
     /// <summary>The rest after a night in a comfortable home. An ordinary night only gives Max.</summary>
-    public const double ComfortableRest = 150.0;
+    private const double ComfortableRest = 150.0;
     public const double FoodSecondsToEmpty = 30.0 * 60.0;
-    public const double RestSecondsToEmpty = 45.0 * 60.0;
+    private const double RestSecondsToEmpty = 45.0 * 60.0;
     /// <summary>Below this, the villager looks for food or goes to bed.</summary>
     public const double SeekLevel = 40.0;
     /// <summary>Below this, the villager gets slower.</summary>

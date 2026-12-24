@@ -8,8 +8,8 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class OldRoadPlacerTest
 {
-    public const int Reach = 7;
-    public const int Length = 200;
+    private const int Reach = 7;
+    private const int Length = 200;
 
     [TestCase]
     public void ARoadRunsBetweenTwoLandmarksButNotThroughThem()

@@ -40,7 +40,7 @@ public static class ChunkHelper
         return data;
     }
 
-    public static ChunkData FillY(int y, BlockId? blockId = null, ChunkData? data = null)
+    private static ChunkData FillY(int y, BlockId? blockId = null, ChunkData? data = null)
     {
         data ??= TerrainGenerator.EmptyChunk.Duplicate();
         for (int x = 0; x < ChunkData.ChunkSize; x++)
@@ -53,7 +53,7 @@ public static class ChunkHelper
         return data;
     }
 
-    public static ChunkData FillX(int x, BlockId? blockId = null, ChunkData? data = null)
+    private static ChunkData FillX(int x, BlockId? blockId = null, ChunkData? data = null)
     {
         data ??= TerrainGenerator.EmptyChunk.Duplicate();
         for (int y = 0; y < ChunkData.ChunkSize; y++)
@@ -66,7 +66,7 @@ public static class ChunkHelper
         return data;
     }
 
-    public static ChunkData FillZ(int z, BlockId? blockId = null, ChunkData? data = null)
+    private static ChunkData FillZ(int z, BlockId? blockId = null, ChunkData? data = null)
     {
         data ??= TerrainGenerator.EmptyChunk.Duplicate();
         for (int x = 0; x < ChunkData.ChunkSize; x++)
@@ -135,7 +135,7 @@ public static class ChunkHelper
     /// Fills the whole 18³ data, padding included, from shape(world block position) -> block id, like
     /// TerrainGenerator.generate(): chunks built from the same shape agree on the blocks they share.
     /// </summary>
-    public static ChunkData FillWorldShape(Func<Vector3I, BlockId> shape, Vector3I chunkPosition)
+    private static ChunkData FillWorldShape(Func<Vector3I, BlockId> shape, Vector3I chunkPosition)
     {
         Vector3I chunkStart = chunkPosition * ChunkData.ChunkSize;
         BlockId[] blocks = new BlockId[ChunkData.DataBlockCount];

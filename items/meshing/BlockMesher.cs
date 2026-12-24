@@ -7,8 +7,8 @@ namespace VoxelTown;
 
 public static class BlockMesher
 {
-    public static readonly ShaderMaterial Material = GD.Load<ShaderMaterial>("res://world/chunks/chunk_material.tres");
-    public const int FullLightAo = 3;
+    private static readonly ShaderMaterial Material = GD.Load<ShaderMaterial>("res://world/chunks/chunk_material.tres");
+    private const int FullLightAo = 3;
     public static readonly Vector3 CenterOffset = new(0.5f, 0.5f, 0.5f);
 
     /// <summary>

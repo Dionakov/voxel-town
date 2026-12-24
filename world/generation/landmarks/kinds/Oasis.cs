@@ -8,8 +8,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Oasis : Landmark
 {
-    public static readonly BlockType PalmLeaves = GD.Load<BlockType>("res://blocks/data/palm_leaves.tres");
-    public static readonly BlockType Reeds = GD.Load<BlockType>("res://blocks/data/reeds.tres");
+    private static readonly BlockType PalmLeaves = GD.Load<BlockType>("res://blocks/data/palm_leaves.tres");
+    private static readonly BlockType Reeds = GD.Load<BlockType>("res://blocks/data/reeds.tres");
 
     [Export]
     public double PoolRadius { get; set; } = 5.0;

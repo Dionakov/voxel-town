@@ -7,8 +7,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class RuinedHouse : Landmark
 {
-    public static readonly BlockType StoneBricks = GD.Load<BlockType>("res://blocks/data/stone_bricks.tres");
-    public static readonly BlockType MossyBricks = GD.Load<BlockType>("res://blocks/data/mossy_stone_bricks.tres");
+    private static readonly BlockType StoneBricks = GD.Load<BlockType>("res://blocks/data/stone_bricks.tres");
+    private static readonly BlockType MossyBricks = GD.Load<BlockType>("res://blocks/data/mossy_stone_bricks.tres");
     public static readonly BlockType Planks = GD.Load<BlockType>("res://blocks/data/planks.tres");
 
     [Export]

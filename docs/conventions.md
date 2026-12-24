@@ -24,7 +24,8 @@ Rules for code, the world and folders. Milestones and tasks live in the project'
 - One responsibility per class. Data (blocks, items, recipes) lives in `Resource` files, not in code.
 - A class gets what it needs through its constructor, or `Setup()` for a node in a scene. `Main` creates the shared objects and passes them on. No global state, except the read-only `BlockRegistry`.
 - Game rules are plain C# classes, tested without a scene. Nodes read input, call the rules and show the result.
-- `.editorconfig` holds the style rules. Rider shows them while you type, `make check` and the commit hook fail on them, and `make format` fixes many of them. The hook also runs the tests in the folders of the changed files. GitHub also runs Rider's own inspections on every pull request, and a single warning fails it. When a rule doesn't fit the project, turn it off in `.editorconfig` and say why there.
+- `.editorconfig` holds the style rules. Rider shows them while you type, `make check` and the commit hook fail on them, and `make format` fixes many of them. The hook also runs the tests in the folders of the changed files. GitHub also runs Rider's own inspections on every pull request, and a single warning or suggestion fails it. When a rule doesn't fit the project, turn it off in `.editorconfig` and say why there. `ExternalAnnotations/` tells Rider which code Godot and gdUnit4 use.
+- To clean a file up each time you save it, open Rider's settings, Tools > Actions on Save, check "Reformat and Cleanup Code" and choose the profile "Voxel Town". It is in the repository, and leaves the layout of the lines alone.
 - Comment only what the code can't show, and prefer a clear name to a comment.
 - A comment is made of full, plain sentences that make sense without reading the code around it. It says what it is about: "The other towns send what is missing.", not "From other towns." Only a unit or a null can stay short: "In blocks.", "Null if there is none."
 

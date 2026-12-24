@@ -10,16 +10,16 @@ namespace VoxelTown;
 /// </summary>
 public class OldRoadPlacer
 {
-    public static readonly BlockType Gravel = GD.Load<BlockType>("res://blocks/data/gravel.tres");
+    private static readonly BlockType Gravel = GD.Load<BlockType>("res://blocks/data/gravel.tres");
     /// <summary>The share of the road's blocks that is left, in the middle and at the edge.</summary>
-    public const double CoverMiddle = 0.95;
-    public const double CoverEdge = 0.5;
+    private const double CoverMiddle = 0.95;
+    private const double CoverEdge = 0.5;
     /// <summary>Each cell only connects to its neighbors in these directions, so that no road is drawn twice.</summary>
     private static readonly Vector2I[] NeighborCells = [
-        new Vector2I(1, 0), new Vector2I(0, 1), new Vector2I(1, 1), new Vector2I(-1, 1),
-        new Vector2I(2, 0), new Vector2I(0, 2), new Vector2I(2, 1), new Vector2I(1, 2), new Vector2I(-1, 2), new Vector2I(-2, 1),
+        new(1, 0), new(0, 1), new(1, 1), new(-1, 1),
+        new(2, 0), new(0, 2), new(2, 1), new(1, 2), new(-1, 2), new(-2, 1),
     ];
-    public const double MaxLength = 280.0;
+    private const double MaxLength = 280.0;
     private const int Salt = 0x40ad;
 
     private readonly int _seed;

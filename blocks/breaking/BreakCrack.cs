@@ -5,16 +5,16 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class BreakCrack : MeshInstance3D
 {
-    public const int BurstSize = 2;
-    public const int OreBurstSize = 6;
+    private const int BurstSize = 2;
+    private const int OreBurstSize = 6;
     /// <summary>How far outside the block center particles spawn (0.5 = on the face), so they don't clip into it.</summary>
-    public const double FaceOffset = 0.51;
+    private const double FaceOffset = 0.51;
     /// <summary>
     /// Side of the box of blocks uploaded to the particle shader for collisions, centered on the target.
     /// Particles leaving it stop colliding: they barely travel 2 blocks, so 8 is plenty.
     /// </summary>
-    public const int CollisionSize = 8;
-    public const int CollisionHalfSize = 4;
+    private const int CollisionSize = 8;
+    private const int CollisionHalfSize = 4;
 
     [Export]
     public World World { get; set; } = null!;
@@ -26,7 +26,7 @@ public partial class BreakCrack : MeshInstance3D
     private GpuParticles3D _particles = null!;
     private Timer _timer = null!;
 
-    public ShaderMaterial ShaderMaterial { get; set; } = null!;
+    private ShaderMaterial ShaderMaterial { get; set; } = null!;
     /// <summary>Color of the block being broken; each burst is emitted with it and keeps it.</summary>
     private Color _burstColor = Colors.White;
     private Vector3I _faceNormal = Vector3I.Back;

@@ -1,7 +1,8 @@
-using System;
 using GdUnit4;
 using Godot;
+using Godot.Collections;
 using static GdUnit4.Assertions;
+using Array = System.Array;
 
 namespace VoxelTown;
 
@@ -15,7 +16,7 @@ public class GroundPlantPlacerTest
         BlockType tallGrass = BlockRegistry.GetByKey("tall_grass");
         BlockType leaves = BlockRegistry.GetType(BlockId.Leaves);
         BiomeDefinition biome = new();
-        biome.GroundPlants = new() { [tallGrass] = 0.3, [leaves] = 0.1 };
+        biome.GroundPlants = new Dictionary<BlockType, double> { [tallGrass] = 0.3, [leaves] = 0.1 };
         AssertThat(GroundPlantPlacer.PickGroundPlantOrNull(biome, 0.0)).IsSame(tallGrass);
         AssertThat(GroundPlantPlacer.PickGroundPlantOrNull(biome, 0.29)).IsSame(tallGrass);
         AssertThat(GroundPlantPlacer.PickGroundPlantOrNull(biome, 0.31)).IsSame(leaves);
@@ -25,7 +26,7 @@ public class GroundPlantPlacerTest
     [TestCase]
     public void ABankIsDryOrFlushGroundBesideLowerWater()
     {
-        ColumnGround ground = new(Vector2I.Zero, new(1, TestContent.World.Biomes));
+        ColumnGround ground = new(Vector2I.Zero, new TerrainShape(1, TestContent.World.Biomes));
         Array.Fill(ground.Heights, Terrain.WaterLevel);
         ground.Heights[ColumnGround.ToIndex(5, 5)] = Terrain.WaterLevel - 1;
         AssertThat(GroundPlantPlacer.IsNextToWater(ground, ColumnGround.ToIndex(6, 5))).IsTrue();
@@ -37,7 +38,7 @@ public class GroundPlantPlacerTest
     [TestCase]
     public void HighGroundBesideWaterIsNoBank()
     {
-        ColumnGround ground = new(Vector2I.Zero, new(1, TestContent.World.Biomes));
+        ColumnGround ground = new(Vector2I.Zero, new TerrainShape(1, TestContent.World.Biomes));
         Array.Fill(ground.Heights, Terrain.WaterLevel + 2);
         ground.Heights[ColumnGround.ToIndex(5, 5)] = Terrain.WaterLevel - 1;
         AssertThat(GroundPlantPlacer.IsNextToWater(ground, ColumnGround.ToIndex(6, 5))).IsFalse();

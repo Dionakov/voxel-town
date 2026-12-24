@@ -50,7 +50,7 @@ public partial class Main : Node3D
     private TimeOfDay _timeOfDay = null!;
     private FirstPersonCamera _firstPersonCamera = null!;
 
-    public override async void _Ready()
+    public override void _Ready()
     {
         _timeOfDay = GetNode<TimeOfDay>("TimeOfDay");
         _firstPersonCamera = GetNode<FirstPersonCamera>("FirstPersonCamera");
@@ -93,7 +93,7 @@ public partial class Main : Node3D
 
     public override void _Notification(int what)
     {
-        if (what == Node.NotificationWMCloseRequest)
+        if (what == NotificationWMCloseRequest)
         {
             SaveAndQuit();
         }

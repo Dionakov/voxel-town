@@ -29,9 +29,6 @@ public class Minecarts
         fixtures.Removed += position => _minecarts.Remove(position);
     }
 
-    /// <summary>The minecarts by the position of their block.</summary>
-    public IReadOnlyDictionary<Vector3I, Minecart> All => _minecarts;
-
     /// <summary>How many items the minecarts of this town have brought to other chests so far.</summary>
     public int CarriedCount { get; private set; }
 

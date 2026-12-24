@@ -8,7 +8,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class ChunkMesherTest
 {
-    public static readonly BlockId Stone = BlockId.Stone;
+    private static readonly BlockId Stone = BlockId.Stone;
 
     /// <summary>[side1, side2, corner] -> AO level.</summary>
     [TestCase(false, false, false, 3)]

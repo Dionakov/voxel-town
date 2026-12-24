@@ -31,5 +31,5 @@ public record ItemStack
     public ItemStack Plus(int amount) => new(Item, Count + amount);
 
     /// <summary>The stack with that many items fewer. Null if nothing is left.</summary>
-    public ItemStack? Minus(int amount) => amount == Count ? null : new(Item, Count - amount);
+    public ItemStack? Minus(int amount) => amount == Count ? null : new ItemStack(Item, Count - amount);
 }

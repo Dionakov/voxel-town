@@ -7,11 +7,11 @@ public class Hunger
 {
     public const double Max = 100.0;
     /// <summary>The food at the start of a new game. It is below Max, so that the player can eat a first apple.</summary>
-    public const double StartFood = 70.0;
+    private const double StartFood = 70.0;
     /// <summary>How long it takes to go from Max to 0.</summary>
     public const double SecondsToEmpty = 25.0 * 60.0;
     /// <summary>Below this, the player gets slower.</summary>
-    public const double HungryFood = 20.0;
+    private const double HungryFood = 20.0;
     public const double SpeedWhenEmpty = 0.6;
 
     public double Food { get; private set; } = StartFood;

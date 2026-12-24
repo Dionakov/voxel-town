@@ -8,7 +8,7 @@ public partial class SnowyTop : BiomeDefinition
 {
     [Export]
     public int HeightThreshold { get; set; } = 85;
-    public BlockType SnowBlock { get; set; } = GD.Load<BlockType>("res://blocks/data/snow.tres");
+    private BlockType SnowBlock { get; set; } = GD.Load<BlockType>("res://blocks/data/snow.tres");
 
     public override BlockId[] GetColumn(int surfaceHeight, int chunkStartY, int blockX, int blockZ)
     {

@@ -21,10 +21,10 @@ public partial class ThirdPersonCamera : Node3D
     [Export]
     public double FollowSmoothing { get; set; } = 12.0; // higher = camera sticks closer to the target
 
-    public double HorizontalAngle { get; set; } // left/right turn (yaw), in radians
-    public double VerticalAngle { get; set; } = Mathf.DegToRad(-20.0); // up/down tilt (pitch), in radians
+    private double HorizontalAngle { get; set; } // left/right turn (yaw), in radians
+    private double VerticalAngle { get; set; } = Mathf.DegToRad(-20.0); // up/down tilt (pitch), in radians
 
-    public SpringArm3D SpringArm { get; set; } = null!;
+    private SpringArm3D SpringArm { get; set; } = null!;
 
     public override void _Ready()
     {
@@ -32,9 +32,9 @@ public partial class ThirdPersonCamera : Node3D
         Input.MouseMode = Input.MouseModeEnum.Captured;
         // The spring arm must not "hit" the ball it is orbiting, or the camera
         // would snap right onto it.
-        if (Target is CollisionObject3D)
+        if (Target is CollisionObject3D body)
         {
-            SpringArm.AddExcludedObject(((CollisionObject3D)Target).GetRid());
+            SpringArm.AddExcludedObject(body.GetRid());
         }
         GlobalPosition = Target.GlobalPosition;
     }

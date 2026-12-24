@@ -53,7 +53,7 @@ public class DesignScreens
         // A road or a railway is made of many sites, so only announce the last one.
         void SayFinished(Town town, ConstructionSite site)
         {
-            if (!site.IsRoad || !town.Sites.All.Any(other => other.Design.SpecialBlock == site.Design.SpecialBlock))
+            if (!site.IsRoad || town.Sites.All.All(other => other.Design.SpecialBlock != site.Design.SpecialBlock))
             {
                 say(site.IsDemolition ? $"The {site.Design.Name.ToLower()} is taken down." : $"{site.Design.Name}: all built!");
             }

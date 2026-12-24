@@ -15,7 +15,7 @@ public enum Activity
 public readonly record struct TimeUse(double AtWork, double OnTheWay, double Waiting)
 {
     /// <summary>A second that is this long ago counts for about a third of a new one.</summary>
-    public const double FadingSeconds = 5.0 * 60.0;
+    private const double FadingSeconds = 5.0 * 60.0;
 
     public double Total => AtWork + OnTheWay + Waiting;
 

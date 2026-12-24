@@ -12,8 +12,8 @@ public class PathfinderTest
     [TestCase]
     public void AFreeWayIsStraight()
     {
-        IReadOnlyList<Vector3I> path = FindPath(FlatGround(), new(0, 1, 2), new(3, 1, 2));
-        AssertThat(path.SequenceEqual([new(1, 1, 2), new(2, 1, 2), new(3, 1, 2)])).IsTrue();
+        IReadOnlyList<Vector3I> path = FindPath(FlatGround(), new Vector3I(0, 1, 2), new Vector3I(3, 1, 2));
+        AssertThat(path.SequenceEqual([new Vector3I(1, 1, 2), new Vector3I(2, 1, 2), new Vector3I(3, 1, 2)])).IsTrue();
     }
 
     [TestCase]
@@ -34,14 +34,14 @@ public class PathfinderTest
     {
         SketchedBlocks blocks = FlatGround();
         BuildWall(blocks, x: 3, fromZ: 0, toZ: 4);
-        AssertThat(new Pathfinder(blocks.Grid).FindPath(new(0, 1, 0), new(6, 1, 0)) == null).IsTrue();
+        AssertThat(new Pathfinder(blocks.Grid).FindPath(new Vector3I(0, 1, 0), new Vector3I(6, 1, 0)) == null).IsTrue();
     }
 
     [TestCase]
     public void AWayTooLongIsGivenUp()
     {
         WalkGrid grid = new(cell => cell.Y == 0 || cell == new Vector3I(1000, 2, 0), _ => false, _ => 1.0);
-        AssertThat(new Pathfinder(grid).FindPath(new(0, 1, 0), new(1000, 3, 0)) == null).IsTrue();
+        AssertThat(new Pathfinder(grid).FindPath(new Vector3I(0, 1, 0), new Vector3I(1000, 3, 0)) == null).IsTrue();
     }
 
     [TestCase]
@@ -49,8 +49,8 @@ public class PathfinderTest
     {
         WalkGrid grid = new(cell => cell.Y == 0 || (cell.X == 50 && cell.Y < 4 && Mathf.Abs(cell.Z) < 40), _ => false, _ => 1.0);
         Vector3I goal = new(100, 1, 0);
-        AssertThat(new Pathfinder(grid).FindPath(new(0, 1, 0), goal, maxExplored: 4000) == null).IsTrue();
-        AssertThat(new Pathfinder(grid).FindPath(new(0, 1, 0), goal)!.Last()).IsEqual(goal);
+        AssertThat(new Pathfinder(grid).FindPath(new Vector3I(0, 1, 0), goal, maxExplored: 4000) == null).IsTrue();
+        AssertThat(new Pathfinder(grid).FindPath(new Vector3I(0, 1, 0), goal)!.Last()).IsEqual(goal);
     }
 
     [TestCase]
@@ -65,17 +65,17 @@ public class PathfinderTest
         SketchedBlocks blocks = FlatGround();
         for (int z = 0; z < waterDepth; z++)
         {
-            blocks.Set(new(3, 0, z), '~');
-            blocks.Set(new(3, -1, z), '#');
+            blocks.Set(new Vector3I(3, 0, z), '~');
+            blocks.Set(new Vector3I(3, -1, z), '#');
         }
-        return FindPath(blocks, new(2, 1, 1), new(4, 1, 1)).Any(blocks.Grid.IsWater);
+        return FindPath(blocks, new Vector3I(2, 1, 1), new Vector3I(4, 1, 1)).Any(blocks.Grid.IsWater);
     }
 
     [TestCase]
     public void ASearchInSmallPartsFindsTheSameWay()
     {
         WalkGrid grid = FlatGround().Grid;
-        (Vector3I start, Vector3I goal) = (new(0, 1, 2), new(3, 1, 2));
+        (Vector3I start, Vector3I goal) = (new Vector3I(0, 1, 2), new Vector3I(3, 1, 2));
         PathSearch search = new Pathfinder(grid).StartSearch(start, goal);
         int parts = 0;
         while (!search.IsOver)
@@ -94,10 +94,10 @@ public class PathfinderTest
         SketchedBlocks blocks = new(12, new string(' ', 30), new string('#', 30));
         for (int x = 0; x < 30; x++)
         {
-            blocks.Set(new(x, 0, 3), '=');
+            blocks.Set(new Vector3I(x, 0, 3), '=');
         }
-        AssertThat(FindPath(blocks, new(0, 1, 0), new(29, 1, 0)).Count(cell => cell.Z == 3)).IsGreater(20);
-        AssertThat(FindPath(blocks, new(0, 1, 11), new(8, 1, 11)).Any(cell => cell.Z == 3)).IsFalse();
+        AssertThat(FindPath(blocks, new Vector3I(0, 1, 0), new Vector3I(29, 1, 0)).Count(cell => cell.Z == 3)).IsGreater(20);
+        AssertThat(FindPath(blocks, new Vector3I(0, 1, 11), new Vector3I(8, 1, 11)).Any(cell => cell.Z == 3)).IsFalse();
     }
 
     private static IReadOnlyList<Vector3I> FindPath(SketchedBlocks blocks, Vector3I start, Vector3I goal) =>
@@ -110,8 +110,8 @@ public class PathfinderTest
     {
         for (int z = fromZ; z <= toZ; z++)
         {
-            blocks.Set(new(x, 1, z), '#');
-            blocks.Set(new(x, 2, z), '#');
+            blocks.Set(new Vector3I(x, 1, z), '#');
+            blocks.Set(new Vector3I(x, 2, z), '#');
         }
     }
 }

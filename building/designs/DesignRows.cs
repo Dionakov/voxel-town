@@ -9,7 +9,7 @@ namespace VoxelTown;
 public static class DesignRows
 {
     /// <summary>The space between two copies, in blocks.</summary>
-    public const int StreetWidth = 2;
+    private const int StreetWidth = 2;
     public const int MaxCopies = 30;
     /// <summary>How much higher or lower than the first copy the others can be, in blocks.</summary>
     private const int MaxClimb = 12;

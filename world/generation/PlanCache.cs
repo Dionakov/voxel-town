@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using Godot;
 
 namespace VoxelTown;
@@ -13,7 +14,7 @@ public class PlanCache<TPlan>(int maxPlans, Func<Vector2I, TPlan> build)
 {
     private readonly Dictionary<Vector2I, TPlan> _plans = [];
     private readonly Queue<Vector2I> _oldestFirst = [];
-    private readonly object _lock = new();
+    private readonly Lock _lock = new();
 
     public TPlan GetPlan(Vector2I position)
     {

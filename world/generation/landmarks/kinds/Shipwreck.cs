@@ -7,9 +7,9 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Shipwreck : LakeLandmark
 {
-    public const int HalfLength = 9;
-    public const double HalfWidth = 3.4;
-    public const int HullHeight = 4;
+    private const int HalfLength = 9;
+    private const double HalfWidth = 3.4;
+    private const int HullHeight = 4;
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {

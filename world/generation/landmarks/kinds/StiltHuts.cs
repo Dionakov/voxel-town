@@ -7,12 +7,12 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class StiltHuts : Landmark
 {
-    public static readonly BlockType Planks = GD.Load<BlockType>("res://blocks/data/planks.tres");
-    public static readonly BlockType Roof = GD.Load<BlockType>("res://blocks/data/dry_grass.tres");
-    public const int FloorY = 3;
-    public const int HutHalfWidth = 2;
-    public const int WallHeight = 3;
-    public const double LostPlankChance = 0.08;
+    private static readonly BlockType Planks = GD.Load<BlockType>("res://blocks/data/planks.tres");
+    private static readonly BlockType Roof = GD.Load<BlockType>("res://blocks/data/dry_grass.tres");
+    private const int FloorY = 3;
+    private const int HutHalfWidth = 2;
+    private const int WallHeight = 3;
+    private const double LostPlankChance = 0.08;
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {

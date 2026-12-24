@@ -8,18 +8,11 @@ namespace VoxelTown;
 /// Small plants on the biome's surface block, drawn last: where trees and nodes left
 /// air above it.
 /// </summary>
-public class GroundPlantPlacer
+public class GroundPlantPlacer(int noiseSeed)
 {
-    public const double BankPlantChance = 0.55;
+    private const double BankPlantChance = 0.55;
     /// <summary>How to get from the index of a column in ColumnGround to those of the 4 columns around it.</summary>
-    public static readonly int[] NeighborIndexOffsets = [-1, 1, -ChunkData.DataSize, ChunkData.DataSize];
-
-    private readonly int _seed;
-
-    public GroundPlantPlacer(int noiseSeed)
-    {
-        _seed = noiseSeed;
-    }
+    private static readonly int[] NeighborIndexOffsets = [-1, 1, -ChunkData.DataSize, ChunkData.DataSize];
 
     /// <summary>Block id by column index (see ColumnGround).</summary>
     public IReadOnlyDictionary<int, BlockId> PlanPlants(ColumnGround ground)
@@ -99,5 +92,5 @@ public class GroundPlantPlacer
 
     /// <summary>0..1, fixed per column and seed.</summary>
     private double Roll(int blockX, int blockZ) =>
-        HashRandom.GetFraction((uint)GD.Hash(new Vector4I(blockX, blockZ, _seed, 0x9a55)));
+        HashRandom.GetFraction((uint)GD.Hash(new Vector4I(blockX, blockZ, noiseSeed, 0x9a55)));
 }

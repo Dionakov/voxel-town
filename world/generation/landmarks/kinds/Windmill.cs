@@ -7,12 +7,12 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Windmill : Landmark
 {
-    public static readonly BlockType Planks = GD.Load<BlockType>("res://blocks/data/planks.tres");
-    public static readonly BlockType Roof = GD.Load<BlockType>("res://blocks/data/red_rock.tres");
-    public const double TowerRadius = 3.6;
-    public const int Height = 11;
-    public const int SailLength = 7;
-    public const double LostSailChance = 0.3;
+    private static readonly BlockType Planks = GD.Load<BlockType>("res://blocks/data/planks.tres");
+    private static readonly BlockType Roof = GD.Load<BlockType>("res://blocks/data/red_rock.tres");
+    private const double TowerRadius = 3.6;
+    private const int Height = 11;
+    private const int SailLength = 7;
+    private const double LostSailChance = 0.3;
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {

@@ -12,7 +12,7 @@ public partial class StrataBiome : BiomeDefinition
     /// <summary>
     /// A constant here instead of using World.WorldHeight, because the biomes load while World itself is loading.
     /// </summary>
-    public const int HighestStratum = 160;
+    private const int HighestStratum = 160;
     /// <summary>The layers from LowestStratum upwards. The list repeats when it ends.</summary>
     public static readonly StringName[] Strata = [
         "red_rock", "red_rock", "terracotta", "red_rock", "red_rock", "red_rock", "terracotta",

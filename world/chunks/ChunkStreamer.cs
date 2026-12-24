@@ -1,6 +1,6 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
 using Godot;
 
 namespace VoxelTown;
@@ -8,8 +8,8 @@ namespace VoxelTown;
 /// <summary>Decides which chunks should be loaded around the focus. It doesn't touch nodes or block data.</summary>
 public class ChunkStreamer
 {
-    public const int LookSectors = 16;
-    public const double SectorAngle = Math.Tau / LookSectors;
+    private const int LookSectors = 16;
+    private const double SectorAngle = Math.Tau / LookSectors;
 
     private readonly ChunkMap _map;
     private readonly ChunkQueue _queue;
@@ -59,7 +59,6 @@ public class ChunkStreamer
 
     public Vector3I GetCenter() => _center;
 
-    public bool IsScanning() => _scanIndex >= 0;
 
     /// <summary>Loads the chunks around the first center. Nothing is loaded yet, so there is nothing to unload.</summary>
     public void Start(Vector3I centerChunk)
@@ -182,10 +181,8 @@ public class ChunkStreamer
 
     private List<Vector2I> GetViewColumnOffsets(int sector)
     {
-        if (_viewColumnOffsetsPerSector.ContainsKey(sector))
-        {
-            return _viewColumnOffsetsPerSector[sector];
-        }
+        if (_viewColumnOffsetsPerSector.TryGetValue(sector, out List<Vector2I>? known))
+            return known;
         Vector2 look = Vector2.FromAngle((float)(sector * SectorAngle));
         Dictionary<Vector2I, double> costByOffset = [];
         foreach (Vector2I offset in _unsortedViewColumnOffsets)

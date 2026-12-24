@@ -8,7 +8,7 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class CoralReef : LakeLandmark
 {
-    public static readonly BlockType[] Corals = [
+    private static readonly BlockType[] Corals = [
         GD.Load<BlockType>("res://blocks/data/coral_red.tres"),
         GD.Load<BlockType>("res://blocks/data/coral_blue.tres"),
         GD.Load<BlockType>("res://blocks/data/coral_orange.tres"),

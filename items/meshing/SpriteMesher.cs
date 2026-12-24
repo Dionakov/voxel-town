@@ -5,8 +5,8 @@ namespace VoxelTown;
 
 public class SpriteMesher
 {
-    public const double AlphaThreshold = 0.5;
-    public const double Thickness = 4.0;
+    private const double AlphaThreshold = 0.5;
+    private const double Thickness = 4.0;
 
     private readonly List<Vector3> _vertices = [];
     private readonly List<Vector3> _normals = [];
@@ -22,7 +22,7 @@ public class SpriteMesher
     }
 
     /// <summary>3D materials ignore an AtlasTexture's region, and its get_image() fails on compressed atlases</summary>
-    public static Image GetTextureImage(Texture2D texture)
+    private static Image GetTextureImage(Texture2D texture)
     {
         if (texture is AtlasTexture atlasTexture)
         {
@@ -36,7 +36,7 @@ public class SpriteMesher
         return image;
     }
 
-    public static StandardMaterial3D CreateMaterial(Texture2D texture)
+    private static StandardMaterial3D CreateMaterial(Texture2D texture)
     {
         StandardMaterial3D material = new();
         material.AlbedoTexture = texture;
@@ -47,7 +47,7 @@ public class SpriteMesher
     }
 
     /// <summary>The mesh is 1 unit wide, centred on the origin, one pixel thick, facing +Z.</summary>
-    public ArrayMesh FromImage(Image image)
+    private ArrayMesh FromImage(Image image)
     {
         _vertices.Clear();
         _normals.Clear();

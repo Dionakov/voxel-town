@@ -15,7 +15,7 @@ public class Minecart(Vector3I home, Rails rails)
     /// <summary>How many items it can carry.</summary>
     public const int Capacity = 60;
     /// <summary>In blocks per second.</summary>
-    public const double Speed = 6.0;
+    private const double Speed = 6.0;
     private const double SecondsBetweenChecks = 2.0;
     /// <summary>The distance from the middle of the minecart to its wheels, in blocks.</summary>
     private const double WheelBase = 0.3;
@@ -23,7 +23,6 @@ public class Minecart(Vector3I home, Rails rails)
     /// <summary>Raised when the minecart empties its load into the other chest, with the number of items.</summary>
     public event Action<int>? Unloaded;
 
-    public Vector3I Home => home;
     public Load Load { get; } = new(Capacity);
     /// <summary>What the minecart is doing or what it is missing, to show the player.</summary>
     public string Status { get; private set; } = "";

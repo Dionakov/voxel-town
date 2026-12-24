@@ -8,9 +8,9 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class ChunkLab : Node3D
 {
-    public static readonly PackedScene ChunkScene = GD.Load<PackedScene>("res://world/chunks/chunk.scn");
+    private static readonly PackedScene ChunkScene = GD.Load<PackedScene>("res://world/chunks/chunk.scn");
     /// <summary>Chunks drawn next to the lab chunk for BORDER_CROSSING, so its seams can be checked.</summary>
-    public static readonly Vector3I[] BorderNeighborOffsets = [new Vector3I(1, 0, 0), new Vector3I(0, 0, 1), new Vector3I(1, 0, 1)];
+    private static readonly Vector3I[] BorderNeighborOffsets = [new(1, 0, 0), new(0, 0, 1), new(1, 0, 1)];
 
     [Export]
     public CanvasLayer DebugUi { get; set; } = null!;

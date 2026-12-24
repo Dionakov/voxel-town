@@ -10,7 +10,7 @@ public class PriceBook
 {
     public const double LowestRatio = 0.4;
     /// <summary>How much of its full price an item regains each minute.</summary>
-    public const double RecoveryPerMinute = 0.03;
+    private const double RecoveryPerMinute = 0.03;
 
     /// <summary>
     /// The current price of each item divided by its full price, by item id. Items at their full price are left out.

@@ -10,8 +10,8 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class LandmarkPlacerTest
 {
-    public static readonly int[] Seeds = [1, 42, 3293283];
-    public const int CellsAround = 8;
+    private static readonly int[] Seeds = [1, 42, 3293283];
+    private const int CellsAround = 8;
 
     [TestCase]
     public void LandmarksStayWithinTheirReach()
@@ -144,7 +144,7 @@ public class LandmarkPlacerTest
     public void ALandmarkIsFoundFromItsCenterToItsReach()
     {
         TerrainShape shape = new(42, TestContent.World.Biomes);
-        LandmarkPlacer placer = new(42, shape, new(42, shape), TestContent.World.Landmarks);
+        LandmarkPlacer placer = new(42, shape, new NodePlacer(42, shape), TestContent.World.Landmarks);
         foreach (LandmarkPlan plan in FindLandmarks(42))
         {
             Vector2I center = new(plan.Origin.X, plan.Origin.Z);

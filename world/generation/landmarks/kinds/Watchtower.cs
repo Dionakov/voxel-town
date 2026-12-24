@@ -8,7 +8,7 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Watchtower : Landmark
 {
-    public const double Radius = 4.3;
+    private const double Radius = 4.3;
 
     [Export]
     public int MinHeight { get; set; } = 13;

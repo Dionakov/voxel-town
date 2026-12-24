@@ -5,7 +5,7 @@ namespace VoxelTown;
 /// <summary>Debug keys that add villagers where the player looks (V) and send them all there (B).</summary>
 public partial class DebugVillagers(World world, Player player, Towns towns) : Node
 {
-    public const int MaxVillagers = 30;
+    private const int MaxVillagers = 30;
     private const double Reach = 64.0;
 
     public override void _Input(InputEvent @event)

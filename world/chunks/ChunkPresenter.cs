@@ -7,7 +7,7 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class ChunkPresenter : Node3D
 {
-    public static readonly PackedScene ChunkScene = GD.Load<PackedScene>("res://world/chunks/chunk.scn");
+    private static readonly PackedScene ChunkScene = GD.Load<PackedScene>("res://world/chunks/chunk.scn");
 
     private readonly ChunkMap _map;
     private List<ChunkJob> _waiting = [];

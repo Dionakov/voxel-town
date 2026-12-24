@@ -21,17 +21,17 @@ public static class CubeFaces
 
     /// <summary>The 4 corners of a face, in the front face's local space, going around the quad.</summary>
     private static readonly Vector3[] Corners = [
-        new Vector3(0, 0, 0),
-        new Vector3(0, 1, 0),
-        new Vector3(1, 1, 0),
-        new Vector3(1, 0, 0),
+        new(0, 0, 0),
+        new(0, 1, 0),
+        new(1, 1, 0),
+        new(1, 0, 0),
     ];
 
     public static readonly Vector2[] CornerUvs = [
-        new Vector2(0, 1),
-        new Vector2(0, 0),
-        new Vector2(1, 0),
-        new Vector2(1, 1),
+        new(0, 1),
+        new(0, 0),
+        new(1, 0),
+        new(1, 1),
     ];
 
     /// <summary>

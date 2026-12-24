@@ -11,17 +11,17 @@ namespace VoxelTown;
 /// </summary>
 public partial class ProfilerListener : SceneTree
 {
-    public const int MaxFunctions = 512;
-    public const int ShownFunctions = 25;
-    public const int MainThreadId = 1;
-    public const int ConnectionTimeoutMsec = 20_000;
-    public const int PacketBufferBytes = 8 << 20;
+    private const int MaxFunctions = 512;
+    private const int ShownFunctions = 25;
+    private const int MainThreadId = 1;
+    private const int ConnectionTimeoutMsec = 20_000;
+    private const int PacketBufferBytes = 8 << 20;
     /// <summary>Layout of a "servers:profile_frame" message.</summary>
-    public const int FrameTimeIndex = 1;
-    public const int ProcessTimeIndex = 2;
-    public const int PhysicsTimeIndex = 3;
-    public const int ServerCountIndex = 6;
-    public const int ValuesPerFunction = 5;
+    private const int FrameTimeIndex = 1;
+    private const int ProcessTimeIndex = 2;
+    private const int PhysicsTimeIndex = 3;
+    private const int ServerCountIndex = 6;
+    private const int ValuesPerFunction = 5;
 
     public class FunctionCost
     {
@@ -153,7 +153,7 @@ public partial class ProfilerListener : SceneTree
         }
         GD.Print($"PROFILE {_frameCount} frames, average: frame {ToMsPerFrame(_frameSeconds):F2} ms, process {ToMsPerFrame(_processSeconds):F2} ms, physics {ToMsPerFrame(_physicsSeconds):F2} ms");
         GD.Print("Script functions by total time. Worker threads are included, so a time can exceed the frame's.");
-        GD.Print($"{"total ms/f",10} {"own ms/f",10} {"calls",10}  {"function"}");
+        GD.Print($"{"total ms/f",10} {"own ms/f",10} {"calls",10}  function");
         List<int> functionIds = [.. _functionCosts.Keys];
         functionIds.Sort((a, b) => _functionCosts[b].TotalSeconds.CompareTo(_functionCosts[a].TotalSeconds));
         foreach (int functionId in functionIds.Take(ShownFunctions))

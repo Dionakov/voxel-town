@@ -11,17 +11,17 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class BiomeAir : Node3D
 {
-    public const double CheckSeconds = 0.5;
-    public static readonly Vector3 Area = new(16, 8, 16);
+    private const double CheckSeconds = 0.5;
+    private static readonly Vector3 Area = new(16, 8, 16);
     /// <summary>
     /// The collider only moves after the player has moved this far, because each move renders it again. In blocks.
     /// </summary>
-    public const double ColliderStep = 2.0;
+    private const double ColliderStep = 2.0;
     /// <summary>The effects stop when the player is deeper than this below the surface, in blocks.</summary>
-    public const int MaxDepth = 4;
-    public const double SkyChangePerSecond = 0.4;
-    public const double NightEnd = 0.23;
-    public const double NightStart = 0.77;
+    private const int MaxDepth = 4;
+    private const double SkyChangePerSecond = 0.4;
+    private const double NightEnd = 0.23;
+    private const double NightStart = 0.77;
 
     [Export]
     public World World { get; set; } = null!;

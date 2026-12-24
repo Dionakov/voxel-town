@@ -14,7 +14,7 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
     public bool IsStarted { get; set; }
     /// <summary>Only position is read on the worker (it never changes). Everything else stays on the main thread.</summary>
     public ChunkEntry Chunk { get; } = chunk;
-    public Vector3I ChunkPosition { get; } = chunk.Position;
+    private Vector3I ChunkPosition { get; } = chunk.Position;
     public bool IsHighPriority { get; init; }
     /// <summary>Debug: sleep at the end of Run(), to make races easy to reproduce (see World.ArtificialJobDelayMs).</summary>
     public int ArtificialDelayMs { get; init; }
@@ -23,7 +23,7 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
     // Outputs. Plain data only: the main thread turns them into a mesh, a shape and a node.
     public ChunkSurfaces ResultSurfaces { get; private set; } = new();
 
-    public abstract void Run();
+    protected abstract void Run();
 
     public void MeasureRun()
     {
@@ -52,7 +52,7 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
         /// <summary>The value of ChunkEntry.Version for those blocks.</summary>
         public int DataVersion { get; } = chunk.Version;
 
-        public override void Run()
+        protected override void Run()
         {
             // The edit may have made the chunk empty or enclosed: no surfaces = remove the old node.
             if (Data.NeedsMesh())
@@ -79,7 +79,7 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
             ResultData = TerrainGenerator.EmptyChunk;
         }
 
-        public override void Run()
+        protected override void Run()
         {
             ResultData = edits.ApplyTo(generator.Generate(ChunkPosition), ChunkPosition);
             if (ResultData.NeedsMesh())

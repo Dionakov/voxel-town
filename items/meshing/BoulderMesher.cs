@@ -1,6 +1,6 @@
-using System.Diagnostics;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using Godot;
 
 namespace VoxelTown;
@@ -11,18 +11,18 @@ namespace VoxelTown;
 /// </summary>
 public static class BoulderMesher
 {
-    public static readonly ShaderMaterial RockMaterial = GD.Load<ShaderMaterial>("res://world/chunks/chunk_material.tres");
-    public const int RockSeed = 11;
-    public const int CrystalSeed = 23;
-    public const double GroundY = 0.5;
-    public const int Sectors = 8;
+    private static readonly ShaderMaterial RockMaterial = GD.Load<ShaderMaterial>("res://world/chunks/chunk_material.tres");
+    private const int RockSeed = 11;
+    private const int CrystalSeed = 23;
+    private const double GroundY = 0.5;
+    private const int Sectors = 8;
     /// <summary>Rock vertices fade from AO level 0 at the base to 3 at this height: a contact shadow.</summary>
-    public const double ContactShadowHeight = 0.8;
-    public const double MaxAoLevel = 3.0;
-    public const double CrystalSink = 0.2;
-    public const double CrystalShoulder = 0.65;
-    public const double GoldenAngle = 2.39996;
-    public const double PureGlowEnergy = 0.6;
+    private const double ContactShadowHeight = 0.8;
+    private const double MaxAoLevel = 3.0;
+    private const double CrystalSink = 0.2;
+    private const double CrystalShoulder = 0.65;
+    private const double GoldenAngle = 2.39996;
+    private const double PureGlowEnergy = 0.6;
 
     /// <summary>
     /// The rock is a lathe: rings of Sectors points, bottom to top, closed by an apex.

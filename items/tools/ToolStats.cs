@@ -18,5 +18,6 @@ public enum ToolKind
     Pickaxe,
     Axe,
     Hammer,
+    // ReSharper disable once UnusedMember.Global : the .tres file of the hoe has it.
     Hoe,
 }

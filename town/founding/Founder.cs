@@ -9,7 +9,7 @@ namespace VoxelTown;
 public class Founder(Towns towns, IBlockSpace blocks, IReadOnlyList<Supply> supplies, ItemCatalog items)
 {
     /// <summary>The smallest distance from the flag to a bed of any town, in blocks.</summary>
-    public const int MinDistanceToHomes = 200;
+    private const int MinDistanceToHomes = 200;
     /// <summary>The largest town must have this many villagers before some of them can leave.</summary>
     public const int MinVillagers = 8;
     public const int PioneerCount = 4;

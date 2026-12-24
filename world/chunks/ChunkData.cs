@@ -1,21 +1,20 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
 using System.Runtime.InteropServices;
 using Godot;
 
 namespace VoxelTown;
 
-public class ChunkData
+public class ChunkData(BlockId[] allBlocks, int airCount, bool isEnclosed)
 {
     public const int ChunkSize = 16;
     public const int PadSize = 1; // number of rows/cols of blocks around the chunk belonging to neighbors, per side par axis
     public const int DataSize = ChunkSize + 2 * PadSize;
     public const int ChunkBlockCount = ChunkSize * ChunkSize * ChunkSize;
     public const int DataBlockCount = DataSize * DataSize * DataSize;
-    public const int NeighborBlockCount = DataBlockCount - ChunkBlockCount;
     /// <summary>Index step in blocks for +1 on each axis (see CoordsToIndex()).</summary>
-    public const int StrideY = 1;
+    private const int StrideY = 1;
     public const int StrideX = DataSize;
     public const int StrideZ = DataSize * DataSize;
 
@@ -23,11 +22,11 @@ public class ChunkData
     public static IReadOnlyList<int> CoordsWithPadding { get; } = [.. Enumerable.Range(-PadSize, ChunkSize + PadSize - -PadSize)];
 
     [Export]
-    public BlockId[] Blocks { get; set; }
+    public BlockId[] Blocks { get; set; } = allBlocks;
     /// <summary>Number of air blocks inside the chunk (padding not included). Kept up to date by SetBlock().</summary>
-    public int AirCount { get; set; }
+    public int AirCount { get; private set; } = airCount;
     /// <summary>True when every padding block is opaque: nothing inside can be seen, so there is nothing to mesh.</summary>
-    public bool IsEnclosed { get; set; }
+    public bool IsEnclosed { get; set; } = isEnclosed;
     /// <summary>
     /// Local positions of the resource node anchors inside the chunk (not the padding): the chunk
     /// that owns the anchor shows the boulder. Set by the generator, never changed after.
@@ -45,13 +44,6 @@ public class ChunkData
 
     /// <summary>True for the chunk's own blocks, false for the padding (blocks owned by neighbors).</summary>
     public static bool IsInsideChunk(Vector3I coords) => coords == coords.Clamp(0, ChunkSize - 1);
-
-    public ChunkData(BlockId[] allBlocks, int airCount, bool isEnclosed)
-    {
-        Blocks = allBlocks;
-        AirCount = airCount;
-        IsEnclosed = isEnclosed;
-    }
 
     public static ChunkData FilledWith(BlockId blockId)
     {

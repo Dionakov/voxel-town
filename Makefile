@@ -1,4 +1,4 @@
-.PHONY: test snapshots check format hooks
+.PHONY: test start snapshots check format hooks
 
 # make test                          every test
 # make test TESTS=InventoryTest      one class or test (space-separated for several)
@@ -10,6 +10,10 @@ test:
 # Review the JSON diff before committing it.
 snapshots:
 	@UPDATE_SNAPSHOTS=1 dev/run_tests.sh ChunkMesherSnapshotTest TerrainGeneratorSnapshotTest
+
+# Start the game without a window, and fail if there is any error before the world has loaded.
+start:
+	@dev/check_start.sh
 
 # Build with the style rules of .editorconfig. Any warning fails, with its file and line.
 # --no-incremental, because a build that has nothing new to compile shows no warnings.

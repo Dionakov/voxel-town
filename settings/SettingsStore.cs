@@ -4,21 +4,13 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Holds the settings, tells when they change, and saves them in a file.</summary>
-public class SettingsStore
+public class SettingsStore(string path = SettingsStore.DefaultPath)
 {
-    public const string DefaultPath = "user://settings.json";
+    private const string DefaultPath = "user://settings.json";
 
     public event Action<GameSettings>? Changed;
 
-    public GameSettings Current { get; private set; }
-
-    private readonly string _path;
-
-    public SettingsStore(string path = DefaultPath)
-    {
-        _path = path;
-        Current = Read(path);
-    }
+    public GameSettings Current { get; private set; } = Read(path);
 
     /// <summary>
     /// Changes the settings without writing the file. Call Save() at the end, because dragging a
@@ -34,10 +26,10 @@ public class SettingsStore
 
     public void Save()
     {
-        using FileAccess? file = FileAccess.Open(_path, FileAccess.ModeFlags.Write);
+        using FileAccess? file = FileAccess.Open(path, FileAccess.ModeFlags.Write);
         if (file == null)
         {
-            GD.PushWarning($"Can't save the settings in {_path}: {FileAccess.GetOpenError()}");
+            GD.PushWarning($"Can't save the settings in {path}: {FileAccess.GetOpenError()}");
             return;
         }
         file.StoreString(Json.Stringify(Current.Export(), "\t"));

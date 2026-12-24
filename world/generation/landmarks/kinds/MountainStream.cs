@@ -8,8 +8,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class MountainStream : Landmark
 {
-    public const int LeastDrop = 11;
-    public const double PoolRadius = 3.5;
+    private const int LeastDrop = 11;
+    private const double PoolRadius = 3.5;
 
     public override bool Fits(Vector2I column, TerrainShape shape)
     {

@@ -7,8 +7,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class BrokenBridge : Landmark
 {
-    public const int DeckHeight = Terrain.WaterLevel + 2;
-    public const int PillarSpacing = 5;
+    private const int DeckHeight = Terrain.WaterLevel + 2;
+    private const int PillarSpacing = 5;
 
     /// <summary>How high above the water the ground at both ends can be, in blocks.</summary>
     [Export]

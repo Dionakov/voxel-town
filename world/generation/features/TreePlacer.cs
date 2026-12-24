@@ -8,11 +8,11 @@ namespace VoxelTown;
 /// Places at most one tree in each cell of CellSize × CellSize columns. Its spot and size depend on the seed and the
 /// cell only, so every chunk a tree reaches draws the same tree.
 /// </summary>
-public class TreePlacer
+public class TreePlacer(int noiseSeed, TerrainShape shape)
 {
-    public const int CellSize = 8;
+    private const int CellSize = 8;
     private static readonly CellGrid Grid = new(CellSize);
-    public const int MaxCanopyRadius = 3;
+    private const int MaxCanopyRadius = 3;
     /// <summary>The height above the surface, including the canopy.</summary>
     public const int MaxHeight = 16;
     /// <summary>The horizontal distance from the base, in blocks. A fallen trunk reaches farther than a canopy.</summary>
@@ -21,19 +21,10 @@ public class TreePlacer
     public const int Reach = ChunkData.PadSize + MaxSpread;
     public const int NodeClearance = 3;
     /// <summary>How much flatter than a ball boulders are. Their center is a little below the surface.</summary>
-    public const double BoulderFlattening = 1.3;
-    public const double BoulderSink = 0.6;
+    private const double BoulderFlattening = 1.3;
+    private const double BoulderSink = 0.6;
     /// <summary>Where strands of leaves hang from the canopy, seen from above.</summary>
-    public static readonly Vector2I[] HangingStrands = [new Vector2I(3, 1), new Vector2I(-3, 0), new Vector2I(1, -3), new Vector2I(-1, 3)];
-
-    private readonly int _seed;
-    private readonly TerrainShape _shape;
-
-    public TreePlacer(int noiseSeed, TerrainShape shape)
-    {
-        _seed = noiseSeed;
-        _shape = shape;
-    }
+    public static readonly Vector2I[] HangingStrands = [new(3, 1), new(-3, 0), new(1, -3), new(-1, 3)];
 
     public IReadOnlyList<TreePlan> PlanTreesNearChunk(Vector2I chunkCorner, IReadOnlyList<NodePlan> nearbyNodes, IReadOnlyList<LandmarkPlan> nearbyLandmarks, IReadOnlyList<OldRoad> nearbyRoads)
     {
@@ -66,7 +57,7 @@ public class TreePlacer
 
     private TreePlan? Plan(Vector2I cell)
     {
-        SeededRandom rng = new((uint)GD.Hash(new Vector3I(cell.X, cell.Y, _seed)));
+        SeededRandom rng = new((uint)GD.Hash(new Vector3I(cell.X, cell.Y, noiseSeed)));
         // Make every roll, even without a tree: each cell must always use the same number of rolls.
         double roll = rng.NextFraction();
         int offsetX = rng.NextInt(0, CellSize - 1);
@@ -75,10 +66,10 @@ public class TreePlacer
         double heightRoll = rng.NextFraction();
 
         Vector2I column = cell * CellSize + new Vector2I(offsetX, offsetZ);
-        BiomeDefinition biome = _shape.GetBiome(column.X, column.Y);
+        BiomeDefinition biome = shape.GetBiome(column.X, column.Y);
         if (roll >= biome.TreeDensity)
             return null;
-        Vector3I @base = new(column.X, _shape.GetSurfaceHeight(column.X, column.Y), column.Y);
+        Vector3I @base = new(column.X, shape.GetSurfaceHeight(column.X, column.Y), column.Y);
         if (@base.Y <= Terrain.WaterLevel || !biome.AllowsTreeAt(@base.Y))
             return null;
         TreeSpecies species = biome.TreeSpecies[(int)(speciesRoll % biome.TreeSpecies.Length)];
@@ -93,7 +84,7 @@ public class TreePlacer
 
     private bool IsLevel(Vector3I @base, Vector3I step, int length)
     {
-        return Enumerable.Range(1, length - 1).All(index => _shape.GetSurfaceHeight(@base.X + step.X * index, @base.Z + step.Z * index) == @base.Y);
+        return Enumerable.Range(1, length - 1).All(index => shape.GetSurfaceHeight(@base.X + step.X * index, @base.Z + step.Z * index) == @base.Y);
     }
 
     /// <summary>

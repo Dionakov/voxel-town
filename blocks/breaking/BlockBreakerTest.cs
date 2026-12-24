@@ -8,7 +8,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class BlockBreakerTest
 {
-    public const double Tick = 1.0 / 60.0;
+    private const double Tick = 1.0 / 60.0;
 
     [TestCase("node_iron_impure", "stone_pickaxe", 15)]
     [TestCase("node_iron_normal", "stone_pickaxe", 30)]

@@ -10,7 +10,7 @@ public class Crafter(Inventory inventory, ItemCatalog items, Func<StringName, bo
 {
     public bool IsStationInReach(Recipe recipe) => recipe.Station.IsEmpty || isStationInReach(recipe.Station);
 
-    public bool HasIngredients(Recipe recipe, int times = 1) =>
+    private bool HasIngredients(Recipe recipe, int times = 1) =>
         recipe.Ingredients.All(ingredient => inventory.CountOf(items.Get(ingredient.ItemId)) >= ingredient.Count * times);
 
     public bool CanCraft(Recipe recipe, int times = 1) =>

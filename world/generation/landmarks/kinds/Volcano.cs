@@ -8,8 +8,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Volcano : Landmark
 {
-    public static readonly BlockType Basalt = GD.Load<BlockType>("res://blocks/data/basalt.tres");
-    public static readonly BlockType Magma = GD.Load<BlockType>("res://blocks/data/magma.tres");
+    private static readonly BlockType Basalt = GD.Load<BlockType>("res://blocks/data/basalt.tres");
+    private static readonly BlockType Magma = GD.Load<BlockType>("res://blocks/data/magma.tres");
 
     [Export]
     public int MinHeight { get; set; } = 22;
