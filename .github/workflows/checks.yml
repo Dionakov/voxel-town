@@ -39,8 +39,12 @@ jobs:
           curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/4.8-stable/$GODOT_NAME.zip"
           unzip -q godot.zip -d ~/godot
           rm godot.zip
+      - name: Find Godot
+        run: echo "GODOT_BIN=$(ls ~/godot/$GODOT_NAME/Godot*64)" >> "$GITHUB_ENV"
+      - name: Start the game
+        run: make start
       - name: Run the tests
-        run: GODOT_BIN=$(ls ~/godot/$GODOT_NAME/Godot*64) make test
+        run: make test
 
   inspection:
     name: JetBrains inspection

@@ -64,6 +64,7 @@ Unit and snapshot tests use [gdUnit4Net](https://github.com/MikeSchulze/gdUnit4N
 make test                        # every test (headless)
 make test TESTS=InventoryTest    # one class or test
 make snapshots                   # re-record terrain and mesh snapshot baselines
+make start                       # start the game without a window, and fail on any error
 make check                       # the style rules of .editorconfig
 make format                      # fix the style where it can be done automatically
 make hooks                       # before every commit: the style, and the tests next to the changed files
