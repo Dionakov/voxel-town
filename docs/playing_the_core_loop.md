@@ -49,7 +49,7 @@ The rest of this guide has each part in detail.
    Right click on the bed says what is missing. The floor can't be grass or dirt.
 3. Build another room with a door and the trade counter. Right click on the counter to sell and to hire.
 4. Put down the chest and the bench outside. Press T and give the villager a job.
-5. Press K and watch. Walk up to somebody to read what they are doing, or right click on them for the rest.
+5. Press K and watch. Walk up to somebody and look at them to read what they are doing, or right click on them for the rest.
 6. Follow the goals in the corner, or press N to skip them.
 7. For bread: finish the Camp stage, or press N until the millstone and the oven are in the recipes. Plant wheat seeds on grass, build a room with a millstone and one with an oven, then give out the
    jobs of farmer, miller and baker.

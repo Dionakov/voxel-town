@@ -9,6 +9,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Villagers : Node3D
 {
+    /// <summary>The cosine of the angle from the middle of the view, about 30 degrees.</summary>
+    private const float MinClosenessWatched = 0.87f;
     private const int FailuresWhenStuck = 5;
     /// <summary>For all of them together: about 2 ms.</summary>
     private const int CellsExploredPerTick = 200;
@@ -44,6 +46,8 @@ public partial class Villagers : Node3D
     private ItemCatalog _items = null!;
     private PeopleMaker _peopleMaker = null!;
     private Chats _chats = null!;
+    /// <summary>By the player. Null for nobody.</summary>
+    private Villager? _watched;
 
     /// <summary>Call once, before the first villager.</summary>
     public void Setup(WalkGrid grid, Func<Vector3I, bool> isLoaded, VillagerSkins skins, Traits traits, ItemCatalog items)
@@ -103,6 +107,7 @@ public partial class Villagers : Node3D
     {
         villager.Worker.Stop();
         _chats.Forget(villager);
+        _watched = _watched == villager ? null : _watched;
         VillagerState state = villager.GetState();
         _villagers.Remove(villager);
         villager.QueueFree();
@@ -133,6 +138,34 @@ public partial class Villagers : Node3D
     public Villager? FindOnLine(Vector3 start, Vector3 end) => ListVisible()
         .Where(villager => villager.IsBetween(start, end))
         .MinBy(villager => villager.Position.DistanceSquaredTo(start));
+
+    /// <summary>The one nearest to the middle of the view, among those close enough to read their tag. Null if there's none.</summary>
+    /// <param name="direction">1 long.</param>
+    public Villager? FindWatched(Vector3 eyes, Vector3 direction) => ListVisible()
+        .Where(villager => villager.Position.DistanceTo(eyes) <= VillagerTag.ReadingDistance)
+        .Select(villager => (Villager: villager, Closeness: (villager.Middle - eyes).Normalized().Dot(direction)))
+        .Where(seen => seen.Closeness >= MinClosenessWatched)
+        .OrderByDescending(seen => seen.Closeness)
+        .Select(seen => seen.Villager)
+        .FirstOrDefault();
+
+    public override void _Process(double delta)
+    {
+        if (GetViewport().GetCamera3D() is not Camera3D camera)
+            return;
+        Villager? watched = FindWatched(camera.GlobalPosition, -camera.GlobalBasis.Z);
+        if (watched == _watched)
+            return;
+        if (_watched != null)
+        {
+            _watched.IsWatched = false;
+        }
+        if (watched != null)
+        {
+            watched.IsWatched = true;
+        }
+        _watched = watched;
+    }
 
     public override void _PhysicsProcess(double delta) => Tick(delta);
 
