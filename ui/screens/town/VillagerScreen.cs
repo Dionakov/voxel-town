@@ -9,9 +9,12 @@ public partial class VillagerScreen : PanelScreen
 {
     private const float BarWidth = 200.0f;
     private const int IconSize = 28;
+    /// <summary>What they made most.</summary>
+    private const int ShownGoods = 4;
 
     private readonly Town _town;
     private readonly Towns _towns;
+    private readonly ItemCatalog _items;
     private readonly Label _trait = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     private readonly HBoxContainer _job = new();
     private readonly Label _status = Widgets.Paragraph("");
@@ -21,15 +24,17 @@ public partial class VillagerScreen : PanelScreen
     private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Bad);
     private readonly HBoxContainer _gear = new();
     private readonly HBoxContainer _load = new();
+    private readonly HFlowContainer _made = new();
     /// <summary>One button for each other town.</summary>
     private readonly VBoxContainer _moves = new();
     private Villager? _villager;
     private JobMenu? _jobMenu;
 
-    public VillagerScreen(Town town, Towns towns) : base(new Vector2(480.0f, 0.0f))
+    public VillagerScreen(Town town, Towns towns, ItemCatalog items) : base(new Vector2(480.0f, 0.0f))
     {
         _town = town;
         _towns = towns;
+        _items = items;
         Content.Row(
             _trait,
             _job,
@@ -41,6 +46,8 @@ public partial class VillagerScreen : PanelScreen
             new HSeparator(),
             _gear,
             _load,
+            new HSeparator(),
+            _made,
             _moves);
     }
 
@@ -75,6 +82,7 @@ public partial class VillagerScreen : PanelScreen
         _advice.Visible = _advice.Text != "";
         ShowGear(worker);
         ShowLoad(worker.Load);
+        ShowMade(worker);
     }
 
     private void ShowMoves(Villager villager)
@@ -133,6 +141,32 @@ public partial class VillagerScreen : PanelScreen
         foreach ((ItemDefinition item, int count) in load.Counts.OrderBy(entry => entry.Key.DisplayName))
         {
             _load.Row(Widgets.Icon(item.Icon, IconSize), Widgets.Text($"{item.DisplayName} ×{count}"));
+        }
+    }
+
+    private void ShowMade(Worker worker)
+    {
+        _made.Clear();
+        List<string> texts = [];
+        if (worker.BlocksBuilt > 0)
+        {
+            texts.Add($"built {Widgets.Count(worker.BlocksBuilt, "block")}");
+        }
+        if (worker.Made.TryGetValue(Purse.CurrencyId, out int earned))
+        {
+            texts.Add($"earned {Widgets.FormatToxels(earned)}");
+        }
+        List<(ItemDefinition Item, int Count)> goods = worker.Made
+            .Where(made => _items.Find(made.Key) != null)
+            .Select(made => (_items.Get(made.Key), made.Value))
+            .OrderByDescending(made => made.Value)
+            .Take(ShownGoods)
+            .ToList();
+        string heading = texts.Count + goods.Count == 0 ? "Has made nothing yet" : $"So far: {string.Join(", ", texts)}";
+        _made.AddChild(Widgets.Text(heading, Widgets.SmallFontSize, Widgets.Muted));
+        foreach ((ItemDefinition item, int count) in goods)
+        {
+            _made.AddChild(new HBoxContainer().Row(Widgets.Icon(item.Icon, IconSize), Widgets.Text($"{item.DisplayName} ×{Widgets.Format(count)}")));
         }
     }
 }
