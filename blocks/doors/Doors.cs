@@ -5,14 +5,17 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows every door, and opens the ones somebody is close to. Nobody has to open a door, so nobody gets locked in.</summary>
+/// <summary>
+/// Draws every door, and opens those that someone is close to. Since doors open by
+/// themselves, nobody can be locked in.
+/// </summary>
 [GlobalClass]
 public partial class Doors : Node3D
 {
     private const string LowerKey = "door";
     private const string UpperKey = "door_top";
     private const float OpenDistance = 1.6f;
-    /// <summary>Beyond this, doors aren't drawn: in blocks, from the player.</summary>
+    /// <summary>How far from the player doors are drawn, in blocks.</summary>
     private const float DrawDistance = 160.0f;
 
     private readonly FixtureNodes<Door> _doors;

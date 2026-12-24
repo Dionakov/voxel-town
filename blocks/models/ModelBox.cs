@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One box of a block that isn't a cube. Corners go from 0 to 16: a sixteenth of a block each.</summary>
+/// <summary>One box of a block model. Coordinates go from 0 to 16, so one unit is a sixteenth of a block.</summary>
 [Tool]
 [GlobalClass]
 public partial class ModelBox : Resource
@@ -15,7 +15,7 @@ public partial class ModelBox : Resource
     public Vector3 To { get; set; }
     [Export]
     public int TextureLayer { get; set; }
-    /// <summary>Drawn as bright at night as by day, such as a flame.</summary>
+    /// <summary>Whether it is drawn as bright at night as during the day, such as a flame.</summary>
     [Export]
     public bool Glows { get; set; }
     [Export]
@@ -24,12 +24,15 @@ public partial class ModelBox : Resource
     public BoxShape Shape => new(From, To, TextureLayer, Glows);
 }
 
-/// <summary>When a box is there. The parts of a side are made for the side towards -z, and turned to the others.</summary>
+/// <summary>
+/// When a box is part of the model. The boxes for a side are designed for the side towards -z,
+/// and turned for the other sides.
+/// </summary>
 public enum ModelPart
 {
     Always,
-    // For each side where the block joins its neighbor: the rails of a fence.
+    // On each side where the block connects to its neighbor, such as the rails of a fence.
     JoinedSide,
-    // For each side where it doesn't: the border of a carpet.
+    // On each side where the block doesn't connect to its neighbor, such as the border of a carpet.
     OpenSide,
 }

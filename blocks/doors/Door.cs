@@ -2,7 +2,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The part of a door that turns. It's only a picture: the door's blocks let everyone through.</summary>
+/// <summary>
+/// The model of a door, which turns when the door opens. It has no effect on movement: people can always
+/// walk through the blocks of a door.
+/// </summary>
 public partial class Door : Node3D
 {
     private const float OpenAngle = Mathf.Pi * 0.45f;
@@ -12,7 +15,7 @@ public partial class Door : Node3D
     private bool _isAlongX = true;
     private bool _isOpen;
 
-    /// <param name="position">Of its lower block.</param>
+    /// <param name="position">The position of the lower block.</param>
     public Door(Vector3I position, BlockType lower, BlockType upper)
     {
         _position = position;
@@ -24,7 +27,7 @@ public partial class Door : Node3D
 
     public Vector3 Center => _position + new Vector3(0.5f, 0.0f, 0.5f);
 
-    /// <param name="isAlongX">The wall it stands in goes along x, not z.</param>
+    /// <param name="isAlongX">True if the wall around the door runs along x, false if it runs along z.</param>
     public void Update(bool isAlongX, bool isOpen)
     {
         if (isAlongX != _isAlongX)
@@ -43,7 +46,7 @@ public partial class Door : Node3D
 
     private float GetClosedAngle() => _isAlongX ? 0.0f : -Mathf.Pi / 2.0f;
 
-    /// <summary>The hinge is in the middle of one side of the block.</summary>
+    /// <summary>Places the hinge in the middle of one side of the block.</summary>
     private void Place()
     {
         Position = _position + (_isAlongX ? new Vector3(0.0f, 0.0f, 0.5f) : new Vector3(0.5f, 0.0f, 0.0f));

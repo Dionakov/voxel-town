@@ -7,8 +7,9 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Where the furniture, doors, stations and crops that people put down are, in the world or in one town: looking for
-/// a chest or a door block by block would take too long. The terrain generator makes none of them.
+/// Remembers where people placed furniture, doors, stations and crops, in the whole world or in
+/// one town. Searching the world for a chest block by block would take too long. The terrain
+/// generator never creates these blocks.
 /// </summary>
 public class Fixtures
 {
@@ -19,7 +20,7 @@ public class Fixtures
     private readonly Dictionary<Vector3I, BlockType> _types = [];
     private readonly Dictionary<StringName, HashSet<Vector3I>> _positionsByKey = [];
 
-    /// <param name="edits">Holds every fixture put down before.</param>
+    /// <param name="edits">The player's changes to the world, which contain every fixture already placed.</param>
     public Fixtures(WorldEdits edits, Func<Vector3I, BlockId> getBlock)
     {
         _getBlock = getBlock;
@@ -34,7 +35,7 @@ public class Fixtures
 
     public IEnumerable<KeyValuePair<Vector3I, BlockType>> All => _types;
 
-    /// <summary>The positions of one kind of block, loaded or not.</summary>
+    /// <summary>The positions of all the blocks of one type, even in chunks that aren't loaded.</summary>
     public IReadOnlySet<Vector3I> Find(StringName blockKey) =>
         _positionsByKey.TryGetValue(blockKey, out HashSet<Vector3I>? positions) ? positions : ImmutableHashSet<Vector3I>.Empty;
 
@@ -44,7 +45,9 @@ public class Fixtures
         Add(position, BlockRegistry.GetType(_getBlock(position)));
     }
 
-    /// <summary>Those of some places only. They follow these ones from then on.</summary>
+    /// <summary>
+    /// Creates a collection with only the fixtures where isInside is true. It is updated when this one changes.
+    /// </summary>
     public Fixtures CreatePart(Func<Vector3I, bool> isInside)
     {
         Fixtures part = new(WorldEdits.None, _getBlock);
@@ -65,7 +68,10 @@ public class Fixtures
         }
     }
 
-    /// <summary>For a part that got smaller. The blocks stay in the world.</summary>
+    /// <summary>
+    /// Forgets the fixtures where isOutside is true, for example when a new town takes over the
+    /// land. The blocks stay in the world.
+    /// </summary>
     public void GiveUp(Func<Vector3I, bool> isOutside)
     {
         foreach (Vector3I position in _types.Keys.Where(isOutside).ToList())

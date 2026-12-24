@@ -38,66 +38,80 @@ public partial class BlockType : Resource
         [BlockFace.Left] = 0,
         [BlockFace.Right] = 0,
     };
-    /// <summary>Drawn as bright at night as by day. It does not light what is around it.</summary>
+    /// <summary>Whether it is drawn as bright at night as during the day. It doesn't light the blocks around it.</summary>
     [Export]
     public bool Glows { get; set; }
     [Export]
     public Drop[] Drops { get; set; } = [];
-    /// <summary>Part of a tree, if there are leaves above it: breaking one fells the whole tree.</summary>
+    /// <summary>
+    /// Whether it is the trunk of a tree. If enough leaves touch the trunk, breaking one block fells the whole tree.
+    /// </summary>
     [Export]
     public bool IsTrunk { get; set; }
-    /// <summary>Leaves only: what the whole tree gives when it's felled.</summary>
+    /// <summary>Only for leaves: what the whole tree gives when it is felled.</summary>
     [Export]
     public TreeLoot? TreeLoot { get; set; }
     [Export]
     public GroundKind Ground { get; set; }
-    /// <summary>What hills are made of under the soil. A road can go through it where nobody built.</summary>
+    /// <summary>
+    /// Whether it is the rock that hills are made of. Roads can go through it with a
+    /// tunnel, except where someone built.
+    /// </summary>
     [Export]
     public bool IsRock { get; set; }
-    /// <summary>How fast people walk on it: 1 is ordinary.</summary>
+    /// <summary>How fast people walk on it. 1 is the normal speed.</summary>
     [Export]
     public double WalkSpeedRatio { get; set; } = 1.0;
-    /// <summary>Placed into the ground, instead of on top of it.</summary>
+    /// <summary>Whether it is placed in the ground, in place of the block there, instead of on top of it.</summary>
     [Export]
     public bool ReplacesGround { get; set; }
     /// <summary>Can only be placed on soil.</summary>
     [Export]
     public bool NeedsSoil { get; set; }
 
-    /// <summary>Something people put down that the game must find again: furniture, doors, stations, crops.</summary>
+    /// <summary>
+    /// Whether it is something that people place and the game must be able to find again, such as furniture, doors,
+    /// stations and crops. See Fixtures.
+    /// </summary>
     [Export]
     public bool IsFixture { get; set; }
-    /// <summary>The use button does something on it, such as opening a screen, instead of placing a block.</summary>
+    /// <summary>
+    /// Whether the use button does something with it, such as opening a screen. If not, the
+    /// button places a block against it.
+    /// </summary>
     [Export]
     public bool IsUsable { get; set; }
-    /// <summary>What the use button does, to tell the player: "Open".</summary>
+    /// <summary>The name of what the use button does, shown to the player, such as "Open".</summary>
     [Export]
     public string UseText { get; set; } = "";
-    /// <summary>Closes a room, though people walk through it.</summary>
+    /// <summary>Whether it closes a room although people can walk through it, such as a door.</summary>
     [Export]
     public bool IsBarrier { get; set; }
-    /// <summary>The key of the block above or below that belongs to it: see PairedBlocks.</summary>
+    /// <summary>The key of the other half, for something two blocks tall. See PairedBlocks.</summary>
     [Export]
     public StringName OtherHalf { get; set; } = "";
     [Export]
     public bool IsUpperHalf { get; set; }
 
     [ExportGroup("Picking")]
-    /// <summary>What the use button gives without breaking the block. The block then becomes PickedBlock.</summary>
+    /// <summary>What the player gets by picking it with the use button. The block then changes to PickedBlock.</summary>
     [Export]
     public Drop[] PickDrops { get; set; } = [];
-    /// <summary>The key of a block.</summary>
+    /// <summary>The key of the block that is left after picking.</summary>
     [Export]
     public StringName PickedBlock { get; set; } = "";
 
     [ExportGroup("Growing")]
-    /// <summary>0 for a block that doesn't grow.</summary>
+    /// <summary>How long it takes to grow into the next stage. 0 for a block that doesn't grow.</summary>
     [Export]
     public double GrowSeconds { get; set; }
-    /// <summary>The key of a block: two blocks that grow into each other can't load each other.</summary>
+    /// <summary>
+    /// The key of the next stage. It is a key and not a BlockType because two resources that refer
+    /// to each other can't be loaded.
+    /// </summary>
     [Export]
     public StringName GrowsInto { get; set; } = "";
-    /// <summary>Instead of GrowsInto.</summary>
+    /// <summary>The tree that it grows into. Replaces GrowsInto.</summary>
     [Export]
     public TreeSpecies? GrowsIntoTree { get; set; }
 
@@ -115,13 +129,16 @@ public partial class BlockType : Resource
     /// <summary>CROSS only: one is picked per block from its position. Empty = the TOP face layer.</summary>
     [Export]
     public int[] PlantTextureLayers { get; set; } = [];
-    /// <summary>MODEL only. The front is towards -z.</summary>
+    /// <summary>MODEL only. The front of the model is towards -z.</summary>
     [Export]
     public ModelBox[] ModelBoxes { get; set; } = [];
-    /// <summary>MODEL only: how it turns to what is beside it.</summary>
+    /// <summary>MODEL only: how it is turned, depending on the blocks beside it.</summary>
     [Export]
     public Facing Facing { get; set; }
-    /// <summary>MODEL only: it joins walls, and the other blocks that do. Without it, a block only joins its own kind.</summary>
+    /// <summary>
+    /// MODEL only: whether it connects to walls and to other blocks with this property, like a fence. If not, it only
+    /// connects to blocks of its own type.
+    /// </summary>
     [Export]
     public bool JoinsWalls { get; set; }
     /// <summary>Placing a block while aiming at this one replaces it instead of placing next to it.</summary>
@@ -135,11 +152,11 @@ public partial class BlockType : Resource
 
 public enum GroundKind
 {
-    // Built or dug: stone, planks...
+    // Not ground: a block that was built or dug out, such as stone or planks.
     None,
-    // Not a floor for a home, and nothing grows on it: sand, gravel...
+    // Ground where nothing grows, such as sand or gravel. It isn't accepted as the floor of a home.
     Bare,
-    // Not a floor either, but seeds grow on it: dirt, grass...
+    // Ground where seeds can grow, such as dirt or grass. It isn't accepted as the floor of a home.
     Soil,
 }
 
@@ -150,7 +167,7 @@ public enum BlockShape
     Cross,
     // Water: no collision, drawn see-through, with a surface a little below the block's top.
     Liquid,
-    // Made of boxes: furniture. Takes the whole block for walking and building.
+    // Made of boxes, such as furniture. Nobody can walk into the block or build in it, even where the model leaves space.
     Model,
 }
 

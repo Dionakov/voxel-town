@@ -30,7 +30,10 @@ public static class BreakRules
         return CanHarvest(block, tool) ? RollDrops(block.Drops, items, rng) : [];
     }
 
-    /// <summary>The drops of each log, and the loot of the whole tree. One stack per kind of item, or a few if it's a lot.</summary>
+    /// <summary>
+    /// The drops of all the logs together, and the loot of the tree. Items of the same kind are put
+    /// together in as few stacks as possible.
+    /// </summary>
     public static IReadOnlyList<ItemStack> RollTreeDrops(Tree tree, Func<Vector3I, BlockId> getBlock, ToolStats tool, ItemCatalog items, SeededRandom rng) =>
         tree.Logs
             .SelectMany(log => RollDrops(BlockRegistry.GetType(getBlock(log)), tool, items, rng))

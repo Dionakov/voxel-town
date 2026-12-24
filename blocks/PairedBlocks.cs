@@ -2,10 +2,13 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Things two blocks tall, such as a door: a lower and an upper block that come and go together.</summary>
+/// <summary>
+/// Things that are two blocks tall, such as a door. Their lower and upper blocks are
+/// always placed and removed together.
+/// </summary>
 public static class PairedBlocks
 {
-    /// <summary>Null for a block that stands alone.</summary>
+    /// <summary>The position of the other block of the pair. Null for a block that isn't part of a pair.</summary>
     public static Vector3I? FindOtherHalf(Vector3I position, BlockType type)
     {
         if (type.OtherHalf.IsEmpty)

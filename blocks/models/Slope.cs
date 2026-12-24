@@ -5,14 +5,17 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The shape of steps or roof tiles, which are made of treads: one box above the other, each a little shorter.</summary>
-/// <param name="LowSides">One bit for each of FacingRules.Fronts. One low side is a plain slope, two are a corner or a ridge, four are a peak.</param>
-/// <param name="IsHalf">Only the lower treads: where ridges meet.</param>
+/// <summary>
+/// The shape of a block of steps or roof tiles. It is made of treads: flat boxes on top of each other, each a
+/// little shorter than the one below.
+/// </summary>
+/// <param name="LowSides">The sides where the shape goes down, one bit for each index of FacingRules.Fronts. One side gives a plain slope, two give a corner or a ridge, and four give a peak.</param>
+/// <param name="IsHalf">Whether only the lower half is there. This is used where two ridges meet.</param>
 public readonly record struct Slope(int LowSides, bool IsHalf = false)
 {
-    /// <summary>Every index is below this.</summary>
+    /// <summary>The number of different shapes. Index is always below it.</summary>
     public const int Count = 32;
-    /// <summary>Thinner boxes are left out, in sixteenths of a block.</summary>
+    /// <summary>A box that is thinner than this after the cutting is left out. In sixteenths of a block.</summary>
     private const float MinSize = 2.0f;
 
     public int Index => LowSides + (IsHalf ? Count / 2 : 0);
@@ -21,7 +24,7 @@ public readonly record struct Slope(int LowSides, bool IsHalf = false)
 
     public static Slope Towards(IEnumerable<int> lowSides, bool isHalf = false) => new(lowSides.Aggregate(0, (bits, side) => bits | (1 << side)), isHalf);
 
-    /// <param name="treads">Of a plain slope, high towards -z.</param>
+    /// <param name="treads">The treads of a plain slope that goes up towards -z.</param>
     public IEnumerable<BoxShape> Shape(IEnumerable<BoxShape> treads)
     {
         int[] lowSides = ListLowSides().ToArray();

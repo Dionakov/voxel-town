@@ -31,7 +31,7 @@ public static class BlockRegistry
 
     private const string DataDir = "res://blocks/data";
 
-    /// <summary>Indexed by id.</summary>
+    /// <summary>The block types, by id.</summary>
     public static readonly BlockType[] BlockTypes;
     private static readonly Dictionary<StringName, BlockType> _typesByKey = [];
     /// <summary>
@@ -165,12 +165,15 @@ public static class BlockRegistry
     /// <summary>key: the file name without extension, e.g. &amp;"node_copper_pure". Throws if there's no such block.</summary>
     public static BlockType GetByKey(StringName key) => _typesByKey[key];
 
-    /// <summary>Null if there's no such block, for a key from a save.</summary>
+    /// <summary>Finds a block by a key from a save. Null if the game no longer has this block.</summary>
     public static BlockType? Find(StringName key) => _typesByKey.GetValueOrDefault(key);
 
     public static bool IsOpaque(BlockId id) => _isOpaqueById[id.Value];
 
-    /// <summary>Drawn in the mesh of its chunk. Resource nodes have their own model instead.</summary>
+    /// <summary>
+    /// Whether the block is drawn as part of the mesh of its chunk. Resource nodes aren't, because
+    /// they have a model of their own.
+    /// </summary>
     public static bool IsChunkMeshed(BlockId id) => _isChunkMeshedById[id.Value];
 
     public static bool IsNodePart(BlockId id) => _isNodePartById[id.Value];
@@ -182,11 +185,11 @@ public static class BlockRegistry
     /// <summary>The texture layers a CROSS block picks from. Never empty.</summary>
     public static int[] GetPlantLayers(BlockId id) => _plantLayersById[id.Value];
 
-    /// <summary>The triangles of a MODEL block, relative to its origin.</summary>
-    /// <param name="turns">Quarter turns, from FacingRules.</param>
+    /// <summary>The triangles of a MODEL block, relative to its lowest corner.</summary>
+    /// <param name="turns">How many quarter turns to rotate it, from FacingRules.</param>
     public static ModelVertex[] GetModel(BlockId id, int turns = 0, ModelPart part = ModelPart.Always) => _modelsById[id.Value][(int)part][turns];
 
-    /// <summary>For a MODEL that faces uphill.</summary>
+    /// <summary>The triangles of a MODEL block that faces uphill, such as steps, for the given slope.</summary>
     public static ModelVertex[] GetSlope(BlockId id, Slope slope) => _slopesById[id.Value][slope.Index];
 
     public static bool JoinsWalls(BlockId id) => _joinsWallsById[id.Value];
