@@ -15,25 +15,28 @@ public class DesignScreens
     private readonly Towns _towns;
 
     /// <param name="world">Holds what is drawn among the blocks.</param>
-    public DesignScreens(Screens screens, Node hud, Node3D world, IBlockSpace blocks, DesignPlacer placer, Towns towns, DesignBook designs, Player player, ItemCatalog items, Action<string> say)
+    public DesignScreens(Screens screens, Node hud, Node3D world, IBlockSpace blocks, DesignPlacer placer, BuildingPicker picker, Towns towns, DesignBook designs, Player player, ItemCatalog items, Action<string> say)
     {
         _copier = new DesignCopier(blocks, items);
         _placer = placer;
         _towns = towns;
-        BoxOutline outline = new();
         PlacingHint hint = new();
-        SaveDesignScreen saveScreen = new(_copier, designs, outline, () => -player.Camera.GlobalBasis.Z);
-        DesignsScreen designsScreen = new(designs, () => towns.FindAt(WorldCoords.WorldToBlock(player.Position)), player.Inventory, items, FindBuilding);
-        world.AddChild(outline);
+        DesignsScreen designsScreen = new(designs, () => towns.FindAt(WorldCoords.WorldToBlock(player.Position)), player.Inventory, items, FindBuilding, () => !picker.IsPicking);
+        world.AddChild(picker);
         world.AddChild(placer);
         hud.AddChild(hint);
-        screens.AddChild(saveScreen);
         screens.AddChild(designsScreen);
 
-        designsScreen.CopyAsked += saveScreen.Show;
+        designsScreen.CopyAsked += building =>
+        {
+            placer.Stop();
+            picker.Start(building);
+        };
         designsScreen.PlaceAsked += design => placer.Start(design);
-        saveScreen.Saved += design => say($"{design.Name} is saved. Press {KeyNames.Get("toggle_designs")} to build it again somewhere else");
+        picker.Saved += design => say($"{design.Name} is saved. Press {KeyNames.Get("toggle_designs")} to build it again somewhere else");
+        picker.HintChanged += hint.Say;
         placer.HintChanged += hint.Say;
+        placer.Started += picker.Stop;
         placer.Placed += sites => say($"{(sites.Count == 1 ? "" : $"{sites.Count} x ")}{sites[0].Design.Name} planned. Press {KeyNames.Get("toggle_designs")} to follow the work");
         towns.ForEach(town =>
         {
@@ -50,12 +53,15 @@ public class DesignScreens
             }
         }
 
-        // Where the player stands, or behind the wall they look at.
-        Building? FindBuilding() =>
-            FindBuildingAround(WorldCoords.WorldToBlock(player.Position))
-            ?? (Aim() is VoxelRaycast.Hit wall ? FindBuildingAround(wall.Position - wall.Normal) : null);
+        // Where the player stands, or the one they look at.
+        Building? FindBuilding()
+        {
+            Vector3I feet = WorldCoords.WorldToBlock(player.Position);
+            return towns.FindAt(feet).Buildings.FindAround(feet) ?? (Aim() is VoxelRaycast.Hit hit ? FindBuildingOf(hit.Position) : null);
+        }
 
-        Building? FindBuildingAround(Vector3I inside) => towns.FindAt(inside).Buildings.FindAround(inside);
+        Building? FindBuildingOf(Vector3I block) =>
+            new BuildingBlocks(blocks).FindBuildingOf(block, towns.FindAt(block).Buildings.ListIn(BuildingBlocks.GetRange(block)));
 
         VoxelRaycast.Hit? Aim() =>
             VoxelRaycast.Raycast(player.Camera.GlobalPosition, -player.Camera.GlobalBasis.Z, AimDistance, cell => BlockRegistry.GetType(blocks.GetBlock(cell)).IsSolid);
@@ -64,7 +70,7 @@ public class DesignScreens
     /// <summary>The player chooses where a copy goes. The building itself stays until the copy is ready.</summary>
     public void Move(Building building)
     {
-        BuildingDesign design = _copier.CopyBox(building.Type.Name, building.Type.SpecialBlock, DesignCopier.GetBox(building.Room)).Design;
+        BuildingDesign design = _copier.CopyRoom(building).Design;
         _placer.Start(design, takesDown: _towns.FindAt(building.Position).Demolition.Plan(building));
     }
 }

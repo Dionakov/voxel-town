@@ -22,8 +22,7 @@ public class ConstructionSitesTest
         _blocks = new BlockSketch();
         _blocks.FillNaturally(new Vector3I(-5, -1, -5), new Vector3I(40, 0, 20), "grass");
         _blocks.BuildHome(Vector3I.One);
-        BlockBox home = new(Vector3I.Zero, 4 * Vector3I.One);
-        _site = new ConstructionSite(Origin, new DesignCopier(_blocks, TestContent.Items).CopyBox("Home 1", "bed", home).Design);
+        _site = new ConstructionSite(Origin, new DesignCopier(_blocks, TestContent.Items).CopyRoom(_blocks.FindBuilding(Vector3I.One)).Design);
         _sites = new ConstructionSites(_blocks, TestContent.Items);
         _blocks.BlockChanged += _sites.OnBlockChanged;
     }
@@ -104,7 +103,7 @@ public class ConstructionSitesTest
         List<ConstructionSite> finished = [];
         _sites.Finished += finished.Add;
         _sites.Add(_site);
-        foreach ((Vector3I cell, BlockType type) in _site.Cells)
+        foreach ((Vector3I cell, BlockType type) in _site.Cells.OrderByDescending(entry => entry.Value.Id == BlockId.Air))
         {
             AssertThat(finished).IsEmpty();
             _blocks.SetBlock(cell, type.Id);

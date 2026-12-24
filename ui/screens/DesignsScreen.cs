@@ -15,6 +15,7 @@ public partial class DesignsScreen : PanelScreen
     private readonly Inventory _inventory;
     private readonly ItemCatalog _items;
     private readonly Func<Building?> _findBuilding;
+    private readonly Func<bool> _canOpen;
     private readonly VBoxContainer _list = new();
     private readonly VBoxContainer _details = new();
     private MaterialChoice? _chosen;
@@ -25,16 +26,19 @@ public partial class DesignsScreen : PanelScreen
     private Town Town => _findTown();
 
     protected override string ToggleAction => "toggle_designs";
+    protected override bool CanToggle => _canOpen();
 
     /// <param name="findTown">The one the player is in.</param>
     /// <param name="findBuilding">The one the player means.</param>
-    public DesignsScreen(DesignBook designs, Func<Town> findTown, Inventory inventory, ItemCatalog items, Func<Building?> findBuilding) : base(new Vector2(1000.0f, 540.0f))
+    /// <param name="canOpen">False while the key does something else.</param>
+    public DesignsScreen(DesignBook designs, Func<Town> findTown, Inventory inventory, ItemCatalog items, Func<Building?> findBuilding, Func<bool> canOpen) : base(new Vector2(1000.0f, 540.0f))
     {
         _designs = designs;
         _findTown = findTown;
         _inventory = inventory;
         _items = items;
         _findBuilding = findBuilding;
+        _canOpen = canOpen;
         Title = "Designs";
         HBoxContainer columns = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
         columns.Row(Widgets.Scroll(_list), new VSeparator(), Widgets.Scroll(_details));

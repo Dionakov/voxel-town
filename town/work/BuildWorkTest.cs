@@ -100,7 +100,7 @@ public class BuildWorkTest
         AssertThat(builder.Worker.Status).IsEqual("Nothing to build");
         PlanHome();
         _town.TickFor(seconds: 60.0);
-        AssertThat(builder.Worker.Status).IsEqual("No planks in the chests for Home 1");
+        AssertThat(builder.Worker.Status).IsEqual("No planks in the chests for Home");
     }
 
     [TestCase]
@@ -189,8 +189,7 @@ public class BuildWorkTest
     {
         Vector3I bed = new(-15, 1, -15);
         _town.Blocks.BuildHome(bed);
-        BlockBox box = new(bed - Vector3I.One, bed + 3 * Vector3I.One);
-        ConstructionSite site = new(SiteOrigin, new DesignCopier(_town.Blocks, TestContent.Items).CopyBox("Home 1", "bed", box).Design);
+        ConstructionSite site = new(SiteOrigin, new DesignCopier(_town.Blocks, TestContent.Items).CopyRoom(_town.Blocks.FindBuilding(bed)).Design);
         AssertThat(_town.Town.Sites.ExplainProblem(site)).IsNull();
         _town.Town.Sites.Add(site);
         return site;

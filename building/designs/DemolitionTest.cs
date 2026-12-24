@@ -45,7 +45,7 @@ public class DemolitionTest
     public void AHomeThatMovesKeepsItsVillager()
     {
         Vector3I newOrigin = new(-12, 0, 8);
-        BuildingDesign home = new DesignCopier(_town.Blocks, TestContent.Items).CopyBox("Home", "bed", new BlockBox(Bed - Vector3I.One, Bed + 3 * Vector3I.One)).Design;
+        BuildingDesign home = new DesignCopier(_town.Blocks, TestContent.Items).CopyRoom(_town.Town.Buildings.FindAround(Bed)!).Design;
         _town.Town.Sites.Add(new ConstructionSite(newOrigin, home, PlanDemolition()));
         Villager owner = _town.AddWorker(Jobs.Builder, Bed);
         foreach (string itemId in new[] { "bed", "table", "chair", "door" })

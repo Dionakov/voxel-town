@@ -51,7 +51,7 @@ public partial class UiLab : Node
         screens.AddChild(keysScreen);
         screens.AddChild(new PauseScreen(settingsScreen, keysScreen, () => true, () => GetTree().Quit()));
         Building? mill = sample.Town.Buildings.FindAround(SampleTown.Millstone);
-        screens.AddChild(new DesignsScreen(MakeDesigns(sample, mill), () => sample.Town, sample.Inventory, sample.Items, () => mill));
+        screens.AddChild(new DesignsScreen(MakeDesigns(sample, mill), () => sample.Town, sample.Inventory, sample.Items, () => mill, () => true));
         AddBlock("hotbar_1", SampleTown.Chest, Chests.BlockKey);
         AddBlock("hotbar_2", SampleTown.TradeCounter, "trade_counter");
         AddBlock("hotbar_3", SampleTown.Millstone, "millstone");
@@ -83,7 +83,7 @@ public partial class UiLab : Node
         if (building != null)
         {
             DesignCopier copier = new(sample.Blocks, sample.Items);
-            designs.Add(copier.CopyBox(designs.MakeName(building.Type), building.Type.SpecialBlock, DesignCopier.GetBox(building.Room)).Design);
+            designs.Add(copier.CopyRoom(building).Design with { Name = designs.MakeName(building.Type) });
         }
         return designs;
     }

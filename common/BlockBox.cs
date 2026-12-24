@@ -28,10 +28,4 @@ public readonly record struct BlockBox(Vector3I First, Vector3I Last)
         .Aggregate((box, cell) => new BlockBox(box.First.Min(cell.First), box.Last.Max(cell.Last)));
 
     public bool Contains(Vector3I cell) => cell == cell.Clamp(First, Last);
-
-    /// <summary>Moves one side, outwards for a positive count of blocks.</summary>
-    /// <param name="side">1 long, such as Vector3I.Up.</param>
-    public BlockBox Grow(Vector3I side, int blocks) => side.X + side.Y + side.Z > 0
-        ? this with { Last = Last + side * blocks }
-        : this with { First = First + side * blocks };
 }

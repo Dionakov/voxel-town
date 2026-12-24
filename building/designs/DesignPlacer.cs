@@ -14,6 +14,8 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
     /// <summary>What the player can do now, or what is wrong. Null when nothing is being placed.</summary>
     public event Action<string?>? HintChanged;
     public event Action<IReadOnlyList<ConstructionSite>>? Placed;
+    /// <summary>It uses the mouse buttons from now on.</summary>
+    public event Action? Started;
 
     /// <summary>One per copy. The ones left over are hidden.</summary>
     private readonly List<MeshInstance3D> _ghosts = [];
@@ -37,6 +39,7 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
     /// <param name="takesDown">What goes away once the copy is built, to move a building.</param>
     public void Start(BuildingDesign design, Aim? aim = null, ConstructionSite? takesDown = null)
     {
+        Started?.Invoke();
         _takesDown = takesDown;
         _otherAim = aim;
         _raise = 0;
