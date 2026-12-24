@@ -5,15 +5,19 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Writes on the map: the buildings, the construction sites, the people, the flags and the player.</summary>
+/// <summary>Writes on the map: the buildings and what stops them, the chests, the construction sites, the people, the flags and the player.</summary>
 public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPlayerPosition) : Control
 {
     private const int FontSize = 16;
     private const int OutlineSize = 6;
+    private const float LineHeight = 1.4f * FontSize;
     private const float PersonRadius = 4.0f;
     private const float PlayerRadius = 7.0f;
     /// <summary>In blocks from the top to the bottom of the window. The names of the people only fit on a closer view.</summary>
     private const float NamesView = 45.0f;
+    private const float ChestSize = 9.0f;
+    /// <summary>Full to this part: soon there is no room.</summary>
+    private const double NearlyFull = 0.9;
 
     private readonly List<Rect2> _written = [];
     private Font _font = null!;
@@ -48,16 +52,56 @@ public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPl
         {
             foreach ((Vector3I position, BuildingReport report) in town.Buildings.ListAll())
             {
-                Write(position, report.IsValid ? report.Type.Name : $"{report.Type.Name}, not finished", report.IsValid ? Colors.White : Widgets.Bad);
+                WriteBuilding(town, position, report);
             }
             foreach (ConstructionSite site in town.Sites.All.Where(site => !site.IsRoad))
             {
                 Write(site.Origin + site.Design.Size / 2, $"{site.Design.Name}, being {(site.IsDemolition ? "taken down" : "built")}", Widgets.Idle);
             }
-            foreach (Villager villager in town.Villagers.All)
+            foreach ((Vector3I position, Chest chest) in town.Chests.All)
+            {
+                DrawChest(position, chest);
+            }
+            foreach (Villager villager in town.Villagers.All.Where(villager => villager.Visible))
             {
                 DrawPerson(villager);
             }
+        }
+    }
+
+    private void WriteBuilding(Town town, Vector3I position, BuildingReport report)
+    {
+        if (!report.IsValid)
+        {
+            Write(position, $"{report.Type.Name}, not finished", Widgets.Bad);
+            return;
+        }
+        WorkshopState? state = town.Workshops.Inspect(position, report.Type.SpecialBlock);
+        Color color = state?.Activity switch
+        {
+            WorkshopActivity.Working => Widgets.Good,
+            WorkshopActivity.Waiting => Widgets.Idle,
+            WorkshopActivity.Empty => Widgets.Bad,
+            _ => Colors.White,
+        };
+        Write(position, report.Type.Name, color);
+        if (state?.Problem != null)
+        {
+            WriteAt(Project(position + Vector3.One / 2.0f) + LineHeight * Vector2.Down, state.Problem, color);
+        }
+    }
+
+    private void DrawChest(Vector3I position, Chest chest)
+    {
+        double fullness = 1.0 - (double)chest.FreeSpace / Chest.Capacity;
+        Color color = chest.FreeSpace == 0 ? Widgets.Bad : fullness >= NearlyFull ? Widgets.Idle : Colors.White;
+        Vector2 place = Project(position + Vector3.One / 2.0f);
+        Rect2 square = new(place - ChestSize / 2.0f * Vector2.One, ChestSize * Vector2.One);
+        DrawRect(square.Grow(1.0f), Colors.Black);
+        DrawRect(square, color);
+        if (fullness >= NearlyFull || camera.Size <= NamesView)
+        {
+            WriteAt(place + 1.5f * FontSize * Vector2.Up, chest.FreeSpace == 0 ? "Chest is full" : $"Chest, {fullness * 100.0:0}% full", color);
         }
     }
 

@@ -38,7 +38,7 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
                 ? Widgets.Paragraph($"Ready to use. Press {KeyNames.Get("toggle_designs")} to save it as a design.")
                 : Widgets.Paragraph("Not in use until every box above is checked.", color: Widgets.Bad),
             .. ListComforts(report),
-            .. town.Workshops.Describe(_position, _specialBlock).Select(line => Widgets.Paragraph(line)),
+            .. (town.Workshops.Inspect(_position, _specialBlock)?.Lines ?? []).Select(line => Widgets.Paragraph(line)),
             .. ListActions(),
         ]);
     }

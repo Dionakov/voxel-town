@@ -160,7 +160,12 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
     {
         if (_firstGround != null && copies.Count > 1)
             return $"Let go to build {_possible.Count} of {copies.Count}";
-        return copies.Select(copy => copy.Problem).FirstOrDefault() ?? $"{KeyNames.Get("place_block")}: {(_takesDown == null ? "build here, drag for several" : "move it here")}";
+        if (copies.Select(copy => copy.Problem).FirstOrDefault() is string problem)
+            return problem;
+        string hint = $"{KeyNames.Get("place_block")}: {(_takesDown == null ? "build here, drag for several" : "move it here")}";
+        return copies.All(copy => BuildWork.IsChestNear(towns.FindAt(copy.Site.Origin).Chests, copy.Site))
+            ? hint
+            : $"{hint}. Builders will wait for a chest {TownWork.WorkDistance} blocks or less from here";
     }
 
     private void Show(IReadOnlyList<(ConstructionSite Site, string? Problem)> copies)

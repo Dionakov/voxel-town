@@ -22,6 +22,10 @@ public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
     private const float BuiltCost = 0.5f;
     /// <summary>More than a block really costs: a long road is found much faster, and may miss a slightly better way.</summary>
     private const float EstimatedCost = 1.1f;
+    /// <summary>Sideways from the click: enough to get out of a house.</summary>
+    private const int MaxDistanceToEnd = 10;
+    /// <summary>Down from the click, which may be on a roof.</summary>
+    private const int MaxDepthOfEnd = 12;
     private static readonly Vector3I[] Sides = [Vector3I.Right, Vector3I.Left, Vector3I.Back, Vector3I.Forward];
 
     private static readonly Vector3I[] Moves =
@@ -32,7 +36,7 @@ public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
     private readonly RoadGround _ground = new(blocks, grid);
 
     /// <summary>Empty when it's all there already. Null when there's no way.</summary>
-    /// <param name="from">The ground at one end, or something that stands there: then the road starts beside it.</param>
+    /// <param name="from">The ground at one end, or something that stands there: then the road starts beside it, or outside for a house.</param>
     /// <param name="to">The same for the other end.</param>
     /// <param name="sites">What is to be built already. The road goes around it, and joins roads of its kind.</param>
     public IReadOnlyList<ConstructionSite>? Plan(Vector3I from, Vector3I to, IReadOnlyCollection<ConstructionSite> sites)
@@ -54,6 +58,7 @@ public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
         Vector3I? FindEnd(Vector3I clicked, Vector3I other) =>
             new[] { clicked + Vector3I.Up }
                 .Concat(ListBeside(clicked).OrderBy(cell => cell.Y).ThenBy(cell => (cell - other).LengthSquared()))
+                .Concat(ListAround(clicked))
                 .Where(feet => IsFree(feet) && !_ground.NeedsBridge(feet))
                 .Cast<Vector3I?>()
                 .FirstOrDefault();
@@ -61,8 +66,19 @@ public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
 
     /// <summary>A step up is fine too, but not for rails that lead to a chest: a minecart only unloads at its own height.</summary>
     private IEnumerable<Vector3I> ListBeside(Vector3I clicked) => Sides
-        .Concat(kind == RoadKind.Railway && GetType(clicked).Key == Chests.BlockKey ? [] : Sides.Select(side => side + Vector3I.Up))
+        .Concat(IsChestForRails(clicked) ? [] : Sides.Select(side => side + Vector3I.Up))
         .Select(side => clicked + side);
+
+    /// <summary>For a click on a house: the ground around it, the nearest first.</summary>
+    private IEnumerable<Vector3I> ListAround(Vector3I clicked) => IsChestForRails(clicked)
+        ? []
+        : from x in Enumerable.Range(-MaxDistanceToEnd, 2 * MaxDistanceToEnd + 1)
+          from z in Enumerable.Range(-MaxDistanceToEnd, 2 * MaxDistanceToEnd + 1)
+          orderby x * x + z * z
+          from depth in Enumerable.Range(0, MaxDepthOfEnd + 1)
+          select clicked + new Vector3I(x, 1 - depth, z);
+
+    private bool IsChestForRails(Vector3I clicked) => kind == RoadKind.Railway && GetType(clicked).Key == Chests.BlockKey;
 
     private static IEnumerable<Vector3I> ListCells(IEnumerable<ConstructionSite> sites) => sites.SelectMany(site => site.Cells).Select(entry => entry.Key);
 

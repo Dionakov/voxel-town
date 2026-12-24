@@ -26,6 +26,7 @@ public partial class Villagers : Node3D
     /// <summary>Changes when villagers are added get an order or end an errand, not when they walk: strolling isn't worth a save.</summary>
     public int Revision => _changeCount + _villagers.Sum(villager => villager.Worker.Revision);
     public Claims Claims { get; } = new();
+    public Footfall Footfall { get; } = new();
     /// <summary>Tells villagers what to do. Without it they stroll.</summary>
     public TownWork? Work { get; set; }
 
@@ -151,8 +152,15 @@ public partial class Villagers : Node3D
             {
                 villager.Worker.Rescue(cell);
             }
+            Vector3I previousCell = villager.Cell;
             villager.Tick(delta);
+            // Strolling is no reason for a road.
+            if (villager.Worker.IsBusy && villager.Cell != previousCell)
+            {
+                Footfall.Add(villager.Cell);
+            }
         }
+        Footfall.Tick(delta);
     }
 
     private IEnumerable<Villager> ListVisible() => _villagers.Where(villager => villager.Visible);
