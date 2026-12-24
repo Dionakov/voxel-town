@@ -10,6 +10,8 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
 {
     /// <summary>From a chest, in blocks.</summary>
     public const int WorkDistance = 48;
+    /// <summary>Why somebody waits when all is well.</summary>
+    public const string GoalsReached = "Every stock goal is reached";
     private static readonly StringName BedKey = "bed";
     private const double SecondsPerMeal = 2.0;
     private const double SleepSeconds = 45.0;
@@ -100,7 +102,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         }
         List<WorkTask> tasks = goals.ListTasksToDo(worker.Job, building.CountMissing());
         if (tasks.Count == 0)
-            return ErrandChoice.None("Every stock goal is reached");
+            return ErrandChoice.None(GoalsReached);
         List<ErrandChoice> choices = [];
         foreach ((WorkTask task, Vector3I chest) in tasks.SelectMany(_ => workplaces, (task, chest) => (task, chest)))
         {

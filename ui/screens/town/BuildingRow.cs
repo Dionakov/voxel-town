@@ -46,7 +46,9 @@ public partial class BuildingRow : HBoxContainer
         if (missing.Length > 0)
             return ($"Missing: {string.Join(", ", missing)}", Widgets.Bad);
         if (_type.SpecialBlock != BedKey)
-            return (string.Join("\n", _workshops.Describe(_position, _type.SpecialBlock).DefaultIfEmpty("Ready")), Widgets.Muted);
+            return _workshops.Inspect(_position, _type.SpecialBlock) is WorkshopState state
+                ? (string.Join("\n", state.Lines), state.Problem == null ? Widgets.Muted : Widgets.Idle)
+                : ("Ready", Widgets.Muted);
         return _villagers.All.FirstOrDefault(villager => villager.Bed == _position) is Villager owner
             ? ($"{owner.Person.Name} lives here", Widgets.Muted)
             : ("Free: you can hire somebody", Widgets.Good);
