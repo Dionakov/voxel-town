@@ -15,6 +15,7 @@ public partial class VillagerScreen : PanelScreen
     private readonly Label _trait = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     private readonly HBoxContainer _job = new();
     private readonly Label _status = Widgets.Paragraph("");
+    private readonly TimeUseBar _timeUse = new();
     private readonly NeedBar _food = new("Food", BarWidth);
     private readonly NeedBar _rest = new("Rest", BarWidth);
     private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Bad);
@@ -33,6 +34,7 @@ public partial class VillagerScreen : PanelScreen
             _trait,
             _job,
             _status,
+            _timeUse,
             new HSeparator(),
             new HBoxContainer().Row(_food.Expand(), _rest.Expand()),
             _advice,
@@ -66,6 +68,7 @@ public partial class VillagerScreen : PanelScreen
         _jobMenu?.Update();
         _status.Text = worker.Status == "" ? "Taking a walk" : worker.Status;
         _status.AddThemeColorOverride("font_color", worker.IsBusy || worker.Job == Jobs.None ? Colors.White : Widgets.Idle);
+        _timeUse.Update(worker.TimeUse);
         _food.Update(worker.Needs.Food);
         _rest.Update(worker.Needs.Rest);
         _advice.Text = string.Join("\n", ListAdvice(_villager));
