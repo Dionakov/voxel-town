@@ -24,7 +24,7 @@ public class OldChestsTest
         _inventory = new Inventory(TestContent.Items);
         _purse = new Purse();
         Progression progression = new(Progression.LoadStages(), RecipeCatalog.Load().Better, _ => 0);
-        _chests = new OldChests(_blocks, OldChests.LoadLoot(), TestContent.Items, _inventory, _purse, progression, new SeededRandom(1));
+        _chests = new OldChests(_blocks, OldChests.LoadLoot(), TestContent.Items, _inventory, _purse, progression, new OldMap(_ => [], _blocks), new SeededRandom(1));
     }
 
     [TestCase]

@@ -5,7 +5,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>The chests that people left behind in ruins. Each holds some goods, some money, and plans for a better recipe.</summary>
-public class OldChests(IBlockSpace blocks, IReadOnlyList<Loot> loot, ItemCatalog items, Inventory inventory, Purse purse, Progression progression, SeededRandom random)
+public class OldChests(IBlockSpace blocks, IReadOnlyList<Loot> loot, ItemCatalog items, Inventory inventory, Purse purse, Progression progression, OldMap map, SeededRandom random)
 {
     public static readonly StringName BlockKey = "old_chest";
     public const int MinToxels = 100;
@@ -27,6 +27,7 @@ public class OldChests(IBlockSpace blocks, IReadOnlyList<Loot> loot, ItemCatalog
             inventory.Add(stack.Item, stack.Count);
         }
         purse.Earn(find.Toxels);
+        map.FindNext(position);
         return find;
     }
 

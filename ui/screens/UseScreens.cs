@@ -21,13 +21,15 @@ public class UseScreens
     private readonly AskScreen _askScreen = new();
     private readonly Founder _founder;
     private readonly OldChests _oldChests;
+    private readonly OldMap _oldMap;
     private readonly ItemCatalog _items;
 
-    public UseScreens(Screens screens, Towns towns, Founder founder, OldChests oldChests, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items, Progression progression)
+    public UseScreens(Screens screens, Towns towns, Founder founder, OldChests oldChests, OldMap oldMap, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items, Progression progression)
     {
         _towns = towns;
         _founder = founder;
         _oldChests = oldChests;
+        _oldMap = oldMap;
         _items = items;
         towns.ForEach(town =>
         {
@@ -75,6 +77,10 @@ public class UseScreens
         if (find.Plans != null)
         {
             Said?.Invoke(find.DescribePlans(_items));
+        }
+        if (_oldMap.Mark is MapMark mark)
+        {
+            Said?.Invoke($"There is an old map too! It leads to another place: {mark.Name.ToLower()}, {position.DistanceTo(mark.Chest):0} blocks away. Follow the arrow");
         }
     }
 
