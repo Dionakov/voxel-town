@@ -14,6 +14,10 @@ public partial class VillagerLook : Node3D
     private const double BlendSeconds = 0.15;
     private const string HandPart = "arm-right";
     private const float TurnSpeed = 10.0f;
+    /// <summary>Of the longest side of what they carry.</summary>
+    private const float CarriedSize = 0.45f;
+    private static readonly Vector3 InTheArms = new(0.0f, 0.75f, 0.5f);
+    private static readonly Vector3 OnTheCart = new(0.0f, 0.7f, -0.85f);
 
     [Export]
     public Node3D Model { get; set; } = null!;
@@ -23,6 +27,7 @@ public partial class VillagerLook : Node3D
     private string _animation = "";
     private MeshInstance3D? _held;
     private MeshInstance3D? _pulled;
+    private MeshInstance3D? _carried;
 
     public void Wear(VillagerSkin skin)
     {
@@ -54,6 +59,25 @@ public partial class VillagerLook : Node3D
             AddChild(_pulled);
         }
         _pulled.Mesh = mesh;
+    }
+
+    /// <summary>Shown on what they pull, or else in their arms.</summary>
+    /// <param name="mesh">Null for nothing.</param>
+    public void Carry(Mesh? mesh)
+    {
+        if (_carried == null)
+        {
+            _carried = new MeshInstance3D();
+            AddChild(_carried);
+        }
+        _carried.Mesh = mesh;
+        if (mesh == null)
+            return;
+        Aabb box = mesh.GetAabb();
+        float scale = CarriedSize / box.GetLongestAxisSize();
+        Vector3 bottom = box.GetCenter() with { Y = box.Position.Y };
+        _carried.Scale = scale * Vector3.One;
+        _carried.Position = (_pulled?.Mesh == null ? InTheArms : OnTheCart) - scale * bottom;
     }
 
     public void Stand() => Play(IdleAnimation);

@@ -18,6 +18,7 @@ public partial class Villager : Node3D
     private readonly VillagerTag _tag = new();
     private ItemDefinition? _shownTool;
     private ItemDefinition? _shownCart;
+    private ItemDefinition? _shownGoods;
 
     /// <summary>Call once, before the first tick.</summary>
     public void Setup(Worker worker, Stroll stroll, Person person, VillagerSkin skin, Vector3I? bed)
@@ -100,7 +101,10 @@ public partial class Villager : Node3D
         ShowTag();
     }
 
-    private void ShowTag() => _tag.Update(Person.Name, Worker.Status, Worker.Load.Counts.Keys.FirstOrDefault()?.Icon);
+    /// <summary>What they carry. The first kind, when there are several.</summary>
+    private ItemDefinition? Goods => Worker.Load.Counts.Keys.FirstOrDefault();
+
+    private void ShowTag() => _tag.Update(Person.Name, Worker.Status, Goods?.Icon);
 
     private void ShowGear()
     {
@@ -109,11 +113,12 @@ public partial class Villager : Node3D
             _shownTool = Worker.Tool;
             Look.Hold(_shownTool?.Mesh);
         }
-        if (_shownCart != Worker.Cart)
-        {
-            _shownCart = Worker.Cart;
-            Look.Pull(_shownCart?.Mesh);
-        }
+        if (_shownCart == Worker.Cart && _shownGoods == Goods)
+            return;
+        _shownCart = Worker.Cart;
+        _shownGoods = Goods;
+        Look.Pull(_shownCart?.Mesh);
+        Look.Carry(_shownGoods?.Mesh);
     }
 
     private Aabb Body => new(Position - new Vector3(BodySize.X, 0.0f, BodySize.Z) / 2.0f, BodySize);
