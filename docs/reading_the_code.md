@@ -32,6 +32,7 @@ The number is the pull request that added it. Later ones often changed it.
 | Tools, carts and the water wheel | `town/work/Equipment.cs`, `machines/Machines.cs` | 48, 50 |
 | Groups who ask to join | `town/arrivals/Arrivals.cs` | 54, 67 |
 | Crews with a foreman | `town/crews/Crews.cs` | 56 |
+| What people do first | `town/work/Priorities.cs`, `ui/widgets/PriorityList.cs` | 97 |
 | Rails and minecarts | `town/rails/Rails.cs`, `Minecarts.cs` | 57 |
 | A town while the player is far away | `town/production/DistantWork.cs` | 58 |
 | Several towns | `town/Towns.cs`, `town/founding/Founder.cs` | 59, 60, 75 |

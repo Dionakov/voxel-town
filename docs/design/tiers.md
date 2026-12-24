@@ -50,6 +50,9 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
   pays off in a crew of four or more.
 - The player chooses any villager as foreman. **Guess:** from 8 villagers. One person, one job still works.
 
+- The player can put the work of a crew in an order. **Guess:** the order is strict, so everybody does the first thing that
+  is possible, and one villager can have an order of their own that wins over that of the crew.
+
 ## 7. Minecarts
 
 - A minecart carries the goods of the chest beside it along rails to another chest. It replaces long walks and no job:
