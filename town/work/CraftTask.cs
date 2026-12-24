@@ -29,8 +29,18 @@ public partial class CraftTask : WorkTask
             if (CountBatches(recipe, work.Items, item => work.CountInReach(worker, item)) > 0)
                 return new Errand($"Making {Name.ToLower()}", station, Craft(worker, work, recipe, station));
         }
-        string missing = string.Join(" and ", (known.FirstOrDefault() ?? Recipes[0]).Ingredients.Select(ingredient => work.Items.Get(ingredient.ItemId).DisplayName.ToLower()));
-        return ErrandChoice.None($"No {missing} in the chests");
+        return ErrandChoice.None(ExplainShortage(known.FirstOrDefault() ?? Recipes[0], work.Items, item => work.CountInReach(worker, item)));
+    }
+
+    /// <summary>Names only what is missing for that recipe, so that the player knows what to look into.</summary>
+    private static string ExplainShortage(Recipe recipe, ItemCatalog items, Func<ItemDefinition, int> countOf)
+    {
+        List<ItemDefinition> missing = recipe.Ingredients
+            .Where(ingredient => countOf(items.Get(ingredient.ItemId)) < ingredient.Count)
+            .Select(ingredient => items.Get(ingredient.ItemId))
+            .ToList();
+        string amount = missing.All(item => countOf(item) == 0) ? "No" : "Not enough";
+        return $"{amount} {string.Join(" and ", missing.Select(item => item.DisplayName.ToLower()))} in the chests";
     }
 
     private IEnumerable<Step> Craft(Worker worker, TownWork work, Recipe recipe, Vector3I station)
