@@ -33,7 +33,7 @@ public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
          from height in new[] { 0, 1, -1 }
          select direction + height * Vector3I.Up).ToArray();
 
-    private readonly RoadGround _ground = new(blocks, grid);
+    private readonly RoadGround _ground = new(kind, blocks, grid);
 
     /// <summary>Empty when it's all there already. Null when there's no way.</summary>
     /// <param name="from">The ground at one end, or something that stands there: then the road starts beside it, or outside for a house.</param>
