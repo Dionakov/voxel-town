@@ -86,5 +86,7 @@ resharper_default_string_comparer_usage_highlighting = none
 resharper_string_compare_to_is_culture_specific_highlighting = none
 # Comparing two numbers exactly is always on purpose here, such as a weight that is exactly 1.
 resharper_compare_of_floats_by_equality_operator_highlighting = none
+# "a.IsSolid && b == null" reads better than "a is { IsSolid: true, Tree: null }".
+resharper_merge_into_pattern_highlighting = none
 # A parameter is documented only when its name isn't enough.
 resharper_invalid_xml_doc_comment_highlighting = none

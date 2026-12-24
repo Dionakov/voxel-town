@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rider learns from this file that Godot sets the exported properties, so it doesn't propose to make them private. -->
+<assembly name="GodotSharp">
+  <member name="T:Godot.ExportAttribute">
+    <attribute ctor="M:JetBrains.Annotations.MeansImplicitUseAttribute.#ctor" />
+  </member>
+  <member name="T:Godot.ExportToolButtonAttribute">
+    <attribute ctor="M:JetBrains.Annotations.MeansImplicitUseAttribute.#ctor" />
+  </member>
+</assembly>
