@@ -46,7 +46,7 @@ public class Founder(Towns towns, IBlockSpace blocks, IReadOnlyList<Supply> supp
     /// <summary>What they would take along, with 0 for what their town can't spare.</summary>
     public IReadOnlyList<(ItemDefinition Item, int Count)> ListSupplies() => supplies
         .Select(supply => (Item: items.Get(supply.ItemId), supply.Count))
-        .Select(wanted => (wanted.Item, Math.Min(wanted.Count, Shipments.CountSpare(FindLargestTown(), wanted.Item))))
+        .Select(wanted => (wanted.Item, Math.Min(wanted.Count, FindLargestTown().CountSpare(wanted.Item))))
         .ToList();
 
     /// <summary>Check ExplainRefusal() first.</summary>

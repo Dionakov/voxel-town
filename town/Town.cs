@@ -11,6 +11,8 @@ public class Town
     /// <summary>How far a town with a flag goes around it, in blocks.</summary>
     public const int Radius = 128;
     public static readonly StringName FlagKey = "town_flag";
+    /// <summary>Of each stock goal: a town never gives away the rest.</summary>
+    private const double KeptShare = 0.5;
 
     public string Name { get; }
     /// <summary>The middle of its land. Null for the first town, which has all the land that no other town has.</summary>
@@ -134,6 +136,13 @@ public class Town
     {
         Buildings.OnBlockChanged(position);
         Sites.OnBlockChanged(position);
+    }
+
+    /// <summary>What the town can do without.</summary>
+    public int CountSpare(ItemDefinition item)
+    {
+        int kept = Math.Max((int)(Goals.GetGoal(item) * KeptShare), Orders.Get(item));
+        return Math.Max(Chests.CountOf(item) - kept, 0);
     }
 
     /// <summary>How many of what a goal wants there are.</summary>

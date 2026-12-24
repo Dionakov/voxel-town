@@ -37,7 +37,7 @@ public partial class OrderRow : HBoxContainer
         // Block icons are drawn a moment after the game starts.
         _icon.Texture = _item.Icon;
         _underway.Text = underway == 0 ? "" : $"{underway} on the way";
-        int spare = _towns.All.Where(town => town != _town).Sum(town => Shipments.CountSpare(town, _item));
+        int spare = _towns.All.Where(town => town != _town).Sum(town => town.CountSpare(_item));
         _spare.Text = spare == 0 ? "" : $"{spare} to spare elsewhere";
         _count.Text = ordered == 0 ? $"{_town.Chests.CountOf(_item)} here" : $"{_town.Chests.CountOf(_item)} of {ordered} here";
         _less.Disabled = ordered == 0;
