@@ -81,7 +81,7 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
     {
         foreach ((int x, int index) in RoomColumns.Select((x, index) => (x, index)))
         {
-            BuildRoom(new Vector3I(x, -1, -7), Workshops[index], isTurned: true);
+            DebugWorkshop.Build(blocks, center + new Vector3I(x, -1, -7), Workshops[index], isTurned: true);
             BuildRoom(new Vector3I(x, -1, 3), ComfortableHome);
             BuildRoom(new Vector3I(x, -1, -16), SimpleHome, isTurned: true);
             BuildRoom(new Vector3I(x, -1, 12), index % 2 == 0 ? ComfortableHome : SimpleHome);

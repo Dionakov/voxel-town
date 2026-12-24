@@ -1,0 +1,54 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>A DebugRoom that looks like a workshop of the town: timber walls on stone, windows and a tiled roof.</summary>
+public static class DebugWorkshop
+{
+    private const int Last = DebugRoom.Side - 1;
+    private const int Middle = Last / 2;
+
+    /// <inheritdoc cref="DebugRoom.Build"/>
+    public static void Build(IBlockSpace blocks, Vector3I origin, IReadOnlyList<string> content, bool isTurned = false)
+    {
+        DebugRoom.Build(blocks, origin, content, isTurned);
+        foreach (Vector3I wall in ListWalls().Where(wall => BlockRegistry.GetType(blocks.GetBlock(origin + wall)).Key == "planks"))
+        {
+            Set(wall, wall.Y == 1 ? "stone_bricks" : "timber_wall");
+        }
+        Set(new Vector3I(0, 2, Middle), "shuttered_window");
+        Set(new Vector3I(Last, 2, Middle), "shuttered_window");
+        BuildRoof(Set);
+        int street = isTurned ? DebugRoom.Side : -1;
+        Set(new Vector3I(1, 1, street), "flower_box");
+        Set(new Vector3I(Last - 1, 1, street), "barrel");
+
+        void Set(Vector3I cell, string key) => DebugRoom.Set(blocks, origin + cell, key);
+    }
+
+    private static IEnumerable<Vector3I> ListWalls() =>
+        new BlockBox(new Vector3I(0, 1, 0), new Vector3I(Last, Last - 1, Last)).Cells
+            .Where(cell => cell.X is 0 or Last || cell.Z is 0 or Last);
+
+    /// <summary>On top of the flat ceiling, from one block outside the walls up to the ridge.</summary>
+    private static void BuildRoof(Action<Vector3I, string> set)
+    {
+        for (int row = 0; row <= Middle + 1; row++)
+        {
+            int height = Last + row;
+            for (int x = 0; x <= Last; x++)
+            {
+                set(new Vector3I(x, height, row - 1), "roof_tiles");
+                set(new Vector3I(x, height, DebugRoom.Side - row), "roof_tiles");
+            }
+            for (int z = row; row > 0 && z < DebugRoom.Side - row; z++)
+            {
+                set(new Vector3I(0, height, z), "braced_timber_wall");
+                set(new Vector3I(Last, height, z), "braced_timber_wall");
+            }
+        }
+    }
+}
