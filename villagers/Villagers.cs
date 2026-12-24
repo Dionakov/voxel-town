@@ -43,6 +43,7 @@ public partial class Villagers : Node3D
     private Traits _traits = null!;
     private ItemCatalog _items = null!;
     private PeopleMaker _peopleMaker = null!;
+    private Chats _chats = null!;
 
     /// <summary>Call once, before the first villager.</summary>
     public void Setup(WalkGrid grid, Func<Vector3I, bool> isLoaded, VillagerSkins skins, Traits traits, ItemCatalog items)
@@ -54,6 +55,7 @@ public partial class Villagers : Node3D
         _traits = traits;
         _items = items;
         _peopleMaker = new PeopleMaker(traits, skins, _random);
+        _chats = new Chats(_random);
     }
 
     public void Add(Vector3I cell) => Add(new VillagerState(cell, StrollCenter: cell));
@@ -100,6 +102,7 @@ public partial class Villagers : Node3D
     public VillagerState Remove(Villager villager)
     {
         villager.Worker.Stop();
+        _chats.Forget(villager);
         VillagerState state = villager.GetState();
         _villagers.Remove(villager);
         villager.QueueFree();
@@ -146,6 +149,7 @@ public partial class Villagers : Node3D
         {
             idle.Worker.Start(Work.FindErrand(idle.Worker, idle.Bed));
         }
+        _chats.Tick(present, delta);
         foreach (Villager villager in present)
         {
             if (villager.Worker.FailuresInARow >= FailuresWhenStuck && villager.Bed is Vector3I bed && _isLoaded(bed) && _grid.FindCellBeside(bed) is Vector3I cell)

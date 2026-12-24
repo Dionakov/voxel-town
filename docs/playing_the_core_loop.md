@@ -250,7 +250,7 @@ keys: three games without merchants, and two with one merchant from 6 villagers 
 | Towns that trade | 21 to 24 | 200 blocks of paving, and the goods on their way |
 | Sawmill | 25 to 34 | Homes for 45 villagers |
 | A large town | 42 to 103 | Homes for 60 villagers |
-| A hundred people | more than 2 hours, not measured to the end | Homes. One game had 95 people after 7 h 50 |
+| A hundred people | 129, in the one game that got there, after 8 h | Homes for 100 villagers in two towns |
 | **From the first tree to the end of Crews** | **2 h 35 to 3 h** | |
 
 The script never hesitates, looks around or gets lost, and it walks straight to ore that a player has to find
@@ -261,7 +261,7 @@ a screen is clear, whether a stage is fun, or what the frame rate is.
   growth, but homes do. If that feels too easy, `town/trading/Sales.cs` and the prices of the goods are the places to change.
 - **Rails stay empty when nobody mines.** Miners stop at their stock goals. Let a merchant sell the ore, or raise its goal.
 - **From 60 people on, most have nothing to do** when every stock goal is reached. That is the time to sell more, or to send
-  goods to another town.
+  goods to another town. They stand together and talk meanwhile, so a crowd that talks is a town with hands to spare.
 
 No stage goal or price was changed after these games.
 

@@ -11,6 +11,7 @@ public partial class VillagerLook : Node3D
     private const string WalkAnimation = "walk";
     private const string WorkAnimation = "interact-right";
     private const string RestAnimation = "sit";
+    private const string SpeakAnimation = "emote-yes";
     private const double BlendSeconds = 0.15;
     private const string HandPart = "arm-right";
     private const float TurnSpeed = 10.0f;
@@ -100,6 +101,14 @@ public partial class VillagerLook : Node3D
     public void Rest(Vector3 facing, double delta)
     {
         Play(RestAnimation);
+        Turn(facing, delta);
+    }
+
+    /// <param name="facing">Horizontal.</param>
+    /// <param name="isSpeaking">Otherwise they listen.</param>
+    public void Talk(Vector3 facing, bool isSpeaking, double delta)
+    {
+        Play(isSpeaking ? SpeakAnimation : IdleAnimation);
         Turn(facing, delta);
     }
 
