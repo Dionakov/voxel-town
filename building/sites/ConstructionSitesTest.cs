@@ -135,6 +135,34 @@ public class ConstructionSitesTest
     }
 
     [TestCase]
+    public void OnlyTheCellsOfTheDesignNeedSpace()
+    {
+        Dictionary<Vector3I, BlockType> withoutOneCorner = _site.Design.Blocks
+            .Where(entry => entry.Key.X < 3 || entry.Key.Z < 3)
+            .ToDictionary(entry => entry.Key, entry => entry.Value);
+        ConstructionSite site = _site with { Design = _site.Design with { Blocks = withoutOneCorner } };
+        _blocks.Set(Origin + new Vector3I(4, 1, 4), "chest");
+        AssertThat(_sites.ExplainProblem(_site)).Contains("Chest");
+        AssertThat(_sites.ExplainProblem(site)).IsNull();
+        _sites.Add(site);
+        AssertThat(_sites.ExplainProblem(_site with { Origin = Origin + new Vector3I(3, 0, 3) })).Contains("Chest");
+        _blocks.Set(Origin + new Vector3I(4, 1, 4), "air");
+        AssertThat(_sites.ExplainProblem(_site with { Origin = Origin + new Vector3I(3, 0, 3) })).IsNull();
+    }
+
+    [TestCase]
+    public void OnlyTheLowestBlocksNeedGround()
+    {
+        BlockType log = BlockRegistry.GetByKey("log");
+        Dictionary<Vector3I, BlockType> roofOnAPost = new BlockBox(new Vector3I(0, 2, 0), new Vector3I(6, 2, 6)).Cells.Append(Vector3I.Zero).Append(Vector3I.Up)
+            .ToDictionary(cell => cell, _ => log);
+        _blocks.FillNaturally(Origin + new Vector3I(1, -1, 0), Origin + new Vector3I(6, 0, 6), "air");
+        ConstructionSite site = new(Origin + Vector3I.Up, new BuildingDesign("Shelter", "bed", new Vector3I(7, 3, 7), Depth: 0, roofOnAPost));
+        AssertThat(_sites.ExplainProblem(site)).IsNull();
+        AssertThat(_sites.ExplainProblem(site with { Origin = site.Origin + Vector3I.Right })).IsEqual("There is no ground under it");
+    }
+
+    [TestCase]
     public void SitesComeBackFromASave()
     {
         ConstructionSite leaving = _site with { Origin = Vector3I.Zero };

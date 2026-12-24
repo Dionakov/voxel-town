@@ -29,9 +29,9 @@ public class SiteRules(IBlockSpace blocks)
         return HasGroundUnder(site) ? null : "There is no ground under it";
     }
 
-    /// <summary>A road can pass close to a building, so only its own cells count.</summary>
+    /// <summary>A building can go around another one, so only their own cells count.</summary>
     private static bool IsInTheWay(ConstructionSite one, ConstructionSite other) =>
-        Overlap(one.Box, other.Box) && (!(one.IsRoad || other.IsRoad) || one.Cells.Any(entry => other.Find(entry.Key) != null));
+        Overlap(one.Box, other.Box) && one.Cells.Any(entry => other.Find(entry.Key) != null);
 
     private static bool Overlap(BlockBox one, BlockBox other)
     {
@@ -42,12 +42,11 @@ public class SiteRules(IBlockSpace blocks)
     private bool IsMadeByPeople(Vector3I cell, BlockType current) =>
         current.Id != BlockId.Air && current.Ground == GroundKind.None && !current.IsTreePart && blocks.IsEdited(cell);
 
-    /// <summary>Half of it is enough: a corner can hang over a slope.</summary>
+    /// <summary>Under half of its lowest blocks is enough: a corner can hang over a slope.</summary>
     private bool HasGroundUnder(ConstructionSite site)
     {
-        Vector3I below = site.Origin + Vector3I.Down;
-        BlockBox layer = new(below, site.Box.Last with { Y = below.Y });
-        return layer.Cells.Count(cell => GetType(cell).IsSolid) * 2 >= layer.Size.X * layer.Size.Z;
+        List<Vector3I> lowest = site.Cells.Where(entry => entry.Key.Y == site.Origin.Y).Select(entry => entry.Key).ToList();
+        return lowest.Count(cell => GetType(cell + Vector3I.Down).IsSolid) * 2 >= lowest.Count;
     }
 
     private BlockType GetType(Vector3I cell) => BlockRegistry.GetType(blocks.GetBlock(cell));
