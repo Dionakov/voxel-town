@@ -14,7 +14,7 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     private static readonly IReadOnlyDictionary<string, string> NoObstacles = new Dictionary<string, string>();
 
     public Walker Walker => walker;
-    public Needs Needs { get; } = new();
+    public Needs Needs { get; } = new(trait.HungerSpeedRatio);
     public Load Load { get; } = new(trait.CarryCapacity);
     public OutOfReach OutOfReach { get; } = new();
     /// <summary>

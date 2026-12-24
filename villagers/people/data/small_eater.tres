@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Trait" format=3 uid="uid://4sikqjtgbrhb"]
+
+[ext_resource type="Script" uid="uid://gisbyjgs10o0" path="res://villagers/people/Trait.cs" id="1_trait"]
+
+[resource]
+script = ExtResource("1_trait")
+Name = "Small eater"
+Description = "Gets hungry half as fast."
+Kind = 2
+Cost = 1500
+HungerSpeedRatio = 0.5
