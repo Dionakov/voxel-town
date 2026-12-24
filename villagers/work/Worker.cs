@@ -72,11 +72,6 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     /// must not do them all in one tick.
     /// </summary>
     public bool WantsErrand => !IsAway && _errand == null && _secondsToSearch <= 0.0;
-    /// <summary>
-    /// Changes when an errand ends or when the job or the equipment changes, so that the game
-    /// knows there is something to save.
-    /// </summary>
-    public int Revision { get; private set; }
 
     /// <summary>How many of each item the villager has made, gathered or earned since they arrived, by item id.</summary>
     public IReadOnlyDictionary<StringName, int> Made => _made;
@@ -126,7 +121,6 @@ public class Worker(Walker walker, Trait trait, Claims claims)
             Load.Add(Tool, 1);
         }
         Tool = tool;
-        Revision += 1;
     }
 
     /// <summary>Replaces the cart. The previous one goes into the load, and the villager brings it to a chest later.</summary>
@@ -138,7 +132,6 @@ public class Worker(Walker walker, Trait trait, Claims claims)
             Load.Add(Cart, 1);
         }
         SetCart(cart);
-        Revision += 1;
     }
 
     private void SetCart(ItemDefinition? cart)
@@ -167,7 +160,6 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         }
         Job = job;
         CrewId = crewId;
-        Revision += 1;
         Stop();
         _secondsToSearch = 0.0;
         Status = "";
@@ -236,7 +228,6 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         IsAway = false;
         RoadPosition = null;
         Status = "";
-        Revision += 1;
     }
 
     /// <summary>Moves a villager who is stuck, for example in a pit, to that cell.</summary>
@@ -299,7 +290,6 @@ public class Worker(Walker walker, Trait trait, Claims claims)
             CurrentStep = _steps.Current;
             return;
         }
-        Revision += 1;
         FailuresInARow = 0;
         Stop();
     }

@@ -109,16 +109,6 @@ public class VillagersTest
     }
 
     [TestCase]
-    public void OrdersAreWorthSavingAndStrollsAreNot()
-    {
-        int revision = _villagers.Revision;
-        TickFor(seconds: 1.0);
-        AssertThat(_villagers.Revision).IsEqual(revision);
-        _villagers.SendAllTo(FarAway);
-        AssertThat(_villagers.Revision).IsNotEqual(revision);
-    }
-
-    [TestCase]
     public void AnOrderWaitsUntilItsDestinationIsLoaded()
     {
         _isLoaded = cell => cell.X < 16;

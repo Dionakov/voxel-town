@@ -22,7 +22,6 @@ public class Inventory
 
     private readonly ItemCatalog _items;
     private readonly ItemStack?[] _slots = new ItemStack?[SlotsCount];
-    private int _revision;
     private ItemStack? _held;
     public int SelectedSlot
     {
@@ -33,7 +32,6 @@ public class Inventory
             Debug.Assert(value < HotbarSize);
             int old = field;
             field = value;
-            _revision += 1;
             SelectedSlotChanged?.Invoke(old, value);
         }
     }
@@ -201,8 +199,6 @@ public class Inventory
     public IEnumerable<ItemDefinition> ListItems() =>
         _slots.OfType<ItemStack>().Select(slot => slot.Item).Distinct().OrderBy(item => item.DisplayName);
 
-    public int GetRevision() => _revision;
-
     public InventoryState GetState() =>
         new(_slots.Select(SavedStack.From).ToList(), SavedStack.From(_held), SelectedSlot);
 
@@ -269,14 +265,12 @@ public class Inventory
     private void SetSlot(int index, ItemStack? stack)
     {
         _slots[index] = stack;
-        _revision += 1;
         SlotChanged?.Invoke(index);
     }
 
     internal void SetHeld(ItemStack? stack)
     {
         _held = stack;
-        _revision += 1;
         HeldChanged?.Invoke();
     }
 }

@@ -1,4 +1,3 @@
-using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -6,13 +5,6 @@ namespace VoxelTown;
 /// <summary>Collects the state of every system and writes it to the save of the world.</summary>
 public class GameSaver(WorldSave save, World world, Player player, FirstPersonCamera camera, TimeOfDay timeOfDay, Growth growth, Towns towns, Progression progression, DesignBook designs, OldMap oldMap)
 {
-    /// <summary>Values that change when there is something new to save.</summary>
-    private readonly record struct Progress(WorldEdits Edits, int InventoryRevision, int VillagersRevision, Vector3 PlayerPosition);
-
-    private const float MinBlocksMoved = 1.0f;
-
-    private Progress? _saved;
-
     /// <summary>False if a save exists but couldn't be read, so that a new world never overwrites it.</summary>
     public bool IsEnabled { get; init; } = true;
 
@@ -55,7 +47,6 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
         {
             oldMap.Restore(state.OldMap);
         }
-        _saved = GetProgress(state.Edits);
     }
 
     /// <summary>Returns false if nothing was saved.</summary>
@@ -66,18 +57,7 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
             GD.PushWarning($"Saving disabled: {save.GetFolder()} couldn't be loaded");
             return false;
         }
-        if (!save.Write(GetState()))
-            return false;
-        _saved = GetProgress(world.Edits);
-        return true;
-    }
-
-    public void SaveIfChanged()
-    {
-        if (HasChanged())
-        {
-            Save();
-        }
+        return save.Write(GetState());
     }
 
     private WorldState GetState() => new(
@@ -94,18 +74,4 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
         designs.GetState(),
         towns.GetNewTownsState(),
         oldMap.Mark);
-
-    private bool HasChanged()
-    {
-        if (_saved is not Progress saved)
-            return true;
-        Progress current = GetProgress(world.Edits);
-        return current.Edits != saved.Edits
-            || current.InventoryRevision != saved.InventoryRevision
-            || current.VillagersRevision != saved.VillagersRevision
-            || current.PlayerPosition.DistanceTo(saved.PlayerPosition) > MinBlocksMoved;
-    }
-
-    private Progress GetProgress(WorldEdits edits) =>
-        new(edits, player.Inventory.GetRevision(), towns.All.Sum(town => town.Villagers.Revision), player.Position);
 }

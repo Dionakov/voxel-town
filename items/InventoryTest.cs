@@ -262,25 +262,6 @@ public class InventoryTest
         AssertThat(inventory.SelectedSlot).IsZero();
     }
 
-    [TestCase]
-    public void RevisionChangesOnEveryChange()
-    {
-        Inventory inventory = new(TestContent.Items);
-        int revision = inventory.GetRevision();
-        inventory.Add(Item("stone"), 10);
-        AssertThat(inventory.GetRevision()).AppendFailureMessage("add").IsNotEqual(revision);
-        revision = inventory.GetRevision();
-        inventory.SelectedSlot = 3;
-        AssertThat(inventory.GetRevision()).AppendFailureMessage("selection").IsNotEqual(revision);
-        revision = inventory.GetRevision();
-        inventory.ClickSlot(0, Left);
-        AssertThat(inventory.GetRevision()).AppendFailureMessage("click").IsNotEqual(revision);
-        revision = inventory.GetRevision();
-        inventory.GetState();
-        inventory.GetSlot(0);
-        AssertThat(inventory.GetRevision()).AppendFailureMessage("reads").IsEqual(revision);
-    }
-
     // Nothing held
     [TestCase(Empty, Empty, Left, Empty, Empty)]
     [TestCase(Empty, Empty, Right, Empty, Empty)]
