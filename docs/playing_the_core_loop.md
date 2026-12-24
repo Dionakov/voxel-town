@@ -162,13 +162,17 @@ game's rules and without debug keys. The three worlds gave nearly the same times
 | Comfort | 17 to 21 | Furniture for 8 homes |
 | Crews | 19 to 33 | Homes for 20 villagers |
 | Rails | not measured to the end | |
-| A second town | not measured | |
-| Towns that trade | not measured | |
-| **In all, without the last four** | **about 2 h 30** | |
+| A second town | 54 to 60 | Every building by hand, and 1,000 Toxels per villager |
+| Towns that trade | 5 to 9 | Measured before it asked for 200 blocks of paving |
+| **From the first tree to the end of Crews** | **2 h 40 to 2 h 50** | |
 
 The script never hesitates, looks around or gets lost, and it walks straight to ore that a player has to find
 first, so expect a person to need clearly longer. It chooses in the menus without opening them. It can't tell whether
 a screen is clear, whether a stage is fun, or what the frame rate is.
+
+The last two were timed in two worlds. The script can't find a way for rails in a grown town, so it skipped that stage
+after 40 minutes. In the second town it builds everything by hand and hires everybody. A player who gives somebody the
+Builder job, places saved designs and moves people over from the first town should be much faster. That wasn't timed.
 
 With crews from 9 villagers on, the Wheels stage took 12 and 16 minutes in two worlds. In the third it wasn't over after
 26, when that game was cut off: three foremen left a single person for all the wood and the building.
