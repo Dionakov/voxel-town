@@ -17,6 +17,8 @@ public class ConstructionSites(IBlockSpace blocks, ItemCatalog items)
 
     private readonly SiteRules _rules = new(blocks);
     private readonly List<ConstructionSite> _sites = [];
+    /// <summary>For the sites that have been loaded.</summary>
+    private readonly Dictionary<ConstructionSite, SiteTodo> _todos = [];
 
     public IReadOnlyList<ConstructionSite> All => _sites;
 
@@ -33,6 +35,7 @@ public class ConstructionSites(IBlockSpace blocks, ItemCatalog items)
     public void Cancel(ConstructionSite site)
     {
         _sites.Remove(site);
+        _todos.Remove(site);
         Removed?.Invoke(site);
     }
 
@@ -40,6 +43,7 @@ public class ConstructionSites(IBlockSpace blocks, ItemCatalog items)
     {
         if (_sites.Find(site => site.Find(position) != null) is not ConstructionSite changed)
             return;
+        _todos.GetValueOrDefault(changed)?.OnBlockChanged(position);
         Changed?.Invoke(changed);
         if (changed.IsFinished(blocks.GetBlock))
         {
@@ -48,15 +52,32 @@ public class ConstructionSites(IBlockSpace blocks, ItemCatalog items)
         }
     }
 
-    /// <summary>The items still to bring, for the parts of the sites that are loaded.</summary>
+    /// <summary>What is left to do there. Null when a part of it isn't loaded.</summary>
+    public SiteTodo? FindTodo(ConstructionSite site)
+    {
+        if (!IsLoaded(site.Box))
+            return null;
+        if (!_todos.TryGetValue(site, out SiteTodo? todo))
+        {
+            todo = new SiteTodo(site, blocks.GetBlock);
+            _todos[site] = todo;
+        }
+        return todo;
+    }
+
+    /// <summary>One block per chunk is enough to know.</summary>
+    private bool IsLoaded(BlockBox box) => new BlockBox(WorldCoords.BlockToChunk(box.First), WorldCoords.BlockToChunk(box.Last)).Cells
+        .All(chunk => blocks.IsLoaded(WorldCoords.ChunkToBlock(chunk)));
+
+    /// <summary>The items still to bring, for the sites that are loaded.</summary>
     /// <param name="isTakenCareOf">Cells to leave out, such as those somebody is already carrying a block to.</param>
     public IReadOnlyDictionary<ItemDefinition, int> CountMissing(IEnumerable<ConstructionSite> sites, Func<Vector3I, bool>? isTakenCareOf = null) => sites
-        .SelectMany(site => site.Cells.Where(entry => blocks.IsLoaded(entry.Key) && site.NeedsBlock(entry.Key, blocks.GetBlock)))
-        .Where(entry => !(isTakenCareOf?.Invoke(entry.Key) ?? false))
-        .Select(entry => items.FindFor(entry.Value))
-        .OfType<ItemDefinition>()
-        .GroupBy(item => item)
-        .ToDictionary(group => group.Key, group => group.Count());
+        .SelectMany(site => (FindTodo(site)?.ToPlace ?? []).Where(cell => !(isTakenCareOf?.Invoke(cell) ?? false)).Select(cell => site.Find(cell)!))
+        .CountBy(type => type)
+        .Select(entry => (Item: items.FindFor(entry.Key), Count: entry.Value))
+        .Where(entry => entry.Item != null)
+        .GroupBy(entry => entry.Item!, entry => entry.Count)
+        .ToDictionary(group => group.Key, group => group.Sum());
 
     public ConstructionSitesState GetState() => new(_sites.ToList());
 

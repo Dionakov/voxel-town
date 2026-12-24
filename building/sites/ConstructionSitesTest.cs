@@ -62,12 +62,30 @@ public class ConstructionSitesTest
     [TestCase]
     public void CountsWhatIsMissing()
     {
+        _sites.Add(_site);
         Dictionary<string, int> missing = CountMissing();
         AssertThat(missing["planks"]).IsEqual(96);
         AssertThat(missing["door"]).IsEqual(1);
         AssertThat(missing["bed"]).IsEqual(1);
         _blocks.Set(Origin, "planks");
         AssertThat(CountMissing()["planks"]).IsEqual(95);
+    }
+
+    [TestCase]
+    public void KnowsWhatIsLeftToDo()
+    {
+        _sites.Add(_site);
+        SiteTodo todo = _sites.FindTodo(_site)!;
+        Vector3I wall = Origin + Vector3I.Up;
+        AssertThat(todo.ToClear.Count).IsEqual(25);
+        AssertThat(todo.ToPlace).Contains(wall);
+        _blocks.Set(wall, "stone");
+        AssertThat(todo.ToClear).Contains(wall);
+        _blocks.Set(wall, "planks");
+        AssertThat(todo.ToClear).NotContains(wall);
+        AssertThat(todo.ToPlace).NotContains(wall);
+        _blocks.IsEverythingLoaded = false;
+        AssertThat(_sites.FindTodo(_site) == null).IsTrue();
     }
 
     [TestCase]

@@ -13,4 +13,13 @@ public sealed record Aim(Func<bool> CanAct, Func<(Vector3 From, Vector3 Directio
 
     public static Aim Of(Player player) =>
         new(player.CanAct, () => (player.Camera.GlobalPosition, -player.Camera.GlobalBasis.Z), LookingDistance);
+
+    /// <summary>The ground there, also through a tree. Null if there's none.</summary>
+    public Vector3I? FindGround(World world)
+    {
+        (Vector3 from, Vector3 direction) = GetRay();
+        return VoxelRaycast.Raycast(from, direction, Distance, world.IsSolid) is VoxelRaycast.Hit hit
+            ? GroundSearch.FindBelow(world, hit.Position)
+            : null;
+    }
 }
