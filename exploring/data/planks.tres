@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Loot" format=3]
+
+[ext_resource type="Script" path="res://exploring/Loot.cs" id="1_loot"]
+
+[resource]
+script = ExtResource("1_loot")
+ItemId = &"planks"
+MinCount = 20
+MaxCount = 40
