@@ -69,7 +69,7 @@ public class SlopeRulesTest
         AssertThat(top.Max(vertex => vertex.Position.X)).IsEqual(1.0f);
     }
 
-    /// <summary>A roof along x with its ridge at height 1, and another one that leaves it towards +z.</summary>
+    /// <summary>Builds a roof along x with its ridge at height 1, and a second roof that joins it from +z.</summary>
     private void LayRoofWithWing()
     {
         for (int along = -4; along <= 4; along++)

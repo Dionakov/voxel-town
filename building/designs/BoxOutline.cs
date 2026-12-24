@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The edges of a box of blocks, in the world.</summary>
+/// <summary>Draws the edges of a box of blocks in the world.</summary>
 public partial class BoxOutline : MeshInstance3D
 {
     public BoxOutline()

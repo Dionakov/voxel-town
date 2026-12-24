@@ -3,8 +3,8 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>Which rules a building meets.</summary>
-/// <param name="Comforts">Not needed, but good to have.</param>
+/// <summary>The result of checking a building: which rules it meets.</summary>
+/// <param name="Comforts">The rules for a comfortable building. A building is valid without them.</param>
 public sealed record BuildingReport(BuildingType Type, IReadOnlyList<BuildingRule> Rules, IReadOnlyList<BuildingRule> Comforts)
 {
     public bool IsValid => Rules.All(rule => rule.IsMet);

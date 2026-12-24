@@ -4,32 +4,35 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Which way furniture stands. Nobody has to turn it: it goes by what is beside it, so it's never saved.</summary>
+/// <summary>
+/// How a block model is turned. It depends on the blocks beside it, so the player doesn't
+/// choose it and it is never saved.
+/// </summary>
 public enum Facing
 {
-    // It looks the same from everywhere, or nobody cares.
+    // Never turned, for a block that looks the same from all sides.
     Always,
-    // With its back to a wall: a cupboard, a chest...
+    // The back is against a wall, for example a cupboard or a chest.
     AwayFromWall,
-    // A bed, with the pillow at the wall.
+    // The front is against a wall, for example a bed with its pillow at the wall.
     ToWall,
-    // A chair. Without a table, with its back to a wall.
+    // The front is towards a table, for example a chair. Without a table, the back is against a wall.
     ToTable,
-    // A window: it looks through the wall that it's part of.
+    // In line with the wall that it is a part of, for example a window.
     AcrossWall,
-    // Steps and roofs: the high side is towards what they lead up to.
+    // The high side is towards what it leads up to, for example steps and roof tiles.
     Uphill,
 }
 
 public static class FacingRules
 {
-    /// <summary>Where the front of a model looks after 0, 1, 2 and 3 quarter turns.</summary>
+    /// <summary>The direction of a model's front after 0, 1, 2 and 3 quarter turns.</summary>
     public static readonly Vector3I[] Fronts = [Vector3I.Forward, Vector3I.Right, Vector3I.Back, Vector3I.Left];
 
     private static readonly BlockId Table = BlockRegistry.GetByKey("table").Id;
 
-    /// <summary>In quarter turns. Like Fronts, and the same for the vertices of a model.</summary>
-    /// <param name="getNeighbor">The block at that offset, at most one block away in each direction.</param>
+    /// <summary>How many quarter turns the block needs, as an index in Fronts. ModelVertex.Turn() uses the same turns.</summary>
+    /// <param name="getNeighbor">Returns the block at an offset, at most one block away in each direction.</param>
     public static int FindTurns(Facing facing, Func<Vector3I, BlockId> getNeighbor) => facing switch
     {
         Facing.AwayFromWall => TurnFromWall(getNeighbor),
@@ -46,7 +49,10 @@ public static class FacingRules
         return IsWall(neighbor) || BlockRegistry.JoinsWalls(neighbor);
     }
 
-    /// <summary>For steps without others around them: see SlopeRules.</summary>
+    /// <summary>
+    /// The side towards which steps go up, when there are no other steps around them. See
+    /// SlopeRules for the other cases.
+    /// </summary>
     private static int FindUphill(Func<Vector3I, BlockId> getNeighbor) =>
         FindSide(side => IsWall(getNeighbor(side)) && !IsWall(getNeighbor(side + Vector3I.Up)))
         ?? FindWall(getNeighbor)
@@ -54,7 +60,10 @@ public static class FacingRules
 
     private static int TurnFromWall(Func<Vector3I, BlockId> getNeighbor) => FindWall(getNeighbor) is int wall ? TurnAround(wall) : 0;
 
-    /// <summary>In a narrow place, a wall with room in front of it. In a corner, any of the two.</summary>
+    /// <summary>
+    /// The side with a wall. Between two opposite walls, it prefers one with free space in front of
+    /// it. In a corner, both are fine.
+    /// </summary>
     private static int? FindWall(Func<Vector3I, BlockId> getNeighbor) =>
         FindSide(side => IsWall(getNeighbor(side)) && !IsWall(getNeighbor(-side))) ?? FindSide(side => IsWall(getNeighbor(side)));
 

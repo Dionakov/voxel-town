@@ -6,19 +6,22 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Turns seedlings, crops and picked leaves into what they grow into. It only knows the ones that were put
-/// there while playing: what the terrain generator makes doesn't grow.
+/// Makes seedlings, crops and picked plants grow into their next stage. It only knows the blocks that were placed
+/// or changed during the game: plants made by the terrain generator don't grow.
 /// </summary>
 public class Growth(IBlockSpace blocks, Func<Vector3I, bool> isOccupied, SeededRandom random)
 {
-    /// <summary>Somebody stands there, or the chunk isn't loaded.</summary>
+    /// <summary>
+    /// How long to wait before trying again when a plant can't grow, because someone stands
+    /// there or the chunk isn't loaded.
+    /// </summary>
     private const double RetrySeconds = 5.0;
 
     private readonly Dictionary<Vector3I, double> _secondsLeft = [];
 
     public GrowthState GetState() => new(_secondsLeft.ToDictionary());
 
-    /// <summary>The blocks themselves come back with the world's edits.</summary>
+    /// <summary>Restores the timers. The blocks themselves are restored with the player's changes to the world.</summary>
     public void Restore(GrowthState state)
     {
         foreach ((Vector3I cell, double seconds) in state.SecondsLeft)
@@ -58,7 +61,7 @@ public class Growth(IBlockSpace blocks, Func<Vector3I, bool> isOccupied, SeededR
 
     private void Grow(Vector3I cell)
     {
-        // The next stage puts itself back, with OnBlockChanged().
+        // If the next stage grows too, OnBlockChanged() starts a new timer for it.
         _secondsLeft.Remove(cell);
         BlockType type = BlockRegistry.GetType(blocks.GetBlock(cell));
         if (type.GrowsIntoTree != null)

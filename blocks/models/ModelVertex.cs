@@ -4,10 +4,13 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A corner of a triangle, relative to the block's origin.</summary>
+/// <summary>A corner of a triangle, relative to the lowest corner of the block.</summary>
 public readonly record struct ModelVertex(Vector3 Position, Vector3 Normal, Vector2 Uv, int TextureLayer)
 {
-    /// <summary>The triangles of a block made of boxes. A face shows the part of its tile that is at the same place.</summary>
+    /// <summary>
+    /// The triangles of a model made of boxes. Each face shows the part of the texture that is at
+    /// the same place on the full block.
+    /// </summary>
     public static ModelVertex[] ListFrom(IEnumerable<ModelBox> boxes) => ListFrom(boxes.Select(box => box.Shape));
 
     public static ModelVertex[] ListFrom(IEnumerable<BoxShape> boxes) =>
@@ -16,7 +19,7 @@ public readonly record struct ModelVertex(Vector3 Position, Vector3 Normal, Vect
          from corner in CubeFaces.TrianglesDiagonal02
          select FromCorner(box, face, corner)).ToArray();
 
-    /// <summary>Around the middle of the block. See FacingRules.Fronts.</summary>
+    /// <summary>Turns the vertex around the middle of the block. The turns are the same as in FacingRules.Fronts.</summary>
     public ModelVertex Turn(int turns)
     {
         ModelVertex turned = this;

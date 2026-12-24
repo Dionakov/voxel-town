@@ -4,7 +4,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The blocks that go into a new design: first what the game takes for the building, then what the player corrects.</summary>
+/// <summary>
+/// The blocks chosen for a design. It starts with the blocks that BuildingBlocks finds, and the
+/// player can then add or remove some.
+/// </summary>
 public class DesignSelection
 {
     private readonly Building _building;
@@ -13,7 +16,7 @@ public class DesignSelection
     private readonly BlockBox _range;
     private readonly HashSet<Vector3I> _cells;
 
-    /// <param name="others">The buildings that may touch it.</param>
+    /// <param name="others">The buildings close enough to touch this one.</param>
     public DesignSelection(Building building, IEnumerable<Building> others, IBlockSpace blocks, ItemCatalog items)
     {
         _building = building;
@@ -27,12 +30,12 @@ public class DesignSelection
 
     public IReadOnlySet<Vector3I> Cells => _cells;
 
-    /// <summary>Blocks of the building that nobody can carry, so nobody could place them again.</summary>
+    /// <summary>The types of blocks that belong to the building but can't be copied, because no item places them.</summary>
     public IReadOnlyList<BlockType> LeftOut { get; }
 
     public BuildingDesign MakeDesign(string name) => _copier.CopyBlocks(name, _building, _cells).Design;
 
-    /// <summary>Takes a block in, or leaves it out. Returns why it can't, or null.</summary>
+    /// <summary>Adds a block to the selection or removes it. Returns why it isn't possible, or null if it worked.</summary>
     public string? Change(Vector3I cell, bool isIn)
     {
         if (ExplainProblem(cell, isIn) is string problem)

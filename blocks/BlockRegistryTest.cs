@@ -20,7 +20,7 @@ public partial class BlockRegistryTest
         AssertThat(BlockRegistry.GetByKey("magma").Glows).IsTrue();
     }
 
-    /// <summary>Saves tell blocks apart by name: two with the same one would come back as one of them.</summary>
+    /// <summary>Two blocks with the same name would load as the same block, because saves identify blocks by name.</summary>
     [TestCase]
     public void NamesAreUnique()
     {

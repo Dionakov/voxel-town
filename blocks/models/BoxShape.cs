@@ -2,12 +2,12 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What a ModelBox describes, as a plain value to compute with.</summary>
+/// <summary>The same data as a ModelBox, as a plain value that is easy to compute with.</summary>
 public readonly record struct BoxShape(Vector3 From, Vector3 To, int TextureLayer, bool Glows)
 {
     public Vector3 Size => To - From;
 
-    /// <summary>Around the middle of the block, like ModelVertex.Turn.</summary>
+    /// <summary>Turns the box around the middle of the block, in the same direction as ModelVertex.Turn().</summary>
     public BoxShape Turn(int turns)
     {
         BoxShape turned = this;
@@ -23,7 +23,10 @@ public readonly record struct BoxShape(Vector3 From, Vector3 To, int TextureLaye
         return turned;
     }
 
-    /// <summary>Ends on that side where the other box does. The size becomes negative when nothing is left.</summary>
+    /// <summary>
+    /// Moves one side of this box to where the same side of the other box is. The size
+    /// becomes negative if nothing is left.
+    /// </summary>
     public BoxShape CutLike(BoxShape other, Vector3I side)
     {
         Vector3 axis = side.Abs();

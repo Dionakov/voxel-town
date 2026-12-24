@@ -5,7 +5,9 @@ namespace VoxelTown;
 
 public class BlockBreaker
 {
-    /// <summary>The block type is null when breaking stops.</summary>
+    /// <summary>
+    /// Raised with the target, the progress from 0 to 1 and the block type. The type is null when the breaking stops.
+    /// </summary>
     public event Action<Vector3I, double, BlockType?>? ProgressChanged;
 
     private BlockType? _blockType;

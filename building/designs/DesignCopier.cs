@@ -7,16 +7,18 @@ namespace VoxelTown;
 /// <summary>Makes a design from a building that stands in the world.</summary>
 public class DesignCopier(IBlockSpace blocks, ItemCatalog items)
 {
-    /// <param name="Origin">Where the lowest corner of the design is in the world.</param>
+    /// <param name="Origin">The position of the design's lowest corner in the world.</param>
     public sealed record Copy(Vector3I Origin, BuildingDesign Design);
 
     private readonly BuildingBlocks _buildingBlocks = new(blocks);
 
-    /// <summary>The room only, without what was built around it.</summary>
+    /// <summary>Copies only the room, without the blocks built around it.</summary>
     public Copy CopyRoom(Building building) => CopyBlocks(building.Type.Name, building, _buildingBlocks.FindRoom(building));
 
-    /// <summary>These blocks, and nothing else but the empty space of the rooms they close.</summary>
-    /// <param name="cells">Blocks that can't be copied are left out.</param>
+    /// <summary>
+    /// Copies the given blocks. The empty space inside the rooms is copied as air, and everything else is left out.
+    /// </summary>
+    /// <param name="cells">The blocks to copy. Those that CanCopy() refuses are left out.</param>
     public Copy CopyBlocks(string name, Building building, IReadOnlySet<Vector3I> cells)
     {
         Dictionary<Vector3I, BlockType> copied = cells
@@ -38,13 +40,16 @@ public class DesignCopier(IBlockSpace blocks, ItemCatalog items)
             copied.ToDictionary(entry => entry.Key - box.First, entry => entry.Value)));
     }
 
-    /// <summary>False for a block that nobody can carry: nobody could place it again.</summary>
+    /// <summary>Whether an item exists that places this block. Without one, nobody could build it again.</summary>
     public bool CanCopy(Vector3I cell) => GetType(cell) is var type && (type.IsUpperHalf || items.FindFor(type) != null);
 
     private bool IsHalfMissing(Vector3I cell, IReadOnlySet<Vector3I> cells) =>
         PairedBlocks.FindOtherHalf(cell, GetType(cell)) is Vector3I otherHalf && !cells.Contains(otherHalf);
 
-    /// <summary>Layers with ground on most sides are in the ground: a floor level with the grass is 1 deep.</summary>
+    /// <summary>
+    /// How many layers of the building are below the ground. A layer is below the ground if most of the blocks around
+    /// it are solid. A floor at the level of the grass gives 1.
+    /// </summary>
     private int FindDepth(BlockBox box, IReadOnlySet<Vector3I> cells)
     {
         ILookup<int, Vector3I> layers = cells.ToLookup(cell => cell.Y);

@@ -5,7 +5,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What is left to do on a construction site, kept up to date with each block that changes, so that a town can have many sites.</summary>
+/// <summary>
+/// The work that is left on a construction site. It is updated after each block change instead of being computed
+/// again, so that a town can have many sites.
+/// </summary>
 public class SiteTodo
 {
     private readonly ConstructionSite _site;
@@ -13,11 +16,11 @@ public class SiteTodo
     private readonly HashSet<Vector3I> _toClear = [];
     private readonly HashSet<Vector3I> _toPlace = [];
 
-    /// <summary>Where something is in the way.</summary>
+    /// <summary>The cells whose block must be removed first.</summary>
     public IReadOnlyCollection<Vector3I> ToClear => _toClear;
     public IReadOnlyCollection<Vector3I> ToPlace => _toPlace;
 
-    /// <param name="getBlock">The whole site must be loaded.</param>
+    /// <param name="getBlock">Reads the blocks of the world. The whole site must be loaded.</param>
     public SiteTodo(ConstructionSite site, Func<Vector3I, BlockId> getBlock)
     {
         _site = site;

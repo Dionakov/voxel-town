@@ -16,7 +16,7 @@ public sealed record GrowthState(IReadOnlyDictionary<Vector3I, double> SecondsLe
         })),
     };
 
-    /// <summary>Skips the plants that can't be read: they stay as they are.</summary>
+    /// <summary>Leaves out the plants whose data can't be read. They stay at their current stage.</summary>
     public static GrowthState Import(Godot.Collections.Dictionary data)
     {
         Dictionary<Vector3I, double> secondsLeft = [];

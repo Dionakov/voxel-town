@@ -5,32 +5,43 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Finds where a road can go, and cuts it into construction sites for the builders.</summary>
+/// <summary>Finds the best way for a road between two points, and divides it into construction sites for the builders.</summary>
 public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
 {
-    /// <summary>In blocks of road. Short ones are saved and built faster.</summary>
+    /// <summary>The length of road in one construction site, in blocks. Short sites are faster to save and to build.</summary>
     public const int PartLength = 24;
-    /// <summary>Enough for a few hundred blocks around some hills and lakes.</summary>
+    /// <summary>
+    /// How many cells to explore before giving up. It is enough for a few hundred blocks around some hills and lakes.
+    /// </summary>
     private const int MaxCells = 40000;
-    /// <summary>For each block up or down.</summary>
+    /// <summary>The extra cost of each block up or down.</summary>
     private const float HeightCost = 2.0f;
-    /// <summary>For each block over water.</summary>
+    /// <summary>The cost of each block over water.</summary>
     private const float BridgeCost = 5.0f;
-    /// <summary>For each block through a hill.</summary>
+    /// <summary>The cost of each block through a hill.</summary>
     private const float TunnelCost = 6.0f;
-    /// <summary>For each block beside a chest, if the road keeps away from them.</summary>
+    /// <summary>The extra cost of each block beside a chest, for a kind of road that avoids chests.</summary>
     private const float ChestCost = 30.0f;
-    /// <summary>A road that is there already is used again.</summary>
+    /// <summary>The cost of each block that already has a road. It is low, so that a new road uses the existing ones.</summary>
     private const float BuiltCost = 0.5f;
-    /// <summary>More than a block really costs: a long road is found much faster, and may miss a slightly better way.</summary>
+    /// <summary>
+    /// The estimated cost of each block that is left. It is a little more than the real cost of a block, which makes
+    /// the search for long roads much faster. The result can be slightly worse than the best way.
+    /// </summary>
     private const float EstimatedCost = 1.1f;
-    /// <summary>Sideways from the click: enough to get out of a house.</summary>
+    /// <summary>
+    /// How far from the click to look for the start or end of the road, horizontally and in blocks. It
+    /// is enough to get out of a house.
+    /// </summary>
     private const int MaxDistanceToEnd = 10;
-    /// <summary>Down from the click, which may be on a roof.</summary>
+    /// <summary>How far below the click to look for the ground, in blocks, because the click can be on a roof.</summary>
     private const int MaxDepthOfEnd = 12;
     private static readonly Vector3I[] Sides = [Vector3I.Right, Vector3I.Left, Vector3I.Back, Vector3I.Forward];
 
-    /// <summary>Digging there would take the ground or the roof away.</summary>
+    /// <summary>
+    /// The heights at which a second lane can't be built beside the road where it goes up or down. Digging there
+    /// would remove the ground or the roof of the other lane.
+    /// </summary>
     private static readonly int[] HeightsOfStep = [-2, -1, 1, 2];
 
     private static readonly Vector3I[] Moves =
@@ -40,15 +51,18 @@ public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
 
     private readonly RoadGround _ground = new(kind, blocks, grid);
 
-    /// <summary>Empty when it's all there already. Null when there's no way.</summary>
-    /// <param name="from">The ground at one end, or something that stands there: then the road starts beside it, or outside for a house.</param>
-    /// <param name="to">The same for the other end.</param>
-    /// <param name="sites">What is to be built already. The road goes around it, and joins roads of its kind.</param>
+    /// <summary>
+    /// The construction sites for a road between two points. Empty if the whole road already exists.
+    /// Null if there is no possible way.
+    /// </summary>
+    /// <param name="from">The block that the player clicked for one end. If the road can't start there, it starts beside that block, or outside if it is part of a house.</param>
+    /// <param name="to">The block that the player clicked for the other end, with the same rules.</param>
+    /// <param name="sites">The construction sites that already exist. The road goes around them, but connects to planned roads of the same kind.</param>
     public IReadOnlyList<ConstructionSite>? Plan(Vector3I from, Vector3I to, IReadOnlyCollection<ConstructionSite> sites)
     {
         HashSet<Vector3I> planned = ListCells(sites.Where(IsSameKind)).Select(cell => cell - kind.Height * Vector3I.Up).ToHashSet();
         List<Vector3I> buildings = ListCells(sites.Where(site => !site.IsRoad)).ToList();
-        // Roads and rails can cross, but only one of them can clear a plant away.
+        // A road can cross planned rails, but not on a plant: only one of the two sites could remove it.
         IEnumerable<Vector3I> plants = ListCells(sites.Where(site => site.IsRoad && !IsSameKind(site))).Where(cell => BlockRegistry.IsPlant(blocks.GetBlock(cell)));
         HashSet<Vector3I> reserved = [.. buildings, .. buildings.Select(cell => cell + Vector3I.Up), .. buildings.Select(cell => cell + Vector3I.Down), .. plants];
         if (FindEnd(from, to) is not Vector3I start || FindEnd(to, from) is not Vector3I end || FindWay(start, end, IsFree, planned) is not List<Vector3I> way)
@@ -70,12 +84,15 @@ public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
                 .FirstOrDefault();
     }
 
-    /// <summary>A step up is fine too, but not for rails that lead to a chest: a minecart only unloads at its own height.</summary>
+    /// <summary>
+    /// The cells beside a clicked block, at the same height or one block higher. Rails to a chest must be at the same
+    /// height, because a minecart only unloads there.
+    /// </summary>
     private IEnumerable<Vector3I> ListBeside(Vector3I clicked) => Sides
         .Concat(IsChestForRails(clicked) ? [] : Sides.Select(side => side + Vector3I.Up))
         .Select(side => clicked + side);
 
-    /// <summary>For a click on a house: the ground around it, the nearest first.</summary>
+    /// <summary>The cells around a clicked block, nearest first, to find the ground outside a house.</summary>
     private IEnumerable<Vector3I> ListAround(Vector3I clicked) => IsChestForRails(clicked)
         ? []
         : from x in Enumerable.Range(-MaxDistanceToEnd, 2 * MaxDistanceToEnd + 1)
@@ -88,12 +105,12 @@ public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
 
     private static IEnumerable<Vector3I> ListCells(IEnumerable<ConstructionSite> sites) => sites.SelectMany(site => site.Cells).Select(entry => entry.Key);
 
-    /// <summary>For the feet, first to last.</summary>
+    /// <summary>The cells of the cheapest way, from the first one to the last one. Null if there is none.</summary>
     private List<Vector3I>? FindWay(Vector3I from, Vector3I to, Func<Vector3I, bool> canPass, HashSet<Vector3I> planned)
     {
         Dictionary<Vector3I, float> costs = new() { [from] = 0.0f };
         Dictionary<Vector3I, Vector3I> previous = [];
-        // Each cell is reached from many sides. Null where the road can't pass.
+        // The cost of each cell, kept because a cell is reached from several sides. Null where the road can't go.
         Dictionary<Vector3I, float?> groundCosts = [];
         PriorityQueue<Vector3I, float> toExplore = new([(from, 0.0f)]);
         while (toExplore.TryDequeue(out Vector3I cell, out _) && costs.Count < MaxCells)
@@ -152,9 +169,9 @@ public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
     private bool IsBuilt(Vector3I feet) =>
         GetType(feet + kind.Height * Vector3I.Up).Key == kind.BlockKey || (kind == RoadKind.Paved && _ground.IsOnBridge(feet));
 
-    /// <summary>Null if it's all there already.</summary>
-    /// <param name="onWay">The middle of the whole road. The lanes beside it make room where it goes up or down.</param>
-    /// <param name="planned">What other parts build. It gets what this one does.</param>
+    /// <summary>The construction site for one part of the road. Null if everything there already exists.</summary>
+    /// <param name="onWay">The cells in the middle of the whole road. The other lanes leave a gap where the road goes up or down.</param>
+    /// <param name="planned">The cells already planned by other parts of the road. The cells of this part are added to it.</param>
     private ConstructionSite? CreateSite(IEnumerable<Vector3I> part, HashSet<Vector3I> onWay, HashSet<Vector3I> reserved, HashSet<Vector3I> planned)
     {
         List<Vector3I> feet = (from cell in part from lane in kind.Lanes where !_ground.NeedsDigging(cell + lane) || _ground.NeedsDigging(cell) select cell + lane)

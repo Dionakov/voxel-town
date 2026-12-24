@@ -5,17 +5,23 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Makes the blocks of a building glow, and lets the player correct them by pointing, before something is done with them.</summary>
+/// <summary>
+/// Highlights the blocks that belong to a building, and lets the player add or remove some. The result is then
+/// saved as a design, moved or taken down.
+/// </summary>
 public partial class BuildingPicker(World world, Aim aim, BlockInteractor interactor, ItemCatalog items) : Node3D
 {
-    /// <summary>What the player can do now, or what is wrong. Null at the end.</summary>
+    /// <summary>Raised with a text about what the player can do or what is wrong. Null when the picking ends.</summary>
     public event Action<string?>? HintChanged;
 
     private readonly MeshInstance3D _glow = new() { Visible = false, MaterialOverride = GD.Load<Material>("res://building/designs/picked_material.tres") };
     private readonly BoxOutline _outline = new();
     private PickPurpose _purpose = null!;
     private DesignSelection? _selection;
-    /// <summary>What dragging does: the same as to the first block. Null while the button is up.</summary>
+    /// <summary>
+    /// Whether dragging the mouse adds blocks or removes them, as decided by the first
+    /// block. Null while the button is up.
+    /// </summary>
     private bool? _isAdding;
     private Vector3I? _lastChanged;
 
@@ -27,7 +33,7 @@ public partial class BuildingPicker(World world, Aim aim, BlockInteractor intera
         AddChild(_outline);
     }
 
-    /// <param name="neighbors">The buildings that may touch it.</param>
+    /// <param name="neighbors">The buildings close enough to touch this one.</param>
     public void Start(Building building, IEnumerable<Building> neighbors, PickPurpose purpose)
     {
         _purpose = purpose;

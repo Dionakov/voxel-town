@@ -249,10 +249,10 @@ public class RoadPlannerTest
 
     private IReadOnlyList<ConstructionSite>? Plan(Vector3I from, Vector3I to, params ConstructionSite[] sites) => _planner.Plan(from, to, sites);
 
-    /// <summary>6 blocks wide, from side to side.</summary>
+    /// <summary>Creates a hill 6 blocks wide across the way.</summary>
     private void PutHill(int height) => _blocks.FillNaturally(new Vector3I(10, 1, -10), new Vector3I(15, height, 10), "stone");
 
-    /// <summary>6 blocks wide.</summary>
+    /// <summary>Creates a river 6 blocks wide across the way.</summary>
     private void FillRiver() => _blocks.FillNaturally(new Vector3I(10, -1, -10), new Vector3I(15, 0, 10), "water");
 
     private static List<Vector3I> ListPaved(IEnumerable<ConstructionSite> sites) => ListBlocks(sites, RoadKind.Paved.BlockKey);

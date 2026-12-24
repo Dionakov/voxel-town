@@ -6,15 +6,18 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Finds the shape of steps and roof tiles from the ones around them, so that a roof laid row by row closes
-/// at its corners. "Sides" are indexes in FacingRules.Fronts.
+/// Finds the shape of steps and roof tiles from the ones around them, so that the corners of a roof are closed.
+/// In this class, a side is an index in FacingRules.Fronts.
 /// </summary>
 public static class SlopeRules
 {
     private static readonly int[] Sides = Enumerable.Range(0, FacingRules.Fronts.Length).ToArray();
 
-    /// <summary>More than one where slopes meet in a valley: the block is all of them at once.</summary>
-    /// <param name="getNeighbor">The block at that offset, at most one block away in each direction.</param>
+    /// <summary>
+    /// The shapes of the block. There are several where slopes meet in a valley, and they
+    /// are all drawn in the same block.
+    /// </summary>
+    /// <param name="getNeighbor">Returns the block at an offset, at most one block away in each direction.</param>
     public static IReadOnlyList<Slope> Find(Func<Vector3I, BlockId> getNeighbor)
     {
         int[] higher = Sides.Where(side => IsSlope(Front(side) + Vector3I.Up)).ToArray();
@@ -34,7 +37,7 @@ public static class SlopeRules
 
         return [Slope.Towards([FacingRules.TurnAround(FacingRules.FindTurns(Facing.Uphill, getNeighbor))])];
 
-        // Another ridge starts there, with a slope down on one of its sides.
+        // Whether another ridge starts on the side opposite to this one. Such a ridge has a slope that goes down beside it.
         bool IsRidgeOpposite(int lowSide)
         {
             Vector3I ahead = -Front(lowSide);

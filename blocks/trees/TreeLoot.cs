@@ -2,7 +2,9 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What a whole felled tree gives besides its logs. Its leaves say which one it is.</summary>
+/// <summary>
+/// What a whole tree gives when it is felled, besides its logs. The type of its leaves decides which loot it is.
+/// </summary>
 [Tool]
 [GlobalClass]
 public partial class TreeLoot : Resource

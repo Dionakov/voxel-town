@@ -4,7 +4,9 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Tells which buildings follow the rules. Reports are kept until a block changes.</summary>
+/// <summary>
+/// Checks which buildings follow the rules of their type. The results are kept in memory until any block changes.
+/// </summary>
 public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtures, IBlockSpace blocks)
 {
     private const string DataDir = "res://building/data";
@@ -15,27 +17,30 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
 
     public void OnBlockChanged(Vector3I _position) => _reports.Clear();
 
-    /// <summary>Null if that block doesn't make a building.</summary>
+    /// <summary>The type of building that this block makes. Null if it makes none.</summary>
     public BuildingType? FindType(StringName blockKey) => types.FirstOrDefault(type => type.SpecialBlock == blockKey);
 
-    /// <summary>Whether or not the building around it is finished.</summary>
+    /// <summary>Whether the special block is still at that position, even if the building around it isn't valid.</summary>
     public bool IsThere(Vector3I position, StringName specialBlock) => fixtures.Find(specialBlock).Contains(position);
 
-    /// <summary>The positions of the special blocks of valid buildings.</summary>
+    /// <summary>The valid buildings of one type, given by the positions of their special blocks.</summary>
     public IEnumerable<Vector3I> ListValid(StringName specialBlock) =>
         fixtures.Find(specialBlock).Where(position => Inspect(position, specialBlock)?.IsValid ?? false);
 
-    /// <summary>Every special block, whether or not its building is finished.</summary>
+    /// <summary>A report for every special block, including those whose building isn't valid.</summary>
     public IEnumerable<(Vector3I Position, BuildingReport Report)> ListAll() =>
         from type in types
         from position in fixtures.Find(type.SpecialBlock)
         select (position, Inspect(position, type.SpecialBlock)!);
 
-    /// <summary>The positions of the special blocks of comfortable buildings.</summary>
+    /// <summary>The comfortable buildings of one type, given by the positions of their special blocks.</summary>
     public IEnumerable<Vector3I> ListComfortable(StringName specialBlock) =>
         fixtures.Find(specialBlock).Where(position => Inspect(position, specialBlock)?.IsComfortable ?? false);
 
-    /// <summary>Null if that block doesn't make a building. A building too far to be loaded is taken as valid, but not as comfortable.</summary>
+    /// <summary>
+    /// Checks the building around a special block. Null if the block doesn't make a building. A building that isn't
+    /// fully loaded counts as valid, but not as comfortable.
+    /// </summary>
     public BuildingReport? Inspect(Vector3I position, StringName specialBlock)
     {
         if (FindType(specialBlock) is not BuildingType type)
@@ -59,7 +64,7 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
         }
     }
 
-    /// <summary>The valid building whose room holds this cell. Null if there's none.</summary>
+    /// <summary>The valid building that has this cell inside its room. Null if there is none.</summary>
     public Building? FindAround(Vector3I inside)
     {
         if (Room.Find(inside, blocks.GetBlock) is not Room room)
@@ -71,14 +76,14 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
             .FirstOrDefault();
     }
 
-    /// <summary>The valid buildings with their special block in that box.</summary>
+    /// <summary>The valid buildings whose special block is in the box.</summary>
     public IEnumerable<Building> ListIn(BlockBox box) => types
         .SelectMany(type => ListValid(type.SpecialBlock))
         .Where(box.Contains)
         .Select(FindAround)
         .OfType<Building>();
 
-    /// <summary>The valid buildings that this one may touch.</summary>
+    /// <summary>The valid buildings close enough to have blocks that touch this one.</summary>
     public IEnumerable<Building> ListNeighbors(Building building) =>
         ListIn(BuildingBlocks.GetRange(building)).Where(other => !building.Room.Cells.Contains(other.Position));
 

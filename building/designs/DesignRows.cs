@@ -5,19 +5,19 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Copies of a design side by side, with streets between them, from one corner of an area to the other.</summary>
+/// <summary>Places several copies of a design in rows, with streets between them, to fill an area between two corners.</summary>
 public static class DesignRows
 {
-    /// <summary>In blocks.</summary>
+    /// <summary>The space between two copies, in blocks.</summary>
     public const int StreetWidth = 2;
     public const int MaxCopies = 30;
-    /// <summary>In blocks above or below the first copy.</summary>
+    /// <summary>How much higher or lower than the first copy the others can be, in blocks.</summary>
     private const int MaxClimb = 12;
 
-    /// <summary>The ground under the middle of each copy, starting with the first corner.</summary>
-    /// <param name="first">The ground there.</param>
-    /// <param name="last">The height doesn't matter.</param>
-    /// <param name="size">Of the design.</param>
+    /// <summary>The ground below the middle of each copy, starting with the one at the first corner.</summary>
+    /// <param name="first">The ground at the first corner of the area.</param>
+    /// <param name="last">The opposite corner of the area. Its height is ignored.</param>
+    /// <param name="size">The size of the design.</param>
     public static IReadOnlyList<Vector3I> ListGrounds(IBlockSpace blocks, Vector3I first, Vector3I last, Vector3I size)
     {
         Vector3I step = size + StreetWidth * Vector3I.One;
@@ -32,7 +32,7 @@ public static class DesignRows
         return [first, .. others.Select(place => FindGround(blocks, place)).OfType<Vector3I>()];
     }
 
-    /// <summary>Null on a cliff, or in a hole.</summary>
+    /// <summary>The ground at that column. Null if it is too far above or below the first copy.</summary>
     private static Vector3I? FindGround(IBlockSpace blocks, Vector3I near)
     {
         Vector3I? ground = GroundSearch.FindBelow(blocks, near + MaxClimb * Vector3I.Up);
