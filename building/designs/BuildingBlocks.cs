@@ -30,7 +30,6 @@ public class BuildingBlocks(IBlockSpace blocks)
     {
         BlockBox range = GetRange(building);
         HashSet<Vector3I> ofOthers = others
-            .Where(other => !building.Room.Cells.Contains(other.Position))
             .SelectMany(other => other.Room.Cells.Concat(other.Room.Shell))
             .ToHashSet();
         return Spread(FindRoom(building), cell => range.Contains(cell) && !ofOthers.Contains(cell)).ToHashSet();

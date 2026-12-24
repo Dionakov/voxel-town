@@ -78,6 +78,10 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
         .Select(FindAround)
         .OfType<Building>();
 
+    /// <summary>The valid buildings that this one may touch.</summary>
+    public IEnumerable<Building> ListNeighbors(Building building) =>
+        ListIn(BuildingBlocks.GetRange(building)).Where(other => !building.Room.Cells.Contains(other.Position));
+
     private IEnumerable<BuildingRule> ListRoomRules(Room? room) =>
     [
         new("Closed by walls and a roof", room != null),

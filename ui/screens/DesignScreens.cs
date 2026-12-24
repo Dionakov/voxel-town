@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -12,6 +13,7 @@ public class DesignScreens
 
     private readonly DesignCopier _copier;
     private readonly DesignPlacer _placer;
+    private readonly BuildingPicker _picker;
     private readonly Towns _towns;
 
     /// <param name="world">Holds what is drawn among the blocks.</param>
@@ -19,6 +21,7 @@ public class DesignScreens
     {
         _copier = new DesignCopier(blocks, items);
         _placer = placer;
+        _picker = picker;
         _towns = towns;
         PlacingHint hint = new();
         DesignsScreen designsScreen = new(designs, () => towns.FindAt(WorldCoords.WorldToBlock(player.Position)), player.Inventory, items, FindBuilding, () => !picker.IsPicking);
@@ -27,13 +30,13 @@ public class DesignScreens
         hud.AddChild(hint);
         screens.AddChild(designsScreen);
 
-        designsScreen.CopyAsked += building =>
+        designsScreen.CopyAsked += building => Pick(building, "they go into the design", "save", selection =>
         {
-            placer.Stop();
-            picker.Start(building);
-        };
+            BuildingDesign design = selection.MakeDesign(designs.MakeName(building.Type));
+            designs.Add(design);
+            say($"{design.Name} is saved. Press {KeyNames.Get("toggle_designs")} to build it again somewhere else");
+        });
         designsScreen.PlaceAsked += design => placer.Start(design);
-        picker.Saved += design => say($"{design.Name} is saved. Press {KeyNames.Get("toggle_designs")} to build it again somewhere else");
         picker.HintChanged += hint.Say;
         placer.HintChanged += hint.Say;
         placer.Started += picker.Stop;
@@ -68,9 +71,14 @@ public class DesignScreens
     }
 
     /// <summary>The player chooses where a copy goes. The building itself stays until the copy is ready.</summary>
-    public void Move(Building building)
+    public void Move(Building building) =>
+        _placer.Start(_copier.CopyRoom(building).Design, takesDown: _towns.FindAt(building.Position).Demolition.Plan(building));
+
+    private void Pick(Building building, string goal, string action, Action<DesignSelection> onPicked)
     {
-        BuildingDesign design = _copier.CopyRoom(building).Design;
-        _placer.Start(design, takesDown: _towns.FindAt(building.Position).Demolition.Plan(building));
+        _placer.Stop();
+        _picker.Start(building, ListNeighbors(building), new PickPurpose(goal, action, onPicked));
     }
+
+    private IEnumerable<Building> ListNeighbors(Building building) => _towns.FindAt(building.Position).Buildings.ListNeighbors(building);
 }
