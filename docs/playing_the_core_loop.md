@@ -72,6 +72,7 @@ Tick `StartFresh` on the Main node for a new world each time.
 1. Press T. Each good shows how many were made and used in the last day. Red means that the stock runs down.
    A bar on each job shows what its people's last minutes went to: work, the way, or waiting. When half of it goes to
    the way or to waiting, a line says why. A long way calls for a closer chest, a road or a cart.
+   The stock goals of food and materials grow with the town, until you change one with + or -. An "Auto" button then lets it grow again.
 2. Right click on a millstone or an oven: it says who works there, or what they wait for.
 3. Make paving at a bench (1 cut stone gives 4) and right click on grass or dirt with it: it goes into the ground.
    Everybody walks 1.5 times as fast on it, and goes a little out of their way to use it.
@@ -221,7 +222,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | How far villagers look for a way | About 100 blocks around obstacles | `navigation/Pathfinder.cs` |
 | Distance from a chest | 48 blocks | `town/work/TownWork.cs` |
 | Room in a chest | 500 items | `town/storage/Chest.cs` |
-| Default stock goals | 20 to 40 | `DefaultGoal` in `town/work/data/` |
+| Default stock goals | 20 to 40, then 1 to 4 for each villager | `DefaultGoal` and `GoalPerVillager` in `town/work/data/` |
 | Speed on paving | 1.5 times | `WalkSpeedRatio` in `blocks/data/paving.tres` |
 | Speed of iron tools | twice | `Speed` in `items/data/iron_*.tres`; axes and pickaxes are 4, stone ones 2 |
 | Speed near a water wheel | 3 times, 8 blocks around | `machines/data/water_wheel.tres` |
