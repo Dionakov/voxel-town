@@ -14,6 +14,9 @@ public class LandmarkPlan
     /// <summary>Rich ore nodes, by the lowest corner of each. The blocks above don't cover them.</summary>
     public IReadOnlyList<Vector3I> NodeAnchors => _nodeAnchors;
 
+    /// <summary>Null when nobody left one, or before the plan is drawn.</summary>
+    public Vector3I? OldChest { get; private set; }
+
     private readonly Dictionary<Vector3I, BlockId> _blocks = [];
     private readonly List<Vector3I> _nodeAnchors = [];
 
@@ -31,6 +34,12 @@ public class LandmarkPlan
     public void PutAt(Vector3I position, BlockId blockId)
     {
         _blocks[position] = blockId;
+    }
+
+    public void PutOldChest(Vector3I position)
+    {
+        PutAt(position, BlockRegistry.GetByKey(OldChests.BlockKey).Id);
+        OldChest = position;
     }
 
     public void AddNode(Vector3I anchor)

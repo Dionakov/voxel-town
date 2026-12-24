@@ -99,6 +99,18 @@ public class LandmarkPlacer
         return null;
     }
 
+    /// <summary>What people built in the cells around, the nearest first.</summary>
+    public IEnumerable<LandmarkPlan> ListRuins(Vector2I column, int cellsAround)
+    {
+        Vector2I margin = Vector2I.One * cellsAround * CellSize;
+        return Grid.GetCells(column - margin, column + margin)
+            .Select(GetSiteOrNull)
+            .OfType<LandmarkPlan>()
+            .Where(site => site.Landmark.IsBuiltByPeople)
+            .OrderBy(site => (site.Column - column).LengthSquared())
+            .Select(site => GetLandmarkOrNull(Grid.GetCell(site.Column))!);
+    }
+
     public LandmarkPlan? GetSiteOrNull(Vector2I cell) => _sites.GetPlan(cell);
 
     private LandmarkPlan? PlanLandmark(Vector2I cell)
@@ -111,7 +123,7 @@ public class LandmarkPlacer
         site.Landmark.Draw(plan, rng, _shape);
         if (site.Landmark.IsBuiltByPeople && OldChestSpot.Find(plan, _shape, rng) is Vector3I chest)
         {
-            plan.PutAt(chest, BlockRegistry.GetByKey(OldChests.BlockKey).Id);
+            plan.PutOldChest(chest);
         }
         return plan;
     }

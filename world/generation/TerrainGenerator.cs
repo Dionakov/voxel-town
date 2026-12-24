@@ -8,6 +8,7 @@ namespace VoxelTown;
 public class TerrainGenerator
 {
     public const int MaxColumnPlans = 64;
+    private const int RuinCellsAround = 4;
     public static readonly BlockType Clay = GD.Load<BlockType>("res://blocks/data/clay.tres");
 
     public static readonly ChunkData EmptyChunk = ChunkData.FilledWith(BlockId.Air);
@@ -57,6 +58,9 @@ public class TerrainGenerator
 
     /// <summary>The landmark that covers this column, if any.</summary>
     public LandmarkPlan? FindLandmarkOrNull(int blockX, int blockZ) => _landmarks.FindAt(new Vector2I(blockX, blockZ));
+
+    /// <summary>What people built around, up to about 600 blocks away, the nearest first.</summary>
+    public IEnumerable<LandmarkPlan> ListRuins(Vector3I around) => _landmarks.ListRuins(new Vector2I(around.X, around.Z), RuinCellsAround);
 
     public Vector3I FindNearestNodeAnchor(int blockX, int blockZ) =>
         _nodes.FindNearest(new Vector2I(blockX, blockZ)).Anchor;

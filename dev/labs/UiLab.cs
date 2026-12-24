@@ -40,8 +40,9 @@ public partial class UiLab : Node
         GetNode("HUD").AddChild(gains);
         GetNode("HUD").AddChild(new AimHintPanel(() => AimHint.Describe(BlockRegistry.GetByKey("chest"), BlockInteractor.ToolHand)));
         GetNode("HUD").AddChild(new GoalsPanel(sample.Progression, () => sample.Town, timeOfDay));
-        OldChests oldChests = new(sample.Blocks, OldChests.LoadLoot(), sample.Items, sample.Inventory, sample.Towns.Purse, sample.Progression, new SeededRandom(1));
-        UseScreens useScreens = new(screens, sample.Towns, new Founder(sample.Towns, sample.Blocks, Founder.LoadSupplies(), sample.Items), oldChests, sample.Inventory, () => new Vector3(4.0f, 1.0f, 2.0f), sample.Items, sample.Progression);
+        OldMap oldMap = new(_ => [], sample.Blocks);
+        OldChests oldChests = new(sample.Blocks, OldChests.LoadLoot(), sample.Items, sample.Inventory, sample.Towns.Purse, sample.Progression, oldMap, new SeededRandom(1));
+        UseScreens useScreens = new(screens, sample.Towns, new Founder(sample.Towns, sample.Blocks, Founder.LoadSupplies(), sample.Items), oldChests, oldMap, sample.Inventory, () => new Vector3(4.0f, 1.0f, 2.0f), sample.Items, sample.Progression);
         SettingsStore settings = new("user://ui_lab_settings.json");
         settings.Changed += changed => GetWindow().ContentScaleFactor = (float)changed.InterfaceScale;
         SettingsScreen settingsScreen = new(settings, sceneViewDistance: 32);

@@ -57,6 +57,16 @@ public partial class LandmarkPlacerTest
     }
 
     [TestCase]
+    public void RuinsAreListedFromNearToFar()
+    {
+        Vector2I column = new(300, -200);
+        List<LandmarkPlan> ruins = CreatePlacer(Seeds[0]).ListRuins(column, cellsAround: 2).ToList();
+        AssertThat(ruins.Count).IsGreater(1);
+        AssertThat(ruins.All(ruin => ruin.OldChest != null)).IsTrue();
+        AssertThat(ruins.Zip(ruins.Skip(1)).All(pair => (pair.First.Column - column).LengthSquared() <= (pair.Second.Column - column).LengthSquared())).IsTrue();
+    }
+
+    [TestCase]
     public void EveryLandmarkCanBeFound()
     {
         Dictionary<string, bool> found = [];
@@ -84,10 +94,15 @@ public partial class LandmarkPlacerTest
         }
     }
 
-    private List<LandmarkPlan> FindLandmarks(int noiseSeed)
+    private static LandmarkPlacer CreatePlacer(int noiseSeed)
     {
         TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
-        LandmarkPlacer placer = new(noiseSeed, shape, new(noiseSeed, shape), TestContent.World.Landmarks);
+        return new LandmarkPlacer(noiseSeed, shape, new NodePlacer(noiseSeed, shape), TestContent.World.Landmarks);
+    }
+
+    private List<LandmarkPlan> FindLandmarks(int noiseSeed)
+    {
+        LandmarkPlacer placer = CreatePlacer(noiseSeed);
         List<LandmarkPlan> landmarks = [];
         for (int cellZ = -CellsAround; cellZ < CellsAround + 1; cellZ++)
         {

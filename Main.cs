@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -45,6 +46,7 @@ public partial class Main : Node3D
     private Growth _growth = null!;
     private Towns _towns = null!;
     private Progression _progression = null!;
+    private OldMap _oldMap = null!;
     private readonly DesignBook _designs = new();
 
     private TimeOfDay _timeOfDay = null!;
@@ -138,7 +140,8 @@ public partial class Main : Node3D
         World.BlockChanged += _towns.OnBlockChanged;
         _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _towns.CountFor);
         _towns.ForEach(town => town.Goals.IsRecipeUnlocked = _progression.IsUnlocked);
-        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _towns, _progression, _designs) { IsEnabled = !hasSave || state != null };
+        _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around), World);
+        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _towns, _progression, _designs, _oldMap) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
         _spawnPosition = generator.GetSpawnPosition(SpawnColumn);
@@ -156,7 +159,7 @@ public partial class Main : Node3D
 
         World.AreaReady += OnFirstAreaReady;
         // The camera's transform is only updated in its _Process: build the direction from the angle.
-        Vector3 lookDirection = Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle);
+        Vector3 lookDirection = GetLookDirection();
         if (state?.NewTowns != null)
         {
             _towns.Restore(state.NewTowns);
@@ -167,8 +170,8 @@ public partial class Main : Node3D
         AddChild(new WaterWheels(_towns.Fixtures, new Machines(Machines.LoadTypes(), _towns.Fixtures, World), World));
         AddChild(new RailsView(_towns.Fixtures, _towns.Rails));
         AddChild(new MinecartsView(_towns));
-        OldChests oldChests = new(World, OldChests.LoadLoot(), items, Player.Inventory, _towns.Purse, _progression, new SeededRandom(GD.Randi()));
-        UseScreens screens = new(GetNode<Screens>("Screens"), _towns, new Founder(_towns, World, Founder.LoadSupplies(), items), oldChests, Player.Inventory, () => Player.Position, items, _progression);
+        OldChests oldChests = new(World, OldChests.LoadLoot(), items, Player.Inventory, _towns.Purse, _progression, _oldMap, new SeededRandom(GD.Randi()));
+        UseScreens screens = new(GetNode<Screens>("Screens"), _towns, new Founder(_towns, World, Founder.LoadSupplies(), items), oldChests, _oldMap, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _towns);
         Messages messages = AddHud(blockInteractor);
@@ -212,11 +215,17 @@ public partial class Main : Node3D
         hud.AddChild(gains);
         hud.AddChild(new AimHintPanel(blockInteractor.GetAimHint));
         hud.AddChild(new GoalsPanel(_progression, () => _towns.FindAt(WorldCoords.WorldToBlock(Player.Position)), _timeOfDay));
+        hud.AddChild(new OldMapPanel(_oldMap, () => Player.Position, GetLookDirection, IsPlayerAtHome));
         blockInteractor.Said += messages.Say;
         blockInteractor.Collected += gains.Show;
         _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");
         return messages;
     }
+
+    private Vector3 GetLookDirection() => Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle);
+
+    private bool IsPlayerAtHome() =>
+        _towns.Fixtures.Find(Chests.BlockKey).Any(chest => Player.Position.DistanceTo(chest) < TownWork.WorkDistance);
 
     private int PickNewSeed() => NewWorldSeed != 0 ? NewWorldSeed : (int)GD.Randi();
 

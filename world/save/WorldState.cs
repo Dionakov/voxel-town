@@ -13,4 +13,5 @@ public sealed record WorldState(
     TownState? Town = null,
     ProgressionState? Progression = null,
     DesignBookState? Designs = null,
-    NewTownsState? NewTowns = null);
+    NewTownsState? NewTowns = null,
+    MapMark? OldMap = null);
