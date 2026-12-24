@@ -124,7 +124,9 @@ Tick `StartFresh` on the Main node for a new world each time.
 1. Finish the Rails stage, or press N. Make a town flag at a bench.
 2. Put it down at least 200 blocks from every bed, right click on it, and found the town. With 8 villagers or more, the
    last four who came move there at once, with their tools.
-3. They have no homes and no food: bring a chest, bread and planks. The new town needs its own Trade Spot to hire.
+3. They bring a chest with what their town can spare: bread, planks, cut stone, and the furniture for four homes and a
+   Trade Spot. The question on the flag says what they bring and what is missing, so you can fill the chests of the old
+   town first. Give two of them the Builder job and place your saved designs.
 4. T, P and the corner of the screen show the town you are in. Everything 128 blocks around the flag belongs to the
    new town, and the rest to the first one. Money, recipes, designs and goals are for all towns together.
 5. Rails can lead from one town to the other: a minecart then brings goods across.
@@ -259,6 +261,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | Rows of a design | at most 30 copies, streets of 2 blocks | `building/designs/DesignRows.cs` |
 | What the map shows | 20 to 240 blocks from top to bottom | `ui/screens/map/MapScreen.cs` |
 | Recent time of a job | the last 5 minutes count most; a line from 50% on the way or waiting | `villagers/work/TimeUse.cs`, `ui/screens/town/JobCard.cs` |
+| What pioneers bring | 40 bread, 200 planks, furniture for 4 homes, at most what their town can spare | `town/founding/data/` |
 | An old chest | 2 kinds of goods, 100 to 300 Toxels | `exploring/data/` and `exploring/OldChests.cs` |
 | Better recipes | 25 to 50% more from the same goods | the recipes with `Improves` in `crafting/data/` |
 | Stage goals | 3, 5, 8, 12, 15, 20, 25, 35, 45, 60, then 100 villagers | `progression/data/` |
