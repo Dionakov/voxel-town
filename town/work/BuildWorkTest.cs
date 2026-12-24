@@ -107,6 +107,23 @@ public class BuildWorkTest
     }
 
     [TestCase]
+    public void BuildersBridgeARiver()
+    {
+        _town.Blocks.FillNaturally(new Vector3I(10, -1, -25), new Vector3I(18, 0, 25), "water");
+        foreach (ConstructionSite part in new RoadPlanner(RoadKind.Railway, _town.Blocks, WalkGrid.Over(_town.Blocks)).Plan(TestTown.ChestCell, new Vector3I(24, 0, 0), [])!)
+        {
+            _town.Town.Sites.Add(part);
+        }
+        _town.Give("planks", 9);
+        _town.Give("rail", 30);
+        _town.AddWorker(Jobs.Builder);
+        _town.AddWorker(Jobs.Builder);
+        _town.TickUntil(IsBuilt, maxSeconds: 300.0);
+        AssertThat(_town.Town.Sites.All.Count).IsEqual(0);
+        AssertThat(_town.Blocks.GetKey(new Vector3I(14, 0, 0))).IsEqual("planks");
+    }
+
+    [TestCase]
     public void BuildersNeedNoItemsForTheGround()
     {
         Vector3I hole = new(8, 0, 8);
