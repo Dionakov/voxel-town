@@ -35,7 +35,7 @@ public partial class Main : Node3D
     /// <summary>The seed of a new world. 0 for a random one. The debug screenshot spots are made for seed 3293283.</summary>
     [Export]
     public int NewWorldSeed { get; set; }
-    /// <summary>The time between two automatic saves. Nothing is written if nothing changed.</summary>
+    /// <summary>The time between two automatic saves. The time in menus that pause the game doesn't count.</summary>
     [Export]
     public double AutosaveIntervalSeconds { get; set; } = 180.0;
 
@@ -71,7 +71,7 @@ public partial class Main : Node3D
         GetTree().AutoAcceptQuit = false;
         Timer autosaveTimer = new();
         autosaveTimer.WaitTime = AutosaveIntervalSeconds;
-        autosaveTimer.Timeout += _saver.SaveIfChanged;
+        autosaveTimer.Timeout += () => _saver.Save();
         AddChild(autosaveTimer);
         autosaveTimer.Start();
         _ = BakeItemIcons(items);
