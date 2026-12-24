@@ -37,7 +37,7 @@ public class MovementRulesTest
     public void SprintingIsFasterAndSwimmingIsSlower()
     {
         double sprint = HorizontalSpeedAfterOneSecond(Standing, Forward with { IsSprinting = true });
-        double swim = HorizontalSpeedAfterOneSecond(new() { IsSwimming = true }, Forward);
+        double swim = HorizontalSpeedAfterOneSecond(new MovementState { IsSwimming = true }, Forward);
         AssertThat(sprint).IsEqualApprox(Rules.WalkSpeed * Rules.SprintSpeedRelative, 0.001);
         AssertThat(swim).IsEqualApprox(Rules.WalkSpeed * Rules.SwimSpeedRelative, 0.001);
     }
@@ -46,7 +46,7 @@ public class MovementRulesTest
     public void TurningIsSlowerInTheAir()
     {
         double onGround = -Rules.GetNextVelocity(Standing, Forward, Tick).Z;
-        double inTheAir = -Rules.GetNextVelocity(new(), Forward, Tick).Z;
+        double inTheAir = -Rules.GetNextVelocity(new MovementState(), Forward, Tick).Z;
         AssertThat(inTheAir).IsLess(onGround);
     }
 
@@ -61,7 +61,7 @@ public class MovementRulesTest
         {
             height += velocity.Y * shortTick;
             highest = Mathf.Max(highest, height);
-            velocity = Rules.GetNextVelocity(new() { Velocity = velocity }, NoInput, shortTick);
+            velocity = Rules.GetNextVelocity(new MovementState { Velocity = velocity }, NoInput, shortTick);
         }
         AssertThat(highest).IsEqualApprox(Rules.JumpHeight, 0.01);
     }

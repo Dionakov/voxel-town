@@ -23,7 +23,7 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
     // Outputs. Plain data only: the main thread turns them into a mesh, a shape and a node.
     public ChunkSurfaces ResultSurfaces { get; private set; } = new();
 
-    public abstract void Run();
+    protected abstract void Run();
 
     public void MeasureRun()
     {
@@ -52,7 +52,7 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
         /// <summary>The value of ChunkEntry.Version for those blocks.</summary>
         public int DataVersion { get; } = chunk.Version;
 
-        public override void Run()
+        protected override void Run()
         {
             // The edit may have made the chunk empty or enclosed: no surfaces = remove the old node.
             if (Data.NeedsMesh())
@@ -79,7 +79,7 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
             ResultData = TerrainGenerator.EmptyChunk;
         }
 
-        public override void Run()
+        protected override void Run()
         {
             ResultData = edits.ApplyTo(generator.Generate(ChunkPosition), ChunkPosition);
             if (ResultData.NeedsMesh())

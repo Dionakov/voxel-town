@@ -4,9 +4,9 @@ using Godot;
 
 namespace VoxelTown;
 
-public class ChunkEntry
+public class ChunkEntry(Vector3I position)
 {
-    public Vector3I Position { get; }
+    public Vector3I Position { get; } = position;
     public ChunkState State { get; private set; } = ChunkState.Generating;
     /// <summary>
     /// Never modified in place: edits replace it with an edited copy, so a job holding the
@@ -31,14 +31,7 @@ public class ChunkEntry
     /// </summary>
     public bool HasStaleEdits { get; set; }
 
-    public ChunkEntry(Vector3I position)
-    {
-        Position = position;
-    }
-
     public bool IsReady() => State == ChunkState.Ready;
-
-    public bool IsGenerating() => State == ChunkState.Generating;
 
     /// <summary>The blocks can be read (and edited), whatever the state of the mesh.</summary>
     [MemberNotNullWhen(true, nameof(Data))]

@@ -1,7 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using System;
 using Godot;
 
 namespace VoxelTown;
@@ -21,16 +21,10 @@ public partial class PlaytestDriver : SceneTree
     private const double SlowFrameMs = 1000.0 / 60.0;
 
     /// <summary>One step of the plan: what to do and when.</summary>
-    public class TimedStep
+    public class TimedStep(double stepAtMs, Action step)
     {
-        public double AtMs { get; set; }
-        public Action Run { get; set; }
-
-        public TimedStep(double stepAtMs, Action step)
-        {
-            AtMs = stepAtMs;
-            Run = step;
-        }
+        public double AtMs { get; } = stepAtMs;
+        public Action Run { get; } = step;
     }
 
     private Godot.Collections.Dictionary _plan = null!;

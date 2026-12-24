@@ -23,11 +23,11 @@ public class StrollTest
     [TestCase]
     public void PausesSeparateTheWalks()
     {
-        Stroll stroll = CreateStroll(new WalkGrid(cell => cell.Y == 0, _ => false, _ => 1.0), new(0, 1, 0));
-        while (stroll.Tick(new(0, 1, 0), 0.1) == null)
+        Stroll stroll = CreateStroll(new WalkGrid(cell => cell.Y == 0, _ => false, _ => 1.0), new Vector3I(0, 1, 0));
+        while (stroll.Tick(new Vector3I(0, 1, 0), 0.1) == null)
         {
         }
-        AssertThat(stroll.Tick(new(0, 1, 0), 0.1) == null).IsTrue();
+        AssertThat(stroll.Tick(new Vector3I(0, 1, 0), 0.1) == null).IsTrue();
     }
 
     [TestCase]
@@ -38,7 +38,7 @@ public class StrollTest
             cell => cell.Y <= (cell.X < 0 ? 0 : -3),
             cell => cell.X >= 4 && cell.Y > -3 && cell.Y <= 0,
             _ => 1.0);
-        List<Vector3I> destinations = ListDestinations(grid, new(-1, 1, 0));
+        List<Vector3I> destinations = ListDestinations(grid, new Vector3I(-1, 1, 0));
         AssertThat(destinations.Count).IsGreater(0);
         AssertThat(destinations.All(cell => cell.X < 0)).IsTrue();
     }

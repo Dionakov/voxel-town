@@ -44,6 +44,7 @@ dotnet_diagnostic.IDE0036.severity = warning
 dotnet_diagnostic.IDE0078.severity = warning
 dotnet_diagnostic.IDE0090.severity = warning
 dotnet_diagnostic.IDE0120.severity = warning
+dotnet_diagnostic.IDE0290.severity = warning
 dotnet_diagnostic.IDE0301.severity = warning
 # "() => a.B.Run()" reads a.B when it is called, but "a.B.Run" reads it right away and fails if B is still null.
 dotnet_diagnostic.IDE0200.severity = none

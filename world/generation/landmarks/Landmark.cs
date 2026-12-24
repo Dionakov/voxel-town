@@ -9,7 +9,7 @@ namespace VoxelTown;
 public abstract partial class Landmark : Resource
 {
     /// <summary>The world ends at World.WORLD_HEIGHT chunks: leaves room for the tallest landmark.</summary>
-    public const int HighestGround = 112;
+    protected const int HighestGround = 112;
 
     [Export]
     public string Name { get; set; } = null!;

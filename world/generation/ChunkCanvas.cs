@@ -9,16 +9,10 @@ namespace VoxelTown;
 /// are dropped, so a feature can be drawn whole from any chunk it touches. Keeps AirCount (the
 /// chunk's own air blocks, padding excluded) in step with the writes.
 /// </summary>
-public class ChunkCanvas
+public class ChunkCanvas(BlockId[] terrainBlocks, int terrainAirCount)
 {
-    public BlockId[] Blocks { get; set; }
-    public int AirCount { get; private set; }
-
-    public ChunkCanvas(BlockId[] terrainBlocks, int terrainAirCount)
-    {
-        Blocks = terrainBlocks;
-        AirCount = terrainAirCount;
-    }
+    public BlockId[] Blocks { get; } = terrainBlocks;
+    public int AirCount { get; private set; } = terrainAirCount;
 
     public BlockId GetBlock(Vector3I local) =>
         ChunkData.AreCoordsOutOfBounds(local) ? BlockId.Air : Blocks[ChunkData.CoordsToIndex(local)];

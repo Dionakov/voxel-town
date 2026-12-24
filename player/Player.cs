@@ -260,14 +260,7 @@ public partial class Player : CharacterBody3D
         if (isSprinting == _isSprinting)
             return;
         _isSprinting = isSprinting;
-        if (isSprinting)
-        {
-            EmitSignal(SignalName.SprintStart);
-        }
-        else
-        {
-            EmitSignal(SignalName.SprintEnd);
-        }
+        EmitSignal(isSprinting ? SignalName.SprintStart : SignalName.SprintEnd);
     }
 
     private void OnIsOnFloorChanged(bool isOnFloor)

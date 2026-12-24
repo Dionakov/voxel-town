@@ -12,7 +12,7 @@ public partial class HandAnchor : Node3D
     [Export]
     public double StrideLength { get; set; } = 2.0;
     [Export]
-    public Vector2 Amplitude { get; set; } = new Vector2(0.012f, 0.018f);
+    public Vector2 Amplitude { get; set; } = new(0.012f, 0.018f);
     [Export]
     public double BlendSpeed { get; set; } = 10.0;
     [Export]

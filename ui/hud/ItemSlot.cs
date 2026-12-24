@@ -40,13 +40,6 @@ public partial class ItemSlot : PanelContainer
     public void SetSelected(bool selected)
     {
         StyleBoxFlat styleBox = (StyleBoxFlat)GetThemeStylebox("panel");
-        if (selected)
-        {
-            styleBox.BorderColor = SelectedBorderColor;
-        }
-        else
-        {
-            styleBox.BorderColor = NotSelectedBorderColor;
-        }
+        styleBox.BorderColor = selected ? SelectedBorderColor : NotSelectedBorderColor;
     }
 }

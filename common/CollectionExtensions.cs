@@ -22,5 +22,7 @@ public static class CollectionExtensions
 
     /// <summary>The value of a key, or null (a Variant of type Nil) if the key is missing.</summary>
     public static Variant GetValueOrDefault(this Godot.Collections.Dictionary dictionary, Variant key) =>
+        // Rider proposes GetValueOrDefault(), which is this very method.
+        // ReSharper disable once CanSimplifyDictionaryTryGetValueWithGetValueOrDefault
         dictionary.TryGetValue(key, out Variant value) ? value : default;
 }

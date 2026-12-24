@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System;
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
@@ -60,8 +59,19 @@ public class PlanCacheTest
     {
         const int threadCount = 4;
         const int requestsPerThread = 5000;
-        PlanCache<TestPlan> cache = new(MaxPlans, position => new(position));
-        Func<int, int> countWrongPlans = step =>
+        PlanCache<TestPlan> cache = new(MaxPlans, position => new TestPlan(position));
+        List<System.Threading.Tasks.Task<int>> threads = [];
+        for (int threadIndex = 0; threadIndex < threadCount; threadIndex++)
+        {
+            int step = threadIndex + 1;
+            threads.Add(System.Threading.Tasks.Task.Factory.StartNew(() => CountWrongPlans(step), System.Threading.Tasks.TaskCreationOptions.LongRunning));
+        }
+        foreach (System.Threading.Tasks.Task<int> thread in threads)
+        {
+            AssertThat(thread.Result).IsZero();
+        }
+
+        int CountWrongPlans(int step)
         {
             int wrongCount = 0;
             for (int request = 0; request < requestsPerThread; request++)
@@ -74,16 +84,6 @@ public class PlanCacheTest
                 }
             }
             return wrongCount;
-        };
-        List<System.Threading.Tasks.Task<int>> threads = [];
-        for (int threadIndex = 0; threadIndex < threadCount; threadIndex++)
-        {
-            int step = threadIndex + 1;
-            threads.Add(System.Threading.Tasks.Task.Factory.StartNew(() => countWrongPlans(step), System.Threading.Tasks.TaskCreationOptions.LongRunning));
-        }
-        foreach (System.Threading.Tasks.Task<int> thread in threads)
-        {
-            AssertThat(thread.Result).IsZero();
         }
     }
 
@@ -101,13 +101,10 @@ public class PlanCacheTest
         }
     }
 
-    public class TestPlan
+    // gdUnit4 can only compare values of a public type.
+    // ReSharper disable once MemberCanBePrivate.Global
+    public class TestPlan(Vector2I planPosition)
     {
-        public Vector2I Position { get; set; }
-
-        public TestPlan(Vector2I planPosition)
-        {
-            Position = planPosition;
-        }
+        public Vector2I Position { get; } = planPosition;
     }
 }

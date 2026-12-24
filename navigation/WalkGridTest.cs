@@ -15,9 +15,9 @@ public class WalkGridTest
             " # ",
             "   ",
             "## ").Grid;
-        AssertThat(grid.CanStand(new(0, 1, 0))).IsTrue();
-        AssertThat(grid.CanStand(new(1, 1, 0))).AppendFailureMessage("no room for the head").IsFalse();
-        AssertThat(grid.CanStand(new(2, 1, 0))).AppendFailureMessage("no ground").IsFalse();
+        AssertThat(grid.CanStand(new Vector3I(0, 1, 0))).IsTrue();
+        AssertThat(grid.CanStand(new Vector3I(1, 1, 0))).AppendFailureMessage("no room for the head").IsFalse();
+        AssertThat(grid.CanStand(new Vector3I(2, 1, 0))).AppendFailureMessage("no ground").IsFalse();
     }
 
     [TestCase]
@@ -29,9 +29,9 @@ public class WalkGridTest
             "~",
             "~",
             "#").Grid;
-        AssertThat(grid.CanStand(new(0, 2, 0))).AppendFailureMessage("surface").IsTrue();
-        AssertThat(grid.CanStand(new(0, 1, 0))).AppendFailureMessage("under water").IsFalse();
-        AssertThat(grid.CanStand(new(0, 3, 0))).AppendFailureMessage("on the water").IsFalse();
+        AssertThat(grid.CanStand(new Vector3I(0, 2, 0))).AppendFailureMessage("surface").IsTrue();
+        AssertThat(grid.CanStand(new Vector3I(0, 1, 0))).AppendFailureMessage("under water").IsFalse();
+        AssertThat(grid.CanStand(new Vector3I(0, 3, 0))).AppendFailureMessage("on the water").IsFalse();
     }
 
     [TestCase]
@@ -43,8 +43,8 @@ public class WalkGridTest
             "   # ",
             " # # ",
             "#####").Grid;
-        AssertThat(grid.CanStep(new(0, 1, 0), new(1, 2, 0))).IsTrue();
-        AssertThat(grid.CanStep(new(2, 1, 0), new(3, 3, 0))).IsFalse();
+        AssertThat(grid.CanStep(new Vector3I(0, 1, 0), new Vector3I(1, 2, 0))).IsTrue();
+        AssertThat(grid.CanStep(new Vector3I(2, 1, 0), new Vector3I(3, 3, 0))).IsFalse();
     }
 
     [TestCase]
@@ -55,7 +55,7 @@ public class WalkGridTest
             "  ",
             " #",
             "##").Grid;
-        AssertThat(grid.CanStep(new(0, 1, 0), new(1, 2, 0))).IsFalse();
+        AssertThat(grid.CanStep(new Vector3I(0, 1, 0), new Vector3I(1, 2, 0))).IsFalse();
     }
 
     [TestCase]
@@ -69,9 +69,9 @@ public class WalkGridTest
             "# ",
             "##");
         Vector3I top = new(0, 4, 0);
-        AssertThat(blocks.Grid.CanStep(top, new(1, 1, 0))).IsTrue();
-        blocks.Set(new(1, 0, 0), ' ');
-        blocks.Set(new(1, -1, 0), '#');
+        AssertThat(blocks.Grid.CanStep(top, new Vector3I(1, 1, 0))).IsTrue();
+        blocks.Set(new Vector3I(1, 0, 0), ' ');
+        blocks.Set(new Vector3I(1, -1, 0), '#');
         AssertThat(blocks.Grid.ListSteps(top).Any()).AppendFailureMessage("4 blocks deep").IsFalse();
     }
 
@@ -85,7 +85,7 @@ public class WalkGridTest
         Vector3I from = new(0, 1, 0);
         Vector3I to = new(1, 1, 1);
         AssertThat(blocks.Grid.CanStep(from, to)).IsTrue();
-        blocks.Set(new(1, 1, 0), '#');
+        blocks.Set(new Vector3I(1, 1, 0), '#');
         AssertThat(blocks.Grid.CanStep(from, to)).AppendFailureMessage("a wall at the corner").IsFalse();
     }
 
@@ -97,7 +97,7 @@ public class WalkGridTest
             "  ",
             "~#",
             "##").Grid;
-        AssertThat(grid.CanStep(new(0, 1, 0), new(1, 2, 0))).IsTrue();
-        AssertThat(grid.CanStep(new(1, 2, 0), new(0, 1, 0))).IsTrue();
+        AssertThat(grid.CanStep(new Vector3I(0, 1, 0), new Vector3I(1, 2, 0))).IsTrue();
+        AssertThat(grid.CanStep(new Vector3I(1, 2, 0), new Vector3I(0, 1, 0))).IsTrue();
     }
 }

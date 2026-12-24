@@ -32,9 +32,9 @@ public partial class ThirdPersonCamera : Node3D
         Input.MouseMode = Input.MouseModeEnum.Captured;
         // The spring arm must not "hit" the ball it is orbiting, or the camera
         // would snap right onto it.
-        if (Target is CollisionObject3D)
+        if (Target is CollisionObject3D body)
         {
-            SpringArm.AddExcludedObject(((CollisionObject3D)Target).GetRid());
+            SpringArm.AddExcludedObject(body.GetRid());
         }
         GlobalPosition = Target.GlobalPosition;
     }

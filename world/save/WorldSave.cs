@@ -1,5 +1,5 @@
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace VoxelTown;
@@ -12,7 +12,7 @@ namespace VoxelTown;
 /// Never objects.
 /// The world is the generator plus the edits: chunks are never saved.
 /// </summary>
-public class WorldSave
+public class WorldSave(string worldName)
 {
     public const string WorldsDir = "user://worlds";
     public const string WorldFile = "world.json";
@@ -31,12 +31,7 @@ public class WorldSave
     private const string NewTownsKey = "new_towns";
     private const string OldMapKey = "old_map";
 
-    private readonly string _folder;
-
-    public WorldSave(string worldName)
-    {
-        _folder = WorldsDir.PathJoin(worldName);
-    }
+    private readonly string _folder = WorldsDir.PathJoin(worldName);
 
     public string GetFolder() => _folder;
 
@@ -81,7 +76,7 @@ public class WorldSave
         Variant edits = ReadWithBackup(_folder.PathJoin(EditsFile), path =>
         {
             FileAccess file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
-            return file != null ? file.GetVar() : default;
+            return file?.GetVar() ?? default;
         });
         if (edits.VariantType != Variant.Type.Dictionary)
         {

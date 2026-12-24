@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
 using Godot;
+using Godot.Collections;
 using static GdUnit4.Assertions;
 
 namespace VoxelTown;
@@ -196,7 +197,7 @@ public class InventoryTest
     {
         Inventory original = InventoryWith(["stone x50", "dirt x55"]);
         original.SelectedSlot = 6;
-        Godot.Collections.Dictionary data = (Godot.Collections.Dictionary)Json.ParseString(Json.Stringify(original.GetState().Export()));
+        Dictionary data = (Dictionary)Json.ParseString(Json.Stringify(original.GetState().Export()));
         Inventory loaded = new(TestContent.Items);
         loaded.Restore(InventoryState.Import(data));
         AssertThat(DescribeSlots(loaded, 3)).ContainsExactly("stone x50", "dirt x55", Empty);
@@ -218,7 +219,7 @@ public class InventoryTest
     public void ImportUnknownItemLoadsAsEmpty()
     {
         Inventory inventory = new(TestContent.Items);
-        inventory.Restore(InventoryState.Import(new() { ["slots"] = new Godot.Collections.Array { new Godot.Collections.Array { "unobtainium", 5 }, new Godot.Collections.Array { "stone", 3 } } }));
+        inventory.Restore(InventoryState.Import(new Dictionary { ["slots"] = new Array { new Array { "unobtainium", 5 }, new Array { "stone", 3 } } }));
         AssertThat(DescribeSlots(inventory, 2)).ContainsExactly(Empty, "stone x3");
     }
 
@@ -226,7 +227,7 @@ public class InventoryTest
     public void ImportSplitsCountAboveMaxStack()
     {
         Inventory inventory = new(TestContent.Items);
-        inventory.Restore(InventoryState.Import(new() { ["slots"] = new Godot.Collections.Array { new Godot.Collections.Array { "stone", 250 }, default, new Godot.Collections.Array { "dirt", 5 } } }));
+        inventory.Restore(InventoryState.Import(new Dictionary { ["slots"] = new Array { new Array { "stone", 250 }, default, new Array { "dirt", 5 } } }));
         AssertThat(DescribeSlots(inventory, 4)).ContainsExactly("stone x100", "stone x100", "dirt x5", "stone x50");
         AssertThat(inventory.CountOf(Item("stone"))).IsEqual(250);
     }
@@ -235,9 +236,9 @@ public class InventoryTest
     public void ImportIgnoresBrokenEntries()
     {
         Inventory inventory = new(TestContent.Items);
-        inventory.Restore(InventoryState.Import(new() { ["slots"] = new Godot.Collections.Array { new Godot.Collections.Array { "stone", 0 }, new Godot.Collections.Array { "stone", -3 }, "garbage", new Godot.Collections.Array { "stone" }, new Godot.Collections.Array { 42, 5 } } }));
+        inventory.Restore(InventoryState.Import(new Dictionary { ["slots"] = new Array { new Array { "stone", 0 }, new Array { "stone", -3 }, "garbage", new Array { "stone" }, new Array { 42, 5 } } }));
         AssertThat(inventory.CountOf(Item("stone"))).IsZero();
-        inventory.Restore(InventoryState.Import(new() { ["slots"] = "garbage" }));
+        inventory.Restore(InventoryState.Import(new Dictionary { ["slots"] = "garbage" }));
         AssertThat(Describe(inventory.GetSlot(0))).IsEqual(Empty);
     }
 
@@ -255,9 +256,9 @@ public class InventoryTest
     public void ImportClampsSelectedSlot()
     {
         Inventory inventory = new(TestContent.Items);
-        inventory.Restore(InventoryState.Import(new() { ["selected_slot"] = 42 }));
+        inventory.Restore(InventoryState.Import(new Dictionary { ["selected_slot"] = 42 }));
         AssertThat(inventory.SelectedSlot).IsEqual(Inventory.HotbarSize - 1);
-        inventory.Restore(InventoryState.Import(new() { ["selected_slot"] = "garbage" }));
+        inventory.Restore(InventoryState.Import(new Dictionary { ["selected_slot"] = "garbage" }));
         AssertThat(inventory.SelectedSlot).IsZero();
     }
 
@@ -306,12 +307,12 @@ public class InventoryTest
         Inventory inventory = InventoryWith([slot]);
         inventory.SetHeld(Parse(held));
         inventory.ClickSlot(0, button);
-        AssertThat(new[] { Describe(inventory.GetHeld()), Describe(inventory.GetSlot(0)) })
+        AssertThat(Describe(inventory.GetHeld()), Describe(inventory.GetSlot(0)))
             .AppendFailureMessage("[held, slot] after clicking")
             .ContainsExactly(heldAfter, slotAfter);
     }
 
-    private Inventory InventoryWith(Godot.Collections.Array stacks)
+    private Inventory InventoryWith(Array stacks)
     {
         Inventory inventory = new(TestContent.Items);
         foreach (string text in stacks)

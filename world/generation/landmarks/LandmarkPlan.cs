@@ -4,11 +4,11 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>The blocks of one landmark, by world position. BlockId.Air clears what was there.</summary>
-public class LandmarkPlan
+public class LandmarkPlan(Landmark plannedLandmark, Vector3I center)
 {
-    public Landmark Landmark { get; }
+    public Landmark Landmark { get; } = plannedLandmark;
     /// <summary>The first air block above the ground, at the center.</summary>
-    public Vector3I Origin { get; }
+    public Vector3I Origin { get; } = center;
     public Vector2I Column => new(Origin.X, Origin.Z);
     public IReadOnlyDictionary<Vector3I, BlockId> Blocks => _blocks;
     /// <summary>The lowest corner of each rich ore node. The nodes replace the blocks of the plan.</summary>
@@ -19,12 +19,6 @@ public class LandmarkPlan
 
     private readonly Dictionary<Vector3I, BlockId> _blocks = [];
     private readonly List<Vector3I> _nodeAnchors = [];
-
-    public LandmarkPlan(Landmark plannedLandmark, Vector3I center)
-    {
-        Landmark = plannedLandmark;
-        Origin = center;
-    }
 
     public void Put(Vector3I offset, BlockId blockId)
     {

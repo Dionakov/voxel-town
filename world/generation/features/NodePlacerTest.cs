@@ -1,6 +1,6 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
@@ -72,8 +72,7 @@ public class NodePlacerTest
         foreach (int noiseSeed in Seeds)
         {
             NodePlacer placer = Placer(noiseSeed);
-            List<NodePlan> nodes = [.. PlanSquareOfCellsAroundCenter(placer, 12)];
-            nodes.AddRange(placer.GetStarters());
+            List<NodePlan> nodes = [.. PlanSquareOfCellsAroundCenter(placer, 12), .. placer.GetStarters()];
             for (int index = 0; index < nodes.Count; index++)
             {
                 for (int other = index + 1; other < nodes.Count; other++)
@@ -145,20 +144,21 @@ public class NodePlacerTest
         {
             spots.Add(new Vector2I(index * blocksBetweenSpots, 0));
         }
-        Func<int, int, int> getHeight = (x, _) =>
+        AssertThat(NodePlacer.PickFirstFlatOrFlattestSpot(spots, GetHeight)).IsEqual(spots[expected]);
+
+        int GetHeight(int x, int z)
         {
             int spotIndex = Mathf.FloorToInt(x / (double)blocksBetweenSpots);
             bool isSecondColumn = x % blocksBetweenSpots == 1;
             return 70 + (isSecondColumn ? risePerSpot[spotIndex] : 0);
-        };
-        AssertThat(NodePlacer.PickFirstFlatOrFlattestSpot(spots, getHeight)).IsEqual(spots[expected]);
+        }
     }
 
     [TestCase]
     public void TheGroundRarelyBuriesABoulder()
     {
         TerrainShape shape = new(42, TestContent.World.Biomes);
-        IReadOnlyList<NodePlan> nodes = PlanSquareOfCellsAroundCenter(new(42, shape), SampleCellsPerSide);
+        IReadOnlyList<NodePlan> nodes = PlanSquareOfCellsAroundCenter(new NodePlacer(42, shape), SampleCellsPerSide);
         int buriedCount = 0;
         foreach (NodePlan node in nodes)
         {
@@ -206,8 +206,7 @@ public class NodePlacerTest
         {
             TerrainGenerator generator = new(noiseSeed, TestContent.World);
             NodePlacer placer = Placer(noiseSeed);
-            List<NodePlan> nodes = [.. PlanSquareOfCellsAroundCenter(placer, 4)];
-            nodes.AddRange(placer.GetStarters());
+            List<NodePlan> nodes = [.. PlanSquareOfCellsAroundCenter(placer, 4), .. placer.GetStarters()];
             foreach (NodePlan node in nodes)
             {
                 int listedCount = 0;
@@ -270,8 +269,7 @@ public class NodePlacerTest
     public void FindNearestMatchesAFullSearch()
     {
         NodePlacer placer = Placer(42);
-        List<NodePlan> nodes = [.. PlanSquareOfCellsAroundCenter(placer, 40)];
-        nodes.AddRange(placer.GetStarters());
+        List<NodePlan> nodes = [.. PlanSquareOfCellsAroundCenter(placer, 40), .. placer.GetStarters()];
         foreach (Vector2I column in new Vector2I[] { new(6, 6), new(-300, 120), new(410, -388) })
         {
             double smallestDistance = double.PositiveInfinity;

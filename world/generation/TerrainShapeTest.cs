@@ -1,5 +1,5 @@
-using System.Linq;
 using System;
+using System.Linq;
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;

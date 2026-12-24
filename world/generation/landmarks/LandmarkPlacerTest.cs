@@ -144,7 +144,7 @@ public class LandmarkPlacerTest
     public void ALandmarkIsFoundFromItsCenterToItsReach()
     {
         TerrainShape shape = new(42, TestContent.World.Biomes);
-        LandmarkPlacer placer = new(42, shape, new(42, shape), TestContent.World.Landmarks);
+        LandmarkPlacer placer = new(42, shape, new NodePlacer(42, shape), TestContent.World.Landmarks);
         foreach (LandmarkPlan plan in FindLandmarks(42))
         {
             Vector2I center = new(plan.Origin.X, plan.Origin.Z);

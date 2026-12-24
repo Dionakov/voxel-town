@@ -1,5 +1,5 @@
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace VoxelTown;
@@ -19,7 +19,7 @@ public partial class HotSpring : Landmark
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        List<Vector3> pools = [new Vector3(0, 0, 4.2f)];
+        List<Vector3> pools = [new(0, 0, 4.2f)];
         double firstAngle = rng.NextFraction() * Math.Tau;
         for (int index = 1; index < PoolCount; index++)
         {

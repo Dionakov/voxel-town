@@ -1,5 +1,5 @@
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace VoxelTown;
@@ -149,9 +149,9 @@ public partial class DebugUi : CanvasLayer
         _averageJobDuration = "";
         foreach (ChunkJobType type in Enum.GetValues<ChunkJobType>())
         {
-            if (averageDurationUsPerType.ContainsKey(type))
+            if (averageDurationUsPerType.TryGetValue(type, out double averageUs))
             {
-                _averageJobDuration += $"\t  {type}: {averageDurationUsPerType[type] / 1000.0:F2}ms, {completedPerSecondPerType[type]:F0}/s\n";
+                _averageJobDuration += $"\t  {type}: {averageUs / 1000.0:F2}ms, {completedPerSecondPerType[type]:F0}/s\n";
             }
         }
     }

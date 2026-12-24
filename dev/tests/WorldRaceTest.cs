@@ -149,7 +149,7 @@ public partial class WorldRaceTest : Node
         _world.SetFocusChunk(here + new Vector3I(100, 0, 0));
         Check("chunk unloaded", _world.GetChunkEntry(here) == null);
         _world.SetFocusChunk(here);
-        List<Vector3I> offsets = [Vector3I.Zero, new Vector3I(1, 0, 0), new Vector3I(0, 0, 1), new Vector3I(1, 0, 1)];
+        List<Vector3I> offsets = [Vector3I.Zero, new(1, 0, 0), new(0, 0, 1), new(1, 0, 1)];
         if (!await WaitForData(here, offsets))
         {
             Check("chunks reloaded in time", false);
@@ -175,7 +175,7 @@ public partial class WorldRaceTest : Node
         _player.Respawn(spawn);
         Vector3I farAway = WorldCoords.BlockToChunk(spawn);
         _world.SetFocusChunk(farAway);
-        List<Vector3I> faceOffsets = [new Vector3I(1, 0, 0), new Vector3I(-1, 0, 0), new Vector3I(0, 0, 1), new Vector3I(0, 0, -1), new Vector3I(0, 1, 0), new Vector3I(0, -1, 0)];
+        List<Vector3I> faceOffsets = [new(1, 0, 0), new(-1, 0, 0), new(0, 0, 1), new(0, 0, -1), new(0, 1, 0), new(0, -1, 0)];
         long deadlineMsec = (long)Time.GetTicksMsec() + 10000;
         while ((long)Time.GetTicksMsec() < deadlineMsec)
         {

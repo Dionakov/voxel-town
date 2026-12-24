@@ -6,7 +6,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>How much of each item the town should keep in its chests. What is missing is work for the villagers.</summary>
-public class StockGoals
+public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog items, Func<int> countVillagers)
 {
     /// <summary>How much one click changes a goal.</summary>
     public const int GoalStep = 10;
@@ -17,10 +17,7 @@ public class StockGoals
     private const int MaxByproducts = 100;
     private const string DataDir = "res://town/work/data";
 
-    private readonly Chests _chests;
-    private readonly ItemCatalog _items;
-    private readonly IReadOnlyList<WorkTask> _allTasks;
-    private readonly Func<int> _countVillagers;
+    private readonly IReadOnlyList<WorkTask> _allTasks = tasks.OrderBy(task => task.Order).ToList();
     /// <summary>The goals that the player set, by task id. Every other goal is suggested from the size of the town.</summary>
     private readonly Dictionary<string, int> _chosen = [];
 
@@ -39,21 +36,13 @@ public class StockGoals
 
     private IEnumerable<string> ListCarriers() => HasNeighbours() ? [VoxelTown.Jobs.Carrier] : [];
 
-    public StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog items, Func<int> countVillagers)
-    {
-        _allTasks = tasks.OrderBy(task => task.Order).ToList();
-        _chests = chests;
-        _items = items;
-        _countVillagers = countVillagers;
-    }
-
     public static IReadOnlyList<WorkTask> LoadTasks() => DataFolder.Load<WorkTask>(DataDir);
 
     public int GetGoal(WorkTask task) => _chosen.TryGetValue(task.Id, out int goal) ? goal : SuggestGoal(task);
 
     /// <summary>The goal that grows with the number of villagers, rounded up to a multiple of GoalStep.</summary>
     private int SuggestGoal(WorkTask task) =>
-        Math.Max(task.DefaultGoal, Mathf.CeilToInt(task.GoalPerVillager * _countVillagers() / GoalStep) * GoalStep);
+        Math.Max(task.DefaultGoal, Mathf.CeilToInt(task.GoalPerVillager * countVillagers() / GoalStep) * GoalStep);
 
     /// <summary>The goal for this item. 0 if it has none.</summary>
     public int GetGoal(ItemDefinition item) => ListTasksFor(item).Select(GetGoal).DefaultIfEmpty(0).Max();
@@ -69,13 +58,13 @@ public class StockGoals
     /// <summary>Goes back to the suggested goal, which grows with the town.</summary>
     public void ForgetGoal(WorkTask task) => _chosen.Remove(task.Id);
 
-    public int CountStock(WorkTask task) => task.OutputItemIds.Sum(itemId => _chests.CountOf(_items.Get(itemId)));
+    public int CountStock(WorkTask task) => task.OutputItemIds.Sum(itemId => chests.CountOf(items.Get(itemId)));
 
     /// <summary>Whether the stock is below the goal. The items that construction sites need are not counted.</summary>
     public bool IsBelowGoal(WorkTask task) => CountStock(task) < GetGoal(task);
 
     /// <summary>False for a byproduct that the town already has enough of.</summary>
-    public bool IsWorthKeeping(ItemDefinition item) => _chests.CountOf(item) < MaxByproducts || ListTasksFor(item).Any();
+    public bool IsWorthKeeping(ItemDefinition item) => chests.CountOf(item) < MaxByproducts || ListTasksFor(item).Any();
 
     /// <summary>How many of this item the town wants to keep: its goal, or MaxByproducts for a byproduct.</summary>
     public int CountWorthKeeping(ItemDefinition item) => ListTasksFor(item).Select(GetGoal).DefaultIfEmpty(MaxByproducts).Max();
@@ -87,7 +76,7 @@ public class StockGoals
     public List<Duty> ListDuties(IReadOnlyDictionary<ItemDefinition, int> missing) => (
         from task in _allTasks
         where task.IsUnlocked(IsRecipeUnlocked)
-        let wanted = GetGoal(task) + task.OutputItemIds.Sum(itemId => missing.GetValueOrDefault(_items.Get(itemId)))
+        let wanted = GetGoal(task) + task.OutputItemIds.Sum(itemId => missing.GetValueOrDefault(items.Get(itemId)))
         select new Duty(task.Id, task.Name, task.Job, task, CountStock(task), wanted)).ToList();
 
     /// <summary>

@@ -23,7 +23,6 @@ public class Minecart(Vector3I home, Rails rails)
     /// <summary>Raised when the minecart empties its load into the other chest, with the number of items.</summary>
     public event Action<int>? Unloaded;
 
-    public Vector3I Home => home;
     public Load Load { get; } = new(Capacity);
     /// <summary>What the minecart is doing or what it is missing, to show the player.</summary>
     public string Status { get; private set; } = "";

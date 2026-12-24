@@ -147,7 +147,7 @@ public partial class BlockType : Resource
 
     public bool IsTreePart => IsTrunk || TreeLoot != null;
 
-    public double GetHardness() => ResourceNode != null ? ResourceNode.Hardness() : Hardness;
+    public double GetHardness() => ResourceNode?.Hardness() ?? Hardness;
 }
 
 public enum GroundKind
@@ -155,6 +155,7 @@ public enum GroundKind
     // Not ground: a block that was built or dug out, such as stone or planks.
     None,
     // Ground where nothing grows, such as sand or gravel. It isn't accepted as the floor of a home.
+    // ReSharper disable once UnusedMember.Global : some .tres files of blocks/data have it.
     Bare,
     // Ground where seeds can grow, such as dirt or grass. It isn't accepted as the floor of a home.
     Soil,

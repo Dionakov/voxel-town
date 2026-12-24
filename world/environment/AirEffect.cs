@@ -16,7 +16,7 @@ public partial class AirEffect : Resource
     public int Amount { get; set; } = 200;
     /// <summary>In blocks per second.</summary>
     [Export]
-    public Vector3 Velocity { get; set; } = new Vector3(0, -1, 0);
+    public Vector3 Velocity { get; set; } = new(0, -1, 0);
     /// <summary>How much the path of each one differs from Velocity.</summary>
     [Export]
     public double Wander { get; set; } = 0.5;

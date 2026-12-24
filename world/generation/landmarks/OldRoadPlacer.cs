@@ -16,8 +16,8 @@ public class OldRoadPlacer
     private const double CoverEdge = 0.5;
     /// <summary>Each cell only connects to its neighbors in these directions, so that no road is drawn twice.</summary>
     private static readonly Vector2I[] NeighborCells = [
-        new Vector2I(1, 0), new Vector2I(0, 1), new Vector2I(1, 1), new Vector2I(-1, 1),
-        new Vector2I(2, 0), new Vector2I(0, 2), new Vector2I(2, 1), new Vector2I(1, 2), new Vector2I(-1, 2), new Vector2I(-2, 1),
+        new(1, 0), new(0, 1), new(1, 1), new(-1, 1),
+        new(2, 0), new(0, 2), new(2, 1), new(1, 2), new(-1, 2), new(-2, 1),
     ];
     private const double MaxLength = 280.0;
     private const int Salt = 0x40ad;
