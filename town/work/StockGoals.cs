@@ -76,25 +76,17 @@ public class StockGoals
 
     private IEnumerable<WorkTask> ListTasksFor(ItemDefinition item) => _allTasks.Where(task => task.OutputItemIds.Contains(item.Id));
 
-    /// <summary>The tasks below their goal, the emptiest stock first.</summary>
-    /// <param name="job">A trade, or Jobs.Any for all of them.</param>
+    /// <summary>One for each task that is unlocked, in their order.</summary>
     /// <param name="missing">What the construction sites wait for, on top of the goals.</param>
-    public List<WorkTask> ListTasksToDo(string job, IReadOnlyDictionary<ItemDefinition, int> missing) =>
-        ListShortages(job, missing).OrderByDescending(shortage => shortage.Share).Select(shortage => shortage.Task).ToList();
+    public List<Duty> ListDuties(IReadOnlyDictionary<ItemDefinition, int> missing) => (
+        from task in _allTasks
+        where task.IsUnlocked(IsRecipeUnlocked)
+        let wanted = GetGoal(task) + task.OutputItemIds.Sum(itemId => missing.GetValueOrDefault(_items.Get(itemId)))
+        select new Duty(task.Id, task.Name, task.Job, task, CountStock(task), wanted)).ToList();
 
     /// <summary>0 when every goal of that job is reached, and 1 for each of its goods that the town has nothing of.</summary>
     public double MeasureNeed(string job, IReadOnlyDictionary<ItemDefinition, int> missing) =>
-        ListShortages(job, missing).Sum(shortage => shortage.Share);
-
-    /// <summary>Which part of the goal isn't there, for each task below its goal.</summary>
-    private IEnumerable<(WorkTask Task, double Share)> ListShortages(string job, IReadOnlyDictionary<ItemDefinition, int> missing) =>
-        from task in _allTasks
-        where job == VoxelTown.Jobs.Any || task.Job == job
-        where task.IsUnlocked(IsRecipeUnlocked)
-        let stock = CountStock(task)
-        let wanted = GetGoal(task) + task.OutputItemIds.Sum(itemId => missing.GetValueOrDefault(_items.Get(itemId)))
-        where stock < wanted
-        select (task, 1.0 - (double)stock / wanted);
+        ListDuties(missing).Where(duty => duty.Job == job).Sum(duty => duty.Shortage);
 
     /// <summary>The tool that makes a job faster. None for somebody who helps everywhere: they would change it all the time.</summary>
     public ToolKind GetToolKind(string job) => job == VoxelTown.Jobs.Builder

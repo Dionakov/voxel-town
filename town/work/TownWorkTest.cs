@@ -91,6 +91,19 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void SomebodyKnowsWhatTheyWorkOnAndWhyNotOnSomethingElse()
+    {
+        _town.Blocks.Set(new Vector3I(9, 4, 3), "apple_leaves");
+        Villager helper = _town.AddWorker(Jobs.Any);
+        _town.TickFor(seconds: 1.0);
+        AssertThat(helper.Worker.DutyId).IsEqual("apples");
+        AssertThat(helper.Worker.Obstacles["logs"]).IsEqual("No tree nearby, and no seeds in the chests");
+        helper.Worker.ChangeJob("Carpenter");
+        _town.TickFor(seconds: 1.0);
+        AssertThat(helper.Worker.DutyId == null).IsTrue();
+    }
+
+    [TestCase]
     public void AChestFarAwayMakesAnOutpost()
     {
         Vector3I outpost = new(0, 1, 90);
@@ -250,7 +263,7 @@ public class TownWorkTest
         _town.Town.Goals.IsRecipeUnlocked = recipe => recipe.OutputItemId == "planks";
         AssertThat(_town.Town.Goals.Jobs.Contains("Smith")).IsFalse();
         AssertThat(_town.Town.Goals.Tasks.Any(task => task.Id == "planks")).IsTrue();
-        AssertThat(_town.Town.Goals.ListTasksToDo("Smith", new Dictionary<ItemDefinition, int>())).IsEmpty();
+        AssertThat(_town.Town.Priorities.ListDuties().Where(duty => duty.Job == "Smith")).IsEmpty();
     }
 
     [TestCase]

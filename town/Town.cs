@@ -25,6 +25,7 @@ public class Town
     public Demolition Demolition { get; }
     public Chests Chests { get; }
     public StockGoals Goals { get; }
+    public Priorities Priorities { get; }
     public ProductionLog Production { get; } = new(TimeOfDay.DefaultDayLengthSeconds);
     public TownHistory History { get; }
     public Records Records { get; }
@@ -66,8 +67,9 @@ public class Town
         _distantWork = new DistantWork(Production, Chests, Goals, purse, items);
         Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
+        Priorities = new Priorities(Goals, Sites, building);
         Crews = new Crews(Crews.LoadTypes(), villagers, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));
-        TownWork work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Production, items, new SeededRandom(GD.Randi()));
+        TownWork work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, Priorities, villagers.Claims, building, Production, items, new SeededRandom(GD.Randi()));
         work.AddSpecialJob(Jobs.Foreman, Crews.FindRound);
         work.AddSpecialJob(Jobs.Merchant, Sales.FindErrand);
         villagers.Work = work;

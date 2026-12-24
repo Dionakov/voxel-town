@@ -9,6 +9,7 @@ namespace VoxelTown;
 public class Worker(Walker walker, Trait trait, Claims claims)
 {
     private const double SecondsBetweenSearches = 2.0;
+    private static readonly IReadOnlyDictionary<string, string> NoObstacles = new Dictionary<string, string>();
 
     public Walker Walker => walker;
     public Needs Needs { get; } = new();
@@ -26,6 +27,10 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public string? CrewId { get; private set; }
     /// <summary>What the villager is doing, or why nothing.</summary>
     public string Status { get; private set; } = "";
+    /// <summary>What they work on for the town, also while they carry it away or eat. Null for somebody with nothing to do.</summary>
+    public string? DutyId { get; private set; }
+    /// <summary>Why they couldn't do what comes before their duty, by the id of the duty. From the last time they looked for work.</summary>
+    public IReadOnlyDictionary<string, string> Obstacles { get; set; } = NoObstacles;
     /// <summary>In this job.</summary>
     public TimeUse TimeUse { get; private set; }
     /// <summary>1 is ordinary.</summary>
@@ -133,6 +138,8 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         Stop();
         _secondsToSearch = 0.0;
         Status = "";
+        DutyId = null;
+        Obstacles = NoObstacles;
     }
 
     public void Start(ErrandChoice choice)
@@ -141,10 +148,12 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         if (choice.Errand is not Errand errand)
         {
             Status = choice.Reason;
+            DutyId = null;
             _secondsToSearch = SecondsBetweenSearches;
             return;
         }
         Status = errand.Description;
+        DutyId = errand.DutyId ?? DutyId;
         _errand = errand;
         _steps = errand.Steps.GetEnumerator();
         if (!errand.IsShared)
