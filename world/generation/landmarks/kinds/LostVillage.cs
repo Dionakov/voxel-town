@@ -45,7 +45,7 @@ public partial class LostVillage : Landmark
         }
     }
 
-    private void DrawWell(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
+    private static void DrawWell(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         for (int z = -1; z < 2; z++)
         {

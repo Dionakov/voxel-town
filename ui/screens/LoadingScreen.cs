@@ -45,7 +45,7 @@ public partial class LoadingScreen : CanvasLayer
 
     private void OnWorldLoaded(World _)
     {
-        GD.Print($"Loaded for {(((long)Time.GetTicksUsec() - LoadingStartTimeUs) / 1000.0):F0}ms");
+        GD.Print($"Loaded for {((long)Time.GetTicksUsec() - LoadingStartTimeUs) / 1000.0:F0}ms");
         Hide();
     }
 

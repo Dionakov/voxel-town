@@ -59,9 +59,9 @@ public partial class BarChart : Control
         return new[] { 1, 2, 5, 10 }.Select(step => step * power).First(rounded => rounded >= value);
     }
 
-    public override void _GuiInput(InputEvent input)
+    public override void _GuiInput(InputEvent @event)
     {
-        if (input is InputEventMouseMotion motion)
+        if (@event is InputEventMouseMotion motion)
         {
             Hover(FindBar(motion.Position));
         }

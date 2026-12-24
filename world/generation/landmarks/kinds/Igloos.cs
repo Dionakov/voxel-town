@@ -33,7 +33,7 @@ public partial class Igloos : Landmark
         }
     }
 
-    private void DrawIgloo(LandmarkPlan plan, Vector2I center, TerrainShape shape)
+    private static void DrawIgloo(LandmarkPlan plan, Vector2I center, TerrainShape shape)
     {
         int ground = shape.GetSurfaceHeight(plan.Origin.X + center.X, plan.Origin.Z + center.Y) - plan.Origin.Y;
         int half = Mathf.CeilToInt(Radius);

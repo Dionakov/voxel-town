@@ -24,7 +24,7 @@ public class PathfinderTest
         Vector3I start = new(0, 1, 0);
         Vector3I goal = new(6, 1, 0);
         IReadOnlyList<Vector3I> path = FindPath(blocks, start, goal);
-        AssertThat(path.Last()).IsEqual(goal);
+        AssertThat(path[^1]).IsEqual(goal);
         AssertThat(path.Any(cell => cell == new Vector3I(3, 1, 4))).IsTrue();
         AssertThat(path.Prepend(start).Zip(path).All(step => blocks.Grid.CanStep(step.First, step.Second))).IsTrue();
     }
@@ -50,7 +50,7 @@ public class PathfinderTest
         WalkGrid grid = new(cell => cell.Y == 0 || (cell.X == 50 && cell.Y < 4 && Mathf.Abs(cell.Z) < 40), _ => false, _ => 1.0);
         Vector3I goal = new(100, 1, 0);
         AssertThat(new Pathfinder(grid).FindPath(new Vector3I(0, 1, 0), goal, maxExplored: 4000) == null).IsTrue();
-        AssertThat(new Pathfinder(grid).FindPath(new Vector3I(0, 1, 0), goal)!.Last()).IsEqual(goal);
+        AssertThat(new Pathfinder(grid).FindPath(new Vector3I(0, 1, 0), goal)![^1]).IsEqual(goal);
     }
 
     [TestCase]

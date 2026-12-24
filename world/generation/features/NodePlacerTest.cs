@@ -52,7 +52,7 @@ public class NodePlacerTest
     [TestCase]
     public void StartersAreSpreadAroundTheCenter()
     {
-        double roundingDegrees = 3.0;
+        const double roundingDegrees = 3.0;
         for (int noiseSeed = 0; noiseSeed < 100; noiseSeed++)
         {
             IReadOnlyList<NodePlan> starters = Placer(noiseSeed).GetStarters();
@@ -138,7 +138,7 @@ public class NodePlacerTest
     [TestCase(new[] { 3, 2, 2, 3 }, 1)]
     public void PickSpotAvoidsSteepGround(int[] risePerSpot, int expected)
     {
-        int blocksBetweenSpots = 10;
+        const int blocksBetweenSpots = 10;
         List<Vector2I> spots = [];
         for (int index = 0; index < risePerSpot.Length; index++)
         {
@@ -214,13 +214,14 @@ public class NodePlacerTest
                 foreach (Vector3I cell in NodeFootprint.GetCells(node.Anchor))
                 {
                     Vector3I chunkPosition = WorldCoords.BlockToChunk(cell);
-                    if (!chunks.ContainsKey(chunkPosition))
+                    if (!chunks.TryGetValue(chunkPosition, out ChunkData? chunk))
                     {
-                        chunks[chunkPosition] = generator.Generate(chunkPosition);
-                        listedCount += chunks[chunkPosition].NodeAnchors.Count(value => value == node.Anchor - WorldCoords.ChunkToBlock(chunkPosition));
+                        chunk = generator.Generate(chunkPosition);
+                        chunks[chunkPosition] = chunk;
+                        listedCount += chunk.NodeAnchors.Count(value => value == node.Anchor - WorldCoords.ChunkToBlock(chunkPosition));
                     }
                     BlockId expectedId = cell == node.Anchor ? node.BlockId : BlockId.NodeFiller;
-                    AssertThat(chunks[chunkPosition].GetBlock(WorldCoords.BlockToLocal(cell))).IsEqual(expectedId);
+                    AssertThat(chunk.GetBlock(WorldCoords.BlockToLocal(cell))).IsEqual(expectedId);
                 }
                 AssertThat(listedCount).AppendFailureMessage($"seed {noiseSeed}, node {node.Anchor}").IsEqual(1);
             }
@@ -296,11 +297,11 @@ public class NodePlacerTest
         AssertThat(data.GetBlock(beside)).IsEqual(BlockId.Log);
     }
 
-    private NodePlacer Placer(int noiseSeed) => new(noiseSeed, new TerrainShape(noiseSeed, TestContent.World.Biomes));
+    private static NodePlacer Placer(int noiseSeed) => new(noiseSeed, new TerrainShape(noiseSeed, TestContent.World.Biomes));
 
-    private ResourceNodeType NodeType(NodePlan node) => BlockRegistry.GetType(node.BlockId).ResourceNode!;
+    private static ResourceNodeType NodeType(NodePlan node) => BlockRegistry.GetType(node.BlockId).ResourceNode!;
 
-    private List<NodePlan> PlanSquareOfCellsAroundCenter(NodePlacer placer, int cellsPerSide)
+    private static List<NodePlan> PlanSquareOfCellsAroundCenter(NodePlacer placer, int cellsPerSide)
     {
         List<NodePlan> nodes = [];
         int first = -Mathf.FloorToInt(cellsPerSide / 2.0);
@@ -318,7 +319,7 @@ public class NodePlacerTest
         return nodes;
     }
 
-    private List<Vector3I> OffsetsAround()
+    private static List<Vector3I> OffsetsAround()
     {
         List<Vector3I> offsets = [];
         for (int x = -1; x < 2; x++)
@@ -338,7 +339,7 @@ public class NodePlacerTest
     /// Plants in the padding don't count: a chunk can't tell if the ground under them was dug, and
     /// its meshes don't need them.
     /// </summary>
-    private int CountMismatches(ChunkData a, ChunkData b, Vector3I chunksFromAToB)
+    private static int CountMismatches(ChunkData a, ChunkData b, Vector3I chunksFromAToB)
     {
         int count = 0;
         foreach (int x in ChunkData.CoordsWithPadding)
@@ -361,10 +362,10 @@ public class NodePlacerTest
         return count;
     }
 
-    private BlockId PlantToAir(BlockId blockId) =>
+    private static BlockId PlantToAir(BlockId blockId) =>
         BlockRegistry.GetType(blockId).Shape == BlockShape.Cross ? BlockId.Air : blockId;
 
-    private List<Vector2I> FindTrunkColumns(TreePlacer trees, Vector3I chunkStart, IReadOnlyList<NodePlan> nodes)
+    private static List<Vector2I> FindTrunkColumns(TreePlacer trees, Vector3I chunkStart, IReadOnlyList<NodePlan> nodes)
     {
         List<Vector2I> trunks = [];
         List<int> layersWithTrees = [.. Enumerable.Range(3, 9 - 3)];

@@ -48,7 +48,7 @@ public partial class Windmill : Landmark
         DrawSails(plan, new Vector3I(0, Height - 2, 5), rng);
     }
 
-    private void DrawSails(LandmarkPlan plan, Vector3I hub, SeededRandom rng)
+    private static void DrawSails(LandmarkPlan plan, Vector3I hub, SeededRandom rng)
     {
         for (int z = 2; z < hub.Z + 1; z++)
         {

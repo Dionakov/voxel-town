@@ -56,12 +56,13 @@ public static class BoulderMesher
 
     public static ArrayMesh MeshBoulder(BlockType block)
     {
-        if (!MeshesById.ContainsKey(block.Id))
+        if (!MeshesById.TryGetValue(block.Id, out ArrayMesh? mesh))
         {
             Debug.Assert(block.ResourceNode != null, $"{block.Name} isn't a resource node");
-            MeshesById[block.Id] = Build(block.ResourceNode);
+            mesh = Build(block.ResourceNode);
+            MeshesById[block.Id] = mesh;
         }
-        return MeshesById[block.Id];
+        return mesh;
     }
 
     private static ArrayMesh Build(ResourceNodeType nodeType)

@@ -94,7 +94,7 @@ public partial class BreakCrack : MeshInstance3D
 
     private void OnBlockInteractorBreakProgressChanged(Vector3I position, double progress, BlockType? blockType)
     {
-        bool isNode = blockType != null && blockType.ResourceNode != null;
+        bool isNode = blockType?.ResourceNode != null;
         if (isNode)
         {
             // position is the anchor, underground: particles would be hidden there.

@@ -68,9 +68,9 @@ public partial class ChunkLab : Node3D
     /// <summary>The setters run while the scene loads too, before _Ready() and maybe before chunk is set.</summary>
     private void Rebuild()
     {
-        if (!IsNodeReady() || Chunk == null || !_shapeData.ContainsKey(TestShape))
+        if (!IsNodeReady() || Chunk == null || !_shapeData.TryGetValue(TestShape, out ChunkData? shape))
             return;
-        Chunk.Rebuild(_shapeData[TestShape]);
+        Chunk.Rebuild(shape);
 
         foreach (Chunk neighbor in _neighborChunks)
         {

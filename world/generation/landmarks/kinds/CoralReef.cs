@@ -33,7 +33,7 @@ public partial class CoralReef : LakeLandmark
     }
 
     /// <summary>A trunk with short arms, or a round clump.</summary>
-    private void DrawCoral(LandmarkPlan plan, Vector3I foot, int height, SeededRandom rng)
+    private static void DrawCoral(LandmarkPlan plan, Vector3I foot, int height, SeededRandom rng)
     {
         BlockId coralId = Corals[rng.NextInt(0, Corals.Length - 1)].Id;
         plan.PutBox(foot, foot + Vector3I.Up * (height - 1), coralId);

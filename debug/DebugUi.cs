@@ -71,7 +71,7 @@ public partial class DebugUi : CanvasLayer
         _windowElapsedSeconds += delta;
         if (_windowElapsedSeconds >= 1.0)
         {
-            _worstFrameTime = $"{(_worstFrameSecondsInWindow * 1000.0):F1}";
+            _worstFrameTime = $"{_worstFrameSecondsInWindow * 1000.0:F1}";
             _worstFrameSecondsInWindow = 0.0;
             _windowElapsedSeconds = 0.0;
         }

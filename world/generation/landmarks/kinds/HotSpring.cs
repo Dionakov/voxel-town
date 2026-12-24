@@ -47,7 +47,7 @@ public partial class HotSpring : Landmark
     }
 
     /// <summary>Each pool is as low as the lowest ground around it, so its rim holds the water.</summary>
-    private int GetWaterLevel(LandmarkPlan plan, Vector3 pool, TerrainShape shape)
+    private static int GetWaterLevel(LandmarkPlan plan, Vector3 pool, TerrainShape shape)
     {
         int lowest = shape.GetSurfaceHeight(plan.Origin.X + Rounding.RoundToInt(pool.X), plan.Origin.Z + Rounding.RoundToInt(pool.Y));
         for (int step = 0; step < 8; step++)

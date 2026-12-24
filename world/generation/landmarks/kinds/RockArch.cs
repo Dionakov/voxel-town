@@ -20,7 +20,7 @@ public partial class RockArch : Landmark
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         Vector2 direction = Vector2.FromAngle((float)(rng.NextFraction() * Math.Tau));
-        int sections = 28;
+        const int sections = 28;
         for (int section = 0; section < sections + 1; section++)
         {
             double along = section / (double)sections * Math.PI;

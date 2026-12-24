@@ -38,7 +38,7 @@ public partial class GiantBones : Landmark
     }
 
     /// <summary>A quarter circle from the spine down into the ground.</summary>
-    private void DrawRib(LandmarkPlan plan, int along, int side, double radius, bool isAlongX)
+    private static void DrawRib(LandmarkPlan plan, int along, int side, double radius, bool isAlongX)
     {
         int stepCount = Mathf.CeilToInt(radius * 2.5);
         for (int step = 0; step < stepCount + 1; step++)
@@ -48,7 +48,7 @@ public partial class GiantBones : Landmark
         }
     }
 
-    private void DrawSkull(LandmarkPlan plan, int first, bool isAlongX)
+    private static void DrawSkull(LandmarkPlan plan, int first, bool isAlongX)
     {
         for (int along = first; along < first + 4; along++)
         {
@@ -68,7 +68,7 @@ public partial class GiantBones : Landmark
         }
     }
 
-    private void PutBone(LandmarkPlan plan, Vector3I offset, bool isAlongX)
+    private static void PutBone(LandmarkPlan plan, Vector3I offset, bool isAlongX)
     {
         plan.Put(isAlongX ? offset : new Vector3I(offset.Z, offset.Y, offset.X), Bone.Id);
     }

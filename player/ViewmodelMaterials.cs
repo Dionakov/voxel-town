@@ -26,13 +26,13 @@ public static class ViewmodelMaterials
             }
             return _default;
         }
-        if (!Copies.ContainsKey(source))
+        if (!Copies.TryGetValue(source, out Material? copy))
         {
-            Material copy = (Material)source.Duplicate();
+            copy = (Material)source.Duplicate();
             Configure(copy);
             Copies[source] = copy;
         }
-        return Copies[source];
+        return copy;
     }
 
     private static void Configure(Material material)

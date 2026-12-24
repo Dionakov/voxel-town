@@ -312,7 +312,7 @@ public class InventoryTest
             .ContainsExactly(heldAfter, slotAfter);
     }
 
-    private Inventory InventoryWith(Array stacks)
+    private static Inventory InventoryWith(Array stacks)
     {
         Inventory inventory = new(TestContent.Items);
         foreach (string text in stacks)
@@ -346,9 +346,9 @@ public class InventoryTest
         AssertThat(inventory.HasRoomFor(Item("log"), 1)).IsFalse();
     }
 
-    private ItemDefinition Item(StringName id) => TestContent.Items.Get(id);
+    private static ItemDefinition Item(StringName id) => TestContent.Items.Get(id);
 
-    private ItemStack? Parse(string text)
+    private static ItemStack? Parse(string text)
     {
         if (text == Empty)
             return null;
@@ -356,14 +356,14 @@ public class InventoryTest
         return new ItemStack(Item(parts[0]), parts[1].ToInt());
     }
 
-    private string Describe(ItemStack? stack)
+    private static string Describe(ItemStack? stack)
     {
         if (stack == null)
             return Empty;
         return $"{stack.Item.Id} x{stack.Count}";
     }
 
-    private List<string> DescribeSlots(Inventory inventory, int count)
+    private static List<string> DescribeSlots(Inventory inventory, int count)
     {
         List<string> descriptions = [];
         for (int index = 0; index < count; index++)

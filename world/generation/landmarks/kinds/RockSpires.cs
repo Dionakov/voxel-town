@@ -24,7 +24,7 @@ public partial class RockSpires : Landmark
         }
     }
 
-    private void DrawSpire(LandmarkPlan plan, Vector2I foot, int height, SeededRandom rng, TerrainShape shape)
+    private static void DrawSpire(LandmarkPlan plan, Vector2I foot, int height, SeededRandom rng, TerrainShape shape)
     {
         for (int z = -2; z < 3; z++)
         {

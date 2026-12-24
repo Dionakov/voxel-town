@@ -38,7 +38,7 @@ public partial class OldForge : Landmark
         DrawFurnace(plan, new Vector3I(0, 0, -HalfWidth + 1));
     }
 
-    private void DrawFurnace(LandmarkPlan plan, Vector3I middle)
+    private static void DrawFurnace(LandmarkPlan plan, Vector3I middle)
     {
         plan.PutBox(middle + new Vector3I(-1, 0, -1), middle + new Vector3I(1, ChimneyHeight, 1), Bricks.Id);
         plan.PutBox(middle + new Vector3I(0, 1, 0), middle + new Vector3I(0, ChimneyHeight, 0), BlockId.Air);

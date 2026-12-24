@@ -66,7 +66,7 @@ public partial class TerrainGeneratorBenchmark : EditorScript
         List<string> output = [];
         for (int h = 0; h < templates[0].Length; h++)
         {
-            string line = $"[b]{(h - 1),2}[/b] ";
+            string line = $"[b]{h - 1,2}[/b] ";
             foreach (BlockId[] template in templates)
             {
                 string block = $"{template[h]} ";

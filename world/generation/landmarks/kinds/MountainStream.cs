@@ -53,7 +53,7 @@ public partial class MountainStream : Landmark
     }
 
     /// <summary>A column of water from the ledge above down to the ledge below, on a stone bed.</summary>
-    private void DrawWater(LandmarkPlan plan, Vector2I column, int bottomY, int topY, TerrainShape shape)
+    private static void DrawWater(LandmarkPlan plan, Vector2I column, int bottomY, int topY, TerrainShape shape)
     {
         int ground = shape.GetSurfaceHeight(column.X, column.Y);
         plan.PutAt(new Vector3I(column.X, bottomY - 1, column.Y), BlockId.Stone);
@@ -71,7 +71,7 @@ public partial class MountainStream : Landmark
         }
     }
 
-    private void DrawPool(LandmarkPlan plan, Vector2I center, int waterY, TerrainShape shape)
+    private static void DrawPool(LandmarkPlan plan, Vector2I center, int waterY, TerrainShape shape)
     {
         for (int z = -4; z < 5; z++)
         {

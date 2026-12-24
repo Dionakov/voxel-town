@@ -93,7 +93,7 @@ public class PlanCacheTest
         return new TestPlan(position);
     }
 
-    private void GetPlans(PlanCache<TestPlan> cache, List<int> columns)
+    private static void GetPlans(PlanCache<TestPlan> cache, List<int> columns)
     {
         foreach (int x in columns)
         {

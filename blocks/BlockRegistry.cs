@@ -135,7 +135,7 @@ public static class BlockRegistry
             block.ParticleColor = ComputeAvgColor(block);
         }
         long duration = (long)Time.GetTicksUsec() - startTime;
-        GD.Print($"Enriched blocks in {(duration / 1000.0):F2}ms");
+        GD.Print($"Enriched blocks in {duration / 1000.0:F2}ms");
     }
 
     private static Color ComputeAvgColor(BlockType block)

@@ -31,7 +31,7 @@ public partial class GiantMushrooms : Landmark
         }
     }
 
-    private void DrawMushroom(LandmarkPlan plan, Vector2I @base, int height, TerrainShape shape)
+    private static void DrawMushroom(LandmarkPlan plan, Vector2I @base, int height, TerrainShape shape)
     {
         int ground = shape.GetSurfaceHeight(plan.Origin.X + @base.X, plan.Origin.Z + @base.Y) - plan.Origin.Y;
         int top = ground + height;

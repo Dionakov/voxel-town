@@ -33,7 +33,7 @@ public partial class GatePath : Landmark
         DrawShrine(plan, OnGround(plan, shape, isAlongX, last, 0), rng);
     }
 
-    private void DrawGate(LandmarkPlan plan, TerrainShape shape, bool isAlongX, int along)
+    private static void DrawGate(LandmarkPlan plan, TerrainShape shape, bool isAlongX, int along)
     {
         int top = OnGround(plan, shape, isAlongX, along, 0).Y + GateHeight;
         for (int across = -GateHalfWidth - 1; across < GateHalfWidth + 2; across++)
@@ -51,7 +51,7 @@ public partial class GatePath : Landmark
         }
     }
 
-    private void DrawShrine(LandmarkPlan plan, Vector3I center, SeededRandom rng)
+    private static void DrawShrine(LandmarkPlan plan, Vector3I center, SeededRandom rng)
     {
         for (int x = -2; x < 3; x++)
         {
@@ -64,7 +64,7 @@ public partial class GatePath : Landmark
         plan.Put(center + Vector3I.Up * 2, ShrineLight.Id);
     }
 
-    private Vector3I OnGround(LandmarkPlan plan, TerrainShape shape, bool isAlongX, int along, int across)
+    private static Vector3I OnGround(LandmarkPlan plan, TerrainShape shape, bool isAlongX, int along, int across)
     {
         Vector2I column = isAlongX ? new Vector2I(along, across) : new Vector2I(across, along);
         return new Vector3I(column.X, shape.GetSurfaceHeight(plan.Origin.X + column.X, plan.Origin.Z + column.Y) - plan.Origin.Y, column.Y);
