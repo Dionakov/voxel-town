@@ -49,6 +49,10 @@ public class ConstructionSites(IBlockSpace blocks, ItemCatalog items)
         {
             Cancel(changed);
             Finished?.Invoke(changed);
+            if (changed.TakesDown is ConstructionSite demolition)
+            {
+                Add(demolition);
+            }
         }
     }
 
@@ -69,10 +73,11 @@ public class ConstructionSites(IBlockSpace blocks, ItemCatalog items)
     private bool IsLoaded(BlockBox box) => new BlockBox(WorldCoords.BlockToChunk(box.First), WorldCoords.BlockToChunk(box.Last)).Cells
         .All(chunk => blocks.IsLoaded(WorldCoords.ChunkToBlock(chunk)));
 
-    /// <summary>The items still to bring, for the sites that are loaded.</summary>
+    /// <summary>The items still to bring, for the sites that are loaded. Ground is everywhere: nobody has to bring it.</summary>
     /// <param name="isTakenCareOf">Cells to leave out, such as those somebody is already carrying a block to.</param>
     public IReadOnlyDictionary<ItemDefinition, int> CountMissing(IEnumerable<ConstructionSite> sites, Func<Vector3I, bool>? isTakenCareOf = null) => sites
         .SelectMany(site => (FindTodo(site)?.ToPlace ?? []).Where(cell => !(isTakenCareOf?.Invoke(cell) ?? false)).Select(cell => site.Find(cell)!))
+        .Where(type => type.Ground == GroundKind.None)
         .CountBy(type => type)
         .Select(entry => (Item: items.FindFor(entry.Key), Count: entry.Value))
         .Where(entry => entry.Item != null)

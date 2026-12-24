@@ -20,6 +20,8 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
     /// <summary>Null when the player looks at the place.</summary>
     private Aim? _otherAim;
     private BuildingDesign? _design;
+    /// <summary>The building that is moving. Null for a new one.</summary>
+    private ConstructionSite? _takesDown;
     private int _raise;
     private Vector3I? _ground;
     /// <summary>Where the player pressed the button, to fill the area from there. Null before.</summary>
@@ -32,8 +34,10 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
     private static string CancelHint => $"{KeyNames.Get("break_block")}: cancel";
 
     /// <param name="aim">Null to look at the place from where the player stands.</param>
-    public void Start(BuildingDesign design, Aim? aim = null)
+    /// <param name="takesDown">What goes away once the copy is built, to move a building.</param>
+    public void Start(BuildingDesign design, Aim? aim = null, ConstructionSite? takesDown = null)
     {
+        _takesDown = takesDown;
         _otherAim = aim;
         _raise = 0;
         _firstGround = null;
@@ -143,8 +147,9 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
             HintChanged?.Invoke($"Aim at the ground  -  {CancelHint}");
             return;
         }
-        List<(ConstructionSite Site, string? Problem)> copies = DesignRows.ListGrounds(world, _firstGround ?? ground, ground, design.Size)
-            .Select(place => new ConstructionSite(FindOrigin(design, place), design))
+        Vector3I firstCorner = _takesDown == null ? _firstGround ?? ground : ground;
+        List<(ConstructionSite Site, string? Problem)> copies = DesignRows.ListGrounds(world, firstCorner, ground, design.Size)
+            .Select(place => new ConstructionSite(FindOrigin(design, place), design, _takesDown))
             .Select(site => (site, towns.FindAt(site.Origin).Sites.ExplainProblem(site)))
             .ToList();
         Show(copies);
@@ -155,7 +160,7 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
     {
         if (_firstGround != null && copies.Count > 1)
             return $"Let go to build {_possible.Count} of {copies.Count}";
-        return copies.Select(copy => copy.Problem).FirstOrDefault() ?? $"{KeyNames.Get("place_block")}: build here, drag for several";
+        return copies.Select(copy => copy.Problem).FirstOrDefault() ?? $"{KeyNames.Get("place_block")}: {(_takesDown == null ? "build here, drag for several" : "move it here")}";
     }
 
     private void Show(IReadOnlyList<(ConstructionSite Site, string? Problem)> copies)

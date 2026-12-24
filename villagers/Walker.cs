@@ -156,8 +156,10 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
             return;
         }
         bool isUnderWater = grid.IsWater(cell) && grid.IsWater(cell + Vector3I.Up);
+        double speedBefore = _verticalSpeed;
         _verticalSpeed = isUnderWater ? speeds.Rise : Mathf.Max(_verticalSpeed - speeds.Gravity * delta, -speeds.MaxFall);
-        float height = Position.Y + (float)(_verticalSpeed * delta);
+        // The average speed gives the right height of a jump for any delta, also when time goes faster.
+        float height = Position.Y + (float)((isUnderWater ? _verticalSpeed : (speedBefore + _verticalSpeed) / 2.0) * delta);
         bool isHeldUp = grid.IsWater(cell) || grid.IsSolid(cell + Vector3I.Down);
         if (isHeldUp && height <= cell.Y)
         {

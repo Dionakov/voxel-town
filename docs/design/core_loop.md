@@ -60,7 +60,7 @@ a box that can be made bigger when saving.
 - What is left to do is read from the world. So the player can help by hand, and saves can't get out of step.
 - **Guess:** cancelling a site leaves what is already built.
 - **Guess:** changing materials is for one copy. The saved design keeps its own.
-- Left out for now: moving a finished building, naming designs, crews.
+- Left out for now: naming designs.
 
 ## Trading and recruiting
 

@@ -7,8 +7,14 @@ namespace VoxelTown;
 
 /// <summary>A design to build somewhere. What is left to do is read from the world, so anybody can help, and nothing gets out of step.</summary>
 /// <param name="Origin">The lowest corner.</param>
-public sealed record ConstructionSite(Vector3I Origin, BuildingDesign Design)
+/// <param name="TakesDown">What to plan once this one is finished: the building that it replaces goes away. Null for none.</param>
+public sealed record ConstructionSite(Vector3I Origin, BuildingDesign Design, ConstructionSite? TakesDown = null)
 {
+    /// <summary>In place of the special block, when a building goes away.</summary>
+    public static readonly StringName DemolitionKey = "air";
+
+    public bool IsDemolition => Design.SpecialBlock == DemolitionKey;
+
     /// <summary>Part of a road: only paving, in any shape.</summary>
     public bool IsRoad => Design.SpecialBlock == RoadPlanner.PavingKey;
 

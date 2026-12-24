@@ -108,7 +108,7 @@ public partial class DesignsScreen : PanelScreen
         }
         foreach (ConstructionSite site in Town.Sites.All.Where(site => !site.IsRoad))
         {
-            yield return CreateSiteRow(site.Design.Name, [site]);
+            yield return site.IsDemolition ? CreateDemolitionRow(site) : CreateSiteRow(site.Design.Name, [site]);
         }
         List<ConstructionSite> roads = Town.Sites.All.Where(site => site.IsRoad).ToList();
         if (roads.Count > 0)
@@ -129,15 +129,23 @@ public partial class DesignsScreen : PanelScreen
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(Widgets.Text($"{name}: {total - missing.Values.Sum()} of {total} blocks"));
         texts.AddChild(toBring == "" ? Wrapped("The chests and the builders have everything", Widgets.Good) : Wrapped($"Not in the chests yet: {toBring}", Widgets.Bad));
-        return new HBoxContainer().Row(texts.Expand(), Widgets.Button("Cancel", () =>
-        {
-            foreach (ConstructionSite site in sites)
-            {
-                Town.Sites.Cancel(site);
-            }
-            RefreshSoon();
-        }));
+        return new HBoxContainer().Row(texts.Expand(), CreateCancelButton(sites));
     }
+
+    private Control CreateDemolitionRow(ConstructionSite site)
+    {
+        string left = Town.Sites.FindTodo(site) is SiteTodo todo ? $"{todo.ToClear.Count} blocks left" : "too far away";
+        return new HBoxContainer().Row(Widgets.Text($"Taking down the {site.Design.Name.ToLower()}: {left}").Expand(), CreateCancelButton([site]));
+    }
+
+    private Button CreateCancelButton(IReadOnlyList<ConstructionSite> sites) => Widgets.Button("Cancel", () =>
+    {
+        foreach (ConstructionSite site in sites)
+        {
+            Town.Sites.Cancel(site);
+        }
+        RefreshSoon();
+    });
 
     private IEnumerable<Control> ListDetails()
     {

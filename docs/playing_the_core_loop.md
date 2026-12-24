@@ -44,6 +44,15 @@ Tick `StartFresh` on the Main node for a new world each time.
 3. Aim at the ground nearby and right click.
 4. Press V a few times, then T, and give those people the job of builder. Press K to go faster.
 
+## Moving a building
+
+1. Right click on the bed, the oven or the millstone of a finished building, or press T and choose "Details" in the
+   Buildings tab.
+2. "Move it" lets you place a copy somewhere else. Builders make the copy first, from what is in the chests. Then whoever
+   lived in the old one moves over, and the builders take it down and bring its blocks back.
+3. "Take it down" only does the last part. Chests, rails and flags stay where they are.
+4. The designs screen (P) shows what is left to do and can cancel it.
+
 ## The map
 
 1. Press M. Move with the walking keys and zoom with the wheel. The world goes on while you look.
@@ -162,13 +171,17 @@ game's rules and without debug keys. The three worlds gave nearly the same times
 | Comfort | 17 to 21 | Furniture for 8 homes |
 | Crews | 19 to 33 | Homes for 20 villagers |
 | Rails | not measured to the end | |
-| A second town | not measured | |
-| Towns that trade | not measured | |
-| **In all, without the last four** | **about 2 h 30** | |
+| A second town | 54 to 60 | Every building by hand, and 1,000 Toxels per villager |
+| Towns that trade | 5 to 9 | Measured before it asked for 200 blocks of paving |
+| **From the first tree to the end of Crews** | **2 h 40 to 2 h 50** | |
 
 The script never hesitates, looks around or gets lost, and it walks straight to ore that a player has to find
 first, so expect a person to need clearly longer. It chooses in the menus without opening them. It can't tell whether
 a screen is clear, whether a stage is fun, or what the frame rate is.
+
+The last two were timed in two worlds. The script can't find a way for rails in a grown town, so it skipped that stage
+after 40 minutes. In the second town it builds everything by hand and hires everybody. A player who gives somebody the
+Builder job, places saved designs and moves people over from the first town should be much faster. That wasn't timed.
 
 With crews from 9 villagers on, the Wheels stage took 12 and 16 minutes in two worlds. In the third it wasn't over after
 26, when that game was cut off: three foremen left a single person for all the wood and the building.

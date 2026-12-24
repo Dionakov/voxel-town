@@ -32,6 +32,15 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
         }
     }
 
+    /// <summary>Those who live there move to free beds, before somebody else takes them. Without one, they stay.</summary>
+    public void Rehouse(ConstructionSite leaving)
+    {
+        foreach (Villager villager in villagers.All.Where(villager => villager.Bed is Vector3I bed && leaving.Find(bed) != null))
+        {
+            villager.Bed = FindFreeBed() ?? villager.Bed;
+        }
+    }
+
     /// <summary>Null if the person can be hired now.</summary>
     public string? ExplainRefusal(Person person)
     {

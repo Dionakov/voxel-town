@@ -13,6 +13,7 @@ public class UseScreens
 
     /// <summary>Something to tell the player, such as about a block without a screen.</summary>
     public event Action<string>? Said;
+    public event Action<Building>? MoveAsked;
 
     private readonly Towns _towns;
     private readonly Dictionary<Town, TownScreens> _townScreens = [];
@@ -28,6 +29,7 @@ public class UseScreens
         {
             TownScreens townScreens = new(screens, town, towns, inventory, getPlayerPosition, () => towns.FindAt(WorldCoords.WorldToBlock(getPlayerPosition())) == town, items);
             townScreens.Said += text => Said?.Invoke(text);
+            townScreens.MoveAsked += building => MoveAsked?.Invoke(building);
             _townScreens[town] = townScreens;
         });
 
