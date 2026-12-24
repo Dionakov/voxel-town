@@ -51,10 +51,14 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 ## Saved designs
 
 Approved: the first building of each type is built by hand, then saved; several designs per type; other materials;
-a box that can be made bigger when saving.
+a design is the exact blocks of the building, whatever its shape, and the player corrects them by pointing.
 
 - P, while looking at a finished building or standing inside, saves it. P again to choose a design and place it.
+- The game starts from the room and follows every placed block that touches it, diagonals included. It stops at the
+  next building, at roads and rails, and at ground. **Guess:** it also stops 16 blocks from the room.
+- Moving a building or taking it down only counts its room, not what was built around it.
 - A design keeps how deep the building sits in the ground. Untouched ground and trees stay out of it.
+- A copy needs space for its own blocks and for its closed rooms, and nothing else. So a building can go around a tree.
 - Placing it makes a construction site. **Guess:** nothing is paid in advance, and a site refuses water, resource nodes
   and whatever people built, but takes away ground, plants and trees.
 - What is left to do is read from the world. So the player can help by hand, and saves can't get out of step.

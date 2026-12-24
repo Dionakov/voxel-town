@@ -58,10 +58,13 @@ The rest of this guide has each part in detail.
 
 ## Trying designs in two minutes
 
-1. On flat ground, press J. Look at the home and press P, then "Save as a design", then "Save".
+1. On flat ground, press J. Look at the home and press P, then "Save as a design".
+   The blocks that go into the design glow. Left click leaves one out or adds one, and holding the button does several.
+   Right click saves.
 2. Press P, choose "Home 1", change the planks into stone bricks if you like, and "Place it".
 3. Aim at the ground nearby and right click.
 4. Press V a few times, then T, and give those people the job of builder. Press K to go faster.
+5. Then try a stranger shape: give the home a second room, a roof, a porch or a tower, and save it again.
 
 ## Moving a building
 
