@@ -106,27 +106,35 @@ public partial class DesignsScreen : PanelScreen
         {
             yield return Wrapped($"Nobody builds yet. Press {KeyNames.Get("toggle_town")} and give somebody the job of builder.", Widgets.Bad);
         }
-        foreach (ConstructionSite site in Town.Sites.All)
+        foreach (ConstructionSite site in Town.Sites.All.Where(site => !site.IsRoad))
         {
-            yield return CreateSiteRow(site);
+            yield return CreateSiteRow(site.Design.Name, [site]);
+        }
+        List<ConstructionSite> roads = Town.Sites.All.Where(site => site.IsRoad).ToList();
+        if (roads.Count > 0)
+        {
+            yield return CreateSiteRow("Roads", roads);
         }
     }
 
-    private Control CreateSiteRow(ConstructionSite site)
+    private Control CreateSiteRow(string name, IReadOnlyList<ConstructionSite> sites)
     {
-        IReadOnlyDictionary<ItemDefinition, int> missing = Town.Sites.CountMissing([site]);
-        int total = site.Design.CountBlocks().Values.Sum();
+        IReadOnlyDictionary<ItemDefinition, int> missing = Town.Sites.CountMissing(sites);
+        int total = sites.Sum(site => site.Design.CountBlocks().Values.Sum());
         string toBring = string.Join(", ", missing
             .Select(entry => (Item: entry.Key, Count: entry.Value - Town.Chests.CountOf(entry.Key) - Town.Villagers.All.Sum(villager => villager.Worker.Load.CountOf(entry.Key))))
             .Where(entry => entry.Count > 0)
             .Select(entry => $"{entry.Count} {entry.Item.DisplayName.ToLower()}"));
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
-        texts.AddChild(Widgets.Text($"{site.Design.Name}: {total - missing.Values.Sum()} of {total} blocks"));
+        texts.AddChild(Widgets.Text($"{name}: {total - missing.Values.Sum()} of {total} blocks"));
         texts.AddChild(toBring == "" ? Wrapped("The chests and the builders have everything", Widgets.Good) : Wrapped($"Not in the chests yet: {toBring}", Widgets.Bad));
         return new HBoxContainer().Row(texts.Expand(), Widgets.Button("Cancel", () =>
         {
-            Town.Sites.Cancel(site);
+            foreach (ConstructionSite site in sites)
+            {
+                Town.Sites.Cancel(site);
+            }
             RefreshSoon();
         }));
     }

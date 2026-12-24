@@ -181,7 +181,7 @@ public partial class Main : Node3D
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
         DesignPlacer placer = new(World, Aim.Of(Player), blockInteractor, _towns);
         _ = new DesignScreens(GetNode<Screens>("Screens"), GetNode("HUD"), this, World, placer, _towns, _designs, Player, items, messages.Say);
-        GetNode<Screens>("Screens").AddChild(new MapScreen(_towns, _designs, placer, () => Player.Position));
+        GetNode<Screens>("Screens").AddChild(new MapScreen(_towns, _designs, placer, aim => new RoadPlacer(World, aim, _towns), () => Player.Position));
         World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
     }
 

@@ -39,7 +39,7 @@ public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPl
             {
                 Write(position, report.IsValid ? report.Type.Name : $"{report.Type.Name}, not finished", report.IsValid ? Colors.White : Widgets.Bad);
             }
-            foreach (ConstructionSite site in town.Sites.All)
+            foreach (ConstructionSite site in town.Sites.All.Where(site => !site.IsRoad))
             {
                 Write(site.Origin + site.Design.Size / 2, $"{site.Design.Name}, being built", Widgets.Idle);
             }
