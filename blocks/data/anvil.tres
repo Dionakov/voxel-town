@@ -10,21 +10,63 @@ ItemId = &"anvil"
 
 [sub_resource type="Resource" id="Resource_box0"]
 script = ExtResource("3_box")
-From = Vector3(3, 0, 4)
-To = Vector3(13, 3, 12)
-TextureLayer = 68
+From = Vector3(3, 0, 3)
+To = Vector3(13, 6, 13)
+TextureLayer = 1
 
 [sub_resource type="Resource" id="Resource_box1"]
 script = ExtResource("3_box")
-From = Vector3(5, 3, 6)
-To = Vector3(11, 7, 10)
+From = Vector3(2.6, 1.4, 2.6)
+To = Vector3(13.4, 2.6, 13.4)
 TextureLayer = 68
 
 [sub_resource type="Resource" id="Resource_box2"]
 script = ExtResource("3_box")
-From = Vector3(1, 7, 3)
-To = Vector3(15, 12, 13)
-TextureLayer = 86
+From = Vector3(4.5, 6, 5.5)
+To = Vector3(11.5, 7, 10.5)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box3"]
+script = ExtResource("3_box")
+From = Vector3(6, 7, 6.4)
+To = Vector3(10, 9.4, 9.6)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box4"]
+script = ExtResource("3_box")
+From = Vector3(3, 9.4, 5)
+To = Vector3(13, 12.4, 11)
+TextureLayer = 77
+
+[sub_resource type="Resource" id="Resource_box5"]
+script = ExtResource("3_box")
+From = Vector3(13, 10, 6)
+To = Vector3(14.6, 12.2, 10)
+TextureLayer = 77
+
+[sub_resource type="Resource" id="Resource_box6"]
+script = ExtResource("3_box")
+From = Vector3(14.6, 10.8, 7)
+To = Vector3(16, 12.2, 9)
+TextureLayer = 77
+
+[sub_resource type="Resource" id="Resource_box7"]
+script = ExtResource("3_box")
+From = Vector3(1.4, 10.6, 5.4)
+To = Vector3(3, 12.4, 10.6)
+TextureLayer = 77
+
+[sub_resource type="Resource" id="Resource_box8"]
+script = ExtResource("3_box")
+From = Vector3(5, 12.4, 7.4)
+To = Vector3(9.6, 13.1, 8.4)
+TextureLayer = 111
+
+[sub_resource type="Resource" id="Resource_box9"]
+script = ExtResource("3_box")
+From = Vector3(8.6, 12.4, 6.6)
+To = Vector3(10.6, 14.2, 9.2)
+TextureLayer = 68
 
 [resource]
 script = ExtResource("2_block")
@@ -41,7 +83,7 @@ FaceTextureLayers = Dictionary[int, int]({
 })
 Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
 Shape = 3
-ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2")])
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3"), SubResource("Resource_box4"), SubResource("Resource_box5"), SubResource("Resource_box6"), SubResource("Resource_box7"), SubResource("Resource_box8"), SubResource("Resource_box9")])
 ToolKind = 1
 NeedsTool = true
 IsFixture = true

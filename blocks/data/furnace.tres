@@ -10,27 +10,83 @@ ItemId = &"furnace"
 
 [sub_resource type="Resource" id="Resource_box0"]
 script = ExtResource("3_box")
-From = Vector3(0, 0, 0)
-To = Vector3(16, 12, 16)
+From = Vector3(0, 0, 1)
+To = Vector3(16, 7, 16)
 TextureLayer = 22
 
 [sub_resource type="Resource" id="Resource_box1"]
 script = ExtResource("3_box")
-From = Vector3(3, 2, -0.0)
-To = Vector3(13, 8, 0.4)
-TextureLayer = 23
+From = Vector3(1, 7, 2.5)
+To = Vector3(15, 10, 16)
+TextureLayer = 22
 
 [sub_resource type="Resource" id="Resource_box2"]
 script = ExtResource("3_box")
-From = Vector3(3, 2, 15.6)
-To = Vector3(13, 8, 16)
-TextureLayer = 23
+From = Vector3(2.6, 10, 4.5)
+To = Vector3(13.4, 13, 15)
+TextureLayer = 39
 
 [sub_resource type="Resource" id="Resource_box3"]
 script = ExtResource("3_box")
-From = Vector3(3, 12, 3)
-To = Vector3(13, 16, 13)
-TextureLayer = 39
+From = Vector3(4.6, 13, 6.5)
+To = Vector3(11.4, 16, 13.4)
+TextureLayer = 22
+
+[sub_resource type="Resource" id="Resource_box4"]
+script = ExtResource("3_box")
+From = Vector3(3.4, 1.6, 0.4)
+To = Vector3(12.6, 7.4, 1)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box5"]
+script = ExtResource("3_box")
+From = Vector3(4.4, 2, 0.2)
+To = Vector3(11.6, 6.4, 0.5)
+TextureLayer = 23
+Glows = true
+
+[sub_resource type="Resource" id="Resource_box6"]
+script = ExtResource("3_box")
+From = Vector3(6, 2.2, 0)
+To = Vector3(10, 4.6, 0.3)
+TextureLayer = 5
+Glows = true
+
+[sub_resource type="Resource" id="Resource_box7"]
+script = ExtResource("3_box")
+From = Vector3(0, 7, 1)
+To = Vector3(16, 8, 2.5)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box8"]
+script = ExtResource("3_box")
+From = Vector3(4.4, 2, 0)
+To = Vector3(4.9, 6.4, 0.4)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box9"]
+script = ExtResource("3_box")
+From = Vector3(7.75, 2, 0)
+To = Vector3(8.25, 6.4, 0.4)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box10"]
+script = ExtResource("3_box")
+From = Vector3(11.1, 2, 0)
+To = Vector3(11.6, 6.4, 0.4)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box11"]
+script = ExtResource("3_box")
+From = Vector3(0.4, 0, 0)
+To = Vector3(3, 1.8, 1)
+TextureLayer = 109
+
+[sub_resource type="Resource" id="Resource_box12"]
+script = ExtResource("3_box")
+From = Vector3(13, 0, 0.2)
+To = Vector3(15.4, 1.3, 1)
+TextureLayer = 109
 
 [resource]
 script = ExtResource("2_block")
@@ -47,7 +103,8 @@ FaceTextureLayers = Dictionary[int, int]({
 })
 Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
 Shape = 3
-ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3")])
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3"), SubResource("Resource_box4"), SubResource("Resource_box5"), SubResource("Resource_box6"), SubResource("Resource_box7"), SubResource("Resource_box8"), SubResource("Resource_box9"), SubResource("Resource_box10"), SubResource("Resource_box11"), SubResource("Resource_box12")])
+Facing = 1
 ToolKind = 1
 NeedsTool = true
 IsFixture = true
