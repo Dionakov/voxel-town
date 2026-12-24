@@ -12,4 +12,5 @@ Name = "Bread"
 Job = "Baker"
 OutputItemIds = Array[StringName]([&"bread"])
 DefaultGoal = 40
+GoalPerVillager = 4.0
 Order = 70

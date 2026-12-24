@@ -13,4 +13,5 @@ Name = "Sawn planks"
 Job = "Sawyer"
 OutputItemIds = Array[StringName]([&"planks"])
 DefaultGoal = 80
+GoalPerVillager = 4.0
 Order = 41

@@ -54,7 +54,7 @@ public class Town
         Demolition = new Demolition(blocks, items);
         Chests = new Chests(Fixtures, items);
         Minecarts = new Minecarts(Fixtures, rails, items);
-        Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
+        Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items, () => villagers.Count);
         _distantWork = new DistantWork(Production, Chests, Goals, items);
         Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
