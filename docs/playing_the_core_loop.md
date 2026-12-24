@@ -184,7 +184,9 @@ A group has up to 4 people in a small town. A town of 60 or more can get 12 at o
    on. It has a mossy lid and stands on the lowest floor. Right click opens it.
 2. It holds goods, some Toxels, and old plans until you have them all. Each plan is a better recipe for something you make
    already, such as 3 bread from 1 flour instead of 2. Villagers use it by themselves from then on.
-3. There are seven. No stage needs them.
+3. There is also an old map. It leads to the nearest place around with another old chest: away from your town, an arrow in the
+   corner of the screen shows the way. So the first chest you find leads to all the others.
+4. There are seven plans. No stage needs them.
 
 ## What to look at
 
@@ -276,6 +278,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | Recent time of a job | the last 5 minutes count most; a line from 50% on the way or waiting | `villagers/work/TimeUse.cs`, `ui/screens/town/JobCard.cs` |
 | What pioneers bring | 40 bread, 200 planks, furniture for 4 homes, at most what their town can spare | `town/founding/data/` |
 | An old chest | 2 kinds of goods, 100 to 300 Toxels | `exploring/data/` and `exploring/OldChests.cs` |
+| Old maps | They lead up to about 600 blocks away, and the arrow shows from 48 blocks from your chests | `world/generation/TerrainGenerator.cs`, `Main.cs` |
 | Better recipes | 25 to 50% more from the same goods | the recipes with `Improves` in `crafting/data/` |
 | Stage goals | 3, 5, 8, 12, 15, 20, 25, 35, 45, 60, then 100 villagers | `progression/data/` |
 
