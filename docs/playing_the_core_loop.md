@@ -208,37 +208,39 @@ A group has up to 4 people in a small town. A town of 60 or more can get 12 at o
 
 ## How long each stage takes
 
-Measured on 2026-12-23 by a script that played three new worlds from the first tree to the last stage, by the
-game's rules and without debug keys. The three worlds gave nearly the same times.
+Measured on 2026-12-24 by a script that played new worlds from the first tree on, by the game's rules and without debug
+keys: three games without merchants, and two with one merchant from 6 villagers on.
 
 | Stage | Minutes | What takes the time |
 |---|---|---|
 | Settle in | 3 | |
-| Open for trade | 10 to 12 | Wood and stone for the Trade Spot |
-| Camp | 27 or 28 | Making goods to sell for the first three villagers |
-| Village | 44 to 46 | Homes, and 1,000 Toxels per villager |
-| Daily bread | 5 to 9 | Its goals are nearly met when it starts |
-| Smithy | 12 to 17 | The first iron, then a smith |
-| Wheels | 24 to 26 | Villagers and their homes |
-| Comfort | 17 to 21 | Furniture for 8 homes |
-| Crews | 19 to 33 | Homes for 20 villagers |
-| Rails | not measured to the end | |
-| A second town | 54 to 60 | Every building by hand, and 1,000 Toxels per villager |
-| Towns that trade | 5 to 9 | Measured before it asked for 200 blocks of paving |
-| **From the first tree to the end of Crews** | **2 h 40 to 2 h 50** | |
+| Open for trade | 12 or 13 | Wood and stone for the Trade Spot |
+| Camp | 27 to 29 | Making goods to sell for the first three villagers |
+| Village | 37 to 43 | Homes, and 1,000 Toxels per villager |
+| Daily bread | 4 to 16 | Its goals are nearly met when it starts |
+| Smithy | 14 to 32 | The first iron, then a smith |
+| Wheels | 7 to 23 | Villagers and their homes |
+| Comfort | 19 to 33 | Furniture for 8 homes |
+| Crews | 14 to 32, or 5 to 9 with a merchant | Homes for 20 villagers |
+| Rails | 20 to 72 | 10 to 15 once the rails are drawn. In the long games the script did other things first |
+| A second town | 48 to 52, or 33 with a merchant | Its first buildings, and 1,000 Toxels per villager |
+| Towns that trade | 21 to 24 | 200 blocks of paving, and the goods on their way |
+| Sawmill | 25 to 34 | Homes for 45 villagers |
+| A large town | 42 to 103 | Homes for 60 villagers |
+| A hundred people | more than 2 hours, not measured to the end | Homes. One game had 95 people after 7 h 50 |
+| **From the first tree to the end of Crews** | **2 h 35 to 3 h** | |
 
 The script never hesitates, looks around or gets lost, and it walks straight to ore that a player has to find
 first, so expect a person to need clearly longer. It chooses in the menus without opening them. It can't tell whether
 a screen is clear, whether a stage is fun, or what the frame rate is.
 
-The last two were timed in two worlds. The script can't find a way for rails in a grown town, so it skipped that stage
-after 40 minutes. In the second town it builds everything by hand and hires everybody. A player who gives somebody the
-Builder job, places saved designs and moves people over from the first town should be much faster. That wasn't timed.
+- **One merchant earns a lot:** 6,000 to 9,000 Toxels a day from about 20 villagers on. Then money no longer limits
+  growth, but homes do. If that feels too easy, `town/trading/Sales.cs` and the prices of the goods are the places to change.
+- **Rails stay empty when nobody mines.** Miners stop at their stock goals. Let a merchant sell the ore, or raise its goal.
+- **From 60 people on, most have nothing to do** when every stock goal is reached. That is the time to sell more, or to send
+  goods to another town.
 
-With crews from 9 villagers on, the Wheels stage took 12 and 16 minutes in two worlds. In the third it wasn't over after
-26, when that game was cut off: three foremen left a single person for all the wood and the building.
-
-No stage goal or price was changed after these games: no stage was far too slow or too fast.
+No stage goal or price was changed after these games.
 
 ## Numbers that are guesses
 

@@ -266,6 +266,15 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void AWoodcutterWaitsForSeedlings()
+    {
+        _town.Blocks.Set(new Vector3I(10, 1, 10), "oak_seedling");
+        Villager woodcutter = _town.AddWorker("Woodcutter");
+        _town.TickFor(seconds: 1.0);
+        AssertThat(woodcutter.Worker.Status).IsEqual("Waiting for the trees to grow");
+    }
+
+    [TestCase]
     public void SaysWhichIngredientIsMissing()
     {
         BuildWorkshop(new Vector3I(-12, 1, 6), "furnace");

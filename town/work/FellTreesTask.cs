@@ -18,6 +18,7 @@ public partial class FellTreesTask : WorkTask
     private const int MinPlantingDistance = 12;
     private const int MaxPlantingDistance = 32;
     private const int HeightOfATree = 8;
+    private const string WaitingForTrees = "Waiting for the trees to grow";
 
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest)
     {
@@ -29,12 +30,14 @@ public partial class FellTreesTask : WorkTask
     private static ErrandChoice FindPlanting(Worker worker, TownWork work, Vector3I chest)
     {
         if (work.Chests.FindNearest(worker.Walker.Cell, (_, content) => FindSeeds(content.Counts.Keys) != null) is not Vector3I store)
-            return ErrandChoice.None("No tree nearby, and no seeds in the chests");
+            return ErrandChoice.None(HasSeedling(worker, work, chest) ? WaitingForTrees : "No tree nearby, and no seeds in the chests");
         Vector3I? ground = work.FindNearest(worker, chest, type => type.Ground == GroundKind.Soil, block => IsForATree(work, chest, block), MaxPlantingDistance);
         return ground is Vector3I soil
             ? new Errand("Planting a tree", soil + Vector3I.Up, Plant(worker, work, store, soil + Vector3I.Up))
-            : ErrandChoice.None("Waiting for the trees to grow");
+            : ErrandChoice.None(WaitingForTrees);
     }
+
+    private static bool HasSeedling(Worker worker, TownWork work, Vector3I chest) => work.FindNearest(worker, chest, type => type.GrowsIntoTree != null) != null;
 
     private static bool IsForATree(TownWork work, Vector3I chest, Vector3I soil)
     {
