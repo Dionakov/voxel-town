@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The town from above, to find one's way and to place designs. The world goes on meanwhile.</summary>
+/// <summary>The town from above, to find one's way, to place designs and to draw roads. The world goes on meanwhile.</summary>
 public partial class MapScreen : GameScreen
 {
     /// <summary>The camera hangs that far above the player, in blocks. Higher ground than that isn't shown.</summary>
@@ -27,17 +27,20 @@ public partial class MapScreen : GameScreen
     private readonly Label _hint = Widgets.Text();
     private readonly HBoxContainer _designButtons = new();
     private readonly Aim _aim;
+    private readonly RoadPlacer _roads;
     private Camera3D? _previousCamera;
 
     protected override string ToggleAction => "toggle_map";
 
-    public MapScreen(Towns towns, DesignBook designs, DesignPlacer placer, Func<Vector3> getPlayerPosition)
+    public MapScreen(Towns towns, DesignBook designs, DesignPlacer placer, Func<Aim, RoadPlacer> createRoadPlacer, Func<Vector3> getPlayerPosition)
     {
         _towns = towns;
         _designs = designs;
         _placer = placer;
         _getPlayerPosition = getPlayerPosition;
         _aim = new Aim(() => Visible, GetMouseRay, Depth);
+        _roads = createRoadPlacer(_aim);
+        AddChild(_roads);
         Hide();
         SetAnchorsPreset(LayoutPreset.FullRect);
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
@@ -50,6 +53,7 @@ public partial class MapScreen : GameScreen
         AddChild(bar);
         placer.HintChanged += ShowHint;
         placer.Placed += _ => ShowHint(null);
+        _roads.HintChanged += ShowHint;
     }
 
     protected override void OnOpened()
@@ -61,13 +65,26 @@ public partial class MapScreen : GameScreen
         _title.Text = _towns.FindAt(WorldCoords.WorldToBlock(_getPlayerPosition())).Name;
         ShowHint(null);
         _designButtons.Clear();
-        _designButtons.Row([.. _designs.All.Select(design => Widgets.Button(design.Name, () => _placer.Start(design, _aim)))]);
+        _designButtons.Row([Widgets.Button("Draw a road", DrawRoad), .. _designs.All.Select(design => Widgets.Button(design.Name, () => PlaceDesign(design)))]);
     }
 
     protected override void OnClosed()
     {
+        _roads.Stop();
         _placer.Stop();
         _previousCamera?.MakeCurrent();
+    }
+
+    private void DrawRoad()
+    {
+        _placer.Stop();
+        _roads.Start();
+    }
+
+    private void PlaceDesign(BuildingDesign design)
+    {
+        _roads.Stop();
+        _placer.Start(design, _aim);
     }
 
     /// <summary>The same light, without the mist that hides the horizon.</summary>
@@ -82,8 +99,8 @@ public partial class MapScreen : GameScreen
     }
 
     private void ShowHint(string? placing) => _hint.Text = placing ?? (_designs.All.Count == 0
-        ? "Move with the walking keys, zoom with the wheel. Save a building as a design to place it from here."
-        : "Move with the walking keys, zoom with the wheel. Choose a design to place it:");
+        ? "Move with the walking keys, zoom with the wheel. Saved designs show up below."
+        : "Move with the walking keys, zoom with the wheel. Draw a road, or choose a design to place it:");
 
     public override void _GuiInput(InputEvent @event)
     {

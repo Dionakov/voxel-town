@@ -34,7 +34,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     private ErrandChoice FindErrand(Worker worker, TownWork work, ConstructionSite site)
     {
         string name = site.Design.Name;
-        if (!chests.All.Keys.Any(chest => chest.DistanceTo(site.Center) <= TownWork.WorkDistance))
+        if (!site.IsRoad && !chests.All.Keys.Any(chest => chest.DistanceTo(site.Center) <= TownWork.WorkDistance))
             return ErrandChoice.None($"No chest near {name}");
         if (!site.Cells.All(entry => blocks.IsLoaded(entry.Key)))
             return ErrandChoice.None($"{name} is too far away");

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -30,8 +31,17 @@ public class DesignScreens
         towns.ForEach(town =>
         {
             world.AddChild(new SiteGhosts(town.Sites, blocks.GetBlock));
-            town.Sites.Finished += site => say($"{site.Design.Name} is built!");
+            town.Sites.Finished += site => SayFinished(town, site);
         });
+
+        // A road is made of many sites.
+        void SayFinished(Town town, ConstructionSite site)
+        {
+            if (!site.IsRoad || !town.Sites.All.Any(other => other.IsRoad))
+            {
+                say($"{site.Design.Name} is built!");
+            }
+        }
 
         // Where the player stands, or behind the wall they look at.
         Building? FindBuilding() =>
