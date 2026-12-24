@@ -76,6 +76,19 @@ public class BuildingBlocksTest
         AssertThat(FindConnected().Max(cell => cell.X)).IsEqual(20);
     }
 
+    [TestCase]
+    public void ABlockOfThePorchLeadsToTheHome()
+    {
+        Vector3I porch = new(2, 4, -3);
+        _blocks.Fill(porch, porch + 2 * Vector3I.Back, "planks");
+        _blocks.Set(new Vector3I(12, 1, 2), "planks");
+        AssertThat(FindBuildingOf(porch) == FindHome().Position).IsTrue();
+        AssertThat(FindBuildingOf(Vector3I.Zero) == FindHome().Position).IsTrue();
+        AssertThat(FindBuildingOf(new Vector3I(12, 1, 2)) == null).IsTrue();
+    }
+
+    private Vector3I? FindBuildingOf(Vector3I block) => new BuildingBlocks(_blocks).FindBuildingOf(block, _inspector.ListIn(BuildingBlocks.GetRange(block)))?.Position;
+
     private IReadOnlySet<Vector3I> FindConnected() =>
         new BuildingBlocks(_blocks).FindConnected(FindHome(), _inspector.ListIn(BuildingBlocks.GetRange(FindHome())));
 
