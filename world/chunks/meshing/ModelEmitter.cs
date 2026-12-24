@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 namespace VoxelTown;
@@ -7,9 +8,9 @@ public static class ModelEmitter
 {
     private const int FullLightAo = 3;
 
-    public static void AddModel(this SurfaceEmitter surface, Vector3I local, BlockId blockId, int turns)
+    public static void AddModel(this SurfaceEmitter surface, Vector3I local, IEnumerable<ModelVertex> vertices)
     {
-        foreach (ModelVertex vertex in BlockRegistry.GetModel(blockId, turns))
+        foreach (ModelVertex vertex in vertices)
         {
             surface.AddVertex(local + vertex.Position, vertex.Normal, vertex.Uv, new Vector2(vertex.TextureLayer, FullLightAo));
         }
