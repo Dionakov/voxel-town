@@ -13,6 +13,7 @@ Name = "Red rock"
 IsSolid = true
 IsOpaque = true
 Hardness = 3.0
+IsRock = true
 FaceTextureLayers = Dictionary[int, int]({
 0: 44,
 1: 44,

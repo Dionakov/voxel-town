@@ -189,6 +189,57 @@ public class RoadPlannerTest
         AssertThat(road.Any(cell => cell == new Vector3I(12, 0, 0))).IsFalse();
     }
 
+    [TestCase]
+    public void ATunnelGoesThroughAHillThatIsTooSteep()
+    {
+        PutHill(height: 6);
+        IReadOnlyList<ConstructionSite> road = Plan(Start, End)!;
+        List<Vector3I> dug = ListBlocks(road, "air");
+        AssertThat(ListPaved(road).All(cell => cell.Y == 0)).IsTrue();
+        AssertThat(dug).Contains(new Vector3I(12, 1, 0), new Vector3I(12, 2, 0));
+        AssertThat(dug.All(cell => cell.Y is 1 or 2)).IsTrue();
+        AssertThat(dug.Count).IsEqual(2 * 2 * 6);
+    }
+
+    [TestCase]
+    public void ARoadGoesAroundAHillWhenThatIsShort()
+    {
+        _blocks.FillNaturally(new Vector3I(10, 1, -3), new Vector3I(15, 6, 3), "stone");
+        AssertThat(ListBlocks(Plan(Start, End)!, "air").Count).IsEqual(0);
+    }
+
+    [TestCase]
+    public void NoTunnelGoesThroughWhatPeopleBuiltOrOre()
+    {
+        foreach (string block in new[] { "stone_bricks", "node_iron_pure" })
+        {
+            PutHill(height: 6);
+            _blocks.FillNaturally(new Vector3I(12, 1, -10), new Vector3I(12, 6, 10), block);
+            AssertThat(Plan(Start, End) == null).IsTrue();
+        }
+        PutHill(height: 6);
+        _blocks.Fill(new Vector3I(12, 1, -10), new Vector3I(12, 6, 10), "stone");
+        AssertThat(Plan(Start, End) == null).IsTrue();
+    }
+
+    [TestCase]
+    public void NoTunnelLetsWaterIn()
+    {
+        PutHill(height: 6);
+        _blocks.FillNaturally(new Vector3I(12, 1, -10), new Vector3I(12, 3, 10), "water");
+        AssertThat(Plan(Start, End) == null).IsTrue();
+    }
+
+    [TestCase]
+    public void ARoadIsCutIntoTheEdgeOfAStep()
+    {
+        _blocks.FillNaturally(new Vector3I(10, 1, -10), new Vector3I(45, 2, 10), "stone");
+        IReadOnlyList<ConstructionSite> road = Plan(Start, End + 2 * Vector3I.Up)!;
+        List<Vector3I> dug = ListBlocks(road, "air");
+        AssertThat(dug.Count).IsGreater(0);
+        AssertThat(ListPaved(road).Any(dug.Contains)).IsFalse();
+    }
+
     private List<Vector3I> ListRails(Vector3I from, Vector3I to) =>
         new RoadPlanner(RoadKind.Railway, _blocks, WalkGrid.Over(_blocks)).Plan(from, to, [])!
             .SelectMany(site => site.Cells)
@@ -197,6 +248,9 @@ public class RoadPlannerTest
             .ToList();
 
     private IReadOnlyList<ConstructionSite>? Plan(Vector3I from, Vector3I to, params ConstructionSite[] sites) => _planner.Plan(from, to, sites);
+
+    /// <summary>6 blocks wide, from side to side.</summary>
+    private void PutHill(int height) => _blocks.FillNaturally(new Vector3I(10, 1, -10), new Vector3I(15, height, 10), "stone");
 
     /// <summary>6 blocks wide.</summary>
     private void FillRiver() => _blocks.FillNaturally(new Vector3I(10, -1, -10), new Vector3I(15, 0, 10), "water");
