@@ -21,7 +21,14 @@ public class SampleTown
 
     private static readonly Dictionary<string, int> Stock = new()
     {
-        ["log"] = 34, ["birch_log"] = 12, ["planks"] = 18, ["apple"] = 26, ["limestone"] = 40, ["wheat"] = 9, ["flour"] = 3, ["bread"] = 7,
+        ["log"] = 34,
+        ["birch_log"] = 12,
+        ["planks"] = 18,
+        ["apple"] = 26,
+        ["limestone"] = 40,
+        ["wheat"] = 9,
+        ["flour"] = 3,
+        ["bread"] = 7,
     };
 
     private static readonly (string ItemId, int Made, int Used)[] LastDay =
@@ -31,8 +38,18 @@ public class SampleTown
 
     private static readonly Dictionary<string, int> Bag = new()
     {
-        ["stone_axe"] = 1, ["stone_pickaxe"] = 1, ["log"] = 24, ["planks"] = 160, ["apple"] = 6, ["fiber"] = 14, ["wheat_seeds"] = 11,
-        ["stone"] = 100, ["door"] = 2, ["iron_ore"] = 37, ["coal"] = 12, ["dirt"] = 64,
+        ["stone_axe"] = 1,
+        ["stone_pickaxe"] = 1,
+        ["log"] = 24,
+        ["planks"] = 160,
+        ["apple"] = 6,
+        ["fiber"] = 14,
+        ["wheat_seeds"] = 11,
+        ["stone"] = 100,
+        ["door"] = 2,
+        ["iron_ore"] = 37,
+        ["coal"] = 12,
+        ["dirt"] = 64,
     };
 
     public ItemCatalog Items { get; } = ItemCatalog.Load();

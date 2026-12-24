@@ -43,7 +43,7 @@ public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
         HintChanged?.Invoke(null);
     }
 
-    public override void _PhysicsProcess(double _delta)
+    public override void _PhysicsProcess(double delta)
     {
         if (_kind == null || !aim.CanAct())
             return;

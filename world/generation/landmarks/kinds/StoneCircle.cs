@@ -23,7 +23,7 @@ public partial class StoneCircle : Landmark
         for (int stoneIndex = 0; stoneIndex < StoneCount + 1; stoneIndex++)
         {
             double angle = stoneIndex * Math.Tau / StoneCount;
-            Vector3I foot = new Vector3I(Rounding.RoundToInt(Mathf.Cos(angle) * Radius), 0, Rounding.RoundToInt(Mathf.Sin(angle) * Radius));
+            Vector3I foot = new(Rounding.RoundToInt(Mathf.Cos(angle) * Radius), 0, Rounding.RoundToInt(Mathf.Sin(angle) * Radius));
             bool isStanding = rng.NextFraction() < 0.8;
             int height = isStanding ? 4 : rng.NextInt(1, 2);
             plan.PutSupport(foot, Stone.Id, shape);
@@ -48,7 +48,7 @@ public partial class StoneCircle : Landmark
         int steps = Mathf.Max(Mathf.Abs(to.X - from.X), Mathf.Abs(to.Z - from.Z));
         for (int step = 0; step < steps + 1; step++)
         {
-            Vector3 offset = ((Vector3)from).Lerp((Vector3)to, (float)(step / (double)steps));
+            Vector3 offset = ((Vector3)from).Lerp(to, (float)(step / (double)steps));
             plan.Put((Vector3I)offset.RoundHalfAwayFromZero(), Stone.Id);
         }
     }

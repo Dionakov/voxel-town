@@ -14,7 +14,7 @@ public partial class GiantBones : Landmark
     public const double RibRadius = 5.0;
     public const double LostRibChance = 0.2;
 
-    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape _shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         bool isAlongX = rng.NextFraction() < 0.5f;
         for (int along = -HalfLength; along < HalfLength + 1; along++)
@@ -26,7 +26,7 @@ public partial class GiantBones : Landmark
             if (Mathf.PosMod(along, RibSpacing) != 0)
                 continue;
             PutBone(plan, new Vector3I(along, spineY + 1, 0), isAlongX);
-            foreach (int side in new int[] { -1, 1 })
+            foreach (int side in new[] { -1, 1 })
             {
                 if (rng.NextFraction() > LostRibChance)
                 {

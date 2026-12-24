@@ -51,7 +51,7 @@ public partial class StepPyramid : Landmark
         plan.PutBox(new Vector3I(0, 0, -halfBase), new Vector3I(0, 2, halfBase), BlockId.Air);
         plan.Put(Vector3I.Zero, Walls.Id);
         plan.Put(Vector3I.Up, Crystal.Id);
-        foreach (Vector2I corner in new Vector2I[] { new Vector2I(-1, -1), new Vector2I(1, -1), new Vector2I(-1, 1), new Vector2I(1, 1) })
+        foreach (Vector2I corner in new Vector2I[] { new(-1, -1), new(1, -1), new(-1, 1), new(1, 1) })
         {
             plan.Put(new Vector3I(corner.X * RoomHalf, RoomHeight - 1, corner.Y * RoomHalf), Crystal.Id);
         }

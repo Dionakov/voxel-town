@@ -21,7 +21,7 @@ public partial class Hotbar : Control
         for (int i = 0; i < Inventory.HotbarSize; i++)
         {
             ItemSlot itemSlot = ItemSlotScene.Instantiate<ItemSlot>();
-            itemSlot.MouseFilter = Control.MouseFilterEnum.Ignore;
+            itemSlot.MouseFilter = MouseFilterEnum.Ignore;
             GetNode<HBoxContainer>("SlotContainer").AddChild(itemSlot);
             _slots[i] = itemSlot;
         }
@@ -56,8 +56,8 @@ public partial class Hotbar : Control
 
     private void OnInventorySelectedSlotChanged(int old, int @new)
     {
-        Debug.Assert(old >= 0 && old < Inventory.HotbarSize);
-        Debug.Assert(@new >= 0 && @new < Inventory.HotbarSize);
+        Debug.Assert(old is >= 0 and < Inventory.HotbarSize);
+        Debug.Assert(@new is >= 0 and < Inventory.HotbarSize);
         _slots[old].SetSelected(false);
         _slots[@new].SetSelected(true);
         ItemStack? selectedItem = _inventory?.GetSelected();
@@ -103,7 +103,7 @@ public partial class Hotbar : Control
         slot.ShowStack(_inventory?.GetSlot(index));
     }
 
-    private void OnInventoryItemsAdded(int index, int _count)
+    private void OnInventoryItemsAdded(int index, int count)
     {
         Debug.Assert(index >= 0);
         if (index >= Inventory.HotbarSize)

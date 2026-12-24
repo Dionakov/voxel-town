@@ -174,7 +174,7 @@ public class BuildWorkTest
             _town.Town.Sites.Add(part);
         }
         _town.Give("paving", 200);
-        Villager builder = _town.AddWorker(Jobs.Builder);
+        _town.AddWorker(Jobs.Builder);
         _town.AddWorker(Jobs.Builder);
         _town.TickUntil(IsBuilt, maxSeconds: 3000.0);
         AssertThat(IsBuilt()).IsTrue();

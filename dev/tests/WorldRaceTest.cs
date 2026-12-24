@@ -76,7 +76,7 @@ public partial class WorldRaceTest : Node
     private async Task WaitForNeighborsOfPlayerChunk()
     {
         Vector3I chunkPosition = WorldCoords.WorldToChunk(_player.GlobalPosition);
-        foreach (Vector3I offset in new Vector3I[] { new Vector3I(-1, 0, 0), new Vector3I(0, 0, -1), new Vector3I(-1, 0, -1) })
+        foreach (Vector3I offset in new Vector3I[] { new(-1, 0, 0), new(0, 0, -1), new(-1, 0, -1) })
         {
             while (_world.GetChunkEntry(chunkPosition + offset)?.Data == null)
             {
@@ -91,7 +91,7 @@ public partial class WorldRaceTest : Node
         // Local (0, 5, 0): touches the -X, -Z and -X-Z neighbors.
         Vector3I blockPosition = chunkPosition * ChunkData.ChunkSize + new Vector3I(0, 5, 0);
         _world.SetBlock(blockPosition, BlockId.Dirt);
-        foreach (Vector3I offset in new Vector3I[] { new Vector3I(-1, 0, 0), new Vector3I(0, 0, -1), new Vector3I(-1, 0, -1) })
+        foreach (Vector3I offset in new Vector3I[] { new(-1, 0, 0), new(0, 0, -1), new(-1, 0, -1) })
         {
             ChunkEntry? neighbor = _world.GetChunkEntry(chunkPosition + offset);
             if (neighbor == null || !neighbor.HasData())
@@ -121,14 +121,14 @@ public partial class WorldRaceTest : Node
                 nodesPerPosition[position] = nodesPerPosition.GetValueOrDefault(position, 0) + 1;
             }
         }
-        int duplicates = nodesPerPosition.Values.Where(count => count > 1).Count();
+        int duplicates = nodesPerPosition.Values.Count(count => count > 1);
         Check($"no chunk drawn twice after leaving and coming back ({nodesPerPosition.Count} positions shown)", duplicates == 0);
 
         int staleNodes = 0;
         foreach (Vector3I chunkPosition in nodesPerPosition.Keys)
         {
             ChunkEntry? entry = _world.GetChunkEntry(chunkPosition);
-            if (entry == null || entry.Node == null || entry.Node.Position != (Vector3)(chunkPosition * ChunkData.ChunkSize))
+            if (entry == null || entry.Node == null || entry.Node.Position != chunkPosition * ChunkData.ChunkSize)
             {
                 staleNodes += 1;
             }
@@ -142,7 +142,7 @@ public partial class WorldRaceTest : Node
         Vector3I here = WorldCoords.WorldToChunk(_player.GlobalPosition);
         await WaitForData(here, [Vector3I.Zero]);
         // Local (15, 6, 15): touches the +X, +Z and +X+Z neighbors.
-        Vector3I localPosition = new Vector3I(15, 6, 15);
+        Vector3I localPosition = new(15, 6, 15);
         Vector3I blockPosition = here * ChunkData.ChunkSize + localPosition;
         _world.SetBlock(blockPosition, BlockId.Dirt);
 
@@ -170,7 +170,7 @@ public partial class WorldRaceTest : Node
     private async Task TestBorderEditNextToGeneratingChunk()
     {
         // Move the player too: left behind in unloaded chunks, they'd fall and pull the focus back.
-        Vector2I farColumn = new Vector2I(Rounding.RoundToInt(_player.GlobalPosition.X) + 200 * ChunkData.ChunkSize, Rounding.RoundToInt(_player.GlobalPosition.Z));
+        Vector2I farColumn = new(Rounding.RoundToInt(_player.GlobalPosition.X) + 200 * ChunkData.ChunkSize, Rounding.RoundToInt(_player.GlobalPosition.Z));
         Vector3I spawn = _world.GetSpawnPosition(farColumn);
         _player.Respawn(spawn);
         Vector3I farAway = WorldCoords.BlockToChunk(spawn);
@@ -188,7 +188,7 @@ public partial class WorldRaceTest : Node
                     if (generating == null || generating.HasData())
                         continue;
                     // The block of the loaded chunk on the face touching the generating one.
-                    Vector3I localPosition = new Vector3I(8, 8, 8);
+                    Vector3I localPosition = new(8, 8, 8);
                     for (int axis = 0; axis < 3; axis++)
                     {
                         if (offset[axis] != 0)

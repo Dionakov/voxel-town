@@ -37,10 +37,7 @@ public partial class DebugUi : CanvasLayer
 
     public override void _Ready()
     {
-        if (World != null)
-        {
-            World.JobStats += OnWorldJobStats;
-        }
+        World?.JobStats += OnWorldJobStats;
         UpdateText();
     }
 
@@ -80,7 +77,7 @@ public partial class DebugUi : CanvasLayer
         }
     }
 
-    public override void _PhysicsProcess(double _delta)
+    public override void _PhysicsProcess(double delta)
     {
         if (Player != null)
         {
@@ -131,7 +128,7 @@ public partial class DebugUi : CanvasLayer
 
     private string DescribeSelectedItem()
     {
-        ItemStack? selectedStack = Player?.Inventory?.GetSelected();
+        ItemStack? selectedStack = Player?.Inventory.GetSelected();
         if (selectedStack == null)
             return "Empty";
         return $"{selectedStack.Item.DisplayName} x{selectedStack.Count}";
@@ -159,12 +156,12 @@ public partial class DebugUi : CanvasLayer
         }
     }
 
-    private void OnPlayerBiomeChanged(BiomeDefinition _old, BiomeDefinition @new)
+    private void OnPlayerBiomeChanged(BiomeDefinition _, BiomeDefinition @new)
     {
         _playerBiome = @new.Name;
     }
 
-    private void OnDayChanged(int _old, int @new)
+    private void OnDayChanged(int _, int @new)
     {
         _day = @new;
     }

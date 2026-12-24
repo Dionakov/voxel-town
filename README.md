@@ -64,7 +64,9 @@ Unit and snapshot tests use [gdUnit4Net](https://github.com/MikeSchulze/gdUnit4N
 make test                        # every test (headless)
 make test TESTS=InventoryTest    # one class or test
 make snapshots                   # re-record terrain and mesh snapshot baselines
-make hooks                       # run the tests before every commit
+make check                       # the style rules of .editorconfig
+make format                      # fix the style where it can be done automatically
+make hooks                       # before every commit: the style, and the tests next to the changed files
 ```
 
 `dev/run_tests.sh` looks for Godot in `/Applications`. Set `GODOT_BIN` if yours is installed somewhere else.

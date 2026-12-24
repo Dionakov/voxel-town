@@ -6,7 +6,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class OldRoadPlacerTest
+public class OldRoadPlacerTest
 {
     public const int Reach = 7;
     public const int Length = 200;

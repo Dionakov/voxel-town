@@ -15,7 +15,7 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
 
     public static IReadOnlyList<BuildingType> LoadTypes() => DataFolder.Load<BuildingType>(DataDir);
 
-    public void OnBlockChanged(Vector3I _position) => _reports.Clear();
+    public void OnBlockChanged(Vector3I position) => _reports.Clear();
 
     /// <summary>The type of building that this block makes. Null if it makes none.</summary>
     public BuildingType? FindType(StringName blockKey) => types.FirstOrDefault(type => type.SpecialBlock == blockKey);

@@ -13,7 +13,7 @@ public partial class Ball : RigidBody3D
     [Export]
     public double Speed { get; set; } = 3.0;
 
-    public override void _PhysicsProcess(double _delta)
+    public override void _PhysicsProcess(double delta)
     {
         // The Water node owns the wave clock and the CPU copy of the wave math.
         ApplyPlayerInput();

@@ -52,7 +52,7 @@ public partial class Sinkhole : Landmark
                     int vineLength = rng.NextInt(2, 7);
                     for (int y = 0; y < vineLength; y++)
                     {
-                        Vector3I hanging = new Vector3I(x, ground - 1 - y, z);
+                        Vector3I hanging = new(x, ground - 1 - y, z);
                         if (plan.Blocks[plan.Origin + hanging] == BlockId.Air)
                         {
                             plan.Put(hanging, Vines.Id);

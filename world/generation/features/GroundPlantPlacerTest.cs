@@ -7,7 +7,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class GroundPlantPlacerTest
+public class GroundPlantPlacerTest
 {
     [TestCase]
     public void EachPlantTakesItsShareOfTheRoll()

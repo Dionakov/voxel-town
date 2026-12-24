@@ -9,7 +9,7 @@ public static class BlockMesher
 {
     public static readonly ShaderMaterial Material = GD.Load<ShaderMaterial>("res://world/chunks/chunk_material.tres");
     public const int FullLightAo = 3;
-    public static readonly Vector3 CenterOffset = new Vector3(0.5f, 0.5f, 0.5f);
+    public static readonly Vector3 CenterOffset = new(0.5f, 0.5f, 0.5f);
 
     /// <summary>
     /// Same vertex layout as in a chunk (UV2 = texture layer, AO level), so the chunk material draws it

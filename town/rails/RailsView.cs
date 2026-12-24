@@ -58,7 +58,7 @@ public partial class RailsView : Node3D
     private List<Vector3I> ListEnds(Vector3I position)
     {
         List<Vector3I> links = _rails.ListLinks(position).DefaultIfEmpty(position + Vector3I.Back).ToList();
-        return links is [Vector3I only] ? [only, (2 * position - only) with { Y = position.Y }] : links;
+        return links.Count == 1 ? [links[0], (2 * position - links[0]) with { Y = position.Y }] : links;
     }
 
     /// <param name="end">Where the half-track ends, relative to the middle of the track.</param>

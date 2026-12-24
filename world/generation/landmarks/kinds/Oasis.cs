@@ -16,7 +16,7 @@ public partial class Oasis : Landmark
     [Export]
     public int PalmCount { get; set; } = 5;
 
-    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape _shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         for (int z = -Reach; z < Reach + 1; z++)
         {
@@ -55,7 +55,7 @@ public partial class Oasis : Landmark
         }
         Vector3I top = foot + new Vector3I(0, height, 0);
         plan.Put(top, PalmLeaves.Id);
-        foreach (Vector3I direction in new Vector3I[] { Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
+        foreach (Vector3I direction in new[] { Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
         {
             plan.Put(top + direction, PalmLeaves.Id);
             plan.Put(top + direction * 2, PalmLeaves.Id);

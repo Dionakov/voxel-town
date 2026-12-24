@@ -8,7 +8,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class ForagePlacerTest
+public class ForagePlacerTest
 {
     [TestCase]
     public void TwoChunksAgreeOnTheColumnsTheyShare()
@@ -20,7 +20,7 @@ public partial class ForagePlacerTest
         AssertThat(west).IsNotEmpty();
         foreach (int z in ChunkData.CoordsWithPadding)
         {
-            foreach (int xInEast in new int[] { -1, 0 })
+            foreach (int xInEast in new[] { -1, 0 })
             {
                 bool inWest = west.ContainsKey(ColumnGround.ToIndex(ChunkData.ChunkSize + xInEast, z));
                 bool inEast = east.ContainsKey(ColumnGround.ToIndex(xInEast, z));

@@ -6,7 +6,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class VillagerSkinsTest
+public class VillagerSkinsTest
 {
     private readonly VillagerSkins _skins = VillagerSkins.Load();
 

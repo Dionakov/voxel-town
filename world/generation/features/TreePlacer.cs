@@ -78,7 +78,7 @@ public class TreePlacer
         BiomeDefinition biome = _shape.GetBiome(column.X, column.Y);
         if (roll >= biome.TreeDensity)
             return null;
-        Vector3I @base = new Vector3I(column.X, _shape.GetSurfaceHeight(column.X, column.Y), column.Y);
+        Vector3I @base = new(column.X, _shape.GetSurfaceHeight(column.X, column.Y), column.Y);
         if (@base.Y <= Terrain.WaterLevel || !biome.AllowsTreeAt(@base.Y))
             return null;
         TreeSpecies species = biome.TreeSpecies[(int)(speciesRoll % biome.TreeSpecies.Length)];
@@ -132,7 +132,7 @@ public class TreePlacer
     /// <summary>top: just above the trunk. The shapes are described in TreeSpecies.Canopy.</summary>
     private static void DrawCanopy(ChunkCanvas canvas, Vector3I top, TreeSpecies species, int trunkHeight)
     {
-        BlockId leavesId = species.LeavesBlock.Id;
+        BlockId leavesId = species.LeavesBlock!.Id;
         switch (species.Canopy)
         {
             case CanopyShape.Round:
@@ -198,7 +198,7 @@ public class TreePlacer
             {
                 for (int x = -size; x < size + 1; x++)
                 {
-                    Vector3 fromCenter = new Vector3(x, (float)(y * BoulderFlattening + BoulderSink), z);
+                    Vector3 fromCenter = new(x, (float)(y * BoulderFlattening + BoulderSink), z);
                     if (fromCenter.Length() < radius)
                     {
                         canvas.PutOverAir(localBase + new Vector3I(x, y, z), blockId);

@@ -5,7 +5,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class TerrainGeneratorTest
+public class TerrainGeneratorTest
 {
     public const int BedHeight = Terrain.WaterLevel - 3;
     public const int ChunkStartY = Terrain.WaterLevel - 8;

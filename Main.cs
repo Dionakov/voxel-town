@@ -1,6 +1,4 @@
-using System;
 using System.Threading.Tasks;
-using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -175,7 +173,7 @@ public partial class Main : Node3D
         World.BlockChanged += _towns.OnBlockChanged;
         _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _towns.CountFor);
         _towns.ForEach(town => town.Goals.IsRecipeUnlocked = _progression.IsUnlocked);
-        _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around), World);
+        _oldMap = new OldMap(World.TerrainGenerator.ListRuins, World);
     }
 
     /// <summary>
@@ -263,7 +261,7 @@ public partial class Main : Node3D
     /// Lifts the player out if they start inside a solid block. This normally means that one of their changes to the
     /// world was lost, so it logs a warning.
     /// </summary>
-    private void OnFirstAreaReady(World _world)
+    private void OnFirstAreaReady(World world)
     {
         Vector3I feet = WorldCoords.WorldToBlock(Player.Position);
         if (!World.IsSolid(feet) && !World.IsSolid(feet + Vector3I.Up))
@@ -276,7 +274,7 @@ public partial class Main : Node3D
         Player.Respawn(new Vector3(Player.Position.X, feet.Y, Player.Position.Z));
     }
 
-    public override void _Process(double _delta)
+    public override void _Process(double delta)
     {
         Camera3D? camera = GetViewport().GetCamera3D();
         if (camera != null)
@@ -295,7 +293,7 @@ public partial class Main : Node3D
         }
     }
 
-    private void OnPlayerChunkPositionChanged(Vector3I _old, Vector3I @new)
+    private void OnPlayerChunkPositionChanged(Vector3I _, Vector3I @new)
     {
         if (@new.Y < RespawnBelowChunkY)
         {
@@ -316,7 +314,7 @@ public partial class Main : Node3D
         if (WorldEnvironment == null)
             return;
         double viewDistance = (World.LoadRadius + 1) * ChunkData.ChunkSize;
-        Godot.Environment environment = WorldEnvironment.Environment;
+        Environment environment = WorldEnvironment.Environment;
         environment.FogDepthEnd = (float)(viewDistance * 0.95);
         environment.FogDepthBegin = environment.FogDepthEnd * 0.8f;
         Player.Camera.Far = (float)viewDistance;

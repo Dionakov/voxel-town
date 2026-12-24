@@ -18,7 +18,7 @@ public static class SnapshotBaseline
         if (OS.GetEnvironment("UPDATE_SNAPSHOTS") == "1")
         {
             FileAccess file = FileAccess.Open(path, FileAccess.ModeFlags.Write);
-            file.StoreString(Json.Stringify(hashes, "\t", true) + "\n");
+            file.StoreString(Json.Stringify(hashes, "\t") + "\n");
             GD.Print($"Snapshot baseline recorded: {path} ({hashes.Count} cases)");
             return [];
         }

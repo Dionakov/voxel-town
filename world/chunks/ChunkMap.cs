@@ -154,7 +154,7 @@ public class ChunkMap
     /// </summary>
     private BlockId GetBlockFilling(Vector3I emptyPosition)
     {
-        foreach (Vector3I direction in new Vector3I[] { Vector3I.Up, Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
+        foreach (Vector3I direction in new[] { Vector3I.Up, Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
         {
             if (GetBlock(emptyPosition + direction) == BlockId.Water)
                 return BlockId.Water;
@@ -208,7 +208,7 @@ public class ChunkMap
             {
                 foreach (int offsetZ in offsetsPerAxis[2])
                 {
-                    Vector3I offset = new Vector3I(offsetX, offsetY, offsetZ);
+                    Vector3I offset = new(offsetX, offsetY, offsetZ);
                     if (offset != Vector3I.Zero)
                     {
                         offsets.Add(offset);

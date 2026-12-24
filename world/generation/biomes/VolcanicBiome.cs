@@ -24,6 +24,6 @@ public partial class VolcanicBiome : BiomeDefinition
         _magmaColumnTemplates = BuildColumnTemplatesWith(MagmaBlock.Id, MagmaBlock.Id);
     }
 
-    protected override IReadOnlyList<BlockId[]> GetColumnTemplates(int _surfaceHeight, int blockX, int blockZ) =>
+    protected override IReadOnlyList<BlockId[]> GetColumnTemplates(int surfaceHeight, int blockX, int blockZ) =>
         Mathf.Abs((double)CrackNoise.GetNoise2D(blockX, blockZ)) < CrackWidth ? _magmaColumnTemplates : ColumnTemplates;
 }

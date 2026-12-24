@@ -13,12 +13,12 @@ public static class IconBaker
 {
     public const int IconSize = 128;
     /// <summary>Classic 3/4 view: top, front (+Z) and right (+X) faces visible.</summary>
-    public static readonly Vector3 CameraRotationDegrees = new Vector3(-30.0f, 45.0f, 0.0f);
+    public static readonly Vector3 CameraRotationDegrees = new(-30.0f, 45.0f, 0.0f);
     public const double CameraDistance = 3.0;
     /// <summary>Vertical extent of a unit cube seen from CameraRotationDegrees (~1.57), plus a margin.</summary>
     public const double CameraSize = 1.7;
 
-    public async static Task BakeBlockIcons(Node parent, ItemCatalog items)
+    public static async Task BakeBlockIcons(Node parent, ItemCatalog items)
     {
         Environment environment = CreateEnvironment();
         Dictionary<ItemDefinition, SubViewport> viewports = [];

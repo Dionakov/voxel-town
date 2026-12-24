@@ -1,11 +1,36 @@
 #!/bin/bash
-# Blocks the commit when a test fails.
-# Enable once per clone:  git config core.hooksPath dev/git-hooks
+# Blocks the commit when a style rule is broken, or when a test next to a changed file fails.
+# GitHub runs every test on the pull request.
+# Enable once per clone:  make hooks
 # Skip once:              git commit --no-verify
-# Tests run against the working tree, not only the staged changes.
+# Both checks look at the working tree, not only the staged changes.
 
-echo "pre-commit: running tests..."
-if ! "$(git rev-parse --show-toplevel)/dev/run_tests.sh"; then
-	echo "pre-commit: commit aborted. Bypass with --no-verify." >&2
+root="$(git rev-parse --show-toplevel)"
+cd "$root" || exit 1
+
+changed="$(git diff --cached --name-only --no-renames -- '*.cs' '*.tres' '*.tscn' '*.csproj' .editorconfig)"
+if [ -z "$changed" ]; then
+	echo "pre-commit: no code changed, nothing to check."
+	exit 0
+fi
+
+echo "pre-commit: checking the style..."
+if ! make --no-print-directory check; then
+	echo "pre-commit: commit aborted. \"make format\" fixes many of these. Bypass with --no-verify." >&2
 	exit 1
 fi
+
+# The tests are in the folder of the code they test. The files of a data/ folder belong to the folder above it.
+tests="$(echo "$changed" | while read -r file; do
+	folder="$(dirname "$file")"
+	find "${folder%/data}" -maxdepth 1 -name '*Test.cs' -exec basename {} .cs \; 2>/dev/null
+done | sort -u)"
+if [ -n "$tests" ]; then
+	echo "pre-commit: running the tests next to the changed files:" $tests
+	# The style check has just built the game.
+	if ! NO_BUILD=1 dev/run_tests.sh $tests; then
+		echo "pre-commit: commit aborted. Bypass with --no-verify." >&2
+		exit 1
+	fi
+fi
+echo "pre-commit: fine. \"make test\" runs every test."

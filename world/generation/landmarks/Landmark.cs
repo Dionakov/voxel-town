@@ -38,7 +38,7 @@ public abstract partial class Landmark : Resource
     public virtual bool StandsInWater() => false;
 
     /// <summary>Returns a better center near the chosen column, for landmarks that need a special place.</summary>
-    public virtual Vector2I FindCenter(Vector2I column, TerrainShape _shape) => column;
+    public virtual Vector2I FindCenter(Vector2I column, TerrainShape shape) => column;
 
     public virtual bool Fits(Vector2I column, TerrainShape shape)
     {

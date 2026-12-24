@@ -12,7 +12,7 @@ namespace VoxelTown;
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
-public partial class ChunkMesherSnapshotTest
+public class ChunkMesherSnapshotTest
 {
     public const string BaselinePath = "res://world/chunks/meshing/chunk_mesher_snapshot.json";
     public const int Seed = 3293283;
@@ -21,7 +21,7 @@ public partial class ChunkMesherSnapshotTest
     public void MeshesMatchTheBaseline()
     {
         Dictionary<string, ChunkData> cases = BuildCases();
-        Godot.Collections.Dictionary hashes = new();
+        Godot.Collections.Dictionary hashes = [];
         foreach (string caseName in cases.Keys)
         {
             hashes[caseName] = HashSurfaces(Mesh(cases[caseName], CasePosition(caseName)));
@@ -87,10 +87,10 @@ public partial class ChunkMesherSnapshotTest
             bytes.AddRange(GD.VarToBytes(arrays.Count));
             if (arrays.Count == 0)
                 continue;
-            bytes.AddRange(MemoryMarshal.AsBytes<Vector3>((Vector3[])arrays[(int)Godot.Mesh.ArrayType.Vertex]));
-            bytes.AddRange(MemoryMarshal.AsBytes<Vector3>((Vector3[])arrays[(int)Godot.Mesh.ArrayType.Normal]));
-            bytes.AddRange(MemoryMarshal.AsBytes<Vector2>((Vector2[])arrays[(int)Godot.Mesh.ArrayType.TexUV]));
-            bytes.AddRange(MemoryMarshal.AsBytes<Vector2>((Vector2[])arrays[(int)Godot.Mesh.ArrayType.TexUV2]));
+            bytes.AddRange(MemoryMarshal.AsBytes((Vector3[])arrays[(int)Godot.Mesh.ArrayType.Vertex]));
+            bytes.AddRange(MemoryMarshal.AsBytes((Vector3[])arrays[(int)Godot.Mesh.ArrayType.Normal]));
+            bytes.AddRange(MemoryMarshal.AsBytes((Vector2[])arrays[(int)Godot.Mesh.ArrayType.TexUV]));
+            bytes.AddRange(MemoryMarshal.AsBytes((Vector2[])arrays[(int)Godot.Mesh.ArrayType.TexUV2]));
         }
         HashingContext context = new();
         context.Start(HashingContext.HashType.Sha256);

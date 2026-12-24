@@ -17,7 +17,7 @@ public class SettingsApplier
     /// The settings that the game has now. Only settings that differ from them are applied. A playtest can thus turn
     /// V-Sync off without this class turning it on again.
     /// </summary>
-    private GameSettings _applied = new();
+    private GameSettings _applied;
 
     /// <summary>Applies the settings for the first time. Create it before the world starts.</summary>
     /// <param name="viewDistanceChanged">Called when the player changes the view distance, but not for the value that the game starts with.</param>
@@ -27,6 +27,7 @@ public class SettingsApplier
         _camera = camera;
         _window = window;
         _viewDistanceChanged = viewDistanceChanged;
+        _applied = new GameSettings();
         SceneViewDistance = world.LoadRadius;
         world.LoadRadius = store.Current.ViewDistance ?? SceneViewDistance;
         Apply(store.Current with { ViewDistance = null });

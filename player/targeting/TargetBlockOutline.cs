@@ -27,7 +27,7 @@ public partial class TargetBlockOutline : MeshInstance3D
             return;
         Vector3I? nodeAnchor = World.FindNodeAnchor(hit.Position);
         GlobalPosition = nodeAnchor ?? hit.Position;
-        Scale = nodeAnchor == null ? Vector3.One : (Vector3)NodeFootprint.Size;
+        Scale = nodeAnchor == null ? Vector3.One : NodeFootprint.Size;
         Show();
     }
 }

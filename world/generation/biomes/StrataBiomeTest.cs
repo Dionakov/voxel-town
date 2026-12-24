@@ -7,7 +7,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class StrataBiomeTest
+public class StrataBiomeTest
 {
     public const int ChunkStartY = 80;
 

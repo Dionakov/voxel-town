@@ -6,7 +6,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class DaySkyTest
+public class DaySkyTest
 {
     [TestCase]
     public void ATintChangesTheColorButNotTheBrightness()

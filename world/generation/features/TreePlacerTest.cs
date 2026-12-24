@@ -8,11 +8,11 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class TreePlacerTest
+public class TreePlacerTest
 {
     public const string SpeciesDir = "res://world/generation/features/trees";
     /// <summary>The middle of a chunk's floor, where the largest tree fits.</summary>
-    public static readonly Vector3I Base = new Vector3I(8, 0, 8);
+    public static readonly Vector3I Base = new(8, 0, 8);
     public const int TrunkHeight = 8;
 
     /// <summary>
@@ -42,7 +42,7 @@ public partial class TreePlacerTest
     [TestCase]
     public void ConesAndColumnsEndInASingleLeafAboveTheTrunk()
     {
-        foreach (CanopyShape canopy in new CanopyShape[] { CanopyShape.Cone, CanopyShape.Column })
+        foreach (CanopyShape canopy in new[] { CanopyShape.Cone, CanopyShape.Column })
         {
             List<Vector3I> highest = DrawAndGetCells(Species(canopy), TrunkHeight).Where(cell => cell.Y > Base.Y + TrunkHeight).ToList();
             AssertThat(highest).ContainsExactly(Base + Vector3I.Up * (TrunkHeight + 1));
@@ -84,7 +84,7 @@ public partial class TreePlacerTest
     [TestCase]
     public void AFallenTrunkLiesOnTheGround()
     {
-        foreach (int length in new int[] { 4, 5 })
+        foreach (int length in new[] { 4, 5 })
         {
             List<Vector3I> cells = DrawAndGetCells(Species(CanopyShape.Fallen), length);
             AssertThat(cells).HasSize(length);

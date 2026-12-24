@@ -56,7 +56,7 @@ public partial class Windmill : Landmark
         }
         for (int turn = 0; turn < 4; turn++)
         {
-            Vector2I outwards = new Vector2I[] { new Vector2I(1, 1), new Vector2I(-1, 1), new Vector2I(-1, -1), new Vector2I(1, -1) }[turn];
+            Vector2I outwards = new Vector2I[] { new(1, 1), new(-1, 1), new(-1, -1), new(1, -1) }[turn];
             int length = rng.NextFraction() > LostSailChance ? SailLength : rng.NextInt(1, 4);
             for (int step = 1; step < length + 1; step++)
             {

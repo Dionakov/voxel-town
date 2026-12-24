@@ -61,21 +61,15 @@ public class ChunkEntry
             Node.QueueFree();
         }
         Node = newNode;
-        if (Node != null)
-        {
-            // World sits at the origin, so local position == global position.
-            Node.Position = Position * ChunkData.ChunkSize;
-        }
+        // World sits at the origin, so local position == global position.
+        Node?.Position = Position * ChunkData.ChunkSize;
     }
 
     public void Unload()
     {
         IsUnloaded = true;
-        if (Node != null)
-        {
-            Node.QueueFree();
-            Node = null;
-        }
+        Node?.QueueFree();
+        Node = null;
     }
 
     public void SetBlock(Vector3I localPosition, BlockId blockId)

@@ -22,7 +22,7 @@ public class PriorityListTest
         }
         town.Give("iron_ore", 30);
         Priorities priorities = town.Town.Priorities;
-        PriorityList list = AutoFree(new PriorityList(priorities, TestContent.Items))!;
+        PriorityList list = AutoFree(new PriorityList(priorities, TestContent.Items));
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(list);
         list.ShowGroup(Miner);
         list.Refresh(priorities.ListDuties());

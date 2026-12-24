@@ -10,6 +10,7 @@ public static class TestContent
 
     public static ItemCatalog Items { get; } = ItemCatalog.Load();
 
+    // ReSharper disable once CollectionNeverQueried.Local
     private static readonly List<Resource> Kept = [];
 
     /// <summary>

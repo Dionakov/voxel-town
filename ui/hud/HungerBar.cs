@@ -15,7 +15,7 @@ public partial class HungerBar : ProgressBar
 
     public override void _Ready() => GetNode<TextureRect>("Icon").Texture = Food.Icon;
 
-    public override void _Process(double _delta)
+    public override void _Process(double delta)
     {
         Value = Player.Hunger.Food;
         Modulate = Player.Hunger.IsHungry ? HungryColor : Colors.White;

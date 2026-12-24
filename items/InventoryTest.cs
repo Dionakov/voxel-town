@@ -8,7 +8,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class InventoryTest
+public class InventoryTest
 {
     public const MouseButton Left = MouseButton.Left;
     public const MouseButton Right = MouseButton.Right;
@@ -130,7 +130,7 @@ public partial class InventoryTest
         Inventory inventory = InventoryWith(["stone x50"]);
         List<int> changedSlots = [];
         List<int> heldChanges = [0];
-        inventory.SlotChanged += index => changedSlots.Add(index);
+        inventory.SlotChanged += changedSlots.Add;
         inventory.HeldChanged += () => heldChanges[0] += 1;
         inventory.ClickSlot(0, Left);
         AssertThat(changedSlots).ContainsExactly(0);
@@ -246,7 +246,7 @@ public partial class InventoryTest
     {
         Inventory inventory = InventoryWith(["stone x50"]);
         inventory.SelectedSlot = 4;
-        inventory.Restore(InventoryState.Import(new()));
+        inventory.Restore(InventoryState.Import([]));
         AssertThat(Describe(inventory.GetSlot(0))).IsEqual(Empty);
         AssertThat(inventory.SelectedSlot).IsZero();
     }
@@ -306,7 +306,7 @@ public partial class InventoryTest
         Inventory inventory = InventoryWith([slot]);
         inventory.SetHeld(Parse(held));
         inventory.ClickSlot(0, button);
-        AssertThat(new string[] { Describe(inventory.GetHeld()), Describe(inventory.GetSlot(0)) })
+        AssertThat(new[] { Describe(inventory.GetHeld()), Describe(inventory.GetSlot(0)) })
             .AppendFailureMessage("[held, slot] after clicking")
             .ContainsExactly(heldAfter, slotAfter);
     }

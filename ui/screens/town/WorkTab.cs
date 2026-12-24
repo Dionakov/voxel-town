@@ -50,7 +50,7 @@ public partial class WorkTab : VBoxContainer
         _items = items;
         _priorities = priorities;
         _showPriorities = showPriorities;
-        ScrollContainer scroll = Widgets.Scroll(new HBoxContainer().Row(_columns));
+        ScrollContainer scroll = Widgets.Scroll(new HBoxContainer().Row([.. _columns]));
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
         this.Row(_free, scroll);
     }
@@ -95,7 +95,10 @@ public partial class WorkTab : VBoxContainer
     private string Describe(string job)
     {
         string description = SpecialJobs.GetValueOrDefault(job, "");
-        return job == Jobs.Merchant && _sales.CountEarned() is > 0 and int earned
+        if (job != Jobs.Merchant)
+            return description;
+        int earned = _sales.CountEarned();
+        return earned > 0
             ? $"{description}. Earned in the last day: {Widgets.FormatToxels(earned)}"
             : description;
     }

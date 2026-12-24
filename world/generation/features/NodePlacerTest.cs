@@ -9,7 +9,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class NodePlacerTest
+public class NodePlacerTest
 {
     public static readonly int[] Seeds = [0, 1, 42, 3293283, 987654321, -1];
     public const int SampleCellsPerSide = 60;
@@ -113,10 +113,10 @@ public partial class NodePlacerTest
         }
     }
 
-    [TestCase(0.0, new float[] { 50.0f, 40.0f, 10.0f })]
-    [TestCase(500.0, new float[] { 35.0f, 42.5f, 22.5f })]
-    [TestCase(1000.0, new float[] { 20.0f, 45.0f, 35.0f })]
-    [TestCase(5000.0, new float[] { 20.0f, 45.0f, 35.0f })]
+    [TestCase(0.0, new[] { 50.0f, 40.0f, 10.0f })]
+    [TestCase(500.0, new[] { 35.0f, 42.5f, 22.5f })]
+    [TestCase(1000.0, new[] { 20.0f, 45.0f, 35.0f })]
+    [TestCase(5000.0, new[] { 20.0f, 45.0f, 35.0f })]
     public void PurityImprovesWithDistance(double distance, float[] expected)
     {
         AssertThat(NodePlacer.GetWeightByPurity(distance)).IsEqual(expected);
@@ -132,11 +132,11 @@ public partial class NodePlacerTest
         AssertThat(NodePlacer.PickWeightedIndex([50.0f, 0.0f, 50.0f], roll)).IsEqual(expected);
     }
 
-    [TestCase(new int[] { 0, 0, 0, 0 }, 0)]
-    [TestCase(new int[] { 1, 0, 0, 0 }, 0)]
-    [TestCase(new int[] { 2, 5, 1, 0 }, 2)] // first flat enough, not flattest
-    [TestCase(new int[] { 4, 3, 2, 6 }, 2)]
-    [TestCase(new int[] { 3, 2, 2, 3 }, 1)]
+    [TestCase(new[] { 0, 0, 0, 0 }, 0)]
+    [TestCase(new[] { 1, 0, 0, 0 }, 0)]
+    [TestCase(new[] { 2, 5, 1, 0 }, 2)] // first flat enough, not flattest
+    [TestCase(new[] { 4, 3, 2, 6 }, 2)]
+    [TestCase(new[] { 3, 2, 2, 3 }, 1)]
     public void PickSpotAvoidsSteepGround(int[] risePerSpot, int expected)
     {
         int blocksBetweenSpots = 10;
@@ -179,7 +179,7 @@ public partial class NodePlacerTest
     [TestCase]
     public void NeighborChunksAgreeOnTheBlocksBothStore()
     {
-        foreach (int noiseSeed in new int[] { 42, 3293283 })
+        foreach (int noiseSeed in new[] { 42, 3293283 })
         {
             TerrainGenerator generator = new(noiseSeed, TestContent.World);
             foreach (NodePlan starter in Placer(noiseSeed).GetStarters())
@@ -237,13 +237,12 @@ public partial class NodePlacerTest
             TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
             NodePlacer placer = new(noiseSeed, shape);
             TreePlacer trees = new(noiseSeed, shape);
-            List<NodePlan> noNodes = [];
             foreach (NodePlan node in PlanSquareOfCellsAroundCenter(placer, 6))
             {
                 Vector3I chunkStart = WorldCoords.ChunkToBlock(WorldCoords.BlockToChunk(node.Anchor));
                 IReadOnlyList<NodePlan> nodes = placer.PlanNodesNearChunk(new Vector2I(chunkStart.X, chunkStart.Z), TreePlacer.Reach + TreePlacer.NodeClearance);
                 List<Vector2I> trunks = FindTrunkColumns(trees, chunkStart, nodes);
-                foreach (Vector2I trunk in FindTrunkColumns(trees, chunkStart, noNodes))
+                foreach (Vector2I trunk in FindTrunkColumns(trees, chunkStart, []))
                 {
                     bool isClear = nodes.All(near => !near.IsFootprintWithin(3, trunk));
                     AssertThat(trunks.Contains(trunk)).AppendFailureMessage($"seed {noiseSeed}, trunk {trunk}").IsEqual(isClear);
@@ -273,12 +272,12 @@ public partial class NodePlacerTest
         NodePlacer placer = Placer(42);
         List<NodePlan> nodes = [.. PlanSquareOfCellsAroundCenter(placer, 40)];
         nodes.AddRange(placer.GetStarters());
-        foreach (Vector2I column in new Vector2I[] { new Vector2I(6, 6), new Vector2I(-300, 120), new Vector2I(410, -388) })
+        foreach (Vector2I column in new Vector2I[] { new(6, 6), new(-300, 120), new(410, -388) })
         {
             double smallestDistance = double.PositiveInfinity;
             foreach (NodePlan node in nodes)
             {
-                smallestDistance = Mathf.Min(smallestDistance, (double)node.Column.DistanceTo(column));
+                smallestDistance = Mathf.Min(smallestDistance, node.Column.DistanceTo(column));
             }
             AssertThat((double)placer.FindNearest(column).Column.DistanceTo(column)).IsEqual(smallestDistance);
         }
@@ -290,7 +289,7 @@ public partial class NodePlacerTest
         NodePlan node = Placer(42).GetStarters()[0];
         Vector3I chunkPosition = WorldCoords.BlockToChunk(node.Anchor);
         Vector3I onNode = WorldCoords.BlockToLocal(node.Anchor);
-        Vector3I beside = new Vector3I(Mathf.PosMod(onNode.X + 8, 16), onNode.Y, onNode.Z);
+        Vector3I beside = new(Mathf.PosMod(onNode.X + 8, 16), onNode.Y, onNode.Z);
         WorldEdits edits = WorldEdits.None
             .With(chunkPosition, onNode, BlockId.Air)
             .With(chunkPosition, beside, BlockId.Log);
@@ -299,7 +298,7 @@ public partial class NodePlacerTest
         AssertThat(data.GetBlock(beside)).IsEqual(BlockId.Log);
     }
 
-    private NodePlacer Placer(int noiseSeed) => new NodePlacer(noiseSeed, new TerrainShape(noiseSeed, TestContent.World.Biomes));
+    private NodePlacer Placer(int noiseSeed) => new(noiseSeed, new TerrainShape(noiseSeed, TestContent.World.Biomes));
 
     private ResourceNodeType NodeType(NodePlan node) => BlockRegistry.GetType(node.BlockId).ResourceNode!;
 
@@ -350,7 +349,7 @@ public partial class NodePlacerTest
             {
                 foreach (int z in ChunkData.CoordsWithPadding)
                 {
-                    Vector3I inA = new Vector3I(x, y, z);
+                    Vector3I inA = new(x, y, z);
                     Vector3I inB = inA - chunksFromAToB * ChunkData.ChunkSize;
                     if (ChunkData.AreCoordsOutOfBounds(inB))
                         continue;
@@ -373,7 +372,7 @@ public partial class NodePlacerTest
         List<int> layersWithTrees = [.. Enumerable.Range(3, 9 - 3)];
         foreach (int layer in layersWithTrees)
         {
-            Vector3I layerStart = new Vector3I(chunkStart.X, layer * ChunkData.ChunkSize, chunkStart.Z);
+            Vector3I layerStart = new(chunkStart.X, layer * ChunkData.ChunkSize, chunkStart.Z);
             BlockId[] air = new BlockId[ChunkData.DataBlockCount];
             ChunkCanvas canvas = new(air, ChunkData.ChunkBlockCount);
             trees.Draw(canvas, layerStart, trees.PlanTreesNearChunk(new Vector2I(chunkStart.X, chunkStart.Z), nodes, [], []));

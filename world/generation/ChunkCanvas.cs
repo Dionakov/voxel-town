@@ -11,7 +11,7 @@ namespace VoxelTown;
 /// </summary>
 public class ChunkCanvas
 {
-    public BlockId[] Blocks { get; set; } = [];
+    public BlockId[] Blocks { get; set; }
     public int AirCount { get; set; }
 
     public ChunkCanvas(BlockId[] terrainBlocks, int terrainAirCount)

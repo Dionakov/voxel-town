@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Diagnostics;
 using System;
 using Godot;
 
@@ -273,7 +272,7 @@ public class WorldSave
     /// <summary>Reads path with reader (path -> value, null on failure); falls back to path.bak.</summary>
     private static Variant ReadWithBackup(string path, Func<string, Variant> reader)
     {
-        foreach (string candidate in new string[] { path, path + ".bak" })
+        foreach (string candidate in new[] { path, path + ".bak" })
         {
             if (!FileAccess.FileExists(candidate))
                 continue;

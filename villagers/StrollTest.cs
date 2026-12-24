@@ -7,7 +7,7 @@ using static GdUnit4.Assertions;
 namespace VoxelTown;
 
 [TestSuite]
-public partial class StrollTest
+public class StrollTest
 {
     private const ulong Seed = 7;
 

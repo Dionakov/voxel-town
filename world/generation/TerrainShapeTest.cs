@@ -8,7 +8,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class TerrainShapeTest
+public class TerrainShapeTest
 {
     [TestCase]
     public void TheWorldCenterIsAGoodStart()
@@ -23,13 +23,13 @@ public partial class TerrainShapeTest
     [TestCase]
     public void HeightsStayWithinBounds()
     {
-        foreach (int noiseSeed in new int[] { 1, 42, 3293283 })
+        foreach (int noiseSeed in new[] { 1, 42, 3293283 })
         {
             TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
             SeededRandom rng = new((ulong)noiseSeed);
             for (int sampleIndex = 0; sampleIndex < 5000; sampleIndex++)
             {
-                Vector2I column = new Vector2I(rng.NextInt(-20000, 20000), rng.NextInt(-20000, 20000));
+                Vector2I column = new(rng.NextInt(-20000, 20000), rng.NextInt(-20000, 20000));
                 AssertThat(shape.Sample(column.X, column.Y).SurfaceHeight).AppendFailureMessage($"seed {noiseSeed}, column {column}")
                     .IsBetween(Terrain.MinSurfaceHeight, Terrain.MaxSurfaceHeight);
             }
@@ -52,11 +52,11 @@ public partial class TerrainShapeTest
         int floodedCount = 0;
         for (int chunkX = -60; chunkX < 60; chunkX += 4)
         {
-            Vector3I chunkPosition = new Vector3I(chunkX, waterLayer, 0);
+            Vector3I chunkPosition = new(chunkX, waterLayer, 0);
             ChunkData data = generator.Generate(chunkPosition);
             for (int x = 0; x < ChunkData.ChunkSize; x++)
             {
-                Vector3I surface = new Vector3I(x, Mathf.PosMod(Terrain.WaterLevel - 1, ChunkData.ChunkSize), 0);
+                Vector3I surface = new(x, Mathf.PosMod(Terrain.WaterLevel - 1, ChunkData.ChunkSize), 0);
                 Vector3I block = WorldCoords.ChunkToBlock(chunkPosition) + surface;
                 if (generator.GetSurfaceHeight(block.X, block.Z) >= Terrain.WaterLevel)
                     continue;
@@ -64,7 +64,7 @@ public partial class TerrainShapeTest
                 if (BlockRegistry.IsNodePart(blockId))
                     continue;
                 floodedCount += 1;
-                AssertThat(new BlockId[] { BlockId.Water, BlockId.Ice }).Contains(blockId);
+                AssertThat(new[] { BlockId.Water, BlockId.Ice }).Contains(blockId);
             }
         }
         AssertThat(floodedCount).IsGreater(0);

@@ -6,7 +6,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class ItemCatalogTest
+public class ItemCatalogTest
 {
     [TestCase]
     public void ItemsAreRegistered()

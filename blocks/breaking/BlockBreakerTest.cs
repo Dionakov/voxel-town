@@ -6,7 +6,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class BlockBreakerTest
+public class BlockBreakerTest
 {
     public const double Tick = 1.0 / 60.0;
 
@@ -16,7 +16,7 @@ public partial class BlockBreakerTest
     [TestCase("node_iron_pure", "steel_pickaxe", 120)]
     public void NodeCyclesPerMinute(string blockKey, string itemId, int expected)
     {
-        foreach (double tick in new double[] { Tick, 0.07 })
+        foreach (double tick in new[] { Tick, 0.07 })
         {
             BlockBreaker breaker = new();
             int cycles = 0;

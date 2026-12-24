@@ -23,7 +23,7 @@ public class ChunkData
     public static IReadOnlyList<int> CoordsWithPadding { get; } = [.. Enumerable.Range(-PadSize, ChunkSize + PadSize - -PadSize)];
 
     [Export]
-    public BlockId[] Blocks { get; set; } = [];
+    public BlockId[] Blocks { get; set; }
     /// <summary>Number of air blocks inside the chunk (padding not included). Kept up to date by SetBlock().</summary>
     public int AirCount { get; set; }
     /// <summary>True when every padding block is opaque: nothing inside can be seen, so there is nothing to mesh.</summary>
@@ -182,7 +182,7 @@ public class ChunkData
             {
                 for (int y = 0; y < ChunkSize; y++)
                 {
-                    Vector3I coords = new Vector3I(x, y, z);
+                    Vector3I coords = new(x, y, z);
                     callable(coords, GetBlock(coords));
                 }
             }

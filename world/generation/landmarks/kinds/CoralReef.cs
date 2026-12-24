@@ -37,7 +37,7 @@ public partial class CoralReef : LakeLandmark
     {
         BlockId coralId = Corals[rng.NextInt(0, Corals.Length - 1)].Id;
         plan.PutBox(foot, foot + Vector3I.Up * (height - 1), coralId);
-        foreach (Vector3I direction in new Vector3I[] { Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
+        foreach (Vector3I direction in new[] { Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
         {
             if (rng.NextFraction() < 0.5f)
             {

@@ -31,7 +31,7 @@ public partial class ProfilerListener : SceneTree
     }
 
     private readonly TcpServer _server = new();
-    private StreamPeerTcp _connection = null!;
+    private StreamPeerTcp? _connection;
     private readonly PacketPeerStream _packets = new();
     private readonly Dictionary<int, string> _functionNames = [];
     private readonly Dictionary<int, FunctionCost> _functionCosts = [];
@@ -54,7 +54,7 @@ public partial class ProfilerListener : SceneTree
         GD.Print($"LISTENING {_server.GetLocalPort()}");
     }
 
-    public override bool _Process(double _delta)
+    public override bool _Process(double delta)
     {
         if (_connection == null)
         {

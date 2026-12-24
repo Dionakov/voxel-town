@@ -35,7 +35,7 @@ public partial class LostVillage : Landmark
         for (int step = 0; step < Rounding.RoundToInt(HouseDistance); step++)
         {
             Vector2I middle = (Vector2I)((Vector2)to * step / (float)HouseDistance).RoundHalfAwayFromZero();
-            foreach (Vector2I side in new Vector2I[] { Vector2I.Zero, Vector2I.Right, Vector2I.Down })
+            foreach (Vector2I side in new[] { Vector2I.Zero, Vector2I.Right, Vector2I.Down })
             {
                 if (rng.NextFraction() < 0.75)
                 {
@@ -60,7 +60,7 @@ public partial class LostVillage : Landmark
                 plan.PutSupport(new Vector3I(x, 0, z), RuinedHouse.PickBrick(rng), shape);
             }
         }
-        foreach (int x in new int[] { -1, 1 })
+        foreach (int x in new[] { -1, 1 })
         {
             plan.PutBox(new Vector3I(x, 1, 0), new Vector3I(x, 2, 0), BlockId.Log);
         }

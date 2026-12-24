@@ -202,7 +202,7 @@ public class NodePlacer
     {
         double blend = Mathf.Clamp(distanceFromCenter / FarBlocksFromCenter, 0.0, 1.0);
         return CenterWeightByPurity
-            .Zip(FarWeightByPurity, (center, far) => (float)Mathf.Lerp((double)center, (double)far, blend))
+            .Zip(FarWeightByPurity, (center, far) => (float)Mathf.Lerp(center, far, blend))
             .ToArray();
     }
 

@@ -6,7 +6,7 @@ using static GdUnit4.Assertions;
 namespace VoxelTown;
 
 [TestSuite]
-public partial class CellGridTest
+public class CellGridTest
 {
     private static readonly CellGrid Grid = new(48);
 

@@ -6,7 +6,7 @@ using static GdUnit4.Assertions;
 namespace VoxelTown;
 
 [TestSuite]
-public partial class MovementRulesTest
+public class MovementRulesTest
 {
     private const double Tick = 1.0 / 60.0;
     private static readonly MovementRules Rules = new()

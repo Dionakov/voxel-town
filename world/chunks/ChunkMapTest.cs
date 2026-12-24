@@ -7,9 +7,9 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class ChunkMapTest
+public class ChunkMapTest
 {
-    public static readonly Vector3I Removed = new Vector3I(5, 5, 5);
+    public static readonly Vector3I Removed = new(5, 5, 5);
 
     private ChunkMap _map = null!;
 
@@ -30,7 +30,7 @@ public partial class ChunkMapTest
     [TestCase]
     public void WaterBesideOrAboveFillsARemovedBlock()
     {
-        foreach (Vector3I direction in new Vector3I[] { Vector3I.Up, Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
+        foreach (Vector3I direction in new[] { Vector3I.Up, Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
         {
             BeforeTest();
             _map.SetBlock(Removed + direction, BlockId.Water);

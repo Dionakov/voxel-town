@@ -8,7 +8,7 @@ public partial class WaterOverlay : ColorRect
     [Export]
     public World World { get; set; } = null!;
 
-    public override void _Process(double _delta)
+    public override void _Process(double delta)
     {
         Camera3D? camera = GetViewport().GetCamera3D();
         if (camera == null)

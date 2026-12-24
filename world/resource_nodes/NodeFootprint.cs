@@ -10,7 +10,7 @@ namespace VoxelTown;
 /// </summary>
 public static class NodeFootprint
 {
-    public static readonly Vector3I Size = new Vector3I(2, 2, 2);
+    public static readonly Vector3I Size = new(2, 2, 2);
 
     public static IReadOnlyList<Vector3I> GetCells(Vector3I anchor)
     {

@@ -63,7 +63,7 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
         HintChanged?.Invoke(null);
     }
 
-    public override void _PhysicsProcess(double _delta)
+    public override void _PhysicsProcess(double delta)
     {
         if (_design == null || !Aim.CanAct())
             return;

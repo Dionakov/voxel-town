@@ -25,7 +25,7 @@ public partial class ColumnCost : SceneTree
             List<Vector2I> columns = [];
             for (int patchIndex = 0; patchIndex < PatchesPerSeed; patchIndex++)
             {
-                Vector2I corner = new Vector2I(rng.NextInt(-SpreadChunks, SpreadChunks), rng.NextInt(-SpreadChunks, SpreadChunks));
+                Vector2I corner = new(rng.NextInt(-SpreadChunks, SpreadChunks), rng.NextInt(-SpreadChunks, SpreadChunks));
                 for (int index = 0; index < PatchSide * PatchSide; index++)
                 {
                     columns.Add(corner + new Vector2I(index % PatchSide, index / PatchSide));
@@ -35,7 +35,7 @@ public partial class ColumnCost : SceneTree
             {
                 for (int layer = 0; layer < World.WorldHeight; layer++)
                 {
-                    Vector3I chunkPosition = new Vector3I(column.X, layer, column.Y);
+                    Vector3I chunkPosition = new(column.X, layer, column.Y);
                     long startUsec = (long)Time.GetTicksUsec();
                     ChunkData data = generator.Generate(chunkPosition);
                     long generatedUsec = (long)Time.GetTicksUsec();

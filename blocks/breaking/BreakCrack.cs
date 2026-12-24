@@ -101,7 +101,7 @@ public partial class BreakCrack : MeshInstance3D
             position = _targetPosition;
         }
         ShaderMaterial.SetShaderParameter("progress", isNode ? 0.0 : progress);
-        GlobalPosition = (Vector3)position + new Vector3(0.5f, 0.5f, 0.5f);
+        GlobalPosition = position + new Vector3(0.5f, 0.5f, 0.5f);
 
         if (blockType != null)
         {
@@ -137,7 +137,7 @@ public partial class BreakCrack : MeshInstance3D
 
     private void EmitBurst(int size, Color color)
     {
-        Vector3 normal = (Vector3)_faceNormal;
+        Vector3 normal = _faceNormal;
         // The face spans the two axes other than the normal's axis.
         int normalAxis = (int)_faceNormal.Abs().MaxAxisIndex();
         for (int i = 0; i < size; i++)
@@ -150,10 +150,10 @@ public partial class BreakCrack : MeshInstance3D
                     localPos[axis] = (float)GD.RandRange(-0.5, 0.5);
                 }
             }
-            Transform3D xform = new Transform3D(new Basis(), GlobalPosition + localPos);
+            Transform3D xform = new(new Basis(), GlobalPosition + localPos);
             Vector3 velocity = normal * (float)GD.RandRange(ParticleSpeedMin, ParticleSpeedMax);
             _particles.EmitParticle(xform, velocity, color, Colors.White,
-                (uint)((int)GpuParticles3D.EmitFlags.Position | (int)GpuParticles3D.EmitFlags.Velocity | (int)GpuParticles3D.EmitFlags.Color));
+                (int)GpuParticles3D.EmitFlags.Position | (int)GpuParticles3D.EmitFlags.Velocity | (int)GpuParticles3D.EmitFlags.Color);
         }
     }
 }

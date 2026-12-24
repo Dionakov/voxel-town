@@ -7,7 +7,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class WorldTest
+public class WorldTest
 {
     public static IEnumerable<object[]> WorldToBlockCases =>
     [

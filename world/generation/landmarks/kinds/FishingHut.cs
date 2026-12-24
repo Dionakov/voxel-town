@@ -28,7 +28,7 @@ public partial class FishingHut : Landmark
         return true;
     }
 
-    public override void Draw(LandmarkPlan plan, SeededRandom _rng, TerrainShape _shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         int onIce = Terrain.WaterLevel - plan.Origin.Y;
         for (int x = -HalfWidth; x < HalfWidth + 1; x++)

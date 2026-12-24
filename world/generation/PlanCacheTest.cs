@@ -8,7 +8,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class PlanCacheTest
+public class PlanCacheTest
 {
     public const int MaxPlans = 3;
 
@@ -66,9 +66,9 @@ public partial class PlanCacheTest
             int wrongCount = 0;
             for (int request = 0; request < requestsPerThread; request++)
             {
-                Vector2I position = new Vector2I(request * step % (MaxPlans * 2), 0);
+                Vector2I position = new(request * step % (MaxPlans * 2), 0);
                 TestPlan plan = cache.GetPlan(position);
-                if (plan == null || plan.Position != position)
+                if (plan.Position != position)
                 {
                     wrongCount += 1;
                 }

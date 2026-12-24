@@ -54,7 +54,7 @@ public partial class StiltHuts : Landmark
         {
             for (int z = -HutHalfWidth; z < HutHalfWidth + 1; z++)
             {
-                Vector3I floorSpot = new Vector3I(center.X + x, FloorY, center.Y + z);
+                Vector3I floorSpot = new(center.X + x, FloorY, center.Y + z);
                 plan.Put(floorSpot, Planks.Id);
                 bool isCorner = Mathf.Abs(x) == HutHalfWidth && Mathf.Abs(z) == HutHalfWidth;
                 bool isWall = Mathf.Abs(x) == HutHalfWidth || Mathf.Abs(z) == HutHalfWidth;

@@ -127,13 +127,13 @@ public partial class BiomeDefinition : Resource
         if (RiseCurve == null)
             return height;
         double core = Mathf.Clamp(1.0 - Mathf.Abs(atLandform - Landform) * 2.0, 0.0, 1.0);
-        return Mathf.Lerp(EdgeHeight, height, (double)RiseCurve.Sample((float)core));
+        return Mathf.Lerp(EdgeHeight, height, RiseCurve.Sample((float)core));
     }
 
     /// <summary>Everything below this y is stone.</summary>
     public virtual int GetLowestNonStone(int surfaceHeight) => surfaceHeight - 1 - BelowBlockLayers;
 
-    public virtual bool AllowsTreeAt(int _surfaceHeight) => true;
+    public virtual bool AllowsTreeAt(int surfaceHeight) => true;
 
     /// <summary>
     /// The column's 18 blocks inside the chunk starting at chunkStartY, padding included. Shared:
@@ -145,7 +145,7 @@ public partial class BiomeDefinition : Resource
         return GetColumnTemplates(surfaceHeight, blockX, blockZ)[localSurface + ChunkData.PadSize];
     }
 
-    protected virtual IReadOnlyList<BlockId[]> GetColumnTemplates(int _surfaceHeight, int _blockX, int _blockZ) => ColumnTemplates;
+    protected virtual IReadOnlyList<BlockId[]> GetColumnTemplates(int surfaceHeight, int blockX, int blockZ) => ColumnTemplates;
 
     /// <summary>The lowest local surface height at which the whole column is stone.</summary>
     private int GetAllStoneHeight() => ChunkData.ChunkSize + ChunkData.PadSize + BelowBlockLayers + 1;
