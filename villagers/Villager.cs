@@ -42,6 +42,12 @@ public partial class Villager : Node3D
     public Vector3I? Destination => _walker.Destination;
     public bool NeedsPath => _walker.NeedsPath;
 
+    /// <summary>Has nothing to do and nowhere to go.</summary>
+    public bool IsFree => !Worker.IsBusy && Destination == null;
+    /// <summary>Who they talk with. Null for nobody.</summary>
+    public Villager? Companion { get; private set; }
+    public bool IsSpeaking { get; private set; }
+
     public VillagerState GetState() => new(_walker.Cell, _stroll.Center, _walker.Destination, Person: Person, Bed: Bed, Worker: Worker.GetState());
 
     /// <summary>The villager strolls around that place afterwards.</summary>
@@ -51,6 +57,16 @@ public partial class Villager : Node3D
         _walker.GoTo(cell);
         _stroll.Center = cell;
     }
+
+    /// <summary>They stay where they are and look at each other.</summary>
+    /// <param name="isSpeaking">Otherwise they listen.</param>
+    public void TalkWith(Villager companion, bool isSpeaking)
+    {
+        Companion = companion;
+        IsSpeaking = isSpeaking;
+    }
+
+    public void StopTalking() => Companion = null;
 
     /// <inheritdoc cref="Walker.FindPath"/>
     public int FindPath(int maxCells = int.MaxValue) => _walker.FindPath(maxCells);
@@ -62,7 +78,7 @@ public partial class Villager : Node3D
         {
             _stroll.Center = _walker.Cell;
         }
-        else if (_walker.Destination == null && _stroll.Tick(_walker.Cell, delta) is Vector3I destination)
+        else if (IsFree && Companion == null && _stroll.Tick(_walker.Cell, delta) is Vector3I destination)
         {
             _walker.GoTo(destination);
         }
@@ -146,6 +162,10 @@ public partial class Villager : Node3D
             {
                 Look.Work(direction, delta);
             }
+        }
+        else if (Companion != null)
+        {
+            Look.Talk((Companion.Position - Position) with { Y = 0.0f }, IsSpeaking, delta);
         }
         else
         {
