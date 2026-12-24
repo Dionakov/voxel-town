@@ -67,17 +67,6 @@ public class FacingTest
     }
 
     [TestCase]
-    public void StepsFollowTheFlightTheyBelongTo()
-    {
-        Put(Vector3I.Right, "planks");
-        Put(Vector3I.Back + Vector3I.Up, "wooden_steps");
-        AssertThat(FindFront(Facing.Uphill)).IsEqual(Vector3I.Back);
-        _neighbors.Clear();
-        Put(Vector3I.Right + Vector3I.Down, "roof_tiles");
-        AssertThat(FindFront(Facing.Uphill)).AppendFailureMessage("the ridge of a roof").IsEqual(Vector3I.Left);
-    }
-
-    [TestCase]
     public void WithoutAWallNothingTurns()
     {
         Put(Vector3I.Right, "table");

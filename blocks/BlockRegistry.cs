@@ -45,6 +45,8 @@ public static class BlockRegistry
     private static readonly int[][] _plantLayersById;
     /// <summary>[block][part][quarter turns]</summary>
     private static readonly ModelVertex[][][][] _modelsById;
+    /// <summary>[block][Slope.Index], empty for blocks that aren't slopes.</summary>
+    private static readonly ModelVertex[][][] _slopesById;
     private static readonly Facing[] _facingById;
     private static readonly bool[] _joinsWallsById;
     /// <summary>Indexed by id * CubeFaces.Count + face.</summary>
@@ -91,6 +93,7 @@ public static class BlockRegistry
         _shapeById = BlockTypes.Select(type => type.Shape).ToArray();
         _plantLayersById = BlockTypes.Select(ListPlantLayers).ToArray();
         _modelsById = BlockTypes.Select(ListParts).ToArray();
+        _slopesById = BlockTypes.Select(ListSlopes).ToArray();
         _facingById = BlockTypes.Select(type => type.Facing).ToArray();
         _joinsWallsById = BlockTypes.Select(type => type.JoinsWalls).ToArray();
         _faceLayers = BlockTypes.SelectMany(ListFaceLayers).ToArray();
@@ -98,6 +101,14 @@ public static class BlockRegistry
 
     private static ModelVertex[][][] ListParts(BlockType type) =>
         Enum.GetValues<ModelPart>().Select(part => ListTurned(ModelVertex.ListFrom(type.ModelBoxes.Where(box => box.Part == part)))).ToArray();
+
+    private static ModelVertex[][] ListSlopes(BlockType type) =>
+        type.Facing == Facing.Uphill
+            ? Enumerable.Range(0, Slope.Count).Select(index => ListSlope(type, Slope.FromIndex(index))).ToArray()
+            : [];
+
+    private static ModelVertex[] ListSlope(BlockType type, Slope slope) =>
+        slope.LowSides == 0 ? [] : ModelVertex.ListFrom(slope.Shape(type.ModelBoxes.Select(box => box.Shape)));
 
     private static ModelVertex[][] ListTurned(ModelVertex[] model) =>
         Enumerable.Range(0, 4).Select(turns => model.Select(vertex => vertex.Turn(turns)).ToArray()).ToArray();
@@ -174,6 +185,9 @@ public static class BlockRegistry
     /// <summary>The triangles of a MODEL block, relative to its origin.</summary>
     /// <param name="turns">Quarter turns, from FacingRules.</param>
     public static ModelVertex[] GetModel(BlockId id, int turns = 0, ModelPart part = ModelPart.Always) => _modelsById[id.Value][(int)part][turns];
+
+    /// <summary>For a MODEL that faces uphill.</summary>
+    public static ModelVertex[] GetSlope(BlockId id, Slope slope) => _slopesById[id.Value][slope.Index];
 
     public static bool JoinsWalls(BlockId id) => _joinsWallsById[id.Value];
 
