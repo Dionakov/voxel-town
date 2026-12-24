@@ -58,6 +58,10 @@ public class BlockSketch : IBlockSpace
         Set(bed + new Vector3I(1, 1, -1), "door_top");
     }
 
+    /// <param name="position">Of its special block. The room must be closed.</param>
+    public Building FindBuilding(Vector3I position) =>
+        new(BuildingInspector.LoadTypes().First(type => type.SpecialBlock == GetKey(position)), position, Room.Find(position, GetBlock)!);
+
     public bool RemoveBlock(Vector3I blockPosition) => SetBlock(blockPosition, BlockId.Air);
 
     public bool IsLoaded(Vector3I blockPosition) => IsEverythingLoaded;

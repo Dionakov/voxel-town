@@ -84,6 +84,8 @@ public class BuildingInspectorTest
     {
         AssertThat(_inspector.FindAround(new Vector3I(3, 1, 1))!.Position).IsEqual(Bed);
         AssertThat(_inspector.FindAround(new Vector3I(2, 1, -3))).IsNull();
+        AssertThat(_inspector.ListIn(new BlockBox(Bed, Bed)).Count()).IsEqual(1);
+        AssertThat(_inspector.ListIn(new BlockBox(Bed + Vector3I.Up, Bed + Vector3I.Up)).Count()).IsEqual(0);
         _blocks.RemoveBlock(new Vector3I(3, 1, 3));
         AssertThat(_inspector.FindAround(new Vector3I(3, 1, 1))).IsNull();
     }

@@ -14,11 +14,13 @@ public class DesignCopierTest
     private static readonly Vector3I DoorCell = new(2, 1, 0);
 
     private BlockSketch _blocks = null!;
+    private DesignCopier _copier = null!;
 
     [BeforeTest]
     public void BeforeTest()
     {
         _blocks = new BlockSketch();
+        _copier = new DesignCopier(_blocks, TestContent.Items);
         _blocks.FillNaturally(new Vector3I(-5, -1, -5), new Vector3I(10, 0, 10), "grass");
         _blocks.BuildHome(Bed);
     }
@@ -27,7 +29,7 @@ public class DesignCopierTest
     public void CopiesTheRoomAndItsWalls()
     {
         DesignCopier.Copy copy = CopyHome();
-        AssertThat(copy.LeftOut).IsEmpty();
+        AssertThat(copy.Origin).IsEqual(Vector3I.Zero);
         AssertThat(copy.Design.Size).IsEqual(new Vector3I(5, 5, 5));
         AssertThat(GetKey(copy.Design, Bed)).IsEqual("bed");
         AssertThat(GetKey(copy.Design, DoorCell + Vector3I.Up)).IsEqual("door_top");
@@ -44,35 +46,41 @@ public class DesignCopierTest
     }
 
     [TestCase]
-    public void LeavesTheGroundAndTheTreesOut()
+    public void OnlyItsBlocksAndRoomsCount()
     {
-        _blocks.FillNaturally(new Vector3I(6, 1, 0), new Vector3I(6, 3, 0), "log");
-        _blocks.Set(new Vector3I(6, 1, 2), "dirt");
-        BuildingDesign design = Copy(new BlockBox(Vector3I.Zero, new Vector3I(6, 4, 4))).Design;
-        AssertThat(design.Blocks.ContainsKey(new Vector3I(6, 0, 2))).IsFalse();
-        AssertThat(design.Blocks.ContainsKey(new Vector3I(6, 1, 0))).IsFalse();
-        AssertThat(GetKey(design, new Vector3I(6, 1, 2))).IsEqual("dirt");
+        Vector3I porch = new(2, 4, -2);
+        BuildingDesign design = CopyHomeAnd(porch, porch + Vector3I.Back).Design;
+        AssertThat(design.Size).IsEqual(new Vector3I(5, 5, 7));
+        AssertThat(design.Depth).IsEqual(1);
+        AssertThat(GetKey(design, new Vector3I(2, 4, 0))).IsEqual("planks");
+        AssertThat(design.Blocks.ContainsKey(new Vector3I(2, 1, 0))).IsFalse();
+        AssertThat(GetKey(design, new Vector3I(2, 2, 4))).IsEqual("air");
     }
 
     [TestCase]
-    public void SaysWhatNobodyCouldPlaceAgain()
+    public void ASecondRoomStaysEmptyToo()
     {
-        _blocks.Set(new Vector3I(0, 2, 2), "moss");
-        AssertThat(CopyHome().LeftOut.Select(type => type.Key.ToString())).ContainsExactly("moss");
+        _blocks.Fill(new Vector3I(4, 0, 0), new Vector3I(8, 4, 4), "planks");
+        _blocks.Fill(new Vector3I(5, 1, 1), new Vector3I(7, 3, 3), "air");
+        IEnumerable<Vector3I> secondRoom = new BlockBox(new Vector3I(5, 0, 0), new Vector3I(8, 4, 4)).Cells.Where(cell => _blocks.GetKey(cell) == "planks");
+        BuildingDesign design = _copier.CopyBlocks("Home 1", _blocks.FindBuilding(Bed), FindRoom().Concat(secondRoom).ToHashSet()).Design;
+        AssertThat(GetKey(design, new Vector3I(6, 2, 2))).IsEqual("air");
     }
 
     [TestCase]
     public void DoesNotCutADoorInTwo()
     {
-        BuildingDesign design = Copy(new BlockBox(Vector3I.Zero, new Vector3I(4, 1, 4))).Design;
+        HashSet<Vector3I> cells = [.. FindRoom()];
+        cells.Remove(DoorCell + Vector3I.Up);
+        BuildingDesign design = _copier.CopyBlocks("Home 1", _blocks.FindBuilding(Bed), cells).Design;
         AssertThat(design.Blocks.ContainsKey(DoorCell)).IsFalse();
     }
 
     [TestCase]
     public void FourTurnsBringItBack()
     {
-        _blocks.Set(new Vector3I(5, 1, 0), "stone");
-        BuildingDesign design = Copy(new BlockBox(Vector3I.Zero, new Vector3I(5, 4, 4))).Design;
+        Vector3I corner = new(5, 1, 0);
+        BuildingDesign design = CopyHomeAnd(corner).Design;
         BuildingDesign turned = design.Turn();
         AssertThat(turned.Size).IsEqual(new Vector3I(5, 5, 6));
         AssertThat(GetKey(turned, new Vector3I(4, 1, 2))).IsEqual("door");
@@ -91,9 +99,18 @@ public class DesignCopierTest
         AssertThat(swapped.CountBlocks().ContainsKey(planks)).IsFalse();
     }
 
-    private DesignCopier.Copy CopyHome() => Copy(DesignCopier.GetBox(Room.Find(Bed, _blocks.GetBlock)!));
+    private DesignCopier.Copy CopyHome() => _copier.CopyRoom(_blocks.FindBuilding(Bed));
 
-    private DesignCopier.Copy Copy(BlockBox box) => new DesignCopier(_blocks, TestContent.Items).CopyBox("Home 1", "bed", box);
+    private DesignCopier.Copy CopyHomeAnd(params Vector3I[] added)
+    {
+        foreach (Vector3I cell in added)
+        {
+            _blocks.Set(cell, "planks");
+        }
+        return _copier.CopyBlocks("Home 1", _blocks.FindBuilding(Bed), FindRoom().Concat(added).ToHashSet());
+    }
+
+    private IReadOnlySet<Vector3I> FindRoom() => new BuildingBlocks(_blocks).FindRoom(_blocks.FindBuilding(Bed));
 
     private static string GetKey(BuildingDesign design, Vector3I cell) => design.Blocks[cell].Key;
 }
