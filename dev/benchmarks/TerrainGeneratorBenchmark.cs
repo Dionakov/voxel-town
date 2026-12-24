@@ -60,7 +60,8 @@ public partial class TerrainGeneratorBenchmark : EditorScript
     public static void PrintColumnTemplates()
     {
         WorldContent content = WorldContent.Load();
-        new TerrainGenerator(0, content); // builds the biomes' column templates
+        // Creating a generator builds the column templates of the biomes.
+        _ = new TerrainGenerator(0, content);
         IReadOnlyList<BlockId[]> templates = content.Biomes.All[0].ColumnTemplates;
         List<string> output = [];
         for (int h = 0; h < templates[0].Length; h++)

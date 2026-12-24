@@ -70,7 +70,7 @@ public class ChunkMesherTest
     {
         ChunkData data = ChunkData.FilledWith(BlockId.Air);
         data.SetBlock(new Vector3I(4, 4, 4), BlockId.Leaves);
-        foreach (Vector3I direction in new Vector3I[] { Vector3I.Right, Vector3I.Up, Vector3I.Back })
+        foreach (Vector3I direction in new[] { Vector3I.Right, Vector3I.Up, Vector3I.Back })
         {
             data.SetBlock(new Vector3I(4, 4, 4) + direction, BlockId.Leaves);
             AssertThat(FaceCount(data)).AppendFailureMessage(direction.ToString()).IsEqual(11);

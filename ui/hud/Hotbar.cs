@@ -21,7 +21,7 @@ public partial class Hotbar : Control
         for (int i = 0; i < Inventory.HotbarSize; i++)
         {
             ItemSlot itemSlot = ItemSlotScene.Instantiate<ItemSlot>();
-            itemSlot.MouseFilter = Control.MouseFilterEnum.Ignore;
+            itemSlot.MouseFilter = MouseFilterEnum.Ignore;
             GetNode<HBoxContainer>("SlotContainer").AddChild(itemSlot);
             _slots[i] = itemSlot;
         }

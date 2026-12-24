@@ -28,13 +28,13 @@ public partial class Boulder : Node3D
     {
         Anchor = worldAnchor;
         Name = "Boulder";
-        Position = (Vector3)localAnchor + ModelOrigin;
+        Position = localAnchor + ModelOrigin;
 
         _model = new MeshInstance3D();
         _model.Mesh = BoulderMesher.MeshBoulder(block);
         _model.Rotation = _model.Rotation with { Y = (float)(Mathf.PosMod((int)(uint)GD.Hash(worldAnchor), 4) * Math.PI / 2.0) };
         // Interpolation would smooth the shake away.
-        _model.PhysicsInterpolationMode = Node.PhysicsInterpolationModeEnum.Off;
+        _model.PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
         AddChild(_model);
 
         StaticBody3D body = new();
@@ -42,7 +42,7 @@ public partial class Boulder : Node3D
         body.CollisionMask = 0;
         CollisionShape3D shape = new();
         BoxShape3D boxShape = new();
-        boxShape.Size = (Vector3)NodeFootprint.Size;
+        boxShape.Size = NodeFootprint.Size;
         shape.Shape = boxShape;
         shape.Position = (Vector3)NodeFootprint.Size / 2.0f - ModelOrigin;
         body.AddChild(shape);

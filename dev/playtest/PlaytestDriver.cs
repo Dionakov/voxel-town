@@ -103,7 +103,7 @@ public partial class PlaytestDriver : SceneTree
             TimedStep step = _steps.PopFront();
             step.Run();
         }
-        if (elapsedMs >= (double)_plan.GetValueOrDefault("duration_ms", 5000.0))
+        if (elapsedMs >= _plan.GetValueOrDefault("duration_ms", 5000.0))
         {
             _isDone = true;
             _ = Finish();
@@ -119,7 +119,7 @@ public partial class PlaytestDriver : SceneTree
         foreach (Godot.Collections.Dictionary input in _plan.GetValueOrDefault("inputs", new Godot.Collections.Array()))
         {
             double atMs = (double)input["at_ms"];
-            double releaseMs = atMs + (double)input.GetValueOrDefault("hold_ms", PressMs);
+            double releaseMs = atMs + input.GetValueOrDefault("hold_ms", PressMs);
             if (input.ContainsKey("action"))
             {
                 if (!InputMap.HasAction((StringName)input["action"]))
@@ -150,7 +150,7 @@ public partial class PlaytestDriver : SceneTree
         {
             _steps.Add(new TimedStep((double)screenshot["at_ms"], () => _ = SaveScreenshot((string)screenshot["name"])));
         }
-        for (int sample = 0; sample * SamplePeriodMs < (double)_plan.GetValueOrDefault("duration_ms", 5000.0); sample++)
+        for (int sample = 0; sample * SamplePeriodMs < _plan.GetValueOrDefault("duration_ms", 5000.0); sample++)
         {
             double sampleMs = sample * SamplePeriodMs;
             _steps.Add(new TimedStep(sampleMs, () => PrintCounters(sampleMs)));

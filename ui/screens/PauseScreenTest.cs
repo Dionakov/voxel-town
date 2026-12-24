@@ -16,7 +16,7 @@ public class PauseScreenTest
     [TestCase]
     public void TheGameStaysPausedWhileASettingChanges()
     {
-        Screens screens = AutoFree(new Screens { Hud = AutoFree(new CanvasLayer())! })!;
+        Screens screens = AutoFree(new Screens { Hud = AutoFree(new CanvasLayer()) });
         _tree.Root.AddChild(screens);
         SettingsScreen settings = new(new SettingsStore("user://pause_screen_test.json"), sceneViewDistance: 32);
         KeysScreen keys = new();

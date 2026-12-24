@@ -39,7 +39,7 @@ public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Prioritie
     /// <summary>Puts a villager who has no job in the crew. Returns false if every villager already has a job.</summary>
     public bool Add(CrewType crew)
     {
-        if (villagers.All.FirstOrDefault(villager => villager.Worker.Job == Jobs.None) is not Villager villager)
+        if (villagers.All.FirstOrDefault(candidate => candidate.Worker.Job == Jobs.None) is not Villager villager)
             return false;
         Join(crew, villager.Worker);
         return true;
@@ -80,7 +80,7 @@ public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Prioritie
         if (idle.Count == 0)
             return;
         Worker worker = idle[random.NextInt(0, idle.Count - 1)];
-        if (ChooseJob(crew, crew.Jobs.Where(job => job != worker.Job)) is string job)
+        if (ChooseJob(crew, crew.Jobs.Where(other => other != worker.Job)) is string job)
         {
             worker.ChangeJob(job, crew.Id);
         }

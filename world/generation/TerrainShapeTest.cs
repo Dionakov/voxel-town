@@ -23,7 +23,7 @@ public class TerrainShapeTest
     [TestCase]
     public void HeightsStayWithinBounds()
     {
-        foreach (int noiseSeed in new int[] { 1, 42, 3293283 })
+        foreach (int noiseSeed in new[] { 1, 42, 3293283 })
         {
             TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
             SeededRandom rng = new((ulong)noiseSeed);
@@ -64,7 +64,7 @@ public class TerrainShapeTest
                 if (BlockRegistry.IsNodePart(blockId))
                     continue;
                 floodedCount += 1;
-                AssertThat(new BlockId[] { BlockId.Water, BlockId.Ice }).Contains(blockId);
+                AssertThat(new[] { BlockId.Water, BlockId.Ice }).Contains(blockId);
             }
         }
         AssertThat(floodedCount).IsGreater(0);

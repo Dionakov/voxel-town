@@ -61,7 +61,7 @@ public partial class BrokenBridge : Landmark
     /// </summary>
     private Vector2I FindAxis(Vector2I column, TerrainShape shape)
     {
-        foreach (Vector2I axis in new Vector2I[] { Vector2I.Right, Vector2I.Down })
+        foreach (Vector2I axis in new[] { Vector2I.Right, Vector2I.Down })
         {
             int width = GetBankDistance(column, axis, shape) + GetBankDistance(column, -axis, shape);
             if (width >= 10 && width <= Reach * 2 && GetBankDistance(column, axis, shape) >= 5 && GetBankDistance(column, -axis, shape) >= 5)

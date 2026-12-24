@@ -93,7 +93,7 @@ public partial class Player : CharacterBody3D
     {
         Vector3 size = ((BoxShape3D)GetNode<CollisionShape3D>("CollisionShape3D").Shape).Size;
         Aabb body = new(GetNode<CollisionShape3D>("CollisionShape3D").GlobalPosition - size / 2.0f, size);
-        return body.Intersects(new Aabb((Vector3)blockPosition, Vector3.One));
+        return body.Intersects(new Aabb(blockPosition, Vector3.One));
     }
 
     public ItemDefinition? SelectedItem() => Inventory.GetSelected()?.Item;
@@ -288,7 +288,7 @@ public partial class Player : CharacterBody3D
         IsFrozen = true;
     }
 
-    private void OnWorldLoaded(World loadedWorld)
+    private void OnWorldLoaded(World _)
     {
         IsFrozen = false;
     }

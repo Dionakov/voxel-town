@@ -29,9 +29,10 @@ public class Trade(PriceBook prices, PeopleMaker peopleMaker, Purse purse)
     /// <param name="townNames">The names already used in the town. New people get other names.</param>
     public void FillForHire(IEnumerable<string> townNames)
     {
+        List<string> usedNames = townNames.ToList();
         while (_forHire.Count < ForHireKinds.Length)
         {
-            _forHire.Add(MakePerson(_forHire.Count, townNames));
+            _forHire.Add(MakePerson(_forHire.Count, usedNames));
         }
     }
 

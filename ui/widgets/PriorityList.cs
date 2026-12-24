@@ -96,7 +96,13 @@ public partial class PriorityList : VBoxContainer
     {
         List<string> ids = _shown.Select(duty => duty.Id).ToList();
         bool isAimedAt = !_subject!.HasOrder() && _box.IsVisibleInTree() && _box.GetGlobalRect().HasPoint(GetGlobalMousePosition());
-        return isAimedAt ? duties.OrderBy(duty => ids.IndexOf(duty.Id) is >= 0 and int index ? index : int.MaxValue).ToList() : duties.ToList();
+        return isAimedAt ? duties.OrderBy(duty => FindRow(duty.Id)).ToList() : duties.ToList();
+
+        int FindRow(string id)
+        {
+            int row = ids.IndexOf(id);
+            return row >= 0 ? row : int.MaxValue;
+        }
     }
 
     private Texture2D? FindIcon(Duty duty) => duty.Task is WorkTask task ? _items.Get(task.OutputItemIds[0]).Icon : null;

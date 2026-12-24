@@ -68,7 +68,7 @@ public class PlanCacheTest
             {
                 Vector2I position = new(request * step % (MaxPlans * 2), 0);
                 TestPlan plan = cache.GetPlan(position);
-                if (plan == null || plan.Position != position)
+                if (plan.Position != position)
                 {
                     wrongCount += 1;
                 }

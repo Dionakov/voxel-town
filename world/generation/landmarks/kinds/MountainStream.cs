@@ -24,7 +24,7 @@ public partial class MountainStream : Landmark
     /// <summary>A fast check that excludes most places before the slow search down the slope.</summary>
     private bool IsSteepAround(Vector2I column, int top, TerrainShape shape)
     {
-        foreach (Vector2I direction in new Vector2I[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down })
+        foreach (Vector2I direction in new[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down })
         {
             Vector2I edge = column + direction * (Reach - 8);
             if (top - shape.GetSurfaceHeight(edge.X, edge.Y) >= LeastDrop)
@@ -43,7 +43,7 @@ public partial class MountainStream : Landmark
         {
             int ground = shape.GetSurfaceHeight(column.X, column.Y);
             int nextWaterY = Mathf.Min(waterY, ground - 1);
-            foreach (Vector2I side in new Vector2I[] { Vector2I.Zero, Vector2I.Right, Vector2I.Down, Vector2I.One })
+            foreach (Vector2I side in new[] { Vector2I.Zero, Vector2I.Right, Vector2I.Down, Vector2I.One })
             {
                 DrawWater(plan, column + side, nextWaterY, waterY, shape);
             }
@@ -109,7 +109,7 @@ public partial class MountainStream : Landmark
             Vector2I here = path[^1];
             Vector2I best = here;
             double bestHeight = double.PositiveInfinity;
-            foreach (Vector2I direction in new Vector2I[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down })
+            foreach (Vector2I direction in new[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down })
             {
                 Vector2I next = here + direction;
                 if (direction == -heading || path.Contains(next) || (next - spring).Length() > Reach - 6)

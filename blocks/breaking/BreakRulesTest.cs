@@ -176,7 +176,7 @@ public class BreakRulesTest
             AssertUnmeshedNodePart(type, label);
             AssertThat(type.Drops.Length).AppendFailureMessage(label + " drops one thing").IsEqual(1);
             Drop drop = type.Drops[0];
-            AssertThat(new double[] { drop.MinCount, drop.MaxCount, drop.Chance }).AppendFailureMessage(label + " drops its ore once, always")
+            AssertThat(new[] { drop.MinCount, drop.MaxCount, drop.Chance }).AppendFailureMessage(label + " drops its ore once, always")
                 .ContainsExactly(1, 1, 1);
             AssertThat(TestContent.Items.Get(drop.ItemId).Block).AppendFailureMessage(label + " drops a non-block item").IsNull();
         }

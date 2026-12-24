@@ -30,7 +30,7 @@ public partial class GiantTree : Landmark
             }
         }
         // Roots.
-        foreach (Vector3I direction in new Vector3I[] { Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
+        foreach (Vector3I direction in new[] { Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
         {
             int rootHeight = rng.NextInt(1, 3);
             for (int y = 0; y < rootHeight; y++)
@@ -49,7 +49,7 @@ public partial class GiantTree : Landmark
             Vector3I to = (Vector3I)(from + tip + new Vector3(0, 3, 0)).RoundHalfAwayFromZero();
             for (int step = 0; step < CanopyRadius + 1; step++)
             {
-                plan.Put((Vector3I)from.Lerp((Vector3)to, (float)(step / (double)CanopyRadius)).RoundHalfAwayFromZero(), logId);
+                plan.Put((Vector3I)from.Lerp(to, (float)(step / (double)CanopyRadius)).RoundHalfAwayFromZero(), logId);
             }
             DrawLeafBall(plan, to, CanopyRadius / 2, rng);
         }
@@ -68,7 +68,7 @@ public partial class GiantTree : Landmark
                     Vector3I block = plan.Origin + center + new Vector3I(x, y, z);
                     if (fromCenter <= radius && !plan.Blocks.ContainsKey(block))
                     {
-                        plan.PutAt(block, Species.LeavesBlock.Id);
+                        plan.PutAt(block, Species.LeavesBlock!.Id);
                     }
                 }
             }

@@ -306,7 +306,7 @@ public class InventoryTest
         Inventory inventory = InventoryWith([slot]);
         inventory.SetHeld(Parse(held));
         inventory.ClickSlot(0, button);
-        AssertThat(new string[] { Describe(inventory.GetHeld()), Describe(inventory.GetSlot(0)) })
+        AssertThat(new[] { Describe(inventory.GetHeld()), Describe(inventory.GetSlot(0)) })
             .AppendFailureMessage("[held, slot] after clicking")
             .ContainsExactly(heldAfter, slotAfter);
     }

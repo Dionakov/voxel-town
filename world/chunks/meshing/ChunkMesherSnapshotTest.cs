@@ -87,10 +87,10 @@ public class ChunkMesherSnapshotTest
             bytes.AddRange(GD.VarToBytes(arrays.Count));
             if (arrays.Count == 0)
                 continue;
-            bytes.AddRange(MemoryMarshal.AsBytes<Vector3>((Vector3[])arrays[(int)Godot.Mesh.ArrayType.Vertex]));
-            bytes.AddRange(MemoryMarshal.AsBytes<Vector3>((Vector3[])arrays[(int)Godot.Mesh.ArrayType.Normal]));
-            bytes.AddRange(MemoryMarshal.AsBytes<Vector2>((Vector2[])arrays[(int)Godot.Mesh.ArrayType.TexUV]));
-            bytes.AddRange(MemoryMarshal.AsBytes<Vector2>((Vector2[])arrays[(int)Godot.Mesh.ArrayType.TexUV2]));
+            bytes.AddRange(MemoryMarshal.AsBytes((Vector3[])arrays[(int)Godot.Mesh.ArrayType.Vertex]));
+            bytes.AddRange(MemoryMarshal.AsBytes((Vector3[])arrays[(int)Godot.Mesh.ArrayType.Normal]));
+            bytes.AddRange(MemoryMarshal.AsBytes((Vector2[])arrays[(int)Godot.Mesh.ArrayType.TexUV]));
+            bytes.AddRange(MemoryMarshal.AsBytes((Vector2[])arrays[(int)Godot.Mesh.ArrayType.TexUV2]));
         }
         HashingContext context = new();
         context.Start(HashingContext.HashType.Sha256);

@@ -15,7 +15,7 @@ public class UiLabTest
     public void EveryScreenOpensAndCloses()
     {
         SceneTree tree = (SceneTree)Engine.GetMainLoop();
-        UiLab lab = AutoFree(GD.Load<PackedScene>("res://dev/labs/ui_lab.tscn").Instantiate<UiLab>())!;
+        UiLab lab = AutoFree(GD.Load<PackedScene>("res://dev/labs/ui_lab.tscn").Instantiate<UiLab>());
         tree.Root.AddChild(lab);
         Screens screens = lab.GetNode<Screens>("Screens");
         foreach (GameScreen screen in screens.GetChildren().OfType<GameScreen>().ToList())
@@ -36,9 +36,9 @@ public class UiLabTest
     public async Task ClicksAndTheWheelStayInTheScreen()
     {
         SceneTree tree = (SceneTree)Engine.GetMainLoop();
-        UiLab lab = AutoFree(GD.Load<PackedScene>("res://dev/labs/ui_lab.tscn").Instantiate<UiLab>())!;
+        UiLab lab = AutoFree(GD.Load<PackedScene>("res://dev/labs/ui_lab.tscn").Instantiate<UiLab>());
         tree.Root.AddChild(lab);
-        LeftoverInput leftover = AutoFree(new LeftoverInput())!;
+        LeftoverInput leftover = AutoFree(new LeftoverInput());
         tree.Root.AddChild(leftover);
         MouseButton[] buttons = [MouseButton.Left, MouseButton.WheelDown, MouseButton.WheelUp];
         foreach (PanelScreen screen in lab.GetNode<Screens>("Screens").GetChildren().OfType<PanelScreen>().ToList())

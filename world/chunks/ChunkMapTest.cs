@@ -30,7 +30,7 @@ public class ChunkMapTest
     [TestCase]
     public void WaterBesideOrAboveFillsARemovedBlock()
     {
-        foreach (Vector3I direction in new Vector3I[] { Vector3I.Up, Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
+        foreach (Vector3I direction in new[] { Vector3I.Up, Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
         {
             BeforeTest();
             _map.SetBlock(Removed + direction, BlockId.Water);

@@ -83,7 +83,7 @@ public partial class ChunkLab : Node3D
         {
             Chunk neighbor = ChunkScene.Instantiate<Chunk>();
             AddChild(neighbor);
-            neighbor.Position = Chunk.Position + (Vector3)(offset * ChunkData.ChunkSize);
+            neighbor.Position = Chunk.Position + offset * ChunkData.ChunkSize;
             neighbor.Rebuild(ChunkHelper.FillBorderCrossing(offset));
             _neighborChunks.Add(neighbor);
         }

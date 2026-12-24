@@ -28,12 +28,12 @@ public partial class Chunk : MeshInstance3D
         _plants = new MeshInstance3D();
         _plants.Name = "Plants";
         // Too many thin cutout quads for the shadow passes; they still receive shadows.
-        _plants.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        _plants.CastShadow = ShadowCastingSetting.Off;
         _plants.VisibilityRangeEnd = (float)PlantDrawDistance;
         AddChild(_plants);
         _water = new MeshInstance3D();
         _water.Name = "Water";
-        _water.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        _water.CastShadow = ShadowCastingSetting.Off;
         AddChild(_water);
     }
 

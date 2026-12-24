@@ -25,8 +25,8 @@ public partial class FellTreesTask : WorkTask
 
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest)
     {
-        Vector3I? found = work.FindNearest(worker, chest, type => type.IsTrunk, log =>
-            !BlockRegistry.GetType(work.Blocks.GetBlock(log + Vector3I.Down)).IsTrunk && Tree.Find(log, work.Blocks.GetBlock) != null);
+        Vector3I? found = work.FindNearest(worker, chest, type => type.IsTrunk, block =>
+            !BlockRegistry.GetType(work.Blocks.GetBlock(block + Vector3I.Down)).IsTrunk && Tree.Find(block, work.Blocks.GetBlock) != null);
         return found is Vector3I log ? new Errand("Felling a tree", log, Fell(worker, work, log)) : FindPlanting(worker, work, chest);
     }
 

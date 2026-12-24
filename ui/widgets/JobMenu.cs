@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -54,7 +53,7 @@ public partial class JobMenu : OptionButton
 
     private void Choose(Choice choice)
     {
-        if (_crews.Types.FirstOrDefault(crew => crew.Id == choice.CrewId) is CrewType crew)
+        if (_crews.Types.FirstOrDefault(type => type.Id == choice.CrewId) is CrewType crew)
         {
             _crews.Join(crew, _worker);
         }

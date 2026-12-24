@@ -128,7 +128,7 @@ public partial class WorldRaceTest : Node
         foreach (Vector3I chunkPosition in nodesPerPosition.Keys)
         {
             ChunkEntry? entry = _world.GetChunkEntry(chunkPosition);
-            if (entry == null || entry.Node == null || entry.Node.Position != (Vector3)(chunkPosition * ChunkData.ChunkSize))
+            if (entry == null || entry.Node == null || entry.Node.Position != chunkPosition * ChunkData.ChunkSize)
             {
                 staleNodes += 1;
             }

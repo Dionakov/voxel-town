@@ -48,7 +48,7 @@ public partial class StoneCircle : Landmark
         int steps = Mathf.Max(Mathf.Abs(to.X - from.X), Mathf.Abs(to.Z - from.Z));
         for (int step = 0; step < steps + 1; step++)
         {
-            Vector3 offset = ((Vector3)from).Lerp((Vector3)to, (float)(step / (double)steps));
+            Vector3 offset = ((Vector3)from).Lerp(to, (float)(step / (double)steps));
             plan.Put((Vector3I)offset.RoundHalfAwayFromZero(), Stone.Id);
         }
     }

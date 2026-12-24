@@ -11,7 +11,7 @@ public class ScreensTest
     [TestCase]
     public void TheHudHidesWhileAScreenIsOpen()
     {
-        CanvasLayer hud = AutoFree(new CanvasLayer())!;
+        CanvasLayer hud = AutoFree(new CanvasLayer());
         Screens screens = CreateScreens(hud);
         GameScreen screen = AddScreen(screens);
 
@@ -27,7 +27,7 @@ public class ScreensTest
     [TestCase]
     public void AScreenOverAnotherGoesBackToIt()
     {
-        Screens screens = CreateScreens(AutoFree(new CanvasLayer())!);
+        Screens screens = CreateScreens(AutoFree(new CanvasLayer()));
         GameScreen menu = AddScreen(screens);
         GameScreen settings = AddScreen(screens);
         menu.Open();
@@ -44,7 +44,7 @@ public class ScreensTest
 
     private static Screens CreateScreens(CanvasLayer hud)
     {
-        Screens screens = AutoFree(new Screens { Hud = hud })!;
+        Screens screens = AutoFree(new Screens { Hud = hud });
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(screens);
         return screens;
     }

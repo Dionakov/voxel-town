@@ -58,7 +58,7 @@ public partial class BoulderLab : Node3D
 
     private WorldEnvironment Environment()
     {
-        Godot.Environment environment = new();
+        Environment environment = new();
         environment.BackgroundMode = Godot.Environment.BGMode.Color;
         environment.BackgroundColor = new Color(0.35f, 0.5f, 0.8f);
         environment.AmbientLightSource = Godot.Environment.AmbientSource.Color;

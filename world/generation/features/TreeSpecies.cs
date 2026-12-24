@@ -8,8 +8,9 @@ public partial class TreeSpecies : Resource
 {
     [Export]
     public BlockType LogBlock { get; set; } = null!;
+    /// <summary>Null for boulders and fallen trunks, which have no leaves.</summary>
     [Export]
-    public BlockType LeavesBlock { get; set; } = null!;
+    public BlockType? LeavesBlock { get; set; }
     [Export]
     public CanopyShape Canopy { get; set; }
     [Export]

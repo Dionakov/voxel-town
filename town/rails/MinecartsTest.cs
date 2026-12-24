@@ -36,7 +36,7 @@ public class MinecartsTest
         GiveToMine("iron_ore", 80);
         TickFor(seconds: 0.5);
         AssertThat(Minecart.IsMoving).IsTrue();
-        AssertThat(Minecart.Load.Counts.Values.Sum()).IsEqual(VoxelTown.Minecart.Capacity);
+        AssertThat(Minecart.Load.Counts.Values.Sum()).IsEqual(Minecart.Capacity);
         TickFor(seconds: 10.0);
         AssertThat(_town.Town.Chests.Find(TestTown.ChestCell)!.CountOf(TestContent.Items.Get("iron_ore"))).IsEqual(80);
         AssertThat(_town.Town.Minecarts.CarriedCount).IsEqual(80);

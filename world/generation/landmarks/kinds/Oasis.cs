@@ -55,7 +55,7 @@ public partial class Oasis : Landmark
         }
         Vector3I top = foot + new Vector3I(0, height, 0);
         plan.Put(top, PalmLeaves.Id);
-        foreach (Vector3I direction in new Vector3I[] { Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
+        foreach (Vector3I direction in new[] { Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })
         {
             plan.Put(top + direction, PalmLeaves.Id);
             plan.Put(top + direction * 2, PalmLeaves.Id);

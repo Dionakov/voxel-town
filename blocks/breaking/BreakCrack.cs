@@ -101,7 +101,7 @@ public partial class BreakCrack : MeshInstance3D
             position = _targetPosition;
         }
         ShaderMaterial.SetShaderParameter("progress", isNode ? 0.0 : progress);
-        GlobalPosition = (Vector3)position + new Vector3(0.5f, 0.5f, 0.5f);
+        GlobalPosition = position + new Vector3(0.5f, 0.5f, 0.5f);
 
         if (blockType != null)
         {
@@ -137,7 +137,7 @@ public partial class BreakCrack : MeshInstance3D
 
     private void EmitBurst(int size, Color color)
     {
-        Vector3 normal = (Vector3)_faceNormal;
+        Vector3 normal = _faceNormal;
         // The face spans the two axes other than the normal's axis.
         int normalAxis = (int)_faceNormal.Abs().MaxAxisIndex();
         for (int i = 0; i < size; i++)

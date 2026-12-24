@@ -293,7 +293,7 @@ public partial class Main : Node3D
         }
     }
 
-    private void OnPlayerChunkPositionChanged(Vector3I old, Vector3I @new)
+    private void OnPlayerChunkPositionChanged(Vector3I _, Vector3I @new)
     {
         if (@new.Y < RespawnBelowChunkY)
         {
@@ -314,7 +314,7 @@ public partial class Main : Node3D
         if (WorldEnvironment == null)
             return;
         double viewDistance = (World.LoadRadius + 1) * ChunkData.ChunkSize;
-        Godot.Environment environment = WorldEnvironment.Environment;
+        Environment environment = WorldEnvironment.Environment;
         environment.FogDepthEnd = (float)(viewDistance * 0.95);
         environment.FogDepthBegin = environment.FogDepthEnd * 0.8f;
         Player.Camera.Far = (float)viewDistance;

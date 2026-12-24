@@ -93,16 +93,16 @@ public partial class BlockType : Resource
     [Export]
     public bool IsUpperHalf { get; set; }
 
-    [ExportGroup("Picking")]
     /// <summary>What the player gets by picking it with the use button. The block then changes to PickedBlock.</summary>
+    [ExportGroup("Picking")]
     [Export]
     public Drop[] PickDrops { get; set; } = [];
     /// <summary>The key of the block that is left after picking.</summary>
     [Export]
     public StringName PickedBlock { get; set; } = "";
 
-    [ExportGroup("Growing")]
     /// <summary>How long it takes to grow into the next stage. 0 for a block that doesn't grow.</summary>
+    [ExportGroup("Growing")]
     [Export]
     public double GrowSeconds { get; set; }
     /// <summary>

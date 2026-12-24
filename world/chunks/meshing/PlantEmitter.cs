@@ -32,7 +32,7 @@ public class PlantEmitter(Vector3I chunkPosition) : SurfaceEmitter
         double twist = RandomSigned(random, 28) * MaxTwist;
         double phase = RandomUnit(random, 36);
 
-        Vector3 baseCenter = (Vector3)local + new Vector3((float)(0.5 + offsetX), 0.0f, (float)(0.5 + offsetZ));
+        Vector3 baseCenter = local + new Vector3((float)(0.5 + offsetX), 0.0f, (float)(0.5 + offsetZ));
         Vector3 up = new(0.0f, (float)height, 0.0f);
         for (int quad = 0; quad < 2; quad++)
         {

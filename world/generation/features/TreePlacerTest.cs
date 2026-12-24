@@ -42,7 +42,7 @@ public class TreePlacerTest
     [TestCase]
     public void ConesAndColumnsEndInASingleLeafAboveTheTrunk()
     {
-        foreach (CanopyShape canopy in new CanopyShape[] { CanopyShape.Cone, CanopyShape.Column })
+        foreach (CanopyShape canopy in new[] { CanopyShape.Cone, CanopyShape.Column })
         {
             List<Vector3I> highest = DrawAndGetCells(Species(canopy), TrunkHeight).Where(cell => cell.Y > Base.Y + TrunkHeight).ToList();
             AssertThat(highest).ContainsExactly(Base + Vector3I.Up * (TrunkHeight + 1));
@@ -84,7 +84,7 @@ public class TreePlacerTest
     [TestCase]
     public void AFallenTrunkLiesOnTheGround()
     {
-        foreach (int length in new int[] { 4, 5 })
+        foreach (int length in new[] { 4, 5 })
         {
             List<Vector3I> cells = DrawAndGetCells(Species(CanopyShape.Fallen), length);
             AssertThat(cells).HasSize(length);

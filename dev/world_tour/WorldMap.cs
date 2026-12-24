@@ -71,7 +71,7 @@ public partial class WorldMap : SceneTree
         foreach (BiomeDefinition biome in biomes.All)
         {
             Color color = GetTileColor(sheet, biome.SurfaceBlock);
-            BlockType leaves = biome.TreeSpecies[0].LeavesBlock;
+            BlockType? leaves = biome.TreeSpecies[0].LeavesBlock;
             if (leaves != null)
             {
                 color = color.Lerp(GetTileColor(sheet, leaves), (float)(biome.TreeDensity * LeavesTint));

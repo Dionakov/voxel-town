@@ -27,7 +27,7 @@ public partial class PlayerChunkOutline : MeshInstance3D
     {
         if (Visible && Player != null)
         {
-            GlobalPosition = (Vector3)WorldCoords.WorldToChunk(Player.GlobalPosition) * Size;
+            GlobalPosition = WorldCoords.WorldToChunk(Player.GlobalPosition) * Size;
         }
     }
 

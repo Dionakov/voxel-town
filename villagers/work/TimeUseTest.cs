@@ -31,7 +31,7 @@ public class TimeUseTest
     public void TheLastMinutesCountMoreThanTheHourBefore()
     {
         TimeUse use = Enumerable.Range(0, 3600).Aggregate(new TimeUse(), (use, _) => use.Add(Activity.Waiting, 1.0));
-        use = Enumerable.Range(0, 300).Aggregate(use, (use, _) => use.Add(Activity.AtWork, 1.0));
+        use = Enumerable.Range(0, 300).Aggregate(use, (total, _) => total.Add(Activity.AtWork, 1.0));
         AssertThat(use.GetShare(Activity.AtWork)).IsGreater(0.6);
     }
 

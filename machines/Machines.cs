@@ -24,7 +24,7 @@ public class Machines(IReadOnlyList<MachineType> types, Fixtures fixtures, IBloc
     /// <summary>What the machine does or what it is missing, to show the player. Null if the block isn't a machine.</summary>
     public string? Describe(Vector3I position, StringName blockKey)
     {
-        if (types.FirstOrDefault(type => type.Block == blockKey) is not MachineType type)
+        if (types.FirstOrDefault(candidate => candidate.Block == blockKey) is not MachineType type)
             return null;
         string stations = string.Join(" or ", type.Stations.Select(key => Words.WithArticle(BlockRegistry.GetByKey(key).Name.ToLower())));
         return IsRunning(position, type)

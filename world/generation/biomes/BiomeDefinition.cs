@@ -127,7 +127,7 @@ public partial class BiomeDefinition : Resource
         if (RiseCurve == null)
             return height;
         double core = Mathf.Clamp(1.0 - Mathf.Abs(atLandform - Landform) * 2.0, 0.0, 1.0);
-        return Mathf.Lerp(EdgeHeight, height, (double)RiseCurve.Sample((float)core));
+        return Mathf.Lerp(EdgeHeight, height, RiseCurve.Sample((float)core));
     }
 
     /// <summary>Everything below this y is stone.</summary>

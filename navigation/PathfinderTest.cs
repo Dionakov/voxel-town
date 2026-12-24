@@ -34,7 +34,7 @@ public class PathfinderTest
     {
         SketchedBlocks blocks = FlatGround();
         BuildWall(blocks, x: 3, fromZ: 0, toZ: 4);
-        AssertThat(FindPath(blocks, new(0, 1, 0), new(6, 1, 0)) == null).IsTrue();
+        AssertThat(new Pathfinder(blocks.Grid).FindPath(new(0, 1, 0), new(6, 1, 0)) == null).IsTrue();
     }
 
     [TestCase]

@@ -43,7 +43,7 @@ public class RavineCarver
         if (fromMiddle >= Terrain.RavineTopHalfWidth)
             return height;
         double fullDepth = Mathf.Min(height - Terrain.RavineFloorHeight, Terrain.RavineMaxDepth);
-        double opening = Mathf.SmoothStep(Terrain.RavineOpeningStart, Terrain.RavineOpeningEnd, (double)_openingNoise.GetNoise2D(blockX, blockZ));
+        double opening = Mathf.SmoothStep(Terrain.RavineOpeningStart, Terrain.RavineOpeningEnd, _openingNoise.GetNoise2D(blockX, blockZ));
         double groundFactor = Mathf.SmoothStep(Terrain.RavineLowestGround, Terrain.RavineFullDepthGround, height);
         double topToFloor = 1.0 - Mathf.SmoothStep(Terrain.RavineFloorHalfWidth, Terrain.RavineTopHalfWidth, fromMiddle);
         return height - fullDepth * opening * groundFactor * topToFloor;

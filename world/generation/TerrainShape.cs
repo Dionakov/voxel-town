@@ -23,9 +23,9 @@ public class TerrainShape
     private readonly FastNoiseLite _landformNoise;
     private readonly FastNoiseLite _climateNoise;
     /// <summary>Indexed by biome id. Null for the ids no biome has.</summary>
-    private readonly FastNoiseLite?[] _heightNoises = [];
+    private readonly FastNoiseLite?[] _heightNoises;
     private readonly int _biomeCount;
-    private readonly BiomeDefinition[] _biomesByCell = [];
+    private readonly BiomeDefinition[] _biomesByCell;
     private readonly RiverCarver _rivers;
     private readonly LakeCarver _lakes;
     private readonly RavineCarver _ravines;
@@ -138,8 +138,8 @@ public class TerrainShape
         for (int startIndex = 0; startIndex < Terrain.StartsTried; startIndex++)
         {
             Vector3 shift = new(
-                (float)Rounding.Round((double)rng.NextFloat((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
-                (float)Rounding.Round((double)rng.NextFloat((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
+                (float)Rounding.Round(rng.NextFloat((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
+                (float)Rounding.Round(rng.NextFloat((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
                 0.0f);
             _landformNoise.Offset = shift;
             _climateNoise.Offset = shift;

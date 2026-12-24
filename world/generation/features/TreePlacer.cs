@@ -132,7 +132,7 @@ public class TreePlacer
     /// <summary>top: just above the trunk. The shapes are described in TreeSpecies.Canopy.</summary>
     private static void DrawCanopy(ChunkCanvas canvas, Vector3I top, TreeSpecies species, int trunkHeight)
     {
-        BlockId leavesId = species.LeavesBlock.Id;
+        BlockId leavesId = species.LeavesBlock!.Id;
         switch (species.Canopy)
         {
             case CanopyShape.Round:

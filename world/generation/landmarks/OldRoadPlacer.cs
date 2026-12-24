@@ -35,7 +35,7 @@ public class OldRoadPlacer
 
     public IReadOnlyList<OldRoad> FindRoadsNear(Vector2I chunkCorner)
     {
-        Vector2 center = (Vector2)chunkCorner + Vector2.One * ChunkData.ChunkSize / 2.0f;
+        Vector2 center = chunkCorner + Vector2.One * ChunkData.ChunkSize / 2.0f;
         return _roadsAround.GetPlan(LandmarkPlacer.Grid.GetCell((Vector2I)center))
             .Where(road => road.IsNear(center, OldRoad.Bend + OldRoad.HalfWidth + ChunkData.ChunkSize))
             .ToList();
