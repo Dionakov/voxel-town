@@ -39,6 +39,8 @@ stays. The town replaces what stands within 30 blocks of you.
 5. Press M, choose "Draw a road" and right click on two places. Give somebody the job of builder to see it built.
 6. In one of the homes, press P, save it as a design and place a copy. On the map, drag to place a row.
 7. Press K to go 5 times as fast. Two beds are free, so a small group asks to join within 10 minutes: answer at the trade counter.
+8. Look for the slow point. The carpenters soon wait for each other at the only bench: make a second one in your bag (E)
+   and put it beside the chests. A copied home takes the town about 9 minutes, most of it for the lamp and the furniture.
 
 The rest of this guide has each part in detail.
 
