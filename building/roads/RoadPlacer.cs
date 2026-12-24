@@ -12,7 +12,7 @@ public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
     /// <summary>What the player can do now, or what is wrong. Null when no road is being drawn.</summary>
     public event Action<string?>? HintChanged;
 
-    private readonly RoadPlanner _planner = new(world, WalkGrid.Over(world));
+    private readonly RoadPlanner _planner = new(RoadKind.Paved, world, WalkGrid.Over(world));
     /// <summary>Shows where the road goes on from.</summary>
     private readonly MeshInstance3D _marker = new() { Visible = false };
     private bool _isDrawing;
@@ -23,7 +23,7 @@ public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
 
     public override void _Ready()
     {
-        _marker.Mesh = GhostMesher.MeshBlocks(new Dictionary<Vector3I, BlockType> { [Vector3I.Zero] = BlockRegistry.GetByKey(RoadPlanner.PavingKey) });
+        _marker.Mesh = GhostMesher.MeshBlocks(new Dictionary<Vector3I, BlockType> { [Vector3I.Zero] = RoadKind.Paved.Block });
         AddChild(_marker);
     }
 

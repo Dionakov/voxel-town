@@ -21,7 +21,7 @@ public class RoadPlannerTest
     {
         _blocks = new BlockSketch();
         _blocks.FillNaturally(new Vector3I(-5, -1, -10), new Vector3I(45, 0, 10), "grass");
-        _planner = new RoadPlanner(_blocks, WalkGrid.Over(_blocks));
+        _planner = new RoadPlanner(RoadKind.Paved, _blocks, WalkGrid.Over(_blocks));
     }
 
     [TestCase]
@@ -49,7 +49,7 @@ public class RoadPlannerTest
     [TestCase]
     public void ItUsesARoadThatIsThere()
     {
-        _blocks.Fill(new Vector3I(0, 0, 0), new Vector3I(20, 0, 1), RoadPlanner.PavingKey);
+        _blocks.Fill(new Vector3I(0, 0, 0), new Vector3I(20, 0, 1), RoadKind.Paved.BlockKey);
         AssertThat(ListPaved(Plan(Start, End)!).Min(cell => cell.X)).IsGreater(19);
         AssertThat(Plan(Start, new Vector3I(19, 0, 0))!.Count).IsEqual(0);
     }
@@ -101,5 +101,5 @@ public class RoadPlannerTest
     private IReadOnlyList<ConstructionSite>? Plan(Vector3I from, Vector3I to, params ConstructionSite[] sites) => _planner.Plan(from, to, sites);
 
     private static List<Vector3I> ListPaved(IEnumerable<ConstructionSite> sites) =>
-        sites.SelectMany(site => site.Cells).Where(entry => entry.Value.Key == RoadPlanner.PavingKey).Select(entry => entry.Key).ToList();
+        sites.SelectMany(site => site.Cells).Where(entry => entry.Value.Key == RoadKind.Paved.BlockKey).Select(entry => entry.Key).ToList();
 }
