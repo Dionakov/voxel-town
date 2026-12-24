@@ -6,16 +6,16 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// For a town too large to give everybody a job: the player puts people in a crew, and its foreman moves
-/// them between the jobs of the crew.
+/// Crews spare the player from choosing a job for each villager of a large town. The player puts people in a
+/// crew, and the foreman of the crew moves them between its jobs.
 /// </summary>
-/// <param name="measureNeed">How much the town needs somebody with that job. 0 when there's nothing to do.</param>
+/// <param name="measureNeed">How much the town needs one more person in that job. 0 if the job has nothing to do.</param>
 public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Priorities priorities, Func<string, double> measureNeed, SeededRandom random)
 {
-    /// <summary>In the town, before there can be crews.</summary>
+    /// <summary>How many villagers the town needs before the player can create crews.</summary>
     public const int VillagersNeeded = 8;
     private const string DataDir = "res://town/crews/data";
-    /// <summary>Each time, a foreman gives another job to one person at most.</summary>
+    /// <summary>How often a foreman may give someone another job. Only one person changes job each time.</summary>
     private const double SecondsBetweenOrders = 5.0;
     private const double SecondsPerVisit = 6.0;
 
@@ -26,7 +26,7 @@ public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Prioritie
 
     public static IReadOnlyList<CrewType> LoadTypes() => DataFolder.Load<CrewType>(DataDir);
 
-    /// <summary>With the foreman.</summary>
+    /// <summary>The people of the crew, including the foreman.</summary>
     public IReadOnlyList<Villager> ListMembers(CrewType crew) => villagers.All.Where(villager => villager.Worker.CrewId == crew.Id).ToList();
 
     public Villager? FindForeman(CrewType crew) => ListMembers(crew).FirstOrDefault(IsForeman);
@@ -36,7 +36,7 @@ public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Prioritie
     public void Join(CrewType crew, Worker worker) =>
         worker.ChangeJob(ChooseJob(crew, crew.Jobs) ?? crew.Jobs[0], crew.Id);
 
-    /// <summary>Puts somebody without a job in the crew. Returns false if everybody has one.</summary>
+    /// <summary>Puts a villager who has no job in the crew. Returns false if every villager already has a job.</summary>
     public bool Add(CrewType crew)
     {
         if (villagers.All.FirstOrDefault(villager => villager.Worker.Job == Jobs.None) is not Villager villager)
@@ -45,11 +45,11 @@ public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Prioritie
         return true;
     }
 
-    /// <summary>Takes the last one out, the foreman after all the others. They have no job then.</summary>
+    /// <summary>Takes one person out of the crew and leaves them without a job. The foreman is the last one to go.</summary>
     public void Remove(CrewType crew) => ListMembers(crew).OrderByDescending(IsForeman).LastOrDefault()?.Worker.ChangeJob(Jobs.None);
 
-    /// <summary>The previous foreman stays in the crew.</summary>
-    /// <param name="foreman">From the crew. Null for nobody.</param>
+    /// <summary>Makes someone the foreman. The previous foreman stays in the crew with an ordinary job.</summary>
+    /// <param name="foreman">A member of the crew, or null for a crew without a foreman.</param>
     public void ChooseForeman(CrewType crew, Villager? foreman)
     {
         Villager? previous = FindForeman(crew);
@@ -86,7 +86,7 @@ public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Prioritie
         }
     }
 
-    /// <summary>The one with the most to do for each person who has it. Null if there's nothing to do.</summary>
+    /// <summary>The job with the most work for each person who has it. Null if none of the jobs has anything to do.</summary>
     private string? ChooseJob(CrewType crew, IEnumerable<string> jobs)
     {
         ILookup<string, Villager> staff = ListMembers(crew).ToLookup(villager => villager.Worker.Job);
@@ -98,7 +98,7 @@ public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Prioritie
             .FirstOrDefault();
     }
 
-    /// <summary>What a foreman does: goes from one person of the crew to another.</summary>
+    /// <summary>The errand of a foreman: visit a random member of the crew.</summary>
     public ErrandChoice FindRound(Worker foreman, TownWork work)
     {
         List<Villager> crew = villagers.All.Where(villager => villager.Worker != foreman && villager.Worker.CrewId == foreman.CrewId).ToList();

@@ -14,10 +14,10 @@ public class ChestMoves(Inventory inventory, Chest chest)
         inventory.Remove(item, available - leftover);
     }
 
-    /// <summary>The tools stay with the player, who can still put them one by one for the villagers.</summary>
+    /// <summary>Puts everything in the chest except the tools. The player can still move a tool to the chest by hand.</summary>
     public void PutEverything() => PutAll(inventory.ListItems().Where(item => item.Tool == null));
 
-    /// <summary>Only the kinds of items that the chest already has.</summary>
+    /// <summary>Puts only the kinds of items that the chest already contains, except tools.</summary>
     public void PutSameKinds() => PutAll(inventory.ListItems().Where(item => item.Tool == null && chest.CountOf(item) > 0));
 
     public void Take(ItemDefinition item, int count)

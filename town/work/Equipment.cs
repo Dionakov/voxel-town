@@ -4,10 +4,15 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The tools and carts that villagers fetch from the chests for their job, and give back.</summary>
+/// <summary>
+/// Villagers fetch the tools and carts for their job from the chests, and bring them back
+/// when they no longer need them.
+/// </summary>
 public class Equipment(StockGoals goals)
 {
-    /// <summary>What they don't need any more goes into their hands, to be put in a chest.</summary>
+    /// <summary>
+    /// Moves a tool or a cart that the villager no longer needs into their load, so that they bring it to a chest.
+    /// </summary>
     public void GiveUpUseless(Worker worker)
     {
         if (worker.Tool != null && !IsUseful(worker.Tool, worker))
@@ -20,17 +25,20 @@ public class Equipment(StockGoals goals)
         }
     }
 
-    /// <summary>Null when they have what they need, or when there is none to take.</summary>
+    /// <summary>Null if the villager has everything they need, or if the chests have nothing better.</summary>
     public Errand? FindErrand(Worker worker, TownWork work) => FindToolErrand(worker, work) ?? FindCartErrand(worker, work);
 
-    /// <summary>In a crew, people keep their tool for a job without one: they often come back. Otherwise somebody else needs it.</summary>
+    /// <summary>
+    /// Whether the villager should keep this tool. In a crew, people keep it during a job that needs no tool, because
+    /// they often return to the previous job. Outside a crew, the tool is left for someone else.
+    /// </summary>
     private bool IsUseful(ItemDefinition tool, Worker worker)
     {
         ToolKind kind = goals.GetToolKind(worker.Job);
         return tool.Tool!.Kind == kind || (kind == ToolKind.None && worker.CrewId != null);
     }
 
-    /// <summary>Null when they have the best tool for their job that the town can give.</summary>
+    /// <summary>Null if no chest has a better tool for the villager's job.</summary>
     private Errand? FindToolErrand(Worker worker, TownWork work)
     {
         ToolKind kind = goals.GetToolKind(worker.Job);
@@ -39,7 +47,7 @@ public class Equipment(StockGoals goals)
             : null;
     }
 
-    /// <summary>Null when they have a cart, or when there's none to take.</summary>
+    /// <summary>Null if the villager already has a cart, or if no chest has one.</summary>
     private static Errand? FindCartErrand(Worker worker, TownWork work) =>
         worker.Cart == null && worker.Job is not (Jobs.None or Jobs.Foreman) && work.FindChest(worker, chest => FindCart(chest) != null) is Vector3I store
             ? new Errand("Fetching a cart", store, FetchCart(worker, work, store), IsShared: true)

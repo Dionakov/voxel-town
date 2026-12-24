@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>How a save writes numbers of items, by their id.</summary>
+/// <summary>Converts numbers of items, by item id, to and from the format of the save file.</summary>
 public static class SavedCounts
 {
     public static Godot.Collections.Dictionary Export(IReadOnlyDictionary<StringName, int> counts)
@@ -17,7 +17,7 @@ public static class SavedCounts
         return data;
     }
 
-    /// <summary>Without what is unreadable.</summary>
+    /// <summary>Leaves out the entries that can't be read.</summary>
     public static Dictionary<StringName, int> Import(Variant saved) =>
         saved.VariantType != Variant.Type.Dictionary ? [] : saved.AsGodotDictionary()
             .Where(entry => entry.Value.IsNumber())

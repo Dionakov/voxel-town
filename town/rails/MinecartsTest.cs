@@ -14,7 +14,7 @@ public class MinecartsTest
 
     private TestTown _town = null!;
 
-    /// <summary>A mine at x = 10, and the town's chest at 0, with rails between them.</summary>
+    /// <summary>Builds a mine at x = 10 and the town's chest at x = 0, with rails between them.</summary>
     [BeforeTest]
     public void BeforeTest()
     {

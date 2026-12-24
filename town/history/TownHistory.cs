@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Remembers each day of a town, so that the player sees it grow.</summary>
+/// <summary>Records each past day of a town, for the History tab.</summary>
 public class TownHistory(Func<int> countVillagers, ProductionLog production, double secondsPerDay)
 {
     public const int MaxDays = 60;
@@ -13,13 +13,13 @@ public class TownHistory(Func<int> countVillagers, ProductionLog production, dou
     private readonly List<TownDay> _days = [];
     private double _secondsInDay;
 
-    /// <summary>The finished ones, the latest one last.</summary>
+    /// <summary>The past days, from the oldest to the latest. The current day is not included.</summary>
     public IReadOnlyList<TownDay> Days => _days;
 
-    /// <summary>Everything the town made on some day, by the id of the items.</summary>
+    /// <summary>The ids of all the items made on at least one of these days.</summary>
     public IReadOnlyList<StringName> ListMade() => _days.SelectMany(day => day.Made.Keys).Distinct().ToList();
 
-    /// <summary>Call before the production forgets its oldest hour.</summary>
+    /// <summary>Call it before ProductionLog.Tick(), which forgets the oldest hour of the day that is recorded here.</summary>
     public void Tick(double delta)
     {
         _secondsInDay += delta;

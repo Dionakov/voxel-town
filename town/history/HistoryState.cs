@@ -3,8 +3,8 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>What a save keeps about the days of a town.</summary>
-/// <param name="Days">The latest one last.</param>
+/// <summary>What a save keeps about the past days of a town.</summary>
+/// <param name="Days">From the oldest day to the latest one.</param>
 public sealed record HistoryState(double SecondsInDay, IReadOnlyList<TownDay> Days)
 {
     private const string SecondsKey = "seconds_in_day";

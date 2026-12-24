@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What a save keeps about the goods that merchants sell.</summary>
+/// <summary>What a save keeps about the goods that are marked for sale.</summary>
 public sealed record SalesState(IReadOnlyList<string> ItemIds)
 {
     public Godot.Collections.Dictionary Export() =>

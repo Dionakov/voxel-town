@@ -5,18 +5,18 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Starts a new town around a flag, with people from the largest one and what that town can spare.</summary>
+/// <summary>Founds a new town around a flag. The pioneers and their supplies come from the largest town.</summary>
 public class Founder(Towns towns, IBlockSpace blocks, IReadOnlyList<Supply> supplies, ItemCatalog items)
 {
-    /// <summary>In blocks.</summary>
+    /// <summary>The smallest distance from the flag to a bed of any town, in blocks.</summary>
     public const int MinDistanceToHomes = 200;
-    /// <summary>In the town they leave, before they go.</summary>
+    /// <summary>The largest town must have this many villagers before some of them can leave.</summary>
     public const int MinVillagers = 8;
     public const int PioneerCount = 4;
 
     private const string BedKey = "bed";
     private const string DataDir = "res://town/founding/data";
-    /// <summary>So that no place belongs to two towns.</summary>
+    /// <summary>Keeps the land of two towns from overlapping.</summary>
     private const int MinDistanceBetweenFlags = 2 * Town.Radius;
 
     private static readonly int[] StepsAside = [0, 1, -1, 2, -2];
@@ -25,7 +25,7 @@ public class Founder(Towns towns, IBlockSpace blocks, IReadOnlyList<Supply> supp
 
     public static IReadOnlyList<Supply> LoadSupplies() => DataFolder.Load<Supply>(DataDir);
 
-    /// <summary>Null if the town can be founded now.</summary>
+    /// <summary>Why no town can be founded at this flag now. Null if one can.</summary>
     public string? ExplainRefusal(Vector3I flag)
     {
         if (FindDistance(flag, towns.Fixtures.Find(BedKey)) is double toHome && toHome < MinDistanceToHomes)
@@ -37,19 +37,22 @@ public class Founder(Towns towns, IBlockSpace blocks, IReadOnlyList<Supply> supp
         return _grid.FindCellBeside(flag) == null ? "There is no room to stand beside the flag" : null;
     }
 
-    /// <summary>The ones who would go: those who came last, but no foreman and nobody who is away.</summary>
+    /// <summary>
+    /// The villagers who would leave for the new town: the newest ones of the largest town, except
+    /// foremen and people who are away.
+    /// </summary>
     public IReadOnlyList<Villager> ListPioneers() => FindLargestTown().Villagers.All
         .Where(villager => villager.Worker.Job != Jobs.Foreman && !villager.Worker.IsAway)
         .TakeLast(PioneerCount)
         .ToList();
 
-    /// <summary>What they would take along, with 0 for what their town can't spare.</summary>
+    /// <summary>What the pioneers would take along. The count is 0 for an item that their town can't spare.</summary>
     public IReadOnlyList<(ItemDefinition Item, int Count)> ListSupplies() => supplies
         .Select(supply => (Item: items.Get(supply.ItemId), supply.Count))
         .Select(wanted => (wanted.Item, Math.Min(wanted.Count, FindLargestTown().CountSpare(wanted.Item))))
         .ToList();
 
-    /// <summary>Check ExplainRefusal() first.</summary>
+    /// <summary>Founds the town. Check first that ExplainRefusal() returns null.</summary>
     public Town Found(Vector3I flag)
     {
         Town home = FindLargestTown();
@@ -72,7 +75,7 @@ public class Founder(Towns towns, IBlockSpace blocks, IReadOnlyList<Supply> supp
         return town;
     }
 
-    /// <summary>On the ground beside the flag, but not where the pioneers stand. Null if there's no room.</summary>
+    /// <summary>A free cell on the ground near the flag, away from where the pioneers appear. Null if there is none.</summary>
     private Vector3I? FindPlaceForChest(Vector3I flag, Vector3I pioneers) =>
         (from x in StepsAside
          from z in StepsAside
@@ -84,7 +87,7 @@ public class Founder(Towns towns, IBlockSpace blocks, IReadOnlyList<Supply> supp
 
     private Town FindLargestTown() => towns.All.MaxBy(town => town.Villagers.Count)!;
 
-    /// <summary>To the nearest one. Null if there's none.</summary>
+    /// <summary>The distance to the nearest of the positions. Null if there are no positions.</summary>
     private static double? FindDistance(Vector3I from, IEnumerable<Vector3I> positions) =>
         positions.Select(position => (double?)from.DistanceTo(position)).Min();
 }

@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows every minecart where it is on its rails.</summary>
+/// <summary>Draws every minecart at its position on the rails.</summary>
 public partial class MinecartsView : Node3D
 {
     private readonly Towns _towns;

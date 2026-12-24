@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Every chest that was put down. Together they hold the town's stock.</summary>
+/// <summary>All the chests of a town. Their contents together are the town's stock.</summary>
 public class Chests
 {
     public const string BlockKey = "chest";
@@ -32,13 +32,13 @@ public class Chests
 
     public IReadOnlyDictionary<Vector3I, Chest> All => _chests;
 
-    /// <summary>Null if there's no chest there.</summary>
+    /// <summary>Null if there is no chest at that position.</summary>
     public Chest? Find(Vector3I position) => _chests.GetValueOrDefault(position);
 
-    /// <summary>In all the chests together.</summary>
+    /// <summary>How many of an item all the chests hold together.</summary>
     public int CountOf(ItemDefinition item) => _chests.Values.Sum(chest => chest.CountOf(item));
 
-    /// <summary>Into any of them. Returns how many fit.</summary>
+    /// <summary>Adds items to any chests that have room. Returns how many fit.</summary>
     public int Add(ItemDefinition item, int count)
     {
         int added = 0;
@@ -49,7 +49,10 @@ public class Chests
         return added;
     }
 
-    /// <summary>Into any of them. What doesn't fit stays in the load. Returns how many did.</summary>
+    /// <summary>
+    /// Moves a load into any chests that have room. What doesn't fit stays in the load.
+    /// Returns how many items were moved.
+    /// </summary>
     public int Unload(Load load)
     {
         int unloaded = 0;
@@ -62,7 +65,9 @@ public class Chests
         return unloaded;
     }
 
-    /// <summary>Out of any of them. Returns how many there were to take, up to count.</summary>
+    /// <summary>
+    /// Takes items from any chests. Returns how many were taken: count, or fewer if the chests didn't have that many.
+    /// </summary>
     public int Take(ItemDefinition item, int count)
     {
         int taken = 0;
@@ -73,7 +78,7 @@ public class Chests
         return taken;
     }
 
-    /// <summary>Null if no chest will do.</summary>
+    /// <summary>The nearest chest that meets the condition. Null if there is none.</summary>
     public Vector3I? FindNearest(Vector3I from, Func<Vector3I, Chest, bool> willDo) => _chests
         .Where(entry => willDo(entry.Key, entry.Value))
         .OrderBy(entry => (entry.Key - from).LengthSquared())
@@ -84,7 +89,10 @@ public class Chests
         entry => entry.Key,
         entry => (IReadOnlyList<SavedStack>)entry.Value.Counts.Select(content => new SavedStack(content.Key.Id, content.Value)).ToList()));
 
-    /// <summary>The chests themselves come back with the world's edits.</summary>
+    /// <summary>
+    /// Restores the contents of the chests. The chest blocks themselves are restored with the
+    /// player's changes to the world.
+    /// </summary>
     public void Restore(ChestsState state)
     {
         foreach ((Vector3I position, IReadOnlyList<SavedStack> content) in state.Contents)

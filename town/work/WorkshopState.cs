@@ -4,16 +4,16 @@ namespace VoxelTown;
 
 public enum WorkshopActivity
 {
-    /// <summary>Somebody is there.</summary>
+    /// <summary>Somebody is working there.</summary>
     Working,
-    /// <summary>Nobody is there, and that's fine: there is nothing more to make, or they are busy elsewhere.</summary>
+    /// <summary>Nobody is working there, and nothing is wrong: the goal is reached, or the workers are busy elsewhere.</summary>
     Quiet,
-    /// <summary>Somebody would work there, but something is missing.</summary>
+    /// <summary>The workers are idle because something is missing.</summary>
     Waiting,
-    /// <summary>Nobody has the job.</summary>
+    /// <summary>No villager has the job that uses this station.</summary>
     Empty,
 }
 
-/// <param name="Lines">Who does what, or why nobody does.</param>
-/// <param name="Problem">What to do something about. Null when all is well.</param>
+/// <param name="Lines">What each worker is doing, or why there is nobody.</param>
+/// <param name="Problem">What the player should fix. Null if nothing is wrong.</param>
 public sealed record WorkshopState(WorkshopActivity Activity, IReadOnlyList<string> Lines, string? Problem = null);

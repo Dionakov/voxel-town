@@ -2,14 +2,14 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>Somebody on their way to another town and back, with goods in their hands or their cart.</summary>
-/// <param name="route">From home to the destination.</param>
+/// <summary>The journey of a carrier to another town and back.</summary>
+/// <param name="route">The route from the carrier's town to the destination.</param>
 public class Trip(Worker carrier, Town home, Town destination, TradeRoute route)
 {
     public Worker Carrier => carrier;
     public Town Home => home;
     public Town Destination => destination;
-    /// <summary>Before they arrive. 0 while they wait for room in the chests.</summary>
+    /// <summary>How long until the carrier arrives. Stays at 0 while they wait for room in the chests.</summary>
     public double SecondsLeft { get; private set; } = route.Seconds;
     public bool IsReturning { get; private set; }
     public Town End => IsReturning ? home : destination;
@@ -27,7 +27,7 @@ public class Trip(Worker carrier, Town home, Town destination, TradeRoute route)
         SecondsLeft = route.Seconds;
     }
 
-    /// <summary>For somebody from a save.</summary>
+    /// <summary>Continues a trip that was restored from a save.</summary>
     public void Continue(double secondsLeft, bool isReturning)
     {
         IsReturning = isReturning;

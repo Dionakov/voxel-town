@@ -5,14 +5,16 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What the Trade Spot pays. Each sale lowers the price of that item, and time brings it back.</summary>
+/// <summary>The prices at the Trade Spot. Each sale lowers the price of that item, and the price recovers over time.</summary>
 public class PriceBook
 {
     public const double LowestRatio = 0.4;
-    /// <summary>Of the full price.</summary>
+    /// <summary>How much of its full price an item regains each minute.</summary>
     public const double RecoveryPerMinute = 0.03;
 
-    /// <summary>1 is the full price. Items that nobody sold lately aren't there.</summary>
+    /// <summary>
+    /// The current price of each item divided by its full price, by item id. Items at their full price are left out.
+    /// </summary>
     private readonly Dictionary<StringName, double> _ratios = [];
 
     public IReadOnlyDictionary<StringName, double> Ratios => _ratios;
@@ -27,7 +29,9 @@ public class PriceBook
 
     public double GetRatio(ItemDefinition item) => _ratios.GetValueOrDefault(item.Id, 1.0);
 
-    /// <summary>What that many would bring now, in Toxels.</summary>
+    /// <summary>
+    /// What the player would get for that many items now, in Toxels. Each item lowers the price of the next one.
+    /// </summary>
     public int Quote(ItemDefinition item, int count)
     {
         double ratio = GetRatio(item);
@@ -40,11 +44,11 @@ public class PriceBook
         return Mathf.RoundToInt(total);
     }
 
-    /// <summary>How many can be sold before the price falls below that ratio.</summary>
+    /// <summary>How many items can be sold before the price falls below lowestRatio of the full price.</summary>
     public int CountDownTo(double lowestRatio, ItemDefinition item) =>
         Math.Max(Mathf.RoundToInt((GetRatio(item) - lowestRatio) / item.PriceDrop), 0);
 
-    /// <summary>Returns what they bring, in Toxels.</summary>
+    /// <summary>Lowers the price, and returns what the items sold for, in Toxels.</summary>
     public int Sell(ItemDefinition item, int count)
     {
         int total = Quote(item, count);

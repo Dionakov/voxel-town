@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A minecart, with a heap in it when it carries something.</summary>
+/// <summary>Draws a minecart, with a heap of goods in it when it carries something.</summary>
 public partial class MinecartNode : Node3D
 {
     private static readonly StringName HeapBlock = "gravel";

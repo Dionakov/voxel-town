@@ -29,7 +29,7 @@ public sealed record NewTownState(Vector3I Flag, VillagersState Villagers, TownS
     }
 }
 
-/// <summary>Every town but the first one, and the goods between all of them.</summary>
+/// <summary>What a save keeps about every town except the first one, and about the goods that travel between towns.</summary>
 public sealed record NewTownsState(IReadOnlyList<NewTownState> Towns, ShipmentsState Shipments)
 {
     public Godot.Collections.Dictionary Export() => new()

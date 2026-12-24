@@ -133,7 +133,7 @@ public class TownWorkTest
         _town.Give("log", 30);
         _town.AddWorker("Carpenter");
         _town.TickFor(seconds: 120.0);
-        // Two trips of 8 logs: the first one ends just below the goal of 40.
+        // Each trip makes planks from 8 logs. The first trip ends just below the goal of 40, so there is a second one.
         AssertThat(_town.CountStock("planks")).IsEqual(64);
         AssertThat(_town.CountStock("log")).IsEqual(14);
     }

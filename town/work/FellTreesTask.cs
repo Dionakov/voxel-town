@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Fells the nearest tree, and plants a seed in its place. When there are no trees left, plants rows of them.</summary>
+/// <summary>Fells the nearest tree and plants a seed in its place. If there are no trees left, plants new ones in rows.</summary>
 [Tool]
 [GlobalClass]
 public partial class FellTreesTask : WorkTask
@@ -12,9 +12,12 @@ public partial class FellTreesTask : WorkTask
     [Export]
     public ItemDefinition Axe { get; set; } = null!;
 
-    /// <summary>In blocks, from one tree of a row to the next.</summary>
+    /// <summary>The distance between two trees of a row, in blocks.</summary>
     private const int RowSpacing = 5;
-    /// <summary>In blocks, from the chest: the town needs its room.</summary>
+    /// <summary>
+    /// The smallest distance from a planted tree to the chest, in blocks. It keeps room
+    /// for the town around the chest.
+    /// </summary>
     private const int MinPlantingDistance = 12;
     private const int MaxPlantingDistance = 32;
     private const int HeightOfATree = 8;

@@ -7,7 +7,7 @@ namespace VoxelTown;
 /// <summary>Says who works at a station, or why nobody does.</summary>
 public class Workshops(StockGoals goals, Villagers villagers)
 {
-    /// <summary>Null for something where nobody works, such as a bed.</summary>
+    /// <summary>The state of a station. Null for a block where nobody works, such as a bed.</summary>
     public WorkshopState? Inspect(Vector3I station, StringName blockKey)
     {
         List<string> jobs = goals.Tasks.OfType<CraftTask>().Where(task => task.Station == blockKey).Select(task => task.Job).Distinct().ToList();

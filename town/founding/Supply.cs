@@ -9,7 +9,7 @@ public partial class Supply : Resource
 {
     [Export]
     public StringName ItemId { get; set; } = null!;
-    /// <summary>At most. They take less when their town can't do without.</summary>
+    /// <summary>The most that they take. They take less if their town can't spare that many.</summary>
     [Export]
     public int Count { get; set; } = 1;
 }

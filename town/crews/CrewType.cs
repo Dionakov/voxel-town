@@ -2,14 +2,16 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>People who share a few jobs that go together, such as everything from the wheat to the bread.</summary>
+/// <summary>
+/// A kind of crew: people who share a few related jobs, such as all the jobs from growing wheat to baking bread.
+/// </summary>
 [Tool]
 [GlobalClass]
 public partial class CrewType : Resource
 {
     [Export]
     public string Name { get; set; } = null!;
-    /// <summary>Names of jobs, the most useful one first.</summary>
+    /// <summary>The names of the jobs, the most useful one first.</summary>
     [Export]
     public string[] Jobs { get; set; } = [];
 

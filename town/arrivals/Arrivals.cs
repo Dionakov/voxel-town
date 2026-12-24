@@ -5,28 +5,31 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Groups who ask to live in the town, for free. They come when homes and food wait for them, and the player answers.</summary>
+/// <summary>
+/// Sends groups of people who ask to live in the town, for free. A group only comes when there are enough free
+/// beds and food for it. The player accepts or refuses.
+/// </summary>
 public class Arrivals(Recruiter recruiter, BuildingInspector buildings, Chests chests, Villagers villagers, PeopleMaker peopleMaker)
 {
     public const double SecondsBetweenGroups = 10.0 * 60.0;
-    /// <summary>Nobody hears of a smaller town.</summary>
+    /// <summary>No group comes to a town with fewer villagers.</summary>
     public const int MinVillagers = 8;
     public const int MinGroupSize = 2;
-    /// <summary>The largest group for a small town. It grows with the town, up to MaxGroupSize.</summary>
+    /// <summary>The largest group that can come to a small town. This limit grows with the town, up to MaxGroupSize.</summary>
     public const int SmallGroupSize = 4;
     public const int MaxGroupSize = 12;
-    /// <summary>One more person may come for this many who live there.</summary>
+    /// <summary>The largest group grows by one person for each time the town has this many villagers.</summary>
     public const int VillagersPerNewcomer = 5;
-    /// <summary>In the chests, for everybody who lives there and the group.</summary>
+    /// <summary>A group only comes if the chests hold this many meals for each villager and each newcomer.</summary>
     public const int MealsPerPerson = 3;
     private const double SecondsBetweenChecks = 10.0;
     private const string TradeCounterKey = "trade_counter";
-    /// <summary>In this order, again and again in a large group.</summary>
+    /// <summary>The kinds of people in a group, in order. A group larger than this list starts over from the beginning.</summary>
     private static readonly TraitKind[] GroupKinds = [TraitKind.Ordinary, TraitKind.Drawback, TraitKind.Ordinary, TraitKind.Talent];
 
     public event Action? GroupCame;
 
-    /// <summary>Who waits for an answer. Empty most of the time.</summary>
+    /// <summary>The group that waits for the player's answer. Empty when nobody is waiting.</summary>
     public IReadOnlyList<Person> Group { get; private set; } = [];
 
     private double _secondsToNext = SecondsBetweenGroups;
@@ -56,8 +59,10 @@ public class Arrivals(Recruiter recruiter, BuildingInspector buildings, Chests c
         GroupCame?.Invoke();
     }
 
-    /// <summary>Returns false, and lets them wait, when there aren't enough beds any more.</summary>
-    /// <param name="tradeCounter">Where they arrive.</param>
+    /// <summary>
+    /// Accepts the group. If there aren't enough free beds any more, returns false and the group keeps waiting.
+    /// </summary>
+    /// <param name="tradeCounter">The newcomers appear beside this block.</param>
     public bool Welcome(Vector3I tradeCounter)
     {
         if (!recruiter.Welcome(Group, tradeCounter))
@@ -66,14 +71,17 @@ public class Arrivals(Recruiter recruiter, BuildingInspector buildings, Chests c
         return true;
     }
 
-    /// <summary>Another group comes later.</summary>
+    /// <summary>Empties the group and restarts the timer for the next one.</summary>
     public void SendAway()
     {
         Group = [];
         _secondsToNext = SecondsBetweenGroups;
     }
 
-    /// <summary>As many as the free beds, the food and the size of the town allow. 0 when the town can't have any.</summary>
+    /// <summary>
+    /// The size of the next group, limited by the free beds, the food and the size of the town. 0 if
+    /// the town isn't ready for a group.
+    /// </summary>
     private int GetNextGroupSize()
     {
         if (villagers.Count < MinVillagers || !buildings.ListValid(TradeCounterKey).Any())

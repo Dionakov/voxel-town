@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Mines a resource node until the hands are full. Several villagers can share a node.</summary>
+/// <summary>Mines a resource node until the villager can't carry more. Several villagers can share a node.</summary>
 [Tool]
 [GlobalClass]
 public partial class MineTask : WorkTask

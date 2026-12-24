@@ -5,7 +5,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What builders do: clear the ground of a site, bring blocks from a chest, and put them from the ground up.</summary>
+/// <summary>
+/// The work of builders. For each construction site, they clear the ground, bring blocks from a chest and
+/// place them, the lowest ones first.
+/// </summary>
 public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Claims claims, ItemCatalog items)
 {
     public const ToolKind ToolKind = VoxelTown.ToolKind.Hammer;
@@ -14,7 +17,10 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     private const double ToolSpeed = 2.0;
     // Kept for good: Godot can crash when the garbage collector lets go of one of its resources.
     private static readonly Dictionary<ToolKind, ToolStats> Tools = Enum.GetValues<ToolKind>().ToDictionary(kind => kind, kind => new ToolStats { Kind = kind, Speed = ToolSpeed });
-    /// <summary>Sideways, in blocks. Any height will do: there are no ladders yet.</summary>
+    /// <summary>
+    /// How far from their feet builders can place blocks, sideways and in blocks. Their reach has no limit in height,
+    /// because the game has no ladders yet.
+    /// </summary>
     private const int Reach = 3;
     private static readonly Vector3I[] Sides = [Vector3I.Right, Vector3I.Left, Vector3I.Back, Vector3I.Forward, Vector3I.Up, Vector3I.Down];
 
@@ -31,10 +37,13 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
         return choices.Count > 0 ? choices[0] : ErrandChoice.None("Nothing to build");
     }
 
-    /// <summary>Builders don't go farther from the chests, except along a road.</summary>
+    /// <summary>
+    /// Whether a chest is near enough for builders to work on the site. Roads are built without
+    /// this check, as far as they go.
+    /// </summary>
     public static bool IsChestNear(Chests chests, ConstructionSite site) => chests.All.Keys.Any(chest => chest.DistanceTo(site.Center) <= TownWork.WorkDistance);
 
-    /// <summary>Without the blocks that somebody is already bringing.</summary>
+    /// <summary>The items that the sites still need, without those that a builder is already bringing.</summary>
     public IReadOnlyDictionary<ItemDefinition, int> CountMissing() => sites.CountMissing(sites.All, claims.IsTaken);
 
     private ErrandChoice FindErrand(Worker worker, TownWork work, ConstructionSite site)
@@ -60,7 +69,8 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
             return ErrandChoice.None($"Others are finishing {name}");
         if (free.Any(IsInWater))
         {
-            // A bridge grows from the ground, one block after the other.
+            // A block of a bridge can only be placed from the ground or from the part already built, so
+            // start with one that can be reached.
             if (free.Where(cell => !IsInWater(cell) || ListCellsToStand(site, cell, cell).Count > 0).Cast<Vector3I?>().FirstOrDefault() is not Vector3I first)
                 return ErrandChoice.None("Waiting for the rest of the bridge");
             free = free.OrderBy(cell => (cell - first).LengthSquared()).ToList();
@@ -82,7 +92,10 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
         float DistanceToWorker(Vector3I cell) => (cell - worker.Walker.Cell).LengthSquared();
     }
 
-    /// <summary>A tunnel is dug from an end: inside the hill, nobody can stand yet. Empty when even the ends can't be reached.</summary>
+    /// <summary>
+    /// Orders the cells of a tunnel from an end that is open, because nobody can stand inside the hill yet.
+    /// Empty if no end can be reached.
+    /// </summary>
     private IEnumerable<Vector3I> OrderFromOutside(ConstructionSite site, IEnumerable<Vector3I> cells)
     {
         List<Vector3I> all = cells.ToList();
@@ -95,7 +108,10 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
 
     private bool IsInWater(Vector3I cell) => blocks.GetBlock(cell) == BlockId.Water;
 
-    /// <summary>Walls first, then the furniture, and the doors last: until then everybody walks in and out.</summary>
+    /// <summary>
+    /// The next blocks to place: walls first, then furniture, and doors last. Until the doors are placed, builders
+    /// can walk in and out through the openings.
+    /// </summary>
     private List<Vector3I> ListNextToPlace(ConstructionSite site, SiteTodo todo) => todo.ToPlace
         .GroupBy(cell => site.Find(cell)! switch { { IsBarrier: true } => 2, { IsFixture: true } => 1, _ => 0 })
         .MinBy(stage => stage.Key)?.ToList() ?? [];
@@ -124,7 +140,8 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
         using Claims.Hold hold = claims.TakeAll(cells);
         foreach (Vector3I cell in cells)
         {
-            // One tree can fill several cells, and another villager can fell it first.
+            // The cell may have been cleared already: one felled tree can clear several cells, and
+            // another villager may have felled it.
             if (!IsStillPlanned(site) || !site.NeedsClearing(cell, blocks.GetBlock))
                 continue;
             if (!IsInReach(worker.Walker.Cell, cell))
@@ -136,7 +153,10 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
         }
     }
 
-    /// <summary>Without bringing anything: clearing the ground throws it away, so it costs nothing to put it back.</summary>
+    /// <summary>
+    /// Puts ground where the design wants it. Builders don't need to bring any: the ground they clear is thrown
+    /// away, so placing it is free too.
+    /// </summary>
     private IEnumerable<Step> Fill(Worker worker, ConstructionSite site, List<Vector3I> cells)
     {
         using Claims.Hold hold = claims.TakeAll(cells);
@@ -212,7 +232,10 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
 
     private static bool IsInBody(Vector3I feet, Vector3I target) => target == feet || target == feet + Vector3I.Up;
 
-    /// <summary>Best first: near the villager, on their level rather than on top of a wall, and not where a wall will be.</summary>
+    /// <summary>
+    /// The cells where a builder can stand to reach the target, best first. Cells close to the builder and at the
+    /// same height are better, and cells where a wall will be placed come last.
+    /// </summary>
     private List<Vector3I> ListCellsToStand(ConstructionSite site, Vector3I target, Vector3I from)
     {
         BlockBox around = new(target with { Y = site.Origin.Y - 2 } - new Vector3I(Reach, 0, Reach), target with { Y = site.Box.Last.Y + 1 } + new Vector3I(Reach, 0, Reach));

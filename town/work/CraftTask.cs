@@ -10,10 +10,13 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class CraftTask : WorkTask
 {
-    /// <summary>The key of the block to work at, even for a recipe that the player makes by hand.</summary>
+    /// <summary>The key of the block to work at. Villagers need it even for a recipe that the player can craft by hand.</summary>
     [Export]
     public StringName Station { get; set; } = null!;
-    /// <summary>For the same result, the best one first. The first one that is unlocked and has its ingredients in a chest is used.</summary>
+    /// <summary>
+    /// Recipes that give the same item, best one first. Villagers use the first one that is unlocked and whose
+    /// ingredients are in the chests.
+    /// </summary>
     [Export]
     public Recipe[] Recipes { get; set; } = [];
 
@@ -32,7 +35,7 @@ public partial class CraftTask : WorkTask
         return ErrandChoice.None(ExplainShortage(known.FirstOrDefault() ?? Recipes[0], work, item => work.CountInReach(worker, item)));
     }
 
-    /// <summary>Names only what is missing for that recipe, so that the player knows what to look into.</summary>
+    /// <summary>Lists only the ingredients that are missing, so that the player knows which ones to look into.</summary>
     private static string ExplainShortage(Recipe recipe, TownWork work, Func<ItemDefinition, int> countOf)
     {
         List<ItemDefinition> missing = recipe.Ingredients
@@ -42,13 +45,13 @@ public partial class CraftTask : WorkTask
         string amount = missing.All(item => countOf(item) == 0) ? "No" : "Not enough";
         return $"{amount} {string.Join(" and ", missing.Select(NameMissing))} in the chests";
 
-        // The most common reason is that the player never asked for it.
+        // If the missing item has a stock goal of 0, say so: it is the most common reason, and the player can change it.
         string NameMissing(ItemDefinition item) => work.HasEmptyGoal(item) ? $"{item.DisplayName.ToLower()} (stock goal 0)" : item.DisplayName.ToLower();
     }
 
     private IEnumerable<Step> Craft(Worker worker, TownWork work, Recipe recipe, Vector3I station)
     {
-        // At least one batch, even for somebody who carries little.
+        // Take the ingredients for at least one batch, even if the villager can't normally carry that many.
         int wanted = Math.Min(CountBatches(recipe, work.Items, item => work.CountInReach(worker, item)), Math.Max(worker.Load.Capacity / recipe.Ingredients.Sum(ingredient => ingredient.Count), 1));
         while (FindChestWithMissing(worker, work, recipe, wanted) is Vector3I source)
         {
@@ -78,7 +81,10 @@ public partial class CraftTask : WorkTask
     private static int CountBatches(Recipe recipe, ItemCatalog items, Func<ItemDefinition, int> countOf) =>
         recipe.Ingredients.Min(ingredient => countOf(items.Get(ingredient.ItemId)) / ingredient.Count);
 
-    /// <summary>The nearest one. Null once the villager has it all, or if the rest is gone.</summary>
+    /// <summary>
+    /// The nearest chest with an ingredient that the villager still needs. Null if they have
+    /// everything, or if no chest has the rest.
+    /// </summary>
     private static Vector3I? FindChestWithMissing(Worker worker, TownWork work, Recipe recipe, int batches)
     {
         List<ItemDefinition> missing = recipe.Ingredients

@@ -4,7 +4,7 @@ using System.Linq;
 namespace VoxelTown;
 
 /// <summary>What a save keeps about the production of the last day.</summary>
-/// <param name="Hours">The current one first.</param>
+/// <param name="Hours">The current hour is first, the oldest one is last.</param>
 public sealed record ProductionState(double SecondsInHour, IReadOnlyList<SavedHour> Hours)
 {
     private const string SecondsKey = "seconds_in_hour";

@@ -3,7 +3,10 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>What the player wants each group to do first: the ids of the duties, by crew or job.</summary>
+/// <summary>
+/// What a save keeps about the orders that the player chose for groups: lists of
+/// duty ids, by crew id or job name.
+/// </summary>
 public sealed record PrioritiesState(IReadOnlyDictionary<string, IReadOnlyList<string>> GroupOrders)
 {
     public Godot.Collections.Dictionary Export()

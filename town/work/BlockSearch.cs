@@ -5,17 +5,18 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Looks for the nearest block of some kinds, chunk by chunk, from the center outwards.</summary>
+/// <summary>Finds the nearest block of the wanted types, by searching the chunks from the nearest to the farthest.</summary>
 public static class BlockSearch
 {
     /// <param name="maxDistance">In blocks.</param>
-    /// <param name="isGood">Asked from the nearest one on, because it can be slow.</param>
+    /// <param name="isGood">An extra condition on the position. It can be slow, so it is only checked on one block after the other, the nearest first.</param>
     public static Vector3I? FindNearest(IBlockSpace blocks, Vector3I center, int maxDistance, IReadOnlySet<BlockId> wanted, Func<Vector3I, bool> isGood)
     {
         PriorityQueue<Vector3I, int> found = new();
         foreach ((Vector3I chunk, int chunkDistance) in ListChunks(center, maxDistance))
         {
-            // What was found before is nearer than anything in this chunk.
+            // Every block of this chunk and the next ones is at least this far away, so a block found
+            // nearer than that is the nearest one.
             if (FindGood(chunkDistance) is Vector3I nearest)
                 return nearest;
             foreach (Vector3I position in blocks.ListBlocks(chunk, wanted))
@@ -41,7 +42,10 @@ public static class BlockSearch
         }
     }
 
-    /// <summary>Nearest first, with the squared distance of their nearest block.</summary>
+    /// <summary>
+    /// The chunks within maxDistance, nearest first. The distance is squared, and measured to
+    /// the nearest block of the chunk.
+    /// </summary>
     private static IEnumerable<(Vector3I Chunk, int Distance)> ListChunks(Vector3I center, int maxDistance)
     {
         Vector3I first = WorldCoords.BlockToChunk(center - maxDistance * Vector3I.One);
