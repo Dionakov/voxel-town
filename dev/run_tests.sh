@@ -3,6 +3,7 @@
 # Usage:  dev/run_tests.sh [name ...]   A name is a class or a test, or a part of one: InventoryTest.
 #                                       Default: every test.
 # Env:    GODOT_BIN  path to the .NET Godot binary (otherwise looked up in the usual places)
+#         NO_BUILD=1 test the last build, without building again
 #         VERBOSE=1  list every test, not only the failures
 
 set -u
@@ -27,6 +28,9 @@ arguments=(--settings "$root/.runsettings" --nologo)
 if [ $# -gt 0 ]; then
 	filter="$(printf '|FullyQualifiedName~%s' "$@")"
 	arguments+=(--filter "${filter:1}")
+fi
+if [ "${NO_BUILD:-0}" = "1" ]; then
+	arguments+=(--no-build)
 fi
 if [ "${VERBOSE:-0}" = "1" ]; then
 	arguments+=(--logger "console;verbosity=normal")
