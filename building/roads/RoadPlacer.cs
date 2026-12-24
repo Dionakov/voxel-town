@@ -9,9 +9,6 @@ namespace VoxelTown;
 /// <param name="aim">How the player points at the ground.</param>
 public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
 {
-    /// <summary>In blocks, below the top of a tree.</summary>
-    private const int MaxDepthOfGround = 40;
-
     /// <summary>What the player can do now, or what is wrong. Null when no road is being drawn.</summary>
     public event Action<string?>? HintChanged;
 
@@ -56,7 +53,7 @@ public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
         }
         else if (Input.IsActionJustPressed(InputActions.PlaceBlock))
         {
-            Click(FindGround());
+            Click(aim.FindGround(world));
         }
     }
 
@@ -94,23 +91,4 @@ public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
     }
 
     private void Say(string hint) => HintChanged?.Invoke($"{hint}  -  {KeyNames.Get("place_block")}: choose  -  {StopHint}");
-
-    /// <summary>What the player points at, or what is under that tree. Null if there's no ground.</summary>
-    private Vector3I? FindGround()
-    {
-        (Vector3 from, Vector3 direction) = aim.GetRay();
-        if (VoxelRaycast.Raycast(from, direction, aim.Distance, world.IsSolid) is not VoxelRaycast.Hit hit)
-            return null;
-        return Enumerable.Range(0, MaxDepthOfGround)
-            .Select(depth => hit.Position + depth * Vector3I.Down)
-            .Where(IsGround)
-            .Cast<Vector3I?>()
-            .FirstOrDefault();
-    }
-
-    private bool IsGround(Vector3I cell)
-    {
-        BlockType type = BlockRegistry.GetType(world.GetBlock(cell));
-        return type.Ground != GroundKind.None || type.Key == RoadPlanner.PavingKey;
-    }
 }

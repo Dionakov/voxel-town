@@ -90,9 +90,7 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
 
     private void PointAt(BuildingDesign design)
     {
-        (Vector3 from, Vector3 direction) = Aim.GetRay();
-        VoxelRaycast.Hit? hit = VoxelRaycast.Raycast(from, direction, Aim.Distance, world.IsSolid);
-        ConstructionSite? aimed = hit is VoxelRaycast.Hit ground ? new ConstructionSite(FindOrigin(design, ground.Position), design) : null;
+        ConstructionSite? aimed = Aim.FindGround(world) is Vector3I ground ? new ConstructionSite(FindOrigin(design, ground), design) : null;
         if (aimed == _aimed)
             return;
         _aimed = aimed;
