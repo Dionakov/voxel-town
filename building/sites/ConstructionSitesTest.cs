@@ -60,6 +60,16 @@ public class ConstructionSitesTest
     }
 
     [TestCase]
+    public void SitesThatShareABlockAreAllFinishedByIt()
+    {
+        BuildingDesign plank = new("Bridge", RoadKind.Paved.BlockKey, Vector3I.One, Depth: 1, new Dictionary<Vector3I, BlockType> { [Vector3I.Zero] = BlockRegistry.GetByKey("planks") });
+        _sites.Add(new ConstructionSite(Origin, plank));
+        _sites.Add(new ConstructionSite(Origin, plank));
+        _blocks.Set(Origin, "planks");
+        AssertThat(_sites.All.Count).IsEqual(0);
+    }
+
+    [TestCase]
     public void CountsWhatIsMissing()
     {
         _sites.Add(_site);
