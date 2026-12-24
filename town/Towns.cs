@@ -42,7 +42,7 @@ public class Towns
     private void OpenToTrade(Town town)
     {
         town.Goals.HasNeighbours = () => _towns.Count > 1;
-        town.Villagers.Work!.FindTrip = (worker, work) => Shipments.FindErrand(town, worker, work);
+        town.Villagers.Work!.AddSpecialJob(Jobs.Carrier, (worker, work) => Shipments.FindErrand(town, worker, work));
     }
 
     /// <summary>The town that this place belongs to.</summary>
