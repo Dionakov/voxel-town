@@ -6,13 +6,11 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Carriers bring what a town ordered from another town that has it to spare. Both need a Trade Spot. Like
-/// distant towns, the trips are only counted: nobody sees the carriers between the towns.
+/// Carriers bring what a town ordered from another town that has it to spare. Both need a Trade Spot. The
+/// trips are only counted, as the work of distant towns, but where there's a road one can see the carriers on it.
 /// </summary>
-public class Shipments(Towns towns)
+public class Shipments(Towns towns, TradeRoutes routes)
 {
-    /// <summary>In blocks per second, in a straight line: as fast as people walk.</summary>
-    public const double Speed = WalkerSpeeds.DefaultWalk;
     /// <summary>Of its own stock goal: a town never sends the rest.</summary>
     private const double KeptShare = 0.5;
     private const double SecondsBetweenChecks = 5.0;
@@ -57,12 +55,16 @@ public class Shipments(Towns towns)
 
     private void Leave(Town home, Worker carrier)
     {
-        if (FindDestination(home) is not Town destination || FindTradeSpot(home) is not Vector3I start || FindTradeSpot(destination) is not Vector3I end)
+        if (FindDestination(home) is not Town destination || FindRoute(home, destination) is not TradeRoute route)
             return;
         LoadOrders(home, destination, carrier.Load);
         carrier.Leave();
-        _trips.Add(new Trip(carrier, home, destination, start.DistanceTo(end) / Speed));
+        _trips.Add(new Trip(carrier, home, destination, route));
     }
+
+    /// <summary>Null when one of them has no Trade Spot.</summary>
+    private TradeRoute? FindRoute(Town home, Town destination) =>
+        FindTradeSpot(home) is Vector3I start && FindTradeSpot(destination) is Vector3I end ? routes.Find(start, end) : null;
 
     /// <summary>The town that lacks the most of what this one can spare. Null if there's none.</summary>
     private Town? FindDestination(Town home) => towns.All
@@ -140,7 +142,6 @@ public class Shipments(Towns towns)
         IndexOf(trip.Home),
         IndexOf(trip.Destination),
         trip.Home.Villagers.All.Index().First(entry => entry.Item.Worker == trip.Carrier).Index,
-        trip.SecondsEachWay,
         trip.SecondsLeft,
         trip.IsReturning);
 
@@ -152,9 +153,10 @@ public class Shipments(Towns towns)
         {
             if (towns.All.ElementAtOrDefault(saved.HomeIndex) is Town home
                 && towns.All.ElementAtOrDefault(saved.DestinationIndex) is Town destination
-                && home.Villagers.All.ElementAtOrDefault(saved.CarrierIndex) is Villager villager)
+                && home.Villagers.All.ElementAtOrDefault(saved.CarrierIndex) is Villager villager
+                && FindRoute(home, destination) is TradeRoute route)
             {
-                Trip trip = new(villager.Worker, home, destination, saved.SecondsEachWay);
+                Trip trip = new(villager.Worker, home, destination, route);
                 trip.Continue(saved.SecondsLeft, saved.IsReturning);
                 villager.Worker.Leave();
                 _trips.Add(trip);

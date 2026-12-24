@@ -35,8 +35,10 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     /// <summary>The block of the errand. Null when there is nothing to do.</summary>
     public Vector3I? Target => _errand?.Target;
     public bool IsBusy => IsAway || _errand != null;
-    /// <summary>Travels to another town, and isn't seen meanwhile.</summary>
+    /// <summary>Travels to another town.</summary>
     public bool IsAway { get; private set; }
+    /// <summary>Where they are on a road while they are away. Null when nobody can see them.</summary>
+    public Vector3? RoadPosition { get; private set; }
     /// <summary>Looked for an errand and found none.</summary>
     public bool IsIdle => !IsAway && _errand == null && _secondsToSearch > 0.0;
     /// <summary>Looking for an errand is slow, so the owner of a crowd decides when each one happens.</summary>
@@ -141,9 +143,11 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public void Leave() => IsAway = true;
 
     /// <summary>Instead of Tick() while they are away: they don't get hungry or tired.</summary>
-    public void Travel(string status, double delta)
+    /// <param name="roadPosition">Null away from the roads.</param>
+    public void Travel(string status, Vector3? roadPosition, double delta)
     {
         Status = status;
+        RoadPosition = roadPosition;
         TimeUse = TimeUse.Add(Activity.OnTheWay, delta);
     }
 
@@ -151,6 +155,7 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public void ComeBack()
     {
         IsAway = false;
+        RoadPosition = null;
         Status = "";
         Revision += 1;
     }

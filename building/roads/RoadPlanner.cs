@@ -53,11 +53,16 @@ public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
 
         Vector3I? FindEnd(Vector3I clicked, Vector3I other) =>
             new[] { clicked + Vector3I.Up }
-                .Concat(Sides.Concat(Sides.Select(side => side + Vector3I.Up)).Select(side => clicked + side).OrderBy(cell => (cell - other).LengthSquared()))
+                .Concat(ListBeside(clicked).OrderBy(cell => cell.Y).ThenBy(cell => (cell - other).LengthSquared()))
                 .Where(feet => IsFree(feet) && !_ground.NeedsBridge(feet))
                 .Cast<Vector3I?>()
                 .FirstOrDefault();
     }
+
+    /// <summary>A step up is fine too, but not for rails that lead to a chest: a minecart only unloads at its own height.</summary>
+    private IEnumerable<Vector3I> ListBeside(Vector3I clicked) => Sides
+        .Concat(kind == RoadKind.Railway && GetType(clicked).Key == Chests.BlockKey ? [] : Sides.Select(side => side + Vector3I.Up))
+        .Select(side => clicked + side);
 
     private static IEnumerable<Vector3I> ListCells(IEnumerable<ConstructionSite> sites) => sites.SelectMany(site => site.Cells).Select(entry => entry.Key);
 
