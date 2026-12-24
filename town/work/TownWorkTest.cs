@@ -103,6 +103,17 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void ABetterRecipeIsUsedOnceItIsKnown()
+    {
+        _town.Blocks.Set(new Vector3I(3, 1, 0), "carpentry_bench");
+        _town.Give("log", 1);
+        _town.Town.Goals.IsRecipeUnlocked = _ => true;
+        _town.AddWorker("Carpenter");
+        _town.TickFor(30.0);
+        AssertThat(_town.CountStock("planks")).IsEqual(5);
+    }
+
+    [TestCase]
     public void ACarpenterTurnsLogsIntoPlanksUpToTheGoal()
     {
         _town.Blocks.Set(BenchCell, "carpentry_bench");

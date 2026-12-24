@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
 using static GdUnit4.Assertions;
@@ -21,6 +22,18 @@ public class RecipeCatalogTest
                 AssertThat(TestContent.Items.Find(ingredient.ItemId)).AppendFailureMessage($"{recipe.Id}: {ingredient.ItemId}").IsNotNull();
             }
             AssertThat(recipe.Station.IsEmpty || blockKeys.Contains(recipe.Station.ToString())).AppendFailureMessage($"{recipe.Id}: {recipe.Station}").IsTrue();
+        }
+    }
+
+    [TestCase]
+    public void ABetterRecipeMakesTheSameAtTheSamePlace()
+    {
+        IReadOnlyList<Recipe> better = RecipeCatalog.Load().Better;
+        AssertThat(better.Count).IsGreater(0);
+        foreach (Recipe recipe in better)
+        {
+            AssertThat(recipe.OutputItemId).AppendFailureMessage(recipe.Id).IsEqual(recipe.Improves!.OutputItemId);
+            AssertThat(recipe.Station).AppendFailureMessage(recipe.Id).IsEqual(recipe.Improves.Station);
         }
     }
 }

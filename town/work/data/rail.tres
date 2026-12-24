@@ -3,11 +3,12 @@
 [ext_resource type="Script" path="res://town/work/CraftTask.cs" id="1_task"]
 [ext_resource type="Script" path="res://crafting/Recipe.cs" id="2_recipe"]
 [ext_resource type="Resource" path="res://crafting/data/rail.tres" id="r_rail"]
+[ext_resource type="Resource" path="res://crafting/data/light_rail.tres" id="r_light_rail"]
 
 [resource]
 script = ExtResource("1_task")
 Station = &"anvil"
-Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_rail")])
+Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_light_rail"), ExtResource("r_rail")])
 Name = "Rails"
 Job = "Smith"
 OutputItemIds = Array[StringName]([&"rail"])
