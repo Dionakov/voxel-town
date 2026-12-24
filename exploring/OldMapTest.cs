@@ -55,8 +55,8 @@ public class OldMapTest
     [TestCase]
     public void TheArrowTurnsAsThePlayerWouldHaveTo()
     {
-        AssertThat(OldMapPanel.GetTurn(Vector3.Forward, new Vector3(0.0f, 30.0f, -5.0f))).IsEqualApprox(0.0f, 0.01f);
-        AssertThat(OldMapPanel.GetTurn(Vector3.Forward, Vector3.Right)).IsEqualApprox(Mathf.Pi / 2.0f, 0.01f);
-        AssertThat(OldMapPanel.GetTurn(Vector3.Right, Vector3.Forward)).IsEqualApprox(-Mathf.Pi / 2.0f, 0.01f);
+        AssertThat(WayRow.GetTurn(Vector3.Forward, new Vector3(0.0f, 30.0f, -5.0f))).IsEqualApprox(0.0f, 0.01f);
+        AssertThat(WayRow.GetTurn(Vector3.Forward, Vector3.Right)).IsEqualApprox(Mathf.Pi / 2.0f, 0.01f);
+        AssertThat(WayRow.GetTurn(Vector3.Right, Vector3.Forward)).IsEqualApprox(-Mathf.Pi / 2.0f, 0.01f);
     }
 }

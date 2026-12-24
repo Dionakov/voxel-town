@@ -10,8 +10,7 @@ public partial class OldMapPanel : PanelContainer
     private readonly Func<Vector3> _getPosition;
     private readonly Func<Vector3> _getLookDirection;
     private readonly Func<bool> _isAtHome;
-    private readonly DirectionArrow _arrow = new();
-    private readonly Label _text = Widgets.Text(fontSize: Widgets.SmallFontSize);
+    private readonly WayRow _row = new();
 
     public OldMapPanel(OldMap map, Func<Vector3> getPosition, Func<Vector3> getLookDirection, Func<bool> isAtHome)
     {
@@ -23,7 +22,7 @@ public partial class OldMapPanel : PanelContainer
         MouseFilter = MouseFilterEnum.Ignore;
         SelfModulate = new Color(1.0f, 1.0f, 1.0f, 0.8f);
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft, margin: 12);
-        AddChild(new HBoxContainer().Row(_arrow, _text));
+        AddChild(_row);
     }
 
     public override void _Process(double _delta)
@@ -32,13 +31,6 @@ public partial class OldMapPanel : PanelContainer
         Visible = mark != null;
         if (mark == null)
             return;
-        Vector3 way = mark.Chest - _getPosition();
-        _arrow.Angle = GetTurn(_getLookDirection(), way);
-        _text.Text = $"Old map: {mark.Name.ToLower()}, {Flatten(way).Length():0} blocks";
+        _row.Update($"Old map: {mark.Name.ToLower()}", mark.Chest - _getPosition(), _getLookDirection());
     }
-
-    /// <summary>To the right, in radians, however high both look.</summary>
-    public static float GetTurn(Vector3 from, Vector3 to) => Flatten(from).AngleTo(Flatten(to));
-
-    private static Vector2 Flatten(Vector3 direction) => new(direction.X, direction.Z);
 }
