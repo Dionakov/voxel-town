@@ -63,6 +63,13 @@ public class Town
         Trade = new Trade(new PriceBook(), peopleMaker, purse);
         Orders = new Orders(items);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
+        Sites.Finished += site =>
+        {
+            if (site.TakesDown != null)
+            {
+                Recruiter.Rehouse(site.TakesDown);
+            }
+        };
         Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker);
     }
 

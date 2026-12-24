@@ -10,6 +10,7 @@ public class TownScreens
 {
     /// <summary>Something to tell the player, such as about a block without a screen.</summary>
     public event Action<string>? Said;
+    public event Action<Building>? MoveAsked;
 
     private readonly Town _town;
     private readonly BuildingScreen _buildingScreen;
@@ -25,6 +26,7 @@ public class TownScreens
     {
         _town = town;
         _buildingScreen = new BuildingScreen(town);
+        _buildingScreen.MoveAsked += building => MoveAsked?.Invoke(building);
         _buildingScreen.TakeDownAsked += TakeDown;
         _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, inventory);
         _chestScreen = new ChestScreen(town.Chests, inventory);

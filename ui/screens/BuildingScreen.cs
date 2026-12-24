@@ -11,6 +11,7 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
     private Vector3I _position;
     private StringName _specialBlock = "";
 
+    public event Action<Building>? MoveAsked;
     public event Action<Building>? TakeDownAsked;
 
     /// <summary>Call it before opening.</summary>
@@ -48,15 +49,23 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
         {
             yield return Widgets.Paragraph("Builders are taking it down.", color: Widgets.Muted);
         }
+        else if (town.Sites.All.Any(site => site.TakesDown?.Find(_position) != null))
+        {
+            yield return Widgets.Paragraph("It's moving: builders take it down once the new one is ready.", color: Widgets.Muted);
+        }
         else if (town.Buildings.FindAround(_position) is Building building)
         {
-            yield return Widgets.Button("Take it down", () =>
-            {
-                Close();
-                TakeDownAsked?.Invoke(building);
-            });
+            yield return new HBoxContainer().Row(
+                CreateAction("Move it", () => MoveAsked?.Invoke(building)),
+                CreateAction("Take it down", () => TakeDownAsked?.Invoke(building)));
         }
     }
+
+    private Button CreateAction(string text, Action act) => Widgets.Button(text, () =>
+    {
+        Close();
+        act();
+    });
 
     private static IEnumerable<Control> ListComforts(BuildingReport report) => report.Comforts.Count == 0
         ? []

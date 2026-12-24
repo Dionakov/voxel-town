@@ -49,6 +49,10 @@ public class ConstructionSites(IBlockSpace blocks, ItemCatalog items)
         {
             Cancel(changed);
             Finished?.Invoke(changed);
+            if (changed.TakesDown is ConstructionSite demolition)
+            {
+                Add(demolition);
+            }
         }
     }
 
