@@ -8,7 +8,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class InventoryTest
+public class InventoryTest
 {
     public const MouseButton Left = MouseButton.Left;
     public const MouseButton Right = MouseButton.Right;

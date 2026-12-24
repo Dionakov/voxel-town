@@ -6,7 +6,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class VolcanicBiomeTest
+public class VolcanicBiomeTest
 {
     public const int SurfaceHeight = 90;
     public const int ChunkStartY = 80;

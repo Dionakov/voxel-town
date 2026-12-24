@@ -6,7 +6,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class BlockBreakerTest
+public class BlockBreakerTest
 {
     public const double Tick = 1.0 / 60.0;
 

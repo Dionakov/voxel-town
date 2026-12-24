@@ -6,7 +6,7 @@ using static GdUnit4.Assertions;
 namespace VoxelTown;
 
 [TestSuite]
-public partial class WalkGridTest
+public class WalkGridTest
 {
     [TestCase]
     public void StandingNeedsGroundAndRoomForTheHead()

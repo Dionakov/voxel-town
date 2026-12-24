@@ -5,7 +5,7 @@ using static GdUnit4.Assertions;
 namespace VoxelTown;
 
 [TestSuite]
-public partial class WalkerTest
+public class WalkerTest
 {
     private const double Tick = 1.0 / 60.0;
 

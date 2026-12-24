@@ -12,7 +12,7 @@ namespace VoxelTown;
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
-public partial class ChunkMesherSnapshotTest
+public class ChunkMesherSnapshotTest
 {
     public const string BaselinePath = "res://world/chunks/meshing/chunk_mesher_snapshot.json";
     public const int Seed = 3293283;

@@ -7,7 +7,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class GroundPatchPlacerTest
+public class GroundPatchPlacerTest
 {
     [TestCase]
     public void APatchReplacesTheTopBlockOnly()

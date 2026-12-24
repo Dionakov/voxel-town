@@ -8,7 +8,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class BreakRulesTest
+public class BreakRulesTest
 {
     public const ToolKind None = ToolKind.None;
     public const ToolKind Pickaxe = ToolKind.Pickaxe;

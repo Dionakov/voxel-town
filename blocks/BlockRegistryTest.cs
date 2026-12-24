@@ -7,7 +7,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class BlockRegistryTest
+public class BlockRegistryTest
 {
     [TestCase]
     public void OnlyGlowingBlocksCarryTheGlowFlag()

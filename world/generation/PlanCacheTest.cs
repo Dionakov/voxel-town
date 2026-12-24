@@ -8,7 +8,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class PlanCacheTest
+public class PlanCacheTest
 {
     public const int MaxPlans = 3;
 

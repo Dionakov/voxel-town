@@ -7,7 +7,7 @@ using static GdUnit4.Assertions;
 namespace VoxelTown;
 
 [TestSuite]
-public partial class PathfinderTest
+public class PathfinderTest
 {
     [TestCase]
     public void AFreeWayIsStraight()

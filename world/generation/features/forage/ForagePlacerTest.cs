@@ -8,7 +8,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class ForagePlacerTest
+public class ForagePlacerTest
 {
     [TestCase]
     public void TwoChunksAgreeOnTheColumnsTheyShare()

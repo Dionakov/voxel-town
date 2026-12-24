@@ -6,7 +6,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class HashRandomTest
+public class HashRandomTest
 {
     [TestCase]
     public void FractionUsesTheLowest16Bits()

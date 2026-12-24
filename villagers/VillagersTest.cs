@@ -9,7 +9,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class VillagersTest
+public class VillagersTest
 {
     private const int CrowdSize = 5;
     private static readonly Vector3I FarAway = new(30, 1, 0);

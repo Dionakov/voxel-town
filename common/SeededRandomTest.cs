@@ -6,7 +6,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class SeededRandomTest
+public class SeededRandomTest
 {
     /// <summary>
     /// If this fails after an engine update, keep our numbers, because other numbers

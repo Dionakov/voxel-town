@@ -7,7 +7,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class VoxelRaycastTest
+public class VoxelRaycastTest
 {
     public const double MaxDistance = 5.0;
     public const double Epsilon = 0.0001;

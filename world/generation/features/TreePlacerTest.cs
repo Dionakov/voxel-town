@@ -8,7 +8,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class TreePlacerTest
+public class TreePlacerTest
 {
     public const string SpeciesDir = "res://world/generation/features/trees";
     /// <summary>The middle of a chunk's floor, where the largest tree fits.</summary>

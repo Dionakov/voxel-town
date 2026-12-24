@@ -8,7 +8,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class TerrainShapeTest
+public class TerrainShapeTest
 {
     [TestCase]
     public void TheWorldCenterIsAGoodStart()

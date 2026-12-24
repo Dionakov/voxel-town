@@ -6,7 +6,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class LandmarkPlanTest
+public class LandmarkPlanTest
 {
     public static readonly Vector3I Origin = new(100, 90, -40);
 

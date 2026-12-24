@@ -8,7 +8,7 @@ namespace VoxelTown;
 
 [TestSuite]
 [RequireGodotRuntime]
-public partial class LandmarkPlacerTest
+public class LandmarkPlacerTest
 {
     public static readonly int[] Seeds = [1, 42, 3293283];
     public const int CellsAround = 8;
