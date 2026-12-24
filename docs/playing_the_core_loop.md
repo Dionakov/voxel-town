@@ -131,8 +131,9 @@ Tick `StartFresh` on the Main node for a new world each time.
 2. Press T in the town that needs something, open the Orders tab and press + on an item.
 3. In another town, give somebody the Carrier job in the Work tab. They load at their Trade Spot, leave, and come back with
    what their own town ordered. A hand cart lets them bring three times as much.
-4. Each town keeps half of its own stock goal, and whatever it ordered itself. Nobody is seen between the towns: the
-   carrier is away for the time of the walk.
+4. Each town keeps half of its own stock goal, and whatever it ordered itself. A paved road
+   between the towns makes the trips up to 1.5 times as fast, and half a road helps half as much. You see the carriers
+   walk on it. Away from the road they are out of sight, and go straight ahead.
 5. To move somebody to the other town, right click on them. They need a free bed there, and arrive at once.
 
 ## The sawmill and a town of 100
@@ -249,7 +250,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | A new town | 200 blocks from homes, 8 villagers before, 4 of them leave | `town/Founder.cs` |
 | Land around a town flag | 128 blocks | `Radius` in `town/Town.cs` |
 | Goods for a town flag | 20 planks, 30 fiber, 10 nails | `crafting/data/town_flag.tres` |
-| Carriers between towns | What they can carry, 3 blocks per second in a straight line, half of the stock goal stays | `town/shipping/Shipments.cs` |
+| Carriers between towns | What they can carry, 3 blocks per second in a straight line and 4.5 on paving, half of the stock goal stays | `town/shipping/Shipments.cs` |
 | Roads | 2 blocks wide, about 40,000 cells searched per click, a block up costs as much as 2 blocks around, a block of bridge as much as 5 | `building/roads/RoadPlanner.cs` |
 | Rows of a design | at most 30 copies, streets of 2 blocks | `building/designs/DesignRows.cs` |
 | What the map shows | 20 to 240 blocks from top to bottom | `ui/screens/map/MapScreen.cs` |
@@ -271,7 +272,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 
 ## Known limits
 
-- A town can't be given up. Goods between towns travel unseen, and nobody has to carry them.
+- A town can't be given up. Carriers between towns don't eat, sleep or meet hills and lakes on the way.
 - The light of a lamp goes through walls.
 - Minecarts drive through people and through each other, and only stop at the first chest on their way.
 - Furniture always faces the same way, also in a design that was turned.
