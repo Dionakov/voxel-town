@@ -173,7 +173,8 @@ public partial class Main : Node3D
         World.BlockChanged += _towns.OnBlockChanged;
         _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _towns.CountFor);
         _towns.ForEach(town => town.Goals.IsRecipeUnlocked = _progression.IsUnlocked);
-        _oldMap = new OldMap(World.TerrainGenerator.ListRuins, World);
+        // World.Start() creates the terrain generator later, so it can only be read when the map asks for ruins.
+        _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around), World);
     }
 
     /// <summary>
