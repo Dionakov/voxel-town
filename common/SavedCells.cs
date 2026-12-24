@@ -3,12 +3,12 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Cells in save files: [x, y, z].</summary>
+/// <summary>Converts cells to and from the format of save files: [x, y, z].</summary>
 public static class SavedCells
 {
     public static Godot.Collections.Array Export(Vector3I cell) => [cell.X, cell.Y, cell.Z];
 
-    /// <summary>Null if it isn't a cell. JSON numbers are all floats.</summary>
+    /// <summary>Returns null if the data isn't a cell. All the numbers in JSON are floats.</summary>
     public static Vector3I? Import(Variant data)
     {
         if (data.VariantType != Variant.Type.Array)

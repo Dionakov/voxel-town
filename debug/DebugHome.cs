@@ -3,7 +3,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A debug key (J) that builds a finished home in front of the player, and a full chest beside it, to try designs at once.</summary>
+/// <summary>
+/// A debug key (J) that builds a finished home in front of the player, with a full chest
+/// beside it, to try designs quickly.
+/// </summary>
 public partial class DebugHome(IBlockSpace blocks, Player player, Towns towns, ItemCatalog items, Messages messages) : Node
 {
     private const int Distance = 6;

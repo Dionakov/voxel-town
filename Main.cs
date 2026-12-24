@@ -25,19 +25,19 @@ public partial class Main : Node3D
     [Export]
     public WorldEnvironment? WorldEnvironment { get; set; }
 
-    /// <summary>What the player prefers.</summary>
+    /// <summary>The settings that the player chose in the settings screen.</summary>
     public SettingsStore Settings { get; set; } = new();
 
     [ExportGroup("Save")]
     [Export]
     public string WorldName { get; set; } = "default"; // Folder in user://worlds/.
-    /// <summary>Don't load the save: a new world, which the next save overwrites.</summary>
+    /// <summary>Start a new world instead of loading the save. The next save overwrites the old world.</summary>
     [Export]
     public bool StartFresh { get; set; }
-    /// <summary>Seed of a new world. 0 = random. (3293283 is the seed of the debug screenshot spots.)</summary>
+    /// <summary>The seed of a new world. 0 for a random one. The debug screenshot spots are made for seed 3293283.</summary>
     [Export]
     public int NewWorldSeed { get; set; }
-    /// <summary>Autosave period. Only saves if something changed.</summary>
+    /// <summary>The time between two automatic saves. Nothing is written if nothing changed.</summary>
     [Export]
     public double AutosaveIntervalSeconds { get; set; } = 180.0;
 
@@ -59,7 +59,7 @@ public partial class Main : Node3D
         ItemCatalog items = ItemCatalog.Load();
         _growth = new Growth(World, cell => Player.OverlapsBlock(cell) || _towns.IsAnybodyAt(cell), new SeededRandom(GD.Randi()));
         World.BlockChanged += _growth.OnBlockChanged;
-        // Children are ready before their parent: everything exists, nothing has started.
+        // Godot calls _Ready() on the children before their parent. All of them exist here, but the game hasn't started.
         WireTargetChanged();
         SettingsApplier settingsApplier = new(Settings, World, _firstPersonCamera, GetWindow(), UpdateFog);
         UpdateFog();
@@ -69,7 +69,7 @@ public partial class Main : Node3D
         AddMenus(GetNode<Screens>("Screens"), settingsApplier.SceneViewDistance);
         GetNode<BiomeAir>("BiomeAir").PlayAllWhileLoading(content.Biomes.All);
 
-        // Save on quit: we handle the close request ourselves.
+        // Closing the window calls our own code, which saves the game before it quits.
         GetTree().AutoAcceptQuit = false;
         Timer autosaveTimer = new();
         autosaveTimer.WaitTime = AutosaveIntervalSeconds;
@@ -125,7 +125,10 @@ public partial class Main : Node3D
         RightHand.OnInventorySelectedSlotChanged(0, 0);
     }
 
-    /// <summary>Loads the save, or starts a new game. The world comes last: it loads around the player.</summary>
+    /// <summary>
+    /// Loads the save, or starts a new game. World.Start() comes last, because it loads the
+    /// chunks around the player's position.
+    /// </summary>
     private void StartGame(WorldContent content, ItemCatalog items)
     {
         WorldSave save = new(WorldName);
@@ -154,7 +157,7 @@ public partial class Main : Node3D
         }
 
         World.AreaReady += OnFirstAreaReady;
-        // The camera's transform is only updated in its _Process: build the direction from the angle.
+        // The camera only updates its transform in _Process(), so compute the direction from the angle.
         Vector3 lookDirection = GetLookDirection();
         if (state?.NewTowns != null)
         {
@@ -175,7 +178,10 @@ public partial class Main : Node3D
         _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around), World);
     }
 
-    /// <summary>What moves or shines in a town.</summary>
+    /// <summary>
+    /// Adds the nodes that draw the moving and shining things of the towns: doors, lamps,
+    /// water wheels, rails and minecarts.
+    /// </summary>
     private void AddTownViews()
     {
         GetNode<Doors>("Doors").Setup(_towns, World, Player);
@@ -185,7 +191,7 @@ public partial class Main : Node3D
         AddChild(new MinecartsView(_towns));
     }
 
-    /// <summary>What the player can do with blocks and people, and the screens for it.</summary>
+    /// <summary>Connects what the player does with blocks and villagers to the screens that show it.</summary>
     private void AddPlayerActions(ItemCatalog items)
     {
         Screens layer = GetNode<Screens>("Screens");
@@ -253,7 +259,10 @@ public partial class Main : Node3D
         }
     }
 
-    /// <summary>Standing inside a solid block means an edit didn't come back: say so, and lift the player.</summary>
+    /// <summary>
+    /// Lifts the player out if they start inside a solid block. This normally means that one of their changes to the
+    /// world was lost, so it logs a warning.
+    /// </summary>
     private void OnFirstAreaReady(World _world)
     {
         Vector3I feet = WorldCoords.WorldToBlock(Player.Position);
@@ -291,7 +300,7 @@ public partial class Main : Node3D
         if (@new.Y < RespawnBelowChunkY)
         {
             Player.Respawn(_spawnPosition);
-            // respawn() doesn't emit ChunkPositionChanged: give the world the new chunk ourselves.
+            // Respawn() doesn't raise ChunkPositionChanged, so give the new chunk to the world here.
             @new = WorldCoords.WorldToChunk(Player.Position);
         }
         World.SetFocusChunk(@new);

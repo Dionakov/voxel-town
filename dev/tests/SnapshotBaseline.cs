@@ -9,7 +9,10 @@ namespace VoxelTown;
 /// </summary>
 public static class SnapshotBaseline
 {
-    /// <summary>The cases whose hash differs from the baseline, or that only one side has. Empty when all match.</summary>
+    /// <summary>
+    /// The cases whose hash differs from the baseline, and those that only one of the two
+    /// contains. Empty if everything matches.
+    /// </summary>
     public static List<string> Mismatches(string path, Godot.Collections.Dictionary hashes)
     {
         if (OS.GetEnvironment("UPDATE_SNAPSHOTS") == "1")

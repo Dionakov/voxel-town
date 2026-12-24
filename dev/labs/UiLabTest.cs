@@ -10,7 +10,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class UiLabTest
 {
-    /// <summary>Catches a screen that breaks when it opens, or a refresh that doesn't work.</summary>
+    /// <summary>Finds the screens that crash when they open or refresh.</summary>
     [TestCase]
     public void EveryScreenOpensAndCloses()
     {
@@ -31,7 +31,7 @@ public class UiLabTest
         AssertThat(tree.Paused).IsFalse();
     }
 
-    /// <summary>The camera grabs the mouse at each click or turn of the wheel that no screen takes.</summary>
+    /// <summary>If a click or a wheel turn passed through a screen, the camera would capture the mouse.</summary>
     [TestCase]
     public async Task ClicksAndTheWheelStayInTheScreen()
     {
@@ -45,7 +45,7 @@ public class UiLabTest
         {
             screen.Open();
             await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-            // Some close at once, such as the one of a chest when no chest was chosen.
+            // Some screens close at once, such as the chest screen when no chest was chosen.
             if (!screen.Visible)
                 continue;
             Vector2 besideThePanel = Vector2.One;

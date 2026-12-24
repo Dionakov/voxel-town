@@ -7,11 +7,11 @@ namespace VoxelTown;
 public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression progression, Player player, ItemCatalog items, Messages messages) : Node
 {
     private const int KitToxels = 1000;
-    /// <summary>After the current one.</summary>
+    /// <summary>How many stages are left to finish once the town is built, after the current one.</summary>
     private const int StagesLeftForTown = 2;
     private const double FastTimeScale = 5.0;
 
-    /// <summary>Enough for a home and a workshop.</summary>
+    /// <summary>Enough goods for a home and a workshop.</summary>
     private static readonly Dictionary<string, int> Kit = new()
     {
         ["planks"] = 200,
@@ -81,7 +81,7 @@ public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression prog
         messages.Say($"{Decorations.Length} kinds of decoration are in your bag");
     }
 
-    /// <summary>Around the player, with the stages finished that lead to it.</summary>
+    /// <summary>Builds the town around the player, and finishes the stages that lead to it.</summary>
     private void BuildTown()
     {
         DebugSettlement settlement = new(blocks, towns, items, WorldCoords.WorldToBlock(player.Position));

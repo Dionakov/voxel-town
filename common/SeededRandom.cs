@@ -32,7 +32,7 @@ public class SeededRandom
         return BitOperations.RotateRight(mixed, (int)(previous >> 59));
     }
 
-    /// <summary>0 to 1.</summary>
+    /// <summary>A random number from 0 to 1.</summary>
     public float NextFraction()
     {
         uint exponentBits = NextUInt();
@@ -44,13 +44,13 @@ public class SeededRandom
 
     public float NextFloat(float min, float max) => NextFraction() * (max - min) + min;
 
-    /// <summary>min to max, both included.</summary>
+    /// <summary>A random whole number from min to max, both included.</summary>
     public int NextInt(int min, int max)
     {
         if (min == max)
             return min;
         uint valueCount = (uint)(max - min) + 1;
-        // Skips the lowest values, so that what's left divides evenly between the results.
+        // Skip the lowest values, so that every result has the same chance.
         uint lowestAccepted = (0 - valueCount) % valueCount;
         uint roll = NextUInt();
         while (roll < lowestAccepted)

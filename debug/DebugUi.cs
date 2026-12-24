@@ -31,7 +31,7 @@ public partial class DebugUi : CanvasLayer
     [Export]
     public SunAndMoon? SunAndMoon { get; set; }
 
-    /// <summary>Longest frame seen in the current 1-second window, and how much of the window has passed.</summary>
+    /// <summary>The longest frame in the current window of 1 second, and how much of the window has passed.</summary>
     private double _worstFrameSecondsInWindow;
     private double _windowElapsedSeconds;
 
@@ -67,7 +67,7 @@ public partial class DebugUi : CanvasLayer
         UpdateText();
     }
 
-    /// <summary>FPS is an average and hides a single slow frame; this number shows it.</summary>
+    /// <summary>Shows the slowest frame, because the FPS is an average and hides a single slow frame.</summary>
     private void TrackWorstFrame(double delta)
     {
         _worstFrameSecondsInWindow = Mathf.Max(_worstFrameSecondsInWindow, delta);
@@ -121,7 +121,7 @@ public partial class DebugUi : CanvasLayer
         }
     }
 
-    /// <summary>Walks every chunk entry, so only on demand (C key).</summary>
+    /// <summary>Looks at every chunk entry, so it only runs when the player presses C.</summary>
     private static void PrintChunkCounts(World world)
     {
         World.ChunkCounts counts = world.CountChunks();

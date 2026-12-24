@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A few blocks to test rules on. Empty at first, and loaded everywhere.</summary>
+/// <summary>A small set of blocks for testing rules. It is empty at first, and every chunk counts as loaded.</summary>
 public class BlockSketch : IBlockSpace
 {
     public event Action<Vector3I>? BlockChanged;
@@ -29,7 +29,7 @@ public class BlockSketch : IBlockSpace
 
     public void Set(Vector3I blockPosition, string key) => SetBlock(blockPosition, BlockRegistry.GetByKey(key).Id);
 
-    /// <summary>Every block of a box, both corners included.</summary>
+    /// <summary>Fills a box with one type of block. Both corners are included.</summary>
     public void Fill(Vector3I first, Vector3I last, string key)
     {
         foreach (Vector3I cell in ListBox(first, last))
@@ -38,14 +38,14 @@ public class BlockSketch : IBlockSpace
         }
     }
 
-    /// <summary>Like Fill(), but as if the terrain generator had made it.</summary>
+    /// <summary>Does the same as Fill(), but the blocks count as made by the terrain generator.</summary>
     public void FillNaturally(Vector3I first, Vector3I last, string key)
     {
         Fill(first, last, key);
         _natural.UnionWith(ListBox(first, last));
     }
 
-    /// <summary>A valid home of planks, 3 blocks wide inside, with its door towards -z.</summary>
+    /// <summary>Builds a valid home of planks, 3 blocks wide inside, with its door on the -z side.</summary>
     public void BuildHome(Vector3I bed)
     {
         Vector3I corner = bed - Vector3I.One;
@@ -58,7 +58,7 @@ public class BlockSketch : IBlockSpace
         Set(bed + new Vector3I(1, 1, -1), "door_top");
     }
 
-    /// <param name="position">Of its special block. The room must be closed.</param>
+    /// <param name="position">The position of the building's special block. The room around it must be closed.</param>
     public Building FindBuilding(Vector3I position) =>
         new(BuildingInspector.LoadTypes().First(type => type.SpecialBlock == GetKey(position)), position, Room.Find(position, GetBlock)!);
 

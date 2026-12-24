@@ -12,7 +12,10 @@ public static class TestContent
 
     private static readonly List<Resource> Kept = [];
 
-    /// <summary>For the resources that a test makes: Godot sometimes crashes when the garbage collector lets go of one.</summary>
+    /// <summary>
+    /// Keeps a resource made by a test until the end, because Godot sometimes crashes when the
+    /// garbage collector releases one.
+    /// </summary>
     public static T Keep<T>(T resource) where T : Resource
     {
         Kept.Add(resource);

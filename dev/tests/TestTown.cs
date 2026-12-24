@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A small town on flat ground with one chest, and real villagers who really walk. Call Free() at the end.</summary>
+/// <summary>A small town on flat ground with one chest and real villagers who walk. Call Free() at the end of the test.</summary>
 public class TestTown
 {
     public static readonly Vector3I ChestCell = new(0, 1, 0);
@@ -14,7 +14,7 @@ public class TestTown
     public Towns Towns { get; }
     public Town Town => Towns.First;
     public Villagers Villagers => Town.Villagers;
-    /// <summary>False when the player is far away.</summary>
+    /// <summary>Whether the land of the town is loaded. Set it to false to act as if the player was far away.</summary>
     public bool IsLoaded { get; set; } = true;
     public Claims Claims => Villagers.Claims;
 

@@ -24,7 +24,7 @@ public partial class WorldRaceTest : Node
         Main main = MainScene.Instantiate<Main>();
         _world = (World)main.GetNode("World");
         _player = (Player)main.GetNode("Player");
-        // Exports must be set before World._ready(), which reads them.
+        // Set the properties before World._Ready(), which reads them.
         _world.ArtificialJobDelayMs = JobDelayMs;
         // Never touch the player's save. get_tree().quit() doesn't save.
         main.WorldName = "race_test";

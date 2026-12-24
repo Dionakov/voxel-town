@@ -10,7 +10,7 @@ public partial class DebugVillagers(World world, Player player, Towns towns) : N
 
     public override void _Input(InputEvent @event)
     {
-        // Holding the key adds a crowd.
+        // Holding the key adds many villagers.
         if (@event.IsActionPressed("debug_add_villager", allowEcho: true) && FindAimedCell() is Vector3I cell)
         {
             Villagers villagers = towns.FindAt(cell).Villagers;
@@ -25,7 +25,7 @@ public partial class DebugVillagers(World world, Player player, Towns towns) : N
         }
     }
 
-    /// <summary>The space against the aimed face: above the ground, or beside a wall.</summary>
+    /// <summary>The empty cell beside the aimed face: above the ground, or beside a wall.</summary>
     private Vector3I? FindAimedCell()
     {
         Camera3D camera = player.Camera;

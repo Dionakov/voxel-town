@@ -5,15 +5,16 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Loads the resources of a data/ folder.</summary>
+/// <summary>Loads all the resources of a data/ folder.</summary>
 public static class DataFolder
 {
     private const string Extension = ".tres";
 
-    // Kept for good: loading a file again while the garbage collector lets go of it sometimes gives null.
+    // The resources are never released: loading a file again while the garbage collector is
+    // releasing it sometimes returns null.
     private static readonly Dictionary<string, IReadOnlyList<Resource>> Loaded = [];
 
-    /// <summary>In file name order.</summary>
+    /// <summary>The resources are in the order of their file names.</summary>
     public static IReadOnlyList<T> Load<T>(string folder) where T : Resource
     {
         if (!Loaded.TryGetValue(folder, out IReadOnlyList<Resource>? resources))
