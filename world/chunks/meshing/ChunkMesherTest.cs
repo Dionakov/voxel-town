@@ -89,7 +89,7 @@ public class ChunkMesherTest
         AssertThat(FaceCount(data)).AppendFailureMessage("the wall keeps its face too").IsEqual((chair.ModelBoxes.Length + 1) * CubeFaces.Count);
     }
 
-    private ChunkData FullChunk()
+    private static ChunkData FullChunk()
     {
         ChunkData data = ChunkData.FilledWith(BlockId.Air);
         for (int x = 0; x < ChunkData.ChunkSize; x++)
@@ -105,7 +105,7 @@ public class ChunkMesherTest
         return data;
     }
 
-    private int FaceCount(ChunkData data)
+    private static int FaceCount(ChunkData data)
     {
         Godot.Collections.Array blockArrays = ChunkMesher.Build(data).Blocks;
         if (blockArrays.Count == 0)

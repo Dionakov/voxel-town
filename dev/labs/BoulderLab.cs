@@ -36,7 +36,7 @@ public partial class BoulderLab : Node3D
         camera.LookAt(new Vector3(0, 0, -5));
     }
 
-    private MeshInstance3D Ground()
+    private static MeshInstance3D Ground()
     {
         PlaneMesh plane = new();
         plane.Size = new Vector2(40, 40);
@@ -48,7 +48,7 @@ public partial class BoulderLab : Node3D
         return ground;
     }
 
-    private DirectionalLight3D Sun()
+    private static DirectionalLight3D Sun()
     {
         DirectionalLight3D sun = new();
         sun.RotationDegrees = new Vector3(-50, 30, 0);
@@ -56,7 +56,7 @@ public partial class BoulderLab : Node3D
         return sun;
     }
 
-    private WorldEnvironment Environment()
+    private static WorldEnvironment Environment()
     {
         Environment environment = new();
         environment.BackgroundMode = Godot.Environment.BGMode.Color;

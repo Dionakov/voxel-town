@@ -24,7 +24,7 @@ public partial class AbandonedMine : Landmark
     public override bool Fits(Vector2I column, TerrainShape shape)
     {
         int ground = shape.GetSurfaceHeight(column.X, column.Y);
-        if (ground is <= (Terrain.WaterLevel + 1) or > HighestGround)
+        if (ground is <= Terrain.WaterLevel + 1 or > HighestGround)
             return false;
         Vector2I direction = GetUphill(column, shape);
         for (int distance = 6; distance < Reach + 1; distance += 3)
@@ -106,7 +106,7 @@ public partial class AbandonedMine : Landmark
         return new Vector3I(column.X, y, column.Y);
     }
 
-    private Vector2I GetUphill(Vector2I column, TerrainShape shape)
+    private static Vector2I GetUphill(Vector2I column, TerrainShape shape)
     {
         Vector2I best = Directions[0];
         int highest = 0;

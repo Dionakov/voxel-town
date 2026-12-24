@@ -124,7 +124,7 @@ public partial class ChunkPresenter : Node3D
     public Boulder? FindBoulder(Vector3I anchor)
     {
         ChunkEntry? entry = _map.GetEntry(WorldCoords.BlockToChunk(anchor));
-        if (entry == null || entry.Node == null)
+        if (entry?.Node == null)
             return null;
         foreach (Node child in entry.Node.GetChildren())
         {

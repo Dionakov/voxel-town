@@ -100,7 +100,7 @@ public class LandmarkPlacerTest
         return new LandmarkPlacer(noiseSeed, shape, new NodePlacer(noiseSeed, shape), TestContent.World.Landmarks);
     }
 
-    private List<LandmarkPlan> FindLandmarks(int noiseSeed)
+    private static List<LandmarkPlan> FindLandmarks(int noiseSeed)
     {
         LandmarkPlacer placer = CreatePlacer(noiseSeed);
         List<LandmarkPlan> landmarks = [];

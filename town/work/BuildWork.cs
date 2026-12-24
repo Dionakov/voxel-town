@@ -112,7 +112,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     /// The next blocks to place: walls first, then furniture, and doors last. Until the doors are placed, builders
     /// can walk in and out through the openings.
     /// </summary>
-    private List<Vector3I> ListNextToPlace(ConstructionSite site, SiteTodo todo) => todo.ToPlace
+    private static List<Vector3I> ListNextToPlace(ConstructionSite site, SiteTodo todo) => todo.ToPlace
         .GroupBy(cell => site.Find(cell)! switch { { IsBarrier: true } => 2, { IsFixture: true } => 1, _ => 0 })
         .MinBy(stage => stage.Key)?.ToList() ?? [];
 

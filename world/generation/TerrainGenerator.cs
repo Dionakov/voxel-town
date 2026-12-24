@@ -153,7 +153,7 @@ public class TerrainGenerator
     internal static void AddWater(BlockId[] blocks, int columnFirstIndex, int surfaceHeight, int chunkStartY, BlockId bedId, bool isFrozen)
     {
         int bedY = surfaceHeight - 1;
-        int topWaterY = Terrain.WaterLevel - 1;
+        const int topWaterY = Terrain.WaterLevel - 1;
         int lowestStoredY = chunkStartY - ChunkData.PadSize;
         int highestStoredY = lowestStoredY + ChunkData.DataSize - 1;
         for (int y = Mathf.Max(bedY, lowestStoredY); y < Mathf.Min(topWaterY, highestStoredY) + 1; y++)

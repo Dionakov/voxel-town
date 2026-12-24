@@ -47,7 +47,7 @@ public partial class Photographer : SceneTree
 
     private async Task<Main> StartGame(int worldSeed)
     {
-        Main game = (GD.Load<PackedScene>("res://main.tscn")).Instantiate<Main>();
+        Main game = GD.Load<PackedScene>("res://main.tscn").Instantiate<Main>();
         game.NewWorldSeed = worldSeed;
         game.StartFresh = true;
         game.WorldName = "world_tour";

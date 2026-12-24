@@ -107,7 +107,7 @@ public class ChunkQueue
         return null;
     }
 
-    private void MarkStarted(ChunkJob job)
+    private static void MarkStarted(ChunkJob job)
     {
         job.IsStarted = true;
         if (job.Chunk.QueuedJob == job)

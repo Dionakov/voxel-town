@@ -168,7 +168,7 @@ public partial class BlockInteractor : Node
     private ToolStats GetSelectedTool()
     {
         ItemDefinition? item = Player.SelectedItem();
-        if (item == null || item.Tool == null)
+        if (item?.Tool == null)
             return ToolHand;
         return item.Tool;
     }
@@ -248,7 +248,7 @@ public partial class BlockInteractor : Node
         if (_target is not VoxelRaycast.Hit hit)
             return;
         ItemDefinition? item = Player.SelectedItem();
-        if (item == null || item.Block == null)
+        if (item?.Block == null)
             return;
 
         Vector3I target = PlaceRules.ChoosePosition(item.Block, hit, World.GetBlock);

@@ -37,7 +37,7 @@ public partial class StiltHuts : Landmark
     }
 
     /// <summary>Draws steps from the middle of the boardwalk down to the ground.</summary>
-    private void DrawSteps(LandmarkPlan plan, TerrainShape shape)
+    private static void DrawSteps(LandmarkPlan plan, TerrainShape shape)
     {
         for (int step = 1; step < FloorY + 4; step++)
         {
@@ -48,7 +48,7 @@ public partial class StiltHuts : Landmark
         }
     }
 
-    private void DrawHut(LandmarkPlan plan, Vector2I center, int doorSide, SeededRandom rng, TerrainShape shape)
+    private static void DrawHut(LandmarkPlan plan, Vector2I center, int doorSide, SeededRandom rng, TerrainShape shape)
     {
         for (int x = -HutHalfWidth; x < HutHalfWidth + 1; x++)
         {

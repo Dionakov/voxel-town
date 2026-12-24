@@ -153,7 +153,7 @@ public partial class PlaytestDriver : SceneTree
         return true;
     }
 
-    private void SendAction(string action, bool isPressed)
+    private static void SendAction(string action, bool isPressed)
     {
         InputEventAction @event = new();
         @event.Action = action;
@@ -161,7 +161,7 @@ public partial class PlaytestDriver : SceneTree
         Input.ParseInputEvent(@event);
     }
 
-    private void SendLook(Vector2 motion)
+    private static void SendLook(Vector2 motion)
     {
         InputEventMouseMotion @event = new();
         @event.Relative = motion;
@@ -169,7 +169,7 @@ public partial class PlaytestDriver : SceneTree
         Input.ParseInputEvent(@event);
     }
 
-    private void SendClick(Vector2 clickPosition, bool isPressed)
+    private static void SendClick(Vector2 clickPosition, bool isPressed)
     {
         InputEventMouseButton @event = new();
         @event.ButtonIndex = MouseButton.Left;
@@ -192,7 +192,7 @@ public partial class PlaytestDriver : SceneTree
         GD.Print($"{ReportPrefix} screenshot {path}");
     }
 
-    private void PrintCounters(double atMs)
+    private static void PrintCounters(double atMs)
     {
         GD.Print($"{ReportPrefix} at {atMs / 1000.0:F0} s: {(int)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} draw calls, {(int)Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame)} triangles, {(int)Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)} nodes, {Performance.GetMonitor(Performance.Monitor.MemoryStatic) / 1048576.0:F0} MB memory, {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576.0:F0} MB video memory");
     }
@@ -224,7 +224,7 @@ public partial class PlaytestDriver : SceneTree
         GD.Print($"{ReportPrefix} frames: {frameCount}, average {totalMs / frameCount:F2} ms ({1000.0 * frameCount / totalMs:F0} FPS), median {sortedTimes[Mathf.FloorToInt(frameCount * 0.5)]:F2}, 99% under {sortedTimes[Mathf.FloorToInt(frameCount * 0.99)]:F2}, worst {sortedTimes[frameCount - 1]:F2}, slower than 60 FPS: {slowCount}");
     }
 
-    private void TellListener(string message)
+    private static void TellListener(string message)
     {
         if (EngineDebugger.IsActive())
         {

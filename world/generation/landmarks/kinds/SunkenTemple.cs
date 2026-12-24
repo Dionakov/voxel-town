@@ -34,7 +34,7 @@ public partial class SunkenTemple : LakeLandmark
         plan.Put(new Vector3I(0, 3, 0), Light.Id);
     }
 
-    private void DrawPillar(LandmarkPlan plan, Vector3I foot, int roof, SeededRandom rng)
+    private static void DrawPillar(LandmarkPlan plan, Vector3I foot, int roof, SeededRandom rng)
     {
         bool isWhole = rng.NextFraction() < 0.5f;
         int top = isWhole ? roof : rng.NextInt(2, roof - 1);

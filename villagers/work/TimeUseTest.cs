@@ -71,7 +71,7 @@ public class TimeUseTest
     }
 
     /// <summary>Returns the share of the time that a carpenter spends walking when the bench is at that position.</summary>
-    private double MeasureWay(Vector3I bench)
+    private static double MeasureWay(Vector3I bench)
     {
         TestTown town = new();
         town.Blocks.Set(bench, "carpentry_bench");

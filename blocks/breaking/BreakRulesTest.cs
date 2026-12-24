@@ -194,7 +194,7 @@ public class BreakRulesTest
         AssertThat(BlockRegistry.IsNodePart(BlockId.Stone)).AppendFailureMessage("ordinary blocks are not node parts").IsFalse();
     }
 
-    private void AssertUnmeshedNodePart(BlockType type, string label)
+    private static void AssertUnmeshedNodePart(BlockType type, string label)
     {
         AssertThat(type.IsSolid).AppendFailureMessage(label + " is solid").IsTrue();
         AssertThat(type.IsOpaque).AppendFailureMessage(label + " is see-through").IsFalse();
@@ -202,7 +202,7 @@ public class BreakRulesTest
         AssertThat(BlockRegistry.IsNodePart(type.Id)).AppendFailureMessage(label + " is a node part").IsTrue();
     }
 
-    private List<BlockType> Anchors()
+    private static List<BlockType> Anchors()
     {
         List<BlockType> anchors = [];
         foreach (BlockType type in BlockRegistry.BlockTypes)
@@ -215,7 +215,7 @@ public class BreakRulesTest
         return anchors;
     }
 
-    private BlockType NodeBlock(NodePurity purity)
+    private static BlockType NodeBlock(NodePurity purity)
     {
         ResourceNodeType resourceNode = new();
         resourceNode.Kind = "iron";
@@ -225,18 +225,18 @@ public class BreakRulesTest
         return block;
     }
 
-    private BlockType Registered(string file)
+    private static BlockType Registered(string file)
     {
         BlockType? registered = BlockRegistry.BlockTypes.FirstOrDefault(type => type.ResourcePath.GetFile() == file);
         AssertThat(registered).AppendFailureMessage($"no block type in {file}").IsNotNull();
         return registered!;
     }
 
-    private ToolStats ItemTool(StringName itemId) => TestContent.Items.Get(itemId).Tool!;
+    private static ToolStats ItemTool(StringName itemId) => TestContent.Items.Get(itemId).Tool!;
 
-    private ToolStats Hand() => BlockInteractor.ToolHand;
+    private static ToolStats Hand() => BlockInteractor.ToolHand;
 
-    private Drop Drop(StringName itemId, int minCount, int maxCount, double chance)
+    private static Drop Drop(StringName itemId, int minCount, int maxCount, double chance)
     {
         Drop drop = TestContent.Keep(new Drop());
         drop.ItemId = itemId;
@@ -246,13 +246,13 @@ public class BreakRulesTest
         return drop;
     }
 
-    private SeededRandom Rng()
+    private static SeededRandom Rng()
     {
         SeededRandom rng = new(12345);
         return rng;
     }
 
-    private List<string> Describe(IReadOnlyList<ItemStack> stacks)
+    private static List<string> Describe(IReadOnlyList<ItemStack> stacks)
     {
         List<string> descriptions = [];
         foreach (ItemStack stack in stacks)
@@ -262,7 +262,7 @@ public class BreakRulesTest
         return descriptions;
     }
 
-    private BlockType Block(double hardness, ToolKind kind, bool needsTool, List<Drop>? drops = null)
+    private static BlockType Block(double hardness, ToolKind kind, bool needsTool, List<Drop>? drops = null)
     {
         drops ??= [];
         BlockType block = TestContent.Keep(new BlockType());
@@ -273,7 +273,7 @@ public class BreakRulesTest
         return block;
     }
 
-    private ToolStats Tool(ToolKind kind, double speed)
+    private static ToolStats Tool(ToolKind kind, double speed)
     {
         ToolStats tool = TestContent.Keep(new ToolStats());
         tool.Kind = kind;

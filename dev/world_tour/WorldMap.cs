@@ -80,7 +80,7 @@ public partial class WorldMap : SceneTree
         }
     }
 
-    private Color GetTileColor(Image sheet, BlockType block)
+    private static Color GetTileColor(Image sheet, BlockType block)
     {
         int tileSize = sheet.GetWidth() / TilesPerRow;
         int layer = block.FaceTextureLayers[BlockFace.Top];

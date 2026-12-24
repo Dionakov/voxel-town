@@ -26,7 +26,7 @@ public partial class TermiteMounds : Landmark
         }
     }
 
-    private void DrawMound(LandmarkPlan plan, Vector2I foot, int height, SeededRandom rng, TerrainShape shape)
+    private static void DrawMound(LandmarkPlan plan, Vector2I foot, int height, SeededRandom rng, TerrainShape shape)
     {
         for (int x = -2; x < 3; x++)
         {

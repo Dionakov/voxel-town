@@ -54,7 +54,7 @@ public partial class FellTreesTask : WorkTask
             select soil + new Vector3I(x, y, z);
         return around.All(cell => IsEmpty(work.Blocks.GetBlock(cell)));
 
-        static bool IsEmpty(BlockId block) => block == BlockId.Air || (BlockRegistry.GetType(block) is { IsReplaceable: true, IsFixture: false });
+        static bool IsEmpty(BlockId block) => block == BlockId.Air || BlockRegistry.GetType(block) is { IsReplaceable: true, IsFixture: false };
     }
 
     private static ItemDefinition? FindSeeds(IEnumerable<ItemDefinition> items) => items.FirstOrDefault(item => item.Block?.GrowsIntoTree != null);

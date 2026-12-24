@@ -19,7 +19,7 @@ public class HashRandomTest
     [TestCase]
     public void ByteFractionsUseOneByteEach()
     {
-        long hashValue = 0xFF_00_33_FF;
+        const long hashValue = 0xFF_00_33_FF;
         AssertThat(HashRandom.GetByteFraction(hashValue, 0)).IsEqual(1.0);
         AssertThat(HashRandom.GetByteFraction(hashValue, 1)).IsEqualApprox(0.2, 0.0001);
         AssertThat(HashRandom.GetByteFraction(hashValue, 2)).IsEqual(0.0);
@@ -40,7 +40,7 @@ public class HashRandomTest
                 byteFractionSum += HashRandom.GetByteFraction((uint)GD.Hash(new Vector2I(x, z)), 1);
             }
         }
-        double columnCount = columnsPerSide * columnsPerSide;
+        const double columnCount = columnsPerSide * columnsPerSide;
         AssertThat(fractionSum / columnCount).IsEqualApprox(0.5, 0.02);
         AssertThat(byteFractionSum / columnCount).IsEqualApprox(0.5, 0.02);
     }

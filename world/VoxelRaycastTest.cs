@@ -62,7 +62,7 @@ public class VoxelRaycastTest
         AssertThat(DistanceToFace(new Vector3(-0.9f, 0.5f, 0.5f), new Vector3(1, 0, 0), new Vector3I(4, 0, 0), new Vector3I(-1, 0, 0))).IsEqualApprox(4.9, Epsilon);
     }
 
-    private VoxelRaycast.Hit? RaycastTo(Vector3 start, Vector3 direction, Vector3I block)
+    private static VoxelRaycast.Hit? RaycastTo(Vector3 start, Vector3 direction, Vector3I block)
     {
         return VoxelRaycast.Raycast(start, direction, MaxDistance,
             position => position == block);
@@ -72,7 +72,7 @@ public class VoxelRaycastTest
     /// Distance along the ray from start to the face of block that normal points out of.
     /// Independent of the DDA: it intersects the ray with that face's plane directly.
     /// </summary>
-    private double DistanceToFace(Vector3 start, Vector3 direction, Vector3I block, Vector3I normal)
+    private static double DistanceToFace(Vector3 start, Vector3 direction, Vector3I block, Vector3I normal)
     {
         int axis = (int)normal.Abs().MaxAxisIndex();
         // A block spans [block, block + 1] on each axis: +normal is its far side, -normal its near side

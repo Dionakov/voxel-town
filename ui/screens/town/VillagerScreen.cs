@@ -125,7 +125,7 @@ public partial class VillagerScreen : PanelScreen
         }
     }
 
-    private IEnumerable<string> ListAdvice(Villager villager)
+    private static IEnumerable<string> ListAdvice(Villager villager)
     {
         Needs needs = villager.Worker.Needs;
         if (villager.Bed == null)
