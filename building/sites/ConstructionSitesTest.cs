@@ -48,6 +48,18 @@ public class ConstructionSitesTest
     }
 
     [TestCase]
+    public void ARoadCanPassCloseToABuildingButNotUnderIt()
+    {
+        _sites.Add(_site);
+        Vector3I size = new(8, 1, 8);
+        AssertThat(_sites.ExplainProblem(CreateRoad(new Vector3I(7, 0, 0)))).IsNull();
+        AssertThat(_sites.ExplainProblem(CreateRoad(new Vector3I(0, 0, 0)))).IsEqual("Another building is planned there");
+
+        ConstructionSite CreateRoad(Vector3I cell) =>
+            new(Origin, new BuildingDesign("Road", RoadPlanner.PavingKey, size, Depth: 1, new Dictionary<Vector3I, BlockType> { [cell] = BlockRegistry.GetByKey(RoadPlanner.PavingKey) }));
+    }
+
+    [TestCase]
     public void CountsWhatIsMissing()
     {
         Dictionary<string, int> missing = CountMissing();

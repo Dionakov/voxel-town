@@ -1,0 +1,105 @@
+using System.Collections.Generic;
+using System.Linq;
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+namespace VoxelTown;
+
+[TestSuite]
+[RequireGodotRuntime]
+public class RoadPlannerTest
+{
+    private static readonly Vector3I Start = new(0, 0, 0);
+    private static readonly Vector3I End = new(40, 0, 0);
+
+    private BlockSketch _blocks = null!;
+    private RoadPlanner _planner = null!;
+
+    [BeforeTest]
+    public void BeforeTest()
+    {
+        _blocks = new BlockSketch();
+        _blocks.FillNaturally(new Vector3I(-5, -1, -10), new Vector3I(45, 0, 10), "grass");
+        _planner = new RoadPlanner(_blocks, WalkGrid.Over(_blocks));
+    }
+
+    [TestCase]
+    public void ARoadIsPavedInPartsFromOneEndToTheOther()
+    {
+        IReadOnlyList<ConstructionSite> road = Plan(Start, End)!;
+        List<Vector3I> cells = ListPaved(road);
+        AssertThat(road.Count).IsEqual(2);
+        AssertThat(cells).Contains(Start, End);
+        AssertThat(cells.Distinct().Count()).IsEqual(cells.Count);
+        AssertThat(cells.Count).IsBetween(82, 84);
+    }
+
+    [TestCase]
+    public void ItGoesAroundWaterAndHouses()
+    {
+        _blocks.Fill(new Vector3I(10, 0, -10), new Vector3I(12, 0, 5), "water");
+        _blocks.Fill(new Vector3I(20, 1, -5), new Vector3I(24, 4, 10), "planks");
+        List<Vector3I> cells = ListPaved(Plan(Start, End)!);
+        AssertThat(cells.Any(cell => cell.X == 11 && cell.Z > 5)).IsTrue();
+        AssertThat(cells.Any(cell => cell.X == 22 && cell.Z < -5)).IsTrue();
+        AssertThat(cells.All(cell => _blocks.GetKey(cell) == "grass")).IsTrue();
+    }
+
+    [TestCase]
+    public void ItUsesARoadThatIsThere()
+    {
+        _blocks.Fill(new Vector3I(0, 0, 0), new Vector3I(20, 0, 1), RoadPlanner.PavingKey);
+        AssertThat(ListPaved(Plan(Start, End)!).Min(cell => cell.X)).IsGreater(19);
+        AssertThat(Plan(Start, new Vector3I(19, 0, 0))!.Count).IsEqual(0);
+    }
+
+    [TestCase]
+    public void ThereIsNoRoadAcrossALakeOrACliff()
+    {
+        _blocks.Fill(new Vector3I(10, 0, -10), new Vector3I(12, 0, 10), "water");
+        AssertThat(Plan(Start, End) == null).IsTrue();
+        _blocks.Fill(new Vector3I(10, 0, -10), new Vector3I(45, 2, 10), "stone");
+        AssertThat(Plan(Start, End + 2 * Vector3I.Up) == null).IsTrue();
+    }
+
+    [TestCase]
+    public void ALongRoadIsFoundToo()
+    {
+        _blocks.FillNaturally(new Vector3I(-120, 0, -120), new Vector3I(120, 0, 120), "grass");
+        Vector3I corner = new(110, 0, 110);
+        AssertThat(ListPaved(Plan(-corner, corner)!)).Contains(-corner, corner);
+    }
+
+    [TestCase]
+    public void AStepUpIsPavedToo()
+    {
+        _blocks.Fill(new Vector3I(10, 1, -10), new Vector3I(45, 1, 10), "grass");
+        List<Vector3I> cells = ListPaved(Plan(Start, End + Vector3I.Up)!);
+        AssertThat(cells.Where(cell => cell.X >= 10).All(cell => cell.Y == 1)).IsTrue();
+        AssertThat(cells.Where(cell => cell.X < 10).All(cell => cell.Y == 0)).IsTrue();
+    }
+
+    [TestCase]
+    public void ItGoesAroundPlannedBuildingsAndJoinsPlannedRoads()
+    {
+        Dictionary<Vector3I, BlockType> walls = new BlockBox(Vector3I.Zero, new Vector3I(3, 3, 15)).Cells.ToDictionary(cell => cell, _ => BlockRegistry.GetByKey("planks"));
+        ConstructionSite building = new(new Vector3I(10, 0, -10), new BuildingDesign("Hall", "bed", new Vector3I(4, 4, 16), Depth: 1, walls));
+        List<ConstructionSite> sites = [building, .. Plan(Start, End, building)!];
+        AssertThat(ListPaved(sites).Any(cell => building.Find(cell) != null)).IsFalse();
+        AssertThat(Plan(Start, End, [.. sites])!.Count).IsEqual(0);
+        AssertThat(ListPaved(Plan(new Vector3I(30, 0, 8), End, [.. sites])!).Count).IsLess(24);
+    }
+
+    [TestCase]
+    public void FieldsAreLeftAlone()
+    {
+        _blocks.Fill(new Vector3I(10, 1, -10), new Vector3I(14, 1, 5), "oak_seedling");
+        AssertThat(ListPaved(Plan(Start, End)!).Where(cell => cell.X is >= 10 and <= 14).All(cell => cell.Z > 5)).IsTrue();
+    }
+
+    private IReadOnlyList<ConstructionSite>? Plan(Vector3I from, Vector3I to, params ConstructionSite[] sites) => _planner.Plan(from, to, sites);
+
+    private static List<Vector3I> ListPaved(IEnumerable<ConstructionSite> sites) =>
+        sites.SelectMany(site => site.Cells).Where(entry => entry.Value.Key == RoadPlanner.PavingKey).Select(entry => entry.Key).ToList();
+}

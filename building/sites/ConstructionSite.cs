@@ -9,6 +9,9 @@ namespace VoxelTown;
 /// <param name="Origin">The lowest corner.</param>
 public sealed record ConstructionSite(Vector3I Origin, BuildingDesign Design)
 {
+    /// <summary>Part of a road: only paving, in any shape.</summary>
+    public bool IsRoad => Design.SpecialBlock == RoadPlanner.PavingKey;
+
     public BlockBox Box => new(Origin, Origin + Design.Size - Vector3I.One);
 
     public Vector3I Center => Origin + Design.Size / 2;

@@ -12,7 +12,7 @@ public class SiteRules(IBlockSpace blocks)
     {
         if (!blocks.IsLoaded(site.Box.First) || !blocks.IsLoaded(site.Box.Last))
             return "Too far away";
-        if (others.Any(other => Overlap(site.Box, other.Box)))
+        if (others.Any(other => IsInTheWay(site, other)))
             return "Another building is planned there";
         foreach ((Vector3I cell, BlockType wanted) in site.Cells)
         {
@@ -28,6 +28,10 @@ public class SiteRules(IBlockSpace blocks)
             return "It's already built";
         return HasGroundUnder(site) ? null : "There is no ground under it";
     }
+
+    /// <summary>A road can pass close to a building, so only its own cells count.</summary>
+    private static bool IsInTheWay(ConstructionSite one, ConstructionSite other) =>
+        Overlap(one.Box, other.Box) && (!(one.IsRoad || other.IsRoad) || one.Cells.Any(entry => other.Find(entry.Key) != null));
 
     private static bool Overlap(BlockBox one, BlockBox other)
     {
