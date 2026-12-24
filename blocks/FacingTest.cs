@@ -46,6 +46,38 @@ public class FacingTest
     }
 
     [TestCase]
+    public void AWindowLooksThroughItsWall()
+    {
+        Put(Vector3I.Forward, "planks");
+        Put(Vector3I.Back, "planks");
+        AssertThat(FindFront(Facing.AcrossWall).X).IsNotEqual(0);
+        _neighbors.Clear();
+        Put(Vector3I.Left, "planks");
+        Put(Vector3I.Right, "shuttered_window");
+        AssertThat(FindFront(Facing.AcrossWall).Z).IsNotEqual(0);
+    }
+
+    [TestCase]
+    public void StepsLeadUpToTheBlockThatOneCanClimbOnto()
+    {
+        Put(Vector3I.Forward, "planks");
+        Put(Vector3I.Forward + Vector3I.Up, "planks");
+        Put(Vector3I.Right, "planks");
+        AssertThat(FindFront(Facing.Uphill)).IsEqual(Vector3I.Right);
+    }
+
+    [TestCase]
+    public void StepsFollowTheFlightTheyBelongTo()
+    {
+        Put(Vector3I.Right, "planks");
+        Put(Vector3I.Back + Vector3I.Up, "wooden_steps");
+        AssertThat(FindFront(Facing.Uphill)).IsEqual(Vector3I.Back);
+        _neighbors.Clear();
+        Put(Vector3I.Right + Vector3I.Down, "roof_tiles");
+        AssertThat(FindFront(Facing.Uphill)).AppendFailureMessage("the ridge of a roof").IsEqual(Vector3I.Left);
+    }
+
+    [TestCase]
     public void WithoutAWallNothingTurns()
     {
         Put(Vector3I.Right, "table");

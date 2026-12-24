@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="3_box"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"roof_tiles"
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("3_box")
+From = Vector3(0, 0, 0)
+To = Vector3(16, 4, 16)
+TextureLayer = 70
+
+[sub_resource type="Resource" id="Resource_box1"]
+script = ExtResource("3_box")
+From = Vector3(0, 4, 0)
+To = Vector3(16, 8, 12)
+TextureLayer = 70
+
+[sub_resource type="Resource" id="Resource_box2"]
+script = ExtResource("3_box")
+From = Vector3(0, 8, 0)
+To = Vector3(16, 12, 8)
+TextureLayer = 70
+
+[sub_resource type="Resource" id="Resource_box3"]
+script = ExtResource("3_box")
+From = Vector3(0, 12, 0)
+To = Vector3(16, 16, 4)
+TextureLayer = 70
+
+[sub_resource type="Resource" id="Resource_box4"]
+script = ExtResource("3_box")
+From = Vector3(0, 2.6, 15.9)
+To = Vector3(16, 4.4, 16.8)
+TextureLayer = 0
+
+[sub_resource type="Resource" id="Resource_box5"]
+script = ExtResource("3_box")
+From = Vector3(0, 6.6, 11.9)
+To = Vector3(16, 8.4, 12.8)
+TextureLayer = 0
+
+[sub_resource type="Resource" id="Resource_box6"]
+script = ExtResource("3_box")
+From = Vector3(0, 10.6, 7.9)
+To = Vector3(16, 12.4, 8.8)
+TextureLayer = 0
+
+[sub_resource type="Resource" id="Resource_box7"]
+script = ExtResource("3_box")
+From = Vector3(0, 14.6, 3.9000000000000004)
+To = Vector3(16, 16.4, 4.800000000000001)
+TextureLayer = 0
+
+[resource]
+script = ExtResource("2_block")
+Name = "Roof tiles"
+IsSolid = true
+Hardness = 1.5
+FaceTextureLayers = Dictionary[int, int]({
+0: 70,
+1: 70,
+2: 70,
+3: 70,
+4: 70,
+5: 70
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 3
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3"), SubResource("Resource_box4"), SubResource("Resource_box5"), SubResource("Resource_box6"), SubResource("Resource_box7")])
+Facing = 5
+ToolKind = 1
+IsBarrier = true

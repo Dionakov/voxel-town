@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="3_box"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"flower_box"
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("3_box")
+From = Vector3(1, 0, 10)
+To = Vector3(15, 5, 16)
+TextureLayer = 9
+
+[sub_resource type="Resource" id="Resource_box1"]
+script = ExtResource("3_box")
+From = Vector3(0.6, 4, 9.6)
+To = Vector3(15.4, 5.2, 16)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box2"]
+script = ExtResource("3_box")
+From = Vector3(1.6, 5, 10.6)
+To = Vector3(14.4, 5.6, 15.4)
+TextureLayer = 103
+
+[sub_resource type="Resource" id="Resource_box3"]
+script = ExtResource("3_box")
+From = Vector3(2.6, 5.2, 12.6)
+To = Vector3(3.4, 8.5, 13.4)
+TextureLayer = 17
+
+[sub_resource type="Resource" id="Resource_box4"]
+script = ExtResource("3_box")
+From = Vector3(1.6, 8.2, 11.6)
+To = Vector3(4.4, 10.4, 14.4)
+TextureLayer = 70
+
+[sub_resource type="Resource" id="Resource_box5"]
+script = ExtResource("3_box")
+From = Vector3(2.4, 10.4, 12.4)
+To = Vector3(3.6, 10.8, 13.6)
+TextureLayer = 5
+
+[sub_resource type="Resource" id="Resource_box6"]
+script = ExtResource("3_box")
+From = Vector3(7.6, 5.2, 12.6)
+To = Vector3(8.4, 8.5, 13.4)
+TextureLayer = 17
+
+[sub_resource type="Resource" id="Resource_box7"]
+script = ExtResource("3_box")
+From = Vector3(6.6, 8.2, 11.6)
+To = Vector3(9.4, 10.4, 14.4)
+TextureLayer = 94
+
+[sub_resource type="Resource" id="Resource_box8"]
+script = ExtResource("3_box")
+From = Vector3(7.4, 10.4, 12.4)
+To = Vector3(8.6, 10.8, 13.6)
+TextureLayer = 5
+
+[sub_resource type="Resource" id="Resource_box9"]
+script = ExtResource("3_box")
+From = Vector3(12.6, 5.2, 12.6)
+To = Vector3(13.4, 8.5, 13.4)
+TextureLayer = 17
+
+[sub_resource type="Resource" id="Resource_box10"]
+script = ExtResource("3_box")
+From = Vector3(11.6, 8.2, 11.6)
+To = Vector3(14.4, 10.4, 14.4)
+TextureLayer = 61
+
+[sub_resource type="Resource" id="Resource_box11"]
+script = ExtResource("3_box")
+From = Vector3(12.4, 10.4, 12.4)
+To = Vector3(13.6, 10.8, 13.6)
+TextureLayer = 5
+
+[sub_resource type="Resource" id="Resource_box12"]
+script = ExtResource("3_box")
+From = Vector3(4.3, 5.2, 11.8)
+To = Vector3(6.7, 7.6, 14.2)
+TextureLayer = 17
+
+[sub_resource type="Resource" id="Resource_box13"]
+script = ExtResource("3_box")
+From = Vector3(9.3, 5.2, 11.8)
+To = Vector3(11.7, 7.6, 14.2)
+TextureLayer = 17
+
+[resource]
+script = ExtResource("2_block")
+Name = "Flower box"
+IsSolid = true
+Hardness = 1.0
+FaceTextureLayers = Dictionary[int, int]({
+0: 9,
+1: 9,
+2: 9,
+3: 9,
+4: 9,
+5: 9
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 3
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3"), SubResource("Resource_box4"), SubResource("Resource_box5"), SubResource("Resource_box6"), SubResource("Resource_box7"), SubResource("Resource_box8"), SubResource("Resource_box9"), SubResource("Resource_box10"), SubResource("Resource_box11"), SubResource("Resource_box12"), SubResource("Resource_box13")])
+Facing = 1
+ToolKind = 2

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CraftTask" format=3]
+
+[ext_resource type="Script" path="res://town/work/CraftTask.cs" id="1_task"]
+[ext_resource type="Script" path="res://crafting/Recipe.cs" id="2_recipe"]
+[ext_resource type="Resource" path="res://crafting/data/timber_wall.tres" id="r_timber_wall"]
+
+[resource]
+script = ExtResource("1_task")
+Station = &"carpentry_bench"
+Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_timber_wall")])
+Name = "Timber-framed walls"
+Job = "Carpenter"
+OutputItemIds = Array[StringName]([&"timber_wall"])
+IsOnlyForSites = true
+Order = 420
