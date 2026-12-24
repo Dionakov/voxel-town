@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -21,7 +22,7 @@ public static class BlockMesher
         List<Vector2> uvs = [];
         List<Vector2> uvs2 = [];
 
-        foreach (ModelVertex vertex in ListVertices(block))
+        foreach (ModelVertex vertex in ListVertices(block, side => GetNeighborInHand(block, side)))
         {
             vertices.Add(vertex.Position - CenterOffset);
             normals.Add(vertex.Normal);
@@ -41,11 +42,14 @@ public static class BlockMesher
         return mesh;
     }
 
+    /// <summary>A lone post doesn't look like a fence: one that joins others is drawn as a piece of a row.</summary>
+    private static BlockId GetNeighborInHand(BlockType block, Vector3I side) =>
+        block.JoinsWalls && side.X != 0 && side.Y == 0 ? block.Id : BlockId.Air;
+
     /// <summary>Relative to the lowest corner of the block.</summary>
-    /// <param name="turns">For a model, from FacingRules.</param>
-    public static IEnumerable<ModelVertex> ListVertices(BlockType block, int turns = 0) =>
+    public static IEnumerable<ModelVertex> ListVertices(BlockType block, Func<Vector3I, BlockId> getNeighbor) =>
         block.Shape == BlockShape.Model
-            ? BlockRegistry.GetModel(block.Id, turns)
+            ? BlockModel.ListVertices(block.Id, getNeighbor)
             : from face in Enumerable.Range(0, CubeFaces.Count)
               from corner in CubeFaces.TrianglesDiagonal02
               select new ModelVertex(

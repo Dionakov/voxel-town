@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -33,7 +34,7 @@ public static class ChunkMesher
                     plants.AddPlant(local, blockId);
                     break;
                 case BlockShape.Model:
-                    cubes.AddModel(local, blockId, FindTurns(blocks, local, blockId));
+                    cubes.AddModel(local, ListModelVertices(blocks, local, blockId));
                     break;
                 case BlockShape.Liquid:
                     water.AddBlock(local);
@@ -44,9 +45,9 @@ public static class ChunkMesher
         return new ChunkSurfaces(cubes.ToArrays(), plants.ToArrays(), water.ToArrays());
     }
 
-    private static int FindTurns(BlockId[] blocks, Vector3I local, BlockId blockId)
+    private static IEnumerable<ModelVertex> ListModelVertices(BlockId[] blocks, Vector3I local, BlockId blockId)
     {
         int index = ChunkData.CoordsToIndex(local);
-        return FacingRules.FindTurns(BlockRegistry.GetFacing(blockId), side => blocks[index + ChunkData.IndexOffset(side)]);
+        return BlockModel.ListVertices(blockId, offset => blocks[index + ChunkData.IndexOffset(offset)]);
     }
 }

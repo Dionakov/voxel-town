@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="3_box"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"blue_carpet"
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("3_box")
+From = Vector3(0, 0, 0)
+To = Vector3(16, 0.8, 16)
+TextureLayer = 88
+
+[sub_resource type="Resource" id="Resource_box1"]
+script = ExtResource("3_box")
+From = Vector3(6.5, 0.8, 6.5)
+To = Vector3(9.5, 1, 9.5)
+TextureLayer = 61
+
+[sub_resource type="Resource" id="Resource_box2"]
+script = ExtResource("3_box")
+From = Vector3(0, 0.8, 1.5)
+To = Vector3(16, 1, 2.5)
+TextureLayer = 61
+Part = 2
+
+[sub_resource type="Resource" id="Resource_box3"]
+script = ExtResource("3_box")
+From = Vector3(0, 0.8, 3.2)
+To = Vector3(16, 1, 3.6)
+TextureLayer = 61
+Part = 2
+
+[resource]
+script = ExtResource("2_block")
+Name = "Blue carpet"
+Hardness = 0.5
+FaceTextureLayers = Dictionary[int, int]({
+0: 88,
+1: 88,
+2: 88,
+3: 88,
+4: 88,
+5: 88
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 3
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3")])
+IsFixture = true

@@ -121,6 +121,9 @@ public partial class BlockType : Resource
     /// <summary>MODEL only: how it turns to what is beside it.</summary>
     [Export]
     public Facing Facing { get; set; }
+    /// <summary>MODEL only: it joins walls, and the other blocks that do. Without it, a block only joins its own kind.</summary>
+    [Export]
+    public bool JoinsWalls { get; set; }
     /// <summary>Placing a block while aiming at this one replaces it instead of placing next to it.</summary>
     [Export]
     public bool IsReplaceable { get; set; }

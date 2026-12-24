@@ -18,6 +18,9 @@ public partial class Player : CharacterBody3D
 
     [Export]
     public double JumpHeight { get; set; } = 1.25;
+    /// <summary>In blocks: what one walks onto without a jump.</summary>
+    [Export]
+    public double StepHeight { get; set; } = 0.3;
     [Export]
     public double Gravity { get; set; } = 30;
     [Export]
@@ -131,7 +134,10 @@ public partial class Player : CharacterBody3D
         {
             Hunger.Tick(delta);
         }
-        MoveAndSlide();
+        if (!TryClimbStep(delta))
+        {
+            MoveAndSlide();
+        }
 
         // Read after move_and_slide(): that's the call that updates isOnFloor()
         bool newIsOnFloor = IsOnFloor();
@@ -154,6 +160,30 @@ public partial class Player : CharacterBody3D
             EmitSignal(SignalName.BiomeChanged, _biome, newBiome);
             _biome = newBiome;
         }
+    }
+
+    /// <summary>Walks onto what is a little higher, such as steps, without a jump.</summary>
+    private bool TryClimbStep(double delta)
+    {
+        if (!IsOnFloor() || Velocity.Y > 0.0f)
+            return false;
+        // One direction at a time: along the wall of a staircase, only one of them leads up.
+        Vector3 motion = Velocity * (float)delta;
+        Vector3 up = (float)StepHeight * Vector3.Up;
+        foreach (Vector3 direction in new[] { motion * Vector3.Right, motion * Vector3.Back })
+        {
+            bool isStep = !direction.IsZeroApprox()
+                && TestMove(GlobalTransform, direction)
+                && !TestMove(GlobalTransform, up)
+                && !TestMove(GlobalTransform.Translated(up), direction);
+            if (isStep)
+            {
+                Position += up + direction;
+                MoveAndCollide(-up);
+                return true;
+            }
+        }
+        return false;
     }
 
     private void UpdateVelocity(bool canMove, double delta)

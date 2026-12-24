@@ -103,6 +103,21 @@ def add_moss(image, seed_layer):
     return result
 
 
+def framed(plaster, wood_layer, has_brace=False):
+    """Beams of the pack's dark wood around a wall of plaster."""
+    result = plaster.copy()
+    wood = tile(wood_layer)
+    beam, brace = 12, 9
+    for y in range(TILE):
+        for x in range(TILE):
+            is_beam = min(x, y, TILE - 1 - x, TILE - 1 - y) < beam
+            is_brace = has_brace and abs(x + y - TILE) < brace
+            if is_beam or is_brace:
+                # The middle of the tile: its left and right edges are see-through.
+                result.putpixel((x, y), wood.getpixel((20 + x * 88 // TILE, y)))
+    return result
+
+
 # Layer 90 and up, in order. Only add at the end: blocks refer to layers by number.
 DERIVED = [
     recolor(tile(76), hue=0.42, value=0.62),  # 90 pine leaves
@@ -129,6 +144,8 @@ DERIVED = [
     recolor(tile(57), hue=0.075, saturation=2.6, value=0.86),  # 111 terracotta
     apples_on(tile(76)),  # 112 apple tree leaves
     recolor(tile(54), hue=0.47, saturation=2.2, value=0.97),  # 113 glow crystal
+    framed(recolor(tile(57), value=1.05), 1),  # 114 timber-framed wall
+    framed(recolor(tile(57), value=1.05), 1, has_brace=True),  # 115 timber-framed wall with a brace
 ]
 
 row_count = KENNEY_ROWS + -(-len(DERIVED) // COLUMNS)

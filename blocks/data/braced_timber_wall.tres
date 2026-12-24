@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"braced_timber_wall"
+
+[resource]
+script = ExtResource("2_block")
+Name = "Braced timber wall"
+IsSolid = true
+IsOpaque = true
+Hardness = 1.5
+FaceTextureLayers = Dictionary[int, int]({
+0: 115,
+1: 115,
+2: 115,
+3: 115,
+4: 115,
+5: 115
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+ToolKind = 2

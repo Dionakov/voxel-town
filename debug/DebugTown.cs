@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Debug keys to see the whole loop quickly: a kit of goods and money (G), the next stage (N), faster time (K), and a whole town at work (U).</summary>
+/// <summary>Debug keys to see the whole loop quickly: a kit of goods and money (G), everything to decorate with (L), the next stage (N), faster time (K), and a whole town at work (U).</summary>
 public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression progression, Player player, ItemCatalog items, Messages messages) : Node
 {
     private const int KitToxels = 1000;
@@ -29,11 +29,23 @@ public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression prog
         ["trade_counter"] = 1,
     };
 
+    private const int DecorationCount = 40;
+    private static readonly string[] Decorations =
+    [
+        "timber_wall", "braced_timber_wall", "shuttered_window", "roof_tiles", "wooden_steps", "stone_steps",
+        "garden_fence", "low_wall", "awning", "flower_box", "red_carpet", "blue_carpet", "green_carpet",
+        "bench", "bookshelf", "fireplace", "barrel", "apple_crate", "wall_banner",
+    ];
+
     public override void _Input(InputEvent @event)
     {
         if (@event.IsActionPressed("debug_give_kit"))
         {
             GiveKit();
+        }
+        else if (@event.IsActionPressed("debug_give_decorations"))
+        {
+            GiveDecorations();
         }
         else if (@event.IsActionPressed("debug_finish_stage"))
         {
@@ -58,6 +70,15 @@ public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression prog
             player.Inventory.Add(items.Get(itemId), count);
         }
         messages.Say($"Debug kit: {KitToxels} Toxels and building materials");
+    }
+
+    private void GiveDecorations()
+    {
+        foreach (string itemId in Decorations)
+        {
+            player.Inventory.Add(items.Get(itemId), DecorationCount);
+        }
+        messages.Say($"{Decorations.Length} kinds of decoration are in your bag");
     }
 
     /// <summary>Around the player, with the stages finished that lead to it.</summary>

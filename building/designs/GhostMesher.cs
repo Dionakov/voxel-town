@@ -20,7 +20,7 @@ public static class GhostMesher
         {
             if (type.Id == BlockId.Air)
                 continue;
-            foreach (ModelVertex vertex in BlockMesher.ListVertices(type, FindTurns(cell, type)).Where(vertex => !IsHidden(cell, type, vertex.Normal)))
+            foreach (ModelVertex vertex in BlockMesher.ListVertices(type, offset => GetBlock(cell + offset)).Where(vertex => !IsHidden(cell, type, vertex.Normal)))
             {
                 vertices.Add(cell + vertex.Position);
                 normals.Add(vertex.Normal);
@@ -41,8 +41,7 @@ public static class GhostMesher
         mesh.SurfaceSetMaterial(0, GhostMaterial);
         return mesh;
 
-        int FindTurns(Vector3I cell, BlockType type) =>
-            FacingRules.FindTurns(type.Facing, side => blocks.GetValueOrDefault(cell + side)?.Id ?? BlockId.Air);
+        BlockId GetBlock(Vector3I cell) => blocks.GetValueOrDefault(cell)?.Id ?? BlockId.Air;
 
         bool IsHidden(Vector3I cell, BlockType type, Vector3 normal) =>
             type.Shape == BlockShape.Cube && blocks.TryGetValue(cell + (Vector3I)normal, out BlockType? neighbor) && neighbor.IsOpaque;
