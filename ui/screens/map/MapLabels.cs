@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -14,6 +15,7 @@ public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPl
     /// <summary>In blocks from the top to the bottom of the window. The names of the people only fit on a closer view.</summary>
     private const float NamesView = 45.0f;
 
+    private readonly List<Rect2> _written = [];
     private Font _font = null!;
 
     public override void _Ready()
@@ -31,8 +33,17 @@ public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPl
         }
     }
 
+    /// <summary>The names that matter most come first: a name that would cover another one is left out.</summary>
     public override void _Draw()
     {
+        _written.Clear();
+        Vector2 player = Project(getPlayerPosition());
+        DrawCircle(player, PlayerRadius, Widgets.Good);
+        WriteAt(player + PlayerRadius * 3.0f * Vector2.Down, "You", Widgets.Good);
+        foreach (Town town in towns.All.Where(town => town.Flag != null))
+        {
+            Write(town.Flag!.Value, town.Name, Widgets.Good);
+        }
         foreach (Town town in towns.All)
         {
             foreach ((Vector3I position, BuildingReport report) in town.Buildings.ListAll())
@@ -47,14 +58,7 @@ public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPl
             {
                 DrawPerson(villager);
             }
-            if (town.Flag is Vector3I flag)
-            {
-                Write(flag, town.Name, Widgets.Good);
-            }
         }
-        Vector2 player = Project(getPlayerPosition());
-        DrawCircle(player, PlayerRadius, Widgets.Good);
-        WriteAt(player + PlayerRadius * 3.0f * Vector2.Down, "You", Widgets.Good);
     }
 
     private void DrawPerson(Villager villager)
@@ -75,6 +79,10 @@ public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPl
     private void WriteAt(Vector2 place, string text, Color color)
     {
         Vector2 size = _font.GetStringSize(text, fontSize: FontSize);
+        Rect2 area = new(place - size / 2.0f, size);
+        if (_written.Any(other => other.Intersects(area)))
+            return;
+        _written.Add(area);
         Vector2 start = place + new Vector2(-size.X / 2.0f, size.Y / 4.0f);
         DrawStringOutline(_font, start, text, fontSize: FontSize, size: OutlineSize, modulate: Colors.Black);
         DrawString(_font, start, text, fontSize: FontSize, modulate: color);
