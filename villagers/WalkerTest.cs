@@ -40,6 +40,22 @@ public partial class WalkerTest
     }
 
     [TestCase]
+    public void StepsAreClimbedWhenTimeGoesFaster()
+    {
+        SketchedBlocks blocks = new(1,
+            "    ",
+            "    ",
+            "  ##",
+            "####");
+        Walker walker = StartWalking(blocks, new(0, 1, 0), new(3, 2, 0));
+        for (int tick = 0; tick < 100; tick++)
+        {
+            TickOnce(walker, 6.0 * Tick);
+        }
+        AssertThat(walker.Cell).IsEqual(new Vector3I(3, 2, 0));
+    }
+
+    [TestCase]
     public void TheBodyNeverEntersABlock()
     {
         SketchedBlocks blocks = new(1,
@@ -173,13 +189,13 @@ public partial class WalkerTest
         return walker;
     }
 
-    private static void TickOnce(Walker walker)
+    private static void TickOnce(Walker walker, double delta = Tick)
     {
         if (walker.NeedsPath)
         {
             walker.FindPath();
         }
-        walker.Tick(Tick);
+        walker.Tick(delta);
     }
 
     private static void TickFor(Walker walker, double seconds)
