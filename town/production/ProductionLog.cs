@@ -5,12 +5,15 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What the villagers made and used up in the last day. It is counted per hour, and hours older than a day are forgotten.</summary>
+/// <summary>
+/// Counts what the villagers made and used during the last day. The counts are kept per hour, and an hour is
+/// forgotten when it is a day old.
+/// </summary>
 public class ProductionLog(double secondsPerDay)
 {
     public const int HoursPerDay = 24;
 
-    /// <summary>The current one first.</summary>
+    /// <summary>The current hour is first, the oldest one is last.</summary>
     private readonly LinkedList<Hour> _hours = new([new Hour()]);
     private double _secondsInHour;
 
@@ -20,7 +23,7 @@ public class ProductionLog(double secondsPerDay)
 
     public int CountUsed(StringName itemId) => _hours.Sum(hour => hour.Used.GetValueOrDefault(itemId));
 
-    /// <summary>What was made or used in the last day.</summary>
+    /// <summary>The ids of the items that were made or used during the last day.</summary>
     public IReadOnlyList<StringName> ListItems() => _hours.SelectMany(hour => hour.Made.Keys.Concat(hour.Used.Keys)).Distinct().ToList();
 
     public void AddMade(StringName itemId, int count) => Add(_hours.First!.Value.Made, itemId, count);

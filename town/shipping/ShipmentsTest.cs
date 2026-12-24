@@ -188,7 +188,7 @@ public class ShipmentsTest
         return Shipments.FindErrand(_town.Town, _town.AddWorker(Jobs.Carrier).Worker, _town.Villagers.Work!).Reason;
     }
 
-    /// <summary>On top of what the first town keeps.</summary>
+    /// <summary>Gives the first town this many items more than it keeps for its own goals.</summary>
     private void GiveSpare(int count)
     {
         _town.Give("bread", _town.Town.Goals.GetGoal(Bread));

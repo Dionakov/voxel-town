@@ -5,11 +5,17 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What merchants sell at the Trade Spot: the goods that the player marked, as long as the town can spare them and they bring a good price.</summary>
-/// <param name="countSpare">How many of an item the town can do without.</param>
+/// <summary>
+/// What merchants sell at the Trade Spot: the goods that the player marked for sale. They only sell what the town
+/// can spare, and only at a good price.
+/// </summary>
+/// <param name="countSpare">Returns how many of an item the town can sell without going below what it keeps.</param>
 public class Sales(Trade trade, Chests chests, Func<ItemDefinition, int> countSpare, ProductionLog production, ItemCatalog items)
 {
-    /// <summary>Of the full price. Merchants wait until it is that high, and stop before it falls below the lowest.</summary>
+    /// <summary>
+    /// Merchants start to sell an item when its price is at least this share of the full price. They stop before the
+    /// price falls below LowestRatio.
+    /// </summary>
     public const double GoodRatio = 0.9;
     public const double LowestRatio = 0.7;
     private const double SecondsToLoad = 0.5;
@@ -32,7 +38,7 @@ public class Sales(Trade trade, Chests chests, Func<ItemDefinition, int> countSp
         }
     }
 
-    /// <summary>What a merchant does: brings goods from a chest to the counter.</summary>
+    /// <summary>The errand of a merchant: bring goods from a chest to the counter and sell them.</summary>
     public ErrandChoice FindErrand(Worker merchant, TownWork work)
     {
         if (_forSale.Count == 0)
@@ -47,7 +53,7 @@ public class Sales(Trade trade, Chests chests, Func<ItemDefinition, int> countSp
             : ErrandChoice.None("Can't get to the goods for sale");
     }
 
-    /// <summary>The ones that bring the most first.</summary>
+    /// <summary>The goods that can be sold now, the most expensive ones first.</summary>
     private IReadOnlyList<ItemDefinition> ListGoodsToSell() => _forSale
         .Where(item => trade.Prices.GetRatio(item) >= GoodRatio && countSpare(item) > 0)
         .OrderByDescending(item => item.Price * trade.Prices.GetRatio(item))
@@ -84,7 +90,7 @@ public class Sales(Trade trade, Chests chests, Func<ItemDefinition, int> countSp
         }
     }
 
-    /// <summary>In the last day.</summary>
+    /// <summary>How many Toxels the merchants earned during the last day.</summary>
     public int CountEarned() => production.CountMade(Purse.CurrencyId);
 
     public SalesState GetState() => new(_forSale.Select(item => item.Id.ToString()).ToList());

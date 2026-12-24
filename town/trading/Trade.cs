@@ -3,10 +3,10 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>What the town pays for goods, and the people for hire.</summary>
+/// <summary>The Trade Spot: sells goods for Toxels, and offers people for hire.</summary>
 public class Trade(PriceBook prices, PeopleMaker peopleMaker, Purse purse)
 {
-    /// <summary>One of each, so there is always somebody at the ordinary price.</summary>
+    /// <summary>The list for hire has one person of each kind, so that there is always someone at the ordinary price.</summary>
     private static readonly TraitKind[] ForHireKinds = [TraitKind.Ordinary, TraitKind.Drawback, TraitKind.Talent];
 
     public int Toxels => purse.Toxels;
@@ -25,8 +25,8 @@ public class Trade(PriceBook prices, PeopleMaker peopleMaker, Purse purse)
         _forHire.AddRange(state.ForHire.Take(ForHireKinds.Length));
     }
 
-    /// <summary>Replaces the people who were hired.</summary>
-    /// <param name="townNames">People stand out better with a name of their own.</param>
+    /// <summary>Adds people to the list for hire until it is full.</summary>
+    /// <param name="townNames">The names already used in the town. New people get other names.</param>
     public void FillForHire(IEnumerable<string> townNames)
     {
         while (_forHire.Count < ForHireKinds.Length)
@@ -35,7 +35,7 @@ public class Trade(PriceBook prices, PeopleMaker peopleMaker, Purse purse)
         }
     }
 
-    /// <summary>Returns what they bring.</summary>
+    /// <summary>Sells items and adds the money to the player's purse. Returns what they sold for, in Toxels.</summary>
     public int Sell(ItemDefinition item, int count)
     {
         int earned = Prices.Sell(item, count);
@@ -45,7 +45,10 @@ public class Trade(PriceBook prices, PeopleMaker peopleMaker, Purse purse)
 
     public bool CanPay(Trait trait) => purse.CanPay(trait.Cost);
 
-    /// <summary>Somebody of the same kind takes the place of who leaves. Check CanPay() first.</summary>
+    /// <summary>
+    /// Takes the money and removes the person from the list for hire. Someone else of the same kind takes
+    /// their place. Check CanPay() first.
+    /// </summary>
     public Person Hire(int index, Trait trait, IEnumerable<string> townNames)
     {
         purse.Pay(trait.Cost);

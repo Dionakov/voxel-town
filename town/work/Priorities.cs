@@ -5,30 +5,31 @@ using System.Linq;
 namespace VoxelTown;
 
 /// <summary>
-/// What people do first. The player can give an order to a villager, or to a group: a crew, or the people of a job who
-/// aren't in a crew. Without one, what the town lacks most comes first.
+/// Decides in which order villagers do their duties. By default, they start with what the town lacks
+/// most. The player can choose another order for one villager or for a group. A group is a crew, or
+/// everyone who has the same job and no crew.
 /// </summary>
 public class Priorities(StockGoals goals, ConstructionSites sites, BuildWork building, IReadOnlyList<CrewType> crews, Villagers villagers)
 {
-    /// <summary>The ids of the duties, by crew or job.</summary>
+    /// <summary>The orders that the player chose for groups: lists of duty ids, by crew id or job name.</summary>
     private readonly Dictionary<string, IReadOnlyList<string>> _groupOrders = [];
 
-    /// <summary>All that the town can have done. Building comes first.</summary>
+    /// <summary>Everything that the town may need done. Building is first in the list.</summary>
     public IReadOnlyList<Duty> ListDuties() => [Duty.Build(sites.All.Count), .. goals.ListDuties(building.CountMissing())];
 
-    /// <summary>What this villager can do now, the first one first.</summary>
+    /// <summary>The duties that this villager can do and that aren't finished, in the order in which to do them.</summary>
     public IReadOnlyList<Duty> ListToDo(Worker worker) => ListFor(worker, ListDuties()).Where(duty => duty.IsToDo).ToList();
 
-    /// <summary>What this villager is there for, the first one first.</summary>
-    /// <param name="duties">From ListDuties().</param>
+    /// <summary>All the duties of this villager, finished or not, in the order in which to do them.</summary>
+    /// <param name="duties">The result of ListDuties().</param>
     public IReadOnlyList<Duty> ListFor(Worker worker, IReadOnlyList<Duty> duties)
     {
         Func<Duty, bool> isTheirs = ChoosesJob(worker) ? duty => IsForGroup(duty, worker.CrewId!) : duty => IsForGroup(duty, worker.Job);
         return Sort(duties.Where(isTheirs), FindOrder(worker));
     }
 
-    /// <param name="group">The id of a crew, or a job.</param>
-    /// <param name="duties">From ListDuties().</param>
+    /// <param name="group">A crew id or a job name.</param>
+    /// <param name="duties">The result of ListDuties().</param>
     public IReadOnlyList<Duty> ListFor(string group, IReadOnlyList<Duty> duties) =>
         Sort(duties.Where(duty => IsForGroup(duty, group)), _groupOrders.GetValueOrDefault(group));
 
@@ -36,7 +37,7 @@ public class Priorities(StockGoals goals, ConstructionSites sites, BuildWork bui
 
     public bool HasOrder(string group) => _groupOrders.ContainsKey(group);
 
-    /// <param name="order">The ids of the duties. Null to do what the town lacks most.</param>
+    /// <param name="order">Duty ids. Null to start with what the town lacks most.</param>
     public void SetOrder(string group, IReadOnlyList<string>? order)
     {
         if (order == null)
@@ -53,14 +54,17 @@ public class Priorities(StockGoals goals, ConstructionSites sites, BuildWork bui
         }
     }
 
-    /// <param name="order">The ids of the duties. Null to do as the group does.</param>
+    /// <param name="order">Duty ids. Null to follow the order of their group.</param>
     public void SetOrder(Worker worker, IReadOnlyList<string>? order)
     {
         worker.OwnOrder = order;
         FollowOrder(worker);
     }
 
-    /// <summary>In a crew with a foreman and an order, people take any job of the crew to follow it.</summary>
+    /// <summary>
+    /// Whether this villager switches between the jobs of their crew by themselves. They do if the crew has a foreman
+    /// and there is an order to follow.
+    /// </summary>
     public bool ChoosesJob(Worker worker) =>
         worker.CrewId != null && worker.Job != Jobs.Foreman && FindOrder(worker) != null
         && villagers.All.Any(other => other.Worker.CrewId == worker.CrewId && other.Worker.Job == Jobs.Foreman);
@@ -82,7 +86,10 @@ public class Priorities(StockGoals goals, ConstructionSites sites, BuildWork bui
     private bool IsForGroup(Duty duty, string group) =>
         group == Jobs.Any || duty.Job == group || (crews.FirstOrDefault(crew => crew.Id == group)?.Jobs.Contains(duty.Job) ?? false);
 
-    /// <summary>Somebody who does what now comes later drops it at once: the player waits for the change.</summary>
+    /// <summary>
+    /// Applies a new order at once: a villager who is working on something that now comes later drops it, so
+    /// that the player sees the effect.
+    /// </summary>
     private void FollowOrder(Worker worker)
     {
         Duty? first = ListToDo(worker).FirstOrDefault(duty => !worker.Obstacles.ContainsKey(duty.Id));
@@ -92,7 +99,7 @@ public class Priorities(StockGoals goals, ConstructionSites sites, BuildWork bui
         }
     }
 
-    /// <summary>What isn't in the order, such as a new good, comes after it.</summary>
+    /// <summary>Sorts the duties by the order. Duties that aren't in the order, such as new goods, come last.</summary>
     private static List<Duty> Sort(IEnumerable<Duty> duties, IReadOnlyList<string>? order)
     {
         Dictionary<string, int> ranks = (order ?? []).Index().ToDictionary(entry => entry.Item, entry => entry.Index);

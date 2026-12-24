@@ -6,7 +6,7 @@ using static GdUnit4.Assertions;
 
 namespace VoxelTown;
 
-/// <summary>Real villagers who build a copy of a home.</summary>
+/// <summary>Tests in which real villagers build a copy of a home.</summary>
 [TestSuite]
 [RequireGodotRuntime]
 public class BuildWorkTest

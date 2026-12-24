@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Draws the rails: each one has half a track towards each rail that it touches.</summary>
+/// <summary>Draws the rails. Each block of rail is drawn as one half-track towards each rail connected to it.</summary>
 public partial class RailsView : Node3D
 {
     /// <summary>In blocks.</summary>
@@ -33,7 +33,7 @@ public partial class RailsView : Node3D
         }
     }
 
-    /// <summary>Removes the track if the rail is gone.</summary>
+    /// <summary>Draws the track at that position again, or removes it if the rail is gone.</summary>
     private void Draw(Vector3I position)
     {
         if (_nodes.Remove(position, out Node3D? previous))
@@ -52,14 +52,16 @@ public partial class RailsView : Node3D
         AddChild(node);
     }
 
-    /// <summary>What the track of a rail leads to. The last rail of a line goes straight on.</summary>
+    /// <summary>
+    /// The positions towards which this rail has a half-track. The last rail of a line has a second one, straight on.
+    /// </summary>
     private List<Vector3I> ListEnds(Vector3I position)
     {
         List<Vector3I> links = _rails.ListLinks(position).DefaultIfEmpty(position + Vector3I.Back).ToList();
         return links is [Vector3I only] ? [only, (2 * position - only) with { Y = position.Y }] : links;
     }
 
-    /// <param name="end">From the middle of the track to its side.</param>
+    /// <param name="end">Where the half-track ends, relative to the middle of the track.</param>
     private MeshInstance3D MakeHalfTrack(Vector3 end)
     {
         Vector3 across = Vector3.Up.Cross(end).Normalized();

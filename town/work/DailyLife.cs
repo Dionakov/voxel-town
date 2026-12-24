@@ -4,15 +4,15 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What villagers do for themselves: they eat and sleep.</summary>
+/// <summary>What villagers do for themselves: eating and sleeping.</summary>
 public class DailyLife(BuildingInspector buildings)
 {
     private static readonly StringName BedKey = "bed";
     private const double SecondsPerMeal = 2.0;
     private const double SleepSeconds = 45.0;
 
-    /// <summary>Null when they need nothing, or can't get it.</summary>
-    /// <param name="bed">Null for somebody without one.</param>
+    /// <summary>Null if the villager needs nothing, or if there is no food or no bed for them.</summary>
+    /// <param name="bed">The villager's own bed. Null if they have none.</param>
     public Errand? FindErrand(Worker worker, TownWork work, Vector3I? bed)
     {
         if (worker.Needs.IsHungry && work.FindChest(worker, chest => FindMeal(chest) != null) is Vector3I larder)
@@ -41,7 +41,7 @@ public class DailyLife(BuildingInspector buildings)
         worker.Needs.Sleep(isComfortable: buildings.Inspect(bed, BedKey)?.IsComfortable ?? false);
     }
 
-    /// <summary>The most filling one. Null if there's nothing to eat.</summary>
+    /// <summary>The most filling food in the chest. Null if there is none.</summary>
     private static ItemDefinition? FindMeal(Chest chest) =>
         chest.Counts.Keys.Where(item => item.Food > 0.0).MaxBy(item => item.Food);
 }

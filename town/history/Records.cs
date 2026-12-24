@@ -4,14 +4,16 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>Notices the first villager of the town who made a lot of something, so that the player gets to know them.</summary>
+/// <summary>
+/// Detects when a villager is the first of the town to make a lot of one item, so that the game can announce it.
+/// </summary>
 public class Records(Villagers villagers)
 {
     public const int Threshold = 100;
 
     public event Action<Person, ItemDefinition>? Broken;
 
-    /// <summary>Call it once it is counted for the worker.</summary>
+    /// <summary>Call it after the items have been added to the worker's own count.</summary>
     public void OnMade(Worker worker, ItemDefinition item, int count)
     {
         int total = CountMade(worker, item);

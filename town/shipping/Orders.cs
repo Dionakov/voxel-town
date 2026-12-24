@@ -5,12 +5,12 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What a town wants the other towns to send: how much of each item it should have.</summary>
+/// <summary>How much of each item a town wants to have. The other towns send what is missing.</summary>
 public class Orders(ItemCatalog items)
 {
     private readonly Dictionary<ItemDefinition, int> _wanted = [];
 
-    /// <summary>Without zeros.</summary>
+    /// <summary>The items that are ordered. Items with an order of 0 are left out.</summary>
     public IReadOnlyDictionary<ItemDefinition, int> All => _wanted;
 
     /// <summary>0 when nothing is ordered.</summary>

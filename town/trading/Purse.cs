@@ -5,7 +5,7 @@ namespace VoxelTown;
 /// <summary>The player's money.</summary>
 public class Purse
 {
-    /// <summary>In a ProductionLog, where money counts as one more thing that people make.</summary>
+    /// <summary>The id for money in a ProductionLog, which counts earned Toxels like items that were made.</summary>
     public static readonly StringName CurrencyId = "toxels";
 
     public int Toxels { get; private set; }

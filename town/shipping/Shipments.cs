@@ -6,8 +6,9 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Carriers bring what a town ordered from another town that has it to spare. Both need a Trade Spot. The
-/// trips are only counted, as the work of distant towns, but where there's a road one can see the carriers on it.
+/// Carriers bring the goods that a town ordered from another town that can spare them. Both towns need a Trade
+/// Spot. Carriers don't really walk between towns: each trip is a timer, and carriers are only shown on the parts
+/// of the route that follow a road.
 /// </summary>
 public class Shipments(Towns towns, TradeRoutes routes)
 {
@@ -19,7 +20,7 @@ public class Shipments(Towns towns, TradeRoutes routes)
     private double _secondsToCheck;
 
     public IReadOnlyList<Trip> All => _trips;
-    /// <summary>How many goods arrived since the first trip.</summary>
+    /// <summary>How many items have been delivered since the start of the game.</summary>
     public int DeliveredCount { get; private set; }
 
     public static Vector3I? FindTradeSpot(Town town) => town.Buildings.ListValid(TradeCounterKey).Cast<Vector3I?>().FirstOrDefault();
@@ -27,7 +28,7 @@ public class Shipments(Towns towns, TradeRoutes routes)
     public int CountUnderway(Town to, ItemDefinition item) =>
         _trips.Where(trip => trip.End == to).Sum(trip => trip.Carrier.Load.CountOf(item));
 
-    /// <summary>What a carrier does: loads at the Trade Spot, and leaves.</summary>
+    /// <summary>The errand of a carrier: load the goods at the Trade Spot, then leave for the other town.</summary>
     public ErrandChoice FindErrand(Town home, Worker carrier, TownWork work)
     {
         if (FindTradeSpot(home) is not Vector3I counter)
@@ -53,11 +54,11 @@ public class Shipments(Towns towns, TradeRoutes routes)
         _trips.Add(new Trip(carrier, home, destination, route));
     }
 
-    /// <summary>Null when one of them has no Trade Spot.</summary>
+    /// <summary>The route between the Trade Spots of two towns. Null if one of the towns has no Trade Spot.</summary>
     private TradeRoute? FindRoute(Town home, Town destination) =>
         FindTradeSpot(home) is Vector3I start && FindTradeSpot(destination) is Vector3I end ? routes.Find(start, end) : null;
 
-    /// <summary>The town that lacks the most of what this one can spare. Null if there's none.</summary>
+    /// <summary>The town that ordered the most items that this one can spare. Null if there is none.</summary>
     private Town? FindDestination(Town home) => towns.All
         .Where(town => town != home && FindTradeSpot(town) != null)
         .Select(town => (Town: town, Count: town.Orders.All.Keys.Sum(item => CountToSend(home, town, item))))
@@ -100,7 +101,7 @@ public class Shipments(Towns towns, TradeRoutes routes)
         DeliveredCount += trip.End.Chests.Unload(load);
         if (trip.IsReturning)
         {
-            // What doesn't fit stays with them, as after any other work.
+            // The carrier keeps the goods that don't fit, and puts them in a chest later like after any other work.
             _trips.Remove(trip);
             trip.Carrier.ComeBack();
         }
@@ -111,7 +112,10 @@ public class Shipments(Towns towns, TradeRoutes routes)
         }
     }
 
-    /// <summary>From the towns that are too far from the player for people to walk around.</summary>
+    /// <summary>
+    /// Sends off the carriers of towns that are far from the player. Their villagers aren't simulated, so they
+    /// can't walk to the Trade Spot first.
+    /// </summary>
     private void LeaveUnseen()
     {
         foreach (Town town in towns.All.Where(town => !town.Villagers.IsAnybodyThere))
@@ -136,7 +140,7 @@ public class Shipments(Towns towns, TradeRoutes routes)
         trip.SecondsLeft,
         trip.IsReturning);
 
-    /// <summary>Call once every town and its villagers are back.</summary>
+    /// <summary>Restores the trips. Call it once every town and its villagers have been restored.</summary>
     public void Restore(ShipmentsState state)
     {
         DeliveredCount = state.DeliveredCount;

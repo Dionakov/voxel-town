@@ -5,17 +5,22 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The people and what they build and own: furniture, buildings, stock, trade. One object per town, so that there can be several.</summary>
+/// <summary>One town: its villagers and everything they build and own. The game can have several towns.</summary>
 public class Town
 {
-    /// <summary>How far a town with a flag goes around it, in blocks.</summary>
+    /// <summary>How far the land of a town reaches around its flag, in blocks.</summary>
     public const int Radius = 128;
     public static readonly StringName FlagKey = "town_flag";
-    /// <summary>Of each stock goal: a town never gives away the rest.</summary>
+    /// <summary>
+    /// The share of each stock goal that a town keeps for itself, instead of selling it or sending it to other towns.
+    /// </summary>
     private const double KeptShare = 0.5;
 
     public string Name { get; }
-    /// <summary>The middle of its land. Null for the first town, which has all the land that no other town has.</summary>
+    /// <summary>
+    /// The position of the flag, at the middle of the town's land. Null for the first town: it has no flag, and owns
+    /// all the land outside the other towns.
+    /// </summary>
     public Vector3I? Flag { get; }
     public Villagers Villagers { get; }
     public Fixtures Fixtures { get; }
@@ -33,19 +38,22 @@ public class Town
     public Crews Crews { get; }
     public Trade Trade { get; }
     public Sales Sales { get; }
-    /// <summary>From other towns.</summary>
+    /// <summary>How much of each item this town wants to have. The other towns send what is missing.</summary>
     public Orders Orders { get; }
     public Recruiter Recruiter { get; }
     public Arrivals Arrivals { get; }
     public Minecarts Minecarts { get; }
 
-    /// <summary>The player is back after a while. With how the stock changed meanwhile.</summary>
+    /// <summary>
+    /// Raised when the player returns after being far away. It gives how much the stock of
+    /// each item changed in the meantime.
+    /// </summary>
     public event Action<IReadOnlyDictionary<ItemDefinition, int>>? PlayerCameBack;
 
     private readonly DistantWork _distantWork;
     private readonly ItemCatalog _items;
 
-    /// <param name="fixtures">The ones of this town.</param>
+    /// <param name="fixtures">The fixtures on the land of this town only.</param>
     public Town(Country country, Fixtures fixtures, Villagers villagers, string name, Vector3I? flag = null)
     {
         (IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Rails rails, Purse purse, ItemCatalog items, Traits traits, PeopleMaker peopleMaker) = country;
@@ -94,14 +102,20 @@ public class Town
         Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker);
     }
 
-    /// <summary>Never true for the first town.</summary>
+    /// <summary>
+    /// Whether the position is on the land around the town's flag. Always false for the
+    /// first town, which has no flag.
+    /// </summary>
     public bool IsAroundFlag(Vector3I position) => Flag is Vector3I flag && IsAround(position, flag);
 
-    /// <summary>However high or deep.</summary>
+    /// <summary>Whether the position is within Radius of the flag. Only the horizontal distance counts.</summary>
     public static bool IsAround(Vector3I position, Vector3I flag) => new Vector2I(position.X - flag.X, position.Z - flag.Z).Length() <= Radius;
 
-    /// <summary>Somebody comes from another town, with their tool, their cart and their job. They leave their crew.</summary>
-    /// <param name="bed">Null for no home yet.</param>
+    /// <summary>
+    /// Adds a villager who moves here from another town. They keep their tool, their cart and their job, but leave
+    /// their crew. A foreman has no job afterwards.
+    /// </summary>
+    /// <param name="bed">The bed they get here. Null if there is none for them yet.</param>
     public void TakeIn(VillagerState person, Vector3I cell, Vector3I? bed)
     {
         WorkerState worker = person.Worker!;
@@ -111,7 +125,10 @@ public class Town
 
     public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState(), Orders.GetState(), Sales.GetState(), History.GetState(), Priorities.GetState());
 
-    /// <summary>Call once, after the villagers are back.</summary>
+    /// <summary>
+    /// Loads the saved state of the town and fills the list of people for hire. Call it once, after
+    /// the villagers have been restored.
+    /// </summary>
     /// <param name="state">Null for a new town.</param>
     public void Start(TownState? state)
     {
@@ -162,21 +179,26 @@ public class Town
         Trade.FillForHire(Villagers.All.Select(villager => villager.Person.Name));
     }
 
-    /// <summary>Call after its fixtures know it.</summary>
+    /// <summary>
+    /// Call it after Fixtures has been told about the change, because the buildings are checked against the fixtures.
+    /// </summary>
     public void OnBlockChanged(Vector3I position)
     {
         Buildings.OnBlockChanged(position);
         Sites.OnBlockChanged(position);
     }
 
-    /// <summary>What the town can do without.</summary>
+    /// <summary>
+    /// How many of an item the town can sell or send away, without going below what it keeps
+    /// for its goals and its own orders.
+    /// </summary>
     public int CountSpare(ItemDefinition item)
     {
         int kept = Math.Max((int)(Goals.GetGoal(item) * KeptShare), Orders.Get(item));
         return Math.Max(Chests.CountOf(item) - kept, 0);
     }
 
-    /// <summary>How many of what a goal wants there are.</summary>
+    /// <summary>How much of the goal's target this town has now, to compare with what the goal asks for.</summary>
     public int CountFor(Goal goal) => goal.Kind switch
     {
         GoalKind.Fixture => Fixtures.Find(goal.Target).Count,
@@ -195,7 +217,7 @@ public class Town
         _ => throw new ArgumentOutOfRangeException(nameof(goal), goal.Kind, "Not something a town has"),
     };
 
-    /// <summary>Null if that block can be broken.</summary>
+    /// <summary>Why the player can't break the block at that position. Null if they can.</summary>
     public string? ExplainProtection(Vector3I position)
     {
         if (Chests.Find(position) is { IsEmpty: false })
@@ -216,7 +238,10 @@ public class Town
         Minecarts.Tick(delta);
     }
 
-    /// <summary>The last day of production is only forgotten while people work: far away, it is the rate to go on with.</summary>
+    /// <summary>
+    /// Advances either the real work or the estimate for a town that is far from the player. The production log must
+    /// not advance while the player is away: DistantWork uses the last real day as the rate to continue with.
+    /// </summary>
     private void TickWork(double delta)
     {
         if (Villagers.Count > 0 && !Villagers.IsAnybodyThere)

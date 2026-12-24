@@ -5,15 +5,18 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Finds what each villager does next: put down what they carry, then their needs, then a tool and a cart, then their job.</summary>
+/// <summary>
+/// Finds the next errand of each villager. They first put down what they carry, then eat or sleep, then fetch a
+/// tool or a cart, and then do their job.
+/// </summary>
 public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Machines machines, Chests chests, StockGoals goals, Priorities priorities, Claims claims, BuildWork building, ProductionLog production, ItemCatalog items, SeededRandom random)
 {
-    /// <summary>From a chest, in blocks.</summary>
+    /// <summary>How far from a chest villagers work, in blocks.</summary>
     public const int WorkDistance = 48;
-    /// <summary>Why somebody waits when all is well.</summary>
+    /// <summary>The status of a villager who has nothing to do because no goal is missing anything.</summary>
     public const string GoalsReached = "Every stock goal is reached";
 
-    /// <summary>Somebody made, gathered or earned some of an item.</summary>
+    /// <summary>Raised when a villager makes, gathers or earns something: the villager, the item id and the count.</summary>
     public event Action<Worker, StringName, int>? Made;
 
     private readonly DailyLife _dailyLife = new(buildings);
@@ -27,10 +30,10 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     public ItemCatalog Items => items;
     public SeededRandom Random => random;
 
-    /// <summary>A job from Jobs that isn't about stock goals.</summary>
+    /// <summary>Adds a job that has no stock goal, such as merchant. The name comes from Jobs.</summary>
     public void AddSpecialJob(string job, Func<Worker, TownWork, ErrandChoice> findErrand) => _specialJobs[job] = findErrand;
 
-    /// <summary>For the town and for the villager.</summary>
+    /// <summary>Adds to the production of the town and to the villager's own total.</summary>
     public void AddMade(Worker worker, StringName itemId, int count)
     {
         production.AddMade(itemId, count);
@@ -95,13 +98,16 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
             ErrandChoice choice = task.FindErrand(worker, this, chest);
             if (choice.Errand != null)
                 return choice;
-            // The one of the nearest chest is the most useful.
+            // Keep the reason found at the nearest chest, which is the most useful one to the player.
             reason = reason == "" ? choice.Reason : reason;
         }
         return ErrandChoice.None(reason);
     }
 
-    /// <summary>Chests to work around, nearest first: without the ones that are close to another, where the search would find the same.</summary>
+    /// <summary>
+    /// The chests to search work around, nearest first. A chest close to another one is left out, because the
+    /// search would find the same things.
+    /// </summary>
     private List<Vector3I> ListWorkplaces(Vector3I from)
     {
         List<Vector3I> workplaces = [];
@@ -115,18 +121,21 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         return workplaces;
     }
 
-    /// <summary>The nearest block that nobody works on. Null if there's none in that distance.</summary>
+    /// <summary>
+    /// The nearest block of the wanted types that nobody else is working on. Null if
+    /// there is none within maxDistance.
+    /// </summary>
     public Vector3I? FindNearest(Worker worker, Vector3I center, Func<BlockType, bool> isWanted, Func<Vector3I, bool>? isGood = null, int maxDistance = WorkDistance)
     {
         HashSet<BlockId> wanted = BlockRegistry.BlockTypes.Where(isWanted).Select(type => type.Id).ToHashSet();
         return BlockSearch.FindNearest(blocks, center, maxDistance, wanted, position => IsFree(worker, position) && (isGood?.Invoke(position) ?? true));
     }
 
-    /// <summary>The nearest chest that this villager can get to. Null if none will do.</summary>
+    /// <summary>The nearest chest that meets the condition and that this villager can reach. Null if there is none.</summary>
     public Vector3I? FindChest(Worker worker, Func<Chest, bool> willDo) =>
         chests.FindNearest(worker.Walker.Cell, (position, chest) => willDo(chest) && IsFree(worker, position));
 
-    /// <summary>In all the chests that this villager can get to.</summary>
+    /// <summary>How many of an item there are in all the chests that this villager can reach.</summary>
     public int CountInReach(Worker worker, ItemDefinition item) =>
         chests.All.Where(entry => IsFree(worker, entry.Key)).Sum(entry => entry.Value.CountOf(item));
 
@@ -136,7 +145,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         .Cast<Vector3I?>()
         .FirstOrDefault();
 
-    /// <summary>Why FindStation() has nothing.</summary>
+    /// <summary>Why FindStation() found nothing, to show the player.</summary>
     public string ExplainNoStation(Worker worker, StringName blockKey)
     {
         string station = BlockRegistry.GetByKey(blockKey).Name.ToLower();
@@ -150,12 +159,12 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     private IEnumerable<Vector3I> ListStations(StringName blockKey) =>
         buildings.FindType(blockKey) != null ? buildings.ListValid(blockKey) : fixtures.Find(blockKey);
 
-    /// <summary>Nobody else works there, and this villager can get to it as far as they know.</summary>
+    /// <summary>Whether nobody else is working on this block, and this villager hasn't recently failed to reach it.</summary>
     public bool IsFree(Worker worker, Vector3I target) => !claims.IsTaken(target) && !worker.OutOfReach.Contains(target);
 
-    /// <summary>Where to stand to reach a block, the nearest to the origin first.</summary>
-    /// <param name="reachSideways">1 is right beside it, never across a corner: there could be a wall between.</param>
-    /// <param name="reachUp">How much higher than the feet the block can be.</param>
+    /// <summary>The cells where one can stand to reach a block, those nearest to origin first.</summary>
+    /// <param name="reachSideways">How far away the cell can be, in blocks. With 1, it is directly beside the block and never diagonal, because there could be a wall in between.</param>
+    /// <param name="reachUp">How much higher than the feet the block can be, in blocks.</param>
     public IEnumerable<Vector3I> ListCellsAround(Vector3I target, Vector3I origin, int reachSideways = 1, int reachUp = 1) =>
         (from x in Enumerable.Range(-reachSideways, 2 * reachSideways + 1)
          from z in Enumerable.Range(-reachSideways, 2 * reachSideways + 1)
@@ -169,7 +178,10 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     public DigStep Dig(Vector3I target, ToolStats tool, bool keepsDrops = true) =>
         new(target, tool, new BlockDigger(new BlockBreaker(), items, random, blocks.GetBlock), blocks, keepsDrops ? Collect : null);
 
-    /// <summary>Into the worker's hands, and it counts as made. What the town has too much of is thrown away.</summary>
+    /// <summary>
+    /// Puts the items in the villager's load and counts them as made. Byproducts that the town
+    /// has enough of are thrown away.
+    /// </summary>
     public void Collect(Worker worker, IReadOnlyList<ItemStack> stacks)
     {
         foreach (ItemStack stack in stacks.Where(stack => goals.IsWorthKeeping(stack.Item)))

@@ -9,15 +9,15 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class PickTask : WorkTask
 {
-    /// <summary>To the next plant, once at work.</summary>
+    /// <summary>How far the villager goes from one plant to the next, in blocks.</summary>
     private const int NextPlantDistance = 8;
 
     [Export]
     public double Seconds { get; set; } = 1.0;
-    /// <summary>What the villager is doing.</summary>
+    /// <summary>What the villager is doing, to show the player.</summary>
     [Export]
     public string Activity { get; set; } = "Picking";
-    /// <summary>Shown when nothing can be picked.</summary>
+    /// <summary>The reason shown when there is nothing to pick.</summary>
     [Export]
     public string NothingReason { get; set; } = "Nothing to pick nearby";
 

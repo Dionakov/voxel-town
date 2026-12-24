@@ -4,10 +4,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The goods are in the load of the carrier.</summary>
-/// <param name="HomeIndex">In the list of towns.</param>
-/// <param name="DestinationIndex">In the list of towns.</param>
-/// <param name="CarrierIndex">Among the villagers of their home.</param>
+/// <summary>One trip in a save. The goods themselves are saved in the load of the carrier.</summary>
+/// <param name="HomeIndex">The index of the carrier's town in the list of towns.</param>
+/// <param name="DestinationIndex">The index of the destination in the list of towns.</param>
+/// <param name="CarrierIndex">The index of the carrier among the villagers of their town.</param>
 public sealed record TripState(int HomeIndex, int DestinationIndex, int CarrierIndex, double SecondsLeft, bool IsReturning)
 {
     public Godot.Collections.Dictionary Export() => new()
@@ -19,7 +19,9 @@ public sealed record TripState(int HomeIndex, int DestinationIndex, int CarrierI
         ["is_returning"] = IsReturning,
     };
 
-    /// <summary>Null if it can't be read, as in saves from when goods travelled without anybody.</summary>
+    /// <summary>
+    /// Null if it can't be read. Saves from before carriers existed have trips without a carrier: those are dropped.
+    /// </summary>
     public static TripState? Import(Variant data)
     {
         if (data.VariantType != Variant.Type.Dictionary)
@@ -36,7 +38,7 @@ public sealed record TripState(int HomeIndex, int DestinationIndex, int CarrierI
     }
 }
 
-/// <summary>What a save keeps about the goods between towns.</summary>
+/// <summary>What a save keeps about the goods that travel between towns.</summary>
 public sealed record ShipmentsState(int DeliveredCount, IReadOnlyList<TripState> Trips)
 {
     public Godot.Collections.Dictionary Export() => new()

@@ -24,6 +24,8 @@ Rules for code, the world and folders. Milestones and tasks live in the project'
 - One responsibility per class. Data (blocks, items, recipes) lives in `Resource` files, not in code.
 - A class gets what it needs through its constructor, or `Setup()` for a node in a scene. `Main` creates the shared objects and passes them on. No global state, except the read-only `BlockRegistry`.
 - Game rules are plain C# classes, tested without a scene. Nodes read input, call the rules and show the result.
+- Comment only what the code can't show, and prefer a clear name to a comment.
+- A comment is made of full, plain sentences that make sense without reading the code around it. It says what it is about: "The other towns send what is missing.", not "From other towns." Only a unit or a null can stay short: "In blocks.", "Null if there is none."
 
 ## Screens and HUD
 

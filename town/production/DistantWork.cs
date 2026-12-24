@@ -6,13 +6,13 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Keeps a town going while the player is too far for its people to be there: every hour, the chests change
-/// as in an hour of the last day that people really worked. Merchants earn what they earned then.
+/// Estimates the work of a town while the player is too far away for its villagers to be simulated. Every hour,
+/// the chests change by the hourly average of the last day of real work, and so does the player's money.
 /// </summary>
 public class DistantWork(ProductionLog production, Chests chests, StockGoals goals, Purse purse, ItemCatalog items)
 {
     private readonly double _secondsPerHour = production.SecondsPerHour;
-    /// <summary>What is less than one piece, for the next hour.</summary>
+    /// <summary>The fractions of items left over from the previous hours, by item id. They are added to the next hour.</summary>
     private readonly Dictionary<StringName, double> _remainders = [];
     private readonly Dictionary<ItemDefinition, int> _changes = [];
     private double _seconds;
@@ -27,7 +27,7 @@ public class DistantWork(ProductionLog production, Chests chests, StockGoals goa
         }
     }
 
-    /// <summary>How the stock changed since the last call, without what stayed the same.</summary>
+    /// <summary>How much the stock of each item changed since the last call. Items without a change are left out.</summary>
     public IReadOnlyDictionary<ItemDefinition, int> TakeChanges()
     {
         Dictionary<ItemDefinition, int> changes = _changes.Where(change => change.Value != 0).ToDictionary();
@@ -54,7 +54,9 @@ public class DistantWork(ProductionLog production, Chests chests, StockGoals goa
         }
     }
 
-    /// <summary>As people do, up to what the town wants to keep.</summary>
+    /// <summary>
+    /// Adds items to the chests, but not above the amount that the town wants to keep, as real villagers would do.
+    /// </summary>
     private int Store(ItemDefinition item, int count)
     {
         int room = Math.Max(goals.CountWorthKeeping(item) - chests.CountOf(item), 0);

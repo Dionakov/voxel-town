@@ -3,8 +3,8 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What is remembered of one day of a town.</summary>
-/// <param name="Made">By the id of the items. What merchants earned counts as made.</param>
+/// <summary>What a town remembers about one past day.</summary>
+/// <param name="Made">How many of each item were made, by item id. The money that merchants earned is counted here too.</param>
 public sealed record TownDay(int Villagers, IReadOnlyDictionary<StringName, int> Made)
 {
     public static Variant Export(TownDay day) => new Godot.Collections.Array { day.Villagers, SavedCounts.Export(day.Made) };

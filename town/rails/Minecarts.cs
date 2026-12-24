@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Every minecart of the town. They also run where the world isn't loaded.</summary>
+/// <summary>All the minecarts of a town. They keep running where the world isn't loaded.</summary>
 public class Minecarts
 {
     private readonly Rails _rails;
@@ -29,10 +29,10 @@ public class Minecarts
         fixtures.Removed += position => _minecarts.Remove(position);
     }
 
-    /// <summary>By the position of their block.</summary>
+    /// <summary>The minecarts by the position of their block.</summary>
     public IReadOnlyDictionary<Vector3I, Minecart> All => _minecarts;
 
-    /// <summary>How many goods they brought to another chest, since the first one.</summary>
+    /// <summary>How many items the minecarts of this town have brought to other chests so far.</summary>
     public int CarriedCount { get; private set; }
 
     public Minecart? Find(Vector3I position) => _minecarts.GetValueOrDefault(position);
@@ -49,7 +49,7 @@ public class Minecarts
         entry => entry.Key,
         entry => (IReadOnlyList<SavedStack>)entry.Value.Load.Counts.Select(content => new SavedStack(content.Key.Id, content.Value)).ToList()));
 
-    /// <summary>They start again from home, with what they carried.</summary>
+    /// <summary>Restores the loads. Every minecart starts again from its home, wherever it was when the game was saved.</summary>
     public void Restore(MinecartsState state)
     {
         CarriedCount = state.CarriedCount;
