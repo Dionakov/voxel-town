@@ -37,6 +37,9 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
     private static readonly string[] Ores = ["iron_ore", "coal", "limestone"];
     private static readonly string[] GoodsForSale = ["planks", "iron"];
 
+    /// <summary>The tasks that nobody does before the player asks for them.</summary>
+    private static readonly Dictionary<string, int> Goals = new() { ["iron_ore"] = 40, ["coal"] = 40 };
+
     private static readonly Dictionary<string, int> Stock = new()
     {
         ["bread"] = 60, ["apple"] = 40, ["wheat"] = 30, ["flour"] = 10, ["wheat_seeds"] = 20,
@@ -59,6 +62,7 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
         Set(Bench, "carpentry_bench");
         BuildMine();
         FillChests();
+        SetGoals();
         AddVillagers();
     }
 
@@ -123,6 +127,15 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
 
     private void Give(Vector3I chest, string itemId, int count) =>
         FindTown().Chests.Find(center + chest)?.Add(items.Get(itemId), count);
+
+    private void SetGoals()
+    {
+        StockGoals goals = FindTown().Goals;
+        foreach (WorkTask task in goals.Tasks.Where(task => Goals.ContainsKey(task.Id)))
+        {
+            goals.SetGoal(task, Goals[task.Id]);
+        }
+    }
 
     /// <summary>A crew for each kind of work, led by a foreman, and a merchant.</summary>
     private void AddVillagers()
