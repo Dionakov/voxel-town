@@ -8,7 +8,8 @@ namespace VoxelTown;
 /// <summary>Which stage the player is at. A goal that was met once stays met.</summary>
 /// <param name="stages">First to last.</param>
 /// <param name="count">How many of what a goal wants there are now. Never asked about deeds.</param>
-public class Progression(IReadOnlyList<Stage> stages, Func<Goal, int> count)
+/// <param name="betterRecipes">The ones to find, in that order.</param>
+public class Progression(IReadOnlyList<Stage> stages, IReadOnlyList<Recipe> betterRecipes, Func<Goal, int> count)
 {
     public const string FellTree = "fell_tree";
     public const string Eat = "eat";
@@ -23,17 +24,20 @@ public class Progression(IReadOnlyList<Stage> stages, Func<Goal, int> count)
 
     private int _stageIndex;
     private readonly HashSet<int> _metGoals = [];
+    private readonly HashSet<string> _learnedRecipes = [];
     private double _secondsToCheck;
 
     public static IReadOnlyList<Stage> LoadStages() => DataFolder.Load<Stage>(DataDir).OrderBy(stage => stage.Order).ToList();
 
-    public ProgressionState GetState() => new(_stageIndex, _metGoals.ToList());
+    public ProgressionState GetState() => new(_stageIndex, _metGoals.ToList(), _learnedRecipes.ToList());
 
     public void Restore(ProgressionState state)
     {
         _stageIndex = Mathf.Clamp(state.StageIndex, 0, stages.Count);
         _metGoals.Clear();
         _metGoals.UnionWith(state.MetGoals);
+        _learnedRecipes.Clear();
+        _learnedRecipes.UnionWith(state.LearnedRecipes);
     }
 
     /// <summary>Of the current stage.</summary>
@@ -41,7 +45,20 @@ public class Progression(IReadOnlyList<Stage> stages, Func<Goal, int> count)
 
     public int CountFor(Goal goal) => goal.Kind == GoalKind.Deed ? 0 : count(goal);
 
-    public bool IsUnlocked(Recipe recipe) => !stages.Skip(_stageIndex).Any(stage => stage.UnlockedRecipes.Contains(recipe));
+    public bool IsUnlocked(Recipe recipe) => recipe.Improves is Recipe usual
+        ? _learnedRecipes.Contains(recipe.Id) && IsUnlocked(usual)
+        : !stages.Skip(_stageIndex).Any(stage => stage.UnlockedRecipes.Contains(recipe));
+
+    /// <summary>The next better recipe. It can be used once the usual one is unlocked. Null when the player knows all of them.</summary>
+    public Recipe? LearnBetterRecipe()
+    {
+        Recipe? next = betterRecipes.FirstOrDefault(recipe => !_learnedRecipes.Contains(recipe.Id));
+        if (next != null)
+        {
+            _learnedRecipes.Add(next.Id);
+        }
+        return next;
+    }
 
     /// <summary>The player did something that a goal may wait for.</summary>
     public void Report(string deed) => Check(goal => goal.Kind == GoalKind.Deed && goal.Target == deed);

@@ -136,7 +136,7 @@ public partial class Main : Node3D
         WorldEdits edits = state?.Edits ?? WorldEdits.None;
         _towns = CreateTowns(edits, items);
         World.BlockChanged += _towns.OnBlockChanged;
-        _progression = new Progression(Progression.LoadStages(), _towns.CountFor);
+        _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _towns.CountFor);
         _towns.ForEach(town => town.Goals.IsRecipeUnlocked = _progression.IsUnlocked);
         _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _towns, _progression, _designs) { IsEnabled = !hasSave || state != null };
 

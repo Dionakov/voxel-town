@@ -21,6 +21,8 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     public ItemCatalog Items => items;
     public SeededRandom Random => random;
 
+    public bool IsUnlocked(Recipe recipe) => goals.IsRecipeUnlocked(recipe);
+
     public ErrandChoice FindErrand(Worker worker, Vector3I? bed)
     {
         if (worker.Tool != null && !IsUseful(worker.Tool, worker))
