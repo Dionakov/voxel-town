@@ -163,6 +163,26 @@ public class BuildWorkTest
         AssertThat(_town.Blocks.GetKey(new Vector3I(51, 1, 0))).IsEqual("air");
     }
 
+    [TestCase]
+    public void BuildersDigATunnelAndPaveIt()
+    {
+        _town.Blocks.FillNaturally(new Vector3I(26, -1, -5), new Vector3I(70, 0, 5), "grass");
+        _town.Blocks.FillNaturally(new Vector3I(26, 0, -5), new Vector3I(58, 7, 5), "stone");
+        Vector3I end = new(64, 0, 0);
+        foreach (ConstructionSite part in new RoadPlanner(RoadKind.Paved, _town.Blocks, WalkGrid.Over(_town.Blocks)).Plan(new Vector3I(20, 0, 0), end, [])!)
+        {
+            _town.Town.Sites.Add(part);
+        }
+        _town.Give("paving", 200);
+        Villager builder = _town.AddWorker(Jobs.Builder);
+        _town.AddWorker(Jobs.Builder);
+        _town.TickUntil(IsBuilt, maxSeconds: 3000.0);
+        AssertThat(IsBuilt()).IsTrue();
+        AssertThat(_town.Blocks.GetKey(new Vector3I(40, 0, 0))).IsEqual("paving");
+        AssertThat(_town.Blocks.GetKey(new Vector3I(40, 1, 0))).IsEqual("air");
+        AssertThat(_town.Blocks.GetKey(new Vector3I(40, 3, 0))).IsEqual("stone");
+    }
+
     private bool IsBuilt() => _town.Town.Sites.All.Count == 0;
 
     private ConstructionSite PlanHome()

@@ -16,6 +16,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     private static readonly Dictionary<ToolKind, ToolStats> Tools = Enum.GetValues<ToolKind>().ToDictionary(kind => kind, kind => new ToolStats { Kind = kind, Speed = ToolSpeed });
     /// <summary>Sideways, in blocks. Any height will do: there are no ladders yet.</summary>
     private const int Reach = 3;
+    private static readonly Vector3I[] Sides = [Vector3I.Right, Vector3I.Left, Vector3I.Back, Vector3I.Forward, Vector3I.Up, Vector3I.Down];
 
     public ErrandChoice FindErrand(Worker worker, TownWork work)
     {
@@ -46,7 +47,8 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
 
         if (todo.ToClear.Count > 0)
         {
-            List<Vector3I> next = ListFree(worker, todo.ToClear).OrderByDescending(cell => cell.Y).ThenBy(DistanceToWorker).Take(CellsPerClearing).ToList();
+            IEnumerable<Vector3I> toClear = ListFree(worker, todo.ToClear).OrderByDescending(cell => cell.Y).ThenBy(DistanceToWorker);
+            List<Vector3I> next = (site.IsRoad ? OrderFromOutside(site, toClear) : toClear).Take(CellsPerClearing).ToList();
             return next.Count > 0
                 ? new Errand(site.IsDemolition ? $"Taking down the {name.ToLower()}" : $"Clearing the ground for {name}", next[0], Clear(worker, work, site, next), IsShared: true)
                 : ErrandChoice.None($"Waiting for the ground of {name}");
@@ -79,6 +81,17 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
 
         float DistanceToWorker(Vector3I cell) => (cell - worker.Walker.Cell).LengthSquared();
     }
+
+    /// <summary>A tunnel is dug from an end: inside the hill, nobody can stand yet. Empty when even the ends can't be reached.</summary>
+    private IEnumerable<Vector3I> OrderFromOutside(ConstructionSite site, IEnumerable<Vector3I> cells)
+    {
+        List<Vector3I> all = cells.ToList();
+        return all.Where(cell => HasOpenSide(cell) && ListCellsToStand(site, cell, cell).Count > 0).Cast<Vector3I?>().FirstOrDefault() is Vector3I first
+            ? all.OrderBy(cell => (cell - first).LengthSquared())
+            : [];
+    }
+
+    private bool HasOpenSide(Vector3I cell) => Sides.Any(side => !grid.IsSolid(cell + side));
 
     private bool IsInWater(Vector3I cell) => blocks.GetBlock(cell) == BlockId.Water;
 
