@@ -26,7 +26,7 @@ public class Machines(IReadOnlyList<MachineType> types, Fixtures fixtures, IBloc
     {
         if (types.FirstOrDefault(type => type.Block == blockKey) is not MachineType type)
             return null;
-        string stations = string.Join(" and ", type.Stations.Select(key => BlockRegistry.GetByKey(key).Name.ToLower()));
+        string stations = string.Join(" or ", type.Stations.Select(key => BlockRegistry.GetByKey(key).Name.ToLower()));
         return IsRunning(position, type)
             ? $"{type.Name}: work at a {stations} up to {type.Reach:0} blocks away is {type.SpeedRatio:0.#} times as fast"
             : $"{type.Name}: it stands still, because it needs water beside it";

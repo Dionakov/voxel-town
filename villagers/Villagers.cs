@@ -28,6 +28,8 @@ public partial class Villagers : Node3D
     public TownWork? Work { get; set; }
 
     private int _changeCount;
+    /// <summary>In the villagers whose place is loaded.</summary>
+    private int _lastAsked;
 
     private readonly List<Villager> _villagers = [];
     private readonly SeededRandom _random = new(GD.Randi());
@@ -134,7 +136,7 @@ public partial class Villagers : Node3D
         List<Villager> present = _villagers.Where(villager => _isLoaded(villager.Cell)).ToList();
         FindPaths(present);
         // One errand per tick at most: looking for one is slow.
-        if (Work != null && present.Find(villager => villager.Worker.WantsErrand) is Villager idle)
+        if (Work != null && FindNextIdle(present) is Villager idle)
         {
             idle.Worker.Start(Work.FindErrand(idle.Worker, idle.Bed));
         }
@@ -146,6 +148,21 @@ public partial class Villagers : Node3D
             }
             villager.Tick(delta);
         }
+    }
+
+    /// <summary>In turns: in a big town the first ones ask again before the last ones had an answer.</summary>
+    private Villager? FindNextIdle(List<Villager> present)
+    {
+        for (int offset = 1; offset <= present.Count; offset++)
+        {
+            int index = (_lastAsked + offset) % present.Count;
+            if (present[index].Worker.WantsErrand)
+            {
+                _lastAsked = index;
+                return present[index];
+            }
+        }
+        return null;
     }
 
     /// <summary>One after the other, a little in each tick: a crowd that gets an order, or a place without a way to it, would freeze the game.</summary>

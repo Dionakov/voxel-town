@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BuildingType" format=3]
+
+[ext_resource type="Script" path="res://building/BuildingType.cs" id="1_building"]
+
+[resource]
+script = ExtResource("1_building")
+Name = "Sawmill"
+SpecialBlock = &"saw"
+NeededBlocks = Array[StringName]([&"door"])
+Description = "A sawyer cuts logs here: 6 planks from each instead of 4. A water wheel makes the work faster."

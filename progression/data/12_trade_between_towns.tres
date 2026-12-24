@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" path="res://progression/Goal.cs" id="1_goal"]
 [ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
+[ext_resource type="Script" path="res://crafting/Recipe.cs" id="3_recipe"]
+[ext_resource type="Resource" path="res://crafting/data/saw.tres" id="r_saw"]
+[ext_resource type="Resource" path="res://crafting/data/sawn_planks.tres" id="r_sawn_planks"]
+[ext_resource type="Resource" path="res://crafting/data/sawn_birch_planks.tres" id="r_sawn_birch_planks"]
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
@@ -27,4 +31,5 @@ script = ExtResource("2_stage")
 Name = "Towns that trade"
 Order = 12
 Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2")])
-Reward = "Your towns now live off each other."
+UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_saw"), ExtResource("r_sawn_planks"), ExtResource("r_sawn_birch_planks")])
+Reward = "Your towns now live off each other. You can now make a saw bench."

@@ -21,6 +21,14 @@ public class TownWorkTest
     public void AfterTest() => _town.Free();
 
     [TestCase]
+    public void EverybodyGetsATurnInABigTown()
+    {
+        List<Villager> crowd = Enumerable.Range(0, 180).Select(_ => _town.AddWorker(Jobs.Builder)).ToList();
+        _town.TickFor(seconds: 4.0);
+        AssertThat(crowd.Count(villager => villager.Worker.Status != "Nothing to build")).IsEqual(0);
+    }
+
+    [TestCase]
     public void AWoodcutterFellsATreeAndPlantsAnother()
     {
         Vector3I log = new(10, 1, 3);
