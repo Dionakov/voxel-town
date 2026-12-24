@@ -62,7 +62,8 @@ Tick `StartFresh` on the Main node for a new world each time.
    copy stands on its own ground. The red ones can't be built and are left out. This works without the map too.
 5. "Draw a road" plans a paved road, 2 blocks wide, from right click to right click. Villagers with the Builder job lay
    it, from any chest that has paving, and carpenters make what is missing. It goes around houses and fields, ends at the ground around a house that you click, and
-   joins the roads that are there. It goes around a pond, and crosses a river on a bridge of planks. The designs screen (P) shows how much is left and can cancel it.
+   joins the roads that are there. It goes around a pond, and crosses a river on a bridge of planks. When the way around a
+   hill is long, builders dig a tunnel, but never through ore or what somebody built. The designs screen (P) shows how much is left and can cancel it.
 6. "Draw rails" does the same for a minecart: right click on the minecart, then on a chest in town. The rails keep away
    from other chests, and smiths make what is missing.
 7. Workshops show in green when somebody works there, in yellow with the reason when they wait, and in red when nobody has
@@ -272,7 +273,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | Goods for a town flag | 20 planks, 30 fiber, 10 nails | `crafting/data/town_flag.tres` |
 | Merchants | They sell from 90% of the full price, down to 70%, and half of the stock goal stays | `town/trading/Sales.cs` |
 | Carriers between towns | What they can carry, 3 blocks per second in a straight line and 4.5 on paving, half of the stock goal stays | `town/shipping/Shipments.cs` |
-| Roads | 2 blocks wide, about 40,000 cells searched per click, a block up costs as much as 2 blocks around, a block of bridge as much as 5 | `building/roads/RoadPlanner.cs` |
+| Roads | 2 blocks wide, about 40,000 cells searched per click, a block up costs as much as 2 blocks around, a block of bridge as much as 5, a block of tunnel as much as 6 | `building/roads/RoadPlanner.cs` |
 | Rows of a design | at most 30 copies, streets of 2 blocks | `building/designs/DesignRows.cs` |
 | What the map shows | 20 to 240 blocks from top to bottom | `ui/screens/map/MapScreen.cs` |
 | Recent time of a job | the last 5 minutes count most; a line from 50% on the way or waiting | `villagers/work/TimeUse.cs`, `ui/screens/town/JobCard.cs` |

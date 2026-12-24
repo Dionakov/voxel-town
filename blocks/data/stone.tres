@@ -13,6 +13,7 @@ Name = "Stone"
 IsSolid = true
 IsOpaque = true
 Hardness = 4.0
+IsRock = true
 FaceTextureLayers = Dictionary[int, int]({
 0: 39,
 1: 39,

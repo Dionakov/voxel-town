@@ -51,6 +51,9 @@ public partial class BlockType : Resource
     public TreeLoot? TreeLoot { get; set; }
     [Export]
     public GroundKind Ground { get; set; }
+    /// <summary>What hills are made of under the soil. A road can go through it where nobody built.</summary>
+    [Export]
+    public bool IsRock { get; set; }
     /// <summary>How fast people walk on it: 1 is ordinary.</summary>
     [Export]
     public double WalkSpeedRatio { get; set; } = 1.0;
