@@ -13,6 +13,7 @@ public partial class MapScreen : GameScreen
     /// <summary>How much of the world fits from the top to the bottom of the window, in blocks.</summary>
     private const float ClosestView = 20.0f;
     private const float WidestView = 240.0f;
+    private const string ShowFootfallText = "Show where people walk";
     private const float FirstView = 70.0f;
     private const float ZoomStep = 1.15f;
     /// <summary>In parts of the view per second.</summary>
@@ -26,6 +27,8 @@ public partial class MapScreen : GameScreen
     private readonly Label _title = Widgets.Text(fontSize: Widgets.TitleFontSize);
     private readonly Label _hint = Widgets.Text();
     private readonly HBoxContainer _designButtons = new();
+    private readonly MapFootfall _footfall;
+    private readonly Button _footfallButton;
     private readonly Aim _aim;
     private readonly RoadPlacer _roads;
     private Camera3D? _previousCamera;
@@ -45,11 +48,14 @@ public partial class MapScreen : GameScreen
         SetAnchorsPreset(LayoutPreset.FullRect);
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
         AddChild(_camera);
+        _footfall = new MapFootfall(towns, _camera) { Visible = false };
+        _footfallButton = Widgets.Button(ShowFootfallText, ToggleFootfall);
+        AddChild(_footfall);
         AddChild(new MapLabels(towns, _camera, getPlayerPosition));
         PanelContainer bar = new();
         bar.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide, margin: 12);
         bar.GrowVertical = GrowDirection.Begin;
-        bar.AddChild(new VBoxContainer().Row(new HBoxContainer().Row(_title.Expand(), Widgets.Button("Close", Close)), _hint, _designButtons));
+        bar.AddChild(new VBoxContainer().Row(new HBoxContainer().Row(_title.Expand(), _footfallButton, Widgets.Button("Close", Close)), _hint, _designButtons));
         AddChild(bar);
         placer.HintChanged += ShowHint;
         placer.Placed += _ => ShowHint(null);
@@ -75,6 +81,13 @@ public partial class MapScreen : GameScreen
         _previousCamera?.MakeCurrent();
     }
 
+    private void ToggleFootfall()
+    {
+        _footfall.Visible = !_footfall.Visible;
+        _footfallButton.Text = _footfall.Visible ? "Hide where people walk" : ShowFootfallText;
+        ShowHint(null);
+    }
+
     private void DrawRoad(RoadKind kind)
     {
         _placer.Stop();
@@ -98,9 +111,16 @@ public partial class MapScreen : GameScreen
         return air;
     }
 
-    private void ShowHint(string? placing) => _hint.Text = placing ?? (_designs.All.Count == 0
-        ? "Move with the walking keys, zoom with the wheel. Saved designs show up below."
-        : "Move with the walking keys, zoom with the wheel. Draw something, or choose a design to place it:");
+    private void ShowHint(string? placing) => _hint.Text = placing ?? GetHint();
+
+    private string GetHint()
+    {
+        if (_footfall.Visible)
+            return "Red is where people walked most in the last day: a road there helps most. Blue is paved already.";
+        return _designs.All.Count == 0
+            ? "Move with the walking keys, zoom with the wheel. Saved designs show up below."
+            : "Move with the walking keys, zoom with the wheel. Draw something, or choose a design to place it:";
+    }
 
     public override void _GuiInput(InputEvent @event)
     {
