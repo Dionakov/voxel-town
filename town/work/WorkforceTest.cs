@@ -44,6 +44,17 @@ public class WorkforceTest
     }
 
     [TestCase]
+    public void TellsWhySomebodyWaits()
+    {
+        _workforce.Add(Trade);
+        AssertThat(_workforce.FindReasonToWait(Trade)).IsNull();
+        _villagers.All[0].Worker.Start(ErrandChoice.None("No wheat"));
+        _villagers.All[0].Worker.Tick(1.0);
+        AssertThat(_workforce.FindReasonToWait(Trade)).IsEqual("No wheat");
+        AssertThat(_workforce.SumTimeUse(Trade).Waiting).IsEqual(1.0);
+    }
+
+    [TestCase]
     public void TakingAJobLeavesSomebodyWithoutOne()
     {
         _workforce.Add(Trade);
