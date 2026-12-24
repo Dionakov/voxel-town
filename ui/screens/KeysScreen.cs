@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Which key does what.</summary>
+/// <summary>Shows what each key does.</summary>
 public partial class KeysScreen : PanelScreen
 {
     private const float KeyWidth = 130.0f;

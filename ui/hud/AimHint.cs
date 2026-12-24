@@ -1,11 +1,14 @@
 namespace VoxelTown;
 
-/// <summary>What the player can do with the block they aim at. Only for blocks where it isn't obvious.</summary>
-/// <param name="Problem">Why breaking it gives nothing, or empty.</param>
+/// <summary>
+/// Describes what the player can do with the block they aim at. It only exists for
+/// blocks where this isn't obvious.
+/// </summary>
+/// <param name="Problem">Why breaking the block would give nothing. Empty if there is no problem.</param>
 public sealed record AimHint(string Name, string UseText = "", string BreakText = "", string Problem = "")
 {
-    /// <summary>Null for a block with nothing to say about.</summary>
-    /// <param name="tool">In the player's hand.</param>
+    /// <summary>The hint for a block. Null if there is nothing to explain.</summary>
+    /// <param name="tool">The tool in the player's hand.</param>
     public static AimHint? Describe(BlockType block, ToolStats tool)
     {
         bool canHarvest = BreakRules.CanHarvest(block, tool);

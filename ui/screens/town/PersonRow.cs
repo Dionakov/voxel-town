@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One villager of the PeopleTab.</summary>
+/// <summary>Shows one villager in the PeopleTab.</summary>
 public partial class PersonRow : HBoxContainer
 {
     private const float BarWidth = 90.0f;
@@ -28,7 +28,7 @@ public partial class PersonRow : HBoxContainer
         this.Row(texts.Expand(), _noHome, _food, _rest, _job, Widgets.Button("Details", showDetails));
     }
 
-    /// <param name="duties">From Priorities.ListDuties().</param>
+    /// <param name="duties">The result of Priorities.ListDuties().</param>
     public void Refresh(Priorities priorities, IReadOnlyList<Duty> duties)
     {
         Worker worker = _villager.Worker;
@@ -40,7 +40,7 @@ public partial class PersonRow : HBoxContainer
         _job.Update();
     }
 
-    /// <summary>Empty when they go on with the same.</summary>
+    /// <summary>Describes the next duty of the villager. Empty if they will continue with the same one.</summary>
     private static string DescribeNext(Worker worker, IReadOnlyList<Duty> duties)
     {
         Duty? next = duties.FirstOrDefault(duty => duty.IsToDo && !worker.Obstacles.ContainsKey(duty.Id));

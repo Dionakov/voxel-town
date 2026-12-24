@@ -3,13 +3,19 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>What happened lately, newest last. The same thing again adds to its count instead of taking another line.</summary>
+/// <summary>
+/// A list of recent events, from the oldest to the newest. If an event repeats, its count
+/// goes up instead of adding a line.
+/// </summary>
 public class Feed<T>(int maxEntries, double secondsShown) where T : notnull
 {
     public sealed record Entry(T Subject, int Count, double SecondsLeft);
 
     public IReadOnlyList<Entry> Entries => _entries;
-    /// <summary>Changes when a line comes, goes or counts more, not while time passes.</summary>
+    /// <summary>
+    /// Increases each time a line appears, disappears or changes its count, so that the screen
+    /// knows when to draw the list again.
+    /// </summary>
     public int Revision { get; private set; }
 
     private readonly List<Entry> _entries = [];

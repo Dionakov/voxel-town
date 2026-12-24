@@ -5,21 +5,21 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One bar per value, side by side. The mouse over a bar shows its value.</summary>
+/// <summary>Draws one bar for each value, side by side. Pointing at a bar with the mouse shows its value.</summary>
 public partial class BarChart : Control
 {
     private const float MaxBarWidth = 24.0f;
     private const float Gap = 2.0f;
     private const int CornerRadius = 4;
-    /// <summary>On the left, for the numbers.</summary>
+    /// <summary>The space on the left of the bars, for the numbers.</summary>
     private const float NumbersWidth = 56.0f;
-    /// <summary>Above and below the bars.</summary>
+    /// <summary>The space above and below the bars, for the texts.</summary>
     private const float TextHeight = 24.0f;
     private static readonly Color BarColor = new(0.224f, 0.529f, 0.898f);
     private static readonly Color HoveredColor = new(0.42f, 0.67f, 0.96f);
     private static readonly Color LineColor = new(0.32f, 0.34f, 0.4f);
 
-    // Kept for good: Godot can crash when the garbage collector lets go of one of its resources.
+    // This style is never released, because Godot can crash when the garbage collector releases one of its resources.
     private static readonly StyleBoxFlat Bar = CreateBar(BarColor);
     private static readonly StyleBoxFlat HoveredBar = CreateBar(HoveredColor);
 
@@ -39,16 +39,16 @@ public partial class BarChart : Control
         MouseExited += () => Hover(null);
     }
 
-    /// <param name="describe">What to say about the bar with this index.</param>
-    /// <param name="firstText">Under the first bar.</param>
-    /// <param name="lastText">Under the last one, if both fit.</param>
+    /// <param name="describe">Returns the text to show for the bar at that index.</param>
+    /// <param name="firstText">The text below the first bar.</param>
+    /// <param name="lastText">The text below the last bar. It is left out if there isn't enough space for both.</param>
     public void Show(IReadOnlyList<int> values, Func<int, string> describe, string firstText, string lastText)
     {
         (_values, _describe, _firstText, _lastText) = (values, describe, firstText, lastText);
         QueueRedraw();
     }
 
-    /// <summary>The next number of the kind 1, 2, 5, 10, 20, 50...</summary>
+    /// <summary>The next number in the series 1, 2, 5, 10, 20, 50 and so on.</summary>
     public static int RoundUp(int value)
     {
         int power = 1;
@@ -117,7 +117,7 @@ public partial class BarChart : Control
         QueueRedraw();
     }
 
-    /// <summary>The whole height counts, so that small bars are easy to reach.</summary>
+    /// <summary>The bar under the mouse. The whole height of the chart counts, so that small bars are easy to point at.</summary>
     private int? FindBar(Vector2 position)
     {
         int index = Mathf.FloorToInt((position.X - NumbersWidth) / SlotWidth);

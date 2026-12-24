@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The work, the crews, the people and the buildings of the town, what it orders from other towns, how it grew, and the stages of the game, one tab each.</summary>
+/// <summary>The main screen of a town, with one tab for each topic, such as the work, the villagers and the buildings.</summary>
 public partial class TownScreen : PanelScreen
 {
     private readonly Town _town;
@@ -14,7 +14,7 @@ public partial class TownScreen : PanelScreen
 
     protected override bool CanToggle => _isPlayerHere();
 
-    /// <param name="isPlayerHere">And not in another town.</param>
+    /// <param name="isPlayerHere">Returns whether the player is in this town, and not in another one.</param>
     public TownScreen(Town town, Towns towns, Progression progression, ItemCatalog items, Func<Vector3> getPlayerPosition, Func<bool> isPlayerHere, VillagerScreen villagerScreen, BuildingScreen buildingScreen, PrioritiesScreen prioritiesScreen)
         : base(new Vector2(1060.0f, 580.0f))
     {

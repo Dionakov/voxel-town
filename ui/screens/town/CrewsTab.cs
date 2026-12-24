@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A card for each crew: how many people it has, who leads it, and which jobs they have now.</summary>
+/// <summary>Shows a card for each crew: how many people it has, who leads it, and which jobs they have now.</summary>
 public partial class CrewsTab : VBoxContainer
 {
     private readonly Crews _crews;

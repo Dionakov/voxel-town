@@ -5,13 +5,16 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>How the town grew: a bar for each day, for its people, what merchants earned, or one good.</summary>
+/// <summary>
+/// Shows how the town grew, with one bar per day. The player chooses between the villagers, the money
+/// earned and each kind of goods.
+/// </summary>
 public partial class HistoryTab : VBoxContainer
 {
     private const int IconSize = 24;
     private const float ChoicesWidth = 220.0f;
 
-    /// <param name="ItemId">Null for the villagers.</param>
+    /// <param name="ItemId">The item to show. Null for the number of villagers.</param>
     private sealed record Choice(StringName? ItemId, string Name, string Title, Texture2D? Icon);
 
     private static readonly Choice Villagers = new(null, "Villagers", "Villagers at the end of each day", null);

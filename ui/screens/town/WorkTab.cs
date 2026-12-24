@@ -5,11 +5,17 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A card for each job: how many people have it, what they make, and how much of it the town should keep.</summary>
+/// <summary>
+/// Shows a card for each job: how many villagers have it, what they make, and how
+/// much of it the town should keep.
+/// </summary>
 public partial class WorkTab : VBoxContainer
 {
     private const int Columns = 2;
-    /// <summary>In rows of goods.</summary>
+    /// <summary>
+    /// The approximate height of the top of a card, counted in rows of goods. It is only
+    /// used to fill the columns evenly.
+    /// </summary>
     private const int CardHeadingHeight = 3;
 
     private static readonly Dictionary<string, string> SpecialJobs = new()
@@ -33,7 +39,7 @@ public partial class WorkTab : VBoxContainer
     private IReadOnlyList<WorkTask> _shownTasks = [];
     private IReadOnlyList<string> _shownJobs = [];
 
-    /// <param name="showPriorities">Opens the screen for the order of that job.</param>
+    /// <param name="showPriorities">Opens the screen that changes the priorities of that job.</param>
     public WorkTab(StockGoals goals, ProductionLog production, Workforce workforce, Sales sales, ItemCatalog items, Priorities priorities, Action<string> showPriorities)
     {
         Name = "Work";
@@ -51,7 +57,7 @@ public partial class WorkTab : VBoxContainer
 
     public void Refresh()
     {
-        // New goods and jobs appear when the town grows.
+        // Create the cards again when the growth of the town adds new goods or jobs.
         if (_cards.Count == 0 || !_shownTasks.SequenceEqual(_goals.Tasks) || !_shownJobs.SequenceEqual(_goals.Jobs))
         {
             MakeCards();
@@ -94,7 +100,7 @@ public partial class WorkTab : VBoxContainer
             : description;
     }
 
-    /// <summary>Each card goes to the shortest column.</summary>
+    /// <summary>Puts each card in the column that is the shortest so far.</summary>
     private void LayOut()
     {
         int[] heights = new int[Columns];

@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Everybody, with what they do and how they are.</summary>
+/// <summary>Lists all the villagers of the town, with their job, their status and their needs.</summary>
 public partial class PeopleTab : VBoxContainer
 {
     private readonly Villagers _villagers;

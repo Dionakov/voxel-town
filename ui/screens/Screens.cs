@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Holds every screen, over the HUD. The HUD hides while one of them is open.</summary>
+/// <summary>The parent of all the screens. It hides the HUD while one of them is open.</summary>
 [GlobalClass]
 public partial class Screens : CanvasLayer
 {

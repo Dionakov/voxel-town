@@ -4,10 +4,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What the time of a job goes to: a bar in three colors, and the same in words.</summary>
+/// <summary>Shows how the villagers with a job spend their time, as a bar in three colors and as text.</summary>
 public partial class TimeUseBar : VBoxContainer
 {
-    /// <summary>Less says nothing yet.</summary>
+    /// <summary>The bar is hidden until this much time was measured, because it would not mean much.</summary>
     private const double MinSeconds = 60.0;
     private const float Height = 8.0f;
 

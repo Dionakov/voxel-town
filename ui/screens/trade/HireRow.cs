@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Somebody for hire, what sets them apart, and why they can't come yet.</summary>
+/// <summary>Shows one person for hire, what is special about them, and why they can't be hired yet.</summary>
 public partial class HireRow : PanelContainer
 {
     private readonly Person _person;

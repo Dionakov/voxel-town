@@ -4,10 +4,12 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Where the player is in the game: the stages that are done, the one now, and what the next ones bring.</summary>
+/// <summary>Shows the stages of the game: the finished ones, the current one, and what the next ones will unlock.</summary>
 public partial class StagesTab : VBoxContainer
 {
-    /// <summary>The ones after are only counted, so that something is left to discover.</summary>
+    /// <summary>
+    /// How many of the next stages are described. The later ones are only counted, so that they stay a surprise.
+    /// </summary>
     private const int ShownAhead = 3;
     private const int IconSize = 28;
 

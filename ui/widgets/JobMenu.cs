@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The job or the crew of a villager, and a menu to change it.</summary>
+/// <summary>Shows the job or the crew of a villager, with a menu to change it.</summary>
 public partial class JobMenu : OptionButton
 {
     private const float Width = 180.0f;
@@ -15,7 +15,7 @@ public partial class JobMenu : OptionButton
     private readonly Crews _crews;
     private IReadOnlyList<Choice> _choices = [];
 
-    /// <param name="CrewId">Null for a job.</param>
+    /// <param name="CrewId">The crew to join. Null if the choice is a job.</param>
     private sealed record Choice(string Text, string? CrewId = null);
 
     public JobMenu(Worker worker, StockGoals goals, Crews crews)
@@ -30,7 +30,7 @@ public partial class JobMenu : OptionButton
         Update();
     }
 
-    /// <summary>The job can also change elsewhere, and new ones appear when the town grows.</summary>
+    /// <summary>Updates the menu, because the job can also change elsewhere, and the growth of the town adds new jobs.</summary>
     public void Update()
     {
         List<Choice> choices = ListChoices();

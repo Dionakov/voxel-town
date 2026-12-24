@@ -2,7 +2,9 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>How full a need is, from 0 to 100. Red once it slows the villager.</summary>
+/// <summary>
+/// Shows the level of a need, from 0 to 100. It turns red when the need is low enough to slow the villager down.
+/// </summary>
 public partial class NeedBar : VBoxContainer
 {
     private const float Height = 8.0f;

@@ -5,10 +5,13 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Where the old map leads, and the way back home, in the corner of the screen. Hidden at home, where the player has other things to do.</summary>
+/// <summary>
+/// Shows the way to the place on the old map and the way home, in the corner of the screen. It is
+/// hidden while the player is at home.
+/// </summary>
 public partial class WaysPanel : PanelContainer
 {
-    /// <summary>Towns and chests don't come and go often.</summary>
+    /// <summary>How often the list of places is updated. Towns and chests rarely change, so once per second is enough.</summary>
     private const double SecondsBetweenSearches = 1.0;
 
     private readonly OldMap _map;
@@ -65,7 +68,7 @@ public partial class WaysPanel : PanelContainer
         {
             _rows.AddChild(new WayRow());
         }
-        // The panel only grows by itself.
+        // The panel grows with its content but doesn't shrink by itself.
         ResetSize();
     }
 }

@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The saved designs, the materials of the chosen one, and the construction sites.</summary>
+/// <summary>Shows the saved designs, the materials of the selected one, and the construction sites.</summary>
 public partial class DesignsScreen : PanelScreen
 {
     private const int IconSize = 32;
@@ -28,9 +28,9 @@ public partial class DesignsScreen : PanelScreen
     protected override string ToggleAction => "toggle_designs";
     protected override bool CanToggle => _canOpen();
 
-    /// <param name="findTown">The one the player is in.</param>
-    /// <param name="findBuilding">The one the player means.</param>
-    /// <param name="canOpen">False while the key does something else.</param>
+    /// <param name="findTown">Returns the town where the player is.</param>
+    /// <param name="findBuilding">Returns the building where the player stands or that they look at.</param>
+    /// <param name="canOpen">Returns false while the key that opens this screen is used for something else.</param>
     public DesignsScreen(DesignBook designs, Func<Town> findTown, Inventory inventory, ItemCatalog items, Func<Building?> findBuilding, Func<bool> canOpen) : base(new Vector2(1000.0f, 540.0f))
     {
         _designs = designs;

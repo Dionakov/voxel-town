@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One building of the BuildingsTab.</summary>
+/// <summary>Shows one building in the BuildingsTab.</summary>
 public partial class BuildingRow : HBoxContainer
 {
     private static readonly StringName BedKey = "bed";

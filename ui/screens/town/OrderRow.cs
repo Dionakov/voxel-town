@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One item of the OrdersTab.</summary>
+/// <summary>Shows one item in the OrdersTab.</summary>
 public partial class OrderRow : HBoxContainer
 {
     private const int Step = 10;
@@ -34,7 +34,7 @@ public partial class OrderRow : HBoxContainer
     {
         int ordered = _town.Orders.Get(_item);
         int underway = _towns.Shipments.CountUnderway(_town, _item);
-        // Block icons are drawn a moment after the game starts.
+        // The icons of blocks are only ready a moment after the game starts, so set the icon at each refresh.
         _icon.Texture = _item.Icon;
         _underway.Text = underway == 0 ? "" : $"{underway} on the way";
         int spare = _towns.All.Where(town => town != _town).Sum(town => town.CountSpare(_item));

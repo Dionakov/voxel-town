@@ -5,7 +5,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Which rules a building meets, to fix the ones it doesn't, who works there, and what to do with it.</summary>
+/// <summary>
+/// Shows which rules a building meets and what is missing, who works there, and the
+/// buttons to move it or take it down.
+/// </summary>
 public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f, 0.0f))
 {
     private Vector3I _position;
@@ -14,7 +17,7 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
     public event Action<Building>? MoveAsked;
     public event Action<Building>? TakeDownAsked;
 
-    /// <summary>Call it before opening.</summary>
+    /// <summary>Chooses the building to show. Call it before opening the screen.</summary>
     public void Choose(Vector3I position, StringName specialBlock)
     {
         _position = position;

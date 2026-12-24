@@ -37,7 +37,7 @@ public class PriorityListTest
 
         IEnumerable<string> ListIds() => priorities.ListFor(Miner, priorities.ListDuties()).Select(duty => duty.Id);
 
-        // Of the last row, for a button that every row has.
+        // Every row has the same buttons, so press the one of the last row.
         void Press(string text) => list.FindChildren("*", nameof(Button), owned: false).OfType<Button>().Last(button => button.Text == text)
             .EmitSignal(BaseButton.SignalName.Pressed);
     }

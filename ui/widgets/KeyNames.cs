@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What to call the key of an action, as it is printed on the player's keyboard.</summary>
+/// <summary>Gives the name of the key for an action, as printed on the player's keyboard.</summary>
 public static class KeyNames
 {
     public static string Get(StringName action) => InputMap.ActionGetEvents(action).FirstOrDefault() switch
@@ -18,7 +18,7 @@ public static class KeyNames
 
     private static string GetPrinted(Key physicalKey)
     {
-        // On a French keyboard the key above A types "&", but everybody calls it 1.
+        // On a French keyboard, the key above A types "&", but everybody calls it 1.
         if (physicalKey is >= Key.Key0 and <= Key.Key9)
             return OS.GetKeycodeString(physicalKey);
         Key printed = DisplayServer.KeyboardGetKeycodeFromPhysical(physicalKey);

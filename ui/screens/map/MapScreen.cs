@@ -4,19 +4,21 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The town from above, to find one's way, to place designs and to draw roads. The world goes on meanwhile.</summary>
+/// <summary>
+/// Shows the town from above, to find a place, place designs and draw roads. The game continues while it is open.
+/// </summary>
 public partial class MapScreen : GameScreen
 {
-    /// <summary>The camera hangs that far above the player, in blocks. Higher ground than that isn't shown.</summary>
+    /// <summary>How far above the player the camera is, in blocks. Anything higher isn't visible.</summary>
     private const float Height = 120.0f;
     private const float Depth = 300.0f;
-    /// <summary>How much of the world fits from the top to the bottom of the window, in blocks.</summary>
+    /// <summary>The smallest height of the view, in blocks from the top to the bottom of the window.</summary>
     private const float ClosestView = 20.0f;
     private const float WidestView = 240.0f;
     private const string ShowFootfallText = "Show where people walk";
     private const float FirstView = 70.0f;
     private const float ZoomStep = 1.15f;
-    /// <summary>In parts of the view per second.</summary>
+    /// <summary>How fast the view moves, as a share of its size per second.</summary>
     private const float PanSpeed = 0.8f;
 
     private readonly Towns _towns;
@@ -100,7 +102,7 @@ public partial class MapScreen : GameScreen
         _placer.Start(design, _aim);
     }
 
-    /// <summary>The same light, without the mist that hides the horizon.</summary>
+    /// <summary>Copies the lighting of the game, but without the fog, which would hide everything from this height.</summary>
     private Godot.Environment? MakeClearAir()
     {
         Godot.Environment? air = (Godot.Environment?)_camera.GetWorld3D().Environment?.Duplicate();

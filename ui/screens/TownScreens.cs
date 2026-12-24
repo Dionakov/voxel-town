@@ -5,10 +5,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The screens of one town, and the blocks that open them.</summary>
+/// <summary>The screens of one town, and the rules for which block opens which screen.</summary>
 public class TownScreens
 {
-    /// <summary>Something to tell the player, such as about a block without a screen.</summary>
+    /// <summary>Raised with a text to show the player, for example about a block that has no screen.</summary>
     public event Action<string>? Said;
     public event Action<Building>? MoveAsked;
     public event Action<Building>? TakeDownAsked;
@@ -20,7 +20,9 @@ public class TownScreens
     private readonly VillagerScreen _villagerScreen;
     private readonly TownScreen _townScreen;
     private readonly AskScreen _askScreen = new();
-    /// <summary>The player already had the question once, and may just want to trade.</summary>
+    /// <summary>
+    /// The last group that the player was asked about. The question doesn't block the trade screen a second time.
+    /// </summary>
     private IReadOnlyList<Person> _askedGroup = [];
 
     public TownScreens(Screens screens, Town town, Towns towns, Inventory inventory, Func<Vector3> getPlayerPosition, Func<bool> isPlayerHere, Progression progression, ItemCatalog items)
@@ -52,7 +54,7 @@ public class TownScreens
         _villagerScreen.Open();
     }
 
-    /// <summary>Returns false if the block has no screen, and nothing to tell.</summary>
+    /// <summary>Opens the screen of a block, or shows a text about it. Returns false if the block has neither.</summary>
     public bool TryToUse(Vector3I position, BlockType type)
     {
         bool isValidBuilding = _town.Buildings.Inspect(position, type.Key)?.IsValid ?? false;
@@ -88,7 +90,10 @@ public class TownScreens
         return true;
     }
 
-    /// <summary>A new group comes first. Later the question follows the trade.</summary>
+    /// <summary>
+    /// Asks about a new group before trading. If the player already saw the question, it comes
+    /// after the trade screen is closed.
+    /// </summary>
     private void UseTradeCounter(Vector3I position)
     {
         IReadOnlyList<Person> group = _town.Arrivals.Group;

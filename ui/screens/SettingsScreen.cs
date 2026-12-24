@@ -3,14 +3,14 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What the player prefers. A change shows at once.</summary>
+/// <summary>Lets the player change the settings. Each change applies at once.</summary>
 public partial class SettingsScreen : PanelScreen
 {
     private const int MetersPerChunk = ChunkData.ChunkSize;
 
     private readonly SettingsStore _store;
 
-    /// <param name="sceneViewDistance">What the game uses until the player chooses, in chunks.</param>
+    /// <param name="sceneViewDistance">The view distance used until the player chooses one, in chunks.</param>
     public SettingsScreen(SettingsStore store, int sceneViewDistance) : base(new Vector2(620.0f, 0.0f))
     {
         _store = store;
@@ -36,7 +36,7 @@ public partial class SettingsScreen : PanelScreen
         shown.CustomMinimumSize = new Vector2(64.0f, 0.0f);
         shown.HorizontalAlignment = HorizontalAlignment.Right;
         HSlider slider = Widgets.Slider(range, value, newValue => shown.Text = format(newValue));
-        // Not while it moves: the interface would change size under the mouse.
+        // Only apply the value when the slider is released, because the interface would change size under the mouse.
         slider.DragEnded += _ => Apply();
         slider.ValueChanged += _ =>
         {

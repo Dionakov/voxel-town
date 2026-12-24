@@ -5,10 +5,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One job of the WorkTab.</summary>
+/// <summary>Shows one job in the WorkTab.</summary>
 public partial class JobCard : PanelContainer
 {
-    /// <summary>From this share of the time.</summary>
+    /// <summary>Advice appears when the villagers lose at least this share of their time.</summary>
     private const double WorthAdvice = 0.5;
     private const int ShownPriorities = 3;
 
@@ -29,9 +29,9 @@ public partial class JobCard : PanelContainer
     public string Job { get; }
     public int GoodsCount => _goods.Count;
 
-    /// <param name="describe">For a job that makes nothing by itself. Else empty.</param>
-    /// <param name="showPriorities">Opens the screen to change what comes first.</param>
-    /// <param name="onStaffChanged">After somebody got or lost the job: the other cards depend on it.</param>
+    /// <param name="describe">Returns a description, for a job that doesn't make any goods. Empty for the other jobs.</param>
+    /// <param name="showPriorities">Opens the screen that changes the priorities of this job.</param>
+    /// <param name="onStaffChanged">Called after someone got or lost the job, because the other cards must be updated too.</param>
     public JobCard(string job, Func<string> describe, IReadOnlyList<WorkTask> tasks, StockGoals goals, ProductionLog production, Workforce workforce, Sales sales, ItemCatalog items, Action showPriorities, Action onStaffChanged)
     {
         Job = job;
@@ -53,7 +53,7 @@ public partial class JobCard : PanelContainer
         }
     }
 
-    /// <param name="duties">What the job is for, the first one first.</param>
+    /// <param name="duties">The duties of this job, from the first priority to the last.</param>
     public void Refresh(IReadOnlyList<Duty> duties)
     {
         ShowPriorities(duties);
@@ -84,7 +84,7 @@ public partial class JobCard : PanelContainer
         _first.Text = toDo.Count == 0 ? "Every goal is reached" : $"First {string.Join(", then ", toDo)}";
     }
 
-    /// <summary>What slows this job down. Empty when nothing does.</summary>
+    /// <summary>Explains what slows this job down. Empty if nothing does.</summary>
     private string GetAdvice(TimeUse timeUse)
     {
         if (timeUse.GetShare(Activity.Waiting) >= WorthAdvice && _workforce.FindReasonToWait(Job) is string reason)

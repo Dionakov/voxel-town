@@ -4,13 +4,13 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Everything about one villager.</summary>
+/// <summary>Shows everything about one villager.</summary>
 public partial class VillagerScreen : PanelScreen
 {
     private const float BarWidth = 200.0f;
     private const float MaxListHeight = 220.0f;
     private const int IconSize = 28;
-    /// <summary>What they made most.</summary>
+    /// <summary>How many kinds of goods to list, starting with those that the villager made most.</summary>
     private const int ShownGoods = 4;
 
     private readonly Town _town;
@@ -29,7 +29,7 @@ public partial class VillagerScreen : PanelScreen
     private readonly HBoxContainer _gear = new();
     private readonly HBoxContainer _load = new();
     private readonly HFlowContainer _made = new();
-    /// <summary>One button for each other town.</summary>
+    /// <summary>Contains one button for each other town.</summary>
     private readonly VBoxContainer _moves = new();
     private Villager? _villager;
     private JobMenu? _jobMenu;
@@ -59,7 +59,7 @@ public partial class VillagerScreen : PanelScreen
             _moves);
     }
 
-    /// <summary>Call it before opening.</summary>
+    /// <summary>Chooses the villager to show. Call it before opening the screen.</summary>
     public void Choose(Villager villager)
     {
         _villager = villager;
@@ -95,7 +95,7 @@ public partial class VillagerScreen : PanelScreen
         ShowMade(worker);
     }
 
-    /// <summary>Somebody who helps everywhere has a long list.</summary>
+    /// <summary>The height of the list is limited, because a villager without a fixed job has many duties.</summary>
     private void ShowPriorities()
     {
         _priorities.Refresh(_town.Priorities.ListDuties());

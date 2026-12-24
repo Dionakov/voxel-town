@@ -5,13 +5,13 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Opens the screen that goes with the block or the villager the player uses, in whichever town they are.</summary>
+/// <summary>Opens the right screen when the player uses a block or a villager, in any town.</summary>
 public class UseScreens
 {
-    /// <summary>From a station to craft with it, in blocks.</summary>
+    /// <summary>How far from a station the player can craft with it, in blocks.</summary>
     private const float CraftingReach = 6.0f;
 
-    /// <summary>Something to tell the player, such as about a block without a screen.</summary>
+    /// <summary>Raised with a text to show the player, for example about a block that has no screen.</summary>
     public event Action<string>? Said;
     public event Action<Building>? MoveAsked;
     public event Action<Building>? TakeDownAsked;
@@ -112,7 +112,7 @@ public class UseScreens
 
     private void Found(Vector3I flag)
     {
-        // Something may have changed while the question was open.
+        // Check again, because something may have changed while the question was open.
         if (_founder.ExplainRefusal(flag) is string refusal)
         {
             Said?.Invoke(refusal);
