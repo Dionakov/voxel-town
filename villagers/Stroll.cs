@@ -2,12 +2,12 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What a villager does without work: short walks around a place, with pauses.</summary>
+/// <summary>Where idle villagers walk: to random places around a center, with pauses in between.</summary>
 public class Stroll(WalkGrid grid, Pathfinder pathfinder, SeededRandom random, Vector3I center)
 {
-    /// <summary>In blocks, horizontally from the center.</summary>
+    /// <summary>How far from the center they go, horizontally and in blocks.</summary>
     public const int Radius = 8;
-    /// <summary>A way back longer than a few steps around an obstacle isn't worth the search.</summary>
+    /// <summary>How many cells CanComeBack() may search. It is enough for a short way around an obstacle.</summary>
     private const int MaxExplored = 300;
     private const int MaxHeightDifference = 4;
     private const float MinPauseSeconds = 1.0f;
@@ -17,7 +17,9 @@ public class Stroll(WalkGrid grid, Pathfinder pathfinder, SeededRandom random, V
 
     private double _pauseSeconds = random.NextFloat(0.0f, MaxPauseSeconds);
 
-    /// <summary>Call only while the villager has nowhere to go. Returns where to go next, or null to stay here.</summary>
+    /// <summary>
+    /// Returns the next place to walk to, or null to stay here. Call it only while the villager has no destination.
+    /// </summary>
     public Vector3I? Tick(Vector3I currentCell, double delta)
     {
         _pauseSeconds -= delta;
@@ -39,7 +41,10 @@ public class Stroll(WalkGrid grid, Pathfinder pathfinder, SeededRandom random, V
         return null;
     }
 
-    /// <summary>A drop can be too high to climb again: a stroll must not end at the bottom of a pit.</summary>
+    /// <summary>
+    /// Whether the villager can walk back from the destination. Without this check, they could jump down into a pit
+    /// that is too deep to climb out of.
+    /// </summary>
     private bool CanComeBack(Vector3I destination, Vector3I currentCell) =>
         pathfinder.FindPath(destination, currentCell, MaxExplored) != null;
 }

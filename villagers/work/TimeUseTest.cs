@@ -70,7 +70,7 @@ public class TimeUseTest
         AssertThat(worker.TimeUse.Total).IsEqual(0.0);
     }
 
-    /// <summary>The share of the time that a carpenter walks.</summary>
+    /// <summary>Returns the share of the time that a carpenter spends walking when the bench is at that position.</summary>
     private double MeasureWay(Vector3I bench)
     {
         TestTown town = new();

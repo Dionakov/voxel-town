@@ -3,7 +3,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The body people see: a skin, a direction and an animation. It knows nothing about what the villager does.</summary>
+/// <summary>
+/// The body that the player sees: its skin, its direction and its animation. It doesn't
+/// know what the villager is doing.
+/// </summary>
 [GlobalClass]
 public partial class VillagerLook : Node3D
 {
@@ -15,7 +18,7 @@ public partial class VillagerLook : Node3D
     private const double BlendSeconds = 0.15;
     private const string HandPart = "arm-right";
     private const float TurnSpeed = 10.0f;
-    /// <summary>Of the longest side of what they carry.</summary>
+    /// <summary>The length of the longest side of the carried item, in blocks. Every item is scaled to it.</summary>
     private const float CarriedSize = 0.45f;
     private static readonly Vector3 InTheArms = new(0.0f, 0.75f, 0.5f);
     private static readonly Vector3 OnTheCart = new(0.0f, 0.7f, -0.85f);
@@ -23,7 +26,8 @@ public partial class VillagerLook : Node3D
     [Export]
     public Node3D Model { get; set; } = null!;
 
-    // Kept here, because asking the engine creates objects on every tick: the garbage collector then stops the game.
+    // Kept in a field because GetNode() creates objects. Calling it on every tick would make the garbage
+    // collector stop the game for moments.
     private AnimationPlayer? _animations;
     private string _animation = "";
     private MeshInstance3D? _held;
@@ -38,7 +42,7 @@ public partial class VillagerLook : Node3D
         }
     }
 
-    /// <summary>Shown in the right hand.</summary>
+    /// <summary>Shows an item in the right hand.</summary>
     /// <param name="mesh">Null for an empty hand.</param>
     public void Hold(Mesh? mesh)
     {
@@ -50,8 +54,8 @@ public partial class VillagerLook : Node3D
         _held.Mesh = mesh;
     }
 
-    /// <summary>Shown behind them.</summary>
-    /// <param name="mesh">Null for nothing.</param>
+    /// <summary>Shows a cart behind the villager.</summary>
+    /// <param name="mesh">Null for no cart.</param>
     public void Pull(Mesh? mesh)
     {
         if (_pulled == null)
@@ -62,8 +66,8 @@ public partial class VillagerLook : Node3D
         _pulled.Mesh = mesh;
     }
 
-    /// <summary>Shown on what they pull, or else in their arms.</summary>
-    /// <param name="mesh">Null for nothing.</param>
+    /// <summary>Shows an item in the cart, or in the arms if there is no cart.</summary>
+    /// <param name="mesh">Null to show no item.</param>
     public void Carry(Mesh? mesh)
     {
         if (_carried == null)
@@ -83,29 +87,29 @@ public partial class VillagerLook : Node3D
 
     public void Stand() => Play(IdleAnimation);
 
-    /// <param name="facing">Horizontal and 1 long.</param>
+    /// <param name="facing">The direction to look in. Horizontal, with a length of 1.</param>
     public void Walk(Vector3 facing, double delta)
     {
         Play(WalkAnimation);
         Turn(facing, delta);
     }
 
-    /// <param name="facing">Horizontal.</param>
+    /// <param name="facing">The direction to look in. Horizontal, of any length.</param>
     public void Work(Vector3 facing, double delta)
     {
         Play(WorkAnimation);
         Turn(facing, delta);
     }
 
-    /// <param name="facing">Horizontal.</param>
+    /// <param name="facing">The direction to look in. Horizontal, of any length.</param>
     public void Rest(Vector3 facing, double delta)
     {
         Play(RestAnimation);
         Turn(facing, delta);
     }
 
-    /// <param name="facing">Horizontal.</param>
-    /// <param name="isSpeaking">Otherwise they listen.</param>
+    /// <param name="facing">The direction to look in. Horizontal, of any length.</param>
+    /// <param name="isSpeaking">True to speak, false to listen.</param>
     public void Talk(Vector3 facing, bool isSpeaking, double delta)
     {
         Play(isSpeaking ? SpeakAnimation : IdleAnimation);

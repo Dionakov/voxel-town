@@ -3,11 +3,11 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Walks to the first cell of the list that can be reached.</summary>
-/// <param name="block">What the villager goes to.</param>
+/// <summary>Walks to one of the given cells: the first one that can be reached.</summary>
+/// <param name="block">The block that the villager wants to reach from these cells.</param>
 public class GoStep(Vector3I block, IEnumerable<Vector3I> cells) : Step
 {
-    /// <summary>A search without result is slow.</summary>
+    /// <summary>How many cells to try. The number is small because a search that finds no path is slow.</summary>
     private const int MaxTries = 2;
 
     public Vector3I Block => block;

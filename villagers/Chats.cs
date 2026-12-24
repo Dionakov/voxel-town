@@ -3,22 +3,25 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>People with nothing to do who stand near each other talk for a moment. It changes nothing for the town.</summary>
+/// <summary>
+/// Makes idle villagers who stand near each other talk for a moment. It is only an
+/// animation, with no effect on the town.
+/// </summary>
 public class Chats(SeededRandom random)
 {
-    /// <summary>In blocks.</summary>
+    /// <summary>Villagers farther apart than this don't start to talk, in blocks.</summary>
     private const float MaxDistance = 3.5f;
-    /// <summary>Closer than that, their bodies would touch.</summary>
+    /// <summary>Villagers closer than this don't start to talk, because their bodies would overlap.</summary>
     private const float MinDistance = 1.4f;
     private const float MinSeconds = 6.0f;
     private const float MaxSeconds = 15.0f;
-    /// <summary>Before somebody talks again.</summary>
+    /// <summary>How long villagers wait after a chat before they start another one.</summary>
     private const double SecondsBetweenChats = 20.0;
     private const double SecondsBetweenSearches = 1.0;
     private const double SecondsPerTurn = 2.5;
 
     private readonly List<Chat> _chats = [];
-    /// <summary>When those who talked can talk again.</summary>
+    /// <summary>The time from which each villager can talk again, compared with _now.</summary>
     private readonly Dictionary<Villager, double> _nextChats = [];
     private double _now;
     private double _nextSearch;
@@ -43,7 +46,7 @@ public class Chats(SeededRandom random)
         }
     }
 
-    /// <summary>Call before the villager goes away for good.</summary>
+    /// <summary>Ends the villager's chat. Call it before the villager is removed from the town.</summary>
     public void Forget(Villager villager)
     {
         foreach (Chat chat in _chats.Where(chat => chat.First == villager || chat.Second == villager).ToList())

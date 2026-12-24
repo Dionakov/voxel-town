@@ -33,7 +33,7 @@ public partial class StrollTest
     [TestCase]
     public void PitsAndWaterAreNotVisited()
     {
-        // Ground at x < 0, a pit 3 blocks deep at 0 <= x < 4, water after that.
+        // Ground where x is negative, then a pit 3 blocks deep that is 4 blocks wide, then water.
         WalkGrid grid = new(
             cell => cell.Y <= (cell.X < 0 ? 0 : -3),
             cell => cell.X >= 4 && cell.Y > -3 && cell.Y <= 0,

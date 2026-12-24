@@ -2,7 +2,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What floats around a villager: the item they carry, and their name when the player is close, with their activity for the one the player looks at.</summary>
+/// <summary>
+/// The label that floats above a villager. It shows the item they carry. When the player is close, it also shows
+/// their name. If the player looks at them, it shows what they are doing too.
+/// </summary>
 public partial class VillagerTag : Node3D
 {
     public const float ReadingDistance = 10.0f;
@@ -26,8 +29,8 @@ public partial class VillagerTag : Node3D
         AddChild(_label);
     }
 
-    /// <param name="activity">Null to show the name alone.</param>
-    /// <param name="carried">Null for empty hands.</param>
+    /// <param name="activity">What the villager is doing. Null to show only the name.</param>
+    /// <param name="carried">The icon of the item they carry. Null if they carry nothing.</param>
     public void Update(string name, string? activity, Texture2D? carried)
     {
         _icon.Visible = carried != null;

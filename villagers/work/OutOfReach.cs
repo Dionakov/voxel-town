@@ -4,7 +4,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What one villager couldn't get to lately. They try again after a while: the way may be open.</summary>
+/// <summary>
+/// The blocks that one villager recently failed to reach. They are forgotten after a while,
+/// because the way may be open again.
+/// </summary>
 public class OutOfReach
 {
     public const double SecondsBeforeRetry = 60.0;

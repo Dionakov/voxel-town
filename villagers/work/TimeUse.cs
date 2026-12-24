@@ -11,10 +11,10 @@ public enum Activity
     Waiting,
 }
 
-/// <summary>What the time of a job went to in the last minutes, in seconds. Older time counts less and less.</summary>
+/// <summary>How a villager spent the last minutes in their current job, in seconds. Older time counts less and less.</summary>
 public readonly record struct TimeUse(double AtWork, double OnTheWay, double Waiting)
 {
-    /// <summary>After this long, a second counts for about a third.</summary>
+    /// <summary>A second that is this long ago counts for about a third of a new one.</summary>
     public const double FadingSeconds = 5.0 * 60.0;
 
     public double Total => AtWork + OnTheWay + Waiting;
@@ -28,7 +28,7 @@ public readonly record struct TimeUse(double AtWork, double OnTheWay, double Wai
             Waiting * kept + (activity == Activity.Waiting ? seconds : 0.0));
     }
 
-    /// <summary>From 0 to 1.</summary>
+    /// <summary>The share of the time spent on that activity, from 0 to 1.</summary>
     public double GetShare(Activity activity) => Total <= 0.0 ? 0.0 : activity switch
     {
         Activity.AtWork => AtWork,

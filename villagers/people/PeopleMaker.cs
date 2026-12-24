@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>Makes up new people.</summary>
+/// <summary>Creates new people with a random name, trait and skin.</summary>
 public class PeopleMaker(Traits traits, VillagerSkins skins, SeededRandom random)
 {
     private static readonly string[] Names =
@@ -15,7 +15,7 @@ public class PeopleMaker(Traits traits, VillagerSkins skins, SeededRandom random
         "Zelie", "Zeno",
     ];
 
-    /// <param name="takenNames">Used again only when there's no other name left.</param>
+    /// <param name="takenNames">The names to avoid. One of them is only used if no other name is left.</param>
     public Person Make(TraitKind kind, IEnumerable<string> takenNames)
     {
         string[] freeNames = Names.Except(takenNames).ToArray();

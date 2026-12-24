@@ -2,8 +2,8 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Takes some time beside a block.</summary>
-/// <param name="seconds">For somebody of ordinary speed.</param>
+/// <summary>Spends some time beside a block, to work or to rest.</summary>
+/// <param name="seconds">The duration for a villager who works at the normal speed.</param>
 public class WorkStep(Vector3I target, double seconds, bool isResting = false) : Step
 {
     private double _secondsLeft = seconds;

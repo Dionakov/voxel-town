@@ -3,17 +3,20 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Finds the cheapest way between two cells, at once or a little at a time.</summary>
+/// <summary>Finds the cheapest path between two cells, in one call or over several ticks.</summary>
 public class Pathfinder(WalkGrid grid)
 {
-    /// <summary>In cells. With what each block of distance adds, enough for most ways of about 100 blocks around hills and lakes.</summary>
+    /// <summary>
+    /// The smallest limit, in cells. The limit grows with the distance, enough for most paths of about 100
+    /// blocks around hills and lakes.
+    /// </summary>
     private const int MinExplored = 3000;
     private const int ExploredPerBlock = 130;
 
-    /// <param name="maxExplored">In cells. By default, more for a goal far away: a search without a way is slow.</param>
+    /// <param name="maxExplored">How many cells to explore before giving up. By default, the limit grows with the distance to the goal.</param>
     public PathSearch StartSearch(Vector3I start, Vector3I goal, int? maxExplored = null) => new(grid, start, goal, maxExplored ?? EstimateMaxExplored(start, goal));
 
-    /// <summary>The cells to walk through, without the start. Null if no way was found after exploring that many cells.</summary>
+    /// <summary>The cells to walk through, without the start. Null if no path was found within maxExplored cells.</summary>
     public IReadOnlyList<Vector3I>? FindPath(Vector3I start, Vector3I goal, int? maxExplored = null)
     {
         PathSearch search = StartSearch(start, goal, maxExplored);

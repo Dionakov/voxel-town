@@ -3,11 +3,11 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>What a save keeps about one villager.</summary>
-/// <param name="Destination">Null when there is nowhere to go.</param>
-/// <param name="SkinName">Only in saves from before villagers had names.</param>
-/// <param name="Person">Null in those saves too.</param>
-/// <param name="Bed">Null for somebody without a home.</param>
-/// <param name="Worker">Null for a new villager, and in saves from before they worked.</param>
+/// <param name="Destination">Where the villager is walking to. Null if they stand still.</param>
+/// <param name="SkinName">The skin of a villager in saves from before villagers had names. Newer saves have it in Person.</param>
+/// <param name="Person">Null in saves from before villagers had names.</param>
+/// <param name="Bed">The position of their bed. Null for a villager without a home.</param>
+/// <param name="Worker">Null for a new villager, and in saves from before villagers could work.</param>
 public readonly record struct VillagerState(Vector3I Cell, Vector3I StrollCenter, Vector3I? Destination = null, string? SkinName = null, Person? Person = null, Vector3I? Bed = null, WorkerState? Worker = null)
 {
     public Godot.Collections.Dictionary Export()

@@ -5,14 +5,16 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Everything villagers can look like: one skin per picture in the data folder.</summary>
+/// <summary>All the skins that a villager can have: one for each picture in the data folder.</summary>
 public class VillagerSkins(IReadOnlyList<VillagerSkin> skins)
 {
     private const string DataDir = "res://villagers/look/data";
 
     public int Count => skins.Count;
 
-    /// <summary>Every skin is worn once before one comes back.</summary>
+    /// <summary>
+    /// The skin for the villager with that index. All the skins are used once before the first one is used again.
+    /// </summary>
     public VillagerSkin Pick(int villagerIndex) => skins[villagerIndex % skins.Count];
 
     /// <summary>Null if there's no such skin.</summary>
@@ -24,7 +26,7 @@ public class VillagerSkins(IReadOnlyList<VillagerSkin> skins)
         .Select(file => new VillagerSkin(file.GetBaseName(), CreateMaterial(GD.Load<Texture2D>($"{DataDir}/{file}"))))
         .ToList());
 
-    /// <summary>The model's own material ignores light: villagers would shine at night.</summary>
+    /// <summary>Replaces the model's own material, which ignores light: villagers would look bright at night.</summary>
     private static Material CreateMaterial(Texture2D texture) => new StandardMaterial3D
     {
         AlbedoTexture = texture,

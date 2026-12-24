@@ -4,8 +4,11 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>What a villager carries. Work can give a little more than the villager would pick up: nothing is lost.</summary>
-/// <param name="handCapacity">In items, without a cart.</param>
+/// <summary>
+/// The items that a villager or a minecart carries. It can go above its capacity, so that nothing is lost when
+/// work gives more than expected.
+/// </summary>
+/// <param name="handCapacity">How many items fit without a cart.</param>
 public class Load(int handCapacity)
 {
     private readonly Dictionary<ItemDefinition, int> _counts = [];
@@ -27,7 +30,7 @@ public class Load(int handCapacity)
         }
     }
 
-    /// <summary>The items must be there.</summary>
+    /// <summary>Removes items, which must be in the load.</summary>
     public void Remove(ItemDefinition item, int count)
     {
         _counts[item] -= count;
@@ -37,7 +40,7 @@ public class Load(int handCapacity)
         }
     }
 
-    /// <summary>What doesn't fit stays in the load.</summary>
+    /// <summary>Moves everything to the chest. What doesn't fit stays in the load.</summary>
     public void MoveTo(Chest chest)
     {
         foreach ((ItemDefinition item, int count) in _counts.ToList())

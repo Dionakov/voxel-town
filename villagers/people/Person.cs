@@ -2,12 +2,12 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Who a villager is. It never changes.</summary>
+/// <summary>The identity of a villager, which never changes.</summary>
 public sealed record Person(string Name, string TraitId, string SkinName)
 {
     public Godot.Collections.Dictionary Export() => new() { ["name"] = Name, ["trait"] = TraitId, ["skin"] = SkinName };
 
-    /// <summary>Null when a part is missing, as in saves from before villagers had names.</summary>
+    /// <summary>Null if a part is missing, as in saves from before villagers had names.</summary>
     public static Person? Import(Variant data)
     {
         if (data.VariantType != Variant.Type.Dictionary)
