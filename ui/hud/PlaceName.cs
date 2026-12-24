@@ -64,10 +64,7 @@ public partial class PlaceName : Label
     private void ShowName(string place)
     {
         Text = place;
-        if (_fade != null)
-        {
-            _fade.Kill();
-        }
+        _fade?.Kill();
         _fade = CreateTween();
         _fade.TweenProperty(this, "modulate:a", 1.0, FadeSeconds);
         _fade.TweenInterval(VisibleSeconds);

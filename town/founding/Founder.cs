@@ -89,5 +89,5 @@ public class Founder(Towns towns, IBlockSpace blocks, IReadOnlyList<Supply> supp
 
     /// <summary>The distance to the nearest of the positions. Null if there are no positions.</summary>
     private static double? FindDistance(Vector3I from, IEnumerable<Vector3I> positions) =>
-        positions.Select(position => (double?)from.DistanceTo(position)).Min();
+        positions.Min(position => (double?)from.DistanceTo(position));
 }

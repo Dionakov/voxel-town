@@ -41,7 +41,7 @@ public static class BoulderMesher
     ];
     /// <summary>The skirt fills the gap under the rock where the ground beside the node is lower.</summary>
     public const double SkirtBottomY = -0.5;
-    public static readonly Vector3 Apex = new Vector3(0.15f, 1.6f, -0.1f);
+    public static readonly Vector3 Apex = new(0.15f, 1.6f, -0.1f);
     public const double RadiusJitter = 0.1;
     public const double HeightJitter = 0.07;
 
@@ -106,7 +106,7 @@ public static class BoulderMesher
     /// <summary>Triangles in Godot's front-face winding (clockwise seen from outside).</summary>
     private static Vector3[] RockTriangles()
     {
-        SeededRandom rng = new((ulong)RockSeed);
+        SeededRandom rng = new(RockSeed);
         List<Vector3[]> rings = [];
         foreach (Ring ring in Rings)
         {
@@ -114,7 +114,7 @@ public static class BoulderMesher
             for (int sector = 0; sector < Sectors; sector++)
             {
                 double angle = Math.Tau * sector / Sectors;
-                Vector2 direction = new Vector2((float)Mathf.Cos(angle), (float)Mathf.Sin(angle));
+                Vector2 direction = new((float)Mathf.Cos(angle), (float)Mathf.Sin(angle));
                 double radius = Mathf.Lerp(ring.RoundRadius, SquareRadius(direction), ring.Squareness) * ring.Scale;
                 double y = ring.Y;
                 if (ring.CoversGround)
@@ -133,7 +133,7 @@ public static class BoulderMesher
         }
 
         List<Vector3> triangles = [];
-        Vector3 skirtDrop = new Vector3(0.0f, (float)(SkirtBottomY - Rings[0].Y), 0.0f);
+        Vector3 skirtDrop = new(0.0f, (float)(SkirtBottomY - Rings[0].Y), 0.0f);
         for (int sector = 0; sector < Sectors; sector++)
         {
             int next = (sector + 1) % Sectors;
@@ -175,7 +175,7 @@ public static class BoulderMesher
     /// </summary>
     private static Vector3[] CrystalTriangles(Vector3[] rockTriangles, int count)
     {
-        SeededRandom rng = new((ulong)CrystalSeed);
+        SeededRandom rng = new(CrystalSeed);
         List<Vector3> triangles = [];
         for (int i = 0; i < count; i++)
         {
@@ -186,16 +186,16 @@ public static class BoulderMesher
             double yaw = rng.NextFloat(0.0f, (float)Math.Tau);
             double tilt = 0.15 + radius * 0.9 + rng.NextFloat(-0.1f, 0.1f);
 
-            Vector3 outward = new Vector3((float)Mathf.Cos(angle), 0.0f, (float)Mathf.Sin(angle));
+            Vector3 outward = new((float)Mathf.Cos(angle), 0.0f, (float)Mathf.Sin(angle));
             Vector3 @base = SurfacePoint(rockTriangles, outward * (float)radius);
             Vector3 tiltAxis = Vector3.Up.Cross(outward).Normalized();
             Basis basis = new Basis(tiltAxis, (float)tilt) * new Basis(Vector3.Up, (float)yaw);
 
             List<Vector3> bottom = [];
             List<Vector3> shoulder = [];
-            foreach (Vector2 corner in new Vector2[] { new Vector2(-1, -1), new Vector2(1, -1), new Vector2(1, 1), new Vector2(-1, 1) })
+            foreach (Vector2 corner in new Vector2[] { new(-1, -1), new(1, -1), new(1, 1), new(-1, 1) })
             {
-                Vector3 offset = new Vector3((float)(corner.X * halfWidth), 0.0f, (float)(corner.Y * halfWidth));
+                Vector3 offset = new((float)(corner.X * halfWidth), 0.0f, (float)(corner.Y * halfWidth));
                 bottom.Add(@base + basis * (offset + new Vector3(0.0f, (float)-CrystalSink, 0.0f)));
                 shoulder.Add(@base + basis * (offset + new Vector3(0.0f, (float)(height * CrystalShoulder), 0.0f)));
             }
@@ -214,8 +214,8 @@ public static class BoulderMesher
     /// <summary>The highest point of the rock above (x, z), found by casting a ray down through its triangles.</summary>
     private static Vector3 SurfacePoint(Vector3[] rockTriangles, Vector3 horizontal)
     {
-        Vector3 from = new Vector3(horizontal.X, 10.0f, horizontal.Z);
-        Vector3 best = new Vector3(horizontal.X, (float)GroundY, horizontal.Z);
+        Vector3 from = new(horizontal.X, 10.0f, horizontal.Z);
+        Vector3 best = new(horizontal.X, (float)GroundY, horizontal.Z);
         for (int i = 0; i < rockTriangles.Length; i += 3)
         {
             Variant hit = Geometry3D.RayIntersectsTriangle(from, Vector3.Down, rockTriangles[i], rockTriangles[i + 1], rockTriangles[i + 2]);

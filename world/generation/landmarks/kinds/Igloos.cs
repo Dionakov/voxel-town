@@ -47,7 +47,7 @@ public partial class Igloos : Landmark
                     if (fromCenter > Radius)
                         continue;
                     bool isWall = fromCenter > Radius - 1.1;
-                    Vector3I spot = new Vector3I(center.X + x, ground + y, center.Y + z);
+                    Vector3I spot = new(center.X + x, ground + y, center.Y + z);
                     plan.Put(spot, isWall ? Snow.Id : BlockId.Air);
                     if (y == 0)
                     {

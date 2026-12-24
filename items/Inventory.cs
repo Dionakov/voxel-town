@@ -52,7 +52,7 @@ public class Inventory
 
     public void ClickSlot(int index, MouseButton button)
     {
-        if (button != MouseButton.Left && button != MouseButton.Right)
+        if (button is not MouseButton.Left and not MouseButton.Right)
             return;
         bool wholeStack = button == MouseButton.Left;
         ItemStack? slot = GetSlot(index);

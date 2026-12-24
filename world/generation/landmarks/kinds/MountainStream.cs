@@ -35,7 +35,7 @@ public partial class MountainStream : Landmark
 
     public override void Draw(LandmarkPlan plan, SeededRandom _rng, TerrainShape shape)
     {
-        Vector2I spring = new Vector2I(plan.Origin.X, plan.Origin.Z);
+        Vector2I spring = new(plan.Origin.X, plan.Origin.Z);
         List<Vector2I> path = FollowSlope(spring, shape);
         // The level of the water never goes back up, even where the ground does.
         int waterY = plan.Origin.Y - 1;
@@ -59,7 +59,7 @@ public partial class MountainStream : Landmark
         plan.PutAt(new Vector3I(column.X, bottomY - 1, column.Y), BlockId.Stone);
         for (int y = bottomY; y < Mathf.Max(ground, topY + 1); y++)
         {
-            Vector3I block = new Vector3I(column.X, y, column.Y);
+            Vector3I block = new(column.X, y, column.Y);
             if (y <= topY)
             {
                 plan.PutAt(block, BlockId.Water);

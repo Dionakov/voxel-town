@@ -182,7 +182,7 @@ public class ChunkData
             {
                 for (int y = 0; y < ChunkSize; y++)
                 {
-                    Vector3I coords = new Vector3I(x, y, z);
+                    Vector3I coords = new(x, y, z);
                     callable(coords, GetBlock(coords));
                 }
             }

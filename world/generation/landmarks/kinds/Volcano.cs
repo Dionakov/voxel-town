@@ -36,7 +36,7 @@ public partial class Volcano : Landmark
                 bool isCrater = fromCenter <= CraterRadius;
                 double downTheSide = Mathf.Clamp(Mathf.InverseLerp(CraterRadius, Reach, fromCenter), 0.0, 1.0);
                 int top = isCrater ? rimHeight - CraterDepth : Rounding.RoundToInt(rimHeight * Mathf.Pow(1.0 - downTheSide, 1.4));
-                Vector3I topBlock = new Vector3I(x, top, z);
+                Vector3I topBlock = new(x, top, z);
                 plan.PutSupport(topBlock, Basalt.Id, shape);
                 if (plan.Blocks.ContainsKey(plan.Origin + topBlock + Vector3I.Down) && (isCrater || IsInStream(x, z, firstStreamAngle)))
                 {

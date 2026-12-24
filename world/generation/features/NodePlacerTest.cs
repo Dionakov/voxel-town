@@ -273,7 +273,7 @@ public partial class NodePlacerTest
         NodePlacer placer = Placer(42);
         List<NodePlan> nodes = [.. PlanSquareOfCellsAroundCenter(placer, 40)];
         nodes.AddRange(placer.GetStarters());
-        foreach (Vector2I column in new Vector2I[] { new Vector2I(6, 6), new Vector2I(-300, 120), new Vector2I(410, -388) })
+        foreach (Vector2I column in new Vector2I[] { new(6, 6), new(-300, 120), new(410, -388) })
         {
             double smallestDistance = double.PositiveInfinity;
             foreach (NodePlan node in nodes)
@@ -290,7 +290,7 @@ public partial class NodePlacerTest
         NodePlan node = Placer(42).GetStarters()[0];
         Vector3I chunkPosition = WorldCoords.BlockToChunk(node.Anchor);
         Vector3I onNode = WorldCoords.BlockToLocal(node.Anchor);
-        Vector3I beside = new Vector3I(Mathf.PosMod(onNode.X + 8, 16), onNode.Y, onNode.Z);
+        Vector3I beside = new(Mathf.PosMod(onNode.X + 8, 16), onNode.Y, onNode.Z);
         WorldEdits edits = WorldEdits.None
             .With(chunkPosition, onNode, BlockId.Air)
             .With(chunkPosition, beside, BlockId.Log);
@@ -299,7 +299,7 @@ public partial class NodePlacerTest
         AssertThat(data.GetBlock(beside)).IsEqual(BlockId.Log);
     }
 
-    private NodePlacer Placer(int noiseSeed) => new NodePlacer(noiseSeed, new TerrainShape(noiseSeed, TestContent.World.Biomes));
+    private NodePlacer Placer(int noiseSeed) => new(noiseSeed, new TerrainShape(noiseSeed, TestContent.World.Biomes));
 
     private ResourceNodeType NodeType(NodePlan node) => BlockRegistry.GetType(node.BlockId).ResourceNode!;
 
@@ -350,7 +350,7 @@ public partial class NodePlacerTest
             {
                 foreach (int z in ChunkData.CoordsWithPadding)
                 {
-                    Vector3I inA = new Vector3I(x, y, z);
+                    Vector3I inA = new(x, y, z);
                     Vector3I inB = inA - chunksFromAToB * ChunkData.ChunkSize;
                     if (ChunkData.AreCoordsOutOfBounds(inB))
                         continue;
@@ -373,7 +373,7 @@ public partial class NodePlacerTest
         List<int> layersWithTrees = [.. Enumerable.Range(3, 9 - 3)];
         foreach (int layer in layersWithTrees)
         {
-            Vector3I layerStart = new Vector3I(chunkStart.X, layer * ChunkData.ChunkSize, chunkStart.Z);
+            Vector3I layerStart = new(chunkStart.X, layer * ChunkData.ChunkSize, chunkStart.Z);
             BlockId[] air = new BlockId[ChunkData.DataBlockCount];
             ChunkCanvas canvas = new(air, ChunkData.ChunkBlockCount);
             trees.Draw(canvas, layerStart, trees.PlanTreesNearChunk(new Vector2I(chunkStart.X, chunkStart.Z), nodes, [], []));

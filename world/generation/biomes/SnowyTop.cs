@@ -17,7 +17,7 @@ public partial class SnowyTop : BiomeDefinition
         if (surfaceHeight < wobbledThreshold)
             return column;
         int topBlockIndex = surfaceHeight - 1 - chunkStartY + ChunkData.PadSize;
-        if (topBlockIndex >= 0 && topBlockIndex < ChunkData.DataSize)
+        if (topBlockIndex is >= 0 and < ChunkData.DataSize)
         {
             column = [.. column];
             column[topBlockIndex] = SnowBlock.Id;

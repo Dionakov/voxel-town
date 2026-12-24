@@ -146,7 +146,7 @@ public static class ChunkHelper
             {
                 foreach (int y in ChunkData.CoordsWithPadding)
                 {
-                    Vector3I localPosition = new Vector3I(x, y, z);
+                    Vector3I localPosition = new(x, y, z);
                     BlockId blockId = shape(chunkStart + localPosition);
                     blocks[ChunkData.CoordsToIndex(localPosition)] = blockId;
                     if (blockId == BlockId.Air && ChunkData.IsInsideChunk(localPosition))

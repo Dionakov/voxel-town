@@ -9,7 +9,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public partial class ChunkMapTest
 {
-    public static readonly Vector3I Removed = new Vector3I(5, 5, 5);
+    public static readonly Vector3I Removed = new(5, 5, 5);
 
     private ChunkMap _map = null!;
 

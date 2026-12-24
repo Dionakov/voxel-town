@@ -66,7 +66,7 @@ public partial class DaySky : Node
         skyMaterial.SetShaderParameter("sun_direction", sunAndMoon.GetSunDirection());
         skyMaterial.SetShaderParameter("moon_direction", sunAndMoon.GetMoonDirection());
 
-        Basis sunBasis = new Basis(GetNode<Node3D>("SunPivot").GlobalBasis.X, (float)sunAndMoon.SunAngle);
+        Basis sunBasis = new(GetNode<Node3D>("SunPivot").GlobalBasis.X, (float)sunAndMoon.SunAngle);
         skyMaterial.SetShaderParameter("sky_rotation", sunBasis);
     }
 

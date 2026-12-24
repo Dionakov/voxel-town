@@ -208,7 +208,7 @@ public class ChunkMap
             {
                 foreach (int offsetZ in offsetsPerAxis[2])
                 {
-                    Vector3I offset = new Vector3I(offsetX, offsetY, offsetZ);
+                    Vector3I offset = new(offsetX, offsetY, offsetZ);
                     if (offset != Vector3I.Zero)
                     {
                         offsets.Add(offset);

@@ -7,7 +7,7 @@ namespace VoxelTown;
 /// <summary>The player's changes in one chunk, by local position. The object never changes: With() returns a new one.</summary>
 public sealed class ChunkEdits
 {
-    public static readonly ChunkEdits None = new(ImmutableDictionary<Vector3I, BlockId>.Empty);
+    public static readonly ChunkEdits None = new([]);
 
     private readonly ImmutableDictionary<Vector3I, BlockId> _blocks;
 

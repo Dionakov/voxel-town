@@ -76,7 +76,7 @@ public class ChunkStreamer
     /// </summary>
     public void SetLookDirection(Vector3 direction)
     {
-        Vector2 horizontal = new Vector2(direction.X, direction.Z);
+        Vector2 horizontal = new(direction.X, direction.Z);
         if (horizontal.LengthSquared() < 0.0001f)
             return;
         double angle = horizontal.Angle();
@@ -126,7 +126,7 @@ public class ChunkStreamer
             _scanIndex += 1;
             foreach (int layer in _scanLayers)
             {
-                Vector3I chunkPosition = new Vector3I(_center.X + offset.X, layer, _center.Z + offset.Y);
+                Vector3I chunkPosition = new(_center.X + offset.X, layer, _center.Z + offset.Y);
                 ChunkEntry? entry = _map.GetEntry(chunkPosition);
                 if (entry == null)
                 {
@@ -160,10 +160,10 @@ public class ChunkStreamer
     private void Unload(IReadOnlyList<Vector2I> oldOffsets, Vector3I oldCenter, Vector3I newCenter)
     {
         int unloadRadiusSquared = _unloadRadius * _unloadRadius;
-        Vector2I newCenterColumn = new Vector2I(newCenter.X, newCenter.Z);
+        Vector2I newCenterColumn = new(newCenter.X, newCenter.Z);
         foreach (Vector2I offset in oldOffsets)
         {
-            Vector2I column = new Vector2I(oldCenter.X + offset.X, oldCenter.Z + offset.Y);
+            Vector2I column = new(oldCenter.X + offset.X, oldCenter.Z + offset.Y);
             if ((column - newCenterColumn).LengthSquared() <= unloadRadiusSquared)
                 continue;
             for (int layer = 0; layer < _worldHeight; layer++)

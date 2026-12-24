@@ -78,7 +78,7 @@ public class Town
         IReadOnlyList<CrewType> crews = Crews.LoadTypes();
         Priorities = new Priorities(Goals, Sites, building, crews, villagers);
         Crews = new Crews(crews, villagers, Priorities, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));
-        TownWork work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, Priorities, villagers.Claims, building, Production, items, new SeededRandom(GD.Randi()));
+        TownWork work = new(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, Priorities, villagers.Claims, building, Production, items, new SeededRandom(GD.Randi()));
         work.AddSpecialJob(Jobs.Foreman, Crews.FindRound);
         work.AddSpecialJob(Jobs.Merchant, Sales.FindErrand);
         villagers.Work = work;

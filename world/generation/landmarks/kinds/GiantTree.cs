@@ -44,8 +44,8 @@ public partial class GiantTree : Landmark
         for (int branchIndex = 0; branchIndex < 5; branchIndex++)
         {
             double angle = (branchIndex + (double)rng.NextFraction()) * Math.Tau / 5.0;
-            Vector3 tip = new Vector3((float)(Mathf.Cos(angle) * CanopyRadius), 0.0f, (float)(Mathf.Sin(angle) * CanopyRadius));
-            Vector3 from = new Vector3(0, height - rng.NextInt(4, 8), 0);
+            Vector3 tip = new((float)(Mathf.Cos(angle) * CanopyRadius), 0.0f, (float)(Mathf.Sin(angle) * CanopyRadius));
+            Vector3 from = new(0, height - rng.NextInt(4, 8), 0);
             Vector3I to = (Vector3I)(from + tip + new Vector3(0, 3, 0)).RoundHalfAwayFromZero();
             for (int step = 0; step < CanopyRadius + 1; step++)
             {

@@ -45,10 +45,26 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
 
     private static readonly Dictionary<string, int> Stock = new()
     {
-        ["bread"] = 60, ["apple"] = 40, ["wheat"] = 30, ["flour"] = 10, ["wheat_seeds"] = 20,
-        ["log"] = 60, ["planks"] = 150, ["stone_bricks"] = 60, ["limestone"] = 40, ["fiber"] = 40,
-        ["iron_ore"] = 30, ["coal"] = 30, ["iron"] = 30, ["nails"] = 30, ["paving"] = 60,
-        ["iron_axe"] = 2, ["steel_pickaxe"] = 2, ["iron_hammer"] = 3, ["iron_hoe"] = 2, ["hand_cart"] = 4,
+        ["bread"] = 60,
+        ["apple"] = 40,
+        ["wheat"] = 30,
+        ["flour"] = 10,
+        ["wheat_seeds"] = 20,
+        ["log"] = 60,
+        ["planks"] = 150,
+        ["stone_bricks"] = 60,
+        ["limestone"] = 40,
+        ["fiber"] = 40,
+        ["iron_ore"] = 30,
+        ["coal"] = 30,
+        ["iron"] = 30,
+        ["nails"] = 30,
+        ["paving"] = 60,
+        ["iron_axe"] = 2,
+        ["steel_pickaxe"] = 2,
+        ["iron_hammer"] = 3,
+        ["iron_hoe"] = 2,
+        ["hand_cart"] = 4,
     };
 
     /// <summary>Whether the land is loaded. Building earlier would leave out a part of the town.</summary>

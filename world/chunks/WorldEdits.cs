@@ -13,7 +13,7 @@ namespace VoxelTown;
 /// </summary>
 public sealed class WorldEdits
 {
-    public static readonly WorldEdits None = new(ImmutableDictionary<Vector3I, ChunkEdits>.Empty);
+    public static readonly WorldEdits None = new([]);
 
     private static readonly int[] AroundZero = [-1, 0, 1];
     /// <summary>The chunk itself and the 26 that touch it.</summary>

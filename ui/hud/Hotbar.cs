@@ -56,8 +56,8 @@ public partial class Hotbar : Control
 
     private void OnInventorySelectedSlotChanged(int old, int @new)
     {
-        Debug.Assert(old >= 0 && old < Inventory.HotbarSize);
-        Debug.Assert(@new >= 0 && @new < Inventory.HotbarSize);
+        Debug.Assert(old is >= 0 and < Inventory.HotbarSize);
+        Debug.Assert(@new is >= 0 and < Inventory.HotbarSize);
         _slots[old].SetSelected(false);
         _slots[@new].SetSelected(true);
         ItemStack? selectedItem = _inventory?.GetSelected();

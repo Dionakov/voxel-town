@@ -12,7 +12,7 @@ public partial class Boulder : Node3D
 {
     /// <summary>Same layer as chunk.scn's StaticBody3D.</summary>
     public const int CollisionLayer = 1;
-    public static readonly Vector3 ModelOrigin = new Vector3(1.0f, 0.5f, 1.0f);
+    public static readonly Vector3 ModelOrigin = new(1.0f, 0.5f, 1.0f);
 
     public const double MinShakeMeters = 0.003;
     public const double MaxShakeMeters = 0.015;
@@ -38,7 +38,7 @@ public partial class Boulder : Node3D
         AddChild(_model);
 
         StaticBody3D body = new();
-        body.CollisionLayer = (uint)CollisionLayer;
+        body.CollisionLayer = CollisionLayer;
         body.CollisionMask = 0;
         CollisionShape3D shape = new();
         BoxShape3D boxShape = new();
@@ -51,7 +51,7 @@ public partial class Boulder : Node3D
 
     public void Shake(double progressRatio)
     {
-        Vector3 direction = new Vector3((float)GD.RandRange(-1.0, 1.0), (float)GD.RandRange(-1.0, 1.0), (float)GD.RandRange(-1.0, 1.0));
+        Vector3 direction = new((float)GD.RandRange(-1.0, 1.0), (float)GD.RandRange(-1.0, 1.0), (float)GD.RandRange(-1.0, 1.0));
         _model.Position = direction * (float)Mathf.Lerp(MinShakeMeters, MaxShakeMeters, progressRatio);
     }
 
@@ -62,10 +62,7 @@ public partial class Boulder : Node3D
 
     public void Pop()
     {
-        if (_pop != null)
-        {
-            _pop.Kill();
-        }
+        _pop?.Kill();
         _model.Scale = Vector3.One * (float)PopScale;
         _pop = CreateTween();
         _pop.TweenProperty(_model, "scale", Vector3.One, PopSeconds);

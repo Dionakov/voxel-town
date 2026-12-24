@@ -102,8 +102,8 @@ public partial class World : Node3D, IBlockSpace
         _presenter = new ChunkPresenter(_map);
         AddChild(_presenter);
         Performance.AddCustomMonitor("Loaded chunks", Callable.From(() => CountChunks().WithNode));
-        Performance.AddCustomMonitor("Jobs in flight", Callable.From(() => _queue.GetRunningCount()));
-        Performance.AddCustomMonitor("Pending jobs", Callable.From(() => _queue.GetPendingCount()));
+        Performance.AddCustomMonitor("Jobs in flight", Callable.From(_queue.GetRunningCount));
+        Performance.AddCustomMonitor("Pending jobs", Callable.From(_queue.GetPendingCount));
     }
 
     public override void _ExitTree()
@@ -266,7 +266,7 @@ public partial class World : Node3D, IBlockSpace
     private bool IsAreaReady()
     {
         int layer = Mathf.Clamp(_focusChunk.Y, 0, WorldHeight - 1);
-        Vector3I chunkPosition = new Vector3I(_focusChunk.X, layer, _focusChunk.Z);
+        Vector3I chunkPosition = new(_focusChunk.X, layer, _focusChunk.Z);
         if (!_map.IsReady(chunkPosition))
             return false;
         return layer == 0 || _map.IsReady(chunkPosition + Vector3I.Down);

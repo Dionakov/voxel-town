@@ -21,7 +21,7 @@ public partial class ChunkMesherSnapshotTest
     public void MeshesMatchTheBaseline()
     {
         Dictionary<string, ChunkData> cases = BuildCases();
-        Godot.Collections.Dictionary hashes = new();
+        Godot.Collections.Dictionary hashes = [];
         foreach (string caseName in cases.Keys)
         {
             hashes[caseName] = HashSurfaces(Mesh(cases[caseName], CasePosition(caseName)));

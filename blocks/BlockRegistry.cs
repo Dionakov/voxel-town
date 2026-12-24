@@ -140,7 +140,7 @@ public static class BlockRegistry
 
     private static Color ComputeAvgColor(BlockType block)
     {
-        Vector2I size = new Vector2I(Tiles.GetWidth(), Tiles.GetHeight());
+        Vector2I size = new(Tiles.GetWidth(), Tiles.GetHeight());
         Color avgColor = Colors.Black;
         for (int face = 0; face < Enum.GetValues<BlockFace>().Length; face++)
         {

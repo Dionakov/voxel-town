@@ -12,7 +12,7 @@ namespace VoxelTown;
 public partial class BiomeAir : Node3D
 {
     public const double CheckSeconds = 0.5;
-    public static readonly Vector3 Area = new Vector3(16, 8, 16);
+    public static readonly Vector3 Area = new(16, 8, 16);
     /// <summary>
     /// The collider only moves after the player has moved this far, because each move renders it again. In blocks.
     /// </summary>
@@ -95,7 +95,7 @@ public partial class BiomeAir : Node3D
         if (block.Y < World.TerrainGenerator.GetSurfaceHeight(block.X, block.Z) - MaxDepth)
             return null;
         AirEffect? effect = World.GetBiome(block).AirEffect;
-        bool isNight = TimeOfDay.DayProgress < NightEnd || TimeOfDay.DayProgress > NightStart;
+        bool isNight = TimeOfDay.DayProgress is < NightEnd or > NightStart;
         return effect != null && effect.IsNightOnly && !isNight ? null : effect;
     }
 

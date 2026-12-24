@@ -106,10 +106,7 @@ public partial class MapScreen : GameScreen
     private Godot.Environment? MakeClearAir()
     {
         Godot.Environment? air = (Godot.Environment?)_camera.GetWorld3D().Environment?.Duplicate();
-        if (air != null)
-        {
-            air.FogEnabled = false;
-        }
+        air?.FogEnabled = false;
         return air;
     }
 

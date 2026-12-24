@@ -137,7 +137,7 @@ public class TerrainShape
         SeededRandom rng = new((uint)GD.Hash(new Vector2I(noiseSeed, StartSalt)));
         for (int startIndex = 0; startIndex < Terrain.StartsTried; startIndex++)
         {
-            Vector3 shift = new Vector3(
+            Vector3 shift = new(
                 (float)Rounding.Round((double)rng.NextFloat((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
                 (float)Rounding.Round((double)rng.NextFloat((float)-Terrain.StartTryDistance, (float)Terrain.StartTryDistance)),
                 0.0f);

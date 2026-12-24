@@ -165,14 +165,8 @@ public partial class Villagers : Node3D
         Villager? watched = FindWatched(camera.GlobalPosition, -camera.GlobalBasis.Z);
         if (watched == _watched)
             return;
-        if (_watched != null)
-        {
-            _watched.IsWatched = false;
-        }
-        if (watched != null)
-        {
-            watched.IsWatched = true;
-        }
+        _watched?.IsWatched = false;
+        watched?.IsWatched = true;
         _watched = watched;
     }
 

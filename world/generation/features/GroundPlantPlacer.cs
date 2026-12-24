@@ -85,7 +85,7 @@ public class GroundPlantPlacer
             if (localY != Mathf.Clamp(localY, 0, ChunkData.ChunkSize))
                 continue;
             Vector2I column = ColumnGround.ToLocal(index);
-            Vector3I spot = new Vector3I(column.X, localY, column.Y);
+            Vector3I spot = new(column.X, localY, column.Y);
             BiomeDefinition biome = ground.Biomes[index];
             BlockId groundId = canvas.GetBlock(spot + Vector3I.Down);
             bool isSurface = groundId == biome.SurfaceBlock.Id;

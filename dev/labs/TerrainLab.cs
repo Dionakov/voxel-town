@@ -19,7 +19,7 @@ public partial class TerrainLab : Node2D
     {
         Vector2I size = (Vector2I)GetNode<TextureRect>("TextureRect").Size.Floor();
 
-        TerrainGenerator terrainGenerator = new TerrainGenerator(TerrainSeed, WorldContent.Load());
+        TerrainGenerator terrainGenerator = new(TerrainSeed, WorldContent.Load());
         Image terrainImage = Image.CreateEmpty((int)GetNode<TextureRect>("TextureRect").Size.X, (int)GetNode<TextureRect>("TextureRect").Size.Y, false, Image.Format.Rgba8);
 
         for (int x = 0; x < size.X; x++)

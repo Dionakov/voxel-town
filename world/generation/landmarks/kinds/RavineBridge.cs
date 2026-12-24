@@ -49,7 +49,7 @@ public partial class RavineBridge : Landmark
         Crossing? crossing = FindCrossingOrNull(new Vector2I(plan.Origin.X, plan.Origin.Z), shape);
         if (crossing == null)
             return;
-        Vector2I across = new Vector2I(crossing.Axis.Y, crossing.Axis.X);
+        Vector2I across = new(crossing.Axis.Y, crossing.Axis.X);
         int length = crossing.ToStart + crossing.ToEnd;
         for (int along = -crossing.ToStart; along < crossing.ToEnd + 1; along++)
         {
@@ -59,7 +59,7 @@ public partial class RavineBridge : Landmark
             for (int side = -2; side < 3; side++)
             {
                 Vector2I column = crossing.Axis * along + across * side;
-                Vector3I deck = new Vector3I(column.X, deckY, column.Y);
+                Vector3I deck = new(column.X, deckY, column.Y);
                 if (Mathf.Abs(side) < 2)
                 {
                     plan.PutBox(deck + Vector3I.Up, deck + Vector3I.Up * 3, BlockId.Air);

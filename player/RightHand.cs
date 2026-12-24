@@ -12,7 +12,7 @@ public partial class RightHand : MeshInstance3D
     [Export]
     public BlockInteractor BlockInteractor { get; set; } = null!;
 
-    public static readonly Vector3 SwingOffset = new Vector3(-0.1f, 0.0f, -0.1f);
+    public static readonly Vector3 SwingOffset = new(-0.1f, 0.0f, -0.1f);
     public const double SwingRollDegrees = -10.0;
     public const double SwingHalfDuration = 0.125;
     public const double ReturnDuration = 0.08;

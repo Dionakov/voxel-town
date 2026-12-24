@@ -24,7 +24,7 @@ public partial class BoulderLab : Node3D
             }
             int column = (int)type.ResourceNode.Purity;
             int row = kinds.IndexOf(type.ResourceNode.Kind);
-            Vector3I localAnchor = new Vector3I((column - 1) * Spacing - 1, -1, -row * Spacing);
+            Vector3I localAnchor = new((column - 1) * Spacing - 1, -1, -row * Spacing);
             AddChild(new Boulder(new Vector3I(type.Id.Value, 0, 0), localAnchor, type));
         }
         AddChild(Ground());

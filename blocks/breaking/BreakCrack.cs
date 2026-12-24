@@ -150,10 +150,10 @@ public partial class BreakCrack : MeshInstance3D
                     localPos[axis] = (float)GD.RandRange(-0.5, 0.5);
                 }
             }
-            Transform3D xform = new Transform3D(new Basis(), GlobalPosition + localPos);
+            Transform3D xform = new(new Basis(), GlobalPosition + localPos);
             Vector3 velocity = normal * (float)GD.RandRange(ParticleSpeedMin, ParticleSpeedMax);
             _particles.EmitParticle(xform, velocity, color, Colors.White,
-                (uint)((int)GpuParticles3D.EmitFlags.Position | (int)GpuParticles3D.EmitFlags.Velocity | (int)GpuParticles3D.EmitFlags.Color));
+                (int)GpuParticles3D.EmitFlags.Position | (int)GpuParticles3D.EmitFlags.Velocity | (int)GpuParticles3D.EmitFlags.Color);
         }
     }
 }

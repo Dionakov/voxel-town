@@ -24,9 +24,8 @@ public class SpriteMesher
     /// <summary>3D materials ignore an AtlasTexture's region, and its get_image() fails on compressed atlases</summary>
     public static Image GetTextureImage(Texture2D texture)
     {
-        if (texture is AtlasTexture)
+        if (texture is AtlasTexture atlasTexture)
         {
-            AtlasTexture atlasTexture = (AtlasTexture)texture;
             return GetTextureImage(atlasTexture.Atlas).GetRegion((Rect2I)atlasTexture.Region);
         }
         Image image = texture.GetImage();
@@ -62,7 +61,7 @@ public class SpriteMesher
 
         int width = _image.GetWidth();
         int height = _image.GetHeight();
-        Vector2 pixel = new Vector2((float)(1.0 / width), (float)(1.0 / height));
+        Vector2 pixel = new((float)(1.0 / width), (float)(1.0 / height));
         double z = pixel.X * Thickness / 2.0;
 
         // Front & Back faces are a single quad each taking advantage of transparency

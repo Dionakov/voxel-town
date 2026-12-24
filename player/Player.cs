@@ -92,7 +92,7 @@ public partial class Player : CharacterBody3D
     public bool OverlapsBlock(Vector3I blockPosition)
     {
         Vector3 size = ((BoxShape3D)GetNode<CollisionShape3D>("CollisionShape3D").Shape).Size;
-        Aabb body = new Aabb(GetNode<CollisionShape3D>("CollisionShape3D").GlobalPosition - size / 2.0f, size);
+        Aabb body = new(GetNode<CollisionShape3D>("CollisionShape3D").GlobalPosition - size / 2.0f, size);
         return body.Intersects(new Aabb((Vector3)blockPosition, Vector3.One));
     }
 

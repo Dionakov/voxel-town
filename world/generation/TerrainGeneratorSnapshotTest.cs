@@ -21,7 +21,7 @@ public partial class TerrainGeneratorSnapshotTest
     public void ChunksMatchTheBaseline()
     {
         TerrainGenerator generator = new(Seed, TestContent.World);
-        Godot.Collections.Dictionary hashes = new();
+        Godot.Collections.Dictionary hashes = [];
         foreach (Vector3I chunkPosition in BuildPositions())
         {
             hashes[GD.VarToStr(chunkPosition)] = HashChunk(generator.Generate(chunkPosition));

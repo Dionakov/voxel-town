@@ -24,7 +24,7 @@ public partial class RockArch : Landmark
         for (int section = 0; section < sections + 1; section++)
         {
             double along = section / (double)sections * Math.PI;
-            Vector3 middle = new Vector3((float)(direction.X * Mathf.Cos(along) * HalfSpan), (float)(Mathf.Sin(along) * Height - 1.0), (float)(direction.Y * Mathf.Cos(along) * HalfSpan));
+            Vector3 middle = new((float)(direction.X * Mathf.Cos(along) * HalfSpan), (float)(Mathf.Sin(along) * Height - 1.0), (float)(direction.Y * Mathf.Cos(along) * HalfSpan));
             // Thicker at the feet.
             double radius = Thickness * Mathf.Lerp(1.5, 0.85, Mathf.Sin(along)) + rng.NextFloat(-0.3f, 0.3f);
             DrawBall(plan, middle, radius, shape);

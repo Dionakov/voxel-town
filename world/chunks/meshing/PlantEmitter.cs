@@ -33,7 +33,7 @@ public class PlantEmitter(Vector3I chunkPosition) : SurfaceEmitter
         double phase = RandomUnit(random, 36);
 
         Vector3 baseCenter = (Vector3)local + new Vector3((float)(0.5 + offsetX), 0.0f, (float)(0.5 + offsetZ));
-        Vector3 up = new Vector3(0.0f, (float)height, 0.0f);
+        Vector3 up = new(0.0f, (float)height, 0.0f);
         for (int quad = 0; quad < 2; quad++)
         {
             double angle = Math.PI / 4.0 + twist + quad * Math.PI / 2.0;

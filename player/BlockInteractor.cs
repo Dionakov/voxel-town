@@ -215,10 +215,7 @@ public partial class BlockInteractor : Node
             StopShakingBoulder();
         }
         _shakenBoulder = boulder;
-        if (boulder != null)
-        {
-            boulder.Shake(progressRatio);
-        }
+        boulder?.Shake(progressRatio);
     }
 
     private void StopShakingBoulder()

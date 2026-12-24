@@ -136,7 +136,7 @@ public partial class PlaytestDriver : SceneTree
             }
             else if (input.ContainsKey("click"))
             {
-                Vector2 clickPosition = new Vector2((float)input["click"].AsGodotArray()[0], (float)input["click"].AsGodotArray()[1]);
+                Vector2 clickPosition = new((float)input["click"].AsGodotArray()[0], (float)input["click"].AsGodotArray()[1]);
                 _steps.Add(new TimedStep(atMs, () => SendClick(clickPosition, true)));
                 _steps.Add(new TimedStep(releaseMs, () => SendClick(clickPosition, false)));
             }

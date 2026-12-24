@@ -20,9 +20,9 @@ public partial class BrokenBridge : Landmark
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
-        Vector2I center = new Vector2I(plan.Origin.X, plan.Origin.Z);
+        Vector2I center = new(plan.Origin.X, plan.Origin.Z);
         Vector2I axis = FindAxis(center, shape);
-        Vector2I across = new Vector2I(axis.Y, axis.X);
+        Vector2I across = new(axis.Y, axis.X);
         int first = -GetBankDistance(center, -axis, shape);
         int last = GetBankDistance(center, axis, shape);
         int gapStart = rng.NextInt(first + 4, 0);
@@ -37,7 +37,7 @@ public partial class BrokenBridge : Landmark
                 if (fromGap < rng.NextInt(0, 1))
                     continue;
                 Vector2I column = axis * along + across * side;
-                Vector3I deck = new Vector3I(column.X, DeckHeight - 1 - plan.Origin.Y, column.Y);
+                Vector3I deck = new(column.X, DeckHeight - 1 - plan.Origin.Y, column.Y);
                 plan.Put(deck, RuinedHouse.PickBrick(rng));
                 if (isEdge && rng.NextFraction() < 0.75)
                 {

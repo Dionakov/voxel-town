@@ -1,6 +1,4 @@
-using System;
 using System.Threading.Tasks;
-using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -175,7 +173,7 @@ public partial class Main : Node3D
         World.BlockChanged += _towns.OnBlockChanged;
         _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _towns.CountFor);
         _towns.ForEach(town => town.Goals.IsRecipeUnlocked = _progression.IsUnlocked);
-        _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around), World);
+        _oldMap = new OldMap(World.TerrainGenerator.ListRuins, World);
     }
 
     /// <summary>

@@ -89,7 +89,7 @@ public partial class LandmarkPlacerTest
         List<string> names = TestContent.World.Biomes.All.Select(biome => biome.Name).ToList();
         foreach (Landmark landmark in TestContent.World.Landmarks)
         {
-            AssertThat(landmark.Biomes.Any(biomeName => names.Contains(biomeName)))
+            AssertThat(landmark.Biomes.Any(names.Contains))
                 .AppendFailureMessage(landmark.Name).IsTrue();
         }
     }
@@ -147,7 +147,7 @@ public partial class LandmarkPlacerTest
         LandmarkPlacer placer = new(42, shape, new(42, shape), TestContent.World.Landmarks);
         foreach (LandmarkPlan plan in FindLandmarks(42))
         {
-            Vector2I center = new Vector2I(plan.Origin.X, plan.Origin.Z);
+            Vector2I center = new(plan.Origin.X, plan.Origin.Z);
             AssertThat(placer.FindAt(center)).AppendFailureMessage(plan.Landmark.Name).IsNotNull();
             LandmarkPlan? outside = placer.FindAt(center + Vector2I.Right * (plan.Landmark.Reach + 1));
             AssertThat(outside != null && outside.Origin == plan.Origin).AppendFailureMessage(plan.Landmark.Name).IsFalse();
