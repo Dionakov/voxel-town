@@ -24,7 +24,8 @@ public class TownScreens
     public TownScreens(Screens screens, Town town, Towns towns, Inventory inventory, Func<Vector3> getPlayerPosition, Func<bool> isPlayerHere, ItemCatalog items)
     {
         _town = town;
-        _buildingScreen = new BuildingScreen(town.Buildings, town.Workshops);
+        _buildingScreen = new BuildingScreen(town);
+        _buildingScreen.TakeDownAsked += TakeDown;
         _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, inventory);
         _chestScreen = new ChestScreen(town.Chests, inventory);
         _villagerScreen = new VillagerScreen(town, towns);
@@ -79,6 +80,12 @@ public class TownScreens
             return false;
         }
         return true;
+    }
+
+    private void TakeDown(Building building)
+    {
+        _town.Sites.Add(_town.Demolition.Plan(building));
+        Said?.Invoke($"Builders will take the {building.Type.Name.ToLower()} down and bring its blocks to a chest. Press {KeyNames.Get("toggle_designs")} to cancel.");
     }
 
     /// <summary>A new group comes first. Later the question follows the trade.</summary>

@@ -1,14 +1,17 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Which rules a building meets, to fix the ones it doesn't, and who works there.</summary>
-public partial class BuildingScreen(BuildingInspector inspector, Workshops workshops) : PanelScreen(new Vector2(380.0f, 0.0f))
+/// <summary>Which rules a building meets, to fix the ones it doesn't, who works there, and what to do with it.</summary>
+public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f, 0.0f))
 {
     private Vector3I _position;
     private StringName _specialBlock = "";
+
+    public event Action<Building>? TakeDownAsked;
 
     /// <summary>Call it before opening.</summary>
     public void Choose(Vector3I position, StringName specialBlock)
@@ -19,7 +22,7 @@ public partial class BuildingScreen(BuildingInspector inspector, Workshops works
 
     protected override void Refresh()
     {
-        if (inspector.Inspect(_position, _specialBlock) is not BuildingReport report)
+        if (town.Buildings.Inspect(_position, _specialBlock) is not BuildingReport report)
         {
             Close();
             return;
@@ -34,8 +37,25 @@ public partial class BuildingScreen(BuildingInspector inspector, Workshops works
                 ? Widgets.Paragraph($"Ready to use. Press {KeyNames.Get("toggle_designs")} to save it as a design.")
                 : Widgets.Paragraph("Not in use until every box above is checked.", color: Widgets.Bad),
             .. ListComforts(report),
-            .. workshops.Describe(_position, _specialBlock).Select(line => Widgets.Paragraph(line)),
+            .. town.Workshops.Describe(_position, _specialBlock).Select(line => Widgets.Paragraph(line)),
+            .. ListActions(),
         ]);
+    }
+
+    private IEnumerable<Control> ListActions()
+    {
+        if (town.Sites.All.Any(site => site.Find(_position) != null))
+        {
+            yield return Widgets.Paragraph("Builders are taking it down.", color: Widgets.Muted);
+        }
+        else if (town.Buildings.FindAround(_position) is Building building)
+        {
+            yield return Widgets.Button("Take it down", () =>
+            {
+                Close();
+                TakeDownAsked?.Invoke(building);
+            });
+        }
     }
 
     private static IEnumerable<Control> ListComforts(BuildingReport report) => report.Comforts.Count == 0

@@ -43,7 +43,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
         {
             List<Vector3I> next = ListFree(worker, todo.ToClear).OrderByDescending(cell => cell.Y).ThenBy(DistanceToWorker).Take(CellsPerClearing).ToList();
             return next.Count > 0
-                ? new Errand($"Clearing the ground for {name}", next[0], Clear(worker, work, site, next), IsShared: true)
+                ? new Errand(site.IsDemolition ? $"Taking down the {name.ToLower()}" : $"Clearing the ground for {name}", next[0], Clear(worker, work, site, next), IsShared: true)
                 : ErrandChoice.None($"Waiting for the ground of {name}");
         }
 

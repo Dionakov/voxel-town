@@ -39,7 +39,7 @@ public class DesignScreens
         {
             if (!site.IsRoad || !town.Sites.All.Any(other => other.IsRoad))
             {
-                say($"{site.Design.Name} is built!");
+                say(site.IsDemolition ? $"The {site.Design.Name.ToLower()} is taken down." : $"{site.Design.Name} is built!");
             }
         }
 

@@ -20,6 +20,7 @@ public class Town
     public BuildingInspector Buildings { get; }
     public Machines Machines { get; }
     public ConstructionSites Sites { get; }
+    public Demolition Demolition { get; }
     public Chests Chests { get; }
     public StockGoals Goals { get; }
     public ProductionLog Production { get; } = new(TimeOfDay.DefaultDayLengthSeconds);
@@ -50,6 +51,7 @@ public class Town
         Buildings = new BuildingInspector(BuildingInspector.LoadTypes(), Fixtures, blocks);
         Machines = new Machines(Machines.LoadTypes(), Fixtures, blocks);
         Sites = new ConstructionSites(blocks, items);
+        Demolition = new Demolition(blocks, items);
         Chests = new Chests(Fixtures, items);
         Minecarts = new Minecarts(Fixtures, rails, items);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);

@@ -9,6 +9,11 @@ namespace VoxelTown;
 /// <param name="Origin">The lowest corner.</param>
 public sealed record ConstructionSite(Vector3I Origin, BuildingDesign Design)
 {
+    /// <summary>In place of the special block, when a building goes away.</summary>
+    public static readonly StringName DemolitionKey = "air";
+
+    public bool IsDemolition => Design.SpecialBlock == DemolitionKey;
+
     /// <summary>Part of a road: only paving, in any shape.</summary>
     public bool IsRoad => Design.SpecialBlock == RoadPlanner.PavingKey;
 
