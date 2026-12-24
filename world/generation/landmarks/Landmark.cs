@@ -16,7 +16,7 @@ public abstract partial class Landmark : Resource
     /// <summary>Names of the biomes it can stand in.</summary>
     [Export]
     public string[] Biomes { get; set; } = [];
-    /// <summary>Old roads join those.</summary>
+    /// <summary>Old roads join those, and there is an old chest.</summary>
     [Export]
     public bool IsBuiltByPeople { get; set; }
     /// <summary>How often it's picked, compared with the others that fit the biome.</summary>

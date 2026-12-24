@@ -45,6 +45,18 @@ public partial class LandmarkPlacerTest
     }
 
     [TestCase]
+    public void PeopleLeftAChestWhereverTheyBuilt()
+    {
+        BlockId chest = BlockRegistry.GetByKey(OldChests.BlockKey).Id;
+        foreach (LandmarkPlan plan in Seeds.SelectMany(FindLandmarks))
+        {
+            List<Vector3I> chests = plan.Blocks.Where(entry => entry.Value == chest).Select(entry => entry.Key).ToList();
+            AssertThat(chests.Count).AppendFailureMessage($"{plan.Landmark.Name} at {plan.Origin}").IsEqual(plan.Landmark.IsBuiltByPeople ? 1 : 0);
+            AssertThat(chests.All(cell => !plan.Blocks.TryGetValue(cell + Vector3I.Up, out BlockId above) || above == BlockId.Air)).AppendFailureMessage(plan.Landmark.Name).IsTrue();
+        }
+    }
+
+    [TestCase]
     public void EveryLandmarkCanBeFound()
     {
         Dictionary<string, bool> found = [];
