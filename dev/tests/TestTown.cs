@@ -19,6 +19,8 @@ public class TestTown
 
     public TestTown()
     {
+        // The town takes its random seeds from Godot. With a fixed seed, a test does the same thing every time.
+        GD.Seed(1);
         Blocks.FillNaturally(new Vector3I(-25, -1, -25), new Vector3I(25, 0, 25), "grass");
         WalkGrid grid = WalkGrid.Over(Blocks);
         VillagerSkins skins = VillagerSkins.Load();
