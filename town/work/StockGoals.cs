@@ -52,6 +52,9 @@ public class StockGoals
     /// <summary>0 without one.</summary>
     public int GetGoal(ItemDefinition item) => ListTasksFor(item).Select(GetGoal).DefaultIfEmpty(0).Max();
 
+    /// <summary>Villagers could gather or make it, but only when the player asks for it.</summary>
+    public bool HasEmptyGoal(ItemDefinition item) => ListTasksFor(item).Any() && GetGoal(item) == 0;
+
     /// <summary>It stays there, however large the town gets.</summary>
     public void SetGoal(WorkTask task, int goal) => _chosen[task.Id] = Math.Max(goal, 0);
 
