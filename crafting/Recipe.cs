@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What turns some items into others, for the player and for villagers.</summary>
+/// <summary>Turns some items into others. The player and the villagers use the same recipes.</summary>
 [Tool]
 [GlobalClass]
 public partial class Recipe : Resource
@@ -13,17 +13,20 @@ public partial class Recipe : Resource
     public int OutputCount { get; set; } = 1;
     [Export]
     public Ingredient[] Ingredients { get; set; } = [];
-    /// <summary>The key of the block to work at, or empty when hands are enough.</summary>
+    /// <summary>The key of the block to craft at. Empty for a recipe that needs no station.</summary>
     [Export]
     public StringName Station { get; set; } = "";
-    /// <summary>For a villager. The player crafts at once.</summary>
+    /// <summary>How long a villager works on it. The player crafts without delay.</summary>
     [Export]
     public double Seconds { get; set; } = 5.0;
-    /// <summary>Where it stands in the list, first to last.</summary>
+    /// <summary>The position in the list of recipes, lowest first.</summary>
     [Export]
     public int Order { get; set; }
 
-    /// <summary>The usual recipe, for a better one that the player only learns from old plans. Else null.</summary>
+    /// <summary>
+    /// Only for a better recipe, which the player learns from old plans: the usual recipe that it
+    /// improves. Null for a usual recipe.
+    /// </summary>
     [Export]
     public Recipe? Improves { get; set; }
 

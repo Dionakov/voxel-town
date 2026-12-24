@@ -3,21 +3,24 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Makes the game follow the settings.</summary>
+/// <summary>Applies the settings to the camera, the window and the world.</summary>
 public class SettingsApplier
 {
-    /// <summary>In chunks. The world reads it when it starts.</summary>
+    /// <summary>The view distance set in the scene, in chunks.</summary>
     public int SceneViewDistance { get; }
 
     private readonly World _world;
     private readonly FirstPersonCamera _camera;
     private readonly Window _window;
     private readonly Action _viewDistanceChanged;
-    /// <summary>What the scene and the project already do: only differences are applied, so a playtest can turn V-Sync off.</summary>
+    /// <summary>
+    /// The settings that the game has now. Only settings that differ from them are applied. A playtest can thus turn
+    /// V-Sync off without this class turning it on again.
+    /// </summary>
     private GameSettings _applied = new();
 
-    /// <summary>Before the world starts.</summary>
-    /// <param name="viewDistanceChanged">Not called for the settings the game starts with.</param>
+    /// <summary>Applies the settings for the first time. Create it before the world starts.</summary>
+    /// <param name="viewDistanceChanged">Called when the player changes the view distance, but not for the value that the game starts with.</param>
     public SettingsApplier(SettingsStore store, World world, FirstPersonCamera camera, Window window, Action viewDistanceChanged)
     {
         _world = world;

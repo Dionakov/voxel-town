@@ -5,20 +5,21 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// One search for the cheapest way between two cells, with the A* algorithm. It can stop at any time and go on
-/// later: a search without a way looks at thousands of cells, which is too slow for one tick.
+/// One search for the cheapest path between two cells, with the A* algorithm. The search can be spread over
+/// several ticks: if there is no path, it explores thousands of cells, which is too slow for one tick.
 /// </summary>
 public class PathSearch
 {
     /// <summary>
-    /// Between the cost of ordinary ground, which would never look for a road beside the way, and the cost of a
-    /// road, which would always give the cheapest way but look at many more cells.
+    /// The estimated cost of one block on the way to the goal. With the cost of ordinary ground (1), the search would
+    /// miss roads beside the direct way. With the lower cost of a road, it would always find the cheapest path, but
+    /// explore many more cells. This value is in between.
     /// </summary>
     private const float EstimateRatio = 0.8f;
 
     public Vector3I Start { get; }
     public bool IsOver { get; private set; }
-    /// <summary>The cells to walk through, without the start. Null while the search goes on, or if there's no way.</summary>
+    /// <summary>The cells to walk through, without the start. Null while the search goes on, and if there is no path.</summary>
     public IReadOnlyList<Vector3I>? Path { get; private set; }
 
     private readonly WalkGrid _grid;
@@ -29,7 +30,7 @@ public class PathSearch
     private readonly HashSet<Vector3I> _explored = [];
     private readonly PriorityQueue<Vector3I, float> _frontier = new();
 
-    /// <param name="maxExplored">In cells. Past it, there's no way.</param>
+    /// <param name="maxExplored">How many cells to explore before giving up.</param>
     public PathSearch(WalkGrid grid, Vector3I start, Vector3I goal, int maxExplored)
     {
         Start = start;
@@ -41,7 +42,7 @@ public class PathSearch
         IsOver = !grid.CanStand(goal);
     }
 
-    /// <summary>Returns how many cells it explored, up to maxCells.</summary>
+    /// <summary>Continues the search over at most maxCells cells. Returns how many were explored.</summary>
     public int Continue(int maxCells)
     {
         int exploredBefore = _explored.Count;
@@ -67,7 +68,7 @@ public class PathSearch
             IsOver = true;
             return;
         }
-        // A cell reached twice is in the queue twice.
+        // A cell that was reached from two sides is in the queue twice. Skip it the second time.
         if (!_explored.Add(cell))
             return;
         foreach (WalkStep step in _grid.ListSteps(cell))
@@ -81,7 +82,7 @@ public class PathSearch
         }
     }
 
-    /// <summary>The cost on flat ground without obstacles.</summary>
+    /// <summary>The cost of the direct way, as if the ground was flat and without obstacles.</summary>
     private static float EstimateCost(Vector3I from, Vector3I to)
     {
         Vector3I distance = (to - from).Abs();

@@ -47,12 +47,12 @@ public record MovementRules
             return Mathf.MoveToward(current, input.FlyAxis * FlightVerticalSpeed, GroundAcceleration * delta);
         if (!state.IsSwimming)
             return current - Gravity * delta;
-        // Against a bank, a swimmer jumps out of the water.
+        // A swimmer who pushes against a bank jumps out of the water.
         if (input.IsRising && state.IsOnWall)
             return GetJumpVelocity(SwimClimbHeight);
         return Mathf.MoveToward(current, input.IsRising ? SwimRiseSpeed : -SinkSpeed, 2.0 * Gravity * delta);
     }
 
-    /// <summary>The speed that gravity stops exactly at that height.</summary>
+    /// <summary>The upward speed needed to jump exactly that high.</summary>
     private double GetJumpVelocity(double height) => Mathf.Sqrt(2 * Gravity * height);
 }

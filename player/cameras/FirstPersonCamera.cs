@@ -9,7 +9,7 @@ public partial class FirstPersonCamera : Node3D
     public Node3D Target { get; set; } = null!;
     [Export]
     public double MouseSensitivity { get; set; } = 0.003; // radians turned per pixel of mouse movement
-    /// <summary>What the player prefers: 1 is ordinary.</summary>
+    /// <summary>A multiplier for MouseSensitivity, from the player's settings. 1 is the normal speed.</summary>
     public double MouseSpeed { get; set; } = 1.0;
     [Export]
     public double LowestAngleDegrees { get; set; } = -89.0;
@@ -35,7 +35,7 @@ public partial class FirstPersonCamera : Node3D
         GlobalPosition = Target.GlobalPosition;
     }
 
-    /// <summary>Running widens it as much as before.</summary>
+    /// <summary>Changes the normal field of view. Running still widens the view by the same amount.</summary>
     public void ChangeFov(double fov)
     {
         SprintFov += fov - Fov;

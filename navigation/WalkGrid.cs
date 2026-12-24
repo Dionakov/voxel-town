@@ -9,16 +9,19 @@ namespace VoxelTown;
 public readonly record struct WalkStep(Vector3I Cell, float Cost);
 
 /// <summary>
-/// Where someone two blocks tall can stand, and how they get from one cell to the next. A cell is the
-/// block that holds their feet.
+/// Knows where someone two blocks tall can stand, and how they can step from one cell to the next. A cell is the
+/// position of the block that contains their feet.
 /// </summary>
 public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater, Func<Vector3I, double> getGroundSpeed)
 {
-    /// <summary>In blocks. Going up, one block is the most a villager can jump.</summary>
+    /// <summary>The deepest step down, in blocks. A step up is one block at most.</summary>
     public const int MaxDrop = 3;
-    /// <summary>Water costs this many times more than ground: villagers swim only when the way around is long.</summary>
+    /// <summary>
+    /// How many times more a step in water costs than one on the ground. Villagers only
+    /// swim if the way around is long.
+    /// </summary>
     public const float WaterCost = 4.0f;
-    /// <summary>Added for each block up or down.</summary>
+    /// <summary>The extra cost of each block up or down.</summary>
     public const float HeightCost = 0.5f;
 
     private static readonly Vector3I[] Directions =
@@ -27,7 +30,9 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
         new(1, 0, 1), new(1, 0, -1), new(-1, 0, 1), new(-1, 0, -1),
     ];
 
-    /// <summary>Sees the changes of the blocks.</summary>
+    /// <summary>
+    /// Creates a grid over these blocks. It always reads the current blocks, so later changes are taken into account.
+    /// </summary>
     public static WalkGrid Over(IBlockSpace blocks) => new(
         cell => BlockRegistry.GetType(blocks.GetBlock(cell)).IsSolid,
         cell => blocks.GetBlock(cell) == BlockId.Water,
@@ -37,10 +42,10 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
 
     public bool IsWater(Vector3I cell) => isWater(cell);
 
-    /// <summary>How fast one walks there, depending on the ground: 1 is ordinary.</summary>
+    /// <summary>How fast one walks in that cell, depending on the ground. 1 is the normal speed.</summary>
     public double GetSpeedRatio(Vector3I cell) => getGroundSpeed(cell + Vector3I.Down);
 
-    /// <summary>On solid ground, or swimming at the surface of water.</summary>
+    /// <summary>Whether someone can be in that cell, either on solid ground or swimming at the surface of water.</summary>
     public bool CanStand(Vector3I cell)
     {
         Vector3I head = cell + Vector3I.Up;
@@ -49,7 +54,7 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
         return isWater(cell) ? !isWater(head) : isSolid(cell + Vector3I.Down);
     }
 
-    /// <summary>Where to stand to use a block. Null if it's walled in.</summary>
+    /// <summary>A cell beside the block where someone can stand to use it. Null if there is none.</summary>
     public Vector3I? FindCellBeside(Vector3I block) =>
         (from height in new[] { 0, -1, 1 } from direction in Directions select block + direction + height * Vector3I.Up)
             .Where(CanStand)
@@ -65,7 +70,10 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
         }
     }
 
-    /// <summary>Blocks may have changed since the path was found: ask again before each step.</summary>
+    /// <summary>
+    /// Whether one step from one cell to the other is possible. Ask again before each step of a path,
+    /// because the blocks may have changed.
+    /// </summary>
     public bool CanStep(Vector3I from, Vector3I to)
     {
         Vector3I direction = (to - from) with { Y = 0 };
@@ -83,7 +91,7 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
         return isSolid(ahead) ? FindStepUp(from, ahead) : FindDrop(ahead);
     }
 
-    /// <summary>A diagonal step passes over the corners of two other cells.</summary>
+    /// <summary>Whether nothing blocks the corners of a diagonal step, which passes over two other cells.</summary>
     private bool IsCornerFree(Vector3I from, Vector3I direction) =>
         CanStand(from + direction with { X = 0 }) && CanStand(from + direction with { Z = 0 });
 

@@ -5,10 +5,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Which stage the player is at. A goal that was met once stays met.</summary>
-/// <param name="stages">First to last.</param>
-/// <param name="count">How many of what a goal wants there are now. Never asked about deeds.</param>
-/// <param name="betterRecipes">The ones to find, in that order.</param>
+/// <summary>Tracks the stage of the game that the player has reached. A goal that was met once stays met.</summary>
+/// <param name="stages">All the stages, in order.</param>
+/// <param name="count">Returns how much of the goal's target the player has now. It is never called for deeds, which are reported with Report().</param>
+/// <param name="betterRecipes">The better recipes, in the order in which the player finds them.</param>
 public class Progression(IReadOnlyList<Stage> stages, IReadOnlyList<Recipe> betterRecipes, Func<Goal, int> count)
 {
     public const string FellTree = "fell_tree";
@@ -19,11 +19,11 @@ public class Progression(IReadOnlyList<Stage> stages, IReadOnlyList<Recipe> bett
 
     public event Action<Stage>? StageFinished;
 
-    /// <summary>Null after the last one.</summary>
+    /// <summary>Null when the player has finished the last stage.</summary>
     public Stage? CurrentStage => stages.ElementAtOrDefault(_stageIndex);
 
     public IReadOnlyList<Stage> FinishedStages => stages.Take(_stageIndex).ToList();
-    /// <summary>After the current one.</summary>
+    /// <summary>The stages after the current one.</summary>
     public IReadOnlyList<Stage> NextStages => stages.Skip(_stageIndex + 1).ToList();
 
     private int _stageIndex;
@@ -44,7 +44,7 @@ public class Progression(IReadOnlyList<Stage> stages, IReadOnlyList<Recipe> bett
         _learnedRecipes.UnionWith(state.LearnedRecipes);
     }
 
-    /// <summary>Of the current stage.</summary>
+    /// <summary>Whether a goal of the current stage is met.</summary>
     public bool IsMet(int goalIndex) => _metGoals.Contains(goalIndex);
 
     public int CountFor(Goal goal) => goal.Kind == GoalKind.Deed ? 0 : count(goal);
@@ -53,7 +53,10 @@ public class Progression(IReadOnlyList<Stage> stages, IReadOnlyList<Recipe> bett
         ? _learnedRecipes.Contains(recipe.Id) && IsUnlocked(usual)
         : !stages.Skip(_stageIndex).Any(stage => stage.UnlockedRecipes.Contains(recipe));
 
-    /// <summary>The next better recipe. It can be used once the usual one is unlocked. Null when the player knows all of them.</summary>
+    /// <summary>
+    /// Gives the player the next better recipe. They can use it once the usual recipe is unlocked too. Null
+    /// if they already know them all.
+    /// </summary>
     public Recipe? LearnBetterRecipe()
     {
         Recipe? next = betterRecipes.FirstOrDefault(recipe => !_learnedRecipes.Contains(recipe.Id));
@@ -66,10 +69,10 @@ public class Progression(IReadOnlyList<Stage> stages, IReadOnlyList<Recipe> bett
 
     public int CountLearnedRecipes() => _learnedRecipes.Count;
 
-    /// <summary>All there are to find.</summary>
+    /// <summary>How many better recipes exist in the game.</summary>
     public int CountBetterRecipes() => betterRecipes.Count;
 
-    /// <summary>The player did something that a goal may wait for.</summary>
+    /// <summary>Call it when the player does something that can be a goal.</summary>
     public void Report(string deed) => Check(goal => goal.Kind == GoalKind.Deed && goal.Target == deed);
 
     public void Tick(double delta)
@@ -98,7 +101,7 @@ public class Progression(IReadOnlyList<Stage> stages, IReadOnlyList<Recipe> bett
         }
     }
 
-    /// <summary>Without waiting for its goals.</summary>
+    /// <summary>Goes to the next stage, even if some goals aren't met.</summary>
     public void FinishStage()
     {
         if (CurrentStage is not Stage stage)

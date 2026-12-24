@@ -42,11 +42,14 @@ public static class BlockMesher
         return mesh;
     }
 
-    /// <summary>A lone post doesn't look like a fence: one that joins others is drawn as a piece of a row.</summary>
+    /// <summary>
+    /// The neighbor to draw the block with. A fence that stands alone is only a post, so it is drawn as
+    /// part of a row to be recognizable.
+    /// </summary>
     private static BlockId GetNeighborInHand(BlockType block, Vector3I side) =>
         block.JoinsWalls && side.X != 0 && side.Y == 0 ? block.Id : BlockId.Air;
 
-    /// <summary>Relative to the lowest corner of the block.</summary>
+    /// <summary>The triangles of the block, relative to its lowest corner.</summary>
     public static IEnumerable<ModelVertex> ListVertices(BlockType block, Func<Vector3I, BlockId> getNeighbor) =>
         block.Shape == BlockShape.Model
             ? BlockModel.ListVertices(block.Id, getNeighbor)

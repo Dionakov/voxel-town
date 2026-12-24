@@ -4,8 +4,8 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Digs once at a block, as the player would.</summary>
-/// <param name="collect">Takes the drops. Null to throw them away.</param>
+/// <summary>Digs at a block until it breaks or gives its drops once, with the same rules as for the player.</summary>
+/// <param name="collect">Receives the drops. Null to throw them away.</param>
 public class DigStep(Vector3I target, ToolStats tool, BlockDigger digger, IBlockSpace blocks, Action<Worker, IReadOnlyList<ItemStack>>? collect) : Step
 {
     public override Vector3I? Target => target;

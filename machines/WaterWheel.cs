@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A wheel that turns. It's only a picture, twice as large as its block.</summary>
+/// <summary>The model of a water wheel, which turns. It is twice as large as its block, and has no effect on the game.</summary>
 public partial class WaterWheel : Node3D
 {
     private const float Size = 2.0f;
@@ -16,7 +16,7 @@ public partial class WaterWheel : Node3D
         Position = position + BlockMesher.CenterOffset;
         Scale = Size * Vector3.One;
         Mesh mesh = BlockMesher.MeshBlock(type);
-        // The block has four spokes, and the wheel eight.
+        // The block's model has four spokes, and the wheel needs eight, so the mesh is added twice.
         _wheel.AddChild(new MeshInstance3D { Mesh = mesh });
         _wheel.AddChild(new MeshInstance3D { Mesh = mesh, RotationDegrees = new Vector3(0.0f, 0.0f, 45.0f) });
         AddChild(_wheel);
@@ -24,7 +24,7 @@ public partial class WaterWheel : Node3D
 
     public bool IsRunning { get; set; }
 
-    /// <param name="isAlongX">The wall behind it goes along x, not z.</param>
+    /// <param name="isAlongX">True if the wall behind the wheel runs along x, false if it runs along z.</param>
     public void Face(bool isAlongX) => Rotation = new Vector3(0.0f, isAlongX ? 0.0f : Mathf.Pi / 2.0f, 0.0f);
 
     public override void _Process(double delta)

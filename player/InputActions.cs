@@ -24,6 +24,6 @@ public static class InputActions
     public static readonly StringName HotbarNext = "hotbar_next";
     public static readonly StringName HotbarPrevious = "hotbar_previous";
     public static readonly StringName DebugSpeedUpTime = "debug_speed_up_time";
-    /// <summary>One per slot.</summary>
+    /// <summary>The actions of the hotbar keys, one for each slot.</summary>
     public static readonly StringName[] Hotbar = [.. Enumerable.Range(1, Inventory.HotbarSize).Select(slot => new StringName($"hotbar_{slot}"))];
 }

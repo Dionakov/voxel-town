@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Who works on what, so that two villagers don't fell the same tree.</summary>
+/// <summary>Remembers which blocks are being worked on, so that two villagers don't fell the same tree.</summary>
 public class Claims
 {
     private readonly HashSet<Vector3I> _taken = [];
@@ -15,7 +15,10 @@ public class Claims
 
     public void Release(Vector3I target) => _taken.Remove(target);
 
-    /// <summary>Takes several until the result is disposed: with "using" in the steps of an errand, until it ends in any way.</summary>
+    /// <summary>
+    /// Claims several blocks until the result is disposed. In the steps of an errand, declare it with "using": the
+    /// claims then end with the errand, even if it fails.
+    /// </summary>
     public Hold TakeAll(IReadOnlyCollection<Vector3I> targets)
     {
         _taken.UnionWith(targets);

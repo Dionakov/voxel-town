@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Holds the settings, tells when they change, and keeps them in a file.</summary>
+/// <summary>Holds the settings, tells when they change, and saves them in a file.</summary>
 public class SettingsStore
 {
     public const string DefaultPath = "user://settings.json";
@@ -20,7 +20,10 @@ public class SettingsStore
         Current = Read(path);
     }
 
-    /// <summary>Save() keeps it: a slider changes a setting many times.</summary>
+    /// <summary>
+    /// Changes the settings without writing the file. Call Save() at the end, because dragging a
+    /// slider changes a setting many times.
+    /// </summary>
     public void Change(GameSettings settings)
     {
         if (settings == Current)

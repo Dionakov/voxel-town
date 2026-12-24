@@ -137,7 +137,7 @@ public partial class VillagersTest
         return villagers;
     }
 
-    /// <param name="savedSkin">Replaces what the save says. Nil removes it, as in older saves.</param>
+    /// <param name="savedSkin">Replaces the skin in the saved data. Nil removes it, as in older saves.</param>
     private VillagerState LoadFirstVillager(Variant savedSkin)
     {
         Godot.Collections.Dictionary data = _villagers.GetState().Export();
@@ -153,7 +153,7 @@ public partial class VillagersTest
         return state;
     }
 
-    /// <summary>Through JSON, like the world's save.</summary>
+    /// <summary>Converts the data to JSON and back, like a real save, then loads villagers from it.</summary>
     private Villagers SaveAndLoad(Godot.Collections.Dictionary data)
     {
         Villagers loaded = CreateEmptyWorld();

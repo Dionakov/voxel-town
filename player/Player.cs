@@ -18,7 +18,7 @@ public partial class Player : CharacterBody3D
 
     [Export]
     public double JumpHeight { get; set; } = 1.25;
-    /// <summary>In blocks: what one walks onto without a jump.</summary>
+    /// <summary>The highest step that the player climbs without a jump, in blocks.</summary>
     [Export]
     public double StepHeight { get; set; } = 0.3;
     [Export]
@@ -39,7 +39,7 @@ public partial class Player : CharacterBody3D
     public double SwimSpeedRelative { get; set; } = 0.6;
     [Export]
     public double SwimRiseSpeed { get; set; } = 3.5;
-    /// <summary>Enough to get out over a bank 2 blocks above the feet.</summary>
+    /// <summary>How high the player can climb out of the water, in blocks: enough for a bank 2 blocks above the feet.</summary>
     [Export]
     public double SwimClimbHeight { get; set; } = 2.1;
     [Export]
@@ -86,7 +86,7 @@ public partial class Player : CharacterBody3D
         Hunger.Restore(state.Food);
     }
 
-    /// <summary>Not frozen by loading, and the mouse isn't freed by a menu.</summary>
+    /// <summary>Whether the player can move and act. They can't while the world loads or while a menu has the mouse.</summary>
     public bool CanAct() => Input.MouseMode == Input.MouseModeEnum.Captured && !IsFrozen;
 
     public bool OverlapsBlock(Vector3I blockPosition)
@@ -98,7 +98,7 @@ public partial class Player : CharacterBody3D
 
     public ItemDefinition? SelectedItem() => Inventory.GetSelected()?.Item;
 
-    /// <summary>Water reaches the hips.</summary>
+    /// <summary>Whether the water reaches the hips.</summary>
     public bool IsSwimming() => World.IsWater(WorldCoords.WorldToBlock(Position + Vector3.Up * 0.8f));
 
     private double GetGroundSpeedRatio() => BlockRegistry.GetType(World.GetBlock(WorldCoords.WorldToBlock(Position + 0.5f * Vector3.Down))).WalkSpeedRatio;
@@ -162,12 +162,12 @@ public partial class Player : CharacterBody3D
         }
     }
 
-    /// <summary>Walks onto what is a little higher, such as steps, without a jump.</summary>
+    /// <summary>Lifts the player onto a small step in front of them, such as stairs. Returns whether they were lifted.</summary>
     private bool TryClimbStep(double delta)
     {
         if (!IsOnFloor() || Velocity.Y > 0.0f)
             return false;
-        // One direction at a time: along the wall of a staircase, only one of them leads up.
+        // Try each axis alone: beside the wall of a staircase, only one of them leads up.
         Vector3 motion = Velocity * (float)delta;
         Vector3 up = (float)StepHeight * Vector3.Up;
         foreach (Vector3 direction in new[] { motion * Vector3.Right, motion * Vector3.Back })
@@ -198,7 +198,7 @@ public partial class Player : CharacterBody3D
         Velocity = IsFrozen ? velocity with { Y = 0.0f } : velocity;
     }
 
-    /// <summary>Horizontal, relative to where the camera looks.</summary>
+    /// <summary>The direction that the movement keys ask for, horizontal and relative to where the camera looks.</summary>
     private Vector3 GetMoveDirection()
     {
         Vector2 input = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);

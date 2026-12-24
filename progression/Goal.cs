@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One thing to do before the next stage.</summary>
+/// <summary>One goal of a stage. The player must meet all the goals to reach the next stage.</summary>
 [Tool]
 [GlobalClass]
 public partial class Goal : Resource
@@ -11,7 +11,10 @@ public partial class Goal : Resource
     public string Text { get; set; } = null!;
     [Export]
     public GoalKind Kind { get; set; }
-    /// <summary>A deed, the key of a block or the id of an item, depending on the kind.</summary>
+    /// <summary>
+    /// What the goal counts. Depending on the kind, it is the name of a deed, the key
+    /// of a block or the id of an item.
+    /// </summary>
     [Export]
     public StringName Target { get; set; } = "";
     [Export]
@@ -20,29 +23,29 @@ public partial class Goal : Resource
 
 public enum GoalKind
 {
-    /// <summary>Something the player does, reported with Progression.Report().</summary>
+    /// <summary>An action of the player, reported with Progression.Report().</summary>
     Deed,
-    /// <summary>Furniture, stations and chests that were put down.</summary>
+    /// <summary>A placed block, such as furniture, a station or a chest.</summary>
     Fixture,
-    /// <summary>Valid buildings, by their special block.</summary>
+    /// <summary>A valid building, given by the key of its special block.</summary>
     Building,
     Villagers,
     VillagersWithJob,
-    /// <summary>Items in the chests.</summary>
+    /// <summary>A number of items in the chests.</summary>
     Stock,
-    /// <summary>Items the villagers made in the last day.</summary>
+    /// <summary>A number of items that the villagers made during the last day.</summary>
     MadePerDay,
     VillagersWithTool,
     VillagersWithCart,
-    /// <summary>Like Building, with everything that makes them comfortable.</summary>
+    /// <summary>A building that is valid and has everything that makes it comfortable.</summary>
     ComfortableBuilding,
-    /// <summary>Crews with somebody to lead them.</summary>
+    /// <summary>Crews that have a foreman.</summary>
     Foremen,
-    /// <summary>That minecarts brought to another chest.</summary>
+    /// <summary>Items that minecarts brought to another chest.</summary>
     GoodsByMinecart,
     Towns,
-    /// <summary>In every town but the first one.</summary>
+    /// <summary>Villagers in all the towns except the first one.</summary>
     VillagersInNewTowns,
-    /// <summary>That arrived because a town ordered them.</summary>
+    /// <summary>Items that carriers delivered between towns.</summary>
     GoodsBetweenTowns,
 }

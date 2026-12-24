@@ -4,33 +4,36 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// A body that walks from cell to cell. It checks the blocks again before each step, so it finds another
-/// way when they change, and falls when the ground goes.
+/// A body that walks from cell to cell. It checks the blocks again before each step. If they have changed, it
+/// looks for another path, and it falls if the ground is gone.
 /// </summary>
 public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, Vector3I startCell)
 {
     private const float Tolerance = 0.001f;
     private const float HalfWidth = 0.3f;
 
-    /// <summary>Between the feet.</summary>
+    /// <summary>The point on the ground between the feet.</summary>
     public Vector3 Position { get; private set; } = GetCenter(startCell);
-    /// <summary>Horizontal and 1 long.</summary>
+    /// <summary>The direction in which it walks. Horizontal, with a length of 1.</summary>
     public Vector3 Facing { get; private set; } = Vector3.Back;
-    /// <summary>Null when there is nowhere to go.</summary>
+    /// <summary>Null when it isn't going anywhere.</summary>
     public Vector3I? Destination { get; private set; }
 
-    /// <summary>1 is the speed of its WalkerSpeeds.</summary>
+    /// <summary>Multiplies the speeds of WalkerSpeeds. 1 is the normal speed.</summary>
     public double SpeedRatio { get; set; } = 1.0;
 
     public Vector3I Cell => WorldCoords.WorldToBlock(Position + Vector3.Up * Tolerance);
-    /// <summary>A search is slow, so the owner of a crowd decides when each one happens: see FindPath().</summary>
+    /// <summary>
+    /// Whether FindPath() must be called before it can walk. The owner makes the call, because a search is slow and a
+    /// crowd must not do them all in one tick.
+    /// </summary>
     public bool NeedsPath => _path.Count == 0 && Destination != null && IsStanding;
     public bool IsStanding => grid.CanStand(Cell) && Position.Y - Cell.Y < Tolerance;
 
     private readonly Queue<Vector3I> _path = [];
-    /// <summary>Not over yet. Null when there's nothing to look for.</summary>
+    /// <summary>The path search that is still going on. Null if there is none.</summary>
     private PathSearch? _search;
-    /// <summary>The last cell of the path that was reached.</summary>
+    /// <summary>The cell where the current step started: the last cell of the path that was reached.</summary>
     private Vector3I _stepStart = startCell;
     private double _verticalSpeed;
 
@@ -49,7 +52,7 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
         Position = GetCenter(cell);
     }
 
-    /// <summary>Stays where it is, or lands first.</summary>
+    /// <summary>Forgets the destination. If it is in the air, it still falls to the ground.</summary>
     public void Stop()
     {
         Destination = null;
@@ -58,8 +61,8 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
     }
 
     /// <summary>
-    /// Call when NeedsPath, again and again if maxCells is small. Without a way there, the destination is
-    /// dropped. Returns how many cells were explored.
+    /// Continues the path search. Call it while NeedsPath is true: with a small maxCells, it takes several calls. If
+    /// there is no path, the destination is dropped. Returns how many cells were explored.
     /// </summary>
     public int FindPath(int maxCells = int.MaxValue)
     {
@@ -86,7 +89,7 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
             Destination = null;
             return;
         }
-        // Back to the center of the cell first: the steps are only checked from center to center.
+        // Go to the center of the current cell first, because CanStep() only checks steps from center to center.
         _stepStart = Cell;
         _path.Enqueue(Cell);
         foreach (Vector3I cell in path)
@@ -158,7 +161,8 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
         bool isUnderWater = grid.IsWater(cell) && grid.IsWater(cell + Vector3I.Up);
         double speedBefore = _verticalSpeed;
         _verticalSpeed = isUnderWater ? speeds.Rise : Mathf.Max(_verticalSpeed - speeds.Gravity * delta, -speeds.MaxFall);
-        // The average speed gives the right height of a jump for any delta, also when time goes faster.
+        // Use the average of the old and the new speed. The jump then has the right height for any delta,
+        // even when the game runs faster.
         float height = Position.Y + (float)((isUnderWater ? _verticalSpeed : (speedBefore + _verticalSpeed) / 2.0) * delta);
         bool isHeldUp = grid.IsWater(cell) || grid.IsSolid(cell + Vector3I.Down);
         if (isHeldUp && height <= cell.Y)

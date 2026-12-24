@@ -3,7 +3,9 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A person: someone who works or strolls, and the look that shows it.</summary>
+/// <summary>
+/// A villager in the world. It connects the worker, who decides what to do, with the body that the player sees.
+/// </summary>
 [GlobalClass]
 public partial class Villager : Node3D
 {
@@ -36,26 +38,29 @@ public partial class Villager : Node3D
 
     public Worker Worker { get; private set; } = null!;
     public Person Person { get; private set; } = null!;
-    /// <summary>Null for somebody without a home.</summary>
+    /// <summary>The position of their bed. Null for a villager without a home.</summary>
     public Vector3I? Bed { get; set; }
     public Vector3I Cell => _walker.Cell;
     public Vector3I? Destination => _walker.Destination;
     public bool NeedsPath => _walker.NeedsPath;
 
-    /// <summary>Has nothing to do and nowhere to go.</summary>
+    /// <summary>Whether the villager has nothing to do and nowhere to go.</summary>
     public bool IsFree => !Worker.IsBusy && Destination == null;
-    /// <summary>Who they talk with. Null for nobody.</summary>
+    /// <summary>The villager they are talking with. Null if they aren't talking.</summary>
     public Villager? Companion { get; private set; }
     public bool IsSpeaking { get; private set; }
 
-    /// <summary>The player looks at them: their tag says what they do. The others only show their name, or a crowd would be unreadable.</summary>
+    /// <summary>
+    /// Whether the player is looking at this villager. Their tag then shows what they do. The other tags only show a
+    /// name, because a crowd would be unreadable otherwise.
+    /// </summary>
     public bool IsWatched { get; set; }
-    /// <summary>Of the body.</summary>
+    /// <summary>The middle of the body.</summary>
     public Vector3 Middle => Position + BodySize.Y / 2.0f * Vector3.Up;
 
     public VillagerState GetState() => new(_walker.Cell, _stroll.Center, _walker.Destination, Person: Person, Bed: Bed, Worker: Worker.GetState());
 
-    /// <summary>The villager strolls around that place afterwards.</summary>
+    /// <summary>Makes the villager drop their work and walk to that cell. They stroll around it afterwards.</summary>
     public void SendTo(Vector3I cell)
     {
         Worker.Stop();
@@ -63,8 +68,8 @@ public partial class Villager : Node3D
         _stroll.Center = cell;
     }
 
-    /// <summary>They stay where they are and look at each other.</summary>
-    /// <param name="isSpeaking">Otherwise they listen.</param>
+    /// <summary>Makes the villager stand still, look at the companion, and speak or listen.</summary>
+    /// <param name="isSpeaking">True to speak, false to listen.</param>
     public void TalkWith(Villager companion, bool isSpeaking)
     {
         Companion = companion;
@@ -100,8 +105,8 @@ public partial class Villager : Node3D
         ShowTag();
     }
 
-    /// <summary>Instead of Tick() while they are away.</summary>
-    /// <param name="roadPosition">Null when nobody can see them.</param>
+    /// <summary>Moves the villager along a road while they are away. Call it instead of Tick().</summary>
+    /// <param name="roadPosition">Null while the villager is away from the roads, which hides them.</param>
     public void Travel(Vector3? roadPosition, double delta)
     {
         bool appears = !Visible;
@@ -122,7 +127,7 @@ public partial class Villager : Node3D
         ShowTag();
     }
 
-    /// <summary>What they carry. The first kind, when there are several.</summary>
+    /// <summary>The item shown in the villager's arms or cart. If they carry several kinds, it is the first one.</summary>
     private ItemDefinition? Goods => Worker.Load.Counts.Keys.FirstOrDefault();
 
     private void ShowTag() => _tag.Update(Person.Name, IsWatched ? Worker.Status : null, Goods?.Icon);
@@ -146,12 +151,16 @@ public partial class Villager : Node3D
 
     public bool OverlapsBlock(Vector3I blockPosition) => Body.Intersects(new Aabb(blockPosition, Vector3.One));
 
-    /// <summary>A little wider than the body: the arms count.</summary>
+    /// <summary>
+    /// Whether the line between the two points crosses the villager. The box used is a little wider than
+    /// the body, to include the arms.
+    /// </summary>
     public bool IsBetween(Vector3 start, Vector3 end) => Body.Grow(ArmWidth).IntersectsSegment(start, end);
 
     private void ShowMove(Vector3 move, double delta)
     {
-        // Jumping up a step counts: the villager doesn't move forward for a moment.
+        // The move can be vertical only: a villager who jumps up a step doesn't move forward for a moment.
+        // Keep the walking animation then.
         if (!move.IsZeroApprox())
         {
             Look.Walk(_walker.Facing, delta);
