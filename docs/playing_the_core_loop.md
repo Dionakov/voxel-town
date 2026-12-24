@@ -310,7 +310,8 @@ No stage goal or price was changed after these games.
 - A town can't be given up. Carriers between towns don't eat, sleep or meet hills and lakes on the way.
 - The light of a lamp goes through walls.
 - Minecarts drive through people and through each other, and only stop at the first chest on their way.
-- Furniture always faces the same way, also in a design that was turned.
+- Furniture turns by itself, and the player can't choose: a chair looks at the table beside it, a bed has its pillow at a wall,
+  and a cupboard or a chest has its back to a wall. The rest always looks the same way.
 - Villagers sit beside their bed to sleep, and those without a tool swing an empty hand to work.
 - When there's no way to a workshop, villagers give up and the town screen says
   "Can't get to the millstone".
