@@ -266,6 +266,24 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void SaysWhichIngredientIsMissing()
+    {
+        BuildWorkshop(new Vector3I(-12, 1, 6), "furnace");
+        _town.Blocks.Set(new Vector3I(-11, 1, 8), "anvil");
+        foreach (WorkTask task in _town.Town.Goals.Tasks.Where(task => task.Job == "Smith" && task.Id != "iron"))
+        {
+            _town.Town.Goals.SetGoal(task, 0);
+        }
+        _town.Give("coal", 10);
+        Worker smith = _town.AddWorker("Smith").Worker;
+        _town.TickFor(seconds: 1.0);
+        AssertThat(smith.Status).IsEqual("No iron ore in the chests");
+        _town.Give("iron_ore", 1);
+        _town.TickFor(seconds: 3.0);
+        AssertThat(smith.Status).IsEqual("Not enough iron ore in the chests");
+    }
+
+    [TestCase]
     public void GivesUpWhatCannotBeReached()
     {
         // The only leaves float above a pit.
