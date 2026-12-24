@@ -28,7 +28,7 @@ public class CrewsTest
     [TestCase]
     public void EveryTradeIsInOneCrew()
     {
-        string[] jobs = _town.Town.Goals.Jobs.Except([Jobs.None, Jobs.Any]).Order().ToArray();
+        string[] jobs = _town.Town.Goals.Jobs.Except([Jobs.None, Jobs.Any, Jobs.Merchant]).Order().ToArray();
         AssertThat(_crews.Types.SelectMany(crew => crew.Jobs).Order().ToArray()).ContainsExactly(jobs);
     }
 

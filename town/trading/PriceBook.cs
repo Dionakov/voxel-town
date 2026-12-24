@@ -40,6 +40,10 @@ public class PriceBook
         return Mathf.RoundToInt(total);
     }
 
+    /// <summary>How many can be sold before the price falls below that ratio.</summary>
+    public int CountDownTo(double lowestRatio, ItemDefinition item) =>
+        Math.Max(Mathf.RoundToInt((GetRatio(item) - lowestRatio) / item.PriceDrop), 0);
+
     /// <summary>Returns what they bring, in Toxels.</summary>
     public int Sell(ItemDefinition item, int count)
     {

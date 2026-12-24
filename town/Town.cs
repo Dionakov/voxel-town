@@ -11,6 +11,8 @@ public class Town
     /// <summary>How far a town with a flag goes around it, in blocks.</summary>
     public const int Radius = 128;
     public static readonly StringName FlagKey = "town_flag";
+    /// <summary>Of each stock goal: a town never gives away the rest.</summary>
+    private const double KeptShare = 0.5;
 
     public string Name { get; }
     /// <summary>The middle of its land. Null for the first town, which has all the land that no other town has.</summary>
@@ -27,6 +29,7 @@ public class Town
     public Workshops Workshops { get; }
     public Crews Crews { get; }
     public Trade Trade { get; }
+    public Sales Sales { get; }
     /// <summary>From other towns.</summary>
     public Orders Orders { get; }
     public Recruiter Recruiter { get; }
@@ -55,12 +58,13 @@ public class Town
         Chests = new Chests(Fixtures, items);
         Minecarts = new Minecarts(Fixtures, rails, items);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items, () => villagers.Count);
-        _distantWork = new DistantWork(Production, Chests, Goals, items);
+        Trade = new Trade(new PriceBook(), peopleMaker, purse);
+        Sales = new Sales(Trade, Chests, CountSpare, Production, items);
+        _distantWork = new DistantWork(Production, Chests, Goals, purse, items);
         Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
         Crews = new Crews(Crews.LoadTypes(), villagers, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));
-        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Crews, Production, items, new SeededRandom(GD.Randi()));
-        Trade = new Trade(new PriceBook(), peopleMaker, purse);
+        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Crews, Sales, Production, items, new SeededRandom(GD.Randi()));
         Orders = new Orders(items);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
         Sites.Finished += site =>
@@ -88,7 +92,7 @@ public class Town
         Villagers.Add(person with { Cell = cell, StrollCenter = cell, Destination = null, Bed = bed, Worker = worker with { Job = job, CrewId = null } });
     }
 
-    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState(), Orders.GetState());
+    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState(), Orders.GetState(), Sales.GetState());
 
     /// <summary>Call once, after the villagers are back.</summary>
     /// <param name="state">Null for a new town.</param>
@@ -126,6 +130,10 @@ public class Town
         {
             Orders.Restore(state.Orders);
         }
+        if (state?.Sales != null)
+        {
+            Sales.Restore(state.Sales);
+        }
         Trade.FillForHire(Villagers.All.Select(villager => villager.Person.Name));
     }
 
@@ -134,6 +142,13 @@ public class Town
     {
         Buildings.OnBlockChanged(position);
         Sites.OnBlockChanged(position);
+    }
+
+    /// <summary>What the town can do without.</summary>
+    public int CountSpare(ItemDefinition item)
+    {
+        int kept = Math.Max((int)(Goals.GetGoal(item) * KeptShare), Orders.Get(item));
+        return Math.Max(Chests.CountOf(item) - kept, 0);
     }
 
     /// <summary>How many of what a goal wants there are.</summary>

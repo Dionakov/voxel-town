@@ -18,7 +18,7 @@ public class DistantWorkTest
     public void BeforeTest()
     {
         _town = new TestTown();
-        _work = new DistantWork(_town.Town.Production, _town.Town.Chests, _town.Town.Goals, TestContent.Items);
+        _work = new DistantWork(_town.Town.Production, _town.Town.Chests, _town.Town.Goals, _town.Towns.Purse, TestContent.Items);
     }
 
     [AfterTest]
@@ -37,6 +37,15 @@ public class DistantWorkTest
         IReadOnlyDictionary<ItemDefinition, int> changes = _work.TakeChanges();
         AssertThat(changes[TestContent.Items.Get("bread")]).IsEqual(10);
         AssertThat(changes[TestContent.Items.Get("wheat")]).IsEqual(-6);
+        AssertThat(_work.TakeChanges().Count).IsEqual(0);
+    }
+
+    [TestCase]
+    public void MerchantsEarnAsInTheLastDay()
+    {
+        _town.Town.Production.AddMade(Purse.CurrencyId, 240);
+        _work.Tick(SecondsPerDay / 2.0 + 1.0);
+        AssertThat(_town.Towns.Purse.Toxels).IsEqual(120);
         AssertThat(_work.TakeChanges().Count).IsEqual(0);
     }
 

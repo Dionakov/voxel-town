@@ -11,8 +11,6 @@ namespace VoxelTown;
 /// </summary>
 public class Shipments(Towns towns, TradeRoutes routes)
 {
-    /// <summary>Of its own stock goal: a town never sends the rest.</summary>
-    private const double KeptShare = 0.5;
     private const double SecondsBetweenChecks = 5.0;
     private const double SecondsToLoad = 2.0;
     private const string TradeCounterKey = "trade_counter";
@@ -25,13 +23,6 @@ public class Shipments(Towns towns, TradeRoutes routes)
     public int DeliveredCount { get; private set; }
 
     public static Vector3I? FindTradeSpot(Town town) => town.Buildings.ListValid(TradeCounterKey).Cast<Vector3I?>().FirstOrDefault();
-
-    /// <summary>What a town can do without.</summary>
-    public static int CountSpare(Town town, ItemDefinition item)
-    {
-        int kept = Math.Max((int)(town.Goals.GetGoal(item) * KeptShare), town.Orders.Get(item));
-        return Math.Max(town.Chests.CountOf(item) - kept, 0);
-    }
 
     public int CountUnderway(Town to, ItemDefinition item) =>
         _trips.Where(trip => trip.End == to).Sum(trip => trip.Carrier.Load.CountOf(item));
@@ -75,7 +66,7 @@ public class Shipments(Towns towns, TradeRoutes routes)
         .FirstOrDefault().Town;
 
     private int CountToSend(Town from, Town to, ItemDefinition item) =>
-        Math.Clamp(to.Orders.Get(item) - to.Chests.CountOf(item) - CountUnderway(to, item), 0, CountSpare(from, item));
+        Math.Clamp(to.Orders.Get(item) - to.Chests.CountOf(item) - CountUnderway(to, item), 0, from.CountSpare(item));
 
     private void LoadOrders(Town from, Town to, Load load)
     {

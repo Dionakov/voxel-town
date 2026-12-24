@@ -21,7 +21,7 @@ public partial class TownScreen : PanelScreen
         _town = town;
         _isPlayerHere = isPlayerHere;
         Workforce workforce = new(town.Villagers);
-        WorkTab work = new(town.Goals, town.Production, workforce, items);
+        WorkTab work = new(town.Goals, town.Production, workforce, town.Sales, items);
         CrewsTab crews = new(town.Crews, workforce);
         PeopleTab people = new(town.Villagers, town.Goals, town.Crews, villager =>
         {

@@ -110,7 +110,7 @@ public class ShipmentsTest
         SendCarrier(5);
         AssertThat(Shipments.CountUnderway(_newTown, Bread)).IsEqual(5);
         AssertThat(_town.CountStock("bread")).IsLess(before);
-        AssertThat(Shipments.CountSpare(_town.Town, Bread)).IsEqual(0);
+        AssertThat(_town.Town.CountSpare(Bread)).IsEqual(0);
     }
 
     [TestCase]
@@ -192,7 +192,7 @@ public class ShipmentsTest
     private void GiveSpare(int count)
     {
         _town.Give("bread", _town.Town.Goals.GetGoal(Bread));
-        int spare = Shipments.CountSpare(_town.Town, Bread);
+        int spare = _town.Town.CountSpare(Bread);
         _town.Town.Chests.Take(Bread, spare);
         _town.Give("bread", count);
     }

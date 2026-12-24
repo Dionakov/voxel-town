@@ -6,7 +6,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Finds what each villager does next: put down what they carry, then their needs, then a tool and a cart, then their job.</summary>
-public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Machines machines, Chests chests, StockGoals goals, Claims claims, BuildWork building, Crews crews, ProductionLog production, ItemCatalog items, SeededRandom random)
+public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Machines machines, Chests chests, StockGoals goals, Claims claims, BuildWork building, Crews crews, Sales sales, ProductionLog production, ItemCatalog items, SeededRandom random)
 {
     /// <summary>From a chest, in blocks.</summary>
     public const int WorkDistance = 48;
@@ -91,6 +91,8 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
             return crews.FindRound(worker, this);
         if (worker.Job == Jobs.Carrier)
             return FindTrip(worker, this);
+        if (worker.Job == Jobs.Merchant)
+            return sales.FindErrand(worker, this);
         List<Vector3I> workplaces = ListWorkplaces(worker.Walker.Cell);
         if (workplaces.Count == 0)
             return ErrandChoice.None("Needs a chest to work");

@@ -3,8 +3,8 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Where a road can pass. A cell is where the feet of who walks there are.</summary>
-public class RoadGround(IBlockSpace blocks, WalkGrid grid)
+/// <summary>Where a road or rails can pass. A cell is where the feet of who walks there are.</summary>
+public class RoadGround(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
 {
     /// <summary>What bridges are made of. They lie in the water, at its surface.</summary>
     public static readonly StringName BridgeKey = "planks";
@@ -36,8 +36,10 @@ public class RoadGround(IBlockSpace blocks, WalkGrid grid)
         return from.Y == to.Y || !grid.IsSolid(lower + 2 * Vector3I.Up);
     }
 
+    /// <summary>A road replaces the ground, so it keeps away from what people built. Rails lie on top, on the floor of a house too.</summary>
     private bool CanCarryRoad(Vector3I ground) =>
-        GetType(ground).Ground != GroundKind.None || GetType(ground).Key == RoadKind.Paved.BlockKey || IsOnBridge(ground + Vector3I.Up);
+        (kind.Height == 0 && !GetType(ground).IsFixture)
+        || GetType(ground).Ground != GroundKind.None || GetType(ground).Key == RoadKind.Paved.BlockKey || IsOnBridge(ground + Vector3I.Up);
 
     /// <summary>Furniture, a field, or a tree to come. Roads and rails can cross.</summary>
     private bool IsInTheWay(Vector3I feet)

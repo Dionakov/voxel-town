@@ -29,7 +29,7 @@ public class StockGoals
     public IReadOnlyList<WorkTask> Tasks => _allTasks.Where(task => !task.IsOnlyForSites && task.IsUnlocked(IsRecipeUnlocked)).ToList();
     /// <summary>What the player can choose for a villager: the special jobs, then the trades in the order of their tasks.</summary>
     public IReadOnlyList<string> Jobs =>
-        [VoxelTown.Jobs.None, VoxelTown.Jobs.Any, VoxelTown.Jobs.Builder, .. ListCarriers(), .. Tasks.Select(task => task.Job).Distinct()];
+        [VoxelTown.Jobs.None, VoxelTown.Jobs.Any, VoxelTown.Jobs.Builder, VoxelTown.Jobs.Merchant, .. ListCarriers(), .. Tasks.Select(task => task.Job).Distinct()];
 
     private IEnumerable<string> ListCarriers() => HasNeighbours() ? [VoxelTown.Jobs.Carrier] : [];
 

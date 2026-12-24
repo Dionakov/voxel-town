@@ -7,9 +7,9 @@ namespace VoxelTown;
 
 /// <summary>
 /// Keeps a town going while the player is too far for its people to be there: every hour, the chests change
-/// as in an hour of the last day that people really worked.
+/// as in an hour of the last day that people really worked. Merchants earn what they earned then.
 /// </summary>
-public class DistantWork(ProductionLog production, Chests chests, StockGoals goals, ItemCatalog items)
+public class DistantWork(ProductionLog production, Chests chests, StockGoals goals, Purse purse, ItemCatalog items)
 {
     private readonly double _secondsPerHour = production.SecondsPerHour;
     /// <summary>What is less than one piece, for the next hour.</summary>
@@ -42,7 +42,11 @@ public class DistantWork(ProductionLog production, Chests chests, StockGoals goa
             double wanted = (double)(production.CountMade(itemId) - production.CountUsed(itemId)) / ProductionLog.HoursPerDay + _remainders.GetValueOrDefault(itemId);
             int count = (int)wanted;
             _remainders[itemId] = wanted - count;
-            if (count != 0 && items.Find(itemId) is ItemDefinition item)
+            if (itemId == Purse.CurrencyId)
+            {
+                purse.Earn(count);
+            }
+            else if (count != 0 && items.Find(itemId) is ItemDefinition item)
             {
                 int changed = count > 0 ? Store(item, count) : -chests.Take(item, -count);
                 _changes[item] = _changes.GetValueOrDefault(item) + changed;

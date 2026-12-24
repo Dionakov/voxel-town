@@ -18,29 +18,28 @@ public partial class JobCard : PanelContainer
     private readonly Button _remove;
     private readonly Button _add;
     private readonly Label _warning = Widgets.Text("Nobody does this", Widgets.SmallFontSize, Widgets.Bad);
+    private readonly Func<string> _describe;
+    private readonly Label _description = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     private readonly TimeUseBar _timeUse = new();
     private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Idle);
     private readonly List<GoodRow> _goods;
 
     public int GoodsCount => _goods.Count;
 
-    /// <param name="description">For a job that makes nothing by itself. Else empty.</param>
+    /// <param name="describe">For a job that makes nothing by itself. Else empty.</param>
     /// <param name="onStaffChanged">After somebody got or lost the job: the other cards depend on it.</param>
-    public JobCard(string job, string description, IReadOnlyList<WorkTask> tasks, StockGoals goals, ProductionLog production, Workforce workforce, ItemCatalog items, Action onStaffChanged)
+    public JobCard(string job, Func<string> describe, IReadOnlyList<WorkTask> tasks, StockGoals goals, ProductionLog production, Workforce workforce, Sales sales, ItemCatalog items, Action onStaffChanged)
     {
         _job = job;
         _goals = goals;
         _workforce = workforce;
+        _describe = describe;
         ThemeTypeVariation = "Card";
         _remove = Widgets.Button("-", () => Change(workforce.Remove));
         _add = Widgets.Button("+", () => Change(workforce.Add));
-        _goods = tasks.Select(task => new GoodRow(task, goals, production, items)).ToList();
+        _goods = tasks.Select(task => new GoodRow(task, goals, production, sales, items)).ToList();
         VBoxContainer rows = new VBoxContainer().Row(new HBoxContainer().Row(Widgets.Text(job).Expand(), _warning, _count, _remove, _add));
-        if (description != "")
-        {
-            rows.AddChild(Widgets.Paragraph(description, Widgets.SmallFontSize, Widgets.Muted));
-        }
-        AddChild(rows.Row(_timeUse, _advice).Row([.. _goods]));
+        AddChild(rows.Row(_description, _timeUse, _advice).Row([.. _goods]));
 
         void Change(Func<string, bool> addOrRemove)
         {
@@ -58,12 +57,15 @@ public partial class JobCard : PanelContainer
         _add.Disabled = _workforce.Count(Jobs.None) == 0;
         _warning.Visible = count == 0 && _workforce.Count(Jobs.Any) == 0 && _goods.Any(good => _goals.IsBelowGoal(good.Task));
         _count.Visible = !_warning.Visible;
+        _description.Text = _describe();
+        _description.Visible = _description.Text != "";
         TimeUse timeUse = _workforce.SumTimeUse(_job);
         _timeUse.Update(timeUse);
         _advice.Text = _timeUse.Visible ? GetAdvice(timeUse) : "";
         _advice.Visible = _advice.Text != "";
         foreach (GoodRow good in _goods)
         {
+            good.CanSell = _workforce.Count(Jobs.Merchant) > 0;
             good.Refresh();
         }
     }

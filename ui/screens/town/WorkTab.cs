@@ -15,12 +15,14 @@ public partial class WorkTab : VBoxContainer
     {
         [Jobs.Builder] = "Builds the designs you place",
         [Jobs.Carrier] = "Brings what other towns ordered. A cart helps a lot",
+        [Jobs.Merchant] = "Sells the goods you mark at the Trade Spot, as long as their price is good",
         [Jobs.Any] = "Does whatever the town needs most",
     };
 
     private readonly StockGoals _goals;
     private readonly ProductionLog _production;
     private readonly Workforce _workforce;
+    private readonly Sales _sales;
     private readonly ItemCatalog _items;
     private readonly Label _free = Widgets.Text();
     private readonly VBoxContainer[] _columns = Enumerable.Range(0, Columns).Select(_ => new VBoxContainer().Row().Expand()).ToArray();
@@ -28,12 +30,13 @@ public partial class WorkTab : VBoxContainer
     private IReadOnlyList<WorkTask> _shownTasks = [];
     private IReadOnlyList<string> _shownJobs = [];
 
-    public WorkTab(StockGoals goals, ProductionLog production, Workforce workforce, ItemCatalog items)
+    public WorkTab(StockGoals goals, ProductionLog production, Workforce workforce, Sales sales, ItemCatalog items)
     {
         Name = "Work";
         _goals = goals;
         _production = production;
         _workforce = workforce;
+        _sales = sales;
         _items = items;
         ScrollContainer scroll = Widgets.Scroll(new HBoxContainer().Row(_columns));
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -73,7 +76,15 @@ public partial class WorkTab : VBoxContainer
     private JobCard CreateCard(string job)
     {
         List<WorkTask> tasks = _shownTasks.Where(task => task.Job == job).ToList();
-        return new JobCard(job, SpecialJobs.GetValueOrDefault(job, ""), tasks, _goals, _production, _workforce, _items, Refresh);
+        return new JobCard(job, () => Describe(job), tasks, _goals, _production, _workforce, _sales, _items, Refresh);
+    }
+
+    private string Describe(string job)
+    {
+        string description = SpecialJobs.GetValueOrDefault(job, "");
+        return job == Jobs.Merchant && _sales.CountEarned() is > 0 and int earned
+            ? $"{description}. Earned in the last day: {Widgets.FormatToxels(earned)}"
+            : description;
     }
 
     /// <summary>Each card goes to the shortest column.</summary>
