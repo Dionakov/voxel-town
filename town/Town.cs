@@ -64,7 +64,10 @@ public class Town
         Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
         Crews = new Crews(Crews.LoadTypes(), villagers, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));
-        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Crews, Sales, Production, items, new SeededRandom(GD.Randi()));
+        TownWork work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Production, items, new SeededRandom(GD.Randi()));
+        work.AddSpecialJob(Jobs.Foreman, Crews.FindRound);
+        work.AddSpecialJob(Jobs.Merchant, Sales.FindErrand);
+        villagers.Work = work;
         Orders = new Orders(items);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
         Sites.Finished += site =>

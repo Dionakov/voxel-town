@@ -6,7 +6,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Finds what each villager does next: put down what they carry, then their needs, then a tool and a cart, then their job.</summary>
-public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Machines machines, Chests chests, StockGoals goals, Claims claims, BuildWork building, Crews crews, Sales sales, ProductionLog production, ItemCatalog items, SeededRandom random)
+public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Machines machines, Chests chests, StockGoals goals, Claims claims, BuildWork building, ProductionLog production, ItemCatalog items, SeededRandom random)
 {
     /// <summary>From a chest, in blocks.</summary>
     public const int WorkDistance = 48;
@@ -16,6 +16,8 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     private const double SecondsPerMeal = 2.0;
     private const double SleepSeconds = 45.0;
 
+    private readonly Dictionary<string, Func<Worker, TownWork, ErrandChoice>> _specialJobs = [];
+
     public IBlockSpace Blocks => blocks;
     public Chests Chests => chests;
     public Machines Machines => machines;
@@ -23,8 +25,8 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     public ItemCatalog Items => items;
     public SeededRandom Random => random;
 
-    /// <summary>What a carrier does, once there can be other towns.</summary>
-    public Func<Worker, TownWork, ErrandChoice> FindTrip { get; set; } = (_, _) => ErrandChoice.None("There is no other town");
+    /// <summary>A job from Jobs that isn't about stock goals.</summary>
+    public void AddSpecialJob(string job, Func<Worker, TownWork, ErrandChoice> findErrand) => _specialJobs[job] = findErrand;
 
     public bool IsUnlocked(Recipe recipe) => goals.IsRecipeUnlocked(recipe);
 
@@ -87,12 +89,8 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     {
         if (worker.Job == Jobs.None)
             return ErrandChoice.None("Waiting for a job");
-        if (worker.Job == Jobs.Foreman)
-            return crews.FindRound(worker, this);
-        if (worker.Job == Jobs.Carrier)
-            return FindTrip(worker, this);
-        if (worker.Job == Jobs.Merchant)
-            return sales.FindErrand(worker, this);
+        if (_specialJobs.TryGetValue(worker.Job, out Func<Worker, TownWork, ErrandChoice>? findErrand))
+            return findErrand(worker, this);
         List<Vector3I> workplaces = ListWorkplaces(worker.Walker.Cell);
         if (workplaces.Count == 0)
             return ErrandChoice.None("Needs a chest to work");
