@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="3_box"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"saw"
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("3_box")
+From = Vector3(1, 0, 2)
+To = Vector3(4, 9, 14)
+TextureLayer = 9
+
+[sub_resource type="Resource" id="Resource_box1"]
+script = ExtResource("3_box")
+From = Vector3(12, 0, 2)
+To = Vector3(15, 9, 14)
+TextureLayer = 9
+
+[sub_resource type="Resource" id="Resource_box2"]
+script = ExtResource("3_box")
+From = Vector3(0, 9, 1)
+To = Vector3(16, 12, 15)
+TextureLayer = 64
+
+[sub_resource type="Resource" id="Resource_box3"]
+script = ExtResource("3_box")
+From = Vector3(3, 12, 7)
+To = Vector3(13, 16, 9)
+TextureLayer = 86
+
+[resource]
+script = ExtResource("2_block")
+Name = "Saw bench"
+IsSolid = true
+Hardness = 2.0
+FaceTextureLayers = Dictionary[int, int]({
+0: 9,
+1: 9,
+2: 9,
+3: 9,
+4: 9,
+5: 9
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 3
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3")])
+ToolKind = 2
+IsFixture = true
+IsUsable = true
+UseText = "Craft"

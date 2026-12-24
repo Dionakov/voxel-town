@@ -6,7 +6,7 @@
 script = ExtResource("1_machine")
 Name = "Water wheel"
 Block = &"water_wheel"
-Stations = Array[StringName]([&"millstone"])
+Stations = Array[StringName]([&"millstone", &"saw"])
 Reach = 8.0
 SpeedRatio = 3.0
 NeedsWater = true

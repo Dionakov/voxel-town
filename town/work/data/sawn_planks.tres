@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CraftTask" format=3]
+
+[ext_resource type="Script" path="res://town/work/CraftTask.cs" id="1_task"]
+[ext_resource type="Script" path="res://crafting/Recipe.cs" id="2_recipe"]
+[ext_resource type="Resource" path="res://crafting/data/sawn_planks.tres" id="r_sawn_planks"]
+[ext_resource type="Resource" path="res://crafting/data/sawn_birch_planks.tres" id="r_sawn_birch_planks"]
+
+[resource]
+script = ExtResource("1_task")
+Station = &"saw"
+Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_sawn_planks"), ExtResource("r_sawn_birch_planks")])
+Name = "Sawn planks"
+Job = "Sawyer"
+OutputItemIds = Array[StringName]([&"planks"])
+DefaultGoal = 80
+Order = 41
