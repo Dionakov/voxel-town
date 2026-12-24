@@ -80,7 +80,7 @@ public partial class DebugUi : CanvasLayer
         }
     }
 
-    public override void _PhysicsProcess(double _delta)
+    public override void _PhysicsProcess(double delta)
     {
         if (Player != null)
         {
@@ -159,12 +159,12 @@ public partial class DebugUi : CanvasLayer
         }
     }
 
-    private void OnPlayerBiomeChanged(BiomeDefinition _old, BiomeDefinition @new)
+    private void OnPlayerBiomeChanged(BiomeDefinition old, BiomeDefinition @new)
     {
         _playerBiome = @new.Name;
     }
 
-    private void OnDayChanged(int _old, int @new)
+    private void OnDayChanged(int old, int @new)
     {
         _day = @new;
     }

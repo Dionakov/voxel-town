@@ -32,7 +32,7 @@ public partial class DaySky : Node
     private double _shownTime = double.NaN;
     private Color _shownTint;
 
-    public override void _Process(double _delta)
+    public override void _Process(double delta)
     {
         // In the editor, the gradients can change too.
         if (!Engine.IsEditorHint() && !HasVisibleChange())

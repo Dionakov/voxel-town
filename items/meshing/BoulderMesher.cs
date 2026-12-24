@@ -52,16 +52,16 @@ public static class BoulderMesher
         [NodePurity.Pure] = 7,
     };
 
-    private static readonly Dictionary<BlockId, ArrayMesh> _meshesById = [];
+    private static readonly Dictionary<BlockId, ArrayMesh> MeshesById = [];
 
     public static ArrayMesh MeshBoulder(BlockType block)
     {
-        if (!_meshesById.ContainsKey(block.Id))
+        if (!MeshesById.ContainsKey(block.Id))
         {
             Debug.Assert(block.ResourceNode != null, $"{block.Name} isn't a resource node");
-            _meshesById[block.Id] = Build(block.ResourceNode);
+            MeshesById[block.Id] = Build(block.ResourceNode);
         }
-        return _meshesById[block.Id];
+        return MeshesById[block.Id];
     }
 
     private static ArrayMesh Build(ResourceNodeType nodeType)
@@ -79,7 +79,7 @@ public static class BoulderMesher
             {
                 Vector3 point = rockTriangles[i + corner];
                 rock.SetNormal(normal);
-                rock.SetUV(PlanarUV(point, normal));
+                rock.SetUV(PlanarUv(point, normal));
                 rock.SetUV2(new Vector2(nodeType.RockLayer, (float)(Mathf.Clamp(point.Y / ContactShadowHeight, 0.0, 1.0) * MaxAoLevel)));
                 rock.AddVertex(point);
             }
@@ -250,7 +250,7 @@ public static class BoulderMesher
     /// In meters, 1 UV unit per meter: the same texel size as the blocks. Projected on the plane
     /// the face looks at most.
     /// </summary>
-    private static Vector2 PlanarUV(Vector3 point, Vector3 normal)
+    private static Vector2 PlanarUv(Vector3 point, Vector3 normal)
     {
         Vector3 axis = normal.Abs();
         if (axis.Y >= axis.X && axis.Y >= axis.Z)

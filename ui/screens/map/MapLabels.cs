@@ -35,7 +35,7 @@ public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPl
         _font = GetThemeDefaultFont();
     }
 
-    public override void _Process(double _delta)
+    public override void _Process(double delta)
     {
         if (IsVisibleInTree())
         {

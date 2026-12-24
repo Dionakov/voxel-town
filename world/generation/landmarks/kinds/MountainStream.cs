@@ -33,7 +33,7 @@ public partial class MountainStream : Landmark
         return false;
     }
 
-    public override void Draw(LandmarkPlan plan, SeededRandom _rng, TerrainShape shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         Vector2I spring = new(plan.Origin.X, plan.Origin.Z);
         List<Vector2I> path = FollowSlope(spring, shape);

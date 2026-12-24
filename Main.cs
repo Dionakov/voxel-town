@@ -261,7 +261,7 @@ public partial class Main : Node3D
     /// Lifts the player out if they start inside a solid block. This normally means that one of their changes to the
     /// world was lost, so it logs a warning.
     /// </summary>
-    private void OnFirstAreaReady(World _world)
+    private void OnFirstAreaReady(World world)
     {
         Vector3I feet = WorldCoords.WorldToBlock(Player.Position);
         if (!World.IsSolid(feet) && !World.IsSolid(feet + Vector3I.Up))
@@ -274,7 +274,7 @@ public partial class Main : Node3D
         Player.Respawn(new Vector3(Player.Position.X, feet.Y, Player.Position.Z));
     }
 
-    public override void _Process(double _delta)
+    public override void _Process(double delta)
     {
         Camera3D? camera = GetViewport().GetCamera3D();
         if (camera != null)
@@ -293,7 +293,7 @@ public partial class Main : Node3D
         }
     }
 
-    private void OnPlayerChunkPositionChanged(Vector3I _old, Vector3I @new)
+    private void OnPlayerChunkPositionChanged(Vector3I old, Vector3I @new)
     {
         if (@new.Y < RespawnBelowChunkY)
         {

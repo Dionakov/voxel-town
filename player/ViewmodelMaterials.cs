@@ -11,7 +11,7 @@ public static class ViewmodelMaterials
     /// </summary>
     public const double ZClipScale = 0.3;
 
-    private static readonly Dictionary<Material, Material> _copies = [];
+    private static readonly Dictionary<Material, Material> Copies = [];
     private static StandardMaterial3D? _default;
 
     /// <summary>The source material is shared with the world or the icons, so the held item gets its own copy.</summary>
@@ -26,13 +26,13 @@ public static class ViewmodelMaterials
             }
             return _default;
         }
-        if (!_copies.ContainsKey(source))
+        if (!Copies.ContainsKey(source))
         {
             Material copy = (Material)source.Duplicate();
             Configure(copy);
-            _copies[source] = copy;
+            Copies[source] = copy;
         }
-        return _copies[source];
+        return Copies[source];
     }
 
     private static void Configure(Material material)

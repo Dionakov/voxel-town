@@ -54,7 +54,7 @@ public partial class ProfilerListener : SceneTree
         GD.Print($"LISTENING {_server.GetLocalPort()}");
     }
 
-    public override bool _Process(double _delta)
+    public override bool _Process(double delta)
     {
         if (_connection == null)
         {

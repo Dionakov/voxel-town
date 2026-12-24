@@ -23,7 +23,7 @@ public partial class PlayerChunkOutline : MeshInstance3D
     /// <summary>
     /// Checks the player's chunk in every frame, because respawns and teleports don't raise ChunkPositionChanged.
     /// </summary>
-    public override void _Process(double _delta)
+    public override void _Process(double delta)
     {
         if (Visible && Player != null)
         {

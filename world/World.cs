@@ -250,7 +250,7 @@ public partial class World : Node3D, IBlockSpace
         }
     }
 
-    public override void _PhysicsProcess(double _delta)
+    public override void _PhysicsProcess(double delta)
     {
         if (IsLoading && IsAreaReady())
         {

@@ -80,7 +80,7 @@ public partial class PlaytestDriver : SceneTree
         CurrentScene = _scene;
     }
 
-    public override bool _Process(double _delta)
+    public override bool _Process(double delta)
     {
         if (_isDone)
             return false;

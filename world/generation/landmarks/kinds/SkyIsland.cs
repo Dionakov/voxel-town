@@ -20,7 +20,7 @@ public partial class SkyIsland : Landmark
     [Export]
     public double Radius { get; set; } = 9.0;
 
-    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape _shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         int surface = rng.NextInt(LowestBase, HighestBase);
         double lobeAngle = rng.NextFraction() * Math.Tau;

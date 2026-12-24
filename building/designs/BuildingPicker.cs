@@ -57,7 +57,7 @@ public partial class BuildingPicker(World world, Aim aim, BlockInteractor intera
         HintChanged?.Invoke(null);
     }
 
-    public override void _PhysicsProcess(double _delta)
+    public override void _PhysicsProcess(double delta)
     {
         if (_selection == null || !aim.CanAct())
             return;

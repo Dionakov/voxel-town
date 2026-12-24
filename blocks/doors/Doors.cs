@@ -33,7 +33,7 @@ public partial class Doors : Node3D
         _doors.Follow(towns.Fixtures);
     }
 
-    public override void _PhysicsProcess(double _delta)
+    public override void _PhysicsProcess(double delta)
     {
         List<Vector3> people = [_player.Position, .. _towns.All.SelectMany(town => town.Villagers.Positions)];
         foreach ((Vector3I position, Door door) in _doors.All)

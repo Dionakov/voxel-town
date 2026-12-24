@@ -103,7 +103,7 @@ public partial class Hotbar : Control
         slot.ShowStack(_inventory?.GetSlot(index));
     }
 
-    private void OnInventoryItemsAdded(int index, int _count)
+    private void OnInventoryItemsAdded(int index, int count)
     {
         Debug.Assert(index >= 0);
         if (index >= Inventory.HotbarSize)

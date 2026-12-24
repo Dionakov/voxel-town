@@ -288,7 +288,7 @@ public partial class Player : CharacterBody3D
         IsFrozen = true;
     }
 
-    private void OnWorldLoaded(World _loadedWorld)
+    private void OnWorldLoaded(World loadedWorld)
     {
         IsFrozen = false;
     }

@@ -29,7 +29,7 @@ public partial class RightHand : MeshInstance3D
         _restRotationDegrees = RotationDegrees;
     }
 
-    public override void _Process(double _delta)
+    public override void _Process(double delta)
     {
         if (BlockInteractor.IsBreaking)
         {
@@ -77,7 +77,7 @@ public partial class RightHand : MeshInstance3D
         }
     }
 
-    public void OnInventorySelectedSlotChanged(int _old, int _new) => ShowSelectedItem();
+    public void OnInventorySelectedSlotChanged(int old, int @new) => ShowSelectedItem();
 
     private void ShowSelectedItem()
     {

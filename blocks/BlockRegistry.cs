@@ -33,24 +33,24 @@ public static class BlockRegistry
 
     /// <summary>The block types, by id.</summary>
     public static readonly BlockType[] BlockTypes;
-    private static readonly Dictionary<StringName, BlockType> _typesByKey = [];
+    private static readonly Dictionary<StringName, BlockType> TypesByKey = [];
     /// <summary>
     /// The chunk code asks these questions for every block of every chunk. An array of plain values answers
     /// much faster than the BlockType resource.
     /// </summary>
-    private static readonly bool[] _isOpaqueById;
-    private static readonly bool[] _isChunkMeshedById;
-    private static readonly bool[] _isNodePartById;
-    private static readonly BlockShape[] _shapeById;
-    private static readonly int[][] _plantLayersById;
+    private static readonly bool[] IsOpaqueById;
+    private static readonly bool[] IsChunkMeshedById;
+    private static readonly bool[] IsNodePartById;
+    private static readonly BlockShape[] ShapeById;
+    private static readonly int[][] PlantLayersById;
     /// <summary>[block][part][quarter turns]</summary>
-    private static readonly ModelVertex[][][][] _modelsById;
+    private static readonly ModelVertex[][][][] ModelsById;
     /// <summary>[block][Slope.Index], empty for blocks that aren't slopes.</summary>
-    private static readonly ModelVertex[][][] _slopesById;
-    private static readonly Facing[] _facingById;
-    private static readonly bool[] _joinsWallsById;
+    private static readonly ModelVertex[][][] SlopesById;
+    private static readonly Facing[] FacingById;
+    private static readonly bool[] JoinsWallsById;
     /// <summary>Indexed by id * CubeFaces.Count + face.</summary>
-    private static readonly int[] _faceLayers;
+    private static readonly int[] FaceLayers;
 
     /// <summary>Added to the texture layers of glowing blocks. Same number in chunk.gdshader.</summary>
     public const int GlowFlag = 1024;
@@ -79,24 +79,24 @@ public static class BlockRegistry
                 nextId += 1;
             }
             BlockTypes[type.Id.Value] = type;
-            _typesByKey[type.Key] = type;
+            TypesByKey[type.Key] = type;
         }
         foreach (StringName key in FixedIds.Keys)
         {
-            Debug.Assert(_typesByKey.ContainsKey(key), $"Missing block file {DataDir}/{key}.tres");
+            Debug.Assert(TypesByKey.ContainsKey(key), $"Missing block file {DataDir}/{key}.tres");
         }
         EnrichBlocks();
 
-        _isOpaqueById = BlockTypes.Select(type => type.IsOpaque).ToArray();
-        _isChunkMeshedById = BlockTypes.Select(type => type.IsChunkMeshed).ToArray();
-        _isNodePartById = BlockTypes.Select(type => type.ResourceNode != null || type.Id == BlockId.NodeFiller).ToArray();
-        _shapeById = BlockTypes.Select(type => type.Shape).ToArray();
-        _plantLayersById = BlockTypes.Select(ListPlantLayers).ToArray();
-        _modelsById = BlockTypes.Select(ListParts).ToArray();
-        _slopesById = BlockTypes.Select(ListSlopes).ToArray();
-        _facingById = BlockTypes.Select(type => type.Facing).ToArray();
-        _joinsWallsById = BlockTypes.Select(type => type.JoinsWalls).ToArray();
-        _faceLayers = BlockTypes.SelectMany(ListFaceLayers).ToArray();
+        IsOpaqueById = BlockTypes.Select(type => type.IsOpaque).ToArray();
+        IsChunkMeshedById = BlockTypes.Select(type => type.IsChunkMeshed).ToArray();
+        IsNodePartById = BlockTypes.Select(type => type.ResourceNode != null || type.Id == BlockId.NodeFiller).ToArray();
+        ShapeById = BlockTypes.Select(type => type.Shape).ToArray();
+        PlantLayersById = BlockTypes.Select(ListPlantLayers).ToArray();
+        ModelsById = BlockTypes.Select(ListParts).ToArray();
+        SlopesById = BlockTypes.Select(ListSlopes).ToArray();
+        FacingById = BlockTypes.Select(type => type.Facing).ToArray();
+        JoinsWallsById = BlockTypes.Select(type => type.JoinsWalls).ToArray();
+        FaceLayers = BlockTypes.SelectMany(ListFaceLayers).ToArray();
     }
 
     private static ModelVertex[][][] ListParts(BlockType type) =>
@@ -163,38 +163,38 @@ public static class BlockRegistry
     public static BlockType GetType(BlockId id) => BlockTypes[id.Value];
 
     /// <summary>key: the file name without extension, e.g. &amp;"node_copper_pure". Throws if there's no such block.</summary>
-    public static BlockType GetByKey(StringName key) => _typesByKey[key];
+    public static BlockType GetByKey(StringName key) => TypesByKey[key];
 
     /// <summary>Finds a block by a key from a save. Null if the game no longer has this block.</summary>
-    public static BlockType? Find(StringName key) => _typesByKey.GetValueOrDefault(key);
+    public static BlockType? Find(StringName key) => TypesByKey.GetValueOrDefault(key);
 
-    public static bool IsOpaque(BlockId id) => _isOpaqueById[id.Value];
+    public static bool IsOpaque(BlockId id) => IsOpaqueById[id.Value];
 
     /// <summary>
     /// Whether the block is drawn as part of the mesh of its chunk. Resource nodes aren't, because
     /// they have a model of their own.
     /// </summary>
-    public static bool IsChunkMeshed(BlockId id) => _isChunkMeshedById[id.Value];
+    public static bool IsChunkMeshed(BlockId id) => IsChunkMeshedById[id.Value];
 
-    public static bool IsNodePart(BlockId id) => _isNodePartById[id.Value];
+    public static bool IsNodePart(BlockId id) => IsNodePartById[id.Value];
 
-    public static BlockShape GetShape(BlockId id) => _shapeById[id.Value];
+    public static BlockShape GetShape(BlockId id) => ShapeById[id.Value];
 
     public static bool IsPlant(BlockId id) => GetShape(id) == BlockShape.Cross;
 
     /// <summary>The texture layers a CROSS block picks from. Never empty.</summary>
-    public static int[] GetPlantLayers(BlockId id) => _plantLayersById[id.Value];
+    public static int[] GetPlantLayers(BlockId id) => PlantLayersById[id.Value];
 
     /// <summary>The triangles of a MODEL block, relative to its lowest corner.</summary>
     /// <param name="turns">How many quarter turns to rotate it, from FacingRules.</param>
-    public static ModelVertex[] GetModel(BlockId id, int turns = 0, ModelPart part = ModelPart.Always) => _modelsById[id.Value][(int)part][turns];
+    public static ModelVertex[] GetModel(BlockId id, int turns = 0, ModelPart part = ModelPart.Always) => ModelsById[id.Value][(int)part][turns];
 
     /// <summary>The triangles of a MODEL block that faces uphill, such as steps, for the given slope.</summary>
-    public static ModelVertex[] GetSlope(BlockId id, Slope slope) => _slopesById[id.Value][slope.Index];
+    public static ModelVertex[] GetSlope(BlockId id, Slope slope) => SlopesById[id.Value][slope.Index];
 
-    public static bool JoinsWalls(BlockId id) => _joinsWallsById[id.Value];
+    public static bool JoinsWalls(BlockId id) => JoinsWallsById[id.Value];
 
-    public static Facing GetFacing(BlockId id) => _facingById[id.Value];
+    public static Facing GetFacing(BlockId id) => FacingById[id.Value];
 
-    public static int GetFaceLayer(BlockId id, int face) => _faceLayers[id.Value * CubeFaces.Count + face];
+    public static int GetFaceLayer(BlockId id, int face) => FaceLayers[id.Value * CubeFaces.Count + face];
 }

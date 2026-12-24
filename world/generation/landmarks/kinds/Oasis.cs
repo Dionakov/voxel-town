@@ -16,7 +16,7 @@ public partial class Oasis : Landmark
     [Export]
     public int PalmCount { get; set; } = 5;
 
-    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape _shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         for (int z = -Reach; z < Reach + 1; z++)
         {

@@ -128,10 +128,10 @@ public class SpriteMesher
     }
 
     /// <summary>a, b, c, d = top-left, top-right, bottom-left, bottom-right as seen from outside</summary>
-    private void AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal, Vector2 uVA, Vector2 uVB, Vector2 uVC, Vector2 uVD)
+    private void AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal, Vector2 uvA, Vector2 uvB, Vector2 uvC, Vector2 uvD)
     {
         _vertices.AddRange([c, a, b, c, b, d]);
-        _uvs.AddRange([uVC, uVA, uVB, uVC, uVB, uVD]);
+        _uvs.AddRange([uvC, uvA, uvB, uvC, uvB, uvD]);
         for (int i = 0; i < 6; i++)
         {
             _normals.Add(normal);

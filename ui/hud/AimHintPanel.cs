@@ -23,7 +23,7 @@ public partial class AimHintPanel : VBoxContainer
         AddThemeConstantOverride("separation", 2);
     }
 
-    public override void _Process(double _delta)
+    public override void _Process(double delta)
     {
         AimHint? hint = _getHint();
         if (hint == _shown)

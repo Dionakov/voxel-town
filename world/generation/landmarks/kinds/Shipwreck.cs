@@ -11,7 +11,7 @@ public partial class Shipwreck : LakeLandmark
     public const double HalfWidth = 3.4;
     public const int HullHeight = 4;
 
-    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape _shape)
+    public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {
         bool isAlongX = rng.NextFraction() < 0.5f;
         BlockId planks = RuinedHouse.Planks.Id;
