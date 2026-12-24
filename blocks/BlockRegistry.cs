@@ -43,9 +43,10 @@ public static class BlockRegistry
     private static readonly bool[] _isNodePartById;
     private static readonly BlockShape[] _shapeById;
     private static readonly int[][] _plantLayersById;
-    /// <summary>[block][quarter turns]</summary>
-    private static readonly ModelVertex[][][] _modelsById;
+    /// <summary>[block][part][quarter turns]</summary>
+    private static readonly ModelVertex[][][][] _modelsById;
     private static readonly Facing[] _facingById;
+    private static readonly bool[] _joinsWallsById;
     /// <summary>Indexed by id * CubeFaces.Count + face.</summary>
     private static readonly int[] _faceLayers;
 
@@ -89,10 +90,14 @@ public static class BlockRegistry
         _isNodePartById = BlockTypes.Select(type => type.ResourceNode != null || type.Id == BlockId.NodeFiller).ToArray();
         _shapeById = BlockTypes.Select(type => type.Shape).ToArray();
         _plantLayersById = BlockTypes.Select(ListPlantLayers).ToArray();
-        _modelsById = BlockTypes.Select(type => ListTurned(ModelVertex.ListFrom(type.ModelBoxes))).ToArray();
+        _modelsById = BlockTypes.Select(ListParts).ToArray();
         _facingById = BlockTypes.Select(type => type.Facing).ToArray();
+        _joinsWallsById = BlockTypes.Select(type => type.JoinsWalls).ToArray();
         _faceLayers = BlockTypes.SelectMany(ListFaceLayers).ToArray();
     }
+
+    private static ModelVertex[][][] ListParts(BlockType type) =>
+        Enum.GetValues<ModelPart>().Select(part => ListTurned(ModelVertex.ListFrom(type.ModelBoxes.Where(box => box.Part == part)))).ToArray();
 
     private static ModelVertex[][] ListTurned(ModelVertex[] model) =>
         Enumerable.Range(0, 4).Select(turns => model.Select(vertex => vertex.Turn(turns)).ToArray()).ToArray();
@@ -168,7 +173,9 @@ public static class BlockRegistry
 
     /// <summary>The triangles of a MODEL block, relative to its origin.</summary>
     /// <param name="turns">Quarter turns, from FacingRules.</param>
-    public static ModelVertex[] GetModel(BlockId id, int turns = 0) => _modelsById[id.Value][turns];
+    public static ModelVertex[] GetModel(BlockId id, int turns = 0, ModelPart part = ModelPart.Always) => _modelsById[id.Value][(int)part][turns];
+
+    public static bool JoinsWalls(BlockId id) => _joinsWallsById[id.Value];
 
     public static Facing GetFacing(BlockId id) => _facingById[id.Value];
 

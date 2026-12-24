@@ -18,4 +18,16 @@ public partial class ModelBox : Resource
     /// <summary>Drawn as bright at night as by day, such as a flame.</summary>
     [Export]
     public bool Glows { get; set; }
+    [Export]
+    public ModelPart Part { get; set; }
+}
+
+/// <summary>When a box is there. The parts of a side are made for the side towards -z, and turned to the others.</summary>
+public enum ModelPart
+{
+    Always,
+    // For each side where the block joins its neighbor: the rails of a fence.
+    JoinedSide,
+    // For each side where it doesn't: the border of a carpet.
+    OpenSide,
 }

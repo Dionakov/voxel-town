@@ -22,7 +22,7 @@ public static class BlockMesher
         List<Vector2> uvs = [];
         List<Vector2> uvs2 = [];
 
-        foreach (ModelVertex vertex in ListVertices(block, _ => BlockId.Air))
+        foreach (ModelVertex vertex in ListVertices(block, side => GetNeighborInHand(block, side)))
         {
             vertices.Add(vertex.Position - CenterOffset);
             normals.Add(vertex.Normal);
@@ -41,6 +41,10 @@ public static class BlockMesher
         mesh.SurfaceSetMaterial(0, Material);
         return mesh;
     }
+
+    /// <summary>A lone post doesn't look like a fence: one that joins others is drawn as a piece of a row.</summary>
+    private static BlockId GetNeighborInHand(BlockType block, Vector3I side) =>
+        block.JoinsWalls && side.X != 0 && side.Y == 0 ? block.Id : BlockId.Air;
 
     /// <summary>Relative to the lowest corner of the block.</summary>
     public static IEnumerable<ModelVertex> ListVertices(BlockType block, Func<Vector3I, BlockId> getNeighbor) =>
