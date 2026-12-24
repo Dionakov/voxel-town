@@ -68,10 +68,39 @@ public partial class Villager : Node3D
         Vector3 previousPosition = _walker.Position;
         _walker.Tick(delta);
         Position = _walker.Position;
+        if (!Visible)
+        {
+            Visible = true;
+            ResetPhysicsInterpolation();
+        }
         ShowMove(_walker.Position - previousPosition, delta);
         ShowGear();
-        _tag.Update(Person.Name, Worker.Status, Worker.Load.Counts.Keys.FirstOrDefault()?.Icon);
+        ShowTag();
     }
+
+    /// <summary>Instead of Tick() while they are away.</summary>
+    /// <param name="roadPosition">Null when nobody can see them.</param>
+    public void Travel(Vector3? roadPosition, double delta)
+    {
+        bool appears = !Visible;
+        Visible = roadPosition != null;
+        if (roadPosition is not Vector3 position)
+            return;
+        Vector3 move = (position - Position) with { Y = 0.0f };
+        Position = position;
+        if (appears)
+        {
+            ResetPhysicsInterpolation();
+        }
+        else if (!move.IsZeroApprox())
+        {
+            Look.Walk(move.Normalized(), delta);
+        }
+        ShowGear();
+        ShowTag();
+    }
+
+    private void ShowTag() => _tag.Update(Person.Name, Worker.Status, Worker.Load.Counts.Keys.FirstOrDefault()?.Icon);
 
     private void ShowGear()
     {
@@ -87,7 +116,7 @@ public partial class Villager : Node3D
         }
     }
 
-    private Aabb Body => new(_walker.Position - new Vector3(BodySize.X, 0.0f, BodySize.Z) / 2.0f, BodySize);
+    private Aabb Body => new(Position - new Vector3(BodySize.X, 0.0f, BodySize.Z) / 2.0f, BodySize);
 
     public bool OverlapsBlock(Vector3I blockPosition) => Body.Intersects(new Aabb(blockPosition, Vector3.One));
 

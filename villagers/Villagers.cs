@@ -12,6 +12,8 @@ public partial class Villagers : Node3D
     private const int FailuresWhenStuck = 5;
     /// <summary>For all of them together: about 2 ms.</summary>
     private const int CellsExploredPerTick = 200;
+    /// <summary>Tried in that order.</summary>
+    private static readonly int[] StepHeights = [0, 1, -1, 2, -2];
 
     [Export]
     public PackedScene VillagerScene { get; set; } = null!;
@@ -132,9 +134,9 @@ public partial class Villagers : Node3D
 
     public void Tick(double delta)
     {
-        foreach (Villager villager in _villagers)
+        foreach (Villager villager in _villagers.Where(villager => villager.Worker.IsAway))
         {
-            villager.Visible = !villager.Worker.IsAway;
+            villager.Travel(FindGround(villager.Worker.RoadPosition), delta);
         }
         List<Villager> present = _villagers.Where(IsPresent).ToList();
         FindPaths(present);
@@ -153,10 +155,24 @@ public partial class Villagers : Node3D
         }
     }
 
-    private IEnumerable<Villager> ListVisible() => _villagers.Where(villager => !villager.Worker.IsAway);
+    private IEnumerable<Villager> ListVisible() => _villagers.Where(villager => villager.Visible);
 
     /// <summary>Unloaded chunks read as air: people there wait for the ground to come back.</summary>
     private bool IsPresent(Villager villager) => !villager.Worker.IsAway && _isLoaded(villager.Cell);
+
+    /// <summary>The road on a hill goes up by whole blocks. Null when the world isn't loaded there.</summary>
+    private Vector3? FindGround(Vector3? roadPosition)
+    {
+        if (roadPosition is not Vector3 position)
+            return null;
+        Vector3I cell = WorldCoords.WorldToBlock(position);
+        foreach (int height in StepHeights)
+        {
+            if (_isLoaded(cell) && _grid.CanStand(cell + height * Vector3I.Up))
+                return position with { Y = cell.Y + height };
+        }
+        return null;
+    }
 
     /// <summary>In turns: in a big town the first ones ask again before the last ones had an answer.</summary>
     private Villager? FindNextIdle(List<Villager> present)

@@ -8,14 +8,13 @@ namespace VoxelTown;
 /// <param name="HomeIndex">In the list of towns.</param>
 /// <param name="DestinationIndex">In the list of towns.</param>
 /// <param name="CarrierIndex">Among the villagers of their home.</param>
-public sealed record TripState(int HomeIndex, int DestinationIndex, int CarrierIndex, double SecondsEachWay, double SecondsLeft, bool IsReturning)
+public sealed record TripState(int HomeIndex, int DestinationIndex, int CarrierIndex, double SecondsLeft, bool IsReturning)
 {
     public Godot.Collections.Dictionary Export() => new()
     {
         ["home"] = HomeIndex,
         ["to"] = DestinationIndex,
         ["carrier"] = CarrierIndex,
-        ["seconds_each_way"] = SecondsEachWay,
         ["seconds"] = SecondsLeft,
         ["is_returning"] = IsReturning,
     };
@@ -31,7 +30,6 @@ public sealed record TripState(int HomeIndex, int DestinationIndex, int CarrierI
                 trip.GetValueOrDefault("home", 0),
                 trip.GetValueOrDefault("to", 0),
                 trip.GetValueOrDefault("carrier", 0),
-                trip.GetValueOrDefault("seconds_each_way", 0.0),
                 trip.GetValueOrDefault("seconds", 0.0),
                 trip.GetValueOrDefault("is_returning", false))
             : null;

@@ -32,7 +32,7 @@ public class Towns
     {
         Fixtures = new Fixtures(edits, blocks.GetBlock);
         Rails = new Rails(Fixtures, position => FindAt(position).Chests.Find(position));
-        Shipments = new Shipments(this);
+        Shipments = new Shipments(this, new TradeRoutes(Fixtures));
         _createVillagers = createVillagers;
         _country = new Country(blocks, grid, cell => isPlayerAt(cell) || IsAnybodyAt(cell), Rails, Purse, items, traits, peopleMaker);
         _towns.Add(new Town(_country, Fixtures.CreatePart(position => !IsAroundFlag(position)), createVillagers(), GetNextName()));

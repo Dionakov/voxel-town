@@ -11,7 +11,7 @@ public class ShipmentsTest
 {
     private static readonly ItemDefinition Bread = TestContent.Items.Get("bread");
     private static readonly Vector3I Flag = new(300, 1, 0);
-    private const double TripSeconds = 320.0 / Shipments.Speed;
+    private const double TripSeconds = 320.0 / WalkerSpeeds.DefaultWalk;
     private static readonly Vector3I Counter = new(10, 1, 10);
     private static readonly Vector3I FarChest = Flag + new Vector3I(5, 0, 0);
     private static readonly Vector3I FarCounter = Flag + new Vector3I(5, 0, 10);
@@ -27,8 +27,8 @@ public class ShipmentsTest
     {
         _town = new TestTown();
         _town.Blocks.Set(FarChest, Chests.BlockKey);
-        BuildTradeSpot(Counter);
-        BuildTradeSpot(FarCounter);
+        BuildTradeSpot(_town, Counter);
+        BuildTradeSpot(_town, FarCounter);
         _newTown = _town.Towns.Add(Flag);
     }
 
@@ -60,6 +60,23 @@ public class ShipmentsTest
         AssertThat(Shipments.All).IsEmpty();
         _town.TickUntil(() => carrier.IsAway, 30.0);
         AssertThat(carrier.IsAway).IsTrue();
+    }
+
+    [TestCase]
+    public void CarriersAreSeenOnARoad()
+    {
+        _town.Blocks.Fill(new Vector3I(0, 0, 14), new Vector3I(25, 0, 15), RoadKind.Paved.BlockKey);
+        Villager carrier = SendCarrier(100);
+        _town.TickUntil(() => !carrier.Visible, 1.0);
+        AssertThat(carrier.Visible).IsFalse();
+        Shipments.Tick(3.0);
+        _town.TickFor(0.1);
+        AssertThat(carrier.Visible).IsTrue();
+        AssertThat(carrier.Position.X).IsBetween(10.0f, 25.0f);
+        AssertThat(carrier.Position.Y).IsEqual(1.0f);
+        Shipments.Tick(20.0);
+        _town.TickFor(0.1);
+        AssertThat(carrier.Visible).IsFalse();
     }
 
     [TestCase]
@@ -145,6 +162,8 @@ public class ShipmentsTest
         NewTownsState saved = NewTownsState.Import(Json.ParseString(Json.Stringify(_town.Towns.GetNewTownsState().Export())).AsGodotDictionary());
 
         TestTown loadedTown = new();
+        BuildTradeSpot(loadedTown, Counter);
+        BuildTradeSpot(loadedTown, FarCounter);
         loadedTown.Villagers.Restore(_town.Villagers.GetState());
         loadedTown.Towns.Restore(saved);
         Town town = loadedTown.Towns.All[1];
@@ -178,9 +197,9 @@ public class ShipmentsTest
         _town.Give("bread", count);
     }
 
-    private void BuildTradeSpot(Vector3I counter)
+    private static void BuildTradeSpot(TestTown town, Vector3I counter)
     {
-        _town.Blocks.BuildHome(counter);
-        _town.Blocks.Set(counter, "trade_counter");
+        town.Blocks.BuildHome(counter);
+        town.Blocks.Set(counter, "trade_counter");
     }
 }
