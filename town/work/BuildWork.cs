@@ -51,6 +51,9 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
         List<Vector3I> free = ListFree(worker, toPlace).OrderBy(cell => cell.Y).ThenBy(DistanceToWorker).ToList();
         if (free.Count == 0)
             return ErrandChoice.None($"Others are finishing {name}");
+        List<Vector3I> toFill = free.Where(cell => site.Find(cell)!.Ground != GroundKind.None).Take(CellsPerClearing).ToList();
+        if (toFill.Count > 0)
+            return new Errand($"Filling the ground of {name}", toFill[0], Fill(worker, site, toFill), IsShared: true);
         foreach (ItemDefinition item in free.Select(cell => GetItem(site, cell)).Distinct())
         {
             if (chests.FindNearest(worker.Walker.Cell, (position, content) => content.CountOf(item) > 0 && !worker.OutOfReach.Contains(position)) is Vector3I source)
@@ -106,6 +109,24 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
         }
     }
 
+    /// <summary>Without bringing anything: clearing the ground throws it away, so it costs nothing to put it back.</summary>
+    private IEnumerable<Step> Fill(Worker worker, ConstructionSite site, List<Vector3I> cells)
+    {
+        using Claims.Hold hold = claims.TakeAll(cells);
+        foreach (Vector3I cell in cells.Where(cell => IsMissing(site, cell)))
+        {
+            if (!IsInReach(worker.Walker.Cell, cell))
+            {
+                yield return new GoStep(cell, ListCellsToStand(site, cell, worker.Walker.Cell));
+            }
+            yield return new WorkStep(cell, SecondsPerBlock / worker.GetToolSpeed(ToolKind));
+            if (IsMissing(site, cell) && !IsAnybodyIn(site, cell))
+            {
+                Place(site.Find(cell)!, cell);
+            }
+        }
+    }
+
     private IEnumerable<Step> Build(Worker worker, TownWork work, ConstructionSite site, List<Vector3I> cells, Vector3I source)
     {
         using Claims.Hold hold = claims.TakeAll(cells);
@@ -135,7 +156,9 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     }
 
     private bool CanPlace(Worker worker, ConstructionSite site, Vector3I cell) =>
-        IsStillPlanned(site) && site.NeedsBlock(cell, blocks.GetBlock) && worker.Load.CountOf(GetItem(site, cell)) > 0;
+        IsMissing(site, cell) && worker.Load.CountOf(GetItem(site, cell)) > 0;
+
+    private bool IsMissing(ConstructionSite site, Vector3I cell) => IsStillPlanned(site) && site.NeedsBlock(cell, blocks.GetBlock);
 
     private bool IsStillPlanned(ConstructionSite site) => sites.All.Contains(site);
 

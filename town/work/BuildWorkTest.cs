@@ -107,6 +107,18 @@ public class BuildWorkTest
     }
 
     [TestCase]
+    public void BuildersNeedNoItemsForTheGround()
+    {
+        Vector3I hole = new(8, 0, 8);
+        _town.Blocks.Set(hole, "air");
+        Dictionary<Vector3I, BlockType> ground = new() { [Vector3I.Zero] = BlockRegistry.GetByKey("dirt") };
+        _town.Town.Sites.Add(new ConstructionSite(hole, new BuildingDesign("Hole", "dirt", Vector3I.One, Depth: 1, ground)));
+        _town.AddWorker(Jobs.Builder);
+        _town.TickUntil(IsBuilt, maxSeconds: 60.0);
+        AssertThat(_town.Blocks.GetKey(hole)).IsEqual("dirt");
+    }
+
+    [TestCase]
     public void BuildersPaveARoadThatLeadsFarAway()
     {
         _town.Blocks.FillNaturally(new Vector3I(26, -1, -5), new Vector3I(90, 0, 5), "grass");
