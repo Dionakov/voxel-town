@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
-Text = "Lay 40 rails, for example to a mine"
+Text = "Have 40 rails, for example from a mine: draw them on the map"
 Kind = 1
 Target = &"rail"
 Count = 40

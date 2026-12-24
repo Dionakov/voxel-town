@@ -94,6 +94,8 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
   ground is dirt or paving.
 - A road between two far towns is drawn piece by piece, because only the loaded world can be planned.
 
+- Rails are drawn the same way, from a minecart to a chest. Roads and rails can cross.
+
 ## 13. The sawmill and a large town
 
 - A second use for the water wheel, so that a place beside water is worth more: mill or sawmill, or both.
