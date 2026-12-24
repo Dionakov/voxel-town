@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -26,14 +28,22 @@ public partial class PersonRow : HBoxContainer
         this.Row(texts.Expand(), _noHome, _food, _rest, _job, Widgets.Button("Details", showDetails));
     }
 
-    public void Refresh()
+    /// <param name="duties">From Priorities.ListDuties().</param>
+    public void Refresh(Priorities priorities, IReadOnlyList<Duty> duties)
     {
         Worker worker = _villager.Worker;
-        _status.Text = worker.Status;
+        _status.Text = worker.Status + DescribeNext(worker, priorities.ListFor(worker, duties));
         _status.AddThemeColorOverride("font_color", worker.IsBusy || worker.Job == Jobs.None ? Widgets.Muted : Widgets.Idle);
         _noHome.Visible = _villager.Bed == null;
         _food.Update(worker.Needs.Food);
         _rest.Update(worker.Needs.Rest);
         _job.Update();
+    }
+
+    /// <summary>Empty when they go on with the same.</summary>
+    private static string DescribeNext(Worker worker, IReadOnlyList<Duty> duties)
+    {
+        Duty? next = duties.FirstOrDefault(duty => duty.IsToDo && !worker.Obstacles.ContainsKey(duty.Id));
+        return worker.DutyId == null || next == null || next.Id == worker.DutyId ? "" : $". Next: {next.Name.ToLower()}";
     }
 }

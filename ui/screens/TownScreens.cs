@@ -32,6 +32,8 @@ public class TownScreens
         _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, inventory);
         _chestScreen = new ChestScreen(town.Chests, inventory);
         _villagerScreen = new VillagerScreen(town, towns, items);
+        PrioritiesScreen prioritiesScreen = new(town.Priorities, items);
+        screens.AddChild(prioritiesScreen);
         screens.AddChild(_buildingScreen);
         screens.AddChild(_tradeScreen);
         screens.AddChild(_chestScreen);
@@ -40,7 +42,7 @@ public class TownScreens
         town.PlayerCameBack += changes => Said?.Invoke($"{town.Name}, while you were away: {AwayReport.Describe(changes)}");
         town.Records.Broken += (person, item) => Said?.Invoke($"{person.Name} is the first in the {town.Name.ToLower()} with {Records.Threshold} {item.DisplayName.ToLower()} to their name!");
         town.Arrivals.GroupCame += () => Said?.Invoke($"{town.Arrivals.Group.Count} people want to live in the {town.Name.ToLower()}. Answer them at the trade counter.");
-        _townScreen = new TownScreen(town, towns, progression, items, getPlayerPosition, isPlayerHere, _villagerScreen, _buildingScreen);
+        _townScreen = new TownScreen(town, towns, progression, items, getPlayerPosition, isPlayerHere, _villagerScreen, _buildingScreen, prioritiesScreen);
         screens.AddChild(_townScreen);
     }
 

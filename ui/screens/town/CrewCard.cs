@@ -19,16 +19,19 @@ public partial class CrewCard : PanelContainer
     private readonly Button _add;
     private readonly Label _staff = Widgets.Paragraph("");
     private readonly OptionButton _foreman = new() { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(MenuWidth, 0.0f) };
+    private readonly PriorityList _priorities;
     private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Bad);
     /// <summary>In the foreman menu, after "Nobody".</summary>
     private IReadOnlyList<Villager> _candidates = [];
 
     /// <param name="onStaffChanged">After somebody joined or left: the other cards depend on it.</param>
-    public CrewCard(CrewType crew, Crews crews, Workforce workforce, Action onStaffChanged)
+    public CrewCard(CrewType crew, Crews crews, Priorities priorities, Workforce workforce, ItemCatalog items, Action onStaffChanged)
     {
         _crew = crew;
         _crews = crews;
         _workforce = workforce;
+        _priorities = new PriorityList(priorities, items);
+        _priorities.ShowGroup(crew.Id);
         ThemeTypeVariation = "Card";
         _remove = Widgets.Button("-", () => Change(() => crews.Remove(crew)));
         _add = Widgets.Button("+", () => Change(() => crews.Add(crew)));
@@ -39,7 +42,9 @@ public partial class CrewCard : PanelContainer
             Widgets.Paragraph($"Shares the jobs of {string.Join(", ", crew.Jobs).ToLower()}", Widgets.SmallFontSize, Widgets.Muted),
             new HBoxContainer().Row(Widgets.Text("Foreman").Expand(), _foreman),
             _staff,
-            _advice));
+            _advice,
+            new HSeparator(),
+            _priorities));
 
         void Change(Action change)
         {
@@ -48,8 +53,10 @@ public partial class CrewCard : PanelContainer
         }
     }
 
-    public void Refresh()
+    /// <param name="duties">From Priorities.ListDuties().</param>
+    public void Refresh(IReadOnlyList<Duty> duties)
     {
+        _priorities.Refresh(duties);
         IReadOnlyList<Villager> members = _crews.ListMembers(_crew);
         _count.Text = Widgets.Count(members.Count, "villager");
         _count.AddThemeColorOverride("font_color", members.Count == 0 ? Widgets.Muted : Colors.White);
@@ -66,7 +73,7 @@ public partial class CrewCard : PanelContainer
         _foreman.Select(foreman == null ? 0 : _candidates.ToList().IndexOf(foreman) + 1);
         _foreman.Disabled = members.Count == 0;
         _advice.Visible = members.Count > 0 && (foreman == null || members.Count == 1);
-        _advice.Text = foreman == null ? "Without a foreman, everybody keeps the job they have." : "The foreman needs people to lead.";
+        _advice.Text = foreman == null ? "Without a foreman, everybody keeps the job they have, and does the first thing that is for them." : "The foreman needs people to lead.";
     }
 
     /// <summary>"3 farmers, 1 miller. 1 has nothing to do."</summary>

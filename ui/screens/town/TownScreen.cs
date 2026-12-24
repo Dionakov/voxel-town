@@ -15,15 +15,19 @@ public partial class TownScreen : PanelScreen
     protected override bool CanToggle => _isPlayerHere();
 
     /// <param name="isPlayerHere">And not in another town.</param>
-    public TownScreen(Town town, Towns towns, Progression progression, ItemCatalog items, Func<Vector3> getPlayerPosition, Func<bool> isPlayerHere, VillagerScreen villagerScreen, BuildingScreen buildingScreen)
+    public TownScreen(Town town, Towns towns, Progression progression, ItemCatalog items, Func<Vector3> getPlayerPosition, Func<bool> isPlayerHere, VillagerScreen villagerScreen, BuildingScreen buildingScreen, PrioritiesScreen prioritiesScreen)
         : base(new Vector2(1060.0f, 580.0f))
     {
         _town = town;
         _isPlayerHere = isPlayerHere;
         Workforce workforce = new(town.Villagers);
-        WorkTab work = new(town.Goals, town.Production, workforce, town.Sales, items);
-        CrewsTab crews = new(town.Crews, workforce);
-        PeopleTab people = new(town.Villagers, town.Goals, town.Crews, villager =>
+        WorkTab work = new(town.Goals, town.Production, workforce, town.Sales, items, town.Priorities, job =>
+        {
+            prioritiesScreen.Choose(job);
+            prioritiesScreen.OpenOver(this);
+        });
+        CrewsTab crews = new(town.Crews, town.Priorities, workforce, items);
+        PeopleTab people = new(town.Villagers, town.Goals, town.Crews, town.Priorities, villager =>
         {
             villagerScreen.Choose(villager);
             villagerScreen.OpenOver(this);

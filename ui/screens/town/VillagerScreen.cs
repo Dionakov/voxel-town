@@ -8,6 +8,7 @@ namespace VoxelTown;
 public partial class VillagerScreen : PanelScreen
 {
     private const float BarWidth = 200.0f;
+    private const float MaxListHeight = 220.0f;
     private const int IconSize = 28;
     /// <summary>What they made most.</summary>
     private const int ShownGoods = 4;
@@ -22,6 +23,9 @@ public partial class VillagerScreen : PanelScreen
     private readonly NeedBar _food = new("Food", BarWidth);
     private readonly NeedBar _rest = new("Rest", BarWidth);
     private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Bad);
+    private readonly PriorityList _priorities;
+    private readonly ScrollContainer _prioritiesScroll;
+    private readonly Label _beforeWork = Widgets.Paragraph("Before work, they put down what they carry, eat, sleep and fetch a tool.", Widgets.SmallFontSize, Widgets.Muted);
     private readonly HBoxContainer _gear = new();
     private readonly HBoxContainer _load = new();
     private readonly HFlowContainer _made = new();
@@ -30,16 +34,20 @@ public partial class VillagerScreen : PanelScreen
     private Villager? _villager;
     private JobMenu? _jobMenu;
 
-    public VillagerScreen(Town town, Towns towns, ItemCatalog items) : base(new Vector2(480.0f, 0.0f))
+    public VillagerScreen(Town town, Towns towns, ItemCatalog items) : base(new Vector2(560.0f, 0.0f))
     {
         _town = town;
         _towns = towns;
         _items = items;
+        _priorities = new PriorityList(town.Priorities, items);
+        _prioritiesScroll = Widgets.Scroll(_priorities);
         Content.Row(
             _trait,
             _job,
             _status,
             _timeUse,
+            _prioritiesScroll,
+            _beforeWork,
             new HSeparator(),
             new HBoxContainer().Row(_food.Expand(), _rest.Expand()),
             _advice,
@@ -61,6 +69,7 @@ public partial class VillagerScreen : PanelScreen
         _jobMenu = new JobMenu(villager.Worker, _town.Goals, _town.Crews);
         _job.Clear();
         _job.Row(Widgets.Text("Job").Expand(), _jobMenu);
+        _priorities.ShowVillager(villager);
         ShowMoves(villager);
     }
 
@@ -80,9 +89,19 @@ public partial class VillagerScreen : PanelScreen
         _rest.Update(worker.Needs.Rest);
         _advice.Text = string.Join("\n", ListAdvice(_villager));
         _advice.Visible = _advice.Text != "";
+        ShowPriorities();
         ShowGear(worker);
         ShowLoad(worker.Load);
         ShowMade(worker);
+    }
+
+    /// <summary>Somebody who helps everywhere has a long list.</summary>
+    private void ShowPriorities()
+    {
+        _priorities.Refresh(_town.Priorities.ListDuties());
+        _prioritiesScroll.Visible = _priorities.Visible;
+        _beforeWork.Visible = _priorities.Visible;
+        _prioritiesScroll.CustomMinimumSize = new Vector2(0.0f, Mathf.Min(_priorities.GetCombinedMinimumSize().Y, MaxListHeight));
     }
 
     private void ShowMoves(Villager villager)

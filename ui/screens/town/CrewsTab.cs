@@ -8,17 +8,19 @@ namespace VoxelTown;
 public partial class CrewsTab : VBoxContainer
 {
     private readonly Crews _crews;
+    private readonly Priorities _priorities;
     private readonly Workforce _workforce;
     private readonly Label _free = Widgets.Paragraph("");
     private readonly ScrollContainer _scroll;
     private readonly IReadOnlyList<CrewCard> _cards;
 
-    public CrewsTab(Crews crews, Workforce workforce)
+    public CrewsTab(Crews crews, Priorities priorities, Workforce workforce, ItemCatalog items)
     {
         Name = "Crews";
         _crews = crews;
+        _priorities = priorities;
         _workforce = workforce;
-        _cards = crews.Types.Select(crew => new CrewCard(crew, crews, workforce, Refresh)).ToList();
+        _cards = crews.Types.Select(crew => new CrewCard(crew, crews, priorities, workforce, items, Refresh)).ToList();
         _scroll = Widgets.Scroll(new VBoxContainer().Row([.. _cards]));
         _scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
         this.Row(_free, _scroll);
@@ -28,9 +30,10 @@ public partial class CrewsTab : VBoxContainer
     {
         _scroll.Visible = _crews.IsOpen;
         _free.Text = DescribeFree();
+        IReadOnlyList<Duty> duties = _priorities.ListDuties();
         foreach (CrewCard card in _cards)
         {
-            card.Refresh();
+            card.Refresh(duties);
         }
     }
 
