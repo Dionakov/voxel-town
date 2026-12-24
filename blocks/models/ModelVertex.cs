@@ -8,7 +8,9 @@ namespace VoxelTown;
 public readonly record struct ModelVertex(Vector3 Position, Vector3 Normal, Vector2 Uv, int TextureLayer)
 {
     /// <summary>The triangles of a block made of boxes. A face shows the part of its tile that is at the same place.</summary>
-    public static ModelVertex[] ListFrom(IEnumerable<ModelBox> boxes) =>
+    public static ModelVertex[] ListFrom(IEnumerable<ModelBox> boxes) => ListFrom(boxes.Select(box => box.Shape));
+
+    public static ModelVertex[] ListFrom(IEnumerable<BoxShape> boxes) =>
         (from box in boxes
          from face in Enumerable.Range(0, CubeFaces.Count)
          from corner in CubeFaces.TrianglesDiagonal02
@@ -26,7 +28,7 @@ public readonly record struct ModelVertex(Vector3 Position, Vector3 Normal, Vect
         return turned;
     }
 
-    private static ModelVertex FromCorner(ModelBox box, int face, int corner)
+    private static ModelVertex FromCorner(BoxShape box, int face, int corner)
     {
         Vector3[] cubeCorners = CubeFaces.CornerPositions[face];
         Vector3 from = box.From / ModelBox.UnitsPerBlock;
