@@ -48,7 +48,7 @@ public class ChunkCanvas
         }
     }
 
-    /// <summary>Writes whatever was there.</summary>
+    /// <summary>Writes the block, whatever was there before.</summary>
     public void ForcePut(Vector3I local, BlockId blockId)
     {
         Debug.Assert(blockId != BlockId.Air, "Block id may not be air");
@@ -62,7 +62,7 @@ public class ChunkCanvas
         Blocks[index] = blockId;
     }
 
-    /// <summary>Any block, air included, except those of resource nodes.</summary>
+    /// <summary>Replaces any block, even air, except the blocks of resource nodes.</summary>
     public void Replace(Vector3I local, BlockId blockId)
     {
         int index = ChunkData.CoordsToIndex(local);
@@ -78,7 +78,7 @@ public class ChunkCanvas
         }
     }
 
-    /// <summary>Opaque blocks only, except those of resource nodes.</summary>
+    /// <summary>Replaces opaque blocks only, except the blocks of resource nodes.</summary>
     public void ReplaceRock(Vector3I local, BlockId blockId)
     {
         int index = ChunkData.CoordsToIndex(local);
@@ -88,7 +88,7 @@ public class ChunkCanvas
         }
     }
 
-    /// <summary>Leaves air, except in the blocks of resource nodes.</summary>
+    /// <summary>Empties the cell, unless it is part of a resource node.</summary>
     public void Dig(Vector3I local)
     {
         int index = ChunkData.CoordsToIndex(local);

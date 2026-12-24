@@ -4,8 +4,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Patches where the ground is made of something else than the biome's surface block. Nothing small
-/// grows there.
+/// Places patches where the ground isn't the biome's usual surface block. No small plants grow on them.
 /// </summary>
 public class GroundPatchPlacer
 {

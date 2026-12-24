@@ -11,10 +11,10 @@ public class LandmarkPlan
     public Vector3I Origin { get; }
     public Vector2I Column => new(Origin.X, Origin.Z);
     public IReadOnlyDictionary<Vector3I, BlockId> Blocks => _blocks;
-    /// <summary>Rich ore nodes, by the lowest corner of each. The blocks above don't cover them.</summary>
+    /// <summary>The lowest corner of each rich ore node. The nodes replace the blocks of the plan.</summary>
     public IReadOnlyList<Vector3I> NodeAnchors => _nodeAnchors;
 
-    /// <summary>Null when nobody left one, or before the plan is drawn.</summary>
+    /// <summary>The position of the old chest. Null if the landmark has none, or if the plan isn't drawn yet.</summary>
     public Vector3I? OldChest { get; private set; }
 
     private readonly Dictionary<Vector3I, BlockId> _blocks = [];
@@ -61,7 +61,7 @@ public class LandmarkPlan
         }
     }
 
-    /// <summary>Down from the offset to the ground, so nothing floats on a slope.</summary>
+    /// <summary>Fills the space from the offset down to the ground, so that nothing floats above a slope.</summary>
     public void PutSupport(Vector3I offset, BlockId blockId, TerrainShape shape)
     {
         int ground = shape.GetSurfaceHeight(Origin.X + offset.X, Origin.Z + offset.Z);

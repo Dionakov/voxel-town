@@ -21,7 +21,7 @@ public partial class MountainStream : Landmark
         return top - bottom >= LeastDrop && bottom > Terrain.WaterLevel;
     }
 
-    /// <summary>Rules out most places before the slow walk down the slope.</summary>
+    /// <summary>A fast check that excludes most places before the slow search down the slope.</summary>
     private bool IsSteepAround(Vector2I column, int top, TerrainShape shape)
     {
         foreach (Vector2I direction in new Vector2I[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down })
@@ -37,7 +37,7 @@ public partial class MountainStream : Landmark
     {
         Vector2I spring = new Vector2I(plan.Origin.X, plan.Origin.Z);
         List<Vector2I> path = FollowSlope(spring, shape);
-        // The water never goes back up, even where the ground does.
+        // The level of the water never goes back up, even where the ground does.
         int waterY = plan.Origin.Y - 1;
         foreach (Vector2I column in path)
         {

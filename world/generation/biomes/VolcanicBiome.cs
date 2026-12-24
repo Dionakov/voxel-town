@@ -10,7 +10,7 @@ public partial class VolcanicBiome : BiomeDefinition
 {
     [Export]
     public BlockType MagmaBlock { get; set; } = null!;
-    /// <summary>The larger, the wider the cracks: they follow the zero line of a noise.</summary>
+    /// <summary>A larger value gives wider cracks. The cracks follow the lines where a noise crosses 0.</summary>
     [Export(PropertyHint.Range, "0.0,0.3")]
     public double CrackWidth { get; set; } = 0.05;
     [Export]

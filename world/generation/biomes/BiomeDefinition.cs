@@ -21,7 +21,7 @@ public partial class BiomeDefinition : Resource
     public int[] Climates { get; set; } = [];
     [Export]
     public string Name { get; set; } = null!;
-    /// <summary>The world center is placed in one of these.</summary>
+    /// <summary>Whether the world center can be in this biome.</summary>
     [Export]
     public bool IsGoodStart { get; set; }
     [Export]
@@ -43,16 +43,16 @@ public partial class BiomeDefinition : Resource
     /// <summary>Optional. Replaces SurfaceBlock in patches.</summary>
     [Export]
     public BlockType? PatchBlock { get; set; }
-    /// <summary>The lower, the more patches: 0 covers half the biome.</summary>
+    /// <summary>A lower value gives more patches. 0 covers half the biome.</summary>
     [Export(PropertyHint.Range, "0.0,1.0")]
     public double PatchThreshold { get; set; } = 0.35;
     /// <summary>Replaces the ground under water and at its edge.</summary>
     [Export]
     public BlockType ShoreBlock { get; set; } = GD.Load<BlockType>("res://blocks/data/sand.tres");
-    /// <summary>Optional. Grows along the water.</summary>
+    /// <summary>Optional. A plant that grows along the water.</summary>
     [Export]
     public BlockType? BankPlant { get; set; } = GD.Load<BlockType>("res://blocks/data/reeds.tres");
-    /// <summary>Water freezes over: the top block is ice.</summary>
+    /// <summary>Whether the water is frozen, so that its top block is ice.</summary>
     [Export]
     public bool IsFrozen { get; set; }
     [Export]
@@ -63,13 +63,16 @@ public partial class BiomeDefinition : Resource
     /// <summary>List one twice to make it twice as common.</summary>
     [Export]
     public TreeSpecies[] TreeSpecies { get; set; } = [GD.Load<TreeSpecies>("res://world/generation/features/trees/oak.tres")];
-    /// <summary>Optional. What floats in the air.</summary>
+    /// <summary>Optional. What floats in the air of this biome.</summary>
     [Export]
     public AirEffect? AirEffect { get; set; }
-    /// <summary>Colors the sky and the distance. The alpha says how much.</summary>
+    /// <summary>The color of the sky and the distance. Its alpha is the strength of the tint.</summary>
     [Export]
     public Color SkyTint { get; set; } = Colors.Transparent;
-    /// <summary>Reordering the kinds changes the nodes of existing worlds.</summary>
+    /// <summary>
+    /// How often each kind of resource node appears. Changing the order of the kinds
+    /// changes the nodes of existing worlds.
+    /// </summary>
     [Export]
     public Godot.Collections.Dictionary<StringName, int> WeightByNodeKind { get; set; } = [];
     /// <summary>Plants on top of SurfaceBlock, where the generator leaves air: chance of each per block, 0..1.</summary>

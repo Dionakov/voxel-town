@@ -4,14 +4,16 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>At most one landmark per CELL_SIZE² cell, on ground flat enough for it.</summary>
+/// <summary>Places at most one landmark in each cell of CellSize × CellSize columns, on ground that is flat enough for it.</summary>
 public class LandmarkPlacer
 {
     public const int CellSize = 144;
     public static readonly CellGrid Grid = new(CellSize);
     public const double LandmarkChance = 0.7;
     public const int SpotsTried = 6;
-    /// <summary>Cells whose landmark must be on a river. They get more tries, because rivers are narrow.</summary>
+    /// <summary>
+    /// The share of the cells whose landmark must be on a river. They get more tries, because rivers are narrow.
+    /// </summary>
     public const double RiverCellShare = 0.25;
     public const int RiverSpotsTried = 24;
     public const int MaxReach = 24;
@@ -22,7 +24,10 @@ public class LandmarkPlacer
     private readonly TerrainShape _shape;
     private readonly NodePlacer _nodes;
     private readonly IReadOnlyList<Landmark> _landmarks;
-    /// <summary>Where each landmark stands, without its blocks: cheap, for whoever needs many cells.</summary>
+    /// <summary>
+    /// The place of each landmark, without its blocks. Finding only the place is fast,
+    /// for code that needs many cells.
+    /// </summary>
     private readonly PlanCache<LandmarkPlan?> _sites;
     private readonly PlanCache<LandmarkPlan?> _plans;
 
@@ -36,11 +41,11 @@ public class LandmarkPlacer
         _landmarks = landmarks;
     }
 
-    /// <summary>The landmarks near enough to keep the trees of this ground away.</summary>
+    /// <summary>The landmarks so close to this ground that no trees may grow near them.</summary>
     public IReadOnlyList<LandmarkPlan> FindSitesNear(ColumnGround ground) =>
         FindSitesWithin(ground, TreePlacer.Reach).ToList();
 
-    /// <summary>What the landmarks around put on this ground.</summary>
+    /// <summary>The blocks and nodes of the landmarks that are on this ground.</summary>
     public LandmarkPieces PlanPieces(ColumnGround ground)
     {
         List<LandmarkPlan> landmarks = FindSitesWithin(ground, 0)
@@ -61,7 +66,7 @@ public class LandmarkPlacer
         return new LandmarkPieces(blocks, nodes);
     }
 
-    /// <summary>The landmarks whose blocks come at most that many blocks away from the ground.</summary>
+    /// <summary>The landmarks that have blocks within this distance of the ground, in blocks.</summary>
     private IEnumerable<LandmarkPlan> FindSitesWithin(ColumnGround ground, int distance)
     {
         Vector2I margin = Vector2I.One * (MaxReach + ChunkData.PadSize + distance);
@@ -86,7 +91,7 @@ public class LandmarkPlacer
 
     public LandmarkPlan? GetLandmarkOrNull(Vector2I cell) => _plans.GetPlan(cell);
 
-    /// <summary>Null when no landmark covers the column.</summary>
+    /// <summary>The landmark that covers this column. Null if there is none.</summary>
     public LandmarkPlan? FindAt(Vector2I column)
     {
         Vector2I margin = Vector2I.One * MaxReach;
@@ -99,7 +104,7 @@ public class LandmarkPlacer
         return null;
     }
 
-    /// <summary>What people built in the cells around, the nearest first.</summary>
+    /// <summary>The landmarks that people built in the cells around. The nearest one is first.</summary>
     public IEnumerable<LandmarkPlan> ListRuins(Vector2I column, int cellsAround)
     {
         Vector2I margin = Vector2I.One * cellsAround * CellSize;
@@ -143,7 +148,7 @@ public class LandmarkPlacer
             Landmark? landmark = PickLandmarkOrNull(_shape.GetBiome(column.X, column.Y).Name, isRiverCell, rng.NextFraction());
             if (landmark == null)
                 continue;
-            // In its own cell, or chunks far from the cell would miss it.
+            // Keep the landmark in its own cell, because chunks far from the cell don't look for it.
             column = landmark.FindCenter(column, _shape).Clamp(cell * CellSize, (cell + Vector2I.One) * CellSize - Vector2I.One);
             ground = _shape.GetSurfaceHeight(column.X, column.Y);
             if (((Vector2)column).Length() < MinBlocksToCenter || !Fits(landmark, column))

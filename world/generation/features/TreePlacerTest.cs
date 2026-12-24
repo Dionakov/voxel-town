@@ -11,11 +11,14 @@ namespace VoxelTown;
 public partial class TreePlacerTest
 {
     public const string SpeciesDir = "res://world/generation/features/trees";
-    /// <summary>The middle of a chunk's floor: the largest tree fits around it.</summary>
+    /// <summary>The middle of a chunk's floor, where the largest tree fits.</summary>
     public static readonly Vector3I Base = new Vector3I(8, 0, 8);
     public const int TrunkHeight = 8;
 
-    /// <summary>A chunk only looks for trees that far, so a larger one would be cut at the chunk's border.</summary>
+    /// <summary>
+    /// A chunk only looks for trees within these limits, so a larger tree would be cut
+    /// off at the border of the chunk.
+    /// </summary>
     [TestCase]
     public void NoTreeIsLargerThanTheLimits()
     {

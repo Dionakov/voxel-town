@@ -5,13 +5,13 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// What the 9 chunks stacked at one place share: the ground and the features standing on it. Built once,
-/// read by every layer, never changed after.
+/// What the 9 chunks above each other share: the ground and the features on it. It is built once and never
+/// changes, so every layer can read it.
 /// </summary>
-/// <param name="Ground">The indices below are its column indices.</param>
-/// <param name="GroundPatches">Block id by column index, instead of the surface block.</param>
-/// <param name="RoadColumns">Column indices whose surface block is an old road.</param>
-/// <param name="GroundPlants">Block id by column index, on top of the surface block.</param>
+/// <param name="Ground">The ground. The column indices below are defined there.</param>
+/// <param name="GroundPatches">The block id by column index, where the ground isn't the usual surface block.</param>
+/// <param name="RoadColumns">The indices of the columns where an old road is the surface block.</param>
+/// <param name="GroundPlants">The block id by column index, for the plants on top of the ground.</param>
 public record ColumnPlan(
     ColumnGround Ground,
     IReadOnlyList<NodePlan> Nodes,

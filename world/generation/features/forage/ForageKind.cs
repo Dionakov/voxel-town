@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Something small that grows or lies in patches, on top of the biome's surface block.</summary>
+/// <summary>A kind of small plant or object that covers the ground in patches, on top of the biome's surface block.</summary>
 [Tool]
 [GlobalClass]
 public partial class ForageKind : Resource

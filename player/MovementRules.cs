@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What the player asks for. Direction: horizontal, at most 1 long. FlyAxis: -1 (down) to 1 (up).</summary>
+/// <summary>The movement that the player asks for with the keys. Direction: horizontal, at most 1 long. FlyAxis: -1 (down) to 1 (up).</summary>
 public readonly record struct MovementInput(Vector3 Direction, bool IsSprinting, bool IsRising, float FlyAxis);
 
 public readonly record struct MovementState(Vector3 Velocity, bool IsOnFloor, bool IsOnWall, bool IsFlying, bool IsSwimming);

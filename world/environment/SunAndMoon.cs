@@ -14,7 +14,7 @@ public partial class SunAndMoon : DirectionalLight3D
 
     [Export]
     public Curve AngleCurve { get; set; } = null!;
-    // Sample by elevation
+    // The curves and gradients below are sampled by the elevation of the sun or moon.
     [Export]
     public Curve SunEnergy { get; set; } = null!;
     [Export]
@@ -27,7 +27,7 @@ public partial class SunAndMoon : DirectionalLight3D
     public bool IsDaytime { get; set; }
     public double SunAngle { get; set; }
 
-    /// <summary>Called by DaySky, when the time has changed enough to see it.</summary>
+    /// <summary>Turns the light to match the time. DaySky calls it when the time has changed enough to be visible.</summary>
     public void FollowClock()
     {
         double time = TimeOfDay.DayProgress;

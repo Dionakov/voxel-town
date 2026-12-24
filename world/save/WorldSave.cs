@@ -95,7 +95,7 @@ public class WorldSave
         return Import(world, edits.AsGodotDictionary());
     }
 
-    /// <summary>What goes in world.json: everything but the edits.</summary>
+    /// <summary>The contents of world.json, which is everything except the edits.</summary>
     private static Godot.Collections.Dictionary Export(WorldState state)
     {
         Godot.Collections.Dictionary world = new()

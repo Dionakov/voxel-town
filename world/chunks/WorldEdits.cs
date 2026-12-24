@@ -6,10 +6,10 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Everything the player changed: the difference with what the terrain generator makes. Only the chunk
-/// owning a block records it; the copies in the neighbors' padding are derived from it.
-/// Never changes: With() returns a new one. So a chunk job can keep reading the edits it was given while
-/// the player goes on building.
+/// All the player's changes: the difference between the world and what the terrain generator makes. Only the
+/// chunk that owns a block records its edit, and the copies in the neighbors' padding are derived from it. The
+/// object never changes: With() returns a new one. A chunk job can therefore keep reading the edits it was given
+/// while the player continues to build.
 /// </summary>
 public sealed class WorldEdits
 {
@@ -29,7 +29,7 @@ public sealed class WorldEdits
 
     public static WorldEdits From(IEnumerable<KeyValuePair<Vector3I, ChunkEdits>> chunks) => new(chunks.ToImmutableDictionary());
 
-    /// <summary>By chunk position.</summary>
+    /// <summary>The edits of each chunk, by chunk position.</summary>
     public IReadOnlyDictionary<Vector3I, ChunkEdits> Chunks => _chunks;
 
     public bool Contains(Vector3I blockPosition) =>
@@ -39,8 +39,8 @@ public sealed class WorldEdits
         new(_chunks.SetItem(chunkPosition, _chunks.GetValueOrDefault(chunkPosition, ChunkEdits.None).With(localPosition, blockId)));
 
     /// <summary>
-    /// The chunk with its edits, and the neighbors' edits that fall in its padding. Returns the same data if
-    /// there are none, and an edited copy otherwise.
+    /// Applies the edits of the chunk, and those of its neighbors that are in its padding. Returns the same data if
+    /// there are none, or else an edited copy.
     /// </summary>
     public ChunkData ApplyTo(ChunkData data, Vector3I chunkPosition)
     {

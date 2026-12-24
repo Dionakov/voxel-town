@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Doesn't touch nodes or block data.</summary>
+/// <summary>Decides which chunks should be loaded around the focus. It doesn't touch nodes or block data.</summary>
 public class ChunkStreamer
 {
     public const int LookSectors = 16;
@@ -61,7 +61,7 @@ public class ChunkStreamer
 
     public bool IsScanning() => _scanIndex >= 0;
 
-    /// <summary>First center: nothing is loaded yet, so there's nothing to unload.</summary>
+    /// <summary>Loads the chunks around the first center. Nothing is loaded yet, so there is nothing to unload.</summary>
     public void Start(Vector3I centerChunk)
     {
         _center = centerChunk;
@@ -101,7 +101,7 @@ public class ChunkStreamer
         BeginScan();
     }
 
-    /// <summary>Call after Start().</summary>
+    /// <summary>Changes the radius of the loaded area. Call it after Start().</summary>
     public void Resize(int loadRadius, int unloadRadius)
     {
         List<Vector2I> oldOffsets = _unloadColumnOffsets;

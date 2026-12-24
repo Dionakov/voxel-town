@@ -10,7 +10,7 @@ public partial class BrokenBridge : Landmark
     public const int DeckHeight = Terrain.WaterLevel + 2;
     public const int PillarSpacing = 5;
 
-    /// <summary>Of the ground at both ends, above the water.</summary>
+    /// <summary>How high above the water the ground at both ends can be, in blocks.</summary>
     [Export]
     public int MaxBankHeight { get; set; } = 10;
 
@@ -55,7 +55,10 @@ public partial class BrokenBridge : Landmark
         }
     }
 
-    /// <summary>The way across the river, along x or z: zero when neither has two low banks within reach.</summary>
+    /// <summary>
+    /// The direction of the bridge across the river, along x or z. Zero if there aren't two low banks
+    /// within reach in either direction.
+    /// </summary>
     private Vector2I FindAxis(Vector2I column, TerrainShape shape)
     {
         foreach (Vector2I axis in new Vector2I[] { Vector2I.Right, Vector2I.Down })
@@ -67,7 +70,7 @@ public partial class BrokenBridge : Landmark
         return Vector2I.Zero;
     }
 
-    /// <summary>Blocks to the first dry ground. More than reach * 2 when there's none.</summary>
+    /// <summary>How many blocks away the first dry ground is. More than reach * 2 if there is none.</summary>
     private int GetBankDistance(Vector2I column, Vector2I direction, TerrainShape shape)
     {
         for (int distance = 1; distance < Reach + 1; distance++)

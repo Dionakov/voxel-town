@@ -3,11 +3,14 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A road between two landmarks. It begins and ends outside them.</summary>
+/// <summary>An old road between two landmarks. It starts and ends just outside them.</summary>
 public class OldRoad
 {
     public const double HalfWidth = 1.7;
-    /// <summary>How far a road strays from the straight line, and over how many blocks.</summary>
+    /// <summary>
+    /// The largest distance between the road and a straight line, in blocks. The next
+    /// number is the length of one bend.
+    /// </summary>
     public const double Bend = 14.0;
     public const double BendLength = 90.0;
 
@@ -30,7 +33,10 @@ public class OldRoad
         _endGap = to.Landmark.Reach;
     }
 
-    /// <summary>Infinite past its ends.</summary>
+    /// <summary>
+    /// The distance from a block to the middle of the road. It treats the road as if it
+    /// continued forever past its ends.
+    /// </summary>
     public double GetDistanceFromMiddle(Vector2I block)
     {
         Vector2 offset = block - _start;
@@ -44,7 +50,7 @@ public class OldRoad
 
     public bool Covers(Vector2I block) => GetDistanceFromMiddle(block) < HalfWidth;
 
-    /// <summary>As if the road was straight.</summary>
+    /// <summary>Whether the point is within the distance of the road. It treats the road as a straight line.</summary>
     public bool IsNear(Vector2 point, double distance) =>
         Geometry2D.GetClosestPointToSegment(point, _start, _start + _direction * (float)Length).DistanceTo(point) < distance;
 }

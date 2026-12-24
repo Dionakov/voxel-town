@@ -5,7 +5,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// At most one tree per CELL_SIZE² cell of columns. Its spot and size depend on the seed and the
+/// Places at most one tree in each cell of CellSize × CellSize columns. Its spot and size depend on the seed and the
 /// cell only, so every chunk a tree reaches draws the same tree.
 /// </summary>
 public class TreePlacer
@@ -13,17 +13,17 @@ public class TreePlacer
     public const int CellSize = 8;
     private static readonly CellGrid Grid = new(CellSize);
     public const int MaxCanopyRadius = 3;
-    /// <summary>Above the surface, canopy included.</summary>
+    /// <summary>The height above the surface, including the canopy.</summary>
     public const int MaxHeight = 16;
-    /// <summary>Sideways from the base, in blocks: a fallen trunk goes farther than a canopy.</summary>
+    /// <summary>The horizontal distance from the base, in blocks. A fallen trunk reaches farther than a canopy.</summary>
     public const int MaxSpread = 4;
     /// <summary>How far from its column a tree can write into a chunk's data, padding included.</summary>
     public const int Reach = ChunkData.PadSize + MaxSpread;
     public const int NodeClearance = 3;
-    /// <summary>Boulders are flatter than a ball, and their center is a little under the surface.</summary>
+    /// <summary>How much flatter than a ball boulders are. Their center is a little below the surface.</summary>
     public const double BoulderFlattening = 1.3;
     public const double BoulderSink = 0.6;
-    /// <summary>Where leaves hang from the canopy, seen from above.</summary>
+    /// <summary>Where strands of leaves hang from the canopy, seen from above.</summary>
     public static readonly Vector2I[] HangingStrands = [new Vector2I(3, 1), new Vector2I(-3, 0), new Vector2I(1, -3), new Vector2I(-1, 3)];
 
     private readonly int _seed;
@@ -67,7 +67,7 @@ public class TreePlacer
     private TreePlan? Plan(Vector2I cell)
     {
         SeededRandom rng = new((uint)GD.Hash(new Vector3I(cell.X, cell.Y, _seed)));
-        // Every roll is made, tree or not: the draws must not shift from one cell to the next.
+        // Make every roll, even without a tree: each cell must always use the same number of rolls.
         double roll = rng.NextFraction();
         int offsetX = rng.NextInt(0, CellSize - 1);
         int offsetZ = rng.NextInt(0, CellSize - 1);
@@ -88,7 +88,7 @@ public class TreePlacer
         return new TreePlan(@base, species, trunkHeight);
     }
 
-    /// <summary>Even trunks lie along x, odd ones along z.</summary>
+    /// <summary>A trunk with an even height lies along x, and one with an odd height along z.</summary>
     private static Vector3I GetFallenStep(int trunkHeight) => trunkHeight % 2 == 0 ? Vector3I.Right : Vector3I.Back;
 
     private bool IsLevel(Vector3I @base, Vector3I step, int length)
@@ -96,7 +96,10 @@ public class TreePlacer
         return Enumerable.Range(1, length - 1).All(index => _shape.GetSurfaceHeight(@base.X + step.X * index, @base.Z + step.Z * index) == @base.Y);
     }
 
-    /// <summary>Whole or cut at the canvas's border. Needs no world: a planted tree is drawn the same way.</summary>
+    /// <summary>
+    /// Draws the tree, and leaves out what is outside the canvas. It doesn't need a world, so
+    /// planted trees are drawn the same way.
+    /// </summary>
     public static void DrawTree(ChunkCanvas canvas, Vector3I localBase, TreeSpecies species, int trunkHeight)
     {
         bool isAboveChunk = localBase.Y >= ChunkData.ChunkSize + ChunkData.PadSize;

@@ -4,10 +4,10 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>Every biome of a world, and where each one goes on the grid of landforms and climates.</summary>
+/// <summary>All the biomes of a world, and their places on the grid of landforms and climates.</summary>
 public class BiomeCatalog
 {
-    /// <summary>In id order.</summary>
+    /// <summary>Sorted by id.</summary>
     public IReadOnlyList<BiomeDefinition> All { get; }
 
     public BiomeCatalog(IEnumerable<BiomeDefinition> biomes)

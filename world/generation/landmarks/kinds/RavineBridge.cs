@@ -22,7 +22,10 @@ public partial class RavineBridge : Landmark
     [Export]
     public int MaxBankDifference { get; set; } = 3;
 
-    /// <summary>ToStart, ToEnd: blocks from the center to the first ground at the height of the deck, on each side.</summary>
+    /// <summary>
+    /// ToStart and ToEnd are the numbers of blocks from the center to the first ground at the
+    /// height of the deck, on each side.
+    /// </summary>
     private record Crossing(Vector2I Axis, int ToStart, int ToEnd, int DeckY);
 
     public override Vector2I FindCenter(Vector2I column, TerrainShape shape)
@@ -99,7 +102,10 @@ public partial class RavineBridge : Landmark
         return null;
     }
 
-    /// <summary>Blocks to the top of the wall: where the ground is high enough and stops climbing fast.</summary>
+    /// <summary>
+    /// How many blocks away the top of the ravine's wall is. The top is where the ground is high
+    /// enough and stops climbing fast.
+    /// </summary>
     private int GetBankDistance(Vector2I center, Vector2I direction, int floorY, TerrainShape shape)
     {
         for (int distance = 2; distance < Reach; distance++)

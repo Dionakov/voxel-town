@@ -17,7 +17,9 @@ public partial class Chunk : MeshInstance3D
     public Material PlantMaterial { get; set; } = GD.Load<Material>("res://world/chunks/plant_material.tres");
     public Material WaterMaterial { get; set; } = GD.Load<Material>("res://world/chunks/water_material.tres");
 
-    /// <summary>Its own instance: shadows and draw distance are set per instance, not per surface.</summary>
+    /// <summary>
+    /// The plants have their own instance, because shadows and draw distance are set per instance, not per surface.
+    /// </summary>
     private MeshInstance3D _plants;
     private MeshInstance3D _water;
 

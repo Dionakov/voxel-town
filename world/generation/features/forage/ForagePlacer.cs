@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>At most one patch per CellSize² cell. It replaces the biome's own ground plants there.</summary>
+/// <summary>Places at most one patch in each cell of CellSize × CellSize columns. The patch replaces the biome's own ground plants.</summary>
 public class ForagePlacer
 {
     public const int CellSize = 24;
@@ -56,7 +56,8 @@ public class ForagePlacer
                 Vector2I block = ground.Start + new Vector2I(localX, localZ);
                 double fromCenter = (double)((Vector2)(block - patch.Center)).Length() / radius;
                 double roll = HashRandom.GetFraction((uint)GD.Hash(new Vector4I(block.X, block.Y, _seed, Salt)));
-                // Thins out slowly, then faster towards the edge. Negative, so nothing, in the corners.
+                // The plants get rarer slowly at first, then faster towards the edge. In the corners the value is
+                // negative, so nothing grows there.
                 double densityHere = patch.Kind.Density * (1.0 - Math.Pow(fromCenter, 2));
                 if (roll < densityHere)
                 {

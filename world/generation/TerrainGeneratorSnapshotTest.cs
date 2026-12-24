@@ -31,7 +31,7 @@ public partial class TerrainGeneratorSnapshotTest
             .IsEmpty();
     }
 
-    /// <summary>The world center, then single columns far apart, to meet most biomes.</summary>
+    /// <summary>The chunks at the world center, then single columns far apart, to include most biomes.</summary>
     public static List<Vector3I> BuildPositions()
     {
         List<Vector3I> positions = [];
@@ -60,7 +60,7 @@ public partial class TerrainGeneratorSnapshotTest
 
     private static string HashChunk(ChunkData data)
     {
-        // Names, not ids: a new block type moves the ids of the others.
+        // Hash the names instead of the ids, because a new block type changes the ids of the others.
         List<byte> bytes = [.. string.Join(' ', data.Blocks.Select(block => BlockRegistry.GetType(block).Key)).ToUtf8Buffer()];
         bytes.AddRange(GD.VarToBytes(new Godot.Collections.Array { data.AirCount, data.IsEnclosed, new Godot.Collections.Array<Vector3I>(data.NodeAnchors) }));
         HashingContext context = new();

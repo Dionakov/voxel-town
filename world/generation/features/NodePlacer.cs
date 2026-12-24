@@ -16,7 +16,10 @@ public class NodePlacer
     public const int MaxFootprintGroundRise = 1;
 
     public static readonly StringName[] StarterKinds = ["iron", "copper", "coal"];
-    /// <summary>The design says 30 to 80: this leaves room for rounding and for the rest of the footprint.</summary>
+    /// <summary>
+    /// The design says 30 to 80 blocks. This is a little more than 30, to allow for
+    /// rounding and for the size of the node.
+    /// </summary>
     public const double StarterMinBlocksFromCenter = 32.0;
     public const double StarterMaxBlocksFromCenter = 78.0;
     public const int StarterLayoutsTried = 60;
@@ -27,7 +30,7 @@ public class NodePlacer
     public static readonly float[] FarWeightByPurity = [20.0f, 45.0f, 35.0f];
     public const double FarBlocksFromCenter = 1000.0;
 
-    /// <summary>The rest of the rich nodes have normal purity.</summary>
+    /// <summary>The chance that a rich node is pure. The others have normal purity.</summary>
     public const double RichPureChance = 0.3;
 
     private const int CellSalt = 0x0de5;
@@ -36,7 +39,7 @@ public class NodePlacer
     private readonly int _seed;
     private readonly TerrainShape _shape;
     private readonly Dictionary<(StringName Kind, NodePurity Purity), BlockId> _blockIds;
-    /// <summary>In block id order.</summary>
+    /// <summary>The kinds of nodes, in the order of their block ids.</summary>
     private readonly StringName[] _kinds;
     private readonly List<NodePlan> _starters;
 
@@ -87,7 +90,7 @@ public class NodePlacer
         return localAnchors;
     }
 
-    /// <summary>For the ore of a landmark: any kind, never impure.</summary>
+    /// <summary>Plans the ore node of a landmark. It can be of any kind, but is never impure.</summary>
     public NodePlan PlanRichNode(Vector3I anchor, SeededRandom rng)
     {
         StringName kind = _kinds[rng.NextInt(0, _kinds.Length - 1)];
@@ -158,7 +161,7 @@ public class NodePlacer
         return nearest;
     }
 
-    /// <summary>Water counts as the steepest ground.</summary>
+    /// <summary>The first spot that is flat enough, or else the flattest one. Water counts as the steepest ground.</summary>
     public static Vector2I PickFirstFlatOrFlattestSpot(IReadOnlyList<Vector2I> spots, Func<int, int, int> getSurfaceHeight)
     {
         Vector2I flattest = spots[0];

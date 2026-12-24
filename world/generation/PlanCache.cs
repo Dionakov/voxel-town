@@ -5,10 +5,10 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Keeps the last plans, so neighboring chunks don't each make them again. Several workers use it
-/// at once: two may build the same plan, which wastes a little time but gives the same result.
+/// Keeps the latest plans, so that neighboring chunks don't each compute them again. Several workers use the
+/// cache at once. Two of them may build the same plan, which wastes a little time but gives the same result.
 /// </summary>
-/// <param name="build">Always gives the same plan for a position. The plan may be null: nothing there.</param>
+/// <param name="build">Builds the plan for a position. It must always return the same plan for the same position, or null if there is nothing there.</param>
 public class PlanCache<TPlan>(int maxPlans, Func<Vector2I, TPlan> build)
 {
     private readonly Dictionary<Vector2I, TPlan> _plans = [];

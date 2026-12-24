@@ -9,22 +9,24 @@ namespace VoxelTown;
 public partial class StrataBiome : BiomeDefinition
 {
     public const int LowestStratum = 64;
-    /// <summary>Not World.WORLD_HEIGHT: the biomes load while World itself is loading.</summary>
+    /// <summary>
+    /// A constant here instead of using World.WorldHeight, because the biomes load while World itself is loading.
+    /// </summary>
     public const int HighestStratum = 160;
-    /// <summary>From LowestStratum up, repeated.</summary>
+    /// <summary>The layers from LowestStratum upwards. The list repeats when it ends.</summary>
     public static readonly StringName[] Strata = [
         "red_rock", "red_rock", "terracotta", "red_rock", "red_rock", "red_rock", "terracotta",
         "terracotta", "limestone_block", "terracotta", "red_rock", "red_rock", "terracotta",
     ];
 
-    /// <summary>Blocks per terrace.</summary>
+    /// <summary>The height of one terrace, in blocks.</summary>
     [Export]
     public int StepHeight { get; set; } = 6;
-    /// <summary>How much of each step is cliff: the rest slopes gently.</summary>
+    /// <summary>The share of each terrace's height that is a cliff. The rest is a gentle slope.</summary>
     [Export(PropertyHint.Range, "0.0,1.0")]
     public double CliffRatio { get; set; } = 0.75;
 
-    /// <summary>Block id by world y.</summary>
+    /// <summary>The block id of the rock at each y of the world.</summary>
     private List<BlockId> _rockByY = [];
 
     public override void BuildColumnTemplates()

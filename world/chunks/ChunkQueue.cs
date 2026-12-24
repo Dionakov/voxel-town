@@ -28,7 +28,7 @@ public class ChunkQueue
     /// when popped, which is cheaper than removing them from a long array.
     /// </summary>
     private List<ChunkJob> _pendingJobs = [];
-    /// <summary>Edits, without threads (with threads they start immediately).</summary>
+    /// <summary>Jobs for edits, only used without threads. With threads, these jobs start immediately.</summary>
     private readonly List<ChunkJob> _highPriorityPending = [];
     private List<ChunkJob> _runningJobs = [];
     private double _statsWindowLeftSeconds = StatsWindowSeconds;

@@ -11,9 +11,9 @@ public class ColumnGround
 {
     public const int ColumnCount = ChunkData.DataSize * ChunkData.DataSize;
 
-    /// <summary>Lowest corner of the chunk, in blocks. The padding starts one block before it.</summary>
+    /// <summary>The lowest corner of the chunk, in blocks. The padding starts one block before it.</summary>
     public Vector2I Start { get; }
-    /// <summary>The y of the first air block.</summary>
+    /// <summary>The y of the first air block above each column.</summary>
     public int[] Heights { get; }
     public BiomeDefinition[] Biomes { get; }
 
@@ -32,7 +32,7 @@ public class ColumnGround
     public int GetLowestNonStone() =>
         Heights.Zip(Biomes, (height, biome) => biome.GetLowestNonStone(height)).Min();
 
-    /// <summary>Whether the block is in the chunk, padding included, or at most that many blocks away.</summary>
+    /// <summary>Whether the column is in the chunk, padding included, or at most this many blocks away from it.</summary>
     public bool IsWithin(int distance, Vector2I block)
     {
         Vector2I first = Start - Vector2I.One * (ChunkData.PadSize + distance);

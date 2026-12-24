@@ -11,7 +11,7 @@ namespace VoxelTown;
 public class GroundPlantPlacer
 {
     public const double BankPlantChance = 0.55;
-    /// <summary>From a column's index in a ColumnGround to those of the 4 columns around it.</summary>
+    /// <summary>How to get from the index of a column in ColumnGround to those of the 4 columns around it.</summary>
     public static readonly int[] NeighborIndexOffsets = [-1, 1, -ChunkData.DataSize, ChunkData.DataSize];
 
     private readonly int _seed;
@@ -61,7 +61,10 @@ public class GroundPlantPlacer
         return null;
     }
 
-    /// <summary>False in the padding: only the chunk that owns a plant draws it.</summary>
+    /// <summary>
+    /// Whether there is water beside the column. Always false in the padding, because only the
+    /// chunk that owns a plant draws it.
+    /// </summary>
     internal static bool IsNextToWater(ColumnGround ground, int index)
     {
         int aboveWater = ground.Heights[index] - Terrain.WaterLevel;

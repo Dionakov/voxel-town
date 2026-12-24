@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A place worth walking to. Subclasses draw it into a LandmarkPlan.</summary>
+/// <summary>A special place for the player to discover. Each subclass draws its blocks into a LandmarkPlan.</summary>
 [Tool]
 [GlobalClass]
 public abstract partial class Landmark : Resource
@@ -16,26 +16,28 @@ public abstract partial class Landmark : Resource
     /// <summary>Names of the biomes it can stand in.</summary>
     [Export]
     public string[] Biomes { get; set; } = [];
-    /// <summary>Old roads join those, and there is an old chest.</summary>
+    /// <summary>Whether people built it. If so, it has an old chest and old roads can lead to it.</summary>
     [Export]
     public bool IsBuiltByPeople { get; set; }
-    /// <summary>What its old chest always holds, next to what any of them can hold.</summary>
+    /// <summary>
+    /// What the old chest of this landmark always contains, in addition to the loot that any old chest can contain.
+    /// </summary>
     [Export]
     public Loot[] Treasures { get; set; } = [];
-    /// <summary>How often it's picked, compared with the others that fit the biome.</summary>
+    /// <summary>How likely this landmark is, compared with the others that fit the biome.</summary>
     [Export]
     public double Weight { get; set; } = 1.0;
     /// <summary>Blocks from the center to the farthest block it may write.</summary>
     [Export(PropertyHint.Range, "1,24")]
     public int Reach { get; set; } = 8;
-    /// <summary>The ground may rise this much across it.</summary>
+    /// <summary>How much higher than its lowest point the ground below the landmark can be, in blocks.</summary>
     [Export]
     public int MaxGroundRise { get; set; } = 2;
 
     /// <summary>Whether its center belongs on a river bed instead of dry ground.</summary>
     public virtual bool StandsInWater() => false;
 
-    /// <summary>Lets it move from the spot that was picked to a better one nearby.</summary>
+    /// <summary>Returns a better center near the chosen column, for landmarks that need a special place.</summary>
     public virtual Vector2I FindCenter(Vector2I column, TerrainShape _shape) => column;
 
     public virtual bool Fits(Vector2I column, TerrainShape shape)

@@ -3,12 +3,12 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Stands on the bed of open water.</summary>
+/// <summary>A landmark that stands on the bed of a lake.</summary>
 [Tool]
 [GlobalClass]
 public abstract partial class LakeLandmark : Landmark
 {
-    /// <summary>Water all around its center, this far.</summary>
+    /// <summary>There must be water everywhere within this distance of the center, in blocks.</summary>
     [Export]
     public int ClearRadius { get; set; } = 13;
 

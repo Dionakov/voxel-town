@@ -64,7 +64,7 @@ public partial class WorldMap : SceneTree
     /// <summary>The surface, tinted by the leaves of wooded biomes.</summary>
     private void ReadBiomeColors(BiomeCatalog biomes)
     {
-        // From the .png: a headless run has no texture data.
+        // Read the colors from the .png file, because a headless run has no texture data.
         Image sheet = Image.LoadFromFile(ProjectSettings.GlobalizePath(TilesPath));
         _waterColor = GetTileColor(sheet, BlockRegistry.GetType(BlockId.Water)).Darkened(0.35f);
         _iceColor = GetTileColor(sheet, BlockRegistry.GetType(BlockId.Ice));

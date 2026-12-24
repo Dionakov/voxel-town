@@ -17,7 +17,7 @@ public partial class Sinkhole : Landmark
     public int MinDepth { get; set; } = 16;
     [Export]
     public int MaxDepth { get; set; } = 26;
-    /// <summary>Hangs from the edge.</summary>
+    /// <summary>The plant that hangs from the edge.</summary>
     [Export]
     public BlockType Vines { get; set; } = null!;
     [Export]
@@ -63,7 +63,7 @@ public partial class Sinkhole : Landmark
         }
     }
 
-    /// <summary>One block down every 1.5 blocks of walking: a spiral staircase.</summary>
+    /// <summary>Draws a spiral staircase along the wall. It goes down one block every 1.5 blocks of walking.</summary>
     private void DrawLedge(LandmarkPlan plan, Vector2I column, double firstAngle, int depth, int ground)
     {
         double turn = Mathf.PosMod(((Vector2)column).Angle() - firstAngle, Math.Tau) / Math.Tau;

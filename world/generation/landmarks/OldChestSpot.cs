@@ -4,17 +4,20 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Finds where people would have left a chest: on the lowest floor or on the ground, against a wall if there is one.</summary>
+/// <summary>
+/// Finds a likely place for an old chest: on the lowest floor or on the ground, and
+/// against a wall if there is one.
+/// </summary>
 public static class OldChestSpot
 {
     private static readonly Vector3I[] Sides = [Vector3I.Right, Vector3I.Left, Vector3I.Back, Vector3I.Forward];
 
-    /// <summary>Null when the landmark leaves no room for one.</summary>
-    /// <param name="plan">Drawn already.</param>
+    /// <summary>The position for the chest. Null if there is no space for it.</summary>
+    /// <param name="plan">The plan of the landmark, whose blocks must already be drawn.</param>
     public static Vector3I? Find(LandmarkPlan plan, TerrainShape shape, SeededRandom rng)
     {
         HashSet<Vector3I> nodeCells = plan.NodeAnchors.SelectMany(NodeFootprint.GetCells).ToHashSet();
-        // At the lowest place: on top of a wall, the player couldn't get to it.
+        // Use the lowest place, because the player couldn't reach a chest on top of a wall.
         List<Vector3I> best = plan.Blocks.Keys.Concat(plan.Blocks.Keys.Select(cell => cell + Vector3I.Up)).Distinct()
             .Where(cell => IsRoom(cell) && CountWalls(cell) < Sides.Length)
             .GroupBy(cell => (cell.Y, Walls: CountWalls(cell)))

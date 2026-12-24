@@ -12,7 +12,10 @@ namespace VoxelTown;
 /// </summary>
 public static class WorldCoords
 {
-    /// <summary>2 to this power is the chunk size. Shifting bits floors, also below zero, and it is much faster than a division.</summary>
+    /// <summary>
+    /// The chunk size is 2 to this power. Shifting bits rounds down, also below zero, and
+    /// is much faster than a division.
+    /// </summary>
     private const int ChunkSizeBits = 4;
     private const int LocalMask = ChunkData.ChunkSize - 1;
 
