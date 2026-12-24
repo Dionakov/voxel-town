@@ -44,6 +44,15 @@ Tick `StartFresh` on the Main node for a new world each time.
 3. Aim at the ground nearby and right click.
 4. Press V a few times, then T, and give those people the job of builder. Press K to go faster.
 
+## Moving a building
+
+1. Right click on the bed, the oven or the millstone of a finished building, or press T and choose "Details" in the
+   Buildings tab.
+2. "Move it" lets you place a copy somewhere else. Builders make the copy first, from what is in the chests. Then whoever
+   lived in the old one moves over, and the builders take it down and bring its blocks back.
+3. "Take it down" only does the last part. Chests, rails and flags stay where they are.
+4. The designs screen (P) shows what is left to do and can cancel it.
+
 ## The map
 
 1. Press M. Move with the walking keys and zoom with the wheel. The world goes on while you look.
