@@ -73,7 +73,7 @@ public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
                 towns.FindAt(part.Center).Sites.Add(part);
             }
             MoveEnd(next);
-            Say($"{DescribeBlocks(road)}. Where next?");
+            Say($"{DescribeBlocks(road)}{DescribeDigging(road)}. Where next?");
         }
         else
         {
@@ -90,6 +90,13 @@ public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
             .Select(group => $"{group.Sum()} {group.Key.Name.ToLower()}")
             .ToList();
         return blocks.Count == 0 ? "It's all there already" : $"To lay: {string.Join(", ", blocks)}";
+    }
+
+    /// <summary>", and 90 blocks to dig out of the hill".</summary>
+    private string DescribeDigging(IReadOnlyList<ConstructionSite> road)
+    {
+        int count = road.SelectMany(part => part.Cells).Count(entry => entry.Value.Id == BlockId.Air && _grid.IsSolid(entry.Key));
+        return count == 0 ? "" : $", and {count} blocks to dig out of the hill";
     }
 
     private void MoveEnd(Vector3I? ground)
