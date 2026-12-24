@@ -12,6 +12,8 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     private const int CellsPerClearing = 12;
     private const double SecondsPerBlock = 0.5;
     private const double ToolSpeed = 2.0;
+    // Kept for good: Godot can crash when the garbage collector lets go of one of its resources.
+    private static readonly Dictionary<ToolKind, ToolStats> Tools = Enum.GetValues<ToolKind>().ToDictionary(kind => kind, kind => new ToolStats { Kind = kind, Speed = ToolSpeed });
     /// <summary>Sideways, in blocks. Any height will do: there are no ladders yet.</summary>
     private const int Reach = 3;
 
@@ -105,7 +107,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
                 yield return new GoStep(cell, ListCellsToStand(site, cell, worker.Walker.Cell));
             }
             BlockType type = BlockRegistry.GetType(blocks.GetBlock(cell));
-            yield return work.Dig(cell, new ToolStats { Kind = type.ToolKind, Speed = ToolSpeed }, keepsDrops: type.Ground == GroundKind.None);
+            yield return work.Dig(cell, Tools[type.ToolKind], keepsDrops: type.Ground == GroundKind.None);
         }
     }
 

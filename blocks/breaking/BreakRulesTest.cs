@@ -234,11 +234,11 @@ public partial class BreakRulesTest
 
     private ToolStats ItemTool(StringName itemId) => TestContent.Items.Get(itemId).Tool!;
 
-    private ToolStats Hand() => GD.Load<ToolStats>("res://items/tools/tool_hand.tres");
+    private ToolStats Hand() => BlockInteractor.ToolHand;
 
     private Drop Drop(StringName itemId, int minCount, int maxCount, double chance)
     {
-        Drop drop = new();
+        Drop drop = TestContent.Keep(new Drop());
         drop.ItemId = itemId;
         drop.MinCount = minCount;
         drop.MaxCount = maxCount;
@@ -265,7 +265,7 @@ public partial class BreakRulesTest
     private BlockType Block(double hardness, ToolKind kind, bool needsTool, List<Drop>? drops = null)
     {
         drops ??= [];
-        BlockType block = new();
+        BlockType block = TestContent.Keep(new BlockType());
         block.Hardness = hardness;
         block.ToolKind = kind;
         block.NeedsTool = needsTool;
@@ -275,7 +275,7 @@ public partial class BreakRulesTest
 
     private ToolStats Tool(ToolKind kind, double speed)
     {
-        ToolStats tool = new();
+        ToolStats tool = TestContent.Keep(new ToolStats());
         tool.Kind = kind;
         tool.Speed = speed;
         return tool;

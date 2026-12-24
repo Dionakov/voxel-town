@@ -9,10 +9,7 @@ public class Machines(IReadOnlyList<MachineType> types, Fixtures fixtures, IBloc
 {
     private const string DataDir = "res://machines/data";
 
-    public static IReadOnlyList<MachineType> LoadTypes() => ResourceLoader.ListDirectory(DataDir)
-        .Where(file => file.EndsWith(".tres"))
-        .Select(file => GD.Load<MachineType>($"{DataDir}/{file}"))
-        .ToList();
+    public static IReadOnlyList<MachineType> LoadTypes() => DataFolder.Load<MachineType>(DataDir);
 
     /// <summary>1 without a machine.</summary>
     public double GetSpeedRatio(Vector3I station, StringName stationKey) => types

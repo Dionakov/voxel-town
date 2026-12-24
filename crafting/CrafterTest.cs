@@ -62,11 +62,11 @@ public class CrafterTest
         AssertThat(_inventory.CountOf(Log)).IsEqual(Log.MaxStack * Inventory.SlotsCount);
     }
 
-    private static Recipe CreateRecipe(StringName station) => new()
+    private static Recipe CreateRecipe(StringName station) => TestContent.Keep(new Recipe
     {
         OutputItemId = "planks",
         OutputCount = 4,
         Ingredients = [new Ingredient { ItemId = "log", Count = 2 }],
         Station = station,
-    };
+    });
 }

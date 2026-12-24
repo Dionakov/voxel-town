@@ -82,7 +82,7 @@ public class TreeTest
     {
         BlockRegistry.EnsureLoaded();
         ChunkCanvas canvas = new(new BlockId[ChunkData.DataBlockCount], ChunkData.ChunkBlockCount);
-        TreePlacer.DrawTree(canvas, Base, GD.Load<TreeSpecies>($"res://world/generation/features/trees/{speciesName}.tres"), TrunkHeight);
+        TreePlacer.DrawTree(canvas, Base, TestContent.Keep(GD.Load<TreeSpecies>($"res://world/generation/features/trees/{speciesName}.tres")), TrunkHeight);
         canvas.ToChunkData([]).Foreach((cell, block) =>
         {
             if (block != BlockId.Air)

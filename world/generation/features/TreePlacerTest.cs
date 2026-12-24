@@ -21,7 +21,7 @@ public partial class TreePlacerTest
     {
         foreach (string file in ResourceLoader.ListDirectory(SpeciesDir))
         {
-            TreeSpecies species = GD.Load<TreeSpecies>(SpeciesDir.PathJoin(file));
+            TreeSpecies species = TestContent.Keep(GD.Load<TreeSpecies>(SpeciesDir.PathJoin(file)));
             for (int trunkHeight = species.MinTrunkHeight; trunkHeight < species.MaxTrunkHeight + 1; trunkHeight++)
             {
                 List<Vector3I> cells = DrawAndGetCells(species, trunkHeight);
@@ -94,7 +94,7 @@ public partial class TreePlacerTest
 
     private static TreeSpecies Species(CanopyShape canopy)
     {
-        TreeSpecies species = new();
+        TreeSpecies species = TestContent.Keep(new TreeSpecies());
         species.Canopy = canopy;
         species.LogBlock = BlockRegistry.GetType(BlockId.Log);
         species.LeavesBlock = BlockRegistry.GetType(BlockId.Leaves);
