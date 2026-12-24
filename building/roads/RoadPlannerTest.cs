@@ -151,6 +151,16 @@ public class RoadPlannerTest
     }
 
     [TestCase]
+    public void RailsEndAtTheHeightOfTheChest()
+    {
+        Vector3I chest = new(40, 1, 0);
+        _blocks.Set(chest, Chests.BlockKey);
+        _blocks.Set(chest + Vector3I.Left, "grass");
+        List<Vector3I> rails = ListRails(Start, chest);
+        AssertThat(rails.Any(cell => cell.Y == chest.Y && (cell - chest).LengthSquared() == 1)).IsTrue();
+    }
+
+    [TestCase]
     public void ARoadCrossesPlannedRails()
     {
         _blocks.FillNaturally(new Vector3I(12, 1, 0), new Vector3I(12, 1, 0), "tall_grass");
