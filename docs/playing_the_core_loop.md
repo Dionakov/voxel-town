@@ -33,7 +33,7 @@ Do this in a world that you don't need: tick `StartFresh` and change `WorldName`
 stays. The town replaces what stands within 30 blocks of you.
 
 1. Stand on fairly flat ground, wait until the land around you is there, and press U.
-2. Look around. Farmers, sawyers and smiths go to work, a minecart brings ore from its chest, and the wheel at
+2. Look around. The workshops with tiled roofs are along the middle street. Farmers, sawyers and smiths go to work, a minecart brings ore from its chest, and the wheel at
    the pond drives the mill and the sawmill. Foremen walk from one person to the next.
 3. Walk into a home to see the furniture, and right click on the bed. Right click on somebody to see what they do.
 4. Press T: the stock and its goals, what the last day made and used, the crews, and what the merchant sells.
