@@ -14,6 +14,18 @@ public readonly record struct ModelVertex(Vector3 Position, Vector3 Normal, Vect
          from corner in CubeFaces.TrianglesDiagonal02
          select FromCorner(box, face, corner)).ToArray();
 
+    /// <summary>Around the middle of the block. See FacingRules.Fronts.</summary>
+    public ModelVertex Turn(int turns)
+    {
+        ModelVertex turned = this;
+        for (int turn = 0; turn < turns; turn++)
+        {
+            (Vector3 position, Vector3 normal) = (turned.Position, turned.Normal);
+            turned = turned with { Position = new Vector3(1.0f - position.Z, position.Y, position.X), Normal = new Vector3(-normal.Z, normal.Y, normal.X) };
+        }
+        return turned;
+    }
+
     private static ModelVertex FromCorner(ModelBox box, int face, int corner)
     {
         Vector3[] cubeCorners = CubeFaces.CornerPositions[face];
