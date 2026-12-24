@@ -83,7 +83,8 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 
 - The world itself, seen straight from above, so it needs no drawing of its own and is always right.
 - Designs are placed on it with the mouse, by the same rules as from the ground.
-- Later: whole districts at once, and stock or work shown on the map.
+- One drag places rows of a design, because a town of 100 needs 100 homes and nobody wants to place them one by one.
+- Later: stock or work shown on the map.
 
 ## 12. Roads that villagers build
 
