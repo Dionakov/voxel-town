@@ -29,6 +29,7 @@ public class Town
     public Workshops Workshops { get; }
     public Crews Crews { get; }
     public Trade Trade { get; }
+    public Sales Sales { get; }
     /// <summary>From other towns.</summary>
     public Orders Orders { get; }
     public Recruiter Recruiter { get; }
@@ -57,12 +58,13 @@ public class Town
         Chests = new Chests(Fixtures, items);
         Minecarts = new Minecarts(Fixtures, rails, items);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items, () => villagers.Count);
-        _distantWork = new DistantWork(Production, Chests, Goals, items);
+        Trade = new Trade(new PriceBook(), peopleMaker, purse);
+        Sales = new Sales(Trade, Chests, CountSpare, Production, items);
+        _distantWork = new DistantWork(Production, Chests, Goals, purse, items);
         Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
         Crews = new Crews(Crews.LoadTypes(), villagers, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));
-        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Crews, Production, items, new SeededRandom(GD.Randi()));
-        Trade = new Trade(new PriceBook(), peopleMaker, purse);
+        villagers.Work = new TownWork(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, villagers.Claims, building, Crews, Sales, Production, items, new SeededRandom(GD.Randi()));
         Orders = new Orders(items);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
         Sites.Finished += site =>
@@ -90,7 +92,7 @@ public class Town
         Villagers.Add(person with { Cell = cell, StrollCenter = cell, Destination = null, Bed = bed, Worker = worker with { Job = job, CrewId = null } });
     }
 
-    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState(), Orders.GetState());
+    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState(), Orders.GetState(), Sales.GetState());
 
     /// <summary>Call once, after the villagers are back.</summary>
     /// <param name="state">Null for a new town.</param>
@@ -127,6 +129,10 @@ public class Town
         if (state?.Orders != null)
         {
             Orders.Restore(state.Orders);
+        }
+        if (state?.Sales != null)
+        {
+            Sales.Restore(state.Sales);
         }
         Trade.FillForHire(Villagers.All.Select(villager => villager.Person.Name));
     }

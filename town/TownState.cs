@@ -4,7 +4,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>What a save keeps about the town. A part is null when the save doesn't have it.</summary>
-public sealed record TownState(TradeState? Trade = null, ChestsState? Chests = null, GoalsState? Goals = null, ConstructionSitesState? Sites = null, ProductionState? Production = null, ArrivalsState? Arrivals = null, MinecartsState? Minecarts = null, OrdersState? Orders = null)
+public sealed record TownState(TradeState? Trade = null, ChestsState? Chests = null, GoalsState? Goals = null, ConstructionSitesState? Sites = null, ProductionState? Production = null, ArrivalsState? Arrivals = null, MinecartsState? Minecarts = null, OrdersState? Orders = null, SalesState? Sales = null)
 {
     private const string TradeKey = "trade";
     private const string ChestsKey = "chests";
@@ -14,6 +14,7 @@ public sealed record TownState(TradeState? Trade = null, ChestsState? Chests = n
     private const string ArrivalsKey = "arrivals";
     private const string MinecartsKey = "minecarts";
     private const string OrdersKey = "orders";
+    private const string SalesKey = "sales";
 
     public Godot.Collections.Dictionary Export()
     {
@@ -26,6 +27,7 @@ public sealed record TownState(TradeState? Trade = null, ChestsState? Chests = n
         AddSection(ArrivalsKey, Arrivals?.Export());
         AddSection(MinecartsKey, Minecarts?.Export());
         AddSection(OrdersKey, Orders?.Export());
+        AddSection(SalesKey, Sales?.Export());
         return data;
 
         void AddSection(string key, Godot.Collections.Dictionary? section)
@@ -47,7 +49,8 @@ public sealed record TownState(TradeState? Trade = null, ChestsState? Chests = n
             ImportSection(ProductionKey, ProductionState.Import),
             ImportSection(ArrivalsKey, ArrivalsState.Import),
             ImportSection(MinecartsKey, MinecartsState.Import),
-            ImportSection(OrdersKey, OrdersState.Import));
+            ImportSection(OrdersKey, OrdersState.Import),
+            ImportSection(SalesKey, SalesState.Import));
 
         T? ImportSection<T>(string key, Func<Godot.Collections.Dictionary, T> import) where T : class =>
             data.GetValueOrDefault(key).Obj is Godot.Collections.Dictionary section ? import(section) : null;

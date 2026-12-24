@@ -10,6 +10,8 @@ public static class Jobs
     public const string Builder = "Builder";
     /// <summary>Brings goods to other towns: see Shipments.</summary>
     public const string Carrier = "Carrier";
+    /// <summary>Sells goods at the Trade Spot: see Sales.</summary>
+    public const string Merchant = "Merchant";
     /// <summary>Leads a crew: see Crews.</summary>
     public const string Foreman = "Foreman";
 }
