@@ -79,8 +79,8 @@ public class ProgressionTest
 
     private Progression CreateProgression() => new(
         [
-            new Stage { Name = "First", Goals = [new Goal { Target = Progression.Eat }, new Goal { Kind = GoalKind.Villagers, Count = 2 }], UnlockedRecipes = [Planks] },
-            new Stage { Name = "Second", Goals = [new Goal { Kind = GoalKind.Villagers, Count = 3 }] },
+            TestContent.Keep(new Stage { Name = "First", Goals = [new Goal { Target = Progression.Eat }, new Goal { Kind = GoalKind.Villagers, Count = 2 }], UnlockedRecipes = [Planks] }),
+            TestContent.Keep(new Stage { Name = "Second", Goals = [new Goal { Kind = GoalKind.Villagers, Count = 3 }] }),
         ],
         _ => _villagers);
 }

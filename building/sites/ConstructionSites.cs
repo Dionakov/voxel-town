@@ -41,8 +41,15 @@ public class ConstructionSites(IBlockSpace blocks, ItemCatalog items)
 
     public void OnBlockChanged(Vector3I position)
     {
-        if (_sites.Find(site => site.Find(position) != null) is not ConstructionSite changed)
-            return;
+        // A road and rails can share a bridge.
+        foreach (ConstructionSite site in _sites.FindAll(site => site.Find(position) != null))
+        {
+            OnBlockChanged(site, position);
+        }
+    }
+
+    private void OnBlockChanged(ConstructionSite changed, Vector3I position)
+    {
         _todos.GetValueOrDefault(changed)?.OnBlockChanged(position);
         Changed?.Invoke(changed);
         if (changed.IsFinished(blocks.GetBlock))

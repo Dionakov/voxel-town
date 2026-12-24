@@ -12,6 +12,8 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     private const int CellsPerClearing = 12;
     private const double SecondsPerBlock = 0.5;
     private const double ToolSpeed = 2.0;
+    // Kept for good: Godot can crash when the garbage collector lets go of one of its resources.
+    private static readonly Dictionary<ToolKind, ToolStats> Tools = Enum.GetValues<ToolKind>().ToDictionary(kind => kind, kind => new ToolStats { Kind = kind, Speed = ToolSpeed });
     /// <summary>Sideways, in blocks. Any height will do: there are no ladders yet.</summary>
     private const int Reach = 3;
 
@@ -51,6 +53,13 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
         List<Vector3I> free = ListFree(worker, toPlace).OrderBy(cell => cell.Y).ThenBy(DistanceToWorker).ToList();
         if (free.Count == 0)
             return ErrandChoice.None($"Others are finishing {name}");
+        if (free.Any(IsInWater))
+        {
+            // A bridge grows from the ground, one block after the other.
+            if (free.Where(cell => !IsInWater(cell) || ListCellsToStand(site, cell, cell).Count > 0).Cast<Vector3I?>().FirstOrDefault() is not Vector3I first)
+                return ErrandChoice.None("Waiting for the rest of the bridge");
+            free = free.OrderBy(cell => (cell - first).LengthSquared()).ToList();
+        }
         List<Vector3I> toFill = free.Where(cell => site.Find(cell)!.Ground != GroundKind.None).Take(CellsPerClearing).ToList();
         if (toFill.Count > 0)
             return new Errand($"Filling the ground of {name}", toFill[0], Fill(worker, site, toFill), IsShared: true);
@@ -67,6 +76,8 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
 
         float DistanceToWorker(Vector3I cell) => (cell - worker.Walker.Cell).LengthSquared();
     }
+
+    private bool IsInWater(Vector3I cell) => blocks.GetBlock(cell) == BlockId.Water;
 
     /// <summary>Walls first, then the furniture, and the doors last: until then everybody walks in and out.</summary>
     private List<Vector3I> ListNextToPlace(ConstructionSite site, SiteTodo todo) => todo.ToPlace
@@ -105,7 +116,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
                 yield return new GoStep(cell, ListCellsToStand(site, cell, worker.Walker.Cell));
             }
             BlockType type = BlockRegistry.GetType(blocks.GetBlock(cell));
-            yield return work.Dig(cell, new ToolStats { Kind = type.ToolKind, Speed = ToolSpeed }, keepsDrops: type.Ground == GroundKind.None);
+            yield return work.Dig(cell, Tools[type.ToolKind], keepsDrops: type.Ground == GroundKind.None);
         }
     }
 

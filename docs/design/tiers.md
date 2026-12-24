@@ -90,8 +90,8 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 
 - The player clicks where a road should pass, on the map. The game finds the way over the ground, and builders pave it.
 - A road is a row of small construction sites, so it is saved, shared between builders and cancelled like a building.
-- **Guess:** nothing bridges water or cuts through hills. The player does that by hand, and the road uses it if the
-  ground is dirt or paving.
+- Water is crossed on a bridge of planks, if the way around is long. Rails lie on the bridge.
+- **Guess:** nothing cuts through hills. The player does that by hand, and the road uses it if the ground is dirt or paving.
 - A road between two far towns is drawn piece by piece, because only the loaded world can be planned.
 
 - Rails are drawn the same way, from a minecart to a chest. Roads and rails can cross.

@@ -73,12 +73,23 @@ public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
                 towns.FindAt(part.Center).Sites.Add(part);
             }
             MoveEnd(next);
-            Say($"{road.Sum(part => part.Design.CountBlocks().Values.Sum())} blocks of {kind.Block.Name.ToLower()} to lay. Where next?");
+            Say($"{DescribeBlocks(road)}. Where next?");
         }
         else
         {
-            Say("No way there: it can't cross water or climb more than 1 block at a time. Try a closer place.");
+            Say("No way there: it can't climb more than 1 block at a time, or go through what you built. Try a closer place.");
         }
+    }
+
+    /// <summary>"To lay: 40 rails, 12 planks".</summary>
+    private static string DescribeBlocks(IReadOnlyList<ConstructionSite> road)
+    {
+        List<string> blocks = road.SelectMany(part => part.Design.CountBlocks())
+            .GroupBy(entry => entry.Key, entry => entry.Value)
+            .Where(group => group.Key.Id != BlockId.Air)
+            .Select(group => $"{group.Sum()} {group.Key.Name.ToLower()}")
+            .ToList();
+        return blocks.Count == 0 ? "It's all there already" : $"To lay: {string.Join(", ", blocks)}";
     }
 
     private void MoveEnd(Vector3I? ground)

@@ -36,14 +36,46 @@ public class RoadPlannerTest
     }
 
     [TestCase]
-    public void ItGoesAroundWaterAndHouses()
+    public void ItGoesAroundAPondAndHouses()
     {
-        _blocks.Fill(new Vector3I(10, 0, -10), new Vector3I(12, 0, 5), "water");
+        _blocks.Fill(new Vector3I(10, 0, -10), new Vector3I(16, 0, 5), "water");
         _blocks.Fill(new Vector3I(20, 1, -5), new Vector3I(24, 4, 10), "planks");
         List<Vector3I> cells = ListPaved(Plan(Start, End)!);
         AssertThat(cells.Any(cell => cell.X == 11 && cell.Z > 5)).IsTrue();
         AssertThat(cells.Any(cell => cell.X == 22 && cell.Z < -5)).IsTrue();
         AssertThat(cells.All(cell => _blocks.GetKey(cell) == "grass")).IsTrue();
+    }
+
+    [TestCase]
+    public void ABridgeCrossesARiverOnce()
+    {
+        FillRiver();
+        List<Vector3I> planks = ListBlocks(Plan(Start, End)!, RoadGround.BridgeKey);
+        AssertThat(planks.Count).IsEqual(12);
+        AssertThat(planks.All(cell => _blocks.GetKey(cell) == "water")).IsTrue();
+        AssertThat(ListPaved(Plan(Start, End)!).Any(cell => cell.X is >= 10 and <= 15)).IsFalse();
+        foreach (Vector3I cell in planks)
+        {
+            _blocks.Set(cell, "planks");
+        }
+        AssertThat(ListBlocks(Plan(Start, End)!, RoadGround.BridgeKey).Count).IsEqual(0);
+    }
+
+    [TestCase]
+    public void RailsLieOnTheirBridge()
+    {
+        FillRiver();
+        IReadOnlyList<ConstructionSite> rails = new RoadPlanner(RoadKind.Railway, _blocks, WalkGrid.Over(_blocks)).Plan(Start, End, [])!;
+        List<Vector3I> planks = ListBlocks(rails, RoadGround.BridgeKey);
+        AssertThat(planks.Count).IsEqual(6);
+        AssertThat(ListBlocks(rails, Rails.BlockKey)).Contains(planks.Select(cell => cell + Vector3I.Up).ToArray());
+    }
+
+    [TestCase]
+    public void ARoadDoesntCrossAHouseOfPlanks()
+    {
+        _blocks.Fill(new Vector3I(10, 0, -10), new Vector3I(15, 0, 10), "planks");
+        AssertThat(Plan(Start, End) == null).IsTrue();
     }
 
     [TestCase]
@@ -55,10 +87,8 @@ public class RoadPlannerTest
     }
 
     [TestCase]
-    public void ThereIsNoRoadAcrossALakeOrACliff()
+    public void ThereIsNoRoadUpACliff()
     {
-        _blocks.Fill(new Vector3I(10, 0, -10), new Vector3I(12, 0, 10), "water");
-        AssertThat(Plan(Start, End) == null).IsTrue();
         _blocks.Fill(new Vector3I(10, 0, -10), new Vector3I(45, 2, 10), "stone");
         AssertThat(Plan(Start, End + 2 * Vector3I.Up) == null).IsTrue();
     }
@@ -139,6 +169,11 @@ public class RoadPlannerTest
 
     private IReadOnlyList<ConstructionSite>? Plan(Vector3I from, Vector3I to, params ConstructionSite[] sites) => _planner.Plan(from, to, sites);
 
-    private static List<Vector3I> ListPaved(IEnumerable<ConstructionSite> sites) =>
-        sites.SelectMany(site => site.Cells).Where(entry => entry.Value.Key == RoadKind.Paved.BlockKey).Select(entry => entry.Key).ToList();
+    /// <summary>6 blocks wide.</summary>
+    private void FillRiver() => _blocks.FillNaturally(new Vector3I(10, -1, -10), new Vector3I(15, 0, 10), "water");
+
+    private static List<Vector3I> ListPaved(IEnumerable<ConstructionSite> sites) => ListBlocks(sites, RoadKind.Paved.BlockKey);
+
+    private static List<Vector3I> ListBlocks(IEnumerable<ConstructionSite> sites, StringName key) =>
+        sites.SelectMany(site => site.Cells).Where(entry => entry.Value.Key == key).Select(entry => entry.Key).ToList();
 }

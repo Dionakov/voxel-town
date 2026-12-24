@@ -61,8 +61,8 @@ Tick `StartFresh` on the Main node for a new world each time.
 4. Keep the right button pressed and drag to place rows of the design, up to 30 copies with streets of 2 blocks. Each
    copy stands on its own ground. The red ones can't be built and are left out. This works without the map too.
 5. "Draw a road" plans a paved road, 2 blocks wide, from right click to right click. Villagers with the Builder job lay
-   it, from any chest that has paving, and carpenters make what is missing. It goes around water, houses and fields,
-   and joins the roads that are there. The designs screen (P) shows how much is left and can cancel it.
+   it, from any chest that has paving, and carpenters make what is missing. It goes around houses and fields, and
+   joins the roads that are there. It goes around a pond, and crosses a river on a bridge of planks. The designs screen (P) shows how much is left and can cancel it.
 6. "Draw rails" does the same for a minecart: right click on the minecart, then on a chest in town. The rails keep away
    from other chests, and smiths make what is missing.
 7. Only what is loaded shows, and nothing higher than 120 blocks above you.
@@ -239,7 +239,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | Land around a town flag | 128 blocks | `Radius` in `town/Town.cs` |
 | Goods for a town flag | 20 planks, 30 fiber, 10 nails | `crafting/data/town_flag.tres` |
 | Goods between towns | 40 per load, 3 blocks per second, half of the stock goal stays | `town/shipping/Shipments.cs` |
-| Roads | 2 blocks wide, about 40,000 cells searched per click, a block up costs as much as 2 blocks around | `building/roads/RoadPlanner.cs` |
+| Roads | 2 blocks wide, about 40,000 cells searched per click, a block up costs as much as 2 blocks around, a block of bridge as much as 5 | `building/roads/RoadPlanner.cs` |
 | Rows of a design | at most 30 copies, streets of 2 blocks | `building/designs/DesignRows.cs` |
 | What the map shows | 20 to 240 blocks from top to bottom | `ui/screens/map/MapScreen.cs` |
 | Recent time of a job | the last 5 minutes count most; a line from 50% on the way or waiting | `villagers/work/TimeUse.cs`, `ui/screens/town/JobCard.cs` |
