@@ -71,6 +71,10 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
             if (choice.Errand is Errand errand)
             {
                 worker.Obstacles = obstacles;
+                if (priorities.ChoosesJob(worker))
+                {
+                    worker.TakeJobOfCrew(duty.Job);
+                }
                 return errand with { DutyId = duty.Id };
             }
             obstacles[duty.Id] = choice.Reason;
