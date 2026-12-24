@@ -175,7 +175,7 @@ public partial class Main : Node3D
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _towns);
         Messages messages = AddHud(blockInteractor);
-        AddChild(new DebugTown(_towns.Purse, _progression, Player.Inventory, items, messages));
+        AddChild(new DebugTown(World, _towns, _progression, Player, items, messages));
         AddChild(new DebugVillagers(World, Player, _towns));
         AddChild(new DebugHome(World, Player, _towns, items, messages));
         screens.Said += messages.Say;

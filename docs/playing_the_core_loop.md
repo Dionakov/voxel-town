@@ -22,8 +22,25 @@ Tick `StartFresh` on the Main node for a new world each time.
 | G | Debug: 1,000 Toxels and building materials |
 | N | Debug: finish the current stage and unlock its recipes |
 | K | Debug: time goes 5 times as fast, and back |
+| U | Debug: a whole town of 13 people at work around you, with the stages before the sawmill finished |
 | J | Debug: a finished home in front of you, and a chest with what a copy takes |
 | V | Debug: add a villager without a home where you look |
+
+## Everything in five minutes
+
+Do this in a world that you don't need: tick `StartFresh` and change `WorldName` on the Main node, so that your own world
+stays. The town replaces what stands within 30 blocks of you.
+
+1. Stand on fairly flat ground, wait until the land around you is there, and press U.
+2. Look around. Farmers, sawyers and smiths go to work, a minecart brings ore from its chest, and the wheel at
+   the pond drives the mill and the sawmill. Foremen walk from one person to the next.
+3. Walk into a home to see the furniture, and right click on the bed. Right click on somebody to see what they do.
+4. Press T: the stock and its goals, what the last day made and used, the crews, and what the merchant sells.
+5. Press M, choose "Draw a road" and right click on two places. Give somebody the job of builder to see it built.
+6. In one of the homes, press P, save it as a design and place a copy. On the map, drag to place a row.
+7. Press K to go 5 times as fast. Two beds are free, so a small group asks to join within 10 minutes: answer at the trade counter.
+
+The rest of this guide has each part in detail.
 
 ## The shortest way through
 
