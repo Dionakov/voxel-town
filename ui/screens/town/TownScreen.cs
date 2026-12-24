@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The work, the crews, the people and the buildings of the town, what it orders from other towns, and the stages of the game, one tab each.</summary>
+/// <summary>The work, the crews, the people and the buildings of the town, what it orders from other towns, how it grew, and the stages of the game, one tab each.</summary>
 public partial class TownScreen : PanelScreen
 {
     private readonly Town _town;
@@ -38,6 +38,7 @@ public partial class TownScreen : PanelScreen
         _tabs.AddChild(people);
         _tabs.AddChild(buildings);
         _tabs.AddChild(new OrdersTab(town, towns));
+        _tabs.AddChild(new HistoryTab(town.History, items));
         _tabs.AddChild(new StagesTab(progression, items));
         _tabs.TabChanged += _ => Refresh();
         Content.AddChild(_tabs);
@@ -62,6 +63,9 @@ public partial class TownScreen : PanelScreen
                 break;
             case OrdersTab orders:
                 orders.Refresh();
+                break;
+            case HistoryTab history:
+                history.Refresh();
                 break;
             case StagesTab stages:
                 stages.Refresh();

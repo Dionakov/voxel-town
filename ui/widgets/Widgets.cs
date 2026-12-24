@@ -63,7 +63,7 @@ public static class Widgets
     public static string FormatToxels(int toxels) => $"{Format(toxels)} Toxels";
 
     /// <summary>"1,000", whatever the computer's language: the texts are in English.</summary>
-    private static string Format(int number) => number.ToString("N0", CultureInfo.InvariantCulture);
+    public static string Format(int number) => number.ToString("N0", CultureInfo.InvariantCulture);
 
     /// <summary>Text over the game, without a panel behind it: readable on any background.</summary>
     public static Label Caption(string text, Color? color = null)
