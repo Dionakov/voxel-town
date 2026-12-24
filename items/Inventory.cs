@@ -13,7 +13,10 @@ public class Inventory
 
     public event Action<int>? SlotChanged;
     public event Action<int, int>? SelectedSlotChanged;
-    /// <summary>Add() put count items in this slot (a new stack or a top-up).</summary>
+    /// <summary>
+    /// Raised when Add() puts items in a slot, with the index of the slot and the number of items. The
+    /// stack can be new or already there.
+    /// </summary>
     public event Action<int, int>? ItemsAdded;
     public event Action? HeldChanged;
 
@@ -41,10 +44,10 @@ public class Inventory
         SelectedSlot = 0;
     }
 
-    /// <summary>Null when the slot is empty.</summary>
+    /// <summary>The stack in the slot. Null if the slot is empty.</summary>
     public ItemStack? GetSlot(int index) => _slots[index];
 
-    /// <summary>The stack on the cursor while the bag is open, or null.</summary>
+    /// <summary>The stack held by the mouse cursor while the bag is open. Null if there is none.</summary>
     public ItemStack? GetHeld() => _held;
 
     public void ClickSlot(int index, MouseButton button)
@@ -71,7 +74,9 @@ public class Inventory
         }
     }
 
-    /// <summary>From the hotbar to the rest of the bag, or back. What doesn't fit stays.</summary>
+    /// <summary>
+    /// Moves a stack from the hotbar to the rest of the bag, or the other way. What doesn't fit stays in its slot.
+    /// </summary>
     public void MoveAcross(int index)
     {
         if (GetSlot(index) is not ItemStack stack)
@@ -88,7 +93,10 @@ public class Inventory
         SetSlot(second, stack);
     }
 
-    /// <summary>By name, in as few stacks as possible. The hotbar stays: the player chose its order.</summary>
+    /// <summary>
+    /// Sorts the bag by name and merges stacks of the same item. The hotbar doesn't change,
+    /// because the player chose its order.
+    /// </summary>
     public void Sort()
     {
         List<ItemStack> sorted = _slots.Skip(HotbarSize).OfType<ItemStack>()
@@ -167,7 +175,7 @@ public class Inventory
         SetSlot(index, slot.Minus(count));
     }
 
-    /// <summary>From any slot, last to first. The items must be there.</summary>
+    /// <summary>Takes items out of the slots, starting with the last one. The inventory must contain that many.</summary>
     public void Remove(ItemDefinition item, int count)
     {
         Debug.Assert(CountOf(item) >= count);
@@ -189,7 +197,7 @@ public class Inventory
     public int CountOf(ItemDefinition item) =>
         _slots.OfType<ItemStack>().Where(slot => slot.Item == item).Sum(slot => slot.Count);
 
-    /// <summary>One of each kind, by name.</summary>
+    /// <summary>Every kind of item in the inventory, once each, sorted by name.</summary>
     public IEnumerable<ItemDefinition> ListItems() =>
         _slots.OfType<ItemStack>().Select(slot => slot.Item).Distinct().OrderBy(item => item.DisplayName);
 
@@ -230,7 +238,7 @@ public class Inventory
         SelectedSlot = Mathf.Clamp(state.SelectedSlot, 0, HotbarSize - 1);
     }
 
-    /// <summary>Null for an slot that loads as empty. Adds what's above MaxStack to toAdd.</summary>
+    /// <summary>Null for a slot that loads as empty. Adds the items above MaxStack to toAdd.</summary>
     private ItemStack? RestoreStack(SavedStack? saved, List<ItemStack> toAdd)
     {
         if (saved == null)

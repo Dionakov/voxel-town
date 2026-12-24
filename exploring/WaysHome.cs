@@ -4,17 +4,23 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Where a player who is far away may want to go back to: the towns, and what they left somewhere on the way.</summary>
+/// <summary>
+/// Lists the places that a player who is far away may want to return to: the towns,
+/// and chests placed somewhere else.
+/// </summary>
 public class WaysHome(Towns towns)
 {
-    /// <summary>A chest that far from every town, in blocks, is a place of its own.</summary>
+    /// <summary>A chest farther than this from every town counts as a place of its own, in blocks.</summary>
     private const float BaseDistance = 100.0f;
     private const string TradeCounterKey = "trade_counter";
 
-    /// <summary>In a straight line.</summary>
+    /// <summary>Whether the player is close to one of their chests, so that they need no directions.</summary>
     public bool IsAtHome(Vector3 position) => Chests.Any(chest => position.DistanceTo(chest) < TownWork.WorkDistance);
 
-    /// <summary>The towns in their order, then the nearest chest elsewhere. Empty as long as nothing is built.</summary>
+    /// <summary>
+    /// The towns in the order of their founding, then the nearest chest outside the towns. Empty if the
+    /// player hasn't built anything yet.
+    /// </summary>
     public IReadOnlyList<Place> List(Vector3 from)
     {
         List<Place> places = towns.All
@@ -31,7 +37,10 @@ public class WaysHome(Towns towns)
 
     private IEnumerable<Vector3I> Chests => towns.Fixtures.Find(VoxelTown.Chests.BlockKey);
 
-    /// <summary>The first town has no flag: people know it by its Trade Spot, and before that by its first bed.</summary>
+    /// <summary>
+    /// The position that stands for the town. The first town has no flag, so its Trade Spot is used, or its first bed
+    /// if there is no Trade Spot yet.
+    /// </summary>
     private static Vector3I? FindCenter(Town town) =>
         town.Flag ?? town.Fixtures.Find(TradeCounterKey).Concat(town.Fixtures.Find("bed")).Cast<Vector3I?>().FirstOrDefault();
 }

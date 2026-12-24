@@ -10,7 +10,7 @@ public class RecipeCatalog(IEnumerable<Recipe> recipes)
 
     public IReadOnlyList<Recipe> All { get; } = recipes.OrderBy(recipe => recipe.Order).ToList();
 
-    /// <summary>The ones that are only found in old plans, those that help early first.</summary>
+    /// <summary>The recipes that the player can only learn from old plans, in the order in which they are found.</summary>
     public IReadOnlyList<Recipe> Better => All.Where(recipe => recipe.Improves != null).ToList();
 
     public static RecipeCatalog Load() => new(DataFolder.Load<Recipe>(DataDir));

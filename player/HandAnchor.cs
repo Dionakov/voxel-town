@@ -60,7 +60,7 @@ public partial class HandAnchor : Node3D
         return new Vector3((float)(Mathf.Sin(_phase) * Amplitude.X), (float)(-Mathf.Abs(Mathf.Cos(_phase)) * Amplitude.Y + Amplitude.Y), 0.0f) * (float)_strength;
     }
 
-    /// <summary>Spreading the hand out sideways as much as a wider FOV squeezes the view keeps it looking the same on screen.</summary>
+    /// <summary>How much to scale the hand so that it looks the same on screen when the field of view changes.</summary>
     private Vector3 FovScale()
     {
         double widening = Mathf.Tan(Mathf.DegToRad(_camera.Fov) / 2.0f) / Mathf.Tan(Mathf.DegToRad(ReferenceFov) / 2.0);

@@ -2,9 +2,9 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Where an old map leads.</summary>
-/// <param name="Name">Of the ruin.</param>
-/// <param name="Chest">The old chest there.</param>
+/// <summary>The place that an old map leads to.</summary>
+/// <param name="Name">The name of the ruin.</param>
+/// <param name="Chest">The position of the old chest in that ruin.</param>
 public sealed record MapMark(string Name, Vector3I Chest)
 {
     public Godot.Collections.Dictionary Export() => new() { ["name"] = Name, ["x"] = Chest.X, ["y"] = Chest.Y, ["z"] = Chest.Z };

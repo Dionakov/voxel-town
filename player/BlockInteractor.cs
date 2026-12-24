@@ -4,21 +4,21 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What the player aims at, and breaking and placing blocks there.</summary>
+/// <summary>Finds the block that the player aims at, and lets them break it, use it or place another one.</summary>
 [GlobalClass]
 public partial class BlockInteractor : Node
 {
     public static readonly ToolStats ToolHand = GD.Load<ToolStats>("res://items/tools/tool_hand.tres");
 
     public event Action<VoxelRaycast.Hit?>? TargetChanged;
-    /// <summary>The use button was pressed on a block that reacts to it.</summary>
+    /// <summary>Raised when the player uses a block that reacts to it, such as a chest.</summary>
     public event Action<Vector3I, BlockType>? BlockUsed;
     public event Action<Villager>? VillagerUsed;
     public event Action? TreeFelled;
     public event Action? Ate;
-    /// <summary>Something to tell the player.</summary>
+    /// <summary>Raised with a message for the player.</summary>
     public event Action<string>? Said;
-    /// <summary>Items went into the bag, from a block that was broken or picked.</summary>
+    /// <summary>Raised when items go into the bag, from a block that the player broke or picked.</summary>
     public event Action<ItemDefinition, int>? Collected;
     [Signal]
     public delegate void BreakProgressChangedEventHandler(Vector3I position, double progress, BlockType? blockType);
@@ -32,13 +32,15 @@ public partial class BlockInteractor : Node
     [Export]
     public double Reach { get; set; } = 5.0;
 
-    /// <summary>The break button is held and the player can act, whether or not it aims at a block.</summary>
+    /// <summary>
+    /// Whether the player holds the break button and is allowed to act. It is true even if they don't aim at a block.
+    /// </summary>
     public bool IsBreaking { get; set; }
 
-    /// <summary>Something else uses the mouse buttons, such as placing a design.</summary>
+    /// <summary>True while something else uses the mouse buttons, such as placing a design.</summary>
     public bool IsPaused { get; set; }
 
-    /// <summary>Null when no block is in reach.</summary>
+    /// <summary>The block that the player aims at. Null if there is none in reach.</summary>
     private VoxelRaycast.Hit? _target;
     private Towns _towns = null!;
     private BlockDigger _digger = null!;
@@ -102,7 +104,7 @@ public partial class BlockInteractor : Node
         }
     }
 
-    /// <summary>Returns false if the block doesn't react.</summary>
+    /// <summary>Returns false if the block doesn't react to being used.</summary>
     private bool UseBlock(Vector3I position)
     {
         BlockType type = BlockRegistry.GetType(World.GetBlock(position));
@@ -138,7 +140,10 @@ public partial class BlockInteractor : Node
         }
     }
 
-    /// <summary>In reach, and not behind a wall. Plants don't hide a villager.</summary>
+    /// <summary>
+    /// The villager that the player aims at, in reach and not behind a wall. Plants in
+    /// front of a villager are ignored.
+    /// </summary>
     private Villager? FindVillager()
     {
         if (IsPaused)
@@ -149,7 +154,7 @@ public partial class BlockInteractor : Node
         return _towns.FindOnLine(eyes, eyes + direction * (float)distance);
     }
 
-    /// <summary>What to tell the player about what they aim at. Null for nothing.</summary>
+    /// <summary>What to tell the player about the block they aim at. Null if there is nothing to say.</summary>
     public AimHint? GetAimHint()
     {
         if (FindVillager() is Villager villager)

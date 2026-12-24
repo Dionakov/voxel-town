@@ -65,7 +65,10 @@ public partial class RightHand : MeshInstance3D
         _swing.Parallel().TweenProperty(this, "rotation_degrees", _restRotationDegrees, ReturnDuration);
     }
 
-    /// <summary>What the player holds can also change without choosing another slot.</summary>
+    /// <summary>
+    /// Shows the item of the slot again if it is the selected one. It can change without the
+    /// player selecting another slot.
+    /// </summary>
     public void OnInventorySlotChanged(int slot)
     {
         if (slot == Player.Inventory.SelectedSlot)

@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>An ItemStack as it is in a save.</summary>
+/// <summary>How a save stores an ItemStack.</summary>
 public sealed record SavedStack(string ItemId, int Count)
 {
     public static SavedStack? From(ItemStack? stack) =>
@@ -11,7 +11,7 @@ public sealed record SavedStack(string ItemId, int Count)
     public static Variant Export(SavedStack? stack) =>
         stack == null ? default(Variant) : new Godot.Collections.Array { stack.ItemId, stack.Count };
 
-    /// <summary>Null for an empty or unreadable slot.</summary>
+    /// <summary>Null for a slot that is empty or can't be read.</summary>
     public static SavedStack? Import(Variant saved)
     {
         if (saved.VariantType == Variant.Type.Nil)

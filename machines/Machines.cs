@@ -4,21 +4,24 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Which machines run, and how much faster people work beside them. Several around one station are not better than the best one.</summary>
+/// <summary>
+/// Tells which machines run, and how much faster the stations around them work. If several machines reach one
+/// station, only the best one counts.
+/// </summary>
 public class Machines(IReadOnlyList<MachineType> types, Fixtures fixtures, IBlockSpace blocks)
 {
     private const string DataDir = "res://machines/data";
 
     public static IReadOnlyList<MachineType> LoadTypes() => DataFolder.Load<MachineType>(DataDir);
 
-    /// <summary>1 without a machine.</summary>
+    /// <summary>How many times faster the work goes at this station. 1 without a machine.</summary>
     public double GetSpeedRatio(Vector3I station, StringName stationKey) => types
         .Where(type => type.Stations.Contains(stationKey) && fixtures.Find(type.Block).Any(machine => machine.DistanceTo(station) <= type.Reach && IsRunning(machine, type)))
         .Select(type => type.SpeedRatio)
         .DefaultIfEmpty(1.0)
         .Max();
 
-    /// <summary>What the machine does or needs, to tell the player. Null if the block isn't a machine.</summary>
+    /// <summary>What the machine does or what it is missing, to show the player. Null if the block isn't a machine.</summary>
     public string? Describe(Vector3I position, StringName blockKey)
     {
         if (types.FirstOrDefault(type => type.Block == blockKey) is not MachineType type)

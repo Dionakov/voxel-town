@@ -1,6 +1,6 @@
 namespace VoxelTown;
 
-/// <summary>What the player prefers, the same in every world.</summary>
+/// <summary>The player's settings, which are the same in every world.</summary>
 public sealed record GameSettings
 {
     public static readonly NumberRange MouseSpeedRange = new(0.2, 3.0, 0.1);
@@ -8,15 +8,18 @@ public sealed record GameSettings
     public static readonly NumberRange ViewDistanceRange = new(8.0, 40.0, 4.0);
     public static readonly NumberRange InterfaceScaleRange = new(0.6, 1.2, 0.1);
 
-    /// <summary>1 is ordinary, 2 twice as fast.</summary>
+    /// <summary>1 is the normal speed, 2 is twice as fast.</summary>
     public double MouseSpeed { get; init; } = 1.0;
-    /// <summary>In degrees.</summary>
+    /// <summary>The vertical field of view, in degrees.</summary>
     public double FieldOfView { get; init; } = 75.0;
-    /// <summary>In chunks. Null for what the scene says.</summary>
+    /// <summary>How far the world is drawn, in chunks. Null to use the value set in the scene.</summary>
     public int? ViewDistance { get; init; }
     public double InterfaceScale { get; init; } = 1.0;
     public bool IsFullscreen { get; init; }
-    /// <summary>Draws no more frames than the screen shows.</summary>
+    /// <summary>
+    /// Whether the game waits for the screen between two frames, so that it never draws more
+    /// frames than the screen can show.
+    /// </summary>
     public bool IsVsyncOn { get; init; } = true;
 
     public Godot.Collections.Dictionary Export()
@@ -36,7 +39,10 @@ public sealed record GameSettings
         return data;
     }
 
-    /// <summary>What is missing or makes no sense gets its default, or the nearest value that is allowed.</summary>
+    /// <summary>
+    /// A setting that is missing or can't be read gets its default. A number outside its range
+    /// gets the nearest allowed value.
+    /// </summary>
     public static GameSettings Import(Godot.Collections.Dictionary data)
     {
         GameSettings defaults = new();

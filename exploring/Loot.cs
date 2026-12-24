@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Goods that an old chest can hold.</summary>
+/// <summary>One kind of goods that an old chest can contain, and how many.</summary>
 [Tool]
 [GlobalClass]
 public partial class Loot : Resource

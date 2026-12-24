@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows every water wheel, and turns the ones that run.</summary>
+/// <summary>Draws every water wheel, and turns those that run.</summary>
 public partial class WaterWheels : Node3D
 {
     private const double SecondsBetweenChecks = 0.5;

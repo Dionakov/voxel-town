@@ -17,7 +17,7 @@ public record ItemStack
         Count = count;
     }
 
-    /// <summary>As few stacks as possible. None for a count of 0.</summary>
+    /// <summary>Divides a number of items into as few stacks as possible. Returns no stacks for a count of 0.</summary>
     public static IEnumerable<ItemStack> Split(ItemDefinition item, int count)
     {
         for (int left = count; left > 0; left -= item.MaxStack)
@@ -30,6 +30,6 @@ public record ItemStack
 
     public ItemStack Plus(int amount) => new(Item, Count + amount);
 
-    /// <summary>Null when nothing is left.</summary>
+    /// <summary>The stack with that many items fewer. Null if nothing is left.</summary>
     public ItemStack? Minus(int amount) => amount == Count ? null : new(Item, Count - amount);
 }

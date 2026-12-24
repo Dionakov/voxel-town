@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>What an item is good for, in a few short lines made from the game's data.</summary>
+/// <summary>Describes what an item is useful for, in a few short lines built from the game's data.</summary>
 public class ItemFacts(IReadOnlyList<Recipe> recipes, ItemCatalog items, Progression progression)
 {
     public IEnumerable<string> List(ItemDefinition item)
@@ -23,7 +23,7 @@ public class ItemFacts(IReadOnlyList<Recipe> recipes, ItemCatalog items, Progres
             yield return $"Sells for {item.Price} at a Trade Spot, less after each sale.";
     }
 
-    /// <summary>What the player already knows how to make with it.</summary>
+    /// <summary>What the item can be used for in recipes that the player has already unlocked.</summary>
     private IEnumerable<string> ListUses(ItemDefinition item) => recipes
         .Where(recipe => progression.IsUnlocked(recipe) && recipe.Ingredients.Any(ingredient => ingredient.ItemId == item.Id))
         .Select(recipe => items.Get(recipe.OutputItemId).DisplayName.ToLower())
