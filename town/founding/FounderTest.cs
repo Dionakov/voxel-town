@@ -20,7 +20,7 @@ public class FounderTest
     {
         _town = new TestTown();
         _town.Blocks.Fill(Flag + new Vector3I(-10, -1, -10), Flag + new Vector3I(10, -1, 10), "grass");
-        _founder = new Founder(_town.Towns, WalkGrid.Over(_town.Blocks));
+        _founder = new Founder(_town.Towns, _town.Blocks, Founder.LoadSupplies(), TestContent.Items);
         foreach (int _ in Enumerable.Range(0, Founder.MinVillagers))
         {
             _town.AddWorker(Jobs.Any);
@@ -39,6 +39,20 @@ public class FounderTest
         AssertThat(_town.Villagers.Count).IsEqual(Founder.MinVillagers - Founder.PioneerCount);
         AssertThat(town.Villagers.All.All(villager => (villager.Cell - Flag).LengthSquared() <= 3)).IsTrue();
         AssertThat(_town.Towns.CountFor(new Goal { Kind = GoalKind.Towns })).IsEqual(2);
+    }
+
+    [TestCase]
+    public void TheyBringWhatTheirTownCanSpare()
+    {
+        ItemDefinition bread = TestContent.Items.Get("bread");
+        _town.Give("bed", 10);
+        _town.Give("bread", _town.Town.Goals.GetGoal(bread) / 2 + 3);
+        Town town = _founder.Found(Flag);
+        AssertThat(town.Chests.All.Keys.Single().DistanceTo(Flag)).IsLess(3.0f);
+        AssertThat(town.Chests.CountOf(TestContent.Items.Get("bed"))).IsEqual(4);
+        AssertThat(_town.CountStock("bed")).IsEqual(6);
+        AssertThat(town.Chests.CountOf(bread)).IsEqual(3);
+        AssertThat(town.Chests.CountOf(TestContent.Items.Get("planks"))).IsEqual(0);
     }
 
     [TestCase]
