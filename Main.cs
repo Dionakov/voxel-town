@@ -215,7 +215,7 @@ public partial class Main : Node3D
         hud.AddChild(gains);
         hud.AddChild(new AimHintPanel(blockInteractor.GetAimHint));
         hud.AddChild(new GoalsPanel(_progression, () => _towns.FindAt(WorldCoords.WorldToBlock(Player.Position)), _timeOfDay));
-        hud.AddChild(new OldMapPanel(_oldMap, () => Player.Position, GetLookDirection, IsPlayerAtHome));
+        hud.AddChild(new WaysPanel(_oldMap, new WaysHome(_towns), () => Player.Position, GetLookDirection));
         blockInteractor.Said += messages.Say;
         blockInteractor.Collected += gains.Show;
         _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");
@@ -223,9 +223,6 @@ public partial class Main : Node3D
     }
 
     private Vector3 GetLookDirection() => Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle);
-
-    private bool IsPlayerAtHome() =>
-        _towns.Fixtures.Find(Chests.BlockKey).Any(chest => Player.Position.DistanceTo(chest) < TownWork.WorkDistance);
 
     private int PickNewSeed() => NewWorldSeed != 0 ? NewWorldSeed : (int)GD.Randi();
 
