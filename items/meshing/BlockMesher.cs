@@ -42,9 +42,10 @@ public static class BlockMesher
     }
 
     /// <summary>Relative to the lowest corner of the block.</summary>
-    public static IEnumerable<ModelVertex> ListVertices(BlockType block) =>
+    /// <param name="turns">For a model, from FacingRules.</param>
+    public static IEnumerable<ModelVertex> ListVertices(BlockType block, int turns = 0) =>
         block.Shape == BlockShape.Model
-            ? BlockRegistry.GetModel(block.Id)
+            ? BlockRegistry.GetModel(block.Id, turns)
             : from face in Enumerable.Range(0, CubeFaces.Count)
               from corner in CubeFaces.TrianglesDiagonal02
               select new ModelVertex(

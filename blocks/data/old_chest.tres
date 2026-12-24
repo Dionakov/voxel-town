@@ -36,6 +36,7 @@ FaceTextureLayers = Dictionary[int, int]({
 })
 Shape = 3
 ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2")])
+Facing = 1
 ToolKind = 2
 IsFixture = true
 IsUsable = true

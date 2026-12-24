@@ -115,9 +115,12 @@ public partial class BlockType : Resource
     /// <summary>CROSS only: one is picked per block from its position. Empty = the TOP face layer.</summary>
     [Export]
     public int[] PlantTextureLayers { get; set; } = [];
-    /// <summary>MODEL only.</summary>
+    /// <summary>MODEL only. The front is towards -z.</summary>
     [Export]
     public ModelBox[] ModelBoxes { get; set; } = [];
+    /// <summary>MODEL only: how it turns to what is beside it.</summary>
+    [Export]
+    public Facing Facing { get; set; }
     /// <summary>Placing a block while aiming at this one replaces it instead of placing next to it.</summary>
     [Export]
     public bool IsReplaceable { get; set; }

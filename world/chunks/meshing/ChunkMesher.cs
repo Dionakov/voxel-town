@@ -33,7 +33,7 @@ public static class ChunkMesher
                     plants.AddPlant(local, blockId);
                     break;
                 case BlockShape.Model:
-                    cubes.AddModel(local, blockId);
+                    cubes.AddModel(local, blockId, FindTurns(blocks, local, blockId));
                     break;
                 case BlockShape.Liquid:
                     water.AddBlock(local);
@@ -42,5 +42,11 @@ public static class ChunkMesher
         }
 
         return new ChunkSurfaces(cubes.ToArrays(), plants.ToArrays(), water.ToArrays());
+    }
+
+    private static int FindTurns(BlockId[] blocks, Vector3I local, BlockId blockId)
+    {
+        int index = ChunkData.CoordsToIndex(local);
+        return FacingRules.FindTurns(BlockRegistry.GetFacing(blockId), side => blocks[index + ChunkData.IndexOffset(side)]);
     }
 }
