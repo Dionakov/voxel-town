@@ -103,7 +103,13 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - After it, the stages only ask for people, bread and roads. **Guess:** by then the player has all the tools, and growth is
   the reward.
 
-## 14. Later
+## 14. Old chests in ruins
+
+- A first version of "curiosity pays": something to find that no tier needs.
+- Each chest teaches the next better recipe, so the first ones always give something new. **Guess:** seven recipes.
+- They are only in what people built. Caves stay empty until they are designed.
+
+## 15. Later
 
 - People who carry the goods between towns, faster on a road.
 

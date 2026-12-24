@@ -157,6 +157,14 @@ message says what changed.
 
 A group has up to 4 people in a small town. A town of 60 or more can get 12 at once, if it has the beds and the food.
 
+## Old chests
+
+1. People left a chest in every place they built and abandoned: ruined houses, watchtowers, mines, windmills, farms and so
+   on. It has a mossy lid and stands on the lowest floor. Right click opens it.
+2. It holds goods, some Toxels, and old plans until you have them all. Each plan is a better recipe for something you make
+   already, such as 3 bread from 1 flour instead of 2. Villagers use it by themselves from then on.
+3. There are seven. No stage needs them.
+
 ## What to look at
 
 - **Designs.** Is the see-through copy easy to place? Do you miss a name, or moving a building?
@@ -244,6 +252,8 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | Rows of a design | at most 30 copies, streets of 2 blocks | `building/designs/DesignRows.cs` |
 | What the map shows | 20 to 240 blocks from top to bottom | `ui/screens/map/MapScreen.cs` |
 | Recent time of a job | the last 5 minutes count most; a line from 50% on the way or waiting | `villagers/work/TimeUse.cs`, `ui/screens/town/JobCard.cs` |
+| An old chest | 2 kinds of goods, 100 to 300 Toxels | `exploring/data/` and `exploring/OldChests.cs` |
+| Better recipes | 25 to 50% more from the same goods | the recipes with `Improves` in `crafting/data/` |
 | Stage goals | 3, 5, 8, 12, 15, 20, 25, 35, 45, 60, then 100 villagers | `progression/data/` |
 
 ## Taken from drafts that aren't approved
