@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -24,13 +25,16 @@ public partial class WorkTab : VBoxContainer
     private readonly Workforce _workforce;
     private readonly Sales _sales;
     private readonly ItemCatalog _items;
+    private readonly Priorities _priorities;
+    private readonly Action<string> _showPriorities;
     private readonly Label _free = Widgets.Text();
     private readonly VBoxContainer[] _columns = Enumerable.Range(0, Columns).Select(_ => new VBoxContainer().Row().Expand()).ToArray();
     private IReadOnlyList<JobCard> _cards = [];
     private IReadOnlyList<WorkTask> _shownTasks = [];
     private IReadOnlyList<string> _shownJobs = [];
 
-    public WorkTab(StockGoals goals, ProductionLog production, Workforce workforce, Sales sales, ItemCatalog items)
+    /// <param name="showPriorities">Opens the screen for the order of that job.</param>
+    public WorkTab(StockGoals goals, ProductionLog production, Workforce workforce, Sales sales, ItemCatalog items, Priorities priorities, Action<string> showPriorities)
     {
         Name = "Work";
         _goals = goals;
@@ -38,6 +42,8 @@ public partial class WorkTab : VBoxContainer
         _workforce = workforce;
         _sales = sales;
         _items = items;
+        _priorities = priorities;
+        _showPriorities = showPriorities;
         ScrollContainer scroll = Widgets.Scroll(new HBoxContainer().Row(_columns));
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
         this.Row(_free, scroll);
@@ -55,9 +61,10 @@ public partial class WorkTab : VBoxContainer
             ? "Everybody has a job. Press - on a job to free somebody."
             : $"{Widgets.Count(free, "villager")} without a job. Press + on a job to give it to one of them.";
         _free.AddThemeColorOverride("font_color", free == 0 ? Widgets.Muted : Widgets.Good);
+        IReadOnlyList<Duty> duties = _priorities.ListDuties();
         foreach (JobCard card in _cards)
         {
-            card.Refresh();
+            card.Refresh(_priorities.ListFor(card.Job, duties));
         }
     }
 
@@ -76,7 +83,7 @@ public partial class WorkTab : VBoxContainer
     private JobCard CreateCard(string job)
     {
         List<WorkTask> tasks = _shownTasks.Where(task => task.Job == job).ToList();
-        return new JobCard(job, () => Describe(job), tasks, _goals, _production, _workforce, _sales, _items, Refresh);
+        return new JobCard(job, () => Describe(job), tasks, _goals, _production, _workforce, _sales, _items, () => _showPriorities(job), Refresh);
     }
 
     private string Describe(string job)

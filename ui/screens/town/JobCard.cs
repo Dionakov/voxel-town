@@ -10,8 +10,8 @@ public partial class JobCard : PanelContainer
 {
     /// <summary>From this share of the time.</summary>
     private const double WorthAdvice = 0.5;
+    private const int ShownPriorities = 3;
 
-    private readonly string _job;
     private readonly StockGoals _goals;
     private readonly Workforce _workforce;
     private readonly Label _count = Widgets.Text();
@@ -20,17 +20,21 @@ public partial class JobCard : PanelContainer
     private readonly Label _warning = Widgets.Text("Nobody does this", Widgets.SmallFontSize, Widgets.Bad);
     private readonly Func<string> _describe;
     private readonly Label _description = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
+    private readonly Label _first = Widgets.Paragraph("", Widgets.SmallFontSize);
+    private readonly HBoxContainer _priorities = new();
     private readonly TimeUseBar _timeUse = new();
     private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Idle);
     private readonly List<GoodRow> _goods;
 
+    public string Job { get; }
     public int GoodsCount => _goods.Count;
 
     /// <param name="describe">For a job that makes nothing by itself. Else empty.</param>
+    /// <param name="showPriorities">Opens the screen to change what comes first.</param>
     /// <param name="onStaffChanged">After somebody got or lost the job: the other cards depend on it.</param>
-    public JobCard(string job, Func<string> describe, IReadOnlyList<WorkTask> tasks, StockGoals goals, ProductionLog production, Workforce workforce, Sales sales, ItemCatalog items, Action onStaffChanged)
+    public JobCard(string job, Func<string> describe, IReadOnlyList<WorkTask> tasks, StockGoals goals, ProductionLog production, Workforce workforce, Sales sales, ItemCatalog items, Action showPriorities, Action onStaffChanged)
     {
-        _job = job;
+        Job = job;
         _goals = goals;
         _workforce = workforce;
         _describe = describe;
@@ -38,8 +42,9 @@ public partial class JobCard : PanelContainer
         _remove = Widgets.Button("-", () => Change(workforce.Remove));
         _add = Widgets.Button("+", () => Change(workforce.Add));
         _goods = tasks.Select(task => new GoodRow(task, goals, production, sales, items)).ToList();
+        _priorities.Row(_first, Widgets.Button("Priorities", showPriorities));
         VBoxContainer rows = new VBoxContainer().Row(new HBoxContainer().Row(Widgets.Text(job).Expand(), _warning, _count, _remove, _add));
-        AddChild(rows.Row(_description, _timeUse, _advice).Row([.. _goods]));
+        AddChild(rows.Row(_description, _priorities, _timeUse, _advice).Row([.. _goods]));
 
         void Change(Func<string, bool> addOrRemove)
         {
@@ -48,9 +53,11 @@ public partial class JobCard : PanelContainer
         }
     }
 
-    public void Refresh()
+    /// <param name="duties">What the job is for, the first one first.</param>
+    public void Refresh(IReadOnlyList<Duty> duties)
     {
-        int count = _workforce.Count(_job);
+        ShowPriorities(duties);
+        int count = _workforce.Count(Job);
         _count.Text = Widgets.Count(count, "villager");
         _count.AddThemeColorOverride("font_color", count == 0 ? Widgets.Muted : Colors.White);
         _remove.Disabled = count == 0;
@@ -59,7 +66,7 @@ public partial class JobCard : PanelContainer
         _count.Visible = !_warning.Visible;
         _description.Text = _describe();
         _description.Visible = _description.Text != "";
-        TimeUse timeUse = _workforce.SumTimeUse(_job);
+        TimeUse timeUse = _workforce.SumTimeUse(Job);
         _timeUse.Update(timeUse);
         _advice.Text = _timeUse.Visible ? GetAdvice(timeUse) : "";
         _advice.Visible = _advice.Text != "";
@@ -70,10 +77,17 @@ public partial class JobCard : PanelContainer
         }
     }
 
+    private void ShowPriorities(IReadOnlyList<Duty> duties)
+    {
+        _priorities.Visible = duties.Count(duty => duty.Wanted > 0) > 1;
+        List<string> toDo = duties.Where(duty => duty.IsToDo).Select(duty => duty.Name.ToLower()).Take(ShownPriorities).ToList();
+        _first.Text = toDo.Count == 0 ? "Every goal is reached" : $"First {string.Join(", then ", toDo)}";
+    }
+
     /// <summary>What slows this job down. Empty when nothing does.</summary>
     private string GetAdvice(TimeUse timeUse)
     {
-        if (timeUse.GetShare(Activity.Waiting) >= WorthAdvice && _workforce.FindReasonToWait(_job) is string reason)
+        if (timeUse.GetShare(Activity.Waiting) >= WorthAdvice && _workforce.FindReasonToWait(Job) is string reason)
             return $"Waiting: {reason}";
         return timeUse.GetShare(Activity.OnTheWay) >= WorthAdvice ? "They walk a lot. A chest or a workplace closer by, a road or a cart helps." : "";
     }

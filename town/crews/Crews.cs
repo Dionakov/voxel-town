@@ -10,7 +10,7 @@ namespace VoxelTown;
 /// them between the jobs of the crew.
 /// </summary>
 /// <param name="measureNeed">How much the town needs somebody with that job. 0 when there's nothing to do.</param>
-public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Func<string, double> measureNeed, SeededRandom random)
+public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Priorities priorities, Func<string, double> measureNeed, SeededRandom random)
 {
     /// <summary>In the town, before there can be crews.</summary>
     public const int VillagersNeeded = 8;
@@ -76,7 +76,7 @@ public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Func<stri
 
     private void GiveOrder(CrewType crew)
     {
-        List<Worker> idle = ListMembers(crew).Select(villager => villager.Worker).Where(worker => worker.IsIdle && worker.Job != Jobs.Foreman).ToList();
+        List<Worker> idle = ListMembers(crew).Select(villager => villager.Worker).Where(worker => worker.IsIdle && worker.Job != Jobs.Foreman && !priorities.ChoosesJob(worker)).ToList();
         if (idle.Count == 0)
             return;
         Worker worker = idle[random.NextInt(0, idle.Count - 1)];

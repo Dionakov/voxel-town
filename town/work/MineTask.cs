@@ -15,7 +15,7 @@ public partial class MineTask : WorkTask
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest)
     {
         Vector3I? found = work.FindNearest(worker, chest, type => type.ResourceNode != null && type.Drops.Any(drop => OutputItemIds.Contains(drop.ItemId)));
-        return found is Vector3I node ? new Errand("Mining", node, Mine(worker, work, node), IsShared: true) : ErrandChoice.None($"No resource node nearby for: {Name.ToLower()}");
+        return found is Vector3I node ? new Errand($"Mining {Name.ToLower()}", node, Mine(worker, work, node), IsShared: true) : ErrandChoice.None($"No resource node nearby for: {Name.ToLower()}");
     }
 
     private IEnumerable<Step> Mine(Worker worker, TownWork work, Vector3I node)

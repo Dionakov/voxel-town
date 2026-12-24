@@ -6,7 +6,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Finds what each villager does next: put down what they carry, then their needs, then a tool and a cart, then their job.</summary>
-public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Machines machines, Chests chests, StockGoals goals, Claims claims, BuildWork building, ProductionLog production, ItemCatalog items, SeededRandom random)
+public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Machines machines, Chests chests, StockGoals goals, Priorities priorities, Claims claims, BuildWork building, ProductionLog production, ItemCatalog items, SeededRandom random)
 {
     /// <summary>From a chest, in blocks.</summary>
     public const int WorkDistance = 48;
@@ -64,24 +64,41 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
         List<Vector3I> workplaces = ListWorkplaces(worker.Walker.Cell);
         if (workplaces.Count == 0)
             return ErrandChoice.None("Needs a chest to work");
-        if (worker.Job is Jobs.Builder or Jobs.Any)
+        Dictionary<string, string> obstacles = [];
+        foreach (Duty duty in priorities.ListToDo(worker))
         {
-            ErrandChoice toBuild = building.FindErrand(worker, this);
-            if (toBuild.Errand != null || worker.Job == Jobs.Builder)
-                return toBuild;
+            ErrandChoice choice = FindErrand(worker, duty, workplaces);
+            if (choice.Errand is Errand errand)
+            {
+                worker.Obstacles = obstacles;
+                if (priorities.ChoosesJob(worker))
+                {
+                    worker.TakeJobOfCrew(duty.Job);
+                }
+                return errand with { DutyId = duty.Id };
+            }
+            obstacles[duty.Id] = choice.Reason;
         }
-        List<WorkTask> tasks = goals.ListTasksToDo(worker.Job, building.CountMissing());
-        if (tasks.Count == 0)
-            return ErrandChoice.None(GoalsReached);
-        List<ErrandChoice> choices = [];
-        foreach ((WorkTask task, Vector3I chest) in tasks.SelectMany(_ => workplaces, (task, chest) => (task, chest)))
+        worker.Obstacles = obstacles;
+        if (obstacles.Count > 0)
+            return ErrandChoice.None(obstacles.Values.First());
+        return ErrandChoice.None(worker.Job == Jobs.Builder ? "Nothing to build" : GoalsReached);
+    }
+
+    private ErrandChoice FindErrand(Worker worker, Duty duty, IReadOnlyList<Vector3I> workplaces)
+    {
+        if (duty.Task is not WorkTask task)
+            return building.FindErrand(worker, this);
+        string reason = "";
+        foreach (Vector3I chest in workplaces)
         {
             ErrandChoice choice = task.FindErrand(worker, this, chest);
             if (choice.Errand != null)
                 return choice;
-            choices.Add(choice);
+            // The one of the nearest chest is the most useful.
+            reason = reason == "" ? choice.Reason : reason;
         }
-        return choices[0];
+        return ErrandChoice.None(reason);
     }
 
     /// <summary>Chests to work around, nearest first: without the ones that are close to another, where the search would find the same.</summary>

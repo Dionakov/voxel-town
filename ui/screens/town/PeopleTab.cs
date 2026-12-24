@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -8,16 +9,19 @@ namespace VoxelTown;
 public partial class PeopleTab : VBoxContainer
 {
     private readonly Villagers _villagers;
+    private readonly Priorities _priorities;
+    private IReadOnlyList<Duty> _duties = [];
     private readonly RowList<Villager, PersonRow> _rows;
     private readonly Label _empty = Widgets.Paragraph("Nobody yet. Hire people at a Trade Spot: a closed room with a trade counter.", color: Widgets.Muted);
 
     /// <param name="showDetails">Opens the screen of that villager.</param>
-    public PeopleTab(Villagers villagers, StockGoals goals, Crews crews, Action<Villager> showDetails)
+    public PeopleTab(Villagers villagers, StockGoals goals, Crews crews, Priorities priorities, Action<Villager> showDetails)
     {
         Name = "Villagers";
         _villagers = villagers;
+        _priorities = priorities;
         VBoxContainer list = new VBoxContainer().Row();
-        _rows = new RowList<Villager, PersonRow>(list, villager => new PersonRow(villager, goals, crews, () => showDetails(villager)), row => row.Refresh());
+        _rows = new RowList<Villager, PersonRow>(list, villager => new PersonRow(villager, goals, crews, () => showDetails(villager)), row => row.Refresh(priorities, _duties));
         ScrollContainer scroll = Widgets.Scroll(list);
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
         this.Row(_empty, scroll);
@@ -26,6 +30,7 @@ public partial class PeopleTab : VBoxContainer
     public void Refresh()
     {
         _empty.Visible = _villagers.Count == 0;
+        _duties = _priorities.ListDuties();
         _rows.Show(_villagers.All);
     }
 }

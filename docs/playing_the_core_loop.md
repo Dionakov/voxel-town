@@ -146,6 +146,20 @@ reach 100 of a good.
    A foreman is one pair of hands less, so start with a crew of about four people.
 3. Your part is then the stock goals and the size of each crew. A job you choose by hand takes somebody out of their crew.
 
+## What comes first
+
+Without an order from you, people do what the town lacks most, compared with its stock goals. To change that:
+
+- **A crew:** press T, open the Crews tab, and use First, Up and Down on its list. With a foreman, everybody in the crew
+  does the first thing on the list that is possible, and changes job for it. Without one, they keep to what is for their job.
+- **The people of a job who aren't in a crew:** press Priorities on the job in the Work tab.
+- **One villager:** right click on them, or press Details in the Villagers tab. Their own order comes before that of the crew
+  or the job, until they get another job.
+
+The list says who is at each thing now, and why something can't be done. A change works at once: whoever does something less
+urgent drops it, puts down what they carry, and starts. A meal or a night isn't interrupted. A new stock goal waits
+until they finish their trip. Auto goes back to what the town lacks most.
+
 ## A merchant who sells for you
 
 1. Press T, and in the Work tab press + on the Merchant job. Now every good has a Sell button: press it on a few.

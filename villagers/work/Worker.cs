@@ -9,6 +9,7 @@ namespace VoxelTown;
 public class Worker(Walker walker, Trait trait, Claims claims)
 {
     private const double SecondsBetweenSearches = 2.0;
+    private static readonly IReadOnlyDictionary<string, string> NoObstacles = new Dictionary<string, string>();
 
     public Walker Walker => walker;
     public Needs Needs { get; } = new();
@@ -26,6 +27,12 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public string? CrewId { get; private set; }
     /// <summary>What the villager is doing, or why nothing.</summary>
     public string Status { get; private set; } = "";
+    /// <summary>What the player wants them to do first: the ids of duties. Null to do as their crew, or as the others with their job.</summary>
+    public IReadOnlyList<string>? OwnOrder { get; set; }
+    /// <summary>What they work on for the town, also while they carry it away or eat. Null for somebody with nothing to do.</summary>
+    public string? DutyId { get; private set; }
+    /// <summary>Why they couldn't do what comes before their duty, by the id of the duty. From the last time they looked for work.</summary>
+    public IReadOnlyDictionary<string, string> Obstacles { get; set; } = NoObstacles;
     /// <summary>In this job.</summary>
     public TimeUse TimeUse { get; private set; }
     /// <summary>1 is ordinary.</summary>
@@ -57,12 +64,13 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     private double _secondsToSearch;
 
     public WorkerState GetState() =>
-        new(Job, Needs.Food, Needs.Rest, Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList(), Tool?.Id, Cart?.Id, CrewId, _made.ToDictionary(), BlocksBuilt);
+        new(Job, Needs.Food, Needs.Rest, Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList(), Tool?.Id, Cart?.Id, CrewId, _made.ToDictionary(), BlocksBuilt, OwnOrder);
 
     public void Restore(WorkerState state, ItemCatalog items)
     {
         Job = state.Job;
         CrewId = state.CrewId;
+        OwnOrder = state.OwnOrder;
         Needs.Restore(state.Food, state.Rest);
         Tool = state.ToolId is string toolId ? items.Find(toolId) : null;
         SetCart(state.CartId is string cartId ? items.Find(cartId) : null);
@@ -127,12 +135,39 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         {
             TimeUse = new TimeUse();
         }
+        // An order is for the duties of a job, or of a crew.
+        if (crewId != CrewId || (crewId == null && job != Job))
+        {
+            OwnOrder = null;
+        }
         Job = job;
         CrewId = crewId;
         Revision += 1;
         Stop();
         _secondsToSearch = 0.0;
         Status = "";
+        DutyId = null;
+        Obstacles = NoObstacles;
+    }
+
+    /// <summary>For the errand that they are about to start.</summary>
+    public void TakeJobOfCrew(string job)
+    {
+        if (job != Job)
+        {
+            TimeUse = new TimeUse();
+            Job = job;
+        }
+    }
+
+    /// <summary>Looks for work again at once. A meal, a night or a trip to a chest goes on.</summary>
+    public void DropDuty()
+    {
+        if (_errand?.DutyId != null)
+        {
+            Stop();
+        }
+        _secondsToSearch = 0.0;
     }
 
     public void Start(ErrandChoice choice)
@@ -141,10 +176,12 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         if (choice.Errand is not Errand errand)
         {
             Status = choice.Reason;
+            DutyId = null;
             _secondsToSearch = SecondsBetweenSearches;
             return;
         }
         Status = errand.Description;
+        DutyId = errand.DutyId ?? DutyId;
         _errand = errand;
         _steps = errand.Steps.GetEnumerator();
         if (!errand.IsShared)
