@@ -63,7 +63,9 @@ Tick `StartFresh` on the Main node for a new world each time.
 5. "Draw a road" plans a paved road, 2 blocks wide, from right click to right click. Villagers with the Builder job lay
    it, from any chest that has paving, and carpenters make what is missing. It goes around water, houses and fields,
    and joins the roads that are there. The designs screen (P) shows how much is left and can cancel it.
-6. Only what is loaded shows, and nothing higher than 120 blocks above you.
+6. "Draw rails" does the same for a minecart: right click on the minecart, then on a chest in town. The rails keep away
+   from other chests, and smiths make what is missing.
+7. Only what is loaded shows, and nothing higher than 120 blocks above you.
 
 ## Finding the slow point
 
@@ -106,7 +108,7 @@ Tick `StartFresh` on the Main node for a new world each time.
 
 1. Finish the Comfort stage, or press N. Smiths make rails (1 iron and 1 plank for 4) and minecarts.
 2. Put a chest at the mine and the minecart beside it. The chest beside the minecart is the one it empties.
-3. Lay rails from the minecart to a rail beside a chest in town. They turn, and go up and down one block at a time.
+3. Lay rails from the minecart to a rail beside a chest in town, by hand or with "Draw rails" on the map (M). They turn, and go up and down one block at a time.
 4. The minecart leaves by itself with up to 60 goods and comes back. Food and tools stay in the mine, for the miners.
    Right click on its place beside the chest says what it does or needs.
 

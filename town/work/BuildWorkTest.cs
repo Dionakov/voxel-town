@@ -124,7 +124,7 @@ public class BuildWorkTest
         _town.Blocks.FillNaturally(new Vector3I(26, -1, -5), new Vector3I(90, 0, 5), "grass");
         _town.Blocks.FillNaturally(new Vector3I(50, 1, 0), new Vector3I(52, 1, 1), "tall_grass");
         Vector3I end = new(80, 0, 0);
-        foreach (ConstructionSite part in new RoadPlanner(_town.Blocks, WalkGrid.Over(_town.Blocks)).Plan(new Vector3I(2, 0, 0), end, [])!)
+        foreach (ConstructionSite part in new RoadPlanner(RoadKind.Paved, _town.Blocks, WalkGrid.Over(_town.Blocks)).Plan(new Vector3I(2, 0, 0), end, [])!)
         {
             _town.Town.Sites.Add(part);
         }

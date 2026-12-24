@@ -5,47 +5,45 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Plans a road from click to click. Each click goes on from where the last one ended.</summary>
+/// <summary>Plans a road or rails from click to click. Each click goes on from where the last one ended.</summary>
 /// <param name="aim">How the player points at the ground.</param>
 public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
 {
     /// <summary>What the player can do now, or what is wrong. Null when no road is being drawn.</summary>
     public event Action<string?>? HintChanged;
 
-    private readonly RoadPlanner _planner = new(world, WalkGrid.Over(world));
+    private readonly WalkGrid _grid = WalkGrid.Over(world);
     /// <summary>Shows where the road goes on from.</summary>
     private readonly MeshInstance3D _marker = new() { Visible = false };
-    private bool _isDrawing;
+    /// <summary>Null when nothing is being drawn.</summary>
+    private RoadKind? _kind;
     /// <summary>The ground there. Null before the first click.</summary>
     private Vector3I? _end;
 
     private static string StopHint => $"{KeyNames.Get("break_block")}: stop";
 
-    public override void _Ready()
-    {
-        _marker.Mesh = GhostMesher.MeshBlocks(new Dictionary<Vector3I, BlockType> { [Vector3I.Zero] = BlockRegistry.GetByKey(RoadPlanner.PavingKey) });
-        AddChild(_marker);
-    }
+    public override void _Ready() => AddChild(_marker);
 
-    public void Start()
+    public void Start(RoadKind kind)
     {
-        _isDrawing = true;
+        _kind = kind;
+        _marker.Mesh = GhostMesher.MeshBlocks(new Dictionary<Vector3I, BlockType> { [(kind.Height + 1) * Vector3I.Up] = kind.Block });
         MoveEnd(null);
-        Say("Where does the road start?");
+        Say(kind == RoadKind.Railway ? "Where do the rails start? Choose a minecart or a chest" : "Where does the road start?");
     }
 
     public void Stop()
     {
-        if (!_isDrawing)
+        if (_kind == null)
             return;
-        _isDrawing = false;
+        _kind = null;
         MoveEnd(null);
         HintChanged?.Invoke(null);
     }
 
     public override void _PhysicsProcess(double _delta)
     {
-        if (!_isDrawing || !aim.CanAct())
+        if (_kind == null || !aim.CanAct())
             return;
         if (Input.IsActionJustPressed(InputActions.BreakBlock))
         {
@@ -53,11 +51,11 @@ public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
         }
         else if (Input.IsActionJustPressed(InputActions.PlaceBlock))
         {
-            Click(aim.FindGround(world));
+            Click(_kind, aim.FindGround(world));
         }
     }
 
-    private void Click(Vector3I? ground)
+    private void Click(RoadKind kind, Vector3I? ground)
     {
         if (ground is not Vector3I next)
         {
@@ -66,20 +64,20 @@ public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
         else if (_end is not Vector3I from)
         {
             MoveEnd(next);
-            Say("Where does it go?");
+            Say(kind == RoadKind.Railway ? "Where do they go? Choose another chest" : "Where does it go?");
         }
-        else if (_planner.Plan(from, next, towns.All.SelectMany(town => town.Sites.All).ToList()) is IReadOnlyList<ConstructionSite> road)
+        else if (new RoadPlanner(kind, world, _grid).Plan(from, next, towns.All.SelectMany(town => town.Sites.All).ToList()) is IReadOnlyList<ConstructionSite> road)
         {
             foreach (ConstructionSite part in road)
             {
                 towns.FindAt(part.Center).Sites.Add(part);
             }
             MoveEnd(next);
-            Say($"{road.Sum(part => part.Design.CountBlocks().Values.Sum())} blocks of paving to lay. Where does it go next?");
+            Say($"{road.Sum(part => part.Design.CountBlocks().Values.Sum())} blocks of {kind.Block.Name.ToLower()} to lay. Where next?");
         }
         else
         {
-            Say("No way for a road there: it can't cross water or climb more than 1 block at a time. Try a closer place.");
+            Say("No way there: it can't cross water or climb more than 1 block at a time. Try a closer place.");
         }
     }
 

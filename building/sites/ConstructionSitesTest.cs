@@ -56,7 +56,7 @@ public class ConstructionSitesTest
         AssertThat(_sites.ExplainProblem(CreateRoad(new Vector3I(0, 0, 0)))).IsEqual("Another building is planned there");
 
         ConstructionSite CreateRoad(Vector3I cell) =>
-            new(Origin, new BuildingDesign("Road", RoadPlanner.PavingKey, size, Depth: 1, new Dictionary<Vector3I, BlockType> { [cell] = BlockRegistry.GetByKey(RoadPlanner.PavingKey) }));
+            new(Origin, new BuildingDesign("Road", RoadKind.Paved.BlockKey, size, Depth: 1, new Dictionary<Vector3I, BlockType> { [cell] = BlockRegistry.GetByKey(RoadKind.Paved.BlockKey) }));
     }
 
     [TestCase]

@@ -15,8 +15,8 @@ public sealed record ConstructionSite(Vector3I Origin, BuildingDesign Design, Co
 
     public bool IsDemolition => Design.SpecialBlock == DemolitionKey;
 
-    /// <summary>Part of a road: only paving, in any shape.</summary>
-    public bool IsRoad => Design.SpecialBlock == RoadPlanner.PavingKey;
+    /// <summary>Part of a road: only its blocks, in any shape.</summary>
+    public bool IsRoad => RoadKind.All.Any(kind => kind.BlockKey == Design.SpecialBlock);
 
     public BlockBox Box => new(Origin, Origin + Design.Size - Vector3I.One);
 

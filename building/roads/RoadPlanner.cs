@@ -5,52 +5,61 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Finds where a paved road can go, and cuts it into construction sites for the builders.</summary>
-public class RoadPlanner(IBlockSpace blocks, WalkGrid grid)
+/// <summary>Finds where a road can go, and cuts it into construction sites for the builders.</summary>
+public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
 {
-    /// <summary>The block a road is made of.</summary>
-    public static readonly StringName PavingKey = "paving";
     /// <summary>In blocks of road. Short ones are saved and built faster.</summary>
     public const int PartLength = 24;
     /// <summary>Enough for a few hundred blocks around some hills and lakes.</summary>
     private const int MaxCells = 40000;
     /// <summary>For each block up or down.</summary>
     private const float HeightCost = 2.0f;
+    /// <summary>For each block beside a chest, if the road keeps away from them.</summary>
+    private const float ChestCost = 30.0f;
     /// <summary>A road that is there already is used again.</summary>
-    private const float PavedCost = 0.5f;
+    private const float BuiltCost = 0.5f;
     /// <summary>More than a block really costs: a long road is found much faster, and may miss a slightly better way.</summary>
     private const float EstimatedCost = 1.1f;
-    /// <summary>The road is 2 blocks wide.</summary>
-    private static readonly Vector3I[] Width = [new(0, 0, 0), new(1, 0, 0), new(0, 0, 1), new(1, 0, 1)];
+    private static readonly Vector3I[] Sides = [Vector3I.Right, Vector3I.Left, Vector3I.Back, Vector3I.Forward];
 
     private static readonly Vector3I[] Moves =
-        (from direction in new[] { Vector3I.Right, Vector3I.Left, Vector3I.Back, Vector3I.Forward }
+        (from direction in Sides
          from height in new[] { 0, 1, -1 }
          select direction + height * Vector3I.Up).ToArray();
 
-    /// <summary>Empty when it's all paved already. Null when there's no way, or only through water.</summary>
-    /// <param name="from">The ground at one end.</param>
-    /// <param name="to">The ground at the other end.</param>
-    /// <param name="sites">What is to be built already. The road goes around buildings, and joins other roads.</param>
+    /// <summary>Empty when it's all there already. Null when there's no way, or only through water.</summary>
+    /// <param name="from">The ground at one end, or something that stands there: then the road starts beside it.</param>
+    /// <param name="to">The same for the other end.</param>
+    /// <param name="sites">What is to be built already. The road goes around it, and joins roads of its kind.</param>
     public IReadOnlyList<ConstructionSite>? Plan(Vector3I from, Vector3I to, IReadOnlyCollection<ConstructionSite> sites)
     {
-        HashSet<Vector3I> planned = ListFeet(sites.Where(site => site.IsRoad));
-        HashSet<Vector3I> reserved = ListFeet(sites.Where(site => !site.IsRoad));
-        if (FindWay(from + Vector3I.Up, to + Vector3I.Up, cell => CanPave(cell) && !reserved.Contains(cell), planned) is not List<Vector3I> way)
+        HashSet<Vector3I> planned = ListCells(sites.Where(IsSameKind)).Select(cell => cell - kind.Height * Vector3I.Up).ToHashSet();
+        List<Vector3I> buildings = ListCells(sites.Where(site => !site.IsRoad)).ToList();
+        // Roads and rails can cross, but only one of them can clear a plant away.
+        IEnumerable<Vector3I> plants = ListCells(sites.Where(site => site.IsRoad && !IsSameKind(site))).Where(cell => BlockRegistry.IsPlant(blocks.GetBlock(cell)));
+        HashSet<Vector3I> reserved = [.. buildings, .. buildings.Select(cell => cell + Vector3I.Up), .. plants];
+        if (FindEnd(from, to) is not Vector3I start || FindEnd(to, from) is not Vector3I end || FindWay(start, end, IsFree, planned) is not List<Vector3I> way)
             return null;
-        List<Vector3I> toPave = way.Where(cell => !IsPaved(cell) && !planned.Contains(cell)).ToList();
-        return toPave.Chunk(PartLength).Select(part => CreateSite(part, reserved, planned)).OfType<ConstructionSite>().ToList();
+        List<Vector3I> toBuild = way.Where(cell => !IsBuilt(cell) && !planned.Contains(cell)).ToList();
+        return toBuild.Chunk(PartLength).Select(part => CreateSite(part, reserved, planned)).OfType<ConstructionSite>().ToList();
+
+        bool IsSameKind(ConstructionSite site) => site.Design.SpecialBlock == kind.BlockKey;
+
+        bool IsFree(Vector3I feet) => CanPass(feet) && !reserved.Contains(feet);
+
+        Vector3I? FindEnd(Vector3I clicked, Vector3I other) =>
+            new[] { clicked + Vector3I.Up }
+                .Concat(Sides.Concat(Sides.Select(side => side + Vector3I.Up)).Select(side => clicked + side).OrderBy(cell => (cell - other).LengthSquared()))
+                .Where(IsFree)
+                .Cast<Vector3I?>()
+                .FirstOrDefault();
     }
 
-    /// <summary>Above every cell of the sites.</summary>
-    private static HashSet<Vector3I> ListFeet(IEnumerable<ConstructionSite> sites) =>
-        sites.SelectMany(site => site.Cells).Select(entry => entry.Key + Vector3I.Up).ToHashSet();
+    private static IEnumerable<Vector3I> ListCells(IEnumerable<ConstructionSite> sites) => sites.SelectMany(site => site.Cells).Select(entry => entry.Key);
 
     /// <summary>For the feet, first to last.</summary>
     private List<Vector3I>? FindWay(Vector3I from, Vector3I to, Func<Vector3I, bool> canPass, HashSet<Vector3I> planned)
     {
-        if (!canPass(from) || !canPass(to))
-            return null;
         Dictionary<Vector3I, float> costs = new() { [from] = 0.0f };
         Dictionary<Vector3I, Vector3I> previous = [];
         PriorityQueue<Vector3I, float> toExplore = new([(from, 0.0f)]);
@@ -60,7 +69,7 @@ public class RoadPlanner(IBlockSpace blocks, WalkGrid grid)
                 return FollowBack(previous, to);
             foreach (Vector3I next in Moves.Select(move => cell + move).Where(canPass))
             {
-                float cost = costs[cell] + (IsPaved(next) || planned.Contains(next) ? PavedCost : 1.0f) + HeightCost * Math.Abs(next.Y - cell.Y);
+                float cost = costs[cell] + (IsBuilt(next) || planned.Contains(next) ? BuiltCost : 1.0f) + HeightCost * Math.Abs(next.Y - cell.Y) + (next != to && IsTooCloseToChest(next) ? ChestCost : 0.0f);
                 bool isBetter = cost < costs.GetValueOrDefault(next, float.PositiveInfinity);
                 if (isBetter && grid.CanStep(cell, next) && grid.CanStep(next, cell))
                 {
@@ -84,34 +93,39 @@ public class RoadPlanner(IBlockSpace blocks, WalkGrid grid)
         return way;
     }
 
-    /// <param name="feet">Above the ground to pave.</param>
-    private bool CanPave(Vector3I feet) =>
-        blocks.IsLoaded(feet) && grid.CanStand(feet) && !grid.IsWater(feet) && !GetType(feet).IsFixture
-        && !IsPlanted(feet) && (IsPaved(feet) || GetType(feet + Vector3I.Down).Ground != GroundKind.None);
+    private bool CanPass(Vector3I feet) =>
+        blocks.IsLoaded(feet) && grid.CanStand(feet) && !grid.IsWater(feet) && !IsInTheWay(feet)
+        && GetType(feet + Vector3I.Down) is { } ground && (ground.Ground != GroundKind.None || ground.Key == RoadKind.Paved.BlockKey);
 
-    /// <summary>A field, or a tree to come.</summary>
-    private bool IsPlanted(Vector3I feet) => blocks.IsEdited(feet) && blocks.GetBlock(feet) != BlockId.Air;
+    /// <summary>Furniture, a field, or a tree to come. Roads and rails can cross.</summary>
+    private bool IsInTheWay(Vector3I feet)
+    {
+        BlockType type = GetType(feet);
+        return type.Key != RoadKind.Railway.BlockKey && (type.IsFixture || (type.Id != BlockId.Air && blocks.IsEdited(feet)));
+    }
 
-    private bool IsPaved(Vector3I feet) => GetType(feet + Vector3I.Down).Key == PavingKey;
+    private bool IsTooCloseToChest(Vector3I feet) => kind.AvoidsChests && Sides.Any(side => GetType(feet + side).Key == Chests.BlockKey);
 
-    /// <summary>Null if it's all paved already.</summary>
-    /// <param name="planned">What other parts pave. It gets what this one does.</param>
+    private bool IsBuilt(Vector3I feet) => GetType(feet + kind.Height * Vector3I.Up).Key == kind.BlockKey;
+
+    /// <summary>Null if it's all there already.</summary>
+    /// <param name="planned">What other parts build. It gets what this one does.</param>
     private ConstructionSite? CreateSite(IEnumerable<Vector3I> part, HashSet<Vector3I> reserved, HashSet<Vector3I> planned)
     {
-        List<Vector3I> feet = (from cell in part from side in Width select cell + side)
-            .Where(cell => CanPave(cell) && !reserved.Contains(cell) && !IsPaved(cell) && planned.Add(cell))
+        List<Vector3I> feet = (from cell in part from lane in kind.Lanes select cell + lane)
+            .Where(cell => CanPass(cell) && !reserved.Contains(cell) && !IsBuilt(cell) && planned.Add(cell))
             .ToList();
         if (feet.Count == 0)
             return null;
-        Dictionary<Vector3I, BlockType> wanted = feet.ToDictionary(cell => cell + Vector3I.Down, _ => BlockRegistry.GetByKey(PavingKey));
-        foreach (Vector3I plant in feet.Where(cell => blocks.GetBlock(cell) != BlockId.Air))
+        Dictionary<Vector3I, BlockType> wanted = feet.ToDictionary(cell => cell + kind.Height * Vector3I.Up, _ => kind.Block);
+        foreach (Vector3I plant in feet.Where(cell => !wanted.ContainsKey(cell) && BlockRegistry.IsPlant(blocks.GetBlock(cell))))
         {
             wanted[plant] = BlockRegistry.GetType(BlockId.Air);
         }
         Vector3I origin = wanted.Keys.Aggregate((one, other) => one.Min(other));
         Vector3I last = wanted.Keys.Aggregate((one, other) => one.Max(other));
         return new ConstructionSite(origin, new BuildingDesign(
-            "Road", PavingKey, last - origin + Vector3I.One, Depth: 1, wanted.ToDictionary(entry => entry.Key - origin, entry => entry.Value)));
+            kind.Name, kind.BlockKey, last - origin + Vector3I.One, Depth: -kind.Height, wanted.ToDictionary(entry => entry.Key - origin, entry => entry.Value)));
     }
 
     private BlockType GetType(Vector3I cell) => BlockRegistry.GetType(blocks.GetBlock(cell));
