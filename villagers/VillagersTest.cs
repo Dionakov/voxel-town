@@ -62,6 +62,15 @@ public partial class VillagersTest
     }
 
     [TestCase]
+    public void TheOneInTheMiddleOfTheViewIsWatched()
+    {
+        Vector3 eyes = new(-4.0f, 1.9f, 2.5f);
+        AssertThat(_villagers.FindWatched(eyes, Vector3.Right)).IsSame(_villagers.All[2]);
+        AssertThat(_villagers.FindWatched(eyes, Vector3.Left)).IsNull();
+        AssertThat(_villagers.FindWatched(eyes + 20.0f * Vector3.Left, Vector3.Right)).IsNull();
+    }
+
+    [TestCase]
     public void SavedVillagersGoOnWithTheirOrder()
     {
         _villagers.SendAllTo(FarAway);

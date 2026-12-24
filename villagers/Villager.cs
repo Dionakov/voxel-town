@@ -48,6 +48,11 @@ public partial class Villager : Node3D
     public Villager? Companion { get; private set; }
     public bool IsSpeaking { get; private set; }
 
+    /// <summary>The player looks at them: their tag says what they do. The others only show their name, or a crowd would be unreadable.</summary>
+    public bool IsWatched { get; set; }
+    /// <summary>Of the body.</summary>
+    public Vector3 Middle => Position + BodySize.Y / 2.0f * Vector3.Up;
+
     public VillagerState GetState() => new(_walker.Cell, _stroll.Center, _walker.Destination, Person: Person, Bed: Bed, Worker: Worker.GetState());
 
     /// <summary>The villager strolls around that place afterwards.</summary>
@@ -120,7 +125,7 @@ public partial class Villager : Node3D
     /// <summary>What they carry. The first kind, when there are several.</summary>
     private ItemDefinition? Goods => Worker.Load.Counts.Keys.FirstOrDefault();
 
-    private void ShowTag() => _tag.Update(Person.Name, Worker.Status, Goods?.Icon);
+    private void ShowTag() => _tag.Update(Person.Name, IsWatched ? Worker.Status : null, Goods?.Icon);
 
     private void ShowGear()
     {
