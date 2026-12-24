@@ -11,17 +11,17 @@ public class DesignScreens
     /// <summary>To a building to copy, in blocks.</summary>
     private const double AimDistance = 40.0;
 
-    private readonly DesignCopier _copier;
     private readonly DesignPlacer _placer;
     private readonly BuildingPicker _picker;
+    private readonly Action<string> _say;
     private readonly Towns _towns;
 
     /// <param name="world">Holds what is drawn among the blocks.</param>
     public DesignScreens(Screens screens, Node hud, Node3D world, IBlockSpace blocks, DesignPlacer placer, BuildingPicker picker, Towns towns, DesignBook designs, Player player, ItemCatalog items, Action<string> say)
     {
-        _copier = new DesignCopier(blocks, items);
         _placer = placer;
         _picker = picker;
+        _say = say;
         _towns = towns;
         PlacingHint hint = new();
         DesignsScreen designsScreen = new(designs, () => towns.FindAt(WorldCoords.WorldToBlock(player.Position)), player.Inventory, items, FindBuilding, () => !picker.IsPicking);
@@ -71,8 +71,17 @@ public class DesignScreens
     }
 
     /// <summary>The player chooses where a copy goes. The building itself stays until the copy is ready.</summary>
-    public void Move(Building building) =>
-        _placer.Start(_copier.CopyRoom(building).Design, takesDown: _towns.FindAt(building.Position).Demolition.Plan(building));
+    public void Move(Building building) => Pick(building, "they will move", "choose the new place", selection =>
+        _placer.Start(selection.MakeDesign(building.Type.Name), takesDown: PlanDemolition(building, selection)));
+
+    public void TakeDown(Building building) => Pick(building, "builders will take them away", "take it down", selection =>
+    {
+        _towns.FindAt(building.Position).Sites.Add(PlanDemolition(building, selection));
+        _say($"Builders will take the {building.Type.Name.ToLower()} down and bring its blocks to a chest. Press {KeyNames.Get("toggle_designs")} to cancel.");
+    });
+
+    private ConstructionSite PlanDemolition(Building building, DesignSelection selection) =>
+        _towns.FindAt(building.Position).Demolition.Plan(building, selection.Cells, ListNeighbors(building));
 
     private void Pick(Building building, string goal, string action, Action<DesignSelection> onPicked)
     {

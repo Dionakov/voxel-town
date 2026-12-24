@@ -11,6 +11,7 @@ public class TownScreens
     /// <summary>Something to tell the player, such as about a block without a screen.</summary>
     public event Action<string>? Said;
     public event Action<Building>? MoveAsked;
+    public event Action<Building>? TakeDownAsked;
 
     private readonly Town _town;
     private readonly BuildingScreen _buildingScreen;
@@ -27,7 +28,7 @@ public class TownScreens
         _town = town;
         _buildingScreen = new BuildingScreen(town);
         _buildingScreen.MoveAsked += building => MoveAsked?.Invoke(building);
-        _buildingScreen.TakeDownAsked += TakeDown;
+        _buildingScreen.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
         _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, inventory);
         _chestScreen = new ChestScreen(town.Chests, inventory);
         _villagerScreen = new VillagerScreen(town, towns, items);
@@ -83,12 +84,6 @@ public class TownScreens
             return false;
         }
         return true;
-    }
-
-    private void TakeDown(Building building)
-    {
-        _town.Sites.Add(_town.Demolition.Plan(building));
-        Said?.Invoke($"Builders will take the {building.Type.Name.ToLower()} down and bring its blocks to a chest. Press {KeyNames.Get("toggle_designs")} to cancel.");
     }
 
     /// <summary>A new group comes first. Later the question follows the trade.</summary>
