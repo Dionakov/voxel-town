@@ -59,7 +59,7 @@ public class TerrainGenerator
     /// <summary>The landmark that covers this column, if any.</summary>
     public LandmarkPlan? FindLandmarkOrNull(int blockX, int blockZ) => _landmarks.FindAt(new Vector2I(blockX, blockZ));
 
-    /// <summary>What people built around, up to about 600 blocks away, the nearest first.</summary>
+    /// <summary>The landmarks that people built, up to about 600 blocks away. The nearest one is first.</summary>
     public IEnumerable<LandmarkPlan> ListRuins(Vector3I around) => _landmarks.ListRuins(new Vector2I(around.X, around.Z), RuinCellsAround);
 
     public Vector3I FindNearestNodeAnchor(int blockX, int blockZ) =>
@@ -103,7 +103,7 @@ public class TerrainGenerator
             PlanGroundPlants(ground));
     }
 
-    /// <summary>A forage patch replaces the biome's own plants.</summary>
+    /// <summary>The plants on the ground, by column index. A forage patch replaces the biome's own plants.</summary>
     private Dictionary<int, BlockId> PlanGroundPlants(ColumnGround ground)
     {
         Dictionary<int, BlockId> plants = new(_groundPlants.PlanPlants(ground));

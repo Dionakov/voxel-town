@@ -33,7 +33,7 @@ public class ChunkStreamerTest
         AssertThat(map.GetEntry(new Vector3I(0, 0, -6))).IsNotNull();
     }
 
-    /// <summary>The jobs wait in the queue, which nobody runs: only the entries matter here.</summary>
+    /// <summary>Nobody runs the jobs that wait in the queue, because these tests only look at the entries.</summary>
     private static ChunkStreamer Start(ChunkMap map, int radius)
     {
         ChunkStreamer streamer = new(map, new ChunkQueue(), new TerrainGenerator(1, TestContent.World), radius, radius, WorldHeight, lookWeight: 1.0);

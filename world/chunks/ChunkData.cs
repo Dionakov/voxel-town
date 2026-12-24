@@ -37,7 +37,7 @@ public class ChunkData
     public static int CoordsToIndex(Vector3I coords) =>
         coords.Y + 1 + ((coords.X + 1) * DataSize) + ((coords.Z + 1) * DataSize * DataSize);
 
-    /// <summary>How far apart, in blocks, two blocks offset by this many blocks are.</summary>
+    /// <summary>How far apart two blocks are in the Blocks array, if their positions differ by this offset.</summary>
     public static int IndexOffset(Vector3I offset) => offset.X * StrideX + offset.Y * StrideY + offset.Z * StrideZ;
 
     public static bool AreCoordsOutOfBounds(Vector3I coords) =>
@@ -143,13 +143,16 @@ public class ChunkData
         }
     }
 
-    /// <summary>Local positions, without the padding. Written for speed: villagers search hundreds of chunks at once.</summary>
+    /// <summary>
+    /// The local positions of all the blocks of the wanted types, without the padding. Optimized for speed, because
+    /// villagers search hundreds of chunks at once.
+    /// </summary>
     public List<Vector3I> ListBlocks(IReadOnlySet<BlockId> wanted)
     {
         List<Vector3I> positions = [];
         byte[] ids = wanted.Select(id => id.Value).ToArray();
         ReadOnlySpan<byte> allBlocks = MemoryMarshal.Cast<BlockId, byte>(Blocks);
-        // Most chunks have none, and this looks at many blocks at once.
+        // Most chunks contain none of the wanted blocks, and ContainsAny() checks many blocks at once.
         if (!allBlocks.ContainsAny(ids))
             return positions;
         for (int z = 0; z < ChunkSize; z++)

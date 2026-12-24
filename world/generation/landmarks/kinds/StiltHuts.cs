@@ -36,7 +36,7 @@ public partial class StiltHuts : Landmark
         DrawHut(plan, new Vector2I(last - 2, HutHalfWidth + 2), -1, rng, shape);
     }
 
-    /// <summary>From the middle of the boardwalk down to the ground.</summary>
+    /// <summary>Draws steps from the middle of the boardwalk down to the ground.</summary>
     private void DrawSteps(LandmarkPlan plan, TerrainShape shape)
     {
         for (int step = 1; step < FloorY + 4; step++)

@@ -16,15 +16,15 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class World : Node3D, IBlockSpace
 {
-    /// <summary>In chunks. Covers Terrain.MAX_SURFACE_HEIGHT plus a tree on top.</summary>
+    /// <summary>In chunks. High enough for the highest ground plus a tree on top.</summary>
     public const int WorldHeight = 9;
 
     [Signal]
     public delegate void AreaLoadingEventHandler();
-    /// <summary>The focus chunk and the one below it are ready.</summary>
+    /// <summary>Raised when the focus chunk and the one below it are ready.</summary>
     [Signal]
     public delegate void AreaReadyEventHandler(World world);
-    /// <summary>With the position of a block that is now another one. Loading a chunk doesn't count.</summary>
+    /// <summary>Raised with the position of a block that was replaced by another one. Loading a chunk doesn't raise it.</summary>
     public event Action<Vector3I>? BlockChanged;
     public event Action<IReadOnlyDictionary<ChunkJobType, double>, IReadOnlyDictionary<ChunkJobType, double>>? JobStats;
 
@@ -47,7 +47,7 @@ public partial class World : Node3D, IBlockSpace
     [ExportGroup("Debug")]
     [Export]
     public bool UseThreads { get; set; } = true; // Off: chunk jobs run on the main thread. Use it to tell a race from an ordinary logic bug.
-    /// <summary>Added at the end of every chunk job, to make races likely (try 300). Keep at 0 to play.</summary>
+    /// <summary>Added at the end of every chunk job, to make races likely (try 300). Keep it at 0 to play.</summary>
     [Export]
     public int ArtificialJobDelayMs { get; set; }
     /// <summary>
@@ -84,7 +84,7 @@ public partial class World : Node3D, IBlockSpace
     private readonly ChunkQueue _queue = new();
     private ChunkStreamer _streamer = null!; // Set by Start().
     private ChunkPresenter _presenter = null!;
-    /// <summary>The streamer's center only follows its column.</summary>
+    /// <summary>The streamer only follows the column of this chunk, not its height.</summary>
     private Vector3I _focusChunk;
 
     public World()
@@ -115,9 +115,9 @@ public partial class World : Node3D, IBlockSpace
     public WorldEdits Edits => _map.Edits;
 
     /// <summary>
-    /// Call once, before the first frame: nothing in the world exists before. Loads the chunks around
-    /// focusBlockPosition, the ones towards lookDirection first. Behind the loading screen, so the first scan
-    /// isn't spread over frames.
+    /// Call it once, before the first frame. It loads the chunks around focusBlockPosition, starting with those
+    /// towards lookDirection. The loading screen hides the game meanwhile, so the first scan runs at once instead of
+    /// being spread over several frames.
     /// </summary>
     public void Start(TerrainGenerator generator, WorldEdits edits, Vector3I focusBlockPosition, Vector3 lookDirection)
     {
@@ -131,7 +131,7 @@ public partial class World : Node3D, IBlockSpace
         _streamer.ContinueScan(1 << 62);
     }
 
-    /// <summary>LoadRadius, while playing.</summary>
+    /// <summary>Changes LoadRadius while the game runs.</summary>
     public void ChangeLoadRadius(int loadRadius)
     {
         if (loadRadius == LoadRadius)
@@ -154,13 +154,13 @@ public partial class World : Node3D, IBlockSpace
         }
     }
 
-    /// <summary>Chunks in front of direction load first. Cheap to call every frame.</summary>
+    /// <summary>Makes the chunks in that direction load first. Cheap to call every frame.</summary>
     public void SetFocusDirection(Vector3 direction)
     {
         _streamer.SetLookDirection(direction);
     }
 
-    /// <summary>Uses the generator, not the chunks, so it works before the ones there are loaded.</summary>
+    /// <summary>Uses the generator instead of the chunks, so it works before the chunks there are loaded.</summary>
     public Vector3I GetSpawnPosition(Vector2I column) => TerrainGenerator.GetSpawnPosition(column);
 
     public BiomeDefinition GetBiome(Vector3I blockPosition) =>
@@ -179,7 +179,7 @@ public partial class World : Node3D, IBlockSpace
     /// </summary>
     public bool SetBlock(Vector3I blockPosition, BlockId blockId) => _map.SetBlock(blockPosition, blockId);
 
-    /// <summary>Leaves whatever fills the empty space: air, or water next to water. Returns false like SetBlock().</summary>
+    /// <summary>Removes a block. Leaves air, or water if there is water beside it. Returns false like SetBlock().</summary>
     public bool RemoveBlock(Vector3I blockPosition) => _map.RemoveBlock(blockPosition);
 
     public IReadOnlyList<Vector3I> ListBlocks(Vector3I chunkPosition, IReadOnlySet<BlockId> wanted) => _map.ListBlocks(chunkPosition, wanted);
@@ -195,14 +195,14 @@ public partial class World : Node3D, IBlockSpace
 
     public bool IsWater(Vector3I blockPosition) => GetBlock(blockPosition) == BlockId.Water;
 
-    /// <summary>What the player can aim at: solid blocks, plants and doors.</summary>
+    /// <summary>Whether the player can aim at the block. This is the case for solid blocks, plants and doors.</summary>
     public bool IsTargetable(Vector3I blockPosition)
     {
         BlockId blockId = GetBlock(blockPosition);
         return BlockRegistry.GetType(blockId).IsSolid || BlockRegistry.GetShape(blockId) is BlockShape.Cross or BlockShape.Model;
     }
 
-    /// <summary>Debug and tests: the entry at this chunk position, or null.</summary>
+    /// <summary>The entry at this chunk position, or null. Only for debugging and tests.</summary>
     public ChunkEntry? GetChunkEntry(Vector3I chunkPosition) => _map.GetEntry(chunkPosition);
 
     public readonly record struct QueueStats(int Pending, int Running, int WaitingToApply)

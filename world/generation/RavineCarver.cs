@@ -27,7 +27,7 @@ public class RavineCarver
         _openingNoise.Offset = shift;
     }
 
-    /// <summary>Whether high ground would be cut to the floor here.</summary>
+    /// <summary>Whether a ravine cuts through this column down to its floor, provided that the ground is high enough.</summary>
     public bool IsOpenAt(int blockX, int blockZ) =>
         Mathf.Abs((double)_pathNoise.GetNoise2D(blockX, blockZ)) < Terrain.RavineFloorHalfWidth && _openingNoise.GetNoise2D(blockX, blockZ) > Terrain.RavineOpeningEnd;
 

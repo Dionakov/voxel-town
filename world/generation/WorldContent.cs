@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace VoxelTown;
 
-/// <summary>What the terrain generator puts in a world, from the data files.</summary>
+/// <summary>Everything that the terrain generator can put in a world, loaded from the data files.</summary>
 public record WorldContent(
     BiomeCatalog Biomes,
     IReadOnlyList<Landmark> Landmarks,
@@ -14,7 +14,7 @@ public record WorldContent(
     {
         // The data files point to blocks, which get their ids from the registry.
         BlockRegistry.EnsureLoaded();
-        // In file name order: the order decides which one a random roll picks.
+        // Keep the order of the file names, because it decides what a random roll selects.
         return new WorldContent(
             new BiomeCatalog(DataFolder.Load<BiomeDefinition>(DataDir + "biomes/data")),
             DataFolder.Load<Landmark>(DataDir + "landmarks/data"),

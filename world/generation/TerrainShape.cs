@@ -53,7 +53,7 @@ public class TerrainShape
 
     public readonly record struct Column(int SurfaceHeight, BiomeDefinition Biome);
 
-    /// <summary>The height and the biome at once, because they share the slow noises.</summary>
+    /// <summary>Computes the height and the biome together, because both need the same slow noises.</summary>
     public Column Sample(int blockX, int blockZ)
     {
         double landform = GetLandform(blockX, blockZ);
@@ -69,10 +69,13 @@ public class TerrainShape
 
     public int GetSurfaceHeight(int blockX, int blockZ) => Sample(blockX, blockZ).SurfaceHeight;
 
-    /// <summary>Cheap: skips the height of the ground, so some low ground passes for a ravine.</summary>
+    /// <summary>
+    /// Whether a ravine crosses this column. It is fast because it ignores the height of the ground, so it can also
+    /// be true for low ground without a ravine.
+    /// </summary>
     public bool IsInRavine(int blockX, int blockZ) => _ravines.IsOpenAt(blockX, blockZ);
 
-    /// <summary>0 .. LandformCount - 1. The integer part picks the rows, the fraction blends them.</summary>
+    /// <summary>From 0 to LandformCount - 1. The integer part selects the rows, and the fraction blends them.</summary>
     private double GetLandform(int blockX, int blockZ)
     {
         double stretchedNoise = Mathf.Clamp(_landformNoise.GetNoise2D(blockX, blockZ) * Terrain.LandformNoiseStretch, -1.0, 1.0);
@@ -86,8 +89,8 @@ public class TerrainShape
     }
 
     /// <summary>
-    /// The biome of the nearest cell. The jitter moves each column a little, at random and always the
-    /// same way, so that near a border some columns fall on the other side.
+    /// The biome of the nearest cell. The jitter moves each column a little, always in the same random way. Near a
+    /// border, some columns therefore belong to the other biome.
     /// </summary>
     private BiomeDefinition GetBiome(double landform, double climate, int blockX, int blockZ)
     {
@@ -99,7 +102,7 @@ public class TerrainShape
         return _biomesByCell[row * Terrain.ClimateCount + cellColumn];
     }
 
-    /// <summary>Blends the biomes of the 4 cells around, sharply: far from a border only one counts.</summary>
+    /// <summary>Blends the heights of the 4 cells around. Far from a border, only one of them counts.</summary>
     private double GetHeight(double landform, double climate, int blockX, int blockZ)
     {
         double weight = Mathf.SmoothStep(Terrain.BlendStart, Terrain.BlendEnd, landform - Mathf.Floor(landform));

@@ -5,15 +5,18 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Main thread only.</summary>
+/// <summary>The loaded chunks, and the access to their blocks. Main thread only.</summary>
 public class ChunkMap
 {
-    /// <summary>With the position of a block that is now another one. Loading a chunk doesn't count.</summary>
+    /// <summary>Raised with the position of a block that was replaced by another one. Loading a chunk doesn't raise it.</summary>
     public event Action<Vector3I>? BlockChanged;
 
     private readonly Dictionary<Vector3I, ChunkEntry> _entries = [];
 
-    /// <summary>Outlive the entries. Replaced on every edit.</summary>
+    /// <summary>
+    /// All the player's changes, including those in chunks that aren't loaded. Each edit
+    /// replaces this object with a new one.
+    /// </summary>
     public WorldEdits Edits { get; set; } = WorldEdits.None;
     private readonly HashSet<ChunkEntry> _dirty = [];
 
@@ -86,7 +89,7 @@ public class ChunkMap
         return entry.Data.GetBlock(WorldCoords.BlockToLocal(blockPosition));
     }
 
-    /// <summary>The positions of some kinds of blocks in one chunk. None if it isn't loaded.</summary>
+    /// <summary>The positions of all the blocks of the wanted types in one chunk. Empty if the chunk isn't loaded.</summary>
     public IReadOnlyList<Vector3I> ListBlocks(Vector3I chunkPosition, IReadOnlySet<BlockId> wanted)
     {
         ChunkEntry? entry = _entries.GetValueOrDefault(chunkPosition);
@@ -145,7 +148,10 @@ public class ChunkMap
 
     public bool RemoveBlock(Vector3I blockPosition) => SetBlock(blockPosition, GetBlockFilling(blockPosition));
 
-    /// <summary>Water doesn't flow, but it fills an empty space beside or below it.</summary>
+    /// <summary>
+    /// What fills the space of a removed block: water if there is some above or beside it, or else air. The
+    /// water doesn't flow any farther.
+    /// </summary>
     private BlockId GetBlockFilling(Vector3I emptyPosition)
     {
         foreach (Vector3I direction in new Vector3I[] { Vector3I.Up, Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back })

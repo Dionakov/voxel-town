@@ -5,17 +5,19 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Fills the air around the player with the effect of the biome they stand in, and tints the sky.
-/// Nothing falls through a roof: the collider, which looks at the blocks from above, stops it.
+/// Shows the air effect of the biome where the player stands, and tints the sky. Nothing falls through a roof,
+/// because a collider that sees the blocks from above stops the particles.
 /// </summary>
 [GlobalClass]
 public partial class BiomeAir : Node3D
 {
     public const double CheckSeconds = 0.5;
     public static readonly Vector3 Area = new Vector3(16, 8, 16);
-    /// <summary>Follows the player in steps, because each move renders the collider again.</summary>
+    /// <summary>
+    /// The collider only moves after the player has moved this far, because each move renders it again. In blocks.
+    /// </summary>
     public const double ColliderStep = 2.0;
-    /// <summary>Deeper under the surface than this, the air is empty.</summary>
+    /// <summary>The effects stop when the player is deeper than this below the surface, in blocks.</summary>
     public const int MaxDepth = 4;
     public const double SkyChangePerSecond = 0.4;
     public const double NightEnd = 0.23;
@@ -40,8 +42,8 @@ public partial class BiomeAir : Node3D
     public override void _Ready() => _collider = GetNode<GpuParticlesCollisionHeightField3D>("Collider");
 
     /// <summary>
-    /// Drawing an effect for the first time compiles its shaders, which froze the game for a second on the
-    /// border of a biome. Every effect plays behind the loading screen instead.
+    /// Plays every effect behind the loading screen. Drawing an effect for the first time compiles its shaders, which
+    /// would otherwise freeze the game for about a second at the border of a biome.
     /// </summary>
     public void PlayAllWhileLoading(IEnumerable<BiomeDefinition> biomes)
     {
@@ -102,7 +104,7 @@ public partial class BiomeAir : Node3D
         ParticleProcessMaterial movement = new();
         movement.EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box;
         movement.EmissionBoxExtents = Area;
-        // Starts upwind, so that the path of a particle passes by the player.
+        // Start upwind, so that the particles pass by the player.
         movement.EmissionShapeOffset = -effect.Velocity * (float)effect.LifetimeSeconds / 2.0f;
         movement.Direction = effect.Velocity.Normalized();
         movement.Spread = 10.0f;
@@ -120,7 +122,7 @@ public partial class BiomeAir : Node3D
         look.AlbedoColor = effect.Color;
         look.BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled;
         look.BillboardKeepScale = true;
-        // One right in front of the eyes would hide the view.
+        // Fade out the particles close to the camera, because they would hide the view.
         look.DistanceFadeMode = BaseMaterial3D.DistanceFadeModeEnum.PixelDither;
         look.DistanceFadeMinDistance = 1.0f;
         look.DistanceFadeMaxDistance = 3.0f;

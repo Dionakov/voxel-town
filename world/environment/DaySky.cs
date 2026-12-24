@@ -26,7 +26,7 @@ public partial class DaySky : Node
     /// </summary>
     public const double UpdatesPerDay = 5400.0; // Every half second, for a day of 45 minutes.
 
-    /// <summary>Set by the biome. The alpha says how much of it to mix in.</summary>
+    /// <summary>The tint of the sky, set by the biome. Its alpha is the strength of the tint.</summary>
     public Color Tint { get; set; } = Colors.Transparent;
 
     private double _shownTime = double.NaN;
@@ -70,7 +70,7 @@ public partial class DaySky : Node
         skyMaterial.SetShaderParameter("sky_rotation", sunBasis);
     }
 
-    /// <summary>As bright as the color was, so that nights stay dark.</summary>
+    /// <summary>Mixes the tint into a color but keeps its brightness, so that nights stay dark.</summary>
     internal Color ApplyTint(Color color, double strength)
     {
         double brightness = Mathf.Max(color.R, Mathf.Max(color.G, color.B));

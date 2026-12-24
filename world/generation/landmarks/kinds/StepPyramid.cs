@@ -15,7 +15,7 @@ public partial class StepPyramid : Landmark
     public BlockType Walls { get; set; } = null!;
     [Export]
     public BlockType WornWalls { get; set; } = null!;
-    /// <summary>How many of the wall blocks are worn, and how many of the outer ones are missing.</summary>
+    /// <summary>The share of the wall blocks that are worn, and of the outer blocks that are missing.</summary>
     [Export(PropertyHint.Range, "0.0,1.0")]
     public double Wear { get; set; } = 0.35;
     [Export]

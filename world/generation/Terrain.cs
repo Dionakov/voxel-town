@@ -1,8 +1,8 @@
 namespace VoxelTown;
 
 /// <summary>
-/// The numbers that shape the terrain: change them here. What stands on it (trees, nodes,
-/// landmarks) keeps its own.
+/// The numbers that shape the terrain. The settings of what stands on it (trees, nodes,
+/// landmarks) are in their own classes.
 /// </summary>
 public static class Terrain
 {
@@ -17,7 +17,7 @@ public static class Terrain
     public const double LakeIslandHeight = 67.0;
     public const double RavineFloorHeight = 66.0;
     public const double RavineMaxDepth = 28.0;
-    /// <summary>Lower ground stays whole: the crack would be too shallow to matter.</summary>
+    /// <summary>Ravines don't cut through ground lower than this, because they would be too shallow to matter.</summary>
     public const double RavineLowestGround = 73.0;
     public const double RavineFullDepthGround = 78.0;
 
@@ -45,20 +45,23 @@ public static class Terrain
 
     public const int StartsTried = 4000;
     public const double StartTryDistance = 100_000.0;
-    /// <summary>The world center is at least this far from any other biome, but another one is within reach.</summary>
+    /// <summary>How far the world center is from any other biome, at least. Another biome is still within reach.</summary>
     public const int StartClearRadius = 24;
     public const int StartVarietyRadius = 160;
     public const int MinBiomesNearStart = 3;
-    /// <summary>Wood is the first thing the player needs.</summary>
+    /// <summary>
+    /// One of the biomes near the world center must have at least this tree density, because wood is the
+    /// first thing that the player needs.
+    /// </summary>
     public const double WoodedTreeDensity = 0.5;
 
     // Rivers. Widths are in noise units, about 1 per 200 blocks.
 
     public const double RiverHalfWidth = 0.035;
     public const double RiverValleyHalfWidth = 0.09;
-    /// <summary>Higher ground gets a wider valley, or its walls would be cliffs.</summary>
+    /// <summary>The valley is wider in higher ground, because its walls would otherwise be cliffs.</summary>
     public const double RiverValleyWideningPerBlock = 0.0035;
-    /// <summary>The lower, the more clay under water.</summary>
+    /// <summary>A lower value gives more clay under water.</summary>
     public const double ClayNoiseThreshold = 0.3;
 
     // Lakes. In noise units: the ground starts to slope down, reaches the bed, then rises to an island.
@@ -70,10 +73,10 @@ public static class Terrain
 
     // Ravines. In noise units.
 
-    /// <summary>The flat floor, then the walls.</summary>
+    /// <summary>Half the width of the flat floor. The walls start there.</summary>
     public const double RavineFloorHalfWidth = 0.026;
     public const double RavineTopHalfWidth = 0.045;
-    /// <summary>Along the crack, a slower noise decides where it opens. The ends are ramps.</summary>
+    /// <summary>A slower noise along the ravine decides where it is open. Its ends are ramps.</summary>
     public const double RavineOpeningStart = 0.05;
     public const double RavineOpeningEnd = 0.22;
 }

@@ -3,20 +3,20 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Gathers what every system wants to keep and writes it to the world's save.</summary>
+/// <summary>Collects the state of every system and writes it to the save of the world.</summary>
 public class GameSaver(WorldSave save, World world, Player player, FirstPersonCamera camera, TimeOfDay timeOfDay, Growth growth, Towns towns, Progression progression, DesignBook designs, OldMap oldMap)
 {
-    /// <summary>What tells that there's something new to save.</summary>
+    /// <summary>Values that change when there is something new to save.</summary>
     private readonly record struct Progress(WorldEdits Edits, int InventoryRevision, int VillagersRevision, Vector3 PlayerPosition);
 
     private const float MinBlocksMoved = 1.0f;
 
     private Progress? _saved;
 
-    /// <summary>False when a save exists but couldn't be read: never overwrite it with a new world.</summary>
+    /// <summary>False if a save exists but couldn't be read, so that a new world never overwrites it.</summary>
     public bool IsEnabled { get; init; } = true;
 
-    /// <summary>Everything but the world and the towns, which get their part when they start.</summary>
+    /// <summary>Restores everything except the world and the towns, which are restored when they start.</summary>
     public void Restore(WorldState state)
     {
         if (state.Player != null)

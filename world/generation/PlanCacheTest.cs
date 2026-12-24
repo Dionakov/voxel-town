@@ -52,8 +52,8 @@ public partial class PlanCacheTest
     }
 
     /// <summary>
-    /// Few plans for many positions, so the threads keep adding and removing plans under each other.
-    /// Threads rather than the WorkerThreadPool, which may run them one after the other.
+    /// Uses a small cache for many positions, so that the threads keep adding and removing plans at the same time. It
+    /// uses Threads because the WorkerThreadPool could run the work one after the other.
     /// </summary>
     [TestCase]
     public void ThreadsSharingACacheGetThePlanTheyAskedFor()

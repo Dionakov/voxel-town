@@ -6,17 +6,17 @@ namespace VoxelTown;
 /// <summary>Voxel raycast using the Digital Differential Analyzer (DDA) algorithm.</summary>
 public static class VoxelRaycast
 {
-    // failsafe just in case
+    // Ends the loop even if the ray never reaches maxDistance.
     public const int MaxIterations = 300;
 
     /// <param name="Position">The block that was hit.</param>
-    /// <param name="Normal">From that block towards the side the ray came from.</param>
+    /// <param name="Normal">The direction that the hit face points to, back towards the start of the ray.</param>
     public readonly record struct Hit(Vector3I Position, Vector3I Normal, double Distance)
     {
         public Vector3I GetNeighborPosition() => Position + Normal;
     }
 
-    /// <summary>The first block that meets the condition, or null.</summary>
+    /// <summary>The first block on the ray that meets the condition. Null if there is none.</summary>
     public static Hit? Raycast(Vector3 start, Vector3 direction, double maxDistance, Func<Vector3I, bool> hitCondition)
     {
         direction = direction.Normalized();

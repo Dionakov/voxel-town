@@ -38,7 +38,7 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
 
     public bool IsCancelled() => Chunk.IsUnloaded;
 
-    /// <summary>For a result that will never be applied. Results are plain data, so there's nothing to free.</summary>
+    /// <summary>Call it for a result that will never be applied. Results are plain data, so there is nothing to free.</summary>
     public virtual void Discard()
     {
         ResultSurfaces = new ChunkSurfaces();
@@ -49,7 +49,7 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
     {
         public ChunkData Data { get; } = data;
 
-        /// <summary>The ChunkEntry.Version of those blocks.</summary>
+        /// <summary>The value of ChunkEntry.Version for those blocks.</summary>
         public int DataVersion { get; } = chunk.Version;
 
         public override void Run()
@@ -66,7 +66,7 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
     /// Loads a chunk: generates and meshes in one go. Possible because the generator also fills the
     /// padding, so no neighbor has to be loaded first. Chunks with nothing to draw are only generated.
     /// </summary>
-    /// <param name="edits">As they are when the job is created: later ones are applied when it's done, see ChunkEntry.HasStaleEdits.</param>
+    /// <param name="edits">The edits at the time when the job is created. Later ones are applied when the job is done, see ChunkEntry.HasStaleEdits.</param>
     public class GenerateAndMesh(ChunkEntry chunk, TerrainGenerator generator, WorldEdits edits)
         : ChunkJob(chunk, ChunkJobType.GenerateAndMesh)
     {

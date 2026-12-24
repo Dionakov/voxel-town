@@ -34,7 +34,7 @@ public partial class ChunkPresenter : Node3D
         _waiting.AddRange(jobs);
     }
 
-    /// <summary>At least one is applied per frame.</summary>
+    /// <summary>Applies finished jobs until the time is used up. At least one is applied per frame.</summary>
     public void Apply(int budgetUsec)
     {
         if (_waiting.Count == 0)

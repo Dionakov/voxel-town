@@ -3,7 +3,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Blocks made of boxes: furniture. Drawn and touched like cubes, so in the same surface, without shadows in the corners.</summary>
+/// <summary>
+/// Creates the faces of the blocks made of boxes, such as furniture. They are part of the same surface as the
+/// cubes, but have no ambient occlusion.
+/// </summary>
 public static class ModelEmitter
 {
     private const int FullLightAo = 3;
