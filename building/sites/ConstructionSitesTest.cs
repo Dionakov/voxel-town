@@ -37,6 +37,17 @@ public class ConstructionSitesTest
     }
 
     [TestCase]
+    public void PavingTakesThePlaceOfTheGround()
+    {
+        BlockType paving = BlockRegistry.GetByKey("paving");
+        ConstructionSite path = new(Origin, new BuildingDesign("Path", "paving", Vector3I.One, Depth: 1, new Dictionary<Vector3I, BlockType> { [Vector3I.Zero] = paving }));
+        AssertThat(path.NeedsClearing(Origin, _blocks.GetBlock)).IsFalse();
+        AssertThat(path.NeedsBlock(Origin, _blocks.GetBlock)).IsTrue();
+        _blocks.Set(Origin, "stone");
+        AssertThat(path.NeedsClearing(Origin, _blocks.GetBlock)).IsTrue();
+    }
+
+    [TestCase]
     public void CountsWhatIsMissing()
     {
         Dictionary<string, int> missing = CountMissing();

@@ -19,13 +19,14 @@ public sealed record ConstructionSite(Vector3I Origin, BuildingDesign Design)
     /// <summary>Null for a cell that stays as it is.</summary>
     public BlockType? Find(Vector3I position) => Design.Blocks.GetValueOrDefault(position - Origin);
 
-    /// <summary>Something is in the way of what the design wants there.</summary>
+    /// <summary>Something is in the way of what the design wants there. Paving takes the place of the ground without digging.</summary>
     public bool NeedsClearing(Vector3I position, Func<Vector3I, BlockId> getBlock)
     {
         if (Find(position) is not BlockType wanted)
             return false;
         BlockType current = BlockRegistry.GetType(getBlock(position));
-        return current != wanted && current.Id != BlockId.Air && (wanted.Id == BlockId.Air || !current.IsReplaceable);
+        bool makesRoom = current.IsReplaceable || (wanted.ReplacesGround && current.Ground != GroundKind.None);
+        return current != wanted && current.Id != BlockId.Air && (wanted.Id == BlockId.Air || !makesRoom);
     }
 
     /// <summary>A block to put there is missing. The upper half of a door comes with the lower one.</summary>
