@@ -59,6 +59,8 @@ Builders can make and place them too, when a design has them.
 
 Nothing has to be turned by hand. A window looks through its wall. Steps and roof tiles rise towards the next ones
 of the same flight, or else towards a block that one can climb onto. So lay a roof row by row, from the walls up.
+Where rows turn a corner, the tiles shape themselves into corners, valleys, ridges and peaks, so a roof can go around an
+L-shaped house. Steps do the same.
 
 ## The shortest way through
 
@@ -365,7 +367,7 @@ No stage goal or price was changed after these games.
 
 - A town can't be given up. Carriers between towns don't eat, sleep or meet hills and lakes on the way.
 - The light of a lamp goes through walls.
-- A fireplace glows but doesn't light the room. Roof tiles have no corner piece, so roofs have two slopes and two gables.
+- A fireplace glows but doesn't light the room.
 - Villagers can jump over a fence or a low wall.
 - Minecarts drive through people and through each other, and only stop at the first chest on their way.
 - Furniture turns by itself, and the player can't choose: a chair looks at the table beside it, a bed has its pillow at a wall,

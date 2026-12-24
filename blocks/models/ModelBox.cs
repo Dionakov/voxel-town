@@ -20,6 +20,8 @@ public partial class ModelBox : Resource
     public bool Glows { get; set; }
     [Export]
     public ModelPart Part { get; set; }
+
+    public BoxShape Shape => new(From, To, TextureLayer, Glows);
 }
 
 /// <summary>When a box is there. The parts of a side are made for the side towards -z, and turned to the others.</summary>

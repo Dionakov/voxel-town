@@ -46,15 +46,11 @@ public static class FacingRules
         return IsWall(neighbor) || BlockRegistry.JoinsWalls(neighbor);
     }
 
-    /// <summary>The other steps of the same flight decide first, then a block that one can climb onto.</summary>
+    /// <summary>For steps without others around them: see SlopeRules.</summary>
     private static int FindUphill(Func<Vector3I, BlockId> getNeighbor) =>
-        FindSide(side => IsStep(getNeighbor(side + Vector3I.Up)))
-        ?? FindSide(side => IsStep(getNeighbor(-side + Vector3I.Down)))
-        ?? FindSide(side => IsWall(getNeighbor(side)) && !IsWall(getNeighbor(side + Vector3I.Up)))
+        FindSide(side => IsWall(getNeighbor(side)) && !IsWall(getNeighbor(side + Vector3I.Up)))
         ?? FindWall(getNeighbor)
         ?? 0;
-
-    private static bool IsStep(BlockId block) => BlockRegistry.GetFacing(block) == Facing.Uphill;
 
     private static int TurnFromWall(Func<Vector3I, BlockId> getNeighbor) => FindWall(getNeighbor) is int wall ? TurnAround(wall) : 0;
 
@@ -67,5 +63,5 @@ public static class FacingRules
     private static int? FindSide(Func<Vector3I, bool> isWanted) =>
         Enumerable.Range(0, Fronts.Length).Where(turns => isWanted(Fronts[turns])).Cast<int?>().FirstOrDefault();
 
-    private static int TurnAround(int turns) => (turns + Fronts.Length / 2) % Fronts.Length;
+    public static int TurnAround(int turns) => (turns + Fronts.Length / 2) % Fronts.Length;
 }
