@@ -55,6 +55,7 @@ Most content needs no code. Copy a `.tres` file and change it in the editor.
 |---|---|
 | An item, a block, a recipe | `items/data/`, `blocks/data/`, `crafting/data/` |
 | Work that villagers do for a recipe | `town/work/data/`. Its job must be in one crew: `town/crews/data/` |
+| A piece of furniture or decoration | `blocks/data/`, with `ModelBoxes`. `Facing` turns it, and the `Part` of a box makes it join its neighbors |
 | A kind of building | `building/data/`: one special block, and what else the room needs |
 | A machine | `machines/data/` |
 | A stage | `progression/data/` |

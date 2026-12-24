@@ -20,6 +20,7 @@ Tick `StartFresh` on the Main node for a new world each time.
 | Left click, held | Break. The lowest log fells the whole tree |
 | Right click | Use a block (bench, chest, bed, counter), look after a villager, pick apples or wheat, eat, or place |
 | G | Debug: 1,000 Toxels and building materials |
+| L | Debug: 40 of each piece to decorate with |
 | N | Debug: finish the current stage and unlock its recipes |
 | K | Debug: time goes 5 times as fast, and back |
 | U | Debug: a whole town of 13 people at work around you, with the stages before the sawmill finished |
@@ -43,6 +44,21 @@ stays. The town replaces what stands within 30 blocks of you.
    and put it beside the chests. A copied home takes the town about 9 minutes, most of it for the lamp and the furniture.
 
 The rest of this guide has each part in detail.
+
+## Decorating
+
+Press L to get 40 of each piece, or make them at the carpentry bench: every recipe is known from the start.
+Builders can make and place them too, when a design has them.
+
+- **Walls and roofs:** timber-framed walls with or without a brace, shuttered windows, roof tiles, awnings, flower boxes.
+  Windows and roof tiles close a room like any wall.
+- **Pieces that join:** garden fences and low walls reach the walls and fences beside them. Carpets of one color
+  become one large carpet with a border around it: red, blue and green.
+- **Steps:** wooden or stone. You walk up them without jumping. Villagers still hop from one to the next.
+- **Furniture:** a bench, a shelf of books and jars, a fireplace, a barrel, a crate of apples, a wall banner.
+
+Nothing has to be turned by hand. A window looks through its wall. Steps and roof tiles rise towards the next ones
+of the same flight, or else towards a block that one can climb onto. So lay a roof row by row, from the walls up.
 
 ## The shortest way through
 
@@ -308,6 +324,7 @@ No stage goal or price was changed after these games.
 | Speed near a water wheel | 3 times, 8 blocks around | `machines/data/water_wheel.tres` |
 | Items in a cart | 16 more | `CartCapacity` in `items/data/hand_cart.tres` |
 | Rest after a night in a comfortable home | 150 instead of 100 | `villagers/work/Needs.cs` |
+| Height that the player walks up without a jump | 0.3 blocks | `StepHeight` in `player/Player.cs` |
 | Light of a lamp | 7 blocks around | `blocks/fixtures/Lamps.cs` |
 | Groups | Every 10 minutes, 2 to 4 people, or up to a fifth of the town and 12 at most, from 8 villagers, with 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
 | Goods for one iron | 2 iron ore, 1 coal | `crafting/data/iron.tres` |
@@ -342,12 +359,14 @@ No stage goal or price was changed after these games.
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 4 seconds to grind or bake.
 - **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
   the seven traits, the smithy and all it makes, the water wheel, the cart, the sawmill, the lamp, the
-  cupboard, the rug, the small groups, the crews and what a foreman does, the rails and minecarts, how a second town starts and what towns send each other, and every goal.
+  cupboard, the rug, all the pieces to decorate with, the small groups, the crews and what a foreman does, the rails and minecarts, how a second town starts and what towns send each other, and every goal.
 
 ## Known limits
 
 - A town can't be given up. Carriers between towns don't eat, sleep or meet hills and lakes on the way.
 - The light of a lamp goes through walls.
+- A fireplace glows but doesn't light the room. Roof tiles have no corner piece, so roofs have two slopes and two gables.
+- Villagers can jump over a fence or a low wall.
 - Minecarts drive through people and through each other, and only stop at the first chest on their way.
 - Furniture turns by itself, and the player can't choose: a chair looks at the table beside it, a bed has its pillow at a wall,
   and a cupboard or a chest has its back to a wall. The rest always looks the same way.
