@@ -51,14 +51,14 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v7
-      # The same inspections as in Rider. The warnings show up on the changed lines of the pull request.
+      # The same inspections as in Rider. The warnings and suggestions show up on the changed lines of the pull request.
       - uses: JetBrains/ReSharper-InspectCode@v2026.3.0
         id: inspect
         with:
           solution: VoxelTown.sln
-          sEverity: WARNING
+          sEverity: SUGGESTION
           tool-version: 2026.3.2
-      - name: Fail if there is any warning
+      - name: Fail if there is any warning or suggestion
         env:
           REPORT: ${{ steps.inspect.outputs.report-file }}
         run: |
