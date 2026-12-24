@@ -10,6 +10,24 @@
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
+  <!-- "make check" turns this on: the style rules of .editorconfig run, and any warning fails the build.
+       Other builds skip it, so that starting the game stays fast and never fails because of style. -->
+  <PropertyGroup Condition="'$(CheckStyle)' == 'true'">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- A security notice about a package can appear on any day, whatever the change. -->
+    <WarningsNotAsErrors>NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+    <!-- The compiler finds unused "using" lines only when it reads the documentation comments.
+         These two ask for a comment on everything. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1573;CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- This package runs the style rules. The .NET SDK can run them too (EnforceCodeStyleInBuild), but each
+       version of the SDK has other rules, so the check would pass on one computer and fail on another. -->
+  <ItemGroup Condition="'$(CheckStyle)' == 'true'">
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="5.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
   <!-- The tests live next to the code they test, in this project: gdUnit4Net can't run tests that
        need the engine from a separate one. They are left out of exported builds. -->
   <ItemGroup Condition="'$(Configuration)' != 'ExportRelease'">
