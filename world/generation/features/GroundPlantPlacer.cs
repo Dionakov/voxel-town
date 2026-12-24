@@ -10,9 +10,9 @@ namespace VoxelTown;
 /// </summary>
 public class GroundPlantPlacer
 {
-    public const double BankPlantChance = 0.55;
+    private const double BankPlantChance = 0.55;
     /// <summary>How to get from the index of a column in ColumnGround to those of the 4 columns around it.</summary>
-    public static readonly int[] NeighborIndexOffsets = [-1, 1, -ChunkData.DataSize, ChunkData.DataSize];
+    private static readonly int[] NeighborIndexOffsets = [-1, 1, -ChunkData.DataSize, ChunkData.DataSize];
 
     private readonly int _seed;
 

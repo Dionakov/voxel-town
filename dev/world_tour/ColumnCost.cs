@@ -6,10 +6,10 @@ namespace VoxelTown;
 /// <summary>Generates and meshes patches of whole chunk columns in several worlds, as streaming does.</summary>
 public partial class ColumnCost : SceneTree
 {
-    public static readonly int[] Seeds = [1, 42, 3293283];
-    public const int PatchesPerSeed = 5;
-    public const int PatchSide = 4;
-    public const int SpreadChunks = 150;
+    private static readonly int[] Seeds = [1, 42, 3293283];
+    private const int PatchesPerSeed = 5;
+    private const int PatchSide = 4;
+    private const int SpreadChunks = 150;
 
     public override void _Initialize()
     {

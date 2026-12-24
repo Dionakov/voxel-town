@@ -12,7 +12,7 @@ public partial class ItemSlot : PanelContainer
     [ExportToolButton("Fill for editor")]
     public Callable FillForEditorButton => Callable.From(() => ShowStack(new ItemStack(ItemCatalog.Load().Get("stone"), 100)));
 
-    public Color NotSelectedBorderColor { get; set; }
+    private Color NotSelectedBorderColor { get; set; }
 
     public override void _Ready()
     {
@@ -35,7 +35,7 @@ public partial class ItemSlot : PanelContainer
         }
     }
 
-    public static string CountText(int count) => count == 1 ? "" : $"{count}";
+    private static string CountText(int count) => count == 1 ? "" : $"{count}";
 
     public void SetSelected(bool selected)
     {

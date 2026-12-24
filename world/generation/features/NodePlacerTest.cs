@@ -11,8 +11,8 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class NodePlacerTest
 {
-    public static readonly int[] Seeds = [0, 1, 42, 3293283, 987654321, -1];
-    public const int SampleCellsPerSide = 60;
+    private static readonly int[] Seeds = [0, 1, 42, 3293283, 987654321, -1];
+    private const int SampleCellsPerSide = 60;
 
     [TestCase]
     public void StartersAreIronCopperAndCoalNearTheCenter()

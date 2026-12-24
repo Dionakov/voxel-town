@@ -9,8 +9,8 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class VoxelRaycastTest
 {
-    public const double MaxDistance = 5.0;
-    public const double Epsilon = 0.0001;
+    private const double MaxDistance = 5.0;
+    private const double Epsilon = 0.0001;
 
     public static IEnumerable<object[]> HitsTheFaceItEntersCases =>
     [

@@ -7,15 +7,15 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class AbandonedMine : Landmark
 {
-    public static readonly Vector2I[] Directions = [Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down];
-    public static readonly BlockType Rubble = GD.Load<BlockType>("res://blocks/data/gravel.tres");
-    public static readonly BlockType Planks = GD.Load<BlockType>("res://blocks/data/planks.tres");
-    public const int FloorBlocksPerStepDown = 3;
-    public const int BlocksBetweenFrames = 4;
-    public const int GalleryLength = 18;
-    public const int RoomHalfWidth = 3;
-    public const int RoomHeight = 4;
-    public const double RubbleChance = 0.12;
+    private static readonly Vector2I[] Directions = [Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down];
+    private static readonly BlockType Rubble = GD.Load<BlockType>("res://blocks/data/gravel.tres");
+    private static readonly BlockType Planks = GD.Load<BlockType>("res://blocks/data/planks.tres");
+    private const int FloorBlocksPerStepDown = 3;
+    private const int BlocksBetweenFrames = 4;
+    private const int GalleryLength = 18;
+    private const int RoomHalfWidth = 3;
+    private const int RoomHeight = 4;
+    private const double RubbleChance = 0.12;
 
     /// <summary>How much the hill must rise from the entrance to above the room.</summary>
     [Export]

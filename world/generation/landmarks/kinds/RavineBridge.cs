@@ -8,11 +8,11 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class RavineBridge : Landmark
 {
-    public static readonly BlockType Planks = GD.Load<BlockType>("res://blocks/data/planks.tres");
-    public static readonly Vector2I[] Axes = [Vector2I.Right, Vector2I.Down];
-    public const int SearchStep = 4;
-    public const double LostPlankChance = 0.12;
-    public const double MaxSag = 2.0;
+    private static readonly BlockType Planks = GD.Load<BlockType>("res://blocks/data/planks.tres");
+    private static readonly Vector2I[] Axes = [Vector2I.Right, Vector2I.Down];
+    private const int SearchStep = 4;
+    private const double LostPlankChance = 0.12;
+    private const double MaxSag = 2.0;
 
     /// <summary>How far around the picked spot it looks for a ravine.</summary>
     [Export]

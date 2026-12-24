@@ -12,8 +12,8 @@ namespace VoxelTown;
 /// </summary>
 public partial class WorldRaceTest : Node
 {
-    public static readonly PackedScene MainScene = GD.Load<PackedScene>("res://main.tscn");
-    public const int JobDelayMs = 300;
+    private static readonly PackedScene MainScene = GD.Load<PackedScene>("res://main.tscn");
+    private const int JobDelayMs = 300;
 
     private World _world = null!;
     private Player _player = null!;

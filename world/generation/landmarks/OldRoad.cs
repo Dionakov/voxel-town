@@ -12,7 +12,7 @@ public class OldRoad
     /// number is the length of one bend.
     /// </summary>
     public const double Bend = 14.0;
-    public const double BendLength = 90.0;
+    private const double BendLength = 90.0;
 
     public double Length { get; }
 

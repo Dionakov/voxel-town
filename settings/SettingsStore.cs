@@ -6,7 +6,7 @@ namespace VoxelTown;
 /// <summary>Holds the settings, tells when they change, and saves them in a file.</summary>
 public class SettingsStore
 {
-    public const string DefaultPath = "user://settings.json";
+    private const string DefaultPath = "user://settings.json";
 
     public event Action<GameSettings>? Changed;
 

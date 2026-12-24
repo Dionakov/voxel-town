@@ -15,7 +15,7 @@ public class Minecart(Vector3I home, Rails rails)
     /// <summary>How many items it can carry.</summary>
     public const int Capacity = 60;
     /// <summary>In blocks per second.</summary>
-    public const double Speed = 6.0;
+    private const double Speed = 6.0;
     private const double SecondsBetweenChecks = 2.0;
     /// <summary>The distance from the middle of the minecart to its wheels, in blocks.</summary>
     private const double WheelBase = 0.3;

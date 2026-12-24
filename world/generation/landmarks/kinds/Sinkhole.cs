@@ -8,8 +8,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Sinkhole : Landmark
 {
-    public const int PoolDepth = 3;
-    public const double LedgeWidth = 2.2;
+    private const int PoolDepth = 3;
+    private const double LedgeWidth = 2.2;
 
     [Export]
     public double Radius { get; set; } = 9.0;

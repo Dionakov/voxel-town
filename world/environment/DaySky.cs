@@ -19,7 +19,7 @@ public partial class DaySky : Node
     [Export]
     public Gradient HorizonColors { get; set; } = null!;
 
-    public const double ZenithTintShare = 0.5;
+    private const double ZenithTintShare = 0.5;
     /// <summary>
     /// Each update makes the engine compute the light of the sky again, which costs about 1 ms. Counted in
     /// updates per day, so that a sped up clock still moves the shadows smoothly.

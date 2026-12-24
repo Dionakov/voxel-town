@@ -7,7 +7,7 @@ namespace VoxelTown;
 /// <summary>Places at most one patch in each cell of CellSize × CellSize columns. The patch replaces the biome's own ground plants.</summary>
 public class ForagePlacer
 {
-    public const int CellSize = 24;
+    private const int CellSize = 24;
     private static readonly CellGrid Grid = new(CellSize);
     public const int MaxPatchRadius = 8;
     private const int Salt = 0xf0a6;

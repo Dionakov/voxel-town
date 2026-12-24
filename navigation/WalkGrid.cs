@@ -15,12 +15,12 @@ public readonly record struct WalkStep(Vector3I Cell, float Cost);
 public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater, Func<Vector3I, double> getGroundSpeed)
 {
     /// <summary>The deepest step down, in blocks. A step up is one block at most.</summary>
-    public const int MaxDrop = 3;
+    private const int MaxDrop = 3;
     /// <summary>
     /// How many times more a step in water costs than one on the ground. Villagers only
     /// swim if the way around is long.
     /// </summary>
-    public const float WaterCost = 4.0f;
+    private const float WaterCost = 4.0f;
     /// <summary>The extra cost of each block up or down.</summary>
     public const float HeightCost = 0.5f;
 

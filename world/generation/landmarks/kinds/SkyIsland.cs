@@ -11,7 +11,7 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class SkyIsland : Landmark
 {
-    public static readonly BlockType Crystal = GD.Load<BlockType>("res://blocks/data/glow_crystal.tres");
+    private static readonly BlockType Crystal = GD.Load<BlockType>("res://blocks/data/glow_crystal.tres");
 
     [Export]
     public int LowestBase { get; set; } = 26;

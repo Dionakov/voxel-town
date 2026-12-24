@@ -8,7 +8,7 @@ namespace VoxelTown;
 /// </summary>
 public class GroundPatchPlacer
 {
-    public const double Frequency = 0.045;
+    private const double Frequency = 0.045;
 
     private readonly FastNoiseLite _noise = new();
 

@@ -21,10 +21,10 @@ public partial class ThirdPersonCamera : Node3D
     [Export]
     public double FollowSmoothing { get; set; } = 12.0; // higher = camera sticks closer to the target
 
-    public double HorizontalAngle { get; set; } // left/right turn (yaw), in radians
-    public double VerticalAngle { get; set; } = Mathf.DegToRad(-20.0); // up/down tilt (pitch), in radians
+    private double HorizontalAngle { get; set; } // left/right turn (yaw), in radians
+    private double VerticalAngle { get; set; } = Mathf.DegToRad(-20.0); // up/down tilt (pitch), in radians
 
-    public SpringArm3D SpringArm { get; set; } = null!;
+    private SpringArm3D SpringArm { get; set; } = null!;
 
     public override void _Ready()
     {

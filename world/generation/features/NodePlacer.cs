@@ -8,27 +8,27 @@ namespace VoxelTown;
 /// <summary>Placement rules: docs/design/resource_nodes.md, part E.</summary>
 public class NodePlacer
 {
-    public const int CellSize = 48;
+    private const int CellSize = 48;
     private static readonly CellGrid Grid = new(CellSize);
-    public const double NodeChance = 0.35;
-    public const int MinBlocksToCellEdge = 4;
-    public const int SpotsTriedPerNode = 4;
+    private const double NodeChance = 0.35;
+    private const int MinBlocksToCellEdge = 4;
+    private const int SpotsTriedPerNode = 4;
     public const int MaxFootprintGroundRise = 1;
 
-    public static readonly StringName[] StarterKinds = ["iron", "copper", "coal"];
+    private static readonly StringName[] StarterKinds = ["iron", "copper", "coal"];
     /// <summary>
     /// The design says 30 to 80 blocks. This is a little more than 30, to allow for
     /// rounding and for the size of the node.
     /// </summary>
-    public const double StarterMinBlocksFromCenter = 32.0;
-    public const double StarterMaxBlocksFromCenter = 78.0;
-    public const int StarterLayoutsTried = 60;
-    public static readonly double StarterAngleJitter = Mathf.DegToRad(20.0);
-    public const double MinBlocksToStarter = 8.0;
+    private const double StarterMinBlocksFromCenter = 32.0;
+    private const double StarterMaxBlocksFromCenter = 78.0;
+    private const int StarterLayoutsTried = 60;
+    private static readonly double StarterAngleJitter = Mathf.DegToRad(20.0);
+    private const double MinBlocksToStarter = 8.0;
 
-    public static readonly float[] CenterWeightByPurity = [50.0f, 40.0f, 10.0f];
-    public static readonly float[] FarWeightByPurity = [20.0f, 45.0f, 35.0f];
-    public const double FarBlocksFromCenter = 1000.0;
+    private static readonly float[] CenterWeightByPurity = [50.0f, 40.0f, 10.0f];
+    private static readonly float[] FarWeightByPurity = [20.0f, 45.0f, 35.0f];
+    private const double FarBlocksFromCenter = 1000.0;
 
     /// <summary>The chance that a rich node is pure. The others have normal purity.</summary>
     public const double RichPureChance = 0.3;

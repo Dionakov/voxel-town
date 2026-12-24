@@ -8,8 +8,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class GiantMushrooms : Landmark
 {
-    public static readonly BlockType Cap = GD.Load<BlockType>("res://blocks/data/mushroom_cap.tres");
-    public static readonly BlockType Stem = GD.Load<BlockType>("res://blocks/data/mushroom_stem.tres");
+    private static readonly BlockType Cap = GD.Load<BlockType>("res://blocks/data/mushroom_cap.tres");
+    private static readonly BlockType Stem = GD.Load<BlockType>("res://blocks/data/mushroom_stem.tres");
 
     [Export]
     public int MinCount { get; set; } = 4;

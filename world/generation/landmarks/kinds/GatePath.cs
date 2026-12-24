@@ -7,11 +7,11 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class GatePath : Landmark
 {
-    public static readonly BlockType Gate = GD.Load<BlockType>("res://blocks/data/red_rock.tres");
-    public static readonly BlockType ShrineLight = GD.Load<BlockType>("res://blocks/data/glow_crystal.tres");
-    public const int GateHalfWidth = 3;
-    public const int GateHeight = 5;
-    public const int BlocksBetweenGates = 6;
+    private static readonly BlockType Gate = GD.Load<BlockType>("res://blocks/data/red_rock.tres");
+    private static readonly BlockType ShrineLight = GD.Load<BlockType>("res://blocks/data/glow_crystal.tres");
+    private const int GateHalfWidth = 3;
+    private const int GateHeight = 5;
+    private const int BlocksBetweenGates = 6;
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {

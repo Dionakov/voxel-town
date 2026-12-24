@@ -9,7 +9,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class StrataBiomeTest
 {
-    public const int ChunkStartY = 80;
+    private const int ChunkStartY = 80;
 
     [TestCase]
     public void LayersRunLevelUnderGroundOfDifferentHeights()

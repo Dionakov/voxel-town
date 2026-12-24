@@ -12,7 +12,7 @@ namespace VoxelTown;
 /// </summary>
 public static class BlockRegistry
 {
-    public static readonly CompressedTexture2DArray Tiles = GD.Load<CompressedTexture2DArray>("res://blocks/textures/spritesheet_tiles.png");
+    private static readonly CompressedTexture2DArray Tiles = GD.Load<CompressedTexture2DArray>("res://blocks/textures/spritesheet_tiles.png");
 
     private static readonly Dictionary<StringName, BlockId> FixedIds = new()
     {
@@ -27,7 +27,7 @@ public static class BlockRegistry
         ["ice"] = BlockId.Ice,
     };
     /// <summary>Chunks store ids in bytes.</summary>
-    public const int MaxBlockTypes = 256;
+    private const int MaxBlockTypes = 256;
 
     private const string DataDir = "res://blocks/data";
 

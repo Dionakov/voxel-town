@@ -10,9 +10,9 @@ namespace VoxelTown;
 /// </summary>
 public class TreePlacer
 {
-    public const int CellSize = 8;
+    private const int CellSize = 8;
     private static readonly CellGrid Grid = new(CellSize);
-    public const int MaxCanopyRadius = 3;
+    private const int MaxCanopyRadius = 3;
     /// <summary>The height above the surface, including the canopy.</summary>
     public const int MaxHeight = 16;
     /// <summary>The horizontal distance from the base, in blocks. A fallen trunk reaches farther than a canopy.</summary>
@@ -21,8 +21,8 @@ public class TreePlacer
     public const int Reach = ChunkData.PadSize + MaxSpread;
     public const int NodeClearance = 3;
     /// <summary>How much flatter than a ball boulders are. Their center is a little below the surface.</summary>
-    public const double BoulderFlattening = 1.3;
-    public const double BoulderSink = 0.6;
+    private const double BoulderFlattening = 1.3;
+    private const double BoulderSink = 0.6;
     /// <summary>Where strands of leaves hang from the canopy, seen from above.</summary>
     public static readonly Vector2I[] HangingStrands = [new Vector2I(3, 1), new Vector2I(-3, 0), new Vector2I(1, -3), new Vector2I(-1, 3)];
 

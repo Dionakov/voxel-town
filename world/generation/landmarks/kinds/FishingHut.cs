@@ -8,12 +8,12 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class FishingHut : Landmark
 {
-    public static readonly BlockType Planks = GD.Load<BlockType>("res://blocks/data/planks.tres");
-    public static readonly BlockType Roof = GD.Load<BlockType>("res://blocks/data/snow.tres");
-    public const int HalfWidth = 2;
-    public const int WallHeight = 3;
-    public const int HoleDistance = 4;
-    public const int WaterAround = 6;
+    private static readonly BlockType Planks = GD.Load<BlockType>("res://blocks/data/planks.tres");
+    private static readonly BlockType Roof = GD.Load<BlockType>("res://blocks/data/snow.tres");
+    private const int HalfWidth = 2;
+    private const int WallHeight = 3;
+    private const int HoleDistance = 4;
+    private const int WaterAround = 6;
 
     public override bool StandsInWater() => true;
 

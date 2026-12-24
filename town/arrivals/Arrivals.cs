@@ -14,14 +14,14 @@ public class Arrivals(Recruiter recruiter, BuildingInspector buildings, Chests c
     public const double SecondsBetweenGroups = 10.0 * 60.0;
     /// <summary>No group comes to a town with fewer villagers.</summary>
     public const int MinVillagers = 8;
-    public const int MinGroupSize = 2;
+    private const int MinGroupSize = 2;
     /// <summary>The largest group that can come to a small town. This limit grows with the town, up to MaxGroupSize.</summary>
-    public const int SmallGroupSize = 4;
-    public const int MaxGroupSize = 12;
+    private const int SmallGroupSize = 4;
+    private const int MaxGroupSize = 12;
     /// <summary>The largest group grows by one person for each time the town has this many villagers.</summary>
-    public const int VillagersPerNewcomer = 5;
+    private const int VillagersPerNewcomer = 5;
     /// <summary>A group only comes if the chests hold this many meals for each villager and each newcomer.</summary>
-    public const int MealsPerPerson = 3;
+    private const int MealsPerPerson = 3;
     private const double SecondsBetweenChecks = 10.0;
     private const string TradeCounterKey = "trade_counter";
     /// <summary>The kinds of people in a group, in order. A group larger than this list starts over from the beginning.</summary>

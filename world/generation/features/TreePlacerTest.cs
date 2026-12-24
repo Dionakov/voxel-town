@@ -10,10 +10,10 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class TreePlacerTest
 {
-    public const string SpeciesDir = "res://world/generation/features/trees";
+    private const string SpeciesDir = "res://world/generation/features/trees";
     /// <summary>The middle of a chunk's floor, where the largest tree fits.</summary>
-    public static readonly Vector3I Base = new(8, 0, 8);
-    public const int TrunkHeight = 8;
+    private static readonly Vector3I Base = new(8, 0, 8);
+    private const int TrunkHeight = 8;
 
     /// <summary>
     /// A chunk only looks for trees within these limits, so a larger tree would be cut

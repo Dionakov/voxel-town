@@ -14,7 +14,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class TerrainGeneratorSnapshotTest
 {
-    public const string BaselinePath = "res://world/generation/terrain_generator_snapshot.json";
+    private const string BaselinePath = "res://world/generation/terrain_generator_snapshot.json";
     public const int Seed = 3293283;
 
     [TestCase]

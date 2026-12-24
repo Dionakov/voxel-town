@@ -8,7 +8,7 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class LostVillage : Landmark
 {
-    public static readonly BlockType Path = GD.Load<BlockType>("res://blocks/data/gravel.tres");
+    private static readonly BlockType Path = GD.Load<BlockType>("res://blocks/data/gravel.tres");
 
     [Export]
     public int HouseCount { get; set; } = 4;

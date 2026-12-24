@@ -9,7 +9,7 @@ public static class ViewmodelMaterials
     /// Pulls the held item close enough to the camera to stay in front of a wall the player is pressed against
     /// (collision box half-width 0.3), while staying past the camera's near plane.
     /// </summary>
-    public const double ZClipScale = 0.3;
+    private const double ZClipScale = 0.3;
 
     private static readonly Dictionary<Material, Material> Copies = [];
     private static StandardMaterial3D? _default;

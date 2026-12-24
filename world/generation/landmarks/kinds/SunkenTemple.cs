@@ -7,11 +7,11 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class SunkenTemple : LakeLandmark
 {
-    public const int HalfLength = 9;
-    public const int HalfWidth = 5;
-    public const int BlocksBetweenPillars = 3;
-    public const int RoofAboveWater = 3;
-    public static readonly BlockType Light = GD.Load<BlockType>("res://blocks/data/glow_crystal.tres");
+    private const int HalfLength = 9;
+    private const int HalfWidth = 5;
+    private const int BlocksBetweenPillars = 3;
+    private const int RoofAboveWater = 3;
+    private static readonly BlockType Light = GD.Load<BlockType>("res://blocks/data/glow_crystal.tres");
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {

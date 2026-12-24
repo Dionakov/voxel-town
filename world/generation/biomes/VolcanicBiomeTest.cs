@@ -8,8 +8,8 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class VolcanicBiomeTest
 {
-    public const int SurfaceHeight = 90;
-    public const int ChunkStartY = 80;
+    private const int SurfaceHeight = 90;
+    private const int ChunkStartY = 80;
 
     [TestCase]
     public void MagmaShowsOnlyInsideACrack()

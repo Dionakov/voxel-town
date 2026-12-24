@@ -9,10 +9,10 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class HotSpring : Landmark
 {
-    public static readonly BlockType Rim = GD.Load<BlockType>("res://blocks/data/limestone_block.tres");
-    public static readonly BlockType WarmGround = GD.Load<BlockType>("res://blocks/data/moss.tres");
-    public static readonly BlockType Heat = GD.Load<BlockType>("res://blocks/data/magma.tres");
-    public const int PoolDepth = 2;
+    private static readonly BlockType Rim = GD.Load<BlockType>("res://blocks/data/limestone_block.tres");
+    private static readonly BlockType WarmGround = GD.Load<BlockType>("res://blocks/data/moss.tres");
+    private static readonly BlockType Heat = GD.Load<BlockType>("res://blocks/data/magma.tres");
+    private const int PoolDepth = 2;
 
     [Export]
     public int PoolCount { get; set; } = 3;

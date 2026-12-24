@@ -15,7 +15,7 @@ public class ChunkData
     public const int DataBlockCount = DataSize * DataSize * DataSize;
     public const int NeighborBlockCount = DataBlockCount - ChunkBlockCount;
     /// <summary>Index step in blocks for +1 on each axis (see CoordsToIndex()).</summary>
-    public const int StrideY = 1;
+    private const int StrideY = 1;
     public const int StrideX = DataSize;
     public const int StrideZ = DataSize * DataSize;
 
@@ -25,7 +25,7 @@ public class ChunkData
     [Export]
     public BlockId[] Blocks { get; set; }
     /// <summary>Number of air blocks inside the chunk (padding not included). Kept up to date by SetBlock().</summary>
-    public int AirCount { get; set; }
+    public int AirCount { get; private set; }
     /// <summary>True when every padding block is opaque: nothing inside can be seen, so there is nothing to mesh.</summary>
     public bool IsEnclosed { get; set; }
     /// <summary>

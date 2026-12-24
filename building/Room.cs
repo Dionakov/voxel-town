@@ -11,7 +11,7 @@ namespace VoxelTown;
 public sealed record Room(IReadOnlySet<Vector3I> Cells, IReadOnlySet<Vector3I> Walls)
 {
     /// <summary>A space with more cells than this counts as outdoors.</summary>
-    public const int MaxCells = 600;
+    private const int MaxCells = 600;
 
     private static readonly Vector3I[] Directions =
         [Vector3I.Up, Vector3I.Down, Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back];

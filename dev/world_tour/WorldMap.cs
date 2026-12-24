@@ -9,11 +9,11 @@ namespace VoxelTown;
 /// </summary>
 public partial class WorldMap : SceneTree
 {
-    public const string TilesPath = "res://blocks/textures/spritesheet_tiles.png";
-    public const int TilesPerRow = 9;
-    public const double ShadePerBlockOfSlope = 0.12;
-    public const double LeavesTint = 0.7;
-    public const int MarkerRadiusPixels = 4;
+    private const string TilesPath = "res://blocks/textures/spritesheet_tiles.png";
+    private const int TilesPerRow = 9;
+    private const double ShadePerBlockOfSlope = 0.12;
+    private const double LeavesTint = 0.7;
+    private const int MarkerRadiusPixels = 4;
 
     private Color _waterColor;
     private Color _iceColor;

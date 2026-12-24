@@ -14,7 +14,7 @@ public abstract class ChunkJob(ChunkEntry chunk, ChunkJobType type)
     public bool IsStarted { get; set; }
     /// <summary>Only position is read on the worker (it never changes). Everything else stays on the main thread.</summary>
     public ChunkEntry Chunk { get; } = chunk;
-    public Vector3I ChunkPosition { get; } = chunk.Position;
+    private Vector3I ChunkPosition { get; } = chunk.Position;
     public bool IsHighPriority { get; init; }
     /// <summary>Debug: sleep at the end of Run(), to make races easy to reproduce (see World.ArtificialJobDelayMs).</summary>
     public int ArtificialDelayMs { get; init; }

@@ -8,11 +8,11 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class GiantBones : Landmark
 {
-    public static readonly BlockType Bone = GD.Load<BlockType>("res://blocks/data/limestone_block.tres");
-    public const int HalfLength = 9;
-    public const int RibSpacing = 3;
-    public const double RibRadius = 5.0;
-    public const double LostRibChance = 0.2;
+    private static readonly BlockType Bone = GD.Load<BlockType>("res://blocks/data/limestone_block.tres");
+    private const int HalfLength = 9;
+    private const int RibSpacing = 3;
+    private const double RibRadius = 5.0;
+    private const double LostRibChance = 0.2;
 
     public override void Draw(LandmarkPlan plan, SeededRandom rng, TerrainShape shape)
     {

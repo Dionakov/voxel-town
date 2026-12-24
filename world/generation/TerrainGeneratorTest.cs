@@ -7,8 +7,8 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class TerrainGeneratorTest
 {
-    public const int BedHeight = Terrain.WaterLevel - 3;
-    public const int ChunkStartY = Terrain.WaterLevel - 8;
+    private const int BedHeight = Terrain.WaterLevel - 3;
+    private const int ChunkStartY = Terrain.WaterLevel - 8;
 
     [TestCase]
     public void WaterLiesBetweenTheBedAndTheWaterLevel()

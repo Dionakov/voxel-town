@@ -8,7 +8,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class LandmarkPlanTest
 {
-    public static readonly Vector3I Origin = new(100, 90, -40);
+    private static readonly Vector3I Origin = new(100, 90, -40);
 
     [TestCase]
     public void PutBoxFillsBothCornersAndAllBetween()

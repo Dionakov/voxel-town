@@ -89,7 +89,7 @@ public class BuildingBlocks(IBlockSpace blocks)
     /// Whether the cell contains nothing that belongs to a building. Plants and crops count as empty,
     /// because they grow by themselves.
     /// </summary>
-    public bool IsEmpty(Vector3I cell) => GetType(cell) is var type && (type.Id == BlockId.Air || type.Shape == BlockShape.Cross || type.GrowSeconds > 0.0);
+    private bool IsEmpty(Vector3I cell) => GetType(cell) is var type && (type.Id == BlockId.Air || type.Shape == BlockShape.Cross || type.GrowSeconds > 0.0);
 
     private static BlockBox Widen(BlockBox box) => new(box.First - MaxDistance * Vector3I.One, box.Last + MaxDistance * Vector3I.One);
 

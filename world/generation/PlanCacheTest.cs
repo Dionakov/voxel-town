@@ -10,7 +10,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class PlanCacheTest
 {
-    public const int MaxPlans = 3;
+    private const int MaxPlans = 3;
 
     private readonly List<Vector2I> _builtPositions = [];
 

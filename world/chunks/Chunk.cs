@@ -11,11 +11,11 @@ public partial class Chunk : MeshInstance3D
     /// a chunk past the plant shader's fade_end: the corners of a chunk are ~14 blocks from its
     /// center, and the shader must have sunk them into the ground first.
     /// </summary>
-    public const double PlantDrawDistance = 120.0;
+    private const double PlantDrawDistance = 120.0;
 
-    public Material BlockMaterial { get; set; } = GD.Load<Material>("res://world/chunks/chunk_material.tres");
-    public Material PlantMaterial { get; set; } = GD.Load<Material>("res://world/chunks/plant_material.tres");
-    public Material WaterMaterial { get; set; } = GD.Load<Material>("res://world/chunks/water_material.tres");
+    private Material BlockMaterial { get; set; } = GD.Load<Material>("res://world/chunks/chunk_material.tres");
+    private Material PlantMaterial { get; set; } = GD.Load<Material>("res://world/chunks/plant_material.tres");
+    private Material WaterMaterial { get; set; } = GD.Load<Material>("res://world/chunks/water_material.tres");
 
     /// <summary>
     /// The plants have their own instance, because shadows and draw distance are set per instance, not per surface.

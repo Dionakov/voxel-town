@@ -9,11 +9,11 @@ namespace VoxelTown;
 /// </summary>
 public class PlantEmitter(Vector3I chunkPosition) : SurfaceEmitter
 {
-    public const double HalfWidth = 0.6;
-    public const double MaxOffset = 0.2;
-    public const double MinHeight = 0.7;
-    public const double MaxHeight = 1.0;
-    public const double MaxTwist = Math.PI / 8.0;
+    private const double HalfWidth = 0.6;
+    private const double MaxOffset = 0.2;
+    private const double MinHeight = 0.7;
+    private const double MaxHeight = 1.0;
+    private const double MaxTwist = Math.PI / 8.0;
 
     /// <summary>
     /// The random look comes from the world position, not the local one: otherwise every chunk

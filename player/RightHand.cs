@@ -5,18 +5,18 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class RightHand : MeshInstance3D
 {
-    public static readonly Mesh HandMesh = GD.Load<Mesh>("res://player/hand_mesh.tres");
+    private static readonly Mesh HandMesh = GD.Load<Mesh>("res://player/hand_mesh.tres");
 
     [Export]
     public Player Player { get; set; } = null!;
     [Export]
     public BlockInteractor BlockInteractor { get; set; } = null!;
 
-    public static readonly Vector3 SwingOffset = new(-0.1f, 0.0f, -0.1f);
-    public const double SwingRollDegrees = -10.0;
-    public const double SwingHalfDuration = 0.125;
-    public const double ReturnDuration = 0.08;
-    public const double BlockScale = 0.35;
+    private static readonly Vector3 SwingOffset = new(-0.1f, 0.0f, -0.1f);
+    private const double SwingRollDegrees = -10.0;
+    private const double SwingHalfDuration = 0.125;
+    private const double ReturnDuration = 0.08;
+    private const double BlockScale = 0.35;
 
     private Tween? _swing;
     private Vector3 _restPosition;

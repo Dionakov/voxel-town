@@ -13,7 +13,7 @@ public class ItemCatalog
     private readonly Dictionary<StringName, ItemDefinition> _itemsById;
     private readonly Dictionary<BlockType, ItemDefinition> _itemsByBlock;
 
-    public ItemCatalog(IEnumerable<ItemDefinition> items)
+    private ItemCatalog(IEnumerable<ItemDefinition> items)
     {
         // Throws if two items have the same id.
         _itemsById = items.ToDictionary(item => item.Id);

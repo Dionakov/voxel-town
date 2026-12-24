@@ -10,8 +10,8 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class LandmarkPlacerTest
 {
-    public static readonly int[] Seeds = [1, 42, 3293283];
-    public const int CellsAround = 8;
+    private static readonly int[] Seeds = [1, 42, 3293283];
+    private const int CellsAround = 8;
 
     [TestCase]
     public void LandmarksStayWithinTheirReach()

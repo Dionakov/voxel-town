@@ -7,7 +7,7 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Hotbar : Control
 {
-    public static readonly PackedScene ItemSlotScene = GD.Load<PackedScene>("res://ui/hud/item_slot.tscn");
+    private static readonly PackedScene ItemSlotScene = GD.Load<PackedScene>("res://ui/hud/item_slot.tscn");
 
     private ItemSlot[] _slots = [];
     private Inventory? _inventory;

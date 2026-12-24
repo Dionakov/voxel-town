@@ -8,8 +8,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Igloos : Landmark
 {
-    public static readonly BlockType Snow = GD.Load<BlockType>("res://blocks/data/snow.tres");
-    public const double Radius = 3.4;
+    private static readonly BlockType Snow = GD.Load<BlockType>("res://blocks/data/snow.tres");
+    private const double Radius = 3.4;
 
     [Export]
     public int IglooCount { get; set; } = 3;

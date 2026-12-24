@@ -7,17 +7,17 @@ namespace VoxelTown;
 /// <summary>Places at most one landmark in each cell of CellSize × CellSize columns, on ground that is flat enough for it.</summary>
 public class LandmarkPlacer
 {
-    public const int CellSize = 144;
+    private const int CellSize = 144;
     public static readonly CellGrid Grid = new(CellSize);
-    public const double LandmarkChance = 0.7;
-    public const int SpotsTried = 6;
+    private const double LandmarkChance = 0.7;
+    private const int SpotsTried = 6;
     /// <summary>
     /// The share of the cells whose landmark must be on a river. They get more tries, because rivers are narrow.
     /// </summary>
-    public const double RiverCellShare = 0.25;
-    public const int RiverSpotsTried = 24;
-    public const int MaxReach = 24;
-    public const double MinBlocksToCenter = 70.0;
+    private const double RiverCellShare = 0.25;
+    private const int RiverSpotsTried = 24;
+    private const int MaxReach = 24;
+    private const double MinBlocksToCenter = 70.0;
     private const int Salt = 0x1a4d;
 
     private readonly int _seed;

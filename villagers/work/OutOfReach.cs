@@ -10,7 +10,7 @@ namespace VoxelTown;
 /// </summary>
 public class OutOfReach
 {
-    public const double SecondsBeforeRetry = 60.0;
+    private const double SecondsBeforeRetry = 60.0;
 
     private readonly Dictionary<Vector3I, double> _secondsLeft = [];
 

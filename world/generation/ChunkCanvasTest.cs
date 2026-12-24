@@ -8,8 +8,8 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class ChunkCanvasTest
 {
-    public static readonly Vector3I Inside = new(5, 5, 5);
-    public static readonly Vector3I InPadding = new(-1, 5, 5);
+    private static readonly Vector3I Inside = new(5, 5, 5);
+    private static readonly Vector3I InPadding = new(-1, 5, 5);
 
     private ChunkCanvas _canvas = null!;
 

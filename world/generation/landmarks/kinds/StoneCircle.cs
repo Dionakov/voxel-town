@@ -8,8 +8,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class StoneCircle : Landmark
 {
-    public static readonly BlockType Stone = GD.Load<BlockType>("res://blocks/data/stone.tres");
-    public static readonly BlockType Altar = GD.Load<BlockType>("res://blocks/data/mossy_stone_bricks.tres");
+    private static readonly BlockType Stone = GD.Load<BlockType>("res://blocks/data/stone.tres");
+    private static readonly BlockType Altar = GD.Load<BlockType>("res://blocks/data/mossy_stone_bricks.tres");
 
     [Export]
     public double Radius { get; set; } = 7.0;

@@ -14,10 +14,10 @@ public partial class PlaceName : Label
     /// How long the player must stay in a biome before its name appears. Otherwise, names would
     /// flash while walking along a border.
     /// </summary>
-    public const double StaySeconds = 2.0;
-    public const double CheckSeconds = 0.5;
-    public const double FadeSeconds = 0.6;
-    public const double VisibleSeconds = 2.5;
+    private const double StaySeconds = 2.0;
+    private const double CheckSeconds = 0.5;
+    private const double FadeSeconds = 0.6;
+    private const double VisibleSeconds = 2.5;
 
     [Export]
     public World World { get; set; } = null!;

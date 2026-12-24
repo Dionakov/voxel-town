@@ -9,7 +9,7 @@ namespace VoxelTown;
 /// </summary>
 public partial class BoulderLab : Node3D
 {
-    public const int Spacing = 4;
+    private const int Spacing = 4;
 
     public override void _Ready()
     {

@@ -7,7 +7,7 @@ namespace VoxelTown;
 public static class VoxelRaycast
 {
     // Ends the loop even if the ray never reaches maxDistance.
-    public const int MaxIterations = 300;
+    private const int MaxIterations = 300;
 
     /// <param name="Position">The block that was hit.</param>
     /// <param name="Normal">The direction that the hit face points to, back towards the start of the ray.</param>

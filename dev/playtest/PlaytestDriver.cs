@@ -12,13 +12,13 @@ namespace VoxelTown;
 /// </summary>
 public partial class PlaytestDriver : SceneTree
 {
-    public const string ReportPrefix = "PLAYTEST";
-    public const int LoadingTimeoutUsec = 30_000_000;
-    public const double PressMs = 50.0;
-    public const double SamplePeriodMs = 1000.0;
+    private const string ReportPrefix = "PLAYTEST";
+    private const int LoadingTimeoutUsec = 30_000_000;
+    private const double PressMs = 50.0;
+    private const double SamplePeriodMs = 1000.0;
     /// <summary>The time before quitting, so that the last messages reach the profiler listener.</summary>
-    public const double QuitDelaySeconds = 0.3;
-    public const double SlowFrameMs = 1000.0 / 60.0;
+    private const double QuitDelaySeconds = 0.3;
+    private const double SlowFrameMs = 1000.0 / 60.0;
 
     /// <summary>One step of the plan: what to do and when.</summary>
     public class TimedStep

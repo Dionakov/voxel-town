@@ -8,8 +8,8 @@ namespace VoxelTown;
 /// <summary>Decides which chunks should be loaded around the focus. It doesn't touch nodes or block data.</summary>
 public class ChunkStreamer
 {
-    public const int LookSectors = 16;
-    public const double SectorAngle = Math.Tau / LookSectors;
+    private const int LookSectors = 16;
+    private const double SectorAngle = Math.Tau / LookSectors;
 
     private readonly ChunkMap _map;
     private readonly ChunkQueue _queue;

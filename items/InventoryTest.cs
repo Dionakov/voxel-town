@@ -10,9 +10,9 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class InventoryTest
 {
-    public const MouseButton Left = MouseButton.Left;
-    public const MouseButton Right = MouseButton.Right;
-    public const string Empty = "empty";
+    private const MouseButton Left = MouseButton.Left;
+    private const MouseButton Right = MouseButton.Right;
+    private const string Empty = "empty";
 
     [TestCase]
     public void SlotsStartEmpty()

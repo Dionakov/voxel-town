@@ -11,14 +11,14 @@ namespace VoxelTown;
 [Tool]
 public partial class ChunkMesherBenchmark : EditorScript
 {
-    public const int Passes = 5;
+    private const int Passes = 5;
 
     public override void _Run()
     {
         RunButton();
     }
 
-    public static void RunButton()
+    private static void RunButton()
     {
         Dictionary<string, ChunkData> cases = ChunkMesherSnapshotTest.BuildCases();
         List<string> generated = [];

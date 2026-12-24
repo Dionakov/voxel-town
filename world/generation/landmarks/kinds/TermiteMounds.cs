@@ -8,7 +8,7 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class TermiteMounds : Landmark
 {
-    public static readonly BlockType Earth = GD.Load<BlockType>("res://blocks/data/terracotta.tres");
+    private static readonly BlockType Earth = GD.Load<BlockType>("res://blocks/data/terracotta.tres");
 
     [Export]
     public int MoundCount { get; set; } = 6;

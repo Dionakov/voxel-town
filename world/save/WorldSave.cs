@@ -16,7 +16,7 @@ public class WorldSave
 {
     public const string WorldsDir = "user://worlds";
     public const string WorldFile = "world.json";
-    public const string EditsFile = "edits.bin";
+    private const string EditsFile = "edits.bin";
     private const string SeedKey = "seed";
     private const string BlocksKey = "blocks";
     private const string PlayerKey = "player";

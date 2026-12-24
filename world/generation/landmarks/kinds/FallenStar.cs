@@ -8,12 +8,12 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class FallenStar : Landmark
 {
-    public static readonly BlockType Burnt = GD.Load<BlockType>("res://blocks/data/basalt.tres");
-    public static readonly BlockType Scorched = GD.Load<BlockType>("res://blocks/data/dark_stone.tres");
-    public static readonly BlockType Embers = GD.Load<BlockType>("res://blocks/data/magma.tres");
-    public static readonly BlockType Crystal = GD.Load<BlockType>("res://blocks/data/glow_crystal.tres");
-    public const double EmberChance = 0.06;
-    public const int CrystalCount = 5;
+    private static readonly BlockType Burnt = GD.Load<BlockType>("res://blocks/data/basalt.tres");
+    private static readonly BlockType Scorched = GD.Load<BlockType>("res://blocks/data/dark_stone.tres");
+    private static readonly BlockType Embers = GD.Load<BlockType>("res://blocks/data/magma.tres");
+    private static readonly BlockType Crystal = GD.Load<BlockType>("res://blocks/data/glow_crystal.tres");
+    private const double EmberChance = 0.06;
+    private const int CrystalCount = 5;
 
     [Export]
     public double Radius { get; set; } = 8.5;
