@@ -13,4 +13,6 @@ public partial class Loot : Resource
     public int MinCount { get; set; } = 1;
     [Export]
     public int MaxCount { get; set; } = 1;
+
+    public ItemStack Pick(ItemCatalog items, SeededRandom random) => new(items.Get(ItemId), random.NextInt(MinCount, MaxCount));
 }

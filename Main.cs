@@ -170,7 +170,7 @@ public partial class Main : Node3D
         AddChild(new WaterWheels(_towns.Fixtures, new Machines(Machines.LoadTypes(), _towns.Fixtures, World), World));
         AddChild(new RailsView(_towns.Fixtures, _towns.Rails));
         AddChild(new MinecartsView(_towns));
-        OldChests oldChests = new(World, OldChests.LoadLoot(), items, Player.Inventory, _towns.Purse, _progression, _oldMap, new SeededRandom(GD.Randi()));
+        OldChests oldChests = new(World, OldChests.LoadLoot(), chest => World.TerrainGenerator.FindLandmarkOrNull(chest.X, chest.Z)?.Landmark.Treasures ?? [], items, Player.Inventory, _towns.Purse, _progression, _oldMap, new SeededRandom(GD.Randi()));
         UseScreens screens = new(GetNode<Screens>("Screens"), _towns, new Founder(_towns, World, Founder.LoadSupplies(), items), oldChests, _oldMap, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _towns);

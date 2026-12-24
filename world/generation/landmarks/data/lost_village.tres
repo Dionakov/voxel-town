@@ -1,6 +1,13 @@
 [gd_resource type="Resource" script_class="LostVillage" format=3]
 
 [ext_resource type="Script" path="res://world/generation/landmarks/kinds/LostVillage.cs" id="1_landmark"]
+[ext_resource type="Script" path="res://exploring/Loot.cs" id="loot"]
+
+[sub_resource type="Resource" id="Resource_treasure0"]
+script = ExtResource("loot")
+ItemId = &"hand_cart"
+MinCount = 1
+MaxCount = 1
 
 [resource]
 script = ExtResource("1_landmark")
@@ -10,3 +17,4 @@ Weight = 0.9
 Reach = 22
 MaxGroundRise = 4
 IsBuiltByPeople = true
+Treasures = Array[ExtResource("loot")]([SubResource("Resource_treasure0")])

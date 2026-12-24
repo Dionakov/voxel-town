@@ -1,6 +1,13 @@
 [gd_resource type="Resource" script_class="Igloos" format=3]
 
 [ext_resource type="Script" path="res://world/generation/landmarks/kinds/Igloos.cs" id="1_landmark"]
+[ext_resource type="Script" path="res://exploring/Loot.cs" id="loot"]
+
+[sub_resource type="Resource" id="Resource_treasure0"]
+script = ExtResource("loot")
+ItemId = &"rug"
+MinCount = 2
+MaxCount = 4
 
 [resource]
 script = ExtResource("1_landmark")
@@ -10,3 +17,4 @@ Weight = 3.0
 Reach = 12
 MaxGroundRise = 3
 IsBuiltByPeople = true
+Treasures = Array[ExtResource("loot")]([SubResource("Resource_treasure0")])

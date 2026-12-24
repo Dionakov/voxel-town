@@ -41,7 +41,7 @@ public partial class UiLab : Node
         GetNode("HUD").AddChild(new AimHintPanel(() => AimHint.Describe(BlockRegistry.GetByKey("chest"), BlockInteractor.ToolHand)));
         GetNode("HUD").AddChild(new GoalsPanel(sample.Progression, () => sample.Town, timeOfDay));
         OldMap oldMap = new(_ => [], sample.Blocks);
-        OldChests oldChests = new(sample.Blocks, OldChests.LoadLoot(), sample.Items, sample.Inventory, sample.Towns.Purse, sample.Progression, oldMap, new SeededRandom(1));
+        OldChests oldChests = new(sample.Blocks, OldChests.LoadLoot(), _ => [], sample.Items, sample.Inventory, sample.Towns.Purse, sample.Progression, oldMap, new SeededRandom(1));
         UseScreens useScreens = new(screens, sample.Towns, new Founder(sample.Towns, sample.Blocks, Founder.LoadSupplies(), sample.Items), oldChests, oldMap, sample.Inventory, () => new Vector3(4.0f, 1.0f, 2.0f), sample.Items, sample.Progression);
         SettingsStore settings = new("user://ui_lab_settings.json");
         settings.Changed += changed => GetWindow().ContentScaleFactor = (float)changed.InterfaceScale;

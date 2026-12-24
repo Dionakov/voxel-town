@@ -19,6 +19,9 @@ public abstract partial class Landmark : Resource
     /// <summary>Old roads join those, and there is an old chest.</summary>
     [Export]
     public bool IsBuiltByPeople { get; set; }
+    /// <summary>What its old chest always holds, next to what any of them can hold.</summary>
+    [Export]
+    public Loot[] Treasures { get; set; } = [];
     /// <summary>How often it's picked, compared with the others that fit the biome.</summary>
     [Export]
     public double Weight { get; set; } = 1.0;

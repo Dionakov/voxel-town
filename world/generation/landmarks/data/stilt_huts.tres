@@ -1,6 +1,13 @@
 [gd_resource type="Resource" script_class="StiltHuts" format=3]
 
 [ext_resource type="Script" path="res://world/generation/landmarks/kinds/StiltHuts.cs" id="1_landmark"]
+[ext_resource type="Script" path="res://exploring/Loot.cs" id="loot"]
+
+[sub_resource type="Resource" id="Resource_treasure0"]
+script = ExtResource("loot")
+ItemId = &"coral_red"
+MinCount = 4
+MaxCount = 8
 
 [resource]
 script = ExtResource("1_landmark")
@@ -10,3 +17,4 @@ Weight = 2.0
 Reach = 13
 MaxGroundRise = 5
 IsBuiltByPeople = true
+Treasures = Array[ExtResource("loot")]([SubResource("Resource_treasure0")])
