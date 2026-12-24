@@ -102,6 +102,11 @@ Tick `StartFresh` on the Main node for a new world each time.
 2. Put a lamp, a cupboard and a rug in a home. Right click on the bed says what is still missing for comfort.
 3. Who sleeps there rests longer on one night. Homes without them work as before.
 
+## What comes next
+
+Press T and open the Goals tab. It shows the stages you finished, the one you are at, and the next three with what they let you
+make. It also counts the better recipes that you found in ruins.
+
 ## Crews
 
 1. With 8 villagers or more, press T and open the Crews tab. Press + to add people without a job, or choose a crew

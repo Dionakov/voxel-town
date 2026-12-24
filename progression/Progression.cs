@@ -22,6 +22,10 @@ public class Progression(IReadOnlyList<Stage> stages, IReadOnlyList<Recipe> bett
     /// <summary>Null after the last one.</summary>
     public Stage? CurrentStage => stages.ElementAtOrDefault(_stageIndex);
 
+    public IReadOnlyList<Stage> FinishedStages => stages.Take(_stageIndex).ToList();
+    /// <summary>After the current one.</summary>
+    public IReadOnlyList<Stage> NextStages => stages.Skip(_stageIndex + 1).ToList();
+
     private int _stageIndex;
     private readonly HashSet<int> _metGoals = [];
     private readonly HashSet<string> _learnedRecipes = [];
@@ -59,6 +63,11 @@ public class Progression(IReadOnlyList<Stage> stages, IReadOnlyList<Recipe> bett
         }
         return next;
     }
+
+    public int CountLearnedRecipes() => _learnedRecipes.Count;
+
+    /// <summary>All there are to find.</summary>
+    public int CountBetterRecipes() => betterRecipes.Count;
 
     /// <summary>The player did something that a goal may wait for.</summary>
     public void Report(string deed) => Check(goal => goal.Kind == GoalKind.Deed && goal.Target == deed);

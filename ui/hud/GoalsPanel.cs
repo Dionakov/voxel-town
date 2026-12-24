@@ -73,12 +73,6 @@ public partial class GoalsPanel : PanelContainer
             _lines.AddChild(Widgets.Paragraph(FinishedText, Widgets.SmallFontSize, Widgets.Good));
             return;
         }
-        _lines.AddChild(Widgets.Text(stage.Name));
-        foreach ((Goal goal, int index) in stage.Goals.Select((goal, index) => (goal, index)))
-        {
-            bool isMet = _progression.IsMet(index);
-            string progress = goal.Count > 1 && !isMet ? $"{_progression.CountFor(goal)}/{goal.Count}" : "";
-            _lines.AddChild(Widgets.CheckLine(goal.Text, isMet, progress));
-        }
+        _lines.Row([Widgets.Text(stage.Name), .. GoalLines.Create(_progression)]);
     }
 }
