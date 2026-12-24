@@ -148,7 +148,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
             return $"Can't get to the {station}";
         if (ListStations(blockKey).Any())
             return $"Somebody else is at the {station}";
-        return buildings.FindType(blockKey) is BuildingType type ? $"No valid {type.Name.ToLower()} with a {station}" : $"No {station}";
+        return buildings.FindType(blockKey) is BuildingType type ? $"No valid {type.Name.ToLower()} with {Words.WithArticle(station)}" : $"No {station}";
     }
 
     private IEnumerable<Vector3I> ListStations(StringName blockKey) =>
