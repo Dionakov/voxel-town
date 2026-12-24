@@ -11,6 +11,8 @@ public class ShipmentsTest
 {
     private static readonly ItemDefinition Bread = TestContent.Items.Get("bread");
     private static readonly Vector3I Flag = new(300, 1, 0);
+    private const double TripSeconds = 320.0 / Shipments.Speed;
+    private static readonly Vector3I Counter = new(10, 1, 10);
     private static readonly Vector3I FarChest = Flag + new Vector3I(5, 0, 0);
     private static readonly Vector3I FarCounter = Flag + new Vector3I(5, 0, 10);
 
@@ -25,7 +27,7 @@ public class ShipmentsTest
     {
         _town = new TestTown();
         _town.Blocks.Set(FarChest, Chests.BlockKey);
-        BuildTradeSpot(new Vector3I(10, 1, 10));
+        BuildTradeSpot(Counter);
         BuildTradeSpot(FarCounter);
         _newTown = _town.Towns.Add(Flag);
     }
@@ -34,30 +36,64 @@ public class ShipmentsTest
     public void AfterTest() => _town.Free();
 
     [TestCase]
-    public void WhatATownOrdersArrivesAfterTheTrip()
+    public void ACarrierBringsWhatATownOrdered()
     {
         GiveSpare(100);
-        _newTown.Orders.Set(Bread, 30);
-        Shipments.Tick(1.0);
-        AssertThat(Shipments.CountUnderway(_newTown, Bread)).IsEqual(30);
+        Worker carrier = _town.AddWorker(Jobs.Carrier).Worker;
+        _newTown.Orders.Set(Bread, 100);
+        _town.TickUntil(() => carrier.IsAway, 30.0);
+        AssertThat(Shipments.CountUnderway(_newTown, Bread)).IsEqual(carrier.Load.Capacity);
         AssertThat(_newTown.Chests.CountOf(Bread)).IsEqual(0);
-        Shipments.Tick(300.0 / Shipments.Speed);
-        AssertThat(_newTown.Chests.CountOf(Bread)).IsEqual(30);
-        AssertThat(Shipments.DeliveredCount).IsEqual(30);
+        Shipments.Tick(TripSeconds);
+        AssertThat(_newTown.Chests.CountOf(Bread)).IsEqual(carrier.Load.Capacity);
+        AssertThat(Shipments.DeliveredCount).IsEqual(carrier.Load.Capacity);
+    }
+
+    [TestCase]
+    public void CarriersComeBackToWork()
+    {
+        Worker carrier = SendCarrier(100).Worker;
+        Shipments.Tick(TripSeconds);
+        AssertThat(carrier.IsAway).IsTrue();
+        Shipments.Tick(TripSeconds);
+        AssertThat(carrier.IsAway).IsFalse();
         AssertThat(Shipments.All).IsEmpty();
+        _town.TickUntil(() => carrier.IsAway, 30.0);
+        AssertThat(carrier.IsAway).IsTrue();
+    }
+
+    [TestCase]
+    public void CarriersBringGoodsOnTheWayBackToo()
+    {
+        ItemDefinition coal = TestContent.Items.Get("coal");
+        _newTown.Chests.Add(coal, 100);
+        _town.Town.Orders.Set(coal, 5);
+        SendCarrier(100);
+        Shipments.Tick(TripSeconds);
+        AssertThat(Shipments.CountUnderway(_town.Town, coal)).IsEqual(5);
+        Shipments.Tick(TripSeconds);
+        AssertThat(_town.CountStock("coal")).IsEqual(5);
+    }
+
+    [TestCase]
+    public void CarriersLeaveATownThatIsFarFromThePlayer()
+    {
+        GiveSpare(100);
+        Worker carrier = _town.AddWorker(Jobs.Carrier).Worker;
+        _town.IsLoaded = false;
+        _newTown.Orders.Set(Bread, 100);
+        Shipments.Tick(5.0);
+        AssertThat(carrier.IsAway).IsTrue();
     }
 
     [TestCase]
     public void ATownKeepsWhatItNeeds()
     {
-        GiveSpare(5);
-        int before = _town.CountStock("bread");
-        _newTown.Orders.Set(Bread, 100);
-        Shipments.Tick(1.0);
-        AssertThat(_town.CountStock("bread")).IsEqual(before - 5);
-        Shipments.Tick(300.0);
-        Shipments.Tick(5.0);
-        AssertThat(Shipments.All).IsEmpty();
+        int before = _town.Town.Goals.GetGoal(Bread);
+        SendCarrier(5);
+        AssertThat(Shipments.CountUnderway(_newTown, Bread)).IsEqual(5);
+        AssertThat(_town.CountStock("bread")).IsLess(before);
+        AssertThat(Shipments.CountSpare(_town.Town, Bread)).IsEqual(0);
     }
 
     [TestCase]
@@ -65,48 +101,72 @@ public class ShipmentsTest
     {
         GiveSpare(100);
         _town.Town.Orders.Set(Bread, _town.CountStock("bread"));
-        _newTown.Orders.Set(Bread, 30);
-        Shipments.Tick(1.0);
-        AssertThat(Shipments.All).IsEmpty();
+        AssertThat(FindReasonToStay()).IsEqual("No other town has ordered what this one can spare");
     }
 
     [TestCase]
-    public void NothingLeavesWithoutATradeSpotOnBothSides()
+    public void NobodyLeavesWithoutATradeSpotOnBothSides()
     {
         GiveSpare(100);
-        _newTown.Orders.Set(Bread, 30);
         _town.Blocks.RemoveBlock(FarCounter);
-        Shipments.Tick(1.0);
-        AssertThat(Shipments.All).IsEmpty();
+        AssertThat(FindReasonToStay()).IsEqual("No other town has ordered what this one can spare");
+        _town.Blocks.RemoveBlock(Counter);
+        AssertThat(FindReasonToStay()).IsEqual("Needs a Trade Spot to leave from");
     }
 
     [TestCase]
-    public void GoodsWaitForRoom()
+    public void CarriersWaitForRoom()
     {
-        GiveSpare(100);
         Chest chest = _newTown.Chests.Find(FarChest)!;
-        chest.Add(TestContent.Items.Get("log"), Chest.Capacity - 10);
-        _newTown.Orders.Set(Bread, 30);
+        chest.Add(TestContent.Items.Get("log"), Chest.Capacity - 3);
+        int loaded = SendCarrier(100).Worker.Load.CountOf(Bread);
+        Shipments.Tick(TripSeconds);
+        AssertThat(chest.CountOf(Bread)).IsEqual(3);
+        AssertThat(Shipments.CountUnderway(_newTown, Bread)).IsEqual(loaded - 3);
+        chest.Take(TestContent.Items.Get("log"), 50);
         Shipments.Tick(1.0);
-        Shipments.Tick(300.0);
-        AssertThat(chest.CountOf(Bread)).IsEqual(10);
-        AssertThat(Shipments.All.Single().Count).IsEqual(20);
+        AssertThat(chest.CountOf(Bread)).IsEqual(loaded);
+        AssertThat(Shipments.All.Single().IsReturning).IsTrue();
     }
 
     [TestCase]
-    public void OrdersAndShipmentsComeBackFromASave()
+    public void NobodyIsMovedWhileTheyAreAway()
     {
-        GiveSpare(100);
-        _newTown.Orders.Set(Bread, 30);
-        Shipments.Tick(1.0);
+        Villager carrier = SendCarrier(100);
+        _town.Blocks.BuildHome(Flag + new Vector3I(-10, 0, 0));
+        AssertThat(_newTown.Recruiter.FindFreeBed()).IsNotNull();
+        AssertThat(_town.Towns.Move(carrier, _newTown)).IsFalse();
+    }
+
+    [TestCase]
+    public void OrdersAndTripsComeBackFromASave()
+    {
+        int loaded = SendCarrier(100).Worker.Load.CountOf(Bread);
         NewTownsState saved = NewTownsState.Import(Json.ParseString(Json.Stringify(_town.Towns.GetNewTownsState().Export())).AsGodotDictionary());
 
-        TestTown loaded = new();
-        loaded.Towns.Restore(saved);
-        Town town = loaded.Towns.All[1];
-        AssertThat(town.Orders.Get(Bread)).IsEqual(30);
-        AssertThat(loaded.Towns.Shipments.CountUnderway(town, Bread)).IsEqual(30);
-        loaded.Free();
+        TestTown loadedTown = new();
+        loadedTown.Villagers.Restore(_town.Villagers.GetState());
+        loadedTown.Towns.Restore(saved);
+        Town town = loadedTown.Towns.All[1];
+        AssertThat(town.Orders.Get(Bread)).IsEqual(100);
+        AssertThat(loadedTown.Towns.Shipments.CountUnderway(town, Bread)).IsEqual(loaded);
+        AssertThat(loadedTown.Villagers.All.Single().Worker.IsAway).IsTrue();
+        loadedTown.Free();
+    }
+
+    private Villager SendCarrier(int spare)
+    {
+        GiveSpare(spare);
+        Villager carrier = _town.AddWorker(Jobs.Carrier);
+        _newTown.Orders.Set(Bread, 100);
+        _town.TickUntil(() => carrier.Worker.IsAway, 30.0);
+        return carrier;
+    }
+
+    private string FindReasonToStay()
+    {
+        _newTown.Orders.Set(Bread, 30);
+        return Shipments.FindErrand(_town.Town, _town.AddWorker(Jobs.Carrier).Worker, _town.Villagers.Work!).Reason;
     }
 
     /// <summary>On top of what the first town keeps.</summary>

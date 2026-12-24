@@ -34,11 +34,13 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public Step? CurrentStep { get; private set; }
     /// <summary>The block of the errand. Null when there is nothing to do.</summary>
     public Vector3I? Target => _errand?.Target;
-    public bool IsBusy => _errand != null;
+    public bool IsBusy => IsAway || _errand != null;
+    /// <summary>Travels to another town, and isn't seen meanwhile.</summary>
+    public bool IsAway { get; private set; }
     /// <summary>Looked for an errand and found none.</summary>
-    public bool IsIdle => _errand == null && _secondsToSearch > 0.0;
+    public bool IsIdle => !IsAway && _errand == null && _secondsToSearch > 0.0;
     /// <summary>Looking for an errand is slow, so the owner of a crowd decides when each one happens.</summary>
-    public bool WantsErrand => _errand == null && _secondsToSearch <= 0.0;
+    public bool WantsErrand => !IsAway && _errand == null && _secondsToSearch <= 0.0;
     /// <summary>Counts the errands that ended.</summary>
     public int Revision { get; private set; }
 
@@ -133,6 +135,24 @@ public class Worker(Walker walker, Trait trait, Claims claims)
             claims.Take(errand.Target);
         }
         GoToNextStep();
+    }
+
+    /// <summary>To another town. Call it at the end of an errand, or without one.</summary>
+    public void Leave() => IsAway = true;
+
+    /// <summary>Instead of Tick() while they are away: they don't get hungry or tired.</summary>
+    public void Travel(string status, double delta)
+    {
+        Status = status;
+        TimeUse = TimeUse.Add(Activity.OnTheWay, delta);
+    }
+
+    /// <summary>To where they left.</summary>
+    public void ComeBack()
+    {
+        IsAway = false;
+        Status = "";
+        Revision += 1;
     }
 
     /// <summary>Out of a pit, for example.</summary>

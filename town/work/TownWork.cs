@@ -21,6 +21,9 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
     public ItemCatalog Items => items;
     public SeededRandom Random => random;
 
+    /// <summary>What a carrier does, once there can be other towns.</summary>
+    public Func<Worker, TownWork, ErrandChoice> FindTrip { get; set; } = (_, _) => ErrandChoice.None("There is no other town");
+
     public bool IsUnlocked(Recipe recipe) => goals.IsRecipeUnlocked(recipe);
 
     public ErrandChoice FindErrand(Worker worker, Vector3I? bed)
@@ -84,6 +87,8 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
             return ErrandChoice.None("Waiting for a job");
         if (worker.Job == Jobs.Foreman)
             return crews.FindRound(worker, this);
+        if (worker.Job == Jobs.Carrier)
+            return FindTrip(worker, this);
         List<Vector3I> workplaces = ListWorkplaces(worker.Walker.Cell);
         if (workplaces.Count == 0)
             return ErrandChoice.None("Needs a chest to work");

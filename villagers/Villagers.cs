@@ -19,8 +19,8 @@ public partial class Villagers : Node3D
     public IReadOnlyList<Villager> All => _villagers;
     public int Count => _villagers.Count;
     /// <summary>False when the world is unloaded around all of them, so they stand still.</summary>
-    public bool IsAnybodyThere => _villagers.Any(villager => _isLoaded(villager.Cell));
-    public IEnumerable<Vector3> Positions => _villagers.Select(villager => villager.Position);
+    public bool IsAnybodyThere => _villagers.Any(IsPresent);
+    public IEnumerable<Vector3> Positions => ListVisible().Select(villager => villager.Position);
     /// <summary>Changes when villagers are added get an order or end an errand, not when they walk: strolling isn't worth a save.</summary>
     public int Revision => _changeCount + _villagers.Sum(villager => villager.Worker.Revision);
     public Claims Claims { get; } = new();
@@ -121,10 +121,10 @@ public partial class Villagers : Node3D
     }
 
     public bool OverlapsBlock(Vector3I blockPosition) =>
-        _villagers.Any(villager => villager.OverlapsBlock(blockPosition));
+        ListVisible().Any(villager => villager.OverlapsBlock(blockPosition));
 
     /// <summary>The nearest to the start, among the villagers on that line. Null if there's none.</summary>
-    public Villager? FindOnLine(Vector3 start, Vector3 end) => _villagers
+    public Villager? FindOnLine(Vector3 start, Vector3 end) => ListVisible()
         .Where(villager => villager.IsBetween(start, end))
         .MinBy(villager => villager.Position.DistanceSquaredTo(start));
 
@@ -132,8 +132,11 @@ public partial class Villagers : Node3D
 
     public void Tick(double delta)
     {
-        // Unloaded chunks read as air: wait for the ground to come back.
-        List<Villager> present = _villagers.Where(villager => _isLoaded(villager.Cell)).ToList();
+        foreach (Villager villager in _villagers)
+        {
+            villager.Visible = !villager.Worker.IsAway;
+        }
+        List<Villager> present = _villagers.Where(IsPresent).ToList();
         FindPaths(present);
         // One errand per tick at most: looking for one is slow.
         if (Work != null && FindNextIdle(present) is Villager idle)
@@ -149,6 +152,11 @@ public partial class Villagers : Node3D
             villager.Tick(delta);
         }
     }
+
+    private IEnumerable<Villager> ListVisible() => _villagers.Where(villager => !villager.Worker.IsAway);
+
+    /// <summary>Unloaded chunks read as air: people there wait for the ground to come back.</summary>
+    private bool IsPresent(Villager villager) => !villager.Worker.IsAway && _isLoaded(villager.Cell);
 
     /// <summary>In turns: in a big town the first ones ask again before the last ones had an answer.</summary>
     private Villager? FindNextIdle(List<Villager> present)

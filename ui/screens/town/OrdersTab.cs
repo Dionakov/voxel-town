@@ -28,7 +28,7 @@ public partial class OrdersTab : VBoxContainer
     {
         bool canOrder = _towns.All.Count > 1;
         string? problem = ExplainProblem();
-        _explanation.Text = problem ?? "The other towns send what they can spare, in loads of up to 40. The farther they are, the longer it takes.";
+        _explanation.Text = problem ?? "Carriers from the other towns bring what those can spare. With a cart they bring more at once.";
         _explanation.AddThemeColorOverride("font_color", problem == null ? Widgets.Muted : Widgets.Bad);
         _rows.Show(canOrder ? ListGoods() : []);
     }
@@ -40,7 +40,10 @@ public partial class OrdersTab : VBoxContainer
             return "Once you have a second town, you can choose here what the towns send each other.";
         if (Shipments.FindTradeSpot(_town) == null)
             return "This town needs a Trade Spot before other towns can send it something.";
-        return _towns.All.Any(town => town != _town && Shipments.FindTradeSpot(town) != null) ? null : "No other town has a Trade Spot to send goods from.";
+        List<Town> senders = _towns.All.Where(town => town != _town && Shipments.FindTradeSpot(town) != null).ToList();
+        if (senders.Count == 0)
+            return "No other town has a Trade Spot to send goods from.";
+        return senders.Any(town => Shipments.ListCarriers(town).Any()) ? null : "Nobody brings goods here: give somebody in another town the Carrier job.";
     }
 
     private IEnumerable<ItemDefinition> ListGoods() => _towns.All
