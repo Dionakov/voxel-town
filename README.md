@@ -1,10 +1,10 @@
 # Voxel Town
 
-A first-person voxel game in **Godot 4.7** (GDScript). You start alone in an endless block world and harvest it by hand. The plan is to grow into a network of towns, where villagers and machines run the production you design.
+A first-person voxel game in **Godot 4.8** (C#). You start alone in an endless block world and harvest it by hand. The plan is to grow into a network of towns, where villagers and machines run the production you design.
 
 ![A hillside with trees, mountains in the distance](docs/images/readme_world.jpg)
 
-> **Status:** early, work in progress. The world, player, day/night cycle, saving, items and tools are done. Resource nodes are partly done. The path to the first villager comes next.
+> **Status:** early, work in progress. A first rough version can be played from the first tree to a network of towns with a hundred villagers. Its numbers are guesses, and it needs playtesting. [How to play it](docs/playing_the_core_loop.md) starts with a tour of five minutes.
 
 ## The game
 
@@ -22,12 +22,17 @@ The town leads, and exploration and machines serve it. The design, with its pill
 
 - **Endless chunked world**: 16×16×16 chunks are generated and meshed on worker threads, then streamed in and out around the player (`world/chunks/`: `ChunkMap`, `ChunkStreamer`, `ChunkPresenter`).
 - **Meshing**: one mesh per chunk with hidden-face culling, baked per-vertex ambient occlusion, a block texture array and cross-shaped plants that sway in a wind shader (`world/chunks/meshing/`).
-- **Terrain generation**: noise-based biomes (mountains, hills, plains, desert) with trees and ground plants placed deterministically from the seed (`world/generation/`). Resource nodes have their blocks and models, but only one test node is placed so far.
+- **Terrain generation**: noise-based biomes with trees, plants, resource nodes and ruins placed deterministically from the seed (`world/generation/`).
 - **Player**: first- and third-person cameras, walking, sprinting and flying. Blocks are picked with a DDA voxel raycast (`world/VoxelRaycast.cs`).
 - **Look**: a custom sky shader, a sun and moon driven by the time of day, fog and tonemapping (`world/environment/`).
 - **Saving**: the seed plus only the blocks you changed, saved in per-system sections (`world/save/`).
 - **Items**: data-driven `Resource` definitions, an inventory with a hotbar and a bag, generated item icons and meshes (`items/`).
 - **Gathering**: breaking a block takes time and depends on the tool, with drops defined as data (`blocks/breaking/`).
+- **Villagers**: they walk, eat, sleep, and gather, craft, mine and build for the stock goals of the town (`villagers/`, `town/work/`).
+- **Buildings**: any closed room with the right furniture counts. Saved designs can be placed again, and builders build them (`building/`).
+- **Growing**: stages that unlock recipes, trade, crews with a foreman, roads, rails, merchants, and several towns that trade (`progression/`, `town/`).
+
+[Reading the code](docs/reading_the_code.md) says where each part starts, and which pull request added it.
 
 ## Running it
 
@@ -42,7 +47,8 @@ The town leads, and exploration and machines serve it. The design, with its pill
 | Move / jump / sprint | WASD / Space / Shift |
 | Break / place block | Left / right mouse |
 | Hotbar | 1–9, mouse wheel |
-| Inventory | E |
+| Bag, town, designs, map | E, T, P, M |
+| Every key | H |
 | Fly mode (up / down) | F (Space / Ctrl) |
 | Debug overlay | F3 |
 | Chunk outlines | O |
@@ -84,6 +90,9 @@ The plan format is described at the top of the script. A game window opens and c
 Folders are organized by game feature, not by file type:
 
 ```
+town/       work, storage, trade, crews, rails, several towns
+villagers/  walking, looks, needs, errands
+building/   rules for buildings, designs, sites, roads
 world/      chunks/ (data, meshing, streaming), generation/, environment/, save/
 blocks/     block types, registry, breaking rules
 items/      item definitions, inventory, tools, item meshing
@@ -91,7 +100,7 @@ player/     player, cameras, block targeting
 ui/         HUD, screens, theme
 debug/      in-game debug tools
 dev/        labs, benchmarks, playtests, whole-game tests (never shipped)
-docs/       conventions.md, design/, notes/
+docs/       conventions.md, reading_the_code.md, playing_the_core_loop.md, design/, notes/
 ```
 
 ## Working on the project

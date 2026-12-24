@@ -136,11 +136,7 @@ public partial class Main : Node3D
             GD.PushError($"Couldn't load world '{WorldName}': playing a new world, saving disabled so the save isn't overwritten");
         }
         WorldEdits edits = state?.Edits ?? WorldEdits.None;
-        _towns = CreateTowns(edits, items);
-        World.BlockChanged += _towns.OnBlockChanged;
-        _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _towns.CountFor);
-        _towns.ForEach(town => town.Goals.IsRecipeUnlocked = _progression.IsUnlocked);
-        _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around), World);
+        CreateRules(edits, items);
         _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _towns, _progression, _designs, _oldMap) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
@@ -165,13 +161,36 @@ public partial class Main : Node3D
             _towns.Restore(state.NewTowns);
         }
         _towns.First.Start(state?.Town);
+        AddTownViews();
+        AddPlayerActions(items);
+        World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
+    }
+
+    private void CreateRules(WorldEdits edits, ItemCatalog items)
+    {
+        _towns = CreateTowns(edits, items);
+        World.BlockChanged += _towns.OnBlockChanged;
+        _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _towns.CountFor);
+        _towns.ForEach(town => town.Goals.IsRecipeUnlocked = _progression.IsUnlocked);
+        _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around), World);
+    }
+
+    /// <summary>What moves or shines in a town.</summary>
+    private void AddTownViews()
+    {
         GetNode<Doors>("Doors").Setup(_towns, World, Player);
         AddChild(new Lamps(_towns.Fixtures));
         AddChild(new WaterWheels(_towns.Fixtures, new Machines(Machines.LoadTypes(), _towns.Fixtures, World), World));
         AddChild(new RailsView(_towns.Fixtures, _towns.Rails));
         AddChild(new MinecartsView(_towns));
+    }
+
+    /// <summary>What the player can do with blocks and people, and the screens for it.</summary>
+    private void AddPlayerActions(ItemCatalog items)
+    {
+        Screens layer = GetNode<Screens>("Screens");
         OldChests oldChests = new(World, OldChests.LoadLoot(), chest => World.TerrainGenerator.FindLandmarkOrNull(chest.X, chest.Z)?.Landmark.Treasures ?? [], items, Player.Inventory, _towns.Purse, _progression, _oldMap, new SeededRandom(GD.Randi()));
-        UseScreens screens = new(GetNode<Screens>("Screens"), _towns, new Founder(_towns, World, Founder.LoadSupplies(), items), oldChests, _oldMap, Player.Inventory, () => Player.Position, items, _progression);
+        UseScreens screens = new(layer, _towns, new Founder(_towns, World, Founder.LoadSupplies(), items), oldChests, _oldMap, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _towns);
         Messages messages = AddHud(blockInteractor);
@@ -184,10 +203,9 @@ public partial class Main : Node3D
         blockInteractor.TreeFelled += () => _progression.Report(Progression.FellTree);
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
         DesignPlacer placer = new(World, Aim.Of(Player), blockInteractor, _towns);
-        DesignScreens designScreens = new(GetNode<Screens>("Screens"), GetNode("HUD"), this, World, placer, _towns, _designs, Player, items, messages.Say);
+        DesignScreens designScreens = new(layer, GetNode("HUD"), this, World, placer, _towns, _designs, Player, items, messages.Say);
         screens.MoveAsked += designScreens.Move;
-        GetNode<Screens>("Screens").AddChild(new MapScreen(_towns, _designs, placer, aim => new RoadPlacer(World, aim, _towns), () => Player.Position));
-        World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
+        layer.AddChild(new MapScreen(_towns, _designs, placer, aim => new RoadPlacer(World, aim, _towns), () => Player.Position));
     }
 
     private Towns CreateTowns(WorldEdits edits, ItemCatalog items)
