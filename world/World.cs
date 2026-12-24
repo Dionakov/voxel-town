@@ -128,7 +128,7 @@ public partial class World : Node3D, IBlockSpace
         _focusChunk = WorldCoords.BlockToChunk(focusBlockPosition);
         IsLoading = true;
         _streamer.Start(_focusChunk);
-        _streamer.ContinueScan(1 << 62);
+        _streamer.ContinueScan(int.MaxValue);
     }
 
     /// <summary>Changes LoadRadius while the game runs.</summary>
