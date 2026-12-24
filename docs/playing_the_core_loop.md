@@ -70,6 +70,8 @@ Tick `StartFresh` on the Main node for a new world each time.
 ## Finding the slow point
 
 1. Press T. Each good shows how many were made and used in the last day. Red means that the stock runs down.
+   A bar on each job shows what its people's last minutes went to: work, the way, or waiting. When half of it goes to
+   the way or to waiting, a line says why. A long way calls for a closer chest, a road or a cart.
 2. Right click on a millstone or an oven: it says who works there, or what they wait for.
 3. Make paving at a bench (1 cut stone gives 4) and right click on grass or dirt with it: it goes into the ground.
    Everybody walks 1.5 times as fast on it, and goes a little out of their way to use it.
@@ -240,6 +242,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | Roads | 2 blocks wide, about 40,000 cells searched per click, a block up costs as much as 2 blocks around | `building/roads/RoadPlanner.cs` |
 | Rows of a design | at most 30 copies, streets of 2 blocks | `building/designs/DesignRows.cs` |
 | What the map shows | 20 to 240 blocks from top to bottom | `ui/screens/map/MapScreen.cs` |
+| Recent time of a job | the last 5 minutes count most; a line from 50% on the way or waiting | `villagers/work/TimeUse.cs`, `ui/screens/town/JobCard.cs` |
 | Stage goals | 3, 5, 8, 12, 15, 20, 25, 35, 45, 60, then 100 villagers | `progression/data/` |
 
 ## Taken from drafts that aren't approved

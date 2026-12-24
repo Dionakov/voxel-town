@@ -9,7 +9,7 @@ public partial class WorkTab : VBoxContainer
 {
     private const int Columns = 2;
     /// <summary>In rows of goods.</summary>
-    private const int CardHeadingHeight = 2;
+    private const int CardHeadingHeight = 3;
 
     private static readonly Dictionary<string, string> SpecialJobs = new()
     {

@@ -55,10 +55,10 @@ public partial class CraftingPanel : VBoxContainer
     {
         group.Heading.Clear();
         string station = group.Station.IsEmpty ? "" : BlockRegistry.GetByKey(group.Station).Name.ToLower();
-        group.Heading.AddChild(Widgets.Text(station == "" ? "By hand" : $"At a {station}", color: Widgets.Muted).Expand());
+        group.Heading.AddChild(Widgets.Text(station == "" ? "By hand" : $"At {Words.WithArticle(station)}", color: Widgets.Muted).Expand());
         if (!_crafter.IsStationInReach(group.Rows[0].Recipe))
         {
-            group.Heading.AddChild(Widgets.Text($"Stand next to a {station}", Widgets.SmallFontSize, Widgets.Bad));
+            group.Heading.AddChild(Widgets.Text($"Stand next to {Words.WithArticle(station)}", Widgets.SmallFontSize, Widgets.Bad));
         }
     }
 

@@ -26,6 +26,8 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public string? CrewId { get; private set; }
     /// <summary>What the villager is doing, or why nothing.</summary>
     public string Status { get; private set; } = "";
+    /// <summary>In this job.</summary>
+    public TimeUse TimeUse { get; private set; }
     /// <summary>1 is ordinary.</summary>
     public double WorkSpeed => trait.WorkSpeedRatio * Needs.SpeedRatio;
     /// <summary>Null when there is nothing to do.</summary>
@@ -102,6 +104,10 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     /// <param name="crewId">Null to leave the crew too.</param>
     public void ChangeJob(string job, string? crewId = null)
     {
+        if (job != Job)
+        {
+            TimeUse = new TimeUse();
+        }
         Job = job;
         CrewId = crewId;
         Revision += 1;
@@ -157,6 +163,10 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         OutOfReach.Tick(delta);
         walker.SpeedRatio = Needs.SpeedRatio;
         _secondsToSearch = Math.Max(_secondsToSearch - delta, 0.0);
+        if (_errand is not { IsPersonal: true })
+        {
+            TimeUse = TimeUse.Add(GetActivity(), delta);
+        }
         switch (CurrentStep?.Tick(this, delta))
         {
             case StepResult.Done:
@@ -170,6 +180,13 @@ public class Worker(Walker walker, Trait trait, Claims claims)
                 break;
         }
     }
+
+    private Activity GetActivity() => CurrentStep switch
+    {
+        null => Activity.Waiting,
+        GoStep => Activity.OnTheWay,
+        _ => Activity.AtWork,
+    };
 
     private void GoToNextStep()
     {

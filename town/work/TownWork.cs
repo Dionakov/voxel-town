@@ -38,9 +38,9 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
                 : ErrandChoice.None("No chest with room in reach");
         }
         if (worker.Needs.IsHungry && FindChest(worker, chest => FindMeal(chest) != null) is Vector3I larder)
-            return new Errand("Eating", larder, Eat(worker, larder), IsShared: true);
+            return new Errand("Eating", larder, Eat(worker, larder), IsShared: true, IsPersonal: true);
         if (worker.Needs.IsTired && bed is Vector3I ownBed && IsFree(worker, ownBed))
-            return new Errand("Sleeping", ownBed, Sleep(worker, ownBed));
+            return new Errand("Sleeping", ownBed, Sleep(worker, ownBed), IsPersonal: true);
         if (FindToolErrand(worker) is Errand toolErrand)
             return toolErrand;
         if (FindCartErrand(worker) is Errand cartErrand)
@@ -148,7 +148,7 @@ public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, Buil
             return $"Can't get to the {station}";
         if (ListStations(blockKey).Any())
             return $"Somebody else is at the {station}";
-        return buildings.FindType(blockKey) is BuildingType type ? $"No valid {type.Name.ToLower()} with a {station}" : $"No {station}";
+        return buildings.FindType(blockKey) is BuildingType type ? $"No valid {type.Name.ToLower()} with {Words.WithArticle(station)}" : $"No {station}";
     }
 
     private IEnumerable<Vector3I> ListStations(StringName blockKey) =>

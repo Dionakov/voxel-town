@@ -8,6 +8,9 @@ namespace VoxelTown;
 /// <summary>One job of the WorkTab.</summary>
 public partial class JobCard : PanelContainer
 {
+    /// <summary>From this share of the time.</summary>
+    private const double WorthAdvice = 0.5;
+
     private readonly string _job;
     private readonly StockGoals _goals;
     private readonly Workforce _workforce;
@@ -15,6 +18,8 @@ public partial class JobCard : PanelContainer
     private readonly Button _remove;
     private readonly Button _add;
     private readonly Label _warning = Widgets.Text("Nobody does this", Widgets.SmallFontSize, Widgets.Bad);
+    private readonly TimeUseBar _timeUse = new();
+    private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Idle);
     private readonly List<GoodRow> _goods;
 
     public int GoodsCount => _goods.Count;
@@ -35,7 +40,7 @@ public partial class JobCard : PanelContainer
         {
             rows.AddChild(Widgets.Paragraph(description, Widgets.SmallFontSize, Widgets.Muted));
         }
-        AddChild(rows.Row([.. _goods]));
+        AddChild(rows.Row(_timeUse, _advice).Row([.. _goods]));
 
         void Change(Func<string, bool> addOrRemove)
         {
@@ -53,9 +58,21 @@ public partial class JobCard : PanelContainer
         _add.Disabled = _workforce.Count(Jobs.None) == 0;
         _warning.Visible = count == 0 && _workforce.Count(Jobs.Any) == 0 && _goods.Any(good => _goals.IsBelowGoal(good.Task));
         _count.Visible = !_warning.Visible;
+        TimeUse timeUse = _workforce.SumTimeUse(_job);
+        _timeUse.Update(timeUse);
+        _advice.Text = _timeUse.Visible ? GetAdvice(timeUse) : "";
+        _advice.Visible = _advice.Text != "";
         foreach (GoodRow good in _goods)
         {
             good.Refresh();
         }
+    }
+
+    /// <summary>What slows this job down. Empty when nothing does.</summary>
+    private string GetAdvice(TimeUse timeUse)
+    {
+        if (timeUse.GetShare(Activity.Waiting) >= WorthAdvice && _workforce.FindReasonToWait(_job) is string reason)
+            return $"Waiting: {reason}";
+        return timeUse.GetShare(Activity.OnTheWay) >= WorthAdvice ? "They walk a lot. A chest or a workplace closer by, a road or a cart helps." : "";
     }
 }
