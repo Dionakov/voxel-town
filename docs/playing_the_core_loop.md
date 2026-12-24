@@ -111,6 +111,13 @@ Tick `StartFresh` on the Main node for a new world each time.
    A foreman is one pair of hands less, so start with a crew of about four people.
 3. Your part is then the stock goals and the size of each crew. A job you choose by hand takes somebody out of their crew.
 
+## A merchant who sells for you
+
+1. Press T, and in the Work tab press + on the Merchant job. Now every good has a Sell button: press it on a few.
+2. The merchant takes them from the chests to the Trade Spot, as long as their price is good. The town keeps half of each
+   stock goal, and the others make new ones. Different kinds of goods earn more than a lot of one kind.
+3. The card of the job says what merchants earned in the last day. They earn while you are far away too.
+
 ## Rails and minecarts
 
 1. Finish the Comfort stage, or press N. Smiths make rails (1 iron and 1 plank for 4) and minecarts.
@@ -253,9 +260,10 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | A foreman moves | One person every 5 seconds | `town/crews/Crews.cs` |
 | A minecart | 60 items, 6 blocks per second | `town/rails/Minecart.cs` |
 | Goods for rails and a minecart | 1 iron and 1 plank for 4 rails; 8 iron and 8 nails | `crafting/data/rail.tres` and `minecart.tres` |
-| A new town | 200 blocks from homes, 8 villagers before, 4 of them leave | `town/Founder.cs` |
+| A new town | 200 blocks from homes, 8 villagers before, 4 of them leave | `town/founding/Founder.cs` |
 | Land around a town flag | 128 blocks | `Radius` in `town/Town.cs` |
 | Goods for a town flag | 20 planks, 30 fiber, 10 nails | `crafting/data/town_flag.tres` |
+| Merchants | They sell from 90% of the full price, down to 70%, and half of the stock goal stays | `town/trading/Sales.cs` |
 | Carriers between towns | What they can carry, 3 blocks per second in a straight line and 4.5 on paving, half of the stock goal stays | `town/shipping/Shipments.cs` |
 | Roads | 2 blocks wide, about 40,000 cells searched per click, a block up costs as much as 2 blocks around, a block of bridge as much as 5 | `building/roads/RoadPlanner.cs` |
 | Rows of a design | at most 30 copies, streets of 2 blocks | `building/designs/DesignRows.cs` |

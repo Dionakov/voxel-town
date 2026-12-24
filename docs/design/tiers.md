@@ -114,7 +114,15 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - Each chest teaches the next better recipe, so the first ones always give something new. **Guess:** seven recipes.
 - They are only in what people built. Caves stay empty until they are designed.
 
-## 15. Later
+## 15. Merchants
+
+- The player sold by hand to pay for the first people. A merchant takes that over: a job, so it costs somebody's time.
+- The player says what is for sale, and goods that are sold are made again. So people who had nothing left to do now earn
+  the money for the next villager, and a town with many kinds of goods earns more than one that sells only planks.
+- A merchant waits for a good price. So a second one helps only when there are enough kinds of goods.
+- **Guess:** the town keeps half of each stock goal, as when it sends goods to other towns.
+
+## 16. Later
 
 - Rails between towns that carry orders too.
 
