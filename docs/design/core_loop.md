@@ -56,7 +56,7 @@ a design is the exact blocks of the building, whatever its shape, and the player
 - P, while looking at a finished building or standing inside, saves it. P again to choose a design and place it.
 - The game starts from the room and follows every placed block that touches it, diagonals included. It stops at the
   next building, at roads and rails, and at ground. **Guess:** it also stops 16 blocks from the room.
-- Moving a building or taking it down only counts its room, not what was built around it.
+- Moving a building or taking it down starts with the same selection. A wall shared with the next building stays.
 - A design keeps how deep the building sits in the ground. Untouched ground and trees stay out of it.
 - A copy needs space for its own blocks and for its closed rooms, and nothing else. So a building can go around a tree.
 - Placing it makes a construction site. **Guess:** nothing is paid in advance, and a site refuses water, resource nodes

@@ -70,9 +70,10 @@ The rest of this guide has each part in detail.
 
 1. Right click on the bed, the oven or the millstone of a finished building, or press T and choose "Details" in the
    Buildings tab.
-2. "Move it" lets you place a copy somewhere else. Builders make the copy first, from what is in the chests. Then whoever
+2. "Move it" makes the building glow, with its roof, porch and other rooms. Left click leaves a block where it is, such
+   as a fence. Right click, then choose the new place. Builders make the copy first, from what is in the chests. Then whoever
    lived in the old one moves over, and the builders take it down and bring its blocks back.
-3. "Take it down" only does the last part. Chests, rails and flags stay where they are.
+3. "Take it down" makes it glow too, and right click confirms. A wall shared with the building next door stays. Chests, rails and flags stay where they are.
 4. The designs screen (P) shows what is left to do and can cancel it.
 
 ## The map
