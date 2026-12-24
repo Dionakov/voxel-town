@@ -119,7 +119,9 @@ public class Towns
         goal.Kind == GoalKind.GoodsBetweenTowns ? Shipments.DeliveredCount : _towns.Sum(town => town.CountFor(goal));
 
     /// <summary>Null if that block can be broken.</summary>
-    public string? ExplainProtection(Vector3I position) => FindAt(position).ExplainProtection(position);
+    public string? ExplainProtection(Vector3I position) => _country.Blocks.GetBlock(position) == BlockRegistry.GetByKey(OldChests.BlockKey).Id
+        ? "Open it instead: breaking it would ruin what's inside"
+        : FindAt(position).ExplainProtection(position);
 
     public void OnBlockChanged(Vector3I position)
     {

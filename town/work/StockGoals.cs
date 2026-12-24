@@ -22,7 +22,7 @@ public class StockGoals
     private readonly Dictionary<string, int> _chosen = [];
 
     /// <summary>Nobody makes what the player can't make yet.</summary>
-    public Func<Recipe, bool> IsRecipeUnlocked { get; set; } = _ => true;
+    public Func<Recipe, bool> IsRecipeUnlocked { get; set; } = recipe => recipe.Improves == null;
     /// <summary>The tasks whose goal the player chooses.</summary>
     public IReadOnlyList<WorkTask> Tasks => _allTasks.Where(task => !task.IsOnlyForSites && task.IsUnlocked(IsRecipeUnlocked)).ToList();
     /// <summary>What the player can choose for a villager: the special jobs, then the trades in the order of their tasks.</summary>

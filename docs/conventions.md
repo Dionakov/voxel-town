@@ -75,6 +75,7 @@ res://
   town/                what people build and own; trading/ (prices, money, people for hire), storage/ (chests), work/ (tasks, stock goals), production/ (what is made and used in a day), shipping/ (goods between towns)
   machines/            what makes work faster around it, such as a water wheel; data/
   progression/         stages, their goals and what they unlock; data/
+  exploring/           what the player finds away from town: old chests; data/ (what they can hold)
   villagers/           villagers: walking, strolling, their look/, who they are (people/), what they do (work/)
   player/              player, hand; cameras/, targeting/ (aimed-block outline)
   settings/            what the player prefers, the same in every world

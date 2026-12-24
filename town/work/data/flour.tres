@@ -3,11 +3,12 @@
 [ext_resource type="Script" path="res://town/work/CraftTask.cs" id="1_task"]
 [ext_resource type="Script" path="res://crafting/Recipe.cs" id="2_recipe"]
 [ext_resource type="Resource" path="res://crafting/data/flour.tres" id="r_flour"]
+[ext_resource type="Resource" path="res://crafting/data/fine_flour.tres" id="r_fine_flour"]
 
 [resource]
 script = ExtResource("1_task")
 Station = &"millstone"
-Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_flour")])
+Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_fine_flour"), ExtResource("r_flour")])
 Name = "Flour"
 Job = "Miller"
 OutputItemIds = Array[StringName]([&"flour"])

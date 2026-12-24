@@ -55,7 +55,7 @@ public class SampleTown
         blocks.BlockChanged += Towns.OnBlockChanged;
         Town.Start(null);
         Towns.Purse.Earn(2350);
-        Progression = new Progression(Progression.LoadStages(), Towns.CountFor);
+        Progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, Towns.CountFor);
         Inventory = new Inventory(Items);
 
         Build(blocks);

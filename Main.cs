@@ -136,7 +136,7 @@ public partial class Main : Node3D
         WorldEdits edits = state?.Edits ?? WorldEdits.None;
         _towns = CreateTowns(edits, items);
         World.BlockChanged += _towns.OnBlockChanged;
-        _progression = new Progression(Progression.LoadStages(), _towns.CountFor);
+        _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _towns.CountFor);
         _towns.ForEach(town => town.Goals.IsRecipeUnlocked = _progression.IsUnlocked);
         _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _towns, _progression, _designs) { IsEnabled = !hasSave || state != null };
 
@@ -167,7 +167,8 @@ public partial class Main : Node3D
         AddChild(new WaterWheels(_towns.Fixtures, new Machines(Machines.LoadTypes(), _towns.Fixtures, World), World));
         AddChild(new RailsView(_towns.Fixtures, _towns.Rails));
         AddChild(new MinecartsView(_towns));
-        UseScreens screens = new(GetNode<Screens>("Screens"), _towns, new Founder(_towns, WalkGrid.Over(World)), Player.Inventory, () => Player.Position, items, _progression);
+        OldChests oldChests = new(World, OldChests.LoadLoot(), items, Player.Inventory, _towns.Purse, _progression, new SeededRandom(GD.Randi()));
+        UseScreens screens = new(GetNode<Screens>("Screens"), _towns, new Founder(_towns, WalkGrid.Over(World)), oldChests, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _towns);
         Messages messages = AddHud(blockInteractor);

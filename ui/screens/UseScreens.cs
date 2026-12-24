@@ -20,11 +20,15 @@ public class UseScreens
     private readonly BagScreen _bagScreen;
     private readonly AskScreen _askScreen = new();
     private readonly Founder _founder;
+    private readonly OldChests _oldChests;
+    private readonly ItemCatalog _items;
 
-    public UseScreens(Screens screens, Towns towns, Founder founder, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items, Progression progression)
+    public UseScreens(Screens screens, Towns towns, Founder founder, OldChests oldChests, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items, Progression progression)
     {
         _towns = towns;
         _founder = founder;
+        _oldChests = oldChests;
+        _items = items;
         towns.ForEach(town =>
         {
             TownScreens townScreens = new(screens, town, towns, inventory, getPlayerPosition, () => towns.FindAt(WorldCoords.WorldToBlock(getPlayerPosition())) == town, items);
@@ -54,9 +58,23 @@ public class UseScreens
         {
             AskToFound(position);
         }
+        else if (type.Key == OldChests.BlockKey)
+        {
+            OpenOldChest(position);
+        }
         else
         {
             _bagScreen.Open();
+        }
+    }
+
+    private void OpenOldChest(Vector3I position)
+    {
+        OldChestFind find = _oldChests.Open(position);
+        Said?.Invoke(find.DescribeGoods());
+        if (find.Plans != null)
+        {
+            Said?.Invoke(find.DescribePlans(_items));
         }
     }
 

@@ -12,6 +12,8 @@ public class ProgressionTest
 {
     private static readonly Recipe Planks = GD.Load<Recipe>("res://crafting/data/planks.tres");
 
+    private static readonly Recipe BetterPlanks = TestContent.Keep(new Recipe { Improves = Planks });
+
     private int _villagers;
     private Progression _progression = null!;
 
@@ -49,13 +51,26 @@ public class ProgressionTest
     }
 
     [TestCase]
+    public void ABetterRecipeWaitsForTheUsualOne()
+    {
+        AssertThat(_progression.LearnBetterRecipe()).IsSame(BetterPlanks);
+        AssertThat(_progression.LearnBetterRecipe()).IsNull();
+        AssertThat(_progression.IsUnlocked(BetterPlanks)).IsFalse();
+        _progression.FinishStage();
+        AssertThat(_progression.IsUnlocked(BetterPlanks)).IsTrue();
+        AssertThat(CreateProgression().IsUnlocked(BetterPlanks)).IsFalse();
+    }
+
+    [TestCase]
     public void IsTheSameAfterASave()
     {
+        _progression.LearnBetterRecipe();
         _progression.Report(Progression.Eat);
         Progression loaded = CreateProgression();
         loaded.Restore(ProgressionState.Import(Json.ParseString(Json.Stringify(_progression.GetState().Export())).AsGodotDictionary()));
         AssertThat(loaded.IsMet(0)).IsTrue();
         AssertThat(loaded.IsMet(1)).IsFalse();
+        AssertThat(loaded.LearnBetterRecipe()).IsNull();
     }
 
     [TestCase]
@@ -82,5 +97,6 @@ public class ProgressionTest
             TestContent.Keep(new Stage { Name = "First", Goals = [new Goal { Target = Progression.Eat }, new Goal { Kind = GoalKind.Villagers, Count = 2 }], UnlockedRecipes = [Planks] }),
             TestContent.Keep(new Stage { Name = "Second", Goals = [new Goal { Kind = GoalKind.Villagers, Count = 3 }] }),
         ],
+        [BetterPlanks],
         _ => _villagers);
 }

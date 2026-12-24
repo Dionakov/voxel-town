@@ -13,7 +13,7 @@ public partial class CraftTask : WorkTask
     /// <summary>The key of the block to work at, even for a recipe that the player makes by hand.</summary>
     [Export]
     public StringName Station { get; set; } = null!;
-    /// <summary>For the same result. The first one with its ingredients in a chest is used.</summary>
+    /// <summary>For the same result, the best one first. The first one that is unlocked and has its ingredients in a chest is used.</summary>
     [Export]
     public Recipe[] Recipes { get; set; } = [];
 
@@ -23,12 +23,13 @@ public partial class CraftTask : WorkTask
     {
         if (work.FindStation(worker, Station) is not Vector3I station)
             return ErrandChoice.None(work.ExplainNoStation(worker, Station));
-        foreach (Recipe recipe in Recipes)
+        List<Recipe> known = Recipes.Where(work.IsUnlocked).ToList();
+        foreach (Recipe recipe in known)
         {
             if (CountBatches(recipe, work.Items, item => work.CountInReach(worker, item)) > 0)
                 return new Errand($"Making {Name.ToLower()}", station, Craft(worker, work, recipe, station));
         }
-        string missing = string.Join(" and ", Recipes[0].Ingredients.Select(ingredient => work.Items.Get(ingredient.ItemId).DisplayName.ToLower()));
+        string missing = string.Join(" and ", (known.FirstOrDefault() ?? Recipes[0]).Ingredients.Select(ingredient => work.Items.Get(ingredient.ItemId).DisplayName.ToLower()));
         return ErrandChoice.None($"No {missing} in the chests");
     }
 

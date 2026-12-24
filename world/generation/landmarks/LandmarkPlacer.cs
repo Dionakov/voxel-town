@@ -109,6 +109,10 @@ public class LandmarkPlacer
         LandmarkPlan plan = new(site.Landmark, site.Origin);
         SeededRandom rng = new((uint)GD.Hash(site.Origin));
         site.Landmark.Draw(plan, rng, _shape);
+        if (site.Landmark.IsBuiltByPeople && OldChestSpot.Find(plan, _shape, rng) is Vector3I chest)
+        {
+            plan.PutAt(chest, BlockRegistry.GetByKey(OldChests.BlockKey).Id);
+        }
         return plan;
     }
 

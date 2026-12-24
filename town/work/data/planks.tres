@@ -4,11 +4,12 @@
 [ext_resource type="Script" path="res://crafting/Recipe.cs" id="2_recipe"]
 [ext_resource type="Resource" path="res://crafting/data/planks.tres" id="r_planks"]
 [ext_resource type="Resource" path="res://crafting/data/birch_planks.tres" id="r_birch_planks"]
+[ext_resource type="Resource" path="res://crafting/data/split_planks.tres" id="r_split_planks"]
 
 [resource]
 script = ExtResource("1_task")
 Station = &"carpentry_bench"
-Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_planks"), ExtResource("r_birch_planks")])
+Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_split_planks"), ExtResource("r_planks"), ExtResource("r_birch_planks")])
 Name = "Planks"
 Job = "Carpenter"
 OutputItemIds = Array[StringName]([&"planks"])

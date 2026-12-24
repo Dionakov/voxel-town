@@ -23,6 +23,10 @@ public partial class Recipe : Resource
     [Export]
     public int Order { get; set; }
 
+    /// <summary>The usual recipe, for a better one that the player only learns from old plans. Else null.</summary>
+    [Export]
+    public Recipe? Improves { get; set; }
+
     /// <summary>The file name without extension.</summary>
     public string Id => ResourcePath.GetFile().GetBaseName();
 }

@@ -8,7 +8,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class ItemFactsTest
 {
-    private readonly Progression _progression = new(Progression.LoadStages(), _ => 0);
+    private readonly Progression _progression = new(Progression.LoadStages(), [], _ => 0);
 
     [TestCase]
     public void SaysWhatFoodGivesBack() => AssertThat(Describe("apple")).Contains("Food: gives back 15");
