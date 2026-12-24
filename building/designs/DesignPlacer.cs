@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Holds a see-through copy of a design where the player aims, who turns it, moves it and puts it down as a construction site.</summary>
+/// <summary>Holds see-through copies of a design where the player aims, who turns them, moves them and puts them down as construction sites.</summary>
 public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor interactor, Towns towns) : Node3D
 {
     private static readonly Color Good = new(0.45f, 0.8f, 1.0f, 0.75f);
@@ -11,27 +13,30 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
 
     /// <summary>What the player can do now, or what is wrong. Null when nothing is being placed.</summary>
     public event Action<string?>? HintChanged;
-    public event Action<ConstructionSite>? Placed;
+    public event Action<IReadOnlyList<ConstructionSite>>? Placed;
 
-    private readonly MeshInstance3D _ghost = new() { Visible = false };
+    /// <summary>One per copy. The ones left over are hidden.</summary>
+    private readonly List<MeshInstance3D> _ghosts = [];
     /// <summary>Null when the player looks at the place.</summary>
     private Aim? _otherAim;
     private BuildingDesign? _design;
     private int _raise;
-    private ConstructionSite? _aimed;
-    private string? _problem;
+    private Vector3I? _ground;
+    /// <summary>Where the player pressed the button, to fill the area from there. Null before.</summary>
+    private Vector3I? _firstGround;
+    /// <summary>Where something can be built, among what the player sees.</summary>
+    private IReadOnlyList<ConstructionSite> _possible = [];
 
     private Aim Aim => _otherAim ?? playerAim;
 
     private static string CancelHint => $"{KeyNames.Get("break_block")}: cancel";
-
-    public override void _Ready() => AddChild(_ghost);
 
     /// <param name="aim">Null to look at the place from where the player stands.</param>
     public void Start(BuildingDesign design, Aim? aim = null)
     {
         _otherAim = aim;
         _raise = 0;
+        _firstGround = null;
         interactor.IsPaused = true;
         Hold(design);
     }
@@ -39,8 +44,8 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
     public void Stop()
     {
         _design = null;
-        _aimed = null;
-        _ghost.Hide();
+        _firstGround = null;
+        Show([]);
         interactor.IsPaused = false;
         HintChanged?.Invoke(null);
     }
@@ -55,14 +60,32 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
             return;
         }
         HandleMoveKeys(_design);
-        PointAt(_design);
-        if (Input.IsActionJustPressed(InputActions.PlaceBlock) && _aimed != null && _problem == null)
+        PointAt(_design, Aim.FindGround(world));
+        if (Input.IsActionJustPressed(InputActions.PlaceBlock))
         {
-            ConstructionSite site = _aimed;
-            Stop();
-            towns.FindAt(site.Origin).Sites.Add(site);
-            Placed?.Invoke(site);
+            _firstGround = _ground;
         }
+        else if (_firstGround != null && !Input.IsActionPressed(InputActions.PlaceBlock))
+        {
+            PlaceAll();
+        }
+    }
+
+    private void PlaceAll()
+    {
+        IReadOnlyList<ConstructionSite> placed = _possible;
+        _firstGround = null;
+        if (placed.Count == 0)
+        {
+            Refresh(_design!);
+            return;
+        }
+        Stop();
+        foreach (ConstructionSite site in placed)
+        {
+            towns.FindAt(site.Origin).Sites.Add(site);
+        }
+        Placed?.Invoke(placed);
     }
 
     private void HandleMoveKeys(BuildingDesign design)
@@ -73,40 +96,83 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
         }
         if (Input.IsActionJustPressed("raise_design"))
         {
-            _raise += 1;
+            Raise(design, 1);
         }
         if (Input.IsActionJustPressed("lower_design"))
         {
-            _raise -= 1;
+            Raise(design, -1);
         }
+    }
+
+    private void Raise(BuildingDesign design, int height)
+    {
+        _raise += height;
+        Refresh(design);
     }
 
     private void Hold(BuildingDesign design)
     {
         _design = design;
-        _aimed = null;
-        _ghost.Mesh = GhostMesher.MeshBlocks(design.Blocks);
+        Mesh? mesh = GhostMesher.MeshBlocks(design.Blocks);
+        foreach (MeshInstance3D ghost in _ghosts)
+        {
+            ghost.Mesh = mesh;
+        }
+        while (_ghosts.Count < DesignRows.MaxCopies)
+        {
+            MeshInstance3D ghost = new() { Mesh = mesh, Visible = false };
+            _ghosts.Add(ghost);
+            AddChild(ghost);
+        }
+        Refresh(design);
     }
 
-    private void PointAt(BuildingDesign design)
+    private void PointAt(BuildingDesign design, Vector3I? ground)
     {
-        ConstructionSite? aimed = Aim.FindGround(world) is Vector3I ground ? new ConstructionSite(FindOrigin(design, ground), design) : null;
-        if (aimed == _aimed)
+        if (ground == _ground)
             return;
-        _aimed = aimed;
-        _ghost.Visible = aimed != null;
-        if (aimed == null)
+        _ground = ground;
+        Refresh(design);
+    }
+
+    private void Refresh(BuildingDesign design)
+    {
+        if (_ground is not Vector3I ground)
         {
+            Show([]);
             HintChanged?.Invoke($"Aim at the ground  -  {CancelHint}");
             return;
         }
-        _ghost.Position = aimed.Origin;
-        _problem = towns.FindAt(aimed.Origin).Sites.ExplainProblem(aimed);
-        _ghost.SetInstanceShaderParameter("tint", _problem == null ? Good : Bad);
-        HintChanged?.Invoke($"{_problem ?? $"{KeyNames.Get("place_block")}: build here"}  -  {KeyNames.Get("turn_design")}: turn  -  {KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: height  -  {CancelHint}");
+        List<(ConstructionSite Site, string? Problem)> copies = DesignRows.ListGrounds(world, _firstGround ?? ground, ground, design.Size)
+            .Select(place => new ConstructionSite(FindOrigin(design, place), design))
+            .Select(site => (site, towns.FindAt(site.Origin).Sites.ExplainProblem(site)))
+            .ToList();
+        Show(copies);
+        HintChanged?.Invoke($"{Describe(copies)}  -  {KeyNames.Get("turn_design")}: turn  -  {KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: height  -  {CancelHint}");
     }
 
-    /// <summary>The middle of the building goes on the aimed block.</summary>
+    private string Describe(List<(ConstructionSite Site, string? Problem)> copies)
+    {
+        if (_firstGround != null && copies.Count > 1)
+            return $"Let go to build {_possible.Count} of {copies.Count}";
+        return copies.Select(copy => copy.Problem).FirstOrDefault() ?? $"{KeyNames.Get("place_block")}: build here, drag for several";
+    }
+
+    private void Show(IReadOnlyList<(ConstructionSite Site, string? Problem)> copies)
+    {
+        _possible = copies.Where(copy => copy.Problem == null).Select(copy => copy.Site).ToList();
+        for (int index = 0; index < _ghosts.Count; index++)
+        {
+            _ghosts[index].Visible = index < copies.Count;
+            if (index < copies.Count)
+            {
+                _ghosts[index].Position = copies[index].Site.Origin;
+                _ghosts[index].SetInstanceShaderParameter("tint", copies[index].Problem == null ? Good : Bad);
+            }
+        }
+    }
+
+    /// <summary>The middle of the building goes on that block.</summary>
     private Vector3I FindOrigin(BuildingDesign design, Vector3I ground) =>
         ground + new Vector3I(-(design.Size.X / 2), 1 - design.Depth + _raise, -(design.Size.Z / 2));
 }
