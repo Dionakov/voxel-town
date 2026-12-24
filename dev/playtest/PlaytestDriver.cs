@@ -16,11 +16,11 @@ public partial class PlaytestDriver : SceneTree
     public const int LoadingTimeoutUsec = 30_000_000;
     public const double PressMs = 50.0;
     public const double SamplePeriodMs = 1000.0;
-    /// <summary>Leaves time for the last messages to reach the profiler listener.</summary>
+    /// <summary>The time before quitting, so that the last messages reach the profiler listener.</summary>
     public const double QuitDelaySeconds = 0.3;
     public const double SlowFrameMs = 1000.0 / 60.0;
 
-    /// <summary>One moment of the plan: what to do, and when.</summary>
+    /// <summary>One step of the plan: what to do and when.</summary>
     public class TimedStep
     {
         public double AtMs { get; set; }
@@ -69,7 +69,7 @@ public partial class PlaytestDriver : SceneTree
         if (!ReadSteps())
             return;
         _scene = packedScene.Instantiate();
-        // Before the scene enters the tree: _Ready() reads its exports.
+        // Set the properties before the scene enters the tree, because its _Ready() reads them.
         Godot.Collections.Dictionary properties = _plan.GetValueOrDefault("properties", new Godot.Collections.Dictionary());
         foreach (string propertyName in properties.Keys)
         {
@@ -111,7 +111,7 @@ public partial class PlaytestDriver : SceneTree
         return false;
     }
 
-    /// <summary>The plan's clock starts when the first area of the world is ready, if the scene has a world.</summary>
+    /// <summary>Whether the world is still loading. The clock of the plan only starts after that.</summary>
     private bool IsLoading() => _scene.Get("World").Obj is World { IsLoading: true };
 
     private bool ReadSteps()

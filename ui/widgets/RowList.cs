@@ -6,10 +6,10 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// A list whose rows stay when it's refreshed: an open menu, a tooltip or a click isn't lost.
+/// A list that keeps its rows when it is refreshed, so that an open menu, a tooltip or a click isn't lost.
 /// </summary>
-/// <param name="box">Holds the rows, and nothing else.</param>
-/// <param name="refresh">Puts the latest values in a row.</param>
+/// <param name="box">The container of the rows. It must not contain anything else.</param>
+/// <param name="refresh">Shows the latest values in a row.</param>
 public class RowList<TItem, TRow>(BoxContainer box, Func<TItem, TRow> create, Action<TRow> refresh)
     where TItem : notnull
     where TRow : Control

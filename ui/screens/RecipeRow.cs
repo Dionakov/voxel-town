@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One recipe: what it makes, what it takes, and buttons to make one or several.</summary>
+/// <summary>Shows one recipe: what it makes, what it needs, and buttons to make one or several.</summary>
 public partial class RecipeRow : HBoxContainer
 {
     private const int IconSize = 40;
@@ -44,7 +44,7 @@ public partial class RecipeRow : HBoxContainer
 
     public void Refresh()
     {
-        // Block icons are drawn a moment after the game starts.
+        // The icons of blocks are only ready a moment after the game starts, so set the icon at each refresh.
         _icon.Texture = _items.Get(Recipe.OutputItemId).Icon;
         foreach ((Ingredient ingredient, TextureRect icon, Label label) in _ingredients)
         {

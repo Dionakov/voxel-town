@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Points up for what is ahead of the player.</summary>
+/// <summary>An arrow that shows a direction. It points up when the place is in front of the player.</summary>
 public partial class DirectionArrow : Control
 {
     private const float Radius = 9.0f;
@@ -10,7 +10,7 @@ public partial class DirectionArrow : Control
 
     private float _angle;
 
-    /// <summary>To the right, in radians.</summary>
+    /// <summary>The angle to the right of the player's view, in radians.</summary>
     public float Angle
     {
         get => _angle;

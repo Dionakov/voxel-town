@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The Trade Spot: what's in the bag to sell, and the people for hire.</summary>
+/// <summary>The screen of the Trade Spot. It shows what the player can sell and the people for hire.</summary>
 public partial class TradeScreen : PanelScreen
 {
     private const float PeopleWidth = 380.0f;

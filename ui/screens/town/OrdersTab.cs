@@ -4,7 +4,9 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What this town has of each item, what the others can spare, and how much they should send.</summary>
+/// <summary>
+/// Shows how much of each item this town has, how much the other towns can spare, and how much they should send.
+/// </summary>
 public partial class OrdersTab : VBoxContainer
 {
     private readonly Town _town;
@@ -33,7 +35,7 @@ public partial class OrdersTab : VBoxContainer
         _rows.Show(canOrder ? ListGoods() : []);
     }
 
-    /// <summary>Null when goods can come.</summary>
+    /// <summary>Explains why no goods can come from other towns. Null if they can.</summary>
     private string? ExplainProblem()
     {
         if (_towns.All.Count == 1)

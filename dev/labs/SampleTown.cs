@@ -4,13 +4,16 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A small working town on flat ground, without a world: to look at the screens with something in them.</summary>
+/// <summary>
+/// A small working town on flat ground, without a world. It is used to look at the
+/// screens with realistic content.
+/// </summary>
 public class SampleTown
 {
     public static readonly Vector3I TradeCounter = new(-10, 1, 0);
     public static readonly Vector3I Chest = new(0, 1, 0);
     public static readonly Vector3I Millstone = new(-10, 1, 10);
-    /// <summary>Of a home that misses its door.</summary>
+    /// <summary>The bed of a home that has no door.</summary>
     public static readonly Vector3I UnfinishedBed = new(-10, 1, 20);
 
     private const int HomeCount = 9;
@@ -40,7 +43,7 @@ public class SampleTown
     public Town Town => Towns.First;
     public Progression Progression { get; }
 
-    /// <param name="villagerCount">The ones who find no bed have no home.</param>
+    /// <param name="villagerCount">How many villagers live there. If there aren't enough beds, some of them have no home.</param>
     public SampleTown(int villagerCount)
     {
         BlockSketch blocks = Blocks;
@@ -90,7 +93,7 @@ public class SampleTown
         blocks.Set(UnfinishedBed + new Vector3I(1, 1, -1), "planks");
     }
 
-    /// <summary>A home around another special block than a bed.</summary>
+    /// <summary>Builds a workshop, which is a home with another special block in place of the bed.</summary>
     private static void BuildWorkshop(BlockSketch blocks, Vector3I position, string specialBlock)
     {
         blocks.BuildHome(position);

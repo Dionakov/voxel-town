@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>An item, how many there are, and buttons to move some or all of them.</summary>
+/// <summary>Shows an item, how many there are, and buttons to move some or all of them.</summary>
 public partial class StackRow : HBoxContainer
 {
     private const int Some = 10;
@@ -15,7 +15,7 @@ public partial class StackRow : HBoxContainer
     private readonly Label _name = Widgets.Text();
     private readonly Button _moveSome;
 
-    /// <param name="verb">On the buttons, such as "Take".</param>
+    /// <param name="verb">The text of the buttons, such as "Take".</param>
     public StackRow(ItemDefinition item, string verb, Func<ItemDefinition, int> count, Action<int> move)
     {
         _item = item;
@@ -27,7 +27,7 @@ public partial class StackRow : HBoxContainer
     public void Refresh()
     {
         int count = _count(_item);
-        // Block icons are drawn a moment after the game starts.
+        // The icons of blocks are only ready a moment after the game starts, so set the icon at each refresh.
         _icon.Texture = _item.Icon;
         _name.Text = $"{_item.DisplayName} ×{count}";
         _moveSome.Visible = count > Some;

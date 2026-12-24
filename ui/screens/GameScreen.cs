@@ -3,7 +3,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A screen over the game, child of Screens. While it's open the mouse is free, and the player can't act.</summary>
+/// <summary>
+/// A screen that covers the game. It must be a child of Screens. While it is open, the mouse is
+/// free and the player can't act.
+/// </summary>
 [Tool]
 [GlobalClass]
 public partial class GameScreen : Control
@@ -12,10 +15,13 @@ public partial class GameScreen : Control
 
     private GameScreen? _previous;
 
-    /// <summary>The key that opens it. Empty for a screen that a block opens.</summary>
+    /// <summary>
+    /// The action of the key that opens the screen. Empty for a screen without a key, such
+    /// as one that opens from a block.
+    /// </summary>
     protected virtual string ToggleAction => "";
 
-    /// <summary>False when that key is for another screen now.</summary>
+    /// <summary>Whether the key can open this screen now. False while the key is used for something else.</summary>
     protected virtual bool CanToggle => true;
 
     protected virtual void OnOpened() { }
@@ -26,7 +32,7 @@ public partial class GameScreen : Control
     {
         if (Engine.IsEditorHint())
             return;
-        // Every key that opens a screen also closes the one in front.
+        // Any key that opens a screen also closes the one that is open.
         bool isCloseKey = CloseActions.Any(action => @event.IsActionPressed(action));
         if (Visible && isCloseKey)
         {
@@ -47,7 +53,9 @@ public partial class GameScreen : Control
         OnOpened();
     }
 
-    /// <summary>Closing it goes back to the previous screen, which only hides.</summary>
+    /// <summary>
+    /// Opens this screen on top of another one, which is hidden. Closing this screen shows the previous one again.
+    /// </summary>
     public void OpenOver(GameScreen previous)
     {
         previous.Hide();

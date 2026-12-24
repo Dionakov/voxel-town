@@ -12,7 +12,7 @@ public partial class UiLab : Node
 {
     [Export]
     public int VillagerCount { get; set; } = 12;
-    /// <summary>To see the recipes of later stages.</summary>
+    /// <summary>How many stages are already finished. A higher number shows the recipes of later stages.</summary>
     [Export]
     public int FinishedStages { get; set; } = 1;
 

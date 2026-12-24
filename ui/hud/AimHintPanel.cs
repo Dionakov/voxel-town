@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows the AimHint under the crosshair.</summary>
+/// <summary>Shows the AimHint of the aimed block under the crosshair.</summary>
 public partial class AimHintPanel : VBoxContainer
 {
     private const float DistanceToCrosshair = 28.0f;

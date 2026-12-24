@@ -9,7 +9,7 @@ public partial class HungerBar : ProgressBar
 
     [Export]
     public Player Player { get; set; } = null!;
-    /// <summary>Its icon stands beside the bar.</summary>
+    /// <summary>The item whose icon is shown beside the bar.</summary>
     [Export]
     public ItemDefinition Food { get; set; } = null!;
 

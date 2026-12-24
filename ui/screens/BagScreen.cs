@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The bag on the left, the recipes on the right, and what the item under the mouse is good for.</summary>
+/// <summary>Shows the bag on the left, the recipes on the right, and what the item under the mouse is used for.</summary>
 public partial class BagScreen : PanelScreen
 {
     private const int Columns = Inventory.HotbarSize;
@@ -78,7 +78,7 @@ public partial class BagScreen : PanelScreen
         _held.GlobalPosition = GetGlobalMousePosition() - _held.Size / 2.0f;
     }
 
-    /// <summary>The keys of the hotbar put the item under the mouse there.</summary>
+    /// <summary>Pressing a number key moves the item under the mouse to that slot of the hotbar.</summary>
     public override void _Input(InputEvent @event)
     {
         base._Input(@event);

@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The goals of the current stage, with a tick or how far they are.</summary>
+/// <summary>Creates a line for each goal of the current stage, with a tick or the progress so far.</summary>
 public static class GoalLines
 {
     public static IEnumerable<Control> Create(Progression progression) =>

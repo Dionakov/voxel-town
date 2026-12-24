@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One line of a PriorityList.</summary>
+/// <summary>Shows one duty in a PriorityList.</summary>
 public partial class PriorityRow : HBoxContainer
 {
     private const int IconSize = 24;
@@ -22,7 +22,7 @@ public partial class PriorityRow : HBoxContainer
     private readonly Button _down;
     private int _index;
 
-    /// <param name="move">To another place in the list, from 0.</param>
+    /// <param name="move">Moves the duty with that id to a position in the list, counted from 0.</param>
     public PriorityRow(string dutyId, Action<string, int> move)
     {
         _rank.CustomMinimumSize = new Vector2(RankWidth, 0.0f);
@@ -52,7 +52,7 @@ public partial class PriorityRow : HBoxContainer
         _note.Visible = _note.Text != "";
     }
 
-    /// <summary>Who is at it, or why nobody is.</summary>
+    /// <summary>Describes who works on the duty, or why nobody does.</summary>
     private static (string Text, Color Color) Describe(Duty duty, IReadOnlyList<Villager> workers)
     {
         List<string> names = workers.Where(villager => villager.Worker.DutyId == duty.Id).Select(villager => villager.Person.Name).ToList();

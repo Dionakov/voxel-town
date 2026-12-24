@@ -5,10 +5,13 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Leads from a finished building to a saved design, and from a design to a construction site.</summary>
+/// <summary>
+/// Connects the screens and tools for designs: saving a building as a design, placing it, moving
+/// a building and taking it down.
+/// </summary>
 public class DesignScreens
 {
-    /// <summary>To a building to copy, in blocks.</summary>
+    /// <summary>How far away the player can aim at a building to copy it, in blocks.</summary>
     private const double AimDistance = 40.0;
 
     private readonly DesignPlacer _placer;
@@ -16,7 +19,7 @@ public class DesignScreens
     private readonly Action<string> _say;
     private readonly Towns _towns;
 
-    /// <param name="world">Holds what is drawn among the blocks.</param>
+    /// <param name="world">The node that gets everything drawn between the blocks, such as the see-through copies.</param>
     public DesignScreens(Screens screens, Node hud, Node3D world, IBlockSpace blocks, DesignPlacer placer, BuildingPicker picker, Towns towns, DesignBook designs, Player player, ItemCatalog items, Action<string> say)
     {
         _placer = placer;
@@ -47,7 +50,7 @@ public class DesignScreens
             town.Sites.Finished += site => SayFinished(town, site);
         });
 
-        // A road is made of many sites. Rails too.
+        // A road or a railway is made of many sites, so only announce the last one.
         void SayFinished(Town town, ConstructionSite site)
         {
             if (!site.IsRoad || !town.Sites.All.Any(other => other.Design.SpecialBlock == site.Design.SpecialBlock))
@@ -56,7 +59,7 @@ public class DesignScreens
             }
         }
 
-        // Where the player stands, or the one they look at.
+        // The building where the player stands, or otherwise the one they look at.
         Building? FindBuilding()
         {
             Vector3I feet = WorldCoords.WorldToBlock(player.Position);
@@ -70,7 +73,10 @@ public class DesignScreens
             VoxelRaycast.Raycast(player.Camera.GlobalPosition, -player.Camera.GlobalBasis.Z, AimDistance, cell => BlockRegistry.GetType(blocks.GetBlock(cell)).IsSolid);
     }
 
-    /// <summary>The player chooses where a copy goes. The building itself stays until the copy is ready.</summary>
+    /// <summary>
+    /// Lets the player choose the new place for a building. Builders only take the original
+    /// down once the copy is finished.
+    /// </summary>
     public void Move(Building building) => Pick(building, "they will move", "choose the new place", selection =>
         _placer.Start(selection.MakeDesign(building.Type.Name), takesDown: PlanDemolition(building, selection)));
 

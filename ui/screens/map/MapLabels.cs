@@ -5,7 +5,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Writes on the map: the buildings and what stops them, the chests, the construction sites, the people, the flags and the player.</summary>
+/// <summary>
+/// Writes the names and problems of the buildings on the map. Also shows the chests, construction sites,
+/// villagers, flags and the player.
+/// </summary>
 public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPlayerPosition) : Control
 {
     private const int FontSize = 16;
@@ -13,10 +16,13 @@ public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPl
     private const float LineHeight = 1.4f * FontSize;
     private const float PersonRadius = 4.0f;
     private const float PlayerRadius = 7.0f;
-    /// <summary>In blocks from the top to the bottom of the window. The names of the people only fit on a closer view.</summary>
+    /// <summary>
+    /// The names of the villagers only appear when the view is smaller than this. In blocks, from the
+    /// top to the bottom of the window.
+    /// </summary>
     private const float NamesView = 45.0f;
     private const float ChestSize = 9.0f;
-    /// <summary>Full to this part: soon there is no room.</summary>
+    /// <summary>A chest that is at least this full is shown as a warning.</summary>
     private const double NearlyFull = 0.9;
 
     private readonly List<Rect2> _written = [];
@@ -37,7 +43,7 @@ public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPl
         }
     }
 
-    /// <summary>The names that matter most come first: a name that would cover another one is left out.</summary>
+    /// <summary>Writes the most important names first, because a name that would cover another one is left out.</summary>
     public override void _Draw()
     {
         _written.Clear();
@@ -119,7 +125,7 @@ public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPl
 
     private void Write(Vector3I position, string text, Color color) => WriteAt(Project(position + Vector3.One / 2.0f), text, color);
 
-    /// <summary>The middle of the text goes there.</summary>
+    /// <summary>Writes a text centered on that point.</summary>
     private void WriteAt(Vector2 place, string text, Color color)
     {
         Vector2 size = _font.GetStringSize(text, fontSize: FontSize);

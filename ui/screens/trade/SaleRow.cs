@@ -4,13 +4,13 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One kind of goods in the bag, its price now, and buttons to sell some or all.</summary>
+/// <summary>Shows one kind of goods from the bag, its current price, and buttons to sell some or all of it.</summary>
 public partial class SaleRow : HBoxContainer
 {
     private const int IconSize = 36;
     private const double LowRatio = 0.7;
     private const float ButtonWidth = 104.0f;
-    /// <summary>The last button sells all of them.</summary>
+    /// <summary>The amounts on the first buttons. One more button sells everything.</summary>
     private static readonly int[] Amounts = [1, 10];
 
     private readonly ItemDefinition _item;
@@ -40,7 +40,7 @@ public partial class SaleRow : HBoxContainer
     {
         int count = _inventory.CountOf(_item);
         double ratio = _prices.GetRatio(_item);
-        // Block icons are drawn a moment after the game starts.
+        // The icons of blocks are only ready a moment after the game starts, so set the icon at each refresh.
         _icon.Texture = _item.Icon;
         _name.Text = $"{_item.DisplayName} ×{count}";
         _price.Text = ratio < 1.0 ? $"{_item.Price * ratio:0.#} each, {ratio * 100.0:0}% of the full price" : $"{_item.Price:0.#} each";

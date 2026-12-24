@@ -4,7 +4,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Asks the player yes or no. A question waits until no other screen is open. Closing it answers nothing.</summary>
+/// <summary>
+/// Asks the player a yes or no question. The question only appears once no other screen is open. Closing
+/// the screen counts as no answer.
+/// </summary>
 public partial class AskScreen : PanelScreen
 {
     private const float MinimumWidth = 460.0f;
@@ -17,8 +20,8 @@ public partial class AskScreen : PanelScreen
 
     public AskScreen() : base(new Vector2(MinimumWidth, 0.0f), hasCloseButton: false) => Content.Row(_text, _buttons);
 
-    /// <param name="yes">On the button, such as "Let them in".</param>
-    /// <param name="no">For a no that differs from not answering now. Without it there is no such button.</param>
+    /// <param name="yes">The text of the button that accepts, such as "Let them in".</param>
+    /// <param name="no">The text of a button that refuses, if refusing isn't the same as answering later. Empty for no such button.</param>
     public void Ask(string title, string text, string yes, Action onYes, string no = "", Action? onNo = null) =>
         _waiting.Enqueue(new Question(title, text, yes, onYes, no, onNo));
 

@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A DebugRoom that looks like a workshop of the town: timber walls on stone, windows and a tiled roof.</summary>
+/// <summary>Builds a DebugRoom that looks like a workshop: timber walls on stone, windows and a tiled roof.</summary>
 public static class DebugWorkshop
 {
     private const int Last = DebugRoom.Side - 1;
@@ -33,7 +33,9 @@ public static class DebugWorkshop
         new BlockBox(new Vector3I(0, 1, 0), new Vector3I(Last, Last - 1, Last)).Cells
             .Where(cell => cell.X is 0 or Last || cell.Z is 0 or Last);
 
-    /// <summary>On top of the flat ceiling, from one block outside the walls up to the ridge.</summary>
+    /// <summary>
+    /// Builds a roof on top of the flat ceiling. It starts one block outside the walls and goes up to the ridge.
+    /// </summary>
     private static void BuildRoof(Action<Vector3I, string> set)
     {
         for (int row = 0; row <= Middle + 1; row++)

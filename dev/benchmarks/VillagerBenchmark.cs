@@ -67,7 +67,10 @@ public partial class VillagerBenchmark : SceneTree
         }
     }
 
-    /// <summary>The standing place nearest to the terrain's surface, which trees and landmarks may cover or dig out.</summary>
+    /// <summary>
+    /// The place to stand that is nearest to the surface of the terrain. Trees and landmarks can
+    /// cover the surface or dig into it.
+    /// </summary>
     private Vector3I FindGround(int x, int z)
     {
         int surface = _generator.GetSurfaceHeight(x, z) + 1;

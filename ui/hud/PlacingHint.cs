@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What the player can do while placing a design, or why it can't go there.</summary>
+/// <summary>Shows what the player can do while placing a design, or why it can't go there.</summary>
 public partial class PlacingHint : Label
 {
     public PlacingHint()
@@ -17,6 +17,6 @@ public partial class PlacingHint : Label
         OffsetBottom = -220.0f;
     }
 
-    /// <summary>Null hides it.</summary>
+    /// <summary>Shows the hint. Null hides it.</summary>
     public void Say(string? hint) => Text = hint ?? "";
 }

@@ -4,13 +4,13 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>Tells the player what the town did without them.</summary>
+/// <summary>Describes how the stock of a town changed while the player was away.</summary>
 public static class AwayReport
 {
     private const int MaxItems = 4;
 
-    /// <summary>"40 more Bread, 12 fewer Wheat". The largest changes only.</summary>
-    /// <param name="changes">Of the stock, without zeros.</param>
+    /// <summary>A text such as "40 more Bread, 12 fewer Wheat". It only mentions the largest changes.</summary>
+    /// <param name="changes">How much the stock of each item changed. Items without a change must be left out.</param>
     public static string Describe(IReadOnlyDictionary<ItemDefinition, int> changes)
     {
         IEnumerable<string> largest = changes

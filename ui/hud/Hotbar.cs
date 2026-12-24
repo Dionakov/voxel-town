@@ -83,7 +83,7 @@ public partial class Hotbar : Control
         label.Text = text;
         label.Show();
 
-        // Stop any fade that's still running, so quick hotbar scrolling doesn't stack tweens
+        // Stop the previous fade if it is still running, so that scrolling fast doesn't run several at once.
         _nameTween?.Kill();
 
         label.Modulate = label.Modulate with { A = 1.0f };

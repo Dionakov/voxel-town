@@ -8,7 +8,10 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public partial class SeededRandomTest
 {
-    /// <summary>If this fails after an engine update, keep our numbers: changing them changes existing worlds.</summary>
+    /// <summary>
+    /// If this fails after an engine update, keep our numbers, because other numbers
+    /// would change the existing worlds.
+    /// </summary>
     [TestCase]
     public void GivesTheSameNumbersAsGodot()
     {

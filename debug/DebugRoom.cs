@@ -4,18 +4,18 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Builds a closed room of planks at once, with a door and what the building needs inside.</summary>
+/// <summary>Builds a closed room of planks instantly, with a door and the blocks that the building needs inside.</summary>
 public static class DebugRoom
 {
     public const int Side = 5;
 
-    /// <summary>On the floor, filled in this order. They leave the way in free.</summary>
+    /// <summary>The places on the floor for the blocks, filled in this order. The cells behind the door stay free.</summary>
     private static readonly Vector2I[] Spots = [new(1, 1), new(3, 3), new(2, 3), new(1, 3), new(3, 1), new(2, 2)];
     private static readonly Vector2I Door = new(2, 0);
 
-    /// <param name="origin">The lowest corner. The floor is at that height.</param>
-    /// <param name="content">The keys of the blocks inside, 6 at most.</param>
-    /// <param name="isTurned">The door is towards +z instead of -z.</param>
+    /// <param name="origin">The lowest corner of the room. The floor is at this height.</param>
+    /// <param name="content">The keys of the blocks to place inside. There can be 6 at most.</param>
+    /// <param name="isTurned">Whether the door is on the +z side instead of the -z side.</param>
     public static void Build(IBlockSpace blocks, Vector3I origin, IReadOnlyList<string> content, bool isTurned = false)
     {
         BlockBox box = new(origin, origin + (Side - 1) * Vector3I.One);

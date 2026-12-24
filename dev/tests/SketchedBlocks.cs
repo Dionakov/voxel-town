@@ -31,7 +31,7 @@ public class SketchedBlocks
         Grid = new WalkGrid(_solid.Contains, _water.Contains, block => _road.Contains(block) ? RoadSpeedRatio : 1.0);
     }
 
-    /// <summary>Sees the changes made with Set().</summary>
+    /// <summary>The grid for path finding. It follows the changes made with Set().</summary>
     public WalkGrid Grid { get; }
 
     public void Set(Vector3I cell, char symbol)

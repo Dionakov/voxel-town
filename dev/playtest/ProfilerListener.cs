@@ -104,7 +104,7 @@ public partial class ProfilerListener : SceneTree
                 AddFrame(data);
                 break;
             case "debug_enter":
-                // A script error pauses the game, as it does in the editor: let it go on.
+                // A script error pauses the game, as it does in the editor. Tell the game to continue.
                 Send("continue", threadId, []);
                 break;
         }
@@ -121,7 +121,7 @@ public partial class ProfilerListener : SceneTree
         _frameSeconds += (double)data[FrameTimeIndex];
         _processSeconds += (double)data[ProcessTimeIndex];
         _physicsSeconds += (double)data[PhysicsTimeIndex];
-        // Skip the engine servers: a name, a value count, then the values.
+        // Skip the data of the engine servers. Each has a name, a number of values, then the values.
         int index = ServerCountIndex + 1;
         for (int serverIndex = 0; serverIndex < (int)data[ServerCountIndex]; serverIndex++)
         {

@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Short lines above the hotbar, newest at the bottom.</summary>
+/// <summary>Shows short messages above the hotbar, with the newest at the bottom.</summary>
 public partial class Messages : VBoxContainer
 {
     private const int MaxLines = 4;

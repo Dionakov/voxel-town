@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One kind of goods: how much is in the chests, and how much to keep.</summary>
+/// <summary>Shows one kind of goods: how much is in the chests, and how much the town should keep.</summary>
 public partial class GoodRow : HBoxContainer
 {
     private const int IconSize = 28;
@@ -12,7 +12,7 @@ public partial class GoodRow : HBoxContainer
     private const float SellWidth = 76.0f;
 
     public WorkTask Task { get; }
-    /// <summary>Whether there is somebody to sell it.</summary>
+    /// <summary>Whether the town has a merchant who can sell it.</summary>
     public bool CanSell { get; set; }
 
     private readonly StockGoals _goals;
@@ -55,7 +55,7 @@ public partial class GoodRow : HBoxContainer
     public void Refresh()
     {
         int goal = _goals.GetGoal(Task);
-        // Block icons are drawn a moment after the game starts.
+        // The icons of blocks are only ready a moment after the game starts, so set the icon at each refresh.
         _icon.Texture = _outputs[0].Icon;
         _stock.Text = $"{_goals.CountStock(Task)}";
         _stock.AddThemeColorOverride("font_color", goal == 0 || _goals.IsBelowGoal(Task) ? Colors.White : Widgets.Good);

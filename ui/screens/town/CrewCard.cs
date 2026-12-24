@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One crew of the CrewsTab.</summary>
+/// <summary>Shows one crew in the CrewsTab.</summary>
 public partial class CrewCard : PanelContainer
 {
     private const string Nobody = "Nobody";
@@ -21,10 +21,12 @@ public partial class CrewCard : PanelContainer
     private readonly OptionButton _foreman = new() { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(MenuWidth, 0.0f) };
     private readonly PriorityList _priorities;
     private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Bad);
-    /// <summary>In the foreman menu, after "Nobody".</summary>
+    /// <summary>
+    /// The villagers in the foreman menu, in the same order. The menu starts with "Nobody", which isn't in this list.
+    /// </summary>
     private IReadOnlyList<Villager> _candidates = [];
 
-    /// <param name="onStaffChanged">After somebody joined or left: the other cards depend on it.</param>
+    /// <param name="onStaffChanged">Called after someone joined or left the crew, because the other cards must be updated too.</param>
     public CrewCard(CrewType crew, Crews crews, Priorities priorities, Workforce workforce, ItemCatalog items, Action onStaffChanged)
     {
         _crew = crew;
@@ -53,7 +55,7 @@ public partial class CrewCard : PanelContainer
         }
     }
 
-    /// <param name="duties">From Priorities.ListDuties().</param>
+    /// <param name="duties">The result of Priorities.ListDuties().</param>
     public void Refresh(IReadOnlyList<Duty> duties)
     {
         _priorities.Refresh(duties);
@@ -76,7 +78,7 @@ public partial class CrewCard : PanelContainer
         _advice.Text = foreman == null ? "Without a foreman, everybody keeps the job they have, and does the first thing that is for them." : "The foreman needs people to lead.";
     }
 
-    /// <summary>"3 farmers, 1 miller. 1 has nothing to do."</summary>
+    /// <summary>A text such as "3 farmers, 1 miller. 1 has nothing to do."</summary>
     private static string DescribeStaff(IReadOnlyList<Villager> members)
     {
         List<Worker> workers = members.Select(member => member.Worker).Where(worker => worker.Job != Jobs.Foreman).ToList();

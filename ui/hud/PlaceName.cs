@@ -3,11 +3,17 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Names the place the player walks into: a landmark the first time, a biome after a short stay.</summary>
+/// <summary>
+/// Shows the name of the place that the player enters: a landmark the first time, or a
+/// biome after a few seconds in it.
+/// </summary>
 [GlobalClass]
 public partial class PlaceName : Label
 {
-    /// <summary>A border crossed back and forth must not flash two names.</summary>
+    /// <summary>
+    /// How long the player must stay in a biome before its name appears. Otherwise, names would
+    /// flash while walking along a border.
+    /// </summary>
     public const double StaySeconds = 2.0;
     public const double CheckSeconds = 0.5;
     public const double FadeSeconds = 0.6;

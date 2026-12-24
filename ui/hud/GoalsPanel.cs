@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>How the town is doing and what to do next, in the corner of the screen.</summary>
+/// <summary>Shows the state of the town and the next goals, in the corner of the screen.</summary>
 public partial class GoalsPanel : PanelContainer
 {
     private const double RefreshSeconds = 0.5;
@@ -17,7 +17,7 @@ public partial class GoalsPanel : PanelContainer
     private readonly VBoxContainer _lines = new();
     private double _secondsToRefresh;
 
-    /// <param name="findTown">The one the player is in.</param>
+    /// <param name="findTown">Returns the town where the player is.</param>
     public GoalsPanel(Progression progression, Func<Town> findTown, TimeOfDay timeOfDay)
     {
         _progression = progression;

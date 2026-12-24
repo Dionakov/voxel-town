@@ -3,7 +3,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A screen that is one panel in the middle, with a title. Built in code, and refreshed while it's open.</summary>
+/// <summary>
+/// A screen with a single panel in the middle and a title. It is built in code, and its content
+/// is refreshed while it is open.
+/// </summary>
 public abstract partial class PanelScreen : GameScreen
 {
     private const double RefreshSeconds = 0.5;
@@ -12,7 +15,7 @@ public abstract partial class PanelScreen : GameScreen
     private readonly Label _title = Widgets.Text(fontSize: Widgets.TitleFontSize).Expand();
     private double _secondsToRefresh;
 
-    /// <summary>Under the title.</summary>
+    /// <summary>The content of the panel, below the title.</summary>
     protected VBoxContainer Content { get; } = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
 
     protected string Title
@@ -20,13 +23,13 @@ public abstract partial class PanelScreen : GameScreen
         set => _title.Text = value;
     }
 
-    /// <param name="hasCloseButton">Off for a menu with a button of its own for it.</param>
-    /// <param name="widthShare">The panel is in the middle of this part of the window, from the left. Below 1, the world shows beside it.</param>
+    /// <param name="hasCloseButton">False for a menu that has its own button to close it.</param>
+    /// <param name="widthShare">The share of the window used to center the panel, starting from the left. Below 1, the world stays visible beside the panel.</param>
     protected PanelScreen(Vector2 minimumSize, bool hasCloseButton = true, float widthShare = 1.0f)
     {
         Hide();
         SetAnchorsPreset(LayoutPreset.FullRect);
-        // Clicks and wheel turns that nothing else takes stop here: the camera would capture the mouse for the game.
+        // Stop the clicks and wheel turns that no button uses. Otherwise, the camera would receive them and capture the mouse.
         MouseFilter = MouseFilterEnum.Stop;
         MouseForcePassScrollEvents = false;
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
@@ -49,7 +52,7 @@ public abstract partial class PanelScreen : GameScreen
         void FitPanel() => Fit(center, new Vector2(Size.X * widthShare, Size.Y));
     }
 
-    /// <summary>Shrinks a panel that is larger than its room, which a small window or large texts can cause.</summary>
+    /// <summary>Makes the panel smaller if it doesn't fit, for example in a small window or with large texts.</summary>
     private static void Fit(Control center, Vector2 room)
     {
         Vector2 needed = center.GetCombinedMinimumSize();
@@ -58,7 +61,7 @@ public abstract partial class PanelScreen : GameScreen
         center.Size = room / scale;
     }
 
-    /// <summary>Twice a second. Nothing to do for a screen that never changes.</summary>
+    /// <summary>Updates the content. It is called twice per second. A screen that never changes doesn't need it.</summary>
     protected virtual void Refresh() { }
 
     protected override void OnOpened() => _secondsToRefresh = 0.0;
@@ -66,13 +69,13 @@ public abstract partial class PanelScreen : GameScreen
     public override void _Process(double delta)
     {
         _secondsToRefresh -= delta;
-        // A button that is replaced between press and release would lose the click.
+        // Don't refresh while the mouse button is down: if a button is replaced during a click, the click is lost.
         if (!Visible || _secondsToRefresh > 0.0 || Input.IsMouseButtonPressed(MouseButton.Left))
             return;
         _secondsToRefresh = RefreshSeconds;
         Refresh();
     }
 
-    /// <summary>For a change that the player must see at once.</summary>
+    /// <summary>Refreshes in the next frame, for a change that the player must see at once.</summary>
     protected void RefreshSoon() => _secondsToRefresh = 0.0;
 }

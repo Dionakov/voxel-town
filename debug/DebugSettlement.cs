@@ -5,18 +5,21 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Builds a small working town at once: homes, workshops, a farm, a mine with a minecart, stock and people with jobs.</summary>
-/// <param name="center">In the middle of the town, where somebody can stand. Everything else is placed from there.</param>
+/// <summary>
+/// Builds a small working town instantly: homes, workshops, a farm, a mine with a minecart,
+/// goods, and villagers with jobs.
+/// </summary>
+/// <param name="center">The middle of the town, where someone can stand. All the positions below are relative to it.</param>
 public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items, Vector3I center)
 {
-    /// <summary>Two homes stay free, so that a group can join.</summary>
+    /// <summary>Two homes stay free, so that a group of newcomers can move in.</summary>
     public const int VillagerCount = 13;
 
     private const int ClearedHeight = 24;
     private const int FilledDepth = 3;
     private const int LoadedOre = 60;
 
-    /// <summary>From the center, like everything below. The land is made flat.</summary>
+    /// <summary>The land that is made flat, relative to the center like all the positions below.</summary>
     private static readonly BlockBox Land = new(new Vector3I(-30, 0, -18), new Vector3I(30, 0, 21));
     private static readonly BlockBox Space = Land with { Last = Land.Last + ClearedHeight * Vector3I.Up };
     private static readonly BlockBox Pond = new(new Vector3I(-28, -1, -7), new Vector3I(-25, -1, -3));
@@ -30,14 +33,14 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
 
     private static readonly string[] SimpleHome = ["bed", "table", "chair"];
     private static readonly string[] ComfortableHome = [.. SimpleHome, "lamp", "cupboard", "rug"];
-    /// <summary>The mill and the sawmill are near the water wheel.</summary>
+    /// <summary>The mill and the sawmill come first, to be near the water wheel.</summary>
     private static readonly string[][] Workshops = [["millstone"], ["saw"], ["trade_counter"], ["oven"], ["furnace", "anvil"]];
 
     private static readonly string[] Crops = ["ripe_wheat", "growing_wheat", "half_grown_wheat"];
     private static readonly string[] Ores = ["iron_ore", "coal", "limestone"];
     private static readonly string[] GoodsForSale = ["planks", "iron"];
 
-    /// <summary>The tasks that nobody does before the player asks for them.</summary>
+    /// <summary>Goals for the tasks that nobody does unless the player asks for them.</summary>
     private static readonly Dictionary<string, int> Goals = new() { ["iron_ore"] = 40, ["coal"] = 40 };
 
     private static readonly Dictionary<string, int> Stock = new()
@@ -48,7 +51,7 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
         ["iron_axe"] = 2, ["steel_pickaxe"] = 2, ["iron_hammer"] = 3, ["iron_hoe"] = 2, ["hand_cart"] = 4,
     };
 
-    /// <summary>Otherwise a part of the town would be missing.</summary>
+    /// <summary>Whether the land is loaded. Building earlier would leave out a part of the town.</summary>
     public bool IsLandLoaded => Space.Cells.All(cell => blocks.IsLoaded(center + cell));
 
     public void Build()
@@ -76,7 +79,7 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
         Fill(new BlockBox(Land.First + Vector3I.Down, Land.Last + Vector3I.Down), _ => "grass");
     }
 
-    /// <summary>Three streets, with the workshops along the middle one.</summary>
+    /// <summary>Builds the rooms along three streets, with the workshops along the middle one.</summary>
     private void BuildRooms()
     {
         foreach ((int x, int index) in RoomColumns.Select((x, index) => (x, index)))
@@ -100,7 +103,7 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
         Fill(new BlockBox(new Vector3I(0, -1, -11), new Vector3I(1, -1, 18)), _ => "paving");
     }
 
-    /// <summary>A chest full of ore, and a minecart that brings it to a chest in town.</summary>
+    /// <summary>Builds a chest full of ore, and a minecart that brings the ore to a chest in town.</summary>
     private void BuildMine()
     {
         Set(MineChest, Chests.BlockKey);
@@ -137,7 +140,7 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
         }
     }
 
-    /// <summary>A crew for each kind of work, led by a foreman, and a merchant.</summary>
+    /// <summary>Adds the villagers: a crew with a foreman for each kind of work, and a merchant.</summary>
     private void AddVillagers()
     {
         Town town = FindTown();
@@ -158,7 +161,7 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
         }
     }
 
-    /// <summary>They look for a free bed by themselves.</summary>
+    /// <summary>Adds one villager, who finds a free bed by themselves.</summary>
     private Villager AddVillager(Town town, int index)
     {
         Vector3I cell = center + new Vector3I(index % 8 - 4, 0, index / 8 - 1);

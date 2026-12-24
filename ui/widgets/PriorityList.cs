@@ -5,7 +5,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What a group or a villager does first, who is at it, what is in the way, and buttons to change the order.</summary>
+/// <summary>
+/// Shows the duties of a group or a villager in the order they do them, with who works on each, the problems,
+/// and buttons to change the order.
+/// </summary>
 public partial class PriorityList : VBoxContainer
 {
     private readonly Priorities _priorities;
@@ -18,8 +21,8 @@ public partial class PriorityList : VBoxContainer
     private IReadOnlyList<Duty> _shown = [];
     private Subject? _subject;
 
-    /// <param name="List">What they are there for, out of everything in the town.</param>
-    /// <param name="SetOrder">Null for no order.</param>
+    /// <param name="List">Returns the duties of this group or villager, out of all the duties of the town.</param>
+    /// <param name="SetOrder">Changes the order. Null goes back to the automatic order.</param>
     private sealed record Subject(
         Func<IReadOnlyList<Duty>, IReadOnlyList<Duty>> List,
         Func<bool> HasOrder,
@@ -37,7 +40,7 @@ public partial class PriorityList : VBoxContainer
         this.Row(new HBoxContainer().Row(_origin, _forget), _box, _notAsked);
     }
 
-    /// <param name="group">The id of a crew, or a job.</param>
+    /// <param name="group">The id of a crew, or the name of a job.</param>
     public void ShowGroup(string group)
     {
         _subject = new Subject(
@@ -63,14 +66,14 @@ public partial class PriorityList : VBoxContainer
         _forget.TooltipText = "Do the same as the others again";
     }
 
-    /// <param name="duties">From Priorities.ListDuties().</param>
+    /// <param name="duties">The result of Priorities.ListDuties().</param>
     public void Refresh(IReadOnlyList<Duty> duties)
     {
         if (_subject == null)
             return;
         ILookup<bool, Duty> byGoal = _subject.List(duties).ToLookup(duty => duty.Wanted > 0);
         _shown = KeepUnderMouse(byGoal[true]);
-        // Nothing to put in order.
+        // Hide the list if it is empty.
         Visible = _shown.Count > 0;
         _forget.Visible = _subject.HasOrder();
         _origin.Text = _forget.Visible ? _subject.WithOrder : _subject.WithoutOrder;
@@ -85,7 +88,10 @@ public partial class PriorityList : VBoxContainer
         _notAsked.Visible = notAsked != "";
     }
 
-    /// <summary>Without an order the stock moves the rows: not while the player aims at a button.</summary>
+    /// <summary>
+    /// Without an order from the player, the rows move when the stock changes. This keeps them in place while the
+    /// mouse is over the list, so that the player doesn't press the wrong button.
+    /// </summary>
     private IReadOnlyList<Duty> KeepUnderMouse(IEnumerable<Duty> duties)
     {
         List<string> ids = _shown.Select(duty => duty.Id).ToList();

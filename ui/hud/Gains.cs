@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What just went into the bag, beside the hotbar.</summary>
+/// <summary>Shows the items that the player just received, beside the hotbar.</summary>
 public partial class Gains : VBoxContainer
 {
     private const int MaxLines = 6;

@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Every building: the ones to fix, then the workshops, then the homes.</summary>
+/// <summary>Lists every building: first those with a problem, then the workshops, then the homes.</summary>
 public partial class BuildingsTab : VBoxContainer
 {
     private static readonly StringName HomeBlock = "bed";
@@ -14,7 +14,7 @@ public partial class BuildingsTab : VBoxContainer
     private readonly RowList<(Vector3I Position, BuildingType Type), BuildingRow> _rows;
     private readonly Label _empty = Widgets.Paragraph("No building yet. A closed room with a door becomes one when you add a bed, a trade counter, a millstone...", color: Widgets.Muted);
 
-    /// <param name="showDetails">Opens the screen of the building around that block.</param>
+    /// <param name="showDetails">Opens the screen of the building whose special block is at that position.</param>
     public BuildingsTab(BuildingInspector buildings, Workshops workshops, Villagers villagers, Func<Vector3> getPlayerPosition, Action<Vector3I, StringName> showDetails)
     {
         Name = "Buildings";

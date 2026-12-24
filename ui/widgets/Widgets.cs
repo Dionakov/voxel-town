@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Small pieces shared by the screens that are built in code.</summary>
+/// <summary>Small building blocks for the screens, which are built in code.</summary>
 public static class Widgets
 {
     public const int SmallFontSize = 14;
@@ -15,7 +15,7 @@ public static class Widgets
     public static readonly Color Muted = new(0.72f, 0.74f, 0.78f);
     public static readonly Color Good = new(0.55f, 0.85f, 0.5f);
     public static readonly Color Bad = new(0.95f, 0.55f, 0.45f);
-    /// <summary>Worth a look, but nothing is wrong.</summary>
+    /// <summary>The color for something that deserves attention but isn't a problem.</summary>
     public static readonly Color Idle = new(0.95f, 0.82f, 0.5f);
 
     public static Label Text(string text = "", int fontSize = 0, Color? color = null)
@@ -32,7 +32,7 @@ public static class Widgets
         return label;
     }
 
-    /// <summary>A text of several lines, as wide as its column.</summary>
+    /// <summary>A text that can take several lines, as wide as its container.</summary>
     public static Label Paragraph(string text, int fontSize = 0, Color? color = null)
     {
         Label label = Text(text, fontSize, color);
@@ -40,8 +40,8 @@ public static class Widgets
         return label.Expand();
     }
 
-    /// <summary>A box that is filled when it's done, and a text beside it.</summary>
-    /// <param name="progress">On the right, such as "2/3".</param>
+    /// <summary>A line with a checkbox and a text. The box is filled if the line is done.</summary>
+    /// <param name="progress">A text on the right, such as "2/3".</param>
     public static HBoxContainer CheckLine(string text, bool isDone, string progress = "")
     {
         Panel box = new()
@@ -57,15 +57,17 @@ public static class Widgets
             Text(progress, SmallFontSize, Muted));
     }
 
-    /// <summary>"1 villager", "2 villagers".</summary>
+    /// <summary>A number with its noun, such as "1 villager" or "2 villagers".</summary>
     public static string Count(int count, string noun) => count == 1 ? $"1 {noun}" : $"{Format(count)} {noun}s";
 
     public static string FormatToxels(int toxels) => $"{Format(toxels)} Toxels";
 
-    /// <summary>"1,000", whatever the computer's language: the texts are in English.</summary>
+    /// <summary>
+    /// Writes a number such as "1,000". It ignores the language of the computer, because the game is in English.
+    /// </summary>
     public static string Format(int number) => number.ToString("N0", CultureInfo.InvariantCulture);
 
-    /// <summary>Text over the game, without a panel behind it: readable on any background.</summary>
+    /// <summary>A text drawn directly over the game, with an outline that keeps it readable on any background.</summary>
     public static Label Caption(string text, Color? color = null)
     {
         Label label = Text(text, color: color);
@@ -82,7 +84,7 @@ public static class Widgets
         return button;
     }
 
-    /// <summary>One of a column of buttons.</summary>
+    /// <summary>A button for a vertical menu.</summary>
     public static Button MenuButton(string text, Action onPressed)
     {
         Button button = Button(text, onPressed);
@@ -90,7 +92,7 @@ public static class Widgets
         return button;
     }
 
-    /// <summary>A key of the keyboard, to press.</summary>
+    /// <summary>The picture of a keyboard key.</summary>
     public static PanelContainer KeyCap(string key)
     {
         Label label = Text(key, SmallFontSize);
@@ -125,7 +127,7 @@ public static class Widgets
         SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
     };
 
-    /// <summary>Takes the width it gets, and scrolls when the content is too tall.</summary>
+    /// <summary>A container that takes the available width and scrolls if its content is too tall.</summary>
     public static ScrollContainer Scroll(Control content)
     {
         ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
@@ -133,7 +135,7 @@ public static class Widgets
         return scroll.Expand();
     }
 
-    /// <summary>Children one after another, with a few pixels between them.</summary>
+    /// <summary>Adds the children to the container with a few pixels between them, and returns the container.</summary>
     public static T Row<T>(this T container, params Control[] children) where T : BoxContainer
     {
         container.AddThemeConstantOverride("separation", 8);

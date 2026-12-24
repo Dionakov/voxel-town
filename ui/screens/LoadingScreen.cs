@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Hides the world while it loads, with something useful to read.</summary>
+/// <summary>Hides the world while it loads, and shows something useful to read.</summary>
 public partial class LoadingScreen : CanvasLayer
 {
     private const float TipWidth = 700.0f;
@@ -32,7 +32,9 @@ public partial class LoadingScreen : CanvasLayer
         ShowTip();
     }
 
-    /// <summary>No screen opens behind it: pausing the game would stop the loading.</summary>
+    /// <summary>
+    /// Keeps other screens from opening while the world loads, because pausing the game would also stop the loading.
+    /// </summary>
     public override void _Input(InputEvent @event)
     {
         if (Visible && @event is InputEventKey)

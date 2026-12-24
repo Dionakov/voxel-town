@@ -2,7 +2,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>For tests: counts the clicks and turns of the wheel that no screen took, which the game would get.</summary>
+/// <summary>
+/// Counts the clicks and wheel turns that no screen handled, for tests. In the game,
+/// the player would receive them.
+/// </summary>
 public partial class LeftoverInput : Node
 {
     public int Count { get; private set; }

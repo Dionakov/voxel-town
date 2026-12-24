@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The recipes, grouped by where they are made.</summary>
+/// <summary>Shows the recipes, grouped by the station where they are made.</summary>
 public partial class CraftingPanel : VBoxContainer
 {
     private readonly record struct Group(StringName Station, HBoxContainer Heading, IReadOnlyList<RecipeRow> Rows);

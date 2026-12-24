@@ -5,10 +5,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Colors the ground of the map where people walk: a road pays off where it's red.</summary>
+/// <summary>Colors the ground of the map where villagers walk a lot. Red places are the best ones for a road.</summary>
 public partial class MapFootfall(Towns towns, Camera3D camera) : Control
 {
-    /// <summary>In each town.</summary>
+    /// <summary>How many cells are colored in each town, at most.</summary>
     private const int MaxCells = 1500;
     private const double SecondsBetweenUpdates = 1.0;
     private static readonly Color Rare = new(1.0f, 0.9f, 0.2f, 0.25f);
