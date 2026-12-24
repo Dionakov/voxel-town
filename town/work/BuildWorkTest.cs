@@ -36,6 +36,16 @@ public class BuildWorkTest
     }
 
     [TestCase]
+    public void BuildersWaitForAChestNearTheSite()
+    {
+        ConstructionSite site = PlanHome();
+        AssertThat(BuildWork.IsChestNear(_town.Town.Chests, site)).IsTrue();
+        _town.Blocks.RemoveBlock(TestTown.ChestCell);
+        _town.Blocks.Set(new Vector3I(-TownWork.WorkDistance, 1, 0), Chests.BlockKey);
+        AssertThat(BuildWork.IsChestNear(_town.Town.Chests, site)).IsFalse();
+    }
+
+    [TestCase]
     public void SeveralBuildersShareTheWork()
     {
         PlanHome();

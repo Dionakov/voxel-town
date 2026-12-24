@@ -30,13 +30,16 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
         return choices.Count > 0 ? choices[0] : ErrandChoice.None("Nothing to build");
     }
 
+    /// <summary>Builders don't go farther from the chests, except along a road.</summary>
+    public static bool IsChestNear(Chests chests, ConstructionSite site) => chests.All.Keys.Any(chest => chest.DistanceTo(site.Center) <= TownWork.WorkDistance);
+
     /// <summary>Without the blocks that somebody is already bringing.</summary>
     public IReadOnlyDictionary<ItemDefinition, int> CountMissing() => sites.CountMissing(sites.All, claims.IsTaken);
 
     private ErrandChoice FindErrand(Worker worker, TownWork work, ConstructionSite site)
     {
         string name = site.Design.Name;
-        if (!site.IsRoad && !chests.All.Keys.Any(chest => chest.DistanceTo(site.Center) <= TownWork.WorkDistance))
+        if (!site.IsRoad && !IsChestNear(chests, site))
             return ErrandChoice.None($"No chest near {name}");
         if (sites.FindTodo(site) is not SiteTodo todo)
             return ErrandChoice.None($"{name} is too far away");
