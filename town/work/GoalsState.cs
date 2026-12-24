@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What a save keeps about stock goals, by the id of their task.</summary>
+/// <summary>The stock goals that the player chose, by the id of their task.</summary>
 public sealed record GoalsState(IReadOnlyDictionary<string, int> Goals)
 {
     public Godot.Collections.Dictionary Export()

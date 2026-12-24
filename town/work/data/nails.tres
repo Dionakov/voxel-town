@@ -12,5 +12,6 @@ Name = "Nails"
 Job = "Smith"
 OutputItemIds = Array[StringName]([&"nails"])
 DefaultGoal = 20
+GoalPerVillager = 1.0
 ToolKind = 3
 Order = 81

@@ -6,7 +6,6 @@ namespace VoxelTown;
 /// <summary>One kind of goods: how much is in the chests, and how much to keep.</summary>
 public partial class GoodRow : HBoxContainer
 {
-    private const int GoalStep = 10;
     private const int IconSize = 28;
     private const float GoalWidth = 56.0f;
 
@@ -20,6 +19,7 @@ public partial class GoodRow : HBoxContainer
     private readonly Label _stock = Widgets.Text();
     private readonly Label _goal = Widgets.Text();
     private readonly Button _less;
+    private readonly Button _automatic;
 
     public GoodRow(WorkTask task, StockGoals goals, ProductionLog production, ItemCatalog items)
     {
@@ -28,12 +28,18 @@ public partial class GoodRow : HBoxContainer
         _production = production;
         _item = items.Get(task.OutputItemIds[0]);
         _goal.CustomMinimumSize = new Vector2(GoalWidth, 0.0f);
-        _less = Widgets.Button("-", () => ChangeGoal(-GoalStep));
+        _less = Widgets.Button("-", () => ChangeGoal(-StockGoals.GoalStep));
+        _automatic = Widgets.Button("Auto", () =>
+        {
+            goals.ForgetGoal(task);
+            Refresh();
+        });
+        _automatic.TooltipText = "The goal grows with the town";
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(Widgets.Text(task.Name));
         texts.AddChild(_lastDay);
-        this.Row(_icon, texts.Expand(), _stock, _goal, _less, Widgets.Button("+", () => ChangeGoal(GoalStep)));
+        this.Row(_icon, texts.Expand(), _stock, _goal, _automatic, _less, Widgets.Button("+", () => ChangeGoal(StockGoals.GoalStep)));
     }
 
     public void Refresh()
@@ -46,6 +52,7 @@ public partial class GoodRow : HBoxContainer
         _goal.Text = goal == 0 ? "no goal" : $"of {goal}";
         _goal.AddThemeColorOverride("font_color", Widgets.Muted);
         _less.Disabled = goal == 0;
+        _automatic.Visible = _goals.IsChosen(Task) && Task.GoalPerVillager > 0.0;
         ShowLastDay();
     }
 

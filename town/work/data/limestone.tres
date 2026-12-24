@@ -10,5 +10,6 @@ Name = "Limestone"
 Job = "Miner"
 OutputItemIds = Array[StringName]([&"limestone"])
 DefaultGoal = 40
+GoalPerVillager = 1.0
 ToolKind = 1
 Order = 30

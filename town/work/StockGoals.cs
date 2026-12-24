@@ -8,6 +8,8 @@ namespace VoxelTown;
 /// <summary>How much of each good the town should keep, and so what there is to do.</summary>
 public class StockGoals
 {
+    /// <summary>How much a goal changes at once.</summary>
+    public const int GoalStep = 10;
     /// <summary>Of each thing that comes along with the work and has no goal, such as fiber and seeds.</summary>
     private const int MaxByproducts = 100;
     private const string DataDir = "res://town/work/data";
@@ -15,7 +17,9 @@ public class StockGoals
     private readonly Chests _chests;
     private readonly ItemCatalog _items;
     private readonly IReadOnlyList<WorkTask> _allTasks;
-    private readonly Dictionary<string, int> _goals;
+    private readonly Func<int> _countVillagers;
+    /// <summary>What the player chose, by the id of the task. The other goals grow with the town.</summary>
+    private readonly Dictionary<string, int> _chosen = [];
 
     /// <summary>Nobody makes what the player can't make yet.</summary>
     public Func<Recipe, bool> IsRecipeUnlocked { get; set; } = _ => true;
@@ -25,22 +29,32 @@ public class StockGoals
     public IReadOnlyList<string> Jobs =>
         [VoxelTown.Jobs.None, VoxelTown.Jobs.Any, VoxelTown.Jobs.Builder, .. Tasks.Select(task => task.Job).Distinct()];
 
-    public StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog items)
+    public StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog items, Func<int> countVillagers)
     {
         _allTasks = tasks.OrderBy(task => task.Order).ToList();
         _chests = chests;
         _items = items;
-        _goals = _allTasks.ToDictionary(task => task.Id, task => task.DefaultGoal);
+        _countVillagers = countVillagers;
     }
 
     public static IReadOnlyList<WorkTask> LoadTasks() => DataFolder.Load<WorkTask>(DataDir);
 
-    public int GetGoal(WorkTask task) => _goals[task.Id];
+    public int GetGoal(WorkTask task) => _chosen.TryGetValue(task.Id, out int goal) ? goal : SuggestGoal(task);
+
+    /// <summary>In whole steps.</summary>
+    private int SuggestGoal(WorkTask task) =>
+        Math.Max(task.DefaultGoal, Mathf.CeilToInt(task.GoalPerVillager * _countVillagers() / GoalStep) * GoalStep);
 
     /// <summary>0 without one.</summary>
     public int GetGoal(ItemDefinition item) => ListTasksFor(item).Select(GetGoal).DefaultIfEmpty(0).Max();
 
-    public void SetGoal(WorkTask task, int goal) => _goals[task.Id] = Math.Max(goal, 0);
+    /// <summary>It stays there, however large the town gets.</summary>
+    public void SetGoal(WorkTask task, int goal) => _chosen[task.Id] = Math.Max(goal, 0);
+
+    public bool IsChosen(WorkTask task) => _chosen.ContainsKey(task.Id);
+
+    /// <summary>The goal grows with the town again.</summary>
+    public void ForgetGoal(WorkTask task) => _chosen.Remove(task.Id);
 
     public int CountStock(WorkTask task) => task.OutputItemIds.Sum(itemId => _chests.CountOf(_items.Get(itemId)));
 
@@ -80,13 +94,14 @@ public class StockGoals
         ? BuildWork.ToolKind
         : _allTasks.Where(task => task.Job == job).Select(task => task.ToolKind).FirstOrDefault(kind => kind != ToolKind.None);
 
-    public GoalsState GetState() => new(_goals.ToDictionary());
+    public GoalsState GetState() => new(_chosen.ToDictionary());
 
     public void Restore(GoalsState state)
     {
-        foreach (WorkTask task in _allTasks.Where(task => !task.IsOnlyForSites))
+        // Older saves have every goal, also those that nobody changed: one that is as at the start isn't a choice.
+        foreach (WorkTask task in _allTasks.Where(task => state.Goals.GetValueOrDefault(task.Id, task.DefaultGoal) != task.DefaultGoal))
         {
-            SetGoal(task, state.Goals.GetValueOrDefault(task.Id, task.DefaultGoal));
+            SetGoal(task, state.Goals[task.Id]);
         }
     }
 }

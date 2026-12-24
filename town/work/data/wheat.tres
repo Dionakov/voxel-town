@@ -11,5 +11,6 @@ Name = "Wheat"
 Job = "Farmer"
 OutputItemIds = Array[StringName]([&"wheat"])
 DefaultGoal = 40
+GoalPerVillager = 2.0
 ToolKind = 4
 Order = 50
