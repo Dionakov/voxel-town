@@ -49,7 +49,10 @@ Tick `StartFresh` on the Main node for a new world each time.
 1. Press M. Move with the walking keys and zoom with the wheel. The world goes on while you look.
 2. White names are buildings that work, red ones miss something. Dots are people: yellow ones have nothing to do.
 3. Click a saved design, aim with the mouse and right click to have it built there. R turns it, left click cancels.
-4. Only what is loaded shows, and nothing higher than 120 blocks above you.
+4. "Draw a road" plans a paved road, 2 blocks wide, from right click to right click. Villagers with the Builder job lay
+   it, from any chest that has paving, and carpenters make what is missing. It goes around water, houses and fields,
+   and joins the roads that are there. The designs screen (P) shows how much is left and can cancel it.
+5. Only what is loaded shows, and nothing higher than 120 blocks above you.
 
 ## Finding the slow point
 
@@ -205,6 +208,7 @@ No stage goal or price was changed after these games: no stage was far too slow 
 | Land around a town flag | 128 blocks | `Radius` in `town/Town.cs` |
 | Goods for a town flag | 20 planks, 30 fiber, 10 nails | `crafting/data/town_flag.tres` |
 | Goods between towns | 40 per load, 3 blocks per second, half of the stock goal stays | `town/shipping/Shipments.cs` |
+| Roads | 2 blocks wide, about 40,000 cells searched per click, a block up costs as much as 2 blocks around | `building/roads/RoadPlanner.cs` |
 | What the map shows | 20 to 240 blocks from top to bottom | `ui/screens/map/MapScreen.cs` |
 | Stage goals | 3, 5, 8, 12, 15, 20, 25, then 35 villagers | `progression/data/` |
 
