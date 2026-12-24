@@ -37,7 +37,7 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 
 ## 5. A town that grows by itself
 
-- Small groups arrive when there are free homes and food. The player says yes or no; nobody comes unasked.
+- Groups arrive when there are free homes and food, larger ones in a larger town. The player says yes or no; nobody comes unasked.
 - The Trade Spot stays the way to pick one person.
 - This needs villagers who build saved designs, because nobody wants to build 15 homes by hand.
 

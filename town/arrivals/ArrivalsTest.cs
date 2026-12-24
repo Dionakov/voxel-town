@@ -44,6 +44,22 @@ public class ArrivalsTest
         AssertThat(_arrivals.Group).IsEmpty();
     }
 
+    [TestCase(Arrivals.MinVillagers, 4)]
+    [TestCase(30, 6)]
+    [TestCase(80, 12)]
+    public void ALargerTownDrawsLargerGroups(int villagers, int expectedSize)
+    {
+        BuildHomes(16);
+        _town.Give("bread", 400);
+        while (_town.Villagers.Count < villagers)
+        {
+            _town.AddWorker(Jobs.None);
+        }
+        WaitForGroup();
+        AssertThat(_arrivals.Group).HasSize(expectedSize);
+        AssertThat(_arrivals.Group.Select(person => person.Name).Distinct().Count()).IsEqual(expectedSize);
+    }
+
     [TestCase]
     public void WhoIsSentAwayLeavesRoomForAnotherGroupLater()
     {
