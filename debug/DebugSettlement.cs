@@ -1,0 +1,167 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace VoxelTown;
+
+/// <summary>Builds a small working town at once: homes, workshops, a farm, a mine with a minecart, stock and people with jobs.</summary>
+/// <param name="center">In the middle of the town, where somebody can stand. Everything else is placed from there.</param>
+public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items, Vector3I center)
+{
+    /// <summary>Two homes stay free, so that a group can join.</summary>
+    public const int VillagerCount = 13;
+
+    private const int ClearedHeight = 24;
+    private const int FilledDepth = 3;
+    private const int LoadedOre = 60;
+
+    /// <summary>From the center, like everything below. The land is made flat.</summary>
+    private static readonly BlockBox Land = new(new Vector3I(-30, 0, -18), new Vector3I(30, 0, 21));
+    private static readonly BlockBox Space = Land with { Last = Land.Last + ClearedHeight * Vector3I.Up };
+    private static readonly BlockBox Pond = new(new Vector3I(-28, -1, -7), new Vector3I(-25, -1, -3));
+    private static readonly BlockBox Farm = new(new Vector3I(21, 0, -8), new Vector3I(28, 0, 8));
+    private static readonly Vector3I WaterWheel = new(-24, 0, -5);
+    private static readonly Vector3I Bench = new(6, 0, 1);
+    private static readonly Vector3I MineChest = new(-20, 0, 19);
+    private static readonly Vector3I MineChestInTown = new(14, 0, 19);
+    private static readonly Vector3I[] TownChests = [new(-6, 0, -1), new(-6, 0, 1), new(6, 0, -1)];
+    private static readonly int[] RoomColumns = [-22, -16, -10, 6, 12];
+
+    private static readonly string[] SimpleHome = ["bed", "table", "chair"];
+    private static readonly string[] ComfortableHome = [.. SimpleHome, "lamp", "cupboard", "rug"];
+    /// <summary>The mill and the sawmill are near the water wheel.</summary>
+    private static readonly string[][] Workshops = [["millstone"], ["saw"], ["trade_counter"], ["oven"], ["furnace", "anvil"]];
+
+    private static readonly string[] Crops = ["ripe_wheat", "growing_wheat", "half_grown_wheat"];
+    private static readonly string[] Ores = ["iron_ore", "coal", "limestone"];
+    private static readonly string[] GoodsForSale = ["planks", "iron"];
+
+    private static readonly Dictionary<string, int> Stock = new()
+    {
+        ["bread"] = 60, ["apple"] = 40, ["wheat"] = 30, ["flour"] = 10, ["wheat_seeds"] = 20,
+        ["log"] = 60, ["planks"] = 150, ["stone_bricks"] = 60, ["limestone"] = 40, ["fiber"] = 40,
+        ["iron_ore"] = 30, ["coal"] = 30, ["iron"] = 30, ["nails"] = 30, ["paving"] = 60,
+        ["iron_axe"] = 2, ["steel_pickaxe"] = 2, ["iron_hammer"] = 3, ["iron_hoe"] = 2, ["hand_cart"] = 4,
+    };
+
+    /// <summary>Otherwise a part of the town would be missing.</summary>
+    public bool IsLandLoaded => Space.Cells.All(cell => blocks.IsLoaded(center + cell));
+
+    public void Build()
+    {
+        Flatten();
+        BuildRooms();
+        PavePaths();
+        Fill(Pond, _ => "water");
+        Set(WaterWheel, "water_wheel");
+        Fill(Farm, cell => Crops[Math.Abs(cell.X + cell.Z) % Crops.Length]);
+        Set(Bench, "carpentry_bench");
+        BuildMine();
+        FillChests();
+        AddVillagers();
+    }
+
+    private void Flatten()
+    {
+        foreach (Vector3I cell in Space.Cells.Select(cell => center + cell).Where(cell => blocks.GetBlock(cell) != BlockId.Air))
+        {
+            blocks.RemoveBlock(cell);
+        }
+        Fill(new BlockBox(Land.First + FilledDepth * Vector3I.Down, Land.Last + 2 * Vector3I.Down), _ => "dirt");
+        Fill(new BlockBox(Land.First + Vector3I.Down, Land.Last + Vector3I.Down), _ => "grass");
+    }
+
+    /// <summary>Three streets, with the workshops along the middle one.</summary>
+    private void BuildRooms()
+    {
+        foreach ((int x, int index) in RoomColumns.Select((x, index) => (x, index)))
+        {
+            BuildRoom(new Vector3I(x, -1, -7), Workshops[index], isTurned: true);
+            BuildRoom(new Vector3I(x, -1, 3), ComfortableHome);
+            BuildRoom(new Vector3I(x, -1, -16), SimpleHome, isTurned: true);
+            BuildRoom(new Vector3I(x, -1, 12), index % 2 == 0 ? ComfortableHome : SimpleHome);
+        }
+    }
+
+    private void BuildRoom(Vector3I corner, string[] content, bool isTurned = false) =>
+        DebugRoom.Build(blocks, center + corner, content, isTurned);
+
+    private void PavePaths()
+    {
+        foreach (int z in new[] { -10, 0, 10 })
+        {
+            Fill(new BlockBox(new Vector3I(-22, -1, z - 1), new Vector3I(18, -1, z)), _ => "paving");
+        }
+        Fill(new BlockBox(new Vector3I(0, -1, -11), new Vector3I(1, -1, 18)), _ => "paving");
+    }
+
+    /// <summary>A chest full of ore, and a minecart that brings it to a chest in town.</summary>
+    private void BuildMine()
+    {
+        Set(MineChest, Chests.BlockKey);
+        Set(MineChestInTown, Chests.BlockKey);
+        Fill(new BlockBox(MineChest + 2 * Vector3I.Right, MineChestInTown + Vector3I.Left), _ => Rails.BlockKey);
+        Set(MineChest + Vector3I.Right, Rails.MinecartKey);
+        foreach (string itemId in Ores)
+        {
+            Give(MineChest, itemId, LoadedOre);
+        }
+    }
+
+    private void FillChests()
+    {
+        foreach (Vector3I chest in TownChests)
+        {
+            Set(chest, Chests.BlockKey);
+        }
+        foreach (((string itemId, int count), int index) in Stock.Select((goods, index) => (goods, index)))
+        {
+            Give(TownChests[index % TownChests.Length], itemId, count);
+        }
+    }
+
+    private void Give(Vector3I chest, string itemId, int count) =>
+        FindTown().Chests.Find(center + chest)?.Add(items.Get(itemId), count);
+
+    /// <summary>A crew for each kind of work, led by a foreman, and a merchant.</summary>
+    private void AddVillagers()
+    {
+        Town town = FindTown();
+        List<Villager> newcomers = Enumerable.Range(0, VillagerCount).Select(index => AddVillager(town, index)).ToList();
+        IReadOnlyList<CrewType> crews = town.Crews.Types;
+        foreach ((Villager villager, int index) in newcomers.Skip(1).Select((villager, index) => (villager, index)))
+        {
+            town.Crews.Join(crews[index % crews.Count], villager.Worker);
+        }
+        foreach (CrewType crew in crews.Where(crew => town.Crews.FindForeman(crew) == null))
+        {
+            town.Crews.ChooseForeman(crew, town.Crews.ListMembers(crew)[0]);
+        }
+        newcomers[0].Worker.ChangeJob(Jobs.Merchant);
+        foreach (string itemId in GoodsForSale)
+        {
+            town.Sales.SetForSale(items.Get(itemId), true);
+        }
+    }
+
+    /// <summary>They look for a free bed by themselves.</summary>
+    private Villager AddVillager(Town town, int index)
+    {
+        Vector3I cell = center + new Vector3I(index % 8 - 4, 0, index / 8 - 1);
+        town.Villagers.Add(cell);
+        return town.Villagers.All[^1];
+    }
+
+    private Town FindTown() => towns.FindAt(center);
+
+    private void Fill(BlockBox box, Func<Vector3I, string> chooseKey)
+    {
+        foreach (Vector3I cell in box.Cells)
+        {
+            Set(cell, chooseKey(cell));
+        }
+    }
+
+    private void Set(Vector3I cell, string key) => DebugRoom.Set(blocks, center + cell, key);
+}

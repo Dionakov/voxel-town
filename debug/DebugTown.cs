@@ -3,10 +3,12 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Debug keys to see the whole loop quickly: a kit of goods and money (G), the next stage (N), and faster time (K).</summary>
-public partial class DebugTown(Purse purse, Progression progression, Inventory inventory, ItemCatalog items, Messages messages) : Node
+/// <summary>Debug keys to see the whole loop quickly: a kit of goods and money (G), the next stage (N), faster time (K), and a whole town at work (U).</summary>
+public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression progression, Player player, ItemCatalog items, Messages messages) : Node
 {
     private const int KitToxels = 1000;
+    /// <summary>After the current one.</summary>
+    private const int StagesLeftForTown = 2;
     private const double FastTimeScale = 5.0;
 
     /// <summary>Enough for a home and a workshop.</summary>
@@ -37,6 +39,10 @@ public partial class DebugTown(Purse purse, Progression progression, Inventory i
         {
             progression.FinishStage();
         }
+        else if (@event.IsActionPressed("debug_build_town"))
+        {
+            BuildTown();
+        }
         else if (@event.IsActionPressed("debug_fast_forward"))
         {
             Engine.TimeScale = Engine.TimeScale > 1.0 ? 1.0 : FastTimeScale;
@@ -46,11 +52,29 @@ public partial class DebugTown(Purse purse, Progression progression, Inventory i
 
     private void GiveKit()
     {
-        purse.Earn(KitToxels);
+        towns.Purse.Earn(KitToxels);
         foreach ((string itemId, int count) in Kit)
         {
-            inventory.Add(items.Get(itemId), count);
+            player.Inventory.Add(items.Get(itemId), count);
         }
         messages.Say($"Debug kit: {KitToxels} Toxels and building materials");
+    }
+
+    /// <summary>Around the player, with the stages finished that lead to it.</summary>
+    private void BuildTown()
+    {
+        DebugSettlement settlement = new(blocks, towns, items, WorldCoords.WorldToBlock(player.Position));
+        if (!settlement.IsLandLoaded)
+        {
+            messages.Say("The land around you is still loading: try again in a moment");
+            return;
+        }
+        towns.Purse.Earn(KitToxels);
+        while (progression.NextStages.Count > StagesLeftForTown)
+        {
+            progression.FinishStage();
+        }
+        settlement.Build();
+        messages.Say($"Debug town: {DebugSettlement.VillagerCount} people at work around you. Press {KeyNames.Get("toggle_town")}");
     }
 }
