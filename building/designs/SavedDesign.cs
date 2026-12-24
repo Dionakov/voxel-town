@@ -4,10 +4,13 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>A design in a save file: the keys of its blocks once, then one number for each cell of its box.</summary>
+/// <summary>
+/// Converts a design to and from the format of the save file: a list of block keys, then one index into that
+/// list for each cell of the box.
+/// </summary>
 public static class SavedDesign
 {
-    /// <summary>For a cell that stays as it is.</summary>
+    /// <summary>The number for a cell that keeps the block it has.</summary>
     private const int NoBlock = -1;
 
     public static Godot.Collections.Dictionary Export(BuildingDesign design)
@@ -26,7 +29,7 @@ public static class SavedDesign
         };
     }
 
-    /// <summary>Null if it can't be read. A block that no longer exists is left out.</summary>
+    /// <summary>Null if the data can't be read. Blocks that no longer exist in the game are left out.</summary>
     public static BuildingDesign? Import(Variant saved)
     {
         if (saved.VariantType != Variant.Type.Dictionary)

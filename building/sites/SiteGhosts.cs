@@ -5,10 +5,13 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows what is still missing on every construction site.</summary>
+/// <summary>Draws the blocks that are still missing on every construction site.</summary>
 public partial class SiteGhosts(ConstructionSites sites, Func<Vector3I, BlockId> getBlock) : Node3D
 {
-    /// <summary>Several builders change several blocks in a second: one new mesh is enough for all of them.</summary>
+    /// <summary>
+    /// The shortest time between two updates of the drawing. Several builders can change several blocks in a second,
+    /// and one update is enough for all of them.
+    /// </summary>
     private const double SecondsBetweenRedraws = 0.25;
 
     private readonly Dictionary<ConstructionSite, MeshInstance3D> _ghosts = [];

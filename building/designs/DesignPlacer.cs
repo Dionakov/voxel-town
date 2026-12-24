@@ -5,38 +5,44 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Holds see-through copies of a design where the player aims, who turns them, moves them and puts them down as construction sites.</summary>
+/// <summary>
+/// Shows see-through copies of a design where the player aims. The player can turn, raise and lower them, then
+/// place them as construction sites.
+/// </summary>
 public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor interactor, Towns towns) : Node3D
 {
     private static readonly Color Good = new(0.45f, 0.8f, 1.0f, 0.75f);
     private static readonly Color Bad = new(1.0f, 0.3f, 0.25f, 0.75f);
 
-    /// <summary>What the player can do now, or what is wrong. Null when nothing is being placed.</summary>
+    /// <summary>Raised with a text about what the player can do or what is wrong. Null when the placing ends.</summary>
     public event Action<string?>? HintChanged;
     public event Action<IReadOnlyList<ConstructionSite>>? Placed;
-    /// <summary>It uses the mouse buttons from now on.</summary>
+    /// <summary>Raised when the placing starts, so that other tools stop using the mouse buttons.</summary>
     public event Action? Started;
 
-    /// <summary>One per copy. The ones left over are hidden.</summary>
+    /// <summary>The see-through models, one for each copy. Those that aren't needed are hidden.</summary>
     private readonly List<MeshInstance3D> _ghosts = [];
-    /// <summary>Null when the player looks at the place.</summary>
+    /// <summary>How the player points, if it isn't by looking. Null to use playerAim.</summary>
     private Aim? _otherAim;
     private BuildingDesign? _design;
-    /// <summary>The building that is moving. Null for a new one.</summary>
+    /// <summary>The plan to take down the original, when the player moves a building. Null when they place a new one.</summary>
     private ConstructionSite? _takesDown;
     private int _raise;
     private Vector3I? _ground;
-    /// <summary>Where the player pressed the button, to fill the area from there. Null before.</summary>
+    /// <summary>
+    /// The ground where the player pressed the button. The copies fill the area from there to the current
+    /// position. Null while the button is up.
+    /// </summary>
     private Vector3I? _firstGround;
-    /// <summary>Where something can be built, among what the player sees.</summary>
+    /// <summary>The copies shown now that can be built.</summary>
     private IReadOnlyList<ConstructionSite> _possible = [];
 
     private Aim Aim => _otherAim ?? playerAim;
 
     private static string CancelHint => $"{KeyNames.Get("break_block")}: cancel";
 
-    /// <param name="aim">Null to look at the place from where the player stands.</param>
-    /// <param name="takesDown">What goes away once the copy is built, to move a building.</param>
+    /// <param name="aim">How the player points at the place. Null to point by looking.</param>
+    /// <param name="takesDown">The plan to take down the original once the copy is built, to move a building. Null for a new building.</param>
     public void Start(BuildingDesign design, Aim? aim = null, ConstructionSite? takesDown = null)
     {
         Started?.Invoke();
@@ -185,7 +191,7 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
         }
     }
 
-    /// <summary>The middle of the building goes on that block.</summary>
+    /// <summary>The lowest corner of the design when its middle is on that ground.</summary>
     private Vector3I FindOrigin(BuildingDesign design, Vector3I ground) =>
         ground + new Vector3I(-(design.Size.X / 2), 1 - design.Depth + _raise, -(design.Size.Z / 2));
 }

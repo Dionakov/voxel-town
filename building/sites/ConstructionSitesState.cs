@@ -4,7 +4,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What a save keeps about the sites. Each has its own copy of its design, which the player may have deleted since.</summary>
+/// <summary>
+/// What a save keeps about the construction sites. Each site is saved with its own copy of the design, because
+/// the player may delete the original.
+/// </summary>
 public sealed record ConstructionSitesState(IReadOnlyList<ConstructionSite> Sites)
 {
     public Godot.Collections.Dictionary Export() => new() { ["list"] = new Godot.Collections.Array(Sites.Select(site => (Variant)ExportSite(site))) };

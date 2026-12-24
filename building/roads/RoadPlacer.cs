@@ -5,19 +5,21 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Plans a road or rails from click to click. Each click goes on from where the last one ended.</summary>
+/// <summary>
+/// Lets the player draw a road or rails with clicks. Each click adds a part, starting where the last one ended.
+/// </summary>
 /// <param name="aim">How the player points at the ground.</param>
 public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
 {
-    /// <summary>What the player can do now, or what is wrong. Null when no road is being drawn.</summary>
+    /// <summary>Raised with a text about what the player can do or what is wrong. Null when the drawing ends.</summary>
     public event Action<string?>? HintChanged;
 
     private readonly WalkGrid _grid = WalkGrid.Over(world);
-    /// <summary>Shows where the road goes on from.</summary>
+    /// <summary>Shows where the next part of the road will start.</summary>
     private readonly MeshInstance3D _marker = new() { Visible = false };
-    /// <summary>Null when nothing is being drawn.</summary>
+    /// <summary>Null while the player isn't drawing a road.</summary>
     private RoadKind? _kind;
-    /// <summary>The ground there. Null before the first click.</summary>
+    /// <summary>The ground at the end of the last part. Null before the first click.</summary>
     private Vector3I? _end;
 
     private static string StopHint => $"{KeyNames.Get("break_block")}: stop";
@@ -81,7 +83,7 @@ public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
         }
     }
 
-    /// <summary>"To lay: 40 rails, 12 planks".</summary>
+    /// <summary>For example "To lay: 40 rails, 12 planks".</summary>
     private static string DescribeBlocks(IReadOnlyList<ConstructionSite> road)
     {
         List<string> blocks = road.SelectMany(part => part.Design.CountBlocks())
@@ -92,7 +94,7 @@ public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
         return blocks.Count == 0 ? "It's all there already" : $"To lay: {string.Join(", ", blocks)}";
     }
 
-    /// <summary>", and 90 blocks to dig out of the hill".</summary>
+    /// <summary>For example ", and 90 blocks to dig out of the hill".</summary>
     private string DescribeDigging(IReadOnlyList<ConstructionSite> road)
     {
         int count = road.SelectMany(part => part.Cells).Count(entry => entry.Value.Id == BlockId.Air && _grid.IsSolid(entry.Key));

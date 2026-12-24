@@ -7,7 +7,7 @@ uniform float edge_width = 0.05;
 uniform float pulses_per_second = 0.6;
 
 void vertex() {
-	// Just in front of the real blocks.
+	// Moves the surface slightly outwards, to stay in front of the real blocks.
 	VERTEX += NORMAL * 0.01;
 }
 

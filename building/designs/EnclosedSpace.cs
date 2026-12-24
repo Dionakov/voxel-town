@@ -11,8 +11,8 @@ public static class EnclosedSpace
     private static readonly Vector3I[] Directions =
         [Vector3I.Up, Vector3I.Down, Vector3I.Left, Vector3I.Right, Vector3I.Forward, Vector3I.Back];
 
-    /// <summary>The cells that one can't get to from outside.</summary>
-    /// <param name="building">What the walls are part of.</param>
+    /// <summary>The empty cells that can't be reached from outside the building.</summary>
+    /// <param name="building">All the blocks of the building.</param>
     public static IEnumerable<Vector3I> Find(IEnumerable<Vector3I> building, Func<Vector3I, bool> isWall)
     {
         BlockBox box = BlockBox.Around(building);

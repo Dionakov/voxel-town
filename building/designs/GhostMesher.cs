@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Draws blocks that aren't there yet as one see-through mesh.</summary>
+/// <summary>Creates one see-through mesh for blocks that aren't built yet.</summary>
 public static class GhostMesher
 {
     private static readonly Material GhostMaterial = GD.Load<Material>("res://building/designs/ghost_material.tres");

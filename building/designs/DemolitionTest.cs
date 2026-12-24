@@ -64,7 +64,7 @@ public class DemolitionTest
     [TestCase]
     public void AnLShapedHomeMovesWithItsRoofAndPorch()
     {
-        // A wing, a stepped roof, and a porch that covers the free corner.
+        // Add a wing, a stepped roof and a porch, so that the building covers its lowest corner.
         Vector3I corner = Bed - Vector3I.One;
         _town.Blocks.Fill(corner + new Vector3I(4, 0, 2), corner + new Vector3I(8, 4, 4), "planks");
         _town.Blocks.Fill(corner + new Vector3I(4, 1, 3), corner + new Vector3I(7, 3, 3), "air");

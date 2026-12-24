@@ -26,7 +26,7 @@ public class EnclosedSpaceTest
         AssertThat(EnclosedSpace.Find(walls, walls.Contains)).IsEmpty();
     }
 
-    /// <summary>One empty cell with walls around it.</summary>
+    /// <summary>The walls around one empty cell.</summary>
     private static IEnumerable<Vector3I> BuildRoom(Vector3I corner) =>
         new BlockBox(corner, corner + 2 * Vector3I.One).Cells.Where(cell => cell != corner + Vector3I.One);
 }

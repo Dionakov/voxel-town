@@ -5,27 +5,32 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Tells which blocks of the world are part of a building, whatever its shape.</summary>
+/// <summary>Finds which blocks of the world belong to a building, whatever its shape.</summary>
 public class BuildingBlocks(IBlockSpace blocks)
 {
-    /// <summary>In blocks around the room: a long fence or a town wall isn't followed to its end.</summary>
+    /// <summary>
+    /// How far from the room to look, in blocks. The limit keeps a long fence or a town wall
+    /// from being followed to its end.
+    /// </summary>
     private const int MaxDistance = 16;
 
-    /// <summary>They serve the town, not the building they touch.</summary>
+    /// <summary>Blocks that belong to the town, even if they touch a building.</summary>
     private static readonly StringName[] TownBlocks = [Town.FlagKey, Rails.MinecartKey, .. RoadKind.All.Select(kind => kind.BlockKey)];
 
-    /// <summary>How far its blocks can be.</summary>
+    /// <summary>The box that contains every block that can belong to the building.</summary>
     public static BlockBox GetRange(Building building) => Widen(BlockBox.Around(building.Room.Shell));
 
-    /// <summary>Where the special block can be of a building that this block is part of.</summary>
+    /// <summary>The box that contains the special block of any building that this block can belong to.</summary>
     public static BlockBox GetRange(Vector3I block) => Widen(Widen(new BlockBox(block, block)));
 
-    /// <summary>The room only: its walls, floor, ceiling and furniture.</summary>
+    /// <summary>The blocks of the room itself: its walls, floor, ceiling and furniture.</summary>
     public IReadOnlySet<Vector3I> FindRoom(Building building) =>
         building.Room.Cells.Concat(building.Room.Shell).Where(cell => !IsEmpty(cell) && !IsLandscape(cell)).ToHashSet();
 
-    /// <summary>The room, and every block that somebody placed and that touches it, directly or not: other rooms, a roof, a porch.</summary>
-    /// <param name="others">Buildings to stop at.</param>
+    /// <summary>
+    /// The blocks of the room and all the placed blocks connected to it, such as other rooms, a roof or a porch.
+    /// </summary>
+    /// <param name="others">Other buildings, whose rooms are left out.</param>
     public IReadOnlySet<Vector3I> FindConnected(Building building, IEnumerable<Building> others)
     {
         BlockBox range = GetRange(building);
@@ -35,7 +40,9 @@ public class BuildingBlocks(IBlockSpace blocks)
         return Spread(FindRoom(building), cell => range.Contains(cell) && !ofOthers.Contains(cell)).ToHashSet();
     }
 
-    /// <summary>The closest building that this block touches, directly or not. Null if there's none.</summary>
+    /// <summary>
+    /// The building nearest to this block, among those connected to it by placed blocks. Null if there is none.
+    /// </summary>
     public Building? FindBuildingOf(Vector3I block, IEnumerable<Building> nearby)
     {
         BlockBox range = Widen(new BlockBox(block, block));
@@ -50,7 +57,9 @@ public class BuildingBlocks(IBlockSpace blocks)
         return Spread([block], range.Contains).Select(buildings.GetValueOrDefault).FirstOrDefault(building => building != null);
     }
 
-    /// <summary>From block to block that somebody placed, closest first.</summary>
+    /// <summary>
+    /// Goes from each block to the placed blocks that touch it, and returns them all, the closest to the start first.
+    /// </summary>
     private IEnumerable<Vector3I> Spread(IEnumerable<Vector3I> start, Func<Vector3I, bool> isInside)
     {
         HashSet<Vector3I> found = [.. start];
@@ -58,7 +67,7 @@ public class BuildingBlocks(IBlockSpace blocks)
         while (toVisit.TryDequeue(out Vector3I cell))
         {
             yield return cell;
-            // Diagonals too, for the steps of a sloping roof.
+            // Diagonal neighbors count too, because the blocks of a sloping roof only touch at their edges.
             foreach (Vector3I neighbor in new BlockBox(cell - Vector3I.One, cell + Vector3I.One).Cells)
             {
                 if (isInside(neighbor) && IsPlaced(neighbor) && found.Add(neighbor))
@@ -69,19 +78,25 @@ public class BuildingBlocks(IBlockSpace blocks)
         }
     }
 
-    /// <summary>Ground and trees that were there before, and water.</summary>
+    /// <summary>Whether the cell contains water, or ground or trees made by the terrain generator.</summary>
     public bool IsLandscape(Vector3I cell)
     {
         BlockType type = GetType(cell);
         return type.Shape == BlockShape.Liquid || (!blocks.IsEdited(cell) && (type.Ground != GroundKind.None || type.IsTreePart));
     }
 
-    /// <summary>Plants and crops grow by themselves: they aren't part of a building.</summary>
+    /// <summary>
+    /// Whether the cell contains nothing that belongs to a building. Plants and crops count as empty,
+    /// because they grow by themselves.
+    /// </summary>
     public bool IsEmpty(Vector3I cell) => GetType(cell) is var type && (type.Id == BlockId.Air || type.Shape == BlockShape.Cross || type.GrowSeconds > 0.0);
 
     private static BlockBox Widen(BlockBox box) => new(box.First - MaxDistance * Vector3I.One, box.Last + MaxDistance * Vector3I.One);
 
-    /// <summary>Ground doesn't count: people fill holes with it.</summary>
+    /// <summary>
+    /// Whether someone placed a block there that can belong to a building. Ground doesn't count,
+    /// because people use it to fill holes.
+    /// </summary>
     private bool IsPlaced(Vector3I cell) =>
         blocks.IsEdited(cell) && !IsEmpty(cell) && !IsLandscape(cell) && GetType(cell).Ground == GroundKind.None && !TownBlocks.Contains(GetType(cell).Key);
 

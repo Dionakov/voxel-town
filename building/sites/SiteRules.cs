@@ -4,10 +4,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Where a design can be built.</summary>
+/// <summary>Checks whether a design can be built at a place.</summary>
 public class SiteRules(IBlockSpace blocks)
 {
-    /// <summary>What is wrong with that place. Null if it will do.</summary>
+    /// <summary>Why the site can't be built there. Null if it can.</summary>
     public string? ExplainProblem(ConstructionSite site, IEnumerable<ConstructionSite> others)
     {
         if (!blocks.IsLoaded(site.Box.First) || !blocks.IsLoaded(site.Box.Last))
@@ -29,7 +29,9 @@ public class SiteRules(IBlockSpace blocks)
         return HasGroundUnder(site) ? null : "There is no ground under it";
     }
 
-    /// <summary>A building can go around another one, so only their own cells count.</summary>
+    /// <summary>
+    /// Whether the two sites use a common cell. Their boxes may overlap, because one building can go around another.
+    /// </summary>
     private static bool IsInTheWay(ConstructionSite one, ConstructionSite other) =>
         Overlap(one.Box, other.Box) && one.Cells.Any(entry => other.Find(entry.Key) != null);
 
@@ -42,7 +44,9 @@ public class SiteRules(IBlockSpace blocks)
     private bool IsMadeByPeople(Vector3I cell, BlockType current) =>
         current.Id != BlockId.Air && current.Ground == GroundKind.None && !current.IsTreePart && blocks.IsEdited(cell);
 
-    /// <summary>Under half of its lowest blocks is enough: a corner can hang over a slope.</summary>
+    /// <summary>
+    /// Whether at least half of the lowest blocks have solid ground below them. The others can hang over a slope.
+    /// </summary>
     private bool HasGroundUnder(ConstructionSite site)
     {
         List<Vector3I> lowest = site.Cells.Where(entry => entry.Key.Y == site.Origin.Y).Select(entry => entry.Key).ToList();

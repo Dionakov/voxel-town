@@ -10,7 +10,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class BuildingBlocksTest
 {
-    /// <summary>The home goes from (0, 0, 0) to (4, 4, 4).</summary>
+    /// <summary>The bed is inside a home that goes from (0, 0, 0) to (4, 4, 4).</summary>
     private static readonly Vector3I Bed = Vector3I.One;
 
     private BlockSketch _blocks = null!;
