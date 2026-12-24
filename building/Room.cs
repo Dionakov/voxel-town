@@ -46,5 +46,11 @@ public sealed record Room(IReadOnlySet<Vector3I> Cells, IReadOnlySet<Vector3I> W
     /// <summary>The blocks people walk on.</summary>
     public IEnumerable<Vector3I> Floor => Cells.Select(cell => cell + Vector3I.Down).Where(Walls.Contains);
 
-    private static bool IsWall(BlockType type) => type.IsBarrier || (type.IsSolid && type.Shape == BlockShape.Cube);
+    /// <summary>The walls and the corners between them, whatever is there.</summary>
+    public IReadOnlySet<Vector3I> Shell => Cells
+        .SelectMany(cell => new BlockBox(cell - Vector3I.One, cell + Vector3I.One).Cells)
+        .Where(cell => !Cells.Contains(cell))
+        .ToHashSet();
+
+    public static bool IsWall(BlockType type) => type.IsBarrier || (type.IsSolid && type.Shape == BlockShape.Cube);
 }

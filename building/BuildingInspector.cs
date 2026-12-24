@@ -71,6 +71,13 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
             .FirstOrDefault();
     }
 
+    /// <summary>The valid buildings with their special block in that box.</summary>
+    public IEnumerable<Building> ListIn(BlockBox box) => types
+        .SelectMany(type => ListValid(type.SpecialBlock))
+        .Where(box.Contains)
+        .Select(FindAround)
+        .OfType<Building>();
+
     private IEnumerable<BuildingRule> ListRoomRules(Room? room) =>
     [
         new("Closed by walls and a roof", room != null),
