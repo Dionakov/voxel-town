@@ -203,8 +203,9 @@ public partial class Main : Node3D
         blockInteractor.TreeFelled += () => _progression.Report(Progression.FellTree);
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
         DesignPlacer placer = new(World, Aim.Of(Player), blockInteractor, _towns);
-        DesignScreens designScreens = new(layer, GetNode("HUD"), this, World, placer, new BuildingPicker(World, Aim.Of(Player), blockInteractor, _towns, _designs, items), _towns, _designs, Player, items, messages.Say);
+        DesignScreens designScreens = new(layer, GetNode("HUD"), this, World, placer, new BuildingPicker(World, Aim.Of(Player), blockInteractor, items), _towns, _designs, Player, items, messages.Say);
         screens.MoveAsked += designScreens.Move;
+        screens.TakeDownAsked += designScreens.TakeDown;
         layer.AddChild(new MapScreen(_towns, _designs, placer, aim => new RoadPlacer(World, aim, _towns), () => Player.Position));
     }
 

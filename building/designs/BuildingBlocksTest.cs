@@ -90,7 +90,7 @@ public class BuildingBlocksTest
     private Vector3I? FindBuildingOf(Vector3I block) => new BuildingBlocks(_blocks).FindBuildingOf(block, _inspector.ListIn(BuildingBlocks.GetRange(block)))?.Position;
 
     private IReadOnlySet<Vector3I> FindConnected() =>
-        new BuildingBlocks(_blocks).FindConnected(FindHome(), _inspector.ListIn(BuildingBlocks.GetRange(FindHome())));
+        new BuildingBlocks(_blocks).FindConnected(FindHome(), _inspector.ListNeighbors(FindHome()));
 
     private Building FindHome() => _inspector.FindAround(Bed)!;
 }

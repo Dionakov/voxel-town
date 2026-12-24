@@ -5,16 +5,15 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Makes the blocks of a building glow, and lets the player correct them by pointing, before they are saved as a design.</summary>
-public partial class BuildingPicker(World world, Aim aim, BlockInteractor interactor, Towns towns, DesignBook designs, ItemCatalog items) : Node3D
+/// <summary>Makes the blocks of a building glow, and lets the player correct them by pointing, before something is done with them.</summary>
+public partial class BuildingPicker(World world, Aim aim, BlockInteractor interactor, ItemCatalog items) : Node3D
 {
     /// <summary>What the player can do now, or what is wrong. Null at the end.</summary>
     public event Action<string?>? HintChanged;
-    public event Action<BuildingDesign>? Saved;
 
     private readonly MeshInstance3D _glow = new() { Visible = false, MaterialOverride = GD.Load<Material>("res://building/designs/picked_material.tres") };
     private readonly BoxOutline _outline = new();
-    private Building? _building;
+    private PickPurpose _purpose = null!;
     private DesignSelection? _selection;
     /// <summary>What dragging does: the same as to the first block. Null while the button is up.</summary>
     private bool? _isAdding;
@@ -28,11 +27,11 @@ public partial class BuildingPicker(World world, Aim aim, BlockInteractor intera
         AddChild(_outline);
     }
 
-    public void Start(Building building)
+    /// <param name="neighbors">The buildings that may touch it.</param>
+    public void Start(Building building, IEnumerable<Building> neighbors, PickPurpose purpose)
     {
-        IEnumerable<Building> others = towns.All.SelectMany(town => town.Buildings.ListIn(BuildingBlocks.GetRange(building)));
-        _building = building;
-        _selection = new DesignSelection(building, others, world, items);
+        _purpose = purpose;
+        _selection = new DesignSelection(building, neighbors, world, items);
         _isAdding = null;
         interactor.IsPaused = true;
         _glow.Position = building.Position;
@@ -62,7 +61,7 @@ public partial class BuildingPicker(World world, Aim aim, BlockInteractor intera
         }
         else if (Input.IsActionJustPressed(InputActions.PlaceBlock))
         {
-            Save(_selection);
+            Finish(_selection);
         }
         else
         {
@@ -70,12 +69,10 @@ public partial class BuildingPicker(World world, Aim aim, BlockInteractor intera
         }
     }
 
-    private void Save(DesignSelection selection)
+    private void Finish(DesignSelection selection)
     {
-        BuildingDesign design = selection.MakeDesign(designs.MakeName(_building!.Type));
-        designs.Add(design);
         Stop();
-        Saved?.Invoke(design);
+        _purpose.OnPicked(selection);
     }
 
     private void Point(DesignSelection selection, Vector3I? aimed)
@@ -105,10 +102,10 @@ public partial class BuildingPicker(World world, Aim aim, BlockInteractor intera
     }
 
     private void Redraw(DesignSelection selection) =>
-        _glow.Mesh = GhostMesher.MeshBlocks(selection.Cells.ToDictionary(cell => cell - _building!.Position, cell => BlockRegistry.GetType(world.GetBlock(cell))));
+        _glow.Mesh = GhostMesher.MeshBlocks(selection.Cells.ToDictionary(cell => cell - (Vector3I)_glow.Position, cell => BlockRegistry.GetType(world.GetBlock(cell))));
 
     private void Say(DesignSelection selection, string? problem) => HintChanged?.Invoke(
-        $"{problem ?? $"{selection.Cells.Count} blocks glow: they go into the design"}\n"
+        $"{problem ?? $"{selection.Cells.Count} blocks glow: {_purpose.Goal}"}\n"
         + $"{KeyNames.Get("break_block")}: leave a block out, or add one. Hold it for several\n"
-        + $"{KeyNames.Get("place_block")}: save  -  {KeyNames.Get("toggle_designs")}: cancel");
+        + $"{KeyNames.Get("place_block")}: {_purpose.Action}  -  {KeyNames.Get("toggle_designs")}: cancel");
 }
