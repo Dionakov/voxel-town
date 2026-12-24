@@ -26,11 +26,12 @@ public abstract partial class PanelScreen : GameScreen
     {
         Hide();
         SetAnchorsPreset(LayoutPreset.FullRect);
-        MouseFilter = MouseFilterEnum.Ignore;
+        // Clicks and wheel turns that nothing else takes stop here: the camera would capture the mouse for the game.
+        MouseFilter = MouseFilterEnum.Stop;
+        MouseForcePassScrollEvents = false;
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
         Content.AddThemeConstantOverride("separation", 8);
 
-        // It also catches the clicks beside the panel: they would capture the mouse for the game.
         ColorRect backdrop = new() { Color = BackdropColor };
         backdrop.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(backdrop);
