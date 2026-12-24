@@ -36,19 +36,18 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
         string name = site.Design.Name;
         if (!site.IsRoad && !chests.All.Keys.Any(chest => chest.DistanceTo(site.Center) <= TownWork.WorkDistance))
             return ErrandChoice.None($"No chest near {name}");
-        if (!site.Cells.All(entry => blocks.IsLoaded(entry.Key)))
+        if (sites.FindTodo(site) is not SiteTodo todo)
             return ErrandChoice.None($"{name} is too far away");
 
-        List<Vector3I> toClear = site.Cells.Select(entry => entry.Key).Where(cell => site.NeedsClearing(cell, blocks.GetBlock)).ToList();
-        if (toClear.Count > 0)
+        if (todo.ToClear.Count > 0)
         {
-            List<Vector3I> next = ListFree(worker, toClear).OrderByDescending(cell => cell.Y).ThenBy(DistanceToWorker).Take(CellsPerClearing).ToList();
+            List<Vector3I> next = ListFree(worker, todo.ToClear).OrderByDescending(cell => cell.Y).ThenBy(DistanceToWorker).Take(CellsPerClearing).ToList();
             return next.Count > 0
                 ? new Errand($"Clearing the ground for {name}", next[0], Clear(worker, work, site, next), IsShared: true)
                 : ErrandChoice.None($"Waiting for the ground of {name}");
         }
 
-        List<Vector3I> toPlace = ListNextToPlace(site);
+        List<Vector3I> toPlace = ListNextToPlace(site, todo);
         List<Vector3I> free = ListFree(worker, toPlace).OrderBy(cell => cell.Y).ThenBy(DistanceToWorker).ToList();
         if (free.Count == 0)
             return ErrandChoice.None($"Others are finishing {name}");
@@ -67,9 +66,8 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     }
 
     /// <summary>Walls first, then the furniture, and the doors last: until then everybody walks in and out.</summary>
-    private List<Vector3I> ListNextToPlace(ConstructionSite site) => site.Cells
-        .Where(entry => site.NeedsBlock(entry.Key, blocks.GetBlock))
-        .GroupBy(entry => entry.Value.IsBarrier ? 2 : entry.Value.IsFixture ? 1 : 0, entry => entry.Key)
+    private List<Vector3I> ListNextToPlace(ConstructionSite site, SiteTodo todo) => todo.ToPlace
+        .GroupBy(cell => site.Find(cell)! switch { { IsBarrier: true } => 2, { IsFixture: true } => 1, _ => 0 })
         .MinBy(stage => stage.Key)?.ToList() ?? [];
 
     private IEnumerable<Vector3I> ListFree(Worker worker, IEnumerable<Vector3I> cells) =>
