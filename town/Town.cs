@@ -26,6 +26,7 @@ public class Town
     public Chests Chests { get; }
     public StockGoals Goals { get; }
     public ProductionLog Production { get; } = new(TimeOfDay.DefaultDayLengthSeconds);
+    public TownHistory History { get; }
     public Workshops Workshops { get; }
     public Crews Crews { get; }
     public Trade Trade { get; }
@@ -57,6 +58,7 @@ public class Town
         Demolition = new Demolition(blocks, items);
         Chests = new Chests(Fixtures, items);
         Minecarts = new Minecarts(Fixtures, rails, items);
+        History = new TownHistory(() => villagers.Count, Production, TimeOfDay.DefaultDayLengthSeconds);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items, () => villagers.Count);
         Trade = new Trade(new PriceBook(), peopleMaker, purse);
         Sales = new Sales(Trade, Chests, CountSpare, Production, items);
@@ -95,7 +97,7 @@ public class Town
         Villagers.Add(person with { Cell = cell, StrollCenter = cell, Destination = null, Bed = bed, Worker = worker with { Job = job, CrewId = null } });
     }
 
-    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState(), Orders.GetState(), Sales.GetState());
+    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState(), Orders.GetState(), Sales.GetState(), History.GetState());
 
     /// <summary>Call once, after the villagers are back.</summary>
     /// <param name="state">Null for a new town.</param>
@@ -136,6 +138,10 @@ public class Town
         if (state?.Sales != null)
         {
             Sales.Restore(state.Sales);
+        }
+        if (state?.History != null)
+        {
+            History.Restore(state.History);
         }
         Trade.FillForHire(Villagers.All.Select(villager => villager.Person.Name));
     }
@@ -187,6 +193,7 @@ public class Town
     {
         Trade.Prices.Tick(delta);
         Recruiter.Tick(delta);
+        History.Tick(delta);
         TickWork(delta);
         Arrivals.Tick(delta);
         Crews.Tick(delta);
