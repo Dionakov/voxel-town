@@ -2,10 +2,11 @@
 
 A first-person voxel game in **Godot 4.8** (C#). You start alone in an endless block world and harvest it by hand. The plan is to grow into a network of towns, where villagers and machines run the production you design.
 
-![A market square at dusk, with villagers around a fountain and lamps lit](docs/images/town/market_at_dusk.jpg)
+![A town square at dusk, with a volcano and streams of lava behind it](docs/images/town/volcano.jpg)
 
 | | |
 |---|---|
+| ![A market square at dusk, with villagers around a fountain and lamps lit](docs/images/town/market_at_dusk.jpg) | ![The same square by day](docs/images/town/market_by_day.jpg) |
 | ![A town of timber-framed houses between a river and wooded hills](docs/images/town/from_above.jpg) | ![A minecart crossing a river towards the town](docs/images/town/riverside.jpg) |
 | ![Villagers on a stone bridge beside a watermill](docs/images/town/watermill.jpg) | ![A hillside with trees, mountains in the distance](docs/images/readme_world.jpg) |
 
