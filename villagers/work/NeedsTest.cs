@@ -32,11 +32,15 @@ public class NeedsTest
     }
 
     [TestCase]
-    public void HungerSpeedRatioOfOneHalfMakeFoodLastTwiceAsLong()
+    public void HungerSpeedRatioOfOneHalfMakesFoodLastTwiceAsLongButNotRest()
     {
         Needs needs = new(0.5);
         needs.Restore(food: 100.0, rest: 100.0);
         needs.Tick(Needs.FoodSecondsToEmpty / 2.0);
         AssertThat(needs.Food).IsEqualApprox(75.0, 0.01);
+        Needs ordinary = new(1.0);
+        ordinary.Restore(food: 100.0, rest: 100.0);
+        ordinary.Tick(Needs.FoodSecondsToEmpty / 2.0);
+        AssertThat(needs.Rest).IsEqual(ordinary.Rest);
     }
 }

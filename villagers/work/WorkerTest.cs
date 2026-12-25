@@ -9,7 +9,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class WorkerTest
 {
-    private const string? SmallEater = "small_eater";
+    private const string SmallEater = "small_eater";
     private static readonly WalkGrid FlatGround = new(cell => cell.Y == 0, _ => false, _ => 1.0);
     private static readonly Vector3I Start = new(0, 1, 0);
 
