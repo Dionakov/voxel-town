@@ -21,6 +21,8 @@ public partial class Trait : Resource
     public double WalkSpeedRatio { get; set; } = 1.0;
     [Export]
     public double WorkSpeedRatio { get; set; } = 1.0;
+    [Export]
+    public double HungerSpeedRatio { get; set; } = 1.0;
     /// <summary>How many items the villager can carry without a cart.</summary>
     [Export]
     public int CarryCapacity { get; set; } = 8;

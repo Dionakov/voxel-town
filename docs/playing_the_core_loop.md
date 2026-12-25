@@ -360,7 +360,7 @@ No stage goal or price was changed after these games.
 - **Villager needs:** only food and rest, looked after at 40. Nobody dies or leaves.
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 4 seconds to grind or bake.
 - **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
-  the seven traits, the smithy and all it makes, the water wheel, the cart, the sawmill, the lamp, the
+  the eight traits, the smithy and all it makes, the water wheel, the cart, the sawmill, the lamp, the
   cupboard, the rug, all the pieces to decorate with, the small groups, the crews and what a foreman does, the rails and minecarts, how a second town starts and what towns send each other, and every goal.
 
 ## Known limits

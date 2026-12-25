@@ -7,7 +7,7 @@ namespace VoxelTown;
 /// The food and rest of a villager, which go down from 100 to 0. Below SlowLevel the villager gets
 /// slower, but they never die or leave.
 /// </summary>
-public class Needs
+public class Needs(double hungerSpeedRatio)
 {
     public const double Max = 100.0;
     /// <summary>The rest after a night in a comfortable home. An ordinary night only gives Max.</summary>
@@ -37,7 +37,7 @@ public class Needs
 
     public void Tick(double delta)
     {
-        Food = Math.Max(Food - Max / FoodSecondsToEmpty * delta, 0.0);
+        Food = Math.Max(Food - Max / FoodSecondsToEmpty * delta * hungerSpeedRatio, 0.0);
         Rest = Math.Max(Rest - Max / RestSecondsToEmpty * delta, 0.0);
     }
 
