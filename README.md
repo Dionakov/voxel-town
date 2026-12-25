@@ -2,7 +2,14 @@
 
 A first-person voxel game in **Godot 4.8** (C#). You start alone in an endless block world and harvest it by hand. The plan is to grow into a network of towns, where villagers and machines run the production you design.
 
-![A hillside with trees, mountains in the distance](docs/images/readme_world.jpg)
+![A market square at dusk, with villagers around a fountain and lamps lit](docs/images/town/market_at_dusk.jpg)
+
+| | |
+|---|---|
+| ![A town of timber-framed houses between a river and wooded hills](docs/images/town/from_above.jpg) | ![A minecart crossing a river towards the town](docs/images/town/riverside.jpg) |
+| ![Villagers on a stone bridge beside a watermill](docs/images/town/watermill.jpg) | ![A hillside with trees, mountains in the distance](docs/images/readme_world.jpg) |
+
+*The town was placed by a script for these pictures. Its blocks, villagers and landscape are the game's own.*
 
 > **Status:** early, work in progress. A first rough version can be played from the first tree to a network of towns with a hundred villagers. Its numbers are guesses, and it needs playtesting. [How to play it](docs/playing_the_core_loop.md) starts with a tour of five minutes.
 
