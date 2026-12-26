@@ -78,6 +78,23 @@ public class VillagersTest
         Villagers loaded = SaveAndLoad(_villagers.GetState().Export());
         AssertThat(Json.Stringify(loaded.GetState().Export())).IsEqual(Json.Stringify(_villagers.GetState().Export()));
         AssertThat(ListStates(loaded).All(state => state.Destination == FarAway && state.Cell.X > 0)).IsTrue();
+        AssertThat(ListStates(loaded).All(state => state.WalkedDistanceTotal > 1.0)).IsTrue();
+        loaded.Free();
+    }
+
+    [TestCase]
+    public void VillagersFromBeforeDistancesWereSavedStartAtZero()
+    {
+        _villagers.SendAllTo(FarAway);
+        TickFor(seconds: 2.0);
+        Godot.Collections.Dictionary data = _villagers.GetState().Export();
+        foreach (Variant villager in data["list"].AsGodotArray())
+        {
+            villager.AsGodotDictionary().Remove("walked_distance_total");
+        }
+        Villagers loaded = SaveAndLoad(data);
+        AssertThat(loaded.Count).IsEqual(CrowdSize);
+        AssertThat(ListStates(loaded).All(state => state.WalkedDistanceTotal == 0.0)).IsTrue();
         loaded.Free();
     }
 
