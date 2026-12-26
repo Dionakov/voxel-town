@@ -19,22 +19,18 @@ public sealed record TripState(int HomeIndex, int DestinationIndex, int CarrierI
         ["is_returning"] = IsReturning,
     };
 
-    /// <summary>
-    /// Null if it can't be read. Saves from before carriers existed have trips without a carrier: those are dropped.
-    /// </summary>
+    /// <summary>Null if it can't be read.</summary>
     public static TripState? Import(Variant data)
     {
         if (data.VariantType != Variant.Type.Dictionary)
             return null;
         Godot.Collections.Dictionary trip = data.AsGodotDictionary();
-        return trip.ContainsKey("carrier")
-            ? new TripState(
-                trip.GetValueOrDefault("home", 0),
-                trip.GetValueOrDefault("to", 0),
-                trip.GetValueOrDefault("carrier", 0),
-                trip.GetValueOrDefault("seconds", 0.0),
-                trip.GetValueOrDefault("is_returning", false))
-            : null;
+        return new TripState(
+            trip.GetValueOrDefault("home", 0),
+            trip.GetValueOrDefault("to", 0),
+            trip.GetValueOrDefault("carrier", 0),
+            trip.GetValueOrDefault("seconds", 0.0),
+            trip.GetValueOrDefault("is_returning", false));
     }
 }
 
