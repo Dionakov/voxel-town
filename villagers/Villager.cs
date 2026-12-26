@@ -14,6 +14,7 @@ public partial class Villager : Node3D
 
     [Export]
     public VillagerLook Look { get; set; } = null!;
+    public double WalkedDistanceTotal => _walker.WalkedDistanceTotal;
 
     private Walker _walker = null!;
     private Stroll _stroll = null!;

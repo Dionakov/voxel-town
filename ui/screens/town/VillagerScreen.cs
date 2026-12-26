@@ -29,6 +29,7 @@ public partial class VillagerScreen : PanelScreen
     private readonly HBoxContainer _gear = new();
     private readonly HBoxContainer _load = new();
     private readonly HFlowContainer _made = new();
+    private readonly Label _walkedDistanceTotal = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     /// <summary>Contains one button for each other town.</summary>
     private readonly VBoxContainer _moves = new();
     private Villager? _villager;
@@ -56,6 +57,7 @@ public partial class VillagerScreen : PanelScreen
             _load,
             new HSeparator(),
             _made,
+            _walkedDistanceTotal,
             _moves);
     }
 
@@ -93,6 +95,7 @@ public partial class VillagerScreen : PanelScreen
         ShowGear(worker);
         ShowLoad(worker.Load);
         ShowMade(worker);
+        _walkedDistanceTotal.Text = $"Walked {Widgets.FormatDistance(_villager.WalkedDistanceTotal)}";
     }
 
     /// <summary>The height of the list is limited, because a villager without a fixed job has many duties.</summary>
