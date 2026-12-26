@@ -98,9 +98,7 @@ public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog 
 
     public void Restore(GoalsState state)
     {
-        // Older saves contain every goal, even those that the player never changed. A goal equal to the
-        // default is taken as unchanged.
-        foreach (WorkTask task in _allTasks.Where(task => state.Goals.GetValueOrDefault(task.Id, task.DefaultGoal) != task.DefaultGoal))
+        foreach (WorkTask task in _allTasks.Where(task => state.Goals.ContainsKey(task.Id)))
         {
             SetGoal(task, state.Goals[task.Id]);
         }
