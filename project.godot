@@ -94,6 +94,10 @@ window/stretch/aspect="expand"
 
 project/assembly_name="VoxelTown"
 
+[editor_overrides]
+
+text_editor/behavior/files/convert_indent_on_save=false
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/godot_vim/plugin.cfg", "res://addons/terminal/plugin.cfg", "res://addons/ziva_installer/plugin.cfg")
