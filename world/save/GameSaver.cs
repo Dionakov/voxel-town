@@ -62,7 +62,6 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
 
     private WorldState GetState() => new(
         world.TerrainGenerator.Seed,
-        world.Edits,
         player.GetState(),
         camera.GetState(),
         timeOfDay.GetState(),
@@ -73,5 +72,8 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
         progression.GetState(),
         designs.GetState(),
         towns.GetNewTownsState(),
-        oldMap.Mark);
+        oldMap.Mark)
+    {
+        Edits = world.Edits,
+    };
 }

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace VoxelTown;
 
 /// <summary>
@@ -6,7 +8,6 @@ namespace VoxelTown;
 /// </summary>
 public sealed record WorldState(
     int TerrainSeed,
-    WorldEdits Edits,
     PlayerState? Player = null,
     CameraState? Camera = null,
     TimeState? Time = null,
@@ -17,4 +18,9 @@ public sealed record WorldState(
     ProgressionState? Progression = null,
     DesignBookState? Designs = null,
     NewTownsState? NewTowns = null,
-    MapMark? OldMap = null);
+    MapMark? OldMap = null)
+{
+    /// <summary>They have their own file, because there can be many of them.</summary>
+    [JsonIgnore]
+    public WorldEdits Edits { get; init; } = WorldEdits.None;
+}

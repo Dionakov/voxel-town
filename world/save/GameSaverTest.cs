@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Nodes;
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
@@ -16,6 +17,9 @@ public class GameSaverTest
 {
     private static readonly WorldSave PlayedSave = new("game_saver_test_played");
     private static readonly WorldSave OtherSave = new("game_saver_test_other");
+
+    /// <summary>The seed isn't compared, because the world generator keeps it and not a system.</summary>
+    private const string SeedKey = "terrain_seed";
 
     private readonly List<SavedGame> _games = [];
 
@@ -82,14 +86,11 @@ public class GameSaverTest
         return save.Read()!;
     }
 
-    /// <summary>Each part of the save as text, by name. The text is empty if the save doesn't have the part.</summary>
-    private static Dictionary<string, string> DescribeParts(WorldState state) =>
-        DescribeProperties(state).Concat(DescribeProperties(state.Town ?? new TownState())).ToDictionary();
-
-    /// <summary>The properties that a save writes as a section: those whose type has Export().</summary>
-    private static IEnumerable<KeyValuePair<string, string>> DescribeProperties<T>(T state) =>
-        from property in typeof(T).GetProperties()
-        let export = property.PropertyType.GetMethod("Export")
-        where export != null
-        select KeyValuePair.Create($"{typeof(T).Name}.{property.Name}", property.GetValue(state) is object part ? Json.Stringify((Godot.Collections.Dictionary)export.Invoke(part, null)!) : "");
+    /// <summary>Each part of the save and of its first town as text, by name.</summary>
+    private static Dictionary<string, string> DescribeParts(WorldState state)
+    {
+        JsonObject world = JsonNode.Parse(SaveJson.Write(state))!.AsObject();
+        world.Remove(SeedKey);
+        return world.Concat(world["town"]!.AsObject()).ToDictionary(part => part.Key, part => part.Value?.ToJsonString() ?? "");
+    }
 }
