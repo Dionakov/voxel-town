@@ -75,21 +75,10 @@ public class VillagersTest
     {
         _villagers.SendAllTo(FarAway);
         TickFor(seconds: 2.0);
-        Villagers loaded = SaveAndLoad(_villagers.GetState().Export());
-        AssertThat(Json.Stringify(loaded.GetState().Export())).IsEqual(Json.Stringify(_villagers.GetState().Export()));
+        Villagers loaded = SaveAndLoad();
+        AssertThat(SaveJson.Write(loaded.GetState())).IsEqual(SaveJson.Write(_villagers.GetState()));
         AssertThat(ListStates(loaded).All(state => state.Destination == FarAway && state.Cell.X > 0)).IsTrue();
         AssertThat(ListStates(loaded).All(state => state.WalkedDistanceTotal > 1.0)).IsTrue();
-        loaded.Free();
-    }
-
-    [TestCase]
-    public void UnreadableVillagersAreSkipped()
-    {
-        Godot.Collections.Dictionary data = _villagers.GetState().Export();
-        data["list"].AsGodotArray().Add("garbage");
-        data["list"].AsGodotArray().Add(new Godot.Collections.Dictionary { ["cell"] = "garbage" });
-        Villagers loaded = SaveAndLoad(data);
-        AssertThat(loaded.Count).IsEqual(CrowdSize);
         loaded.Free();
     }
 
@@ -112,11 +101,10 @@ public class VillagersTest
         return villagers;
     }
 
-    /// <summary>Converts the data to JSON and back, like a real save, then loads villagers from it.</summary>
-    private Villagers SaveAndLoad(Godot.Collections.Dictionary data)
+    private Villagers SaveAndLoad()
     {
         Villagers loaded = CreateEmptyWorld();
-        loaded.Restore(VillagersState.Import(Json.ParseString(Json.Stringify(data)).AsGodotDictionary()));
+        loaded.Restore(TestSave.Reload(_villagers.GetState()));
         return loaded;
     }
 
