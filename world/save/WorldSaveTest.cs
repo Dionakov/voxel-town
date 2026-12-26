@@ -50,7 +50,7 @@ public class WorldSaveTest
         CameraState camera = new(1.25, -0.5);
         TimeState time = new(12, 0.75);
         InventoryState inventory = new([new SavedStack("stone", 5), null, new SavedStack("dirt", 100)], new SavedStack("log", 1), 4);
-        VillagersState villagers = new([new VillagerState(new Vector3I(1, 64, 2), new Vector3I(5, 64, 5)), new VillagerState(new Vector3I(3, 64, 4), new Vector3I(9, 64, 9), Destination: new Vector3I(9, 64, 9))]);
+        VillagersState villagers = new([new VillagerState(new Vector3I(1, 64, 2), new Vector3I(5, 64, 5), 5.0), new VillagerState(new Vector3I(3, 64, 4), new Vector3I(9, 64, 9), 2.0, Destination: new Vector3I(9, 64, 9))]);
         GrowthState growth = new(new Dictionary<Vector3I, double> { [new Vector3I(7, 65, -7)] = 12.5 });
 
         _save.Write(new WorldState(42, WorldEdits.None, player, camera, time, inventory, villagers, growth));

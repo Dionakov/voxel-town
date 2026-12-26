@@ -128,7 +128,7 @@ public class SampleTown
             Vector3I? bed = index < HomeCount ? GetBed(index) : null;
             WorkerState worker = new(jobs[index % jobs.Count], Food: 95.0 - 7 * index % 90, Rest: 30.0 + 11 * index % 70, Load: [], ToolId: index % 4 == 1 ? "iron_axe" : null);
             Vector3I cell = new(index % 20, 1, 4);
-            Villagers.Add(new VillagerState(cell, StrollCenter: cell, Person: person, Bed: bed, Worker: worker));
+            Villagers.Add(new VillagerState(cell, StrollCenter: cell, Person: person, Bed: bed, Worker: worker, WalkedDistanceTotal: 0.0));
         }
     }
 }

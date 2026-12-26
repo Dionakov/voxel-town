@@ -53,7 +53,8 @@ public class TestTown
             StrollCenter: new Vector3I(2, 1, 2),
             Person: new Person("Ada", "ordinary", "red_hoodie"),
             Bed: bed,
-            Worker: new WorkerState(job, Needs.Max, Needs.Max, [])));
+            Worker: new WorkerState(job, Needs.Max, Needs.Max, []),
+            WalkedDistanceTotal: 0.0));
         return Villagers.All[^1];
     }
 

@@ -43,6 +43,7 @@ public partial class Villager : Node3D
     public Vector3I Cell => _walker.Cell;
     public Vector3I? Destination => _walker.Destination;
     public bool NeedsPath => _walker.NeedsPath;
+    public double WalkedDistanceTotal => _walker.WalkedDistanceTotal;
 
     /// <summary>Whether the villager has nothing to do and nowhere to go.</summary>
     public bool IsFree => !Worker.IsBusy && Destination == null;
@@ -58,7 +59,7 @@ public partial class Villager : Node3D
     /// <summary>The middle of the body.</summary>
     public Vector3 Middle => Position + BodySize.Y / 2.0f * Vector3.Up;
 
-    public VillagerState GetState() => new(_walker.Cell, _stroll.Center, _walker.Destination, Person: Person, Bed: Bed, Worker: Worker.GetState());
+    public VillagerState GetState() => new(_walker.Cell, _stroll.Center, _walker.WalkedDistanceTotal, _walker.Destination, Person: Person, Bed: Bed, Worker: Worker.GetState());
 
     /// <summary>Makes the villager drop their work and walk to that cell. They stroll around it afterwards.</summary>
     public void SendTo(Vector3I cell)

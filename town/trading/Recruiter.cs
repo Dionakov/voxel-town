@@ -88,5 +88,5 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
     }
 
     private void Settle(Person person, Vector3I cell, Vector3I bed) =>
-        villagers.Add(new VillagerState(cell, StrollCenter: cell, Person: person, Bed: bed));
+        villagers.Add(new VillagerState(cell, StrollCenter: cell, Person: person, Bed: bed, WalkedDistanceTotal: 0.0));
 }
