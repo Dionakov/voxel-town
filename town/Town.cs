@@ -132,48 +132,18 @@ public class Town
     /// <param name="state">Null for a new town.</param>
     public void Start(TownState? state)
     {
-        if (state?.Trade != null)
+        if (state != null)
         {
             Trade.Restore(state.Trade);
-        }
-        if (state?.Chests != null)
-        {
             Chests.Restore(state.Chests);
-        }
-        if (state?.Goals != null)
-        {
             Goals.Restore(state.Goals);
-        }
-        if (state?.Sites != null)
-        {
             Sites.Restore(state.Sites);
-        }
-        if (state?.Production != null)
-        {
             Production.Restore(state.Production);
-        }
-        if (state?.Arrivals != null)
-        {
             Arrivals.Restore(state.Arrivals);
-        }
-        if (state?.Minecarts != null)
-        {
             Minecarts.Restore(state.Minecarts);
-        }
-        if (state?.Orders != null)
-        {
             Orders.Restore(state.Orders);
-        }
-        if (state?.Sales != null)
-        {
             Sales.Restore(state.Sales);
-        }
-        if (state?.History != null)
-        {
             History.Restore(state.History);
-        }
-        if (state?.Priorities != null)
-        {
             Priorities.Restore(state.Priorities);
         }
         Trade.FillForHire(Villagers.All.Select(villager => villager.Person.Name));

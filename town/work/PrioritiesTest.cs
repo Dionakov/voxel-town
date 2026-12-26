@@ -104,7 +104,7 @@ public class PrioritiesTest
         Villager miner = _town.AddWorker(Miner);
         _priorities.SetOrder(Miner, ["iron_ore", "limestone"]);
         _priorities.SetOrder(miner.Worker, ["limestone"]);
-        PrioritiesState state = TestSave.Reload(_town.Town.GetState()).Priorities!;
+        PrioritiesState state = TestSave.Reload(_town.Town.GetState()).Priorities;
         AssertThat(state.GroupOrders[Miner]).ContainsExactly("iron_ore", "limestone");
         AssertThat(TestSave.Reload(miner.Worker.GetState()).OwnOrder!).ContainsExactly("limestone");
     }

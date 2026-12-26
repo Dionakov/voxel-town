@@ -76,10 +76,7 @@ public class SavedGame
     public void Load(WorldState state)
     {
         Saver.Restore(state);
-        if (state.NewTowns != null)
-        {
-            _testTown.Towns.Restore(state.NewTowns);
-        }
+        _testTown.Towns.Restore(state.NewTowns);
         Town.Start(state.Town);
     }
 

@@ -157,7 +157,7 @@ public partial class Main : Node3D
         World.AreaReady += OnFirstAreaReady;
         // The camera only updates its transform in _Process(), so compute the direction from the angle.
         Vector3 lookDirection = GetLookDirection();
-        if (state?.NewTowns != null)
+        if (state != null)
         {
             _towns.Restore(state.NewTowns);
         }

@@ -11,38 +11,14 @@ public class GameSaver(WorldSave save, World world, Player player, FirstPersonCa
     /// <summary>Restores everything except the world and the towns, which are restored when they start.</summary>
     public void Restore(WorldState state)
     {
-        if (state.Player != null)
-        {
-            player.Restore(state.Player);
-        }
-        if (state.Camera != null)
-        {
-            camera.Restore(state.Camera);
-        }
-        if (state.Time != null)
-        {
-            timeOfDay.Restore(state.Time);
-        }
-        if (state.Inventory != null)
-        {
-            player.Inventory.Restore(state.Inventory);
-        }
-        if (state.Villagers != null)
-        {
-            towns.First.Villagers.Restore(state.Villagers);
-        }
-        if (state.Growth != null)
-        {
-            growth.Restore(state.Growth);
-        }
-        if (state.Progression != null)
-        {
-            progression.Restore(state.Progression);
-        }
-        if (state.Designs != null)
-        {
-            designs.Restore(state.Designs);
-        }
+        player.Restore(state.Player);
+        camera.Restore(state.Camera);
+        timeOfDay.Restore(state.Time);
+        player.Inventory.Restore(state.Inventory);
+        towns.First.Villagers.Restore(state.Villagers);
+        growth.Restore(state.Growth);
+        progression.Restore(state.Progression);
+        designs.Restore(state.Designs);
         if (state.OldMap != null)
         {
             oldMap.Restore(state.OldMap);

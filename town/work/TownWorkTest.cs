@@ -359,7 +359,7 @@ public class TownWorkTest
     {
         _town.Town.Goals.SetGoal(_town.Town.Goals.Tasks.Single(task => task.Id == "logs"), 90);
         TownState saved = TestSave.Reload(_town.Town.GetState());
-        AssertThat(saved.Goals!.Goals["logs"]).IsEqual(90);
+        AssertThat(saved.Goals.Goals["logs"]).IsEqual(90);
 
         _town.AddWorker("Miner");
         VillagersState villagers = TestSave.Reload(_town.Villagers.GetState());

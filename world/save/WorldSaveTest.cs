@@ -33,7 +33,7 @@ public class WorldSaveTest
         Vector3I second = new(9, 1, 14);
         WorldEdits edits = WorldEdits.None.With(chunk, first, BlockId.Air).With(chunk, second, BlockId.Log);
 
-        AssertThat(_save.Write(new WorldState(-7) { Edits = edits })).IsTrue();
+        AssertThat(_save.Write(MakeState(-7) with { Edits = edits })).IsTrue();
         WorldState loaded = _save.Read()!;
 
         AssertThat(loaded.TerrainSeed).IsEqual(-7);
@@ -53,31 +53,24 @@ public class WorldSaveTest
         VillagersState villagers = new([new VillagerState(new Vector3I(1, 64, 2), new Vector3I(5, 64, 5), 5.0), new VillagerState(new Vector3I(3, 64, 4), new Vector3I(9, 64, 9), 2.0, Destination: new Vector3I(9, 64, 9))]);
         GrowthState growth = new(new Dictionary<Vector3I, double> { [new Vector3I(7, 65, -7)] = 12.5 });
 
-        _save.Write(new WorldState(42, player, camera, time, inventory, villagers, growth));
+        _save.Write(MakeState(42) with { Player = player, Camera = camera, Time = time, Inventory = inventory, Villagers = villagers, Growth = growth });
         WorldState loaded = _save.Read()!;
 
         AssertThat(loaded.Player).IsEqual(player);
         AssertThat(loaded.Camera).IsEqual(camera);
         AssertThat(loaded.Time).IsEqual(time);
-        AssertThat(loaded.Inventory!.Slots).ContainsExactly(inventory.Slots);
+        AssertThat(loaded.Inventory.Slots).ContainsExactly(inventory.Slots);
         AssertThat(loaded.Inventory.Held).IsEqual(inventory.Held);
         AssertThat(loaded.Inventory.SelectedSlot).IsEqual(4);
-        AssertThat(loaded.Villagers!.Villagers).ContainsExactly(villagers.Villagers);
-        AssertThat(loaded.Growth!.SecondsLeft.Single()).IsEqual(growth.SecondsLeft.Single());
-    }
-
-    [TestCase]
-    public void APartThatIsNotInTheSaveIsNull()
-    {
-        _save.Write(new WorldState(42));
-        AssertThat(_save.Read()!.Inventory).IsNull();
+        AssertThat(loaded.Villagers.Villagers).ContainsExactly(villagers.Villagers);
+        AssertThat(loaded.Growth.SecondsLeft.Single()).IsEqual(growth.SecondsLeft.Single());
     }
 
     [TestCase]
     public void ASaveWithAnotherFormatIsNotLoaded()
     {
-        _save.Write(new WorldState(1));
-        _save.Write(new WorldState(2));
+        _save.Write(MakeState(1));
+        _save.Write(MakeState(2));
         ReplaceWorldFile("""{"blocks": [], "world": {"terrain_seed": 3}}""");
         AssertThat(_save.Read()).IsNull();
     }
@@ -85,10 +78,19 @@ public class WorldSaveTest
     [TestCase]
     public void ABrokenWorldFileFallsBackToTheOneBefore()
     {
-        _save.Write(new WorldState(1));
-        _save.Write(new WorldState(2));
+        _save.Write(MakeState(1));
+        _save.Write(MakeState(2));
         ReplaceWorldFile("");
         AssertThat(_save.Read()!.TerrainSeed).IsEqual(1);
+    }
+
+    /// <summary>The state of a new game.</summary>
+    private WorldState MakeState(int seed)
+    {
+        SavedGame game = new(_save);
+        game.Saver.Save();
+        game.Free();
+        return _save.Read()! with { TerrainSeed = seed };
     }
 
     private void ReplaceWorldFile(string content)

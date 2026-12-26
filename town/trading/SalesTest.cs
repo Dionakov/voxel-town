@@ -82,7 +82,7 @@ public class SalesTest
     {
         Sales.SetForSale(Bread, true);
         TownState saved = TestSave.Reload(_town.Town.GetState());
-        AssertThat(saved.Sales!.ItemIds.ToArray()).ContainsExactly("bread");
+        AssertThat(saved.Sales.ItemIds.ToArray()).ContainsExactly("bread");
         Sales.SetForSale(Bread, false);
         Sales.Restore(saved.Sales);
         AssertThat(Sales.IsForSale(Bread)).IsTrue();

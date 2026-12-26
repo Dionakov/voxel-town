@@ -1,4 +1,4 @@
 namespace VoxelTown;
 
-/// <summary>What a save keeps about a town. A part is null if the save doesn't contain it.</summary>
-public sealed record TownState(TradeState? Trade = null, ChestsState? Chests = null, GoalsState? Goals = null, ConstructionSitesState? Sites = null, ProductionState? Production = null, ArrivalsState? Arrivals = null, MinecartsState? Minecarts = null, OrdersState? Orders = null, SalesState? Sales = null, HistoryState? History = null, PrioritiesState? Priorities = null);
+/// <summary>What a save keeps about a town.</summary>
+public sealed record TownState(TradeState Trade, ChestsState Chests, GoalsState Goals, ConstructionSitesState Sites, ProductionState Production, ArrivalsState Arrivals, MinecartsState Minecarts, OrdersState Orders, SalesState Sales, HistoryState History, PrioritiesState Priorities);
