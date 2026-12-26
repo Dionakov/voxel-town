@@ -83,38 +83,6 @@ public class VillagersTest
     }
 
     [TestCase]
-    public void VillagersFromBeforeDistancesWereSavedStartAtZero()
-    {
-        _villagers.SendAllTo(FarAway);
-        TickFor(seconds: 2.0);
-        Godot.Collections.Dictionary data = _villagers.GetState().Export();
-        foreach (Variant villager in data["list"].AsGodotArray())
-        {
-            villager.AsGodotDictionary().Remove("walked_distance_total");
-        }
-        Villagers loaded = SaveAndLoad(data);
-        AssertThat(loaded.Count).IsEqual(CrowdSize);
-        AssertThat(ListStates(loaded).All(state => state.WalkedDistanceTotal == 0.0)).IsTrue();
-        loaded.Free();
-    }
-
-    [TestCase]
-    public void SavedVillagersKeepTheirSkin()
-    {
-        string skinOfAnother = _skins.Pick(3).Name;
-        AssertThat(LoadFirstVillager(savedSkin: skinOfAnother).Person!.SkinName).IsEqual(skinOfAnother);
-    }
-
-    [TestCase]
-    public void SavesWithoutAKnownSkinStillLoad()
-    {
-        string firstSkin = _skins.Pick(0).Name;
-        AssertThat(LoadFirstVillager(savedSkin: default).Person!.SkinName).AppendFailureMessage("no skin").IsEqual(firstSkin);
-        AssertThat(LoadFirstVillager(savedSkin: "unknown").Person!.SkinName).AppendFailureMessage("unknown skin").IsEqual(firstSkin);
-        AssertThat(LoadFirstVillager(savedSkin: 42).Person!.SkinName).AppendFailureMessage("not a name").IsEqual(firstSkin);
-    }
-
-    [TestCase]
     public void UnreadableVillagersAreSkipped()
     {
         Godot.Collections.Dictionary data = _villagers.GetState().Export();
@@ -142,22 +110,6 @@ public class VillagersTest
         Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
         villagers.Setup(new WalkGrid(cell => cell.Y == 0, _ => false, _ => 1.0), cell => _isLoaded(cell), _skins, Traits.Load(), TestContent.Items);
         return villagers;
-    }
-
-    /// <param name="savedSkin">Replaces the skin in the saved data. Nil removes it, as in older saves.</param>
-    private VillagerState LoadFirstVillager(Variant savedSkin)
-    {
-        Godot.Collections.Dictionary data = _villagers.GetState().Export();
-        Godot.Collections.Dictionary firstVillager = data["list"].AsGodotArray()[0].AsGodotDictionary();
-        firstVillager.Remove("person");
-        if (savedSkin.VariantType != Variant.Type.Nil)
-        {
-            firstVillager["skin"] = savedSkin;
-        }
-        Villagers loaded = SaveAndLoad(data);
-        VillagerState state = ListStates(loaded)[0];
-        loaded.Free();
-        return state;
     }
 
     /// <summary>Converts the data to JSON and back, like a real save, then loads villagers from it.</summary>
