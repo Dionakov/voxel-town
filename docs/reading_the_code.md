@@ -2,6 +2,7 @@
 
 Where to start, what each part does, and in which pull request it came. The rules for writing code are in
 [conventions.md](conventions.md), and how to play is in [playing_the_core_loop.md](playing_the_core_loop.md).
+[architecture.md](architecture.md) shows how the parts fit together.
 
 ## What to read first
 

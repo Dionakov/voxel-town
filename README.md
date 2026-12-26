@@ -40,7 +40,7 @@ The town leads, and exploration and machines serve it. The design, with its pill
 - **Buildings**: any closed room with the right furniture counts. Saved designs can be placed again, and builders build them (`building/`).
 - **Growing**: stages that unlock recipes, trade, crews with a foreman, roads, rails, merchants, and several towns that trade (`progression/`, `town/`).
 
-[Reading the code](docs/reading_the_code.md) says where each part starts, and which pull request added it.
+[Architecture](docs/architecture.md) describes the systems and how they work together. [Reading the code](docs/reading_the_code.md) says where each part starts, and which pull request added it.
 
 ## Running it
 
@@ -111,7 +111,7 @@ player/     player, cameras, block targeting
 ui/         HUD, screens, theme
 debug/      in-game debug tools
 dev/        labs, benchmarks, playtests, whole-game tests (never shipped)
-docs/       conventions.md, reading_the_code.md, playing_the_core_loop.md, design/, notes/
+docs/       architecture.md, conventions.md, reading_the_code.md, playing_the_core_loop.md, design/, notes/
 ```
 
 ## Working on the project
