@@ -18,7 +18,7 @@ public static class SaveJson
         RespectNullableAnnotations = true,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { KeepOnlyRequiredProperties } },
-        Converters = { new CellConverter(), new PositionConverter(), new StringNameConverter() },
+        Converters = { new CellConverter(), new PositionConverter(), new StringNameConverter(), new DesignConverter() },
     };
 
     public static string Write<T>(T state) => JsonSerializer.Serialize(state, Options);
