@@ -22,7 +22,7 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
     /// <summary>Multiplies the speeds of WalkerSpeeds. 1 is the normal speed.</summary>
     public double SpeedRatio { get; set; } = 1.0;
 
-    /// <summary>The distance in meters this Walker has traveled since creation.</summary>
+    /// <summary>How many meters the villager has walked since they came. Falls and jumps don't count.</summary>
     public double WalkedDistanceTotal { get; private set; } = walkedDistanceTotal;
 
     public Vector3I Cell => WorldCoords.WorldToBlock(Position + Vector3.Up * Tolerance);

@@ -3,7 +3,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>What a save keeps about one villager.</summary>
-/// <param name="WalkedDistanceTotal">The total distance in meters that the villagers walked so far.</param>
+/// <param name="WalkedDistanceTotal">How many meters the villager has walked since they came.</param>
 /// <param name="Destination">Where the villager is walking to. Null if they stand still.</param>
 /// <param name="SkinName">The skin of a villager in saves from before villagers had names. Newer saves have it in Person.</param>
 /// <param name="Person">Null in saves from before villagers had names.</param>

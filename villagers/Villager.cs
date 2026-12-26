@@ -14,7 +14,6 @@ public partial class Villager : Node3D
 
     [Export]
     public VillagerLook Look { get; set; } = null!;
-    public double WalkedDistanceTotal => _walker.WalkedDistanceTotal;
 
     private Walker _walker = null!;
     private Stroll _stroll = null!;
@@ -44,6 +43,7 @@ public partial class Villager : Node3D
     public Vector3I Cell => _walker.Cell;
     public Vector3I? Destination => _walker.Destination;
     public bool NeedsPath => _walker.NeedsPath;
+    public double WalkedDistanceTotal => _walker.WalkedDistanceTotal;
 
     /// <summary>Whether the villager has nothing to do and nowhere to go.</summary>
     public bool IsFree => !Worker.IsBusy && Destination == null;
