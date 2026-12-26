@@ -62,15 +62,17 @@ public static class Widgets
 
     public static string FormatToxels(int toxels) => $"{Format(toxels)} Toxels";
 
+    /// <summary>Writes whole meters, such as "850 m", then kilometers, such as "3.4 km".</summary>
     public static string FormatDistance(double meters)
     {
-        if (meters > 999.5)
+        // From here on, the meters would round up to "1000 m".
+        if (meters >= 999.5)
         {
             double kilometers = meters / 1000;
             return kilometers.ToString("F1", CultureInfo.InvariantCulture) + " km";
         }
 
-        return meters.ToString("F1", CultureInfo.InvariantCulture) + " m";
+        return meters.ToString("F0", CultureInfo.InvariantCulture) + " m";
     }
 
     /// <summary>
