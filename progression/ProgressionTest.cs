@@ -77,7 +77,7 @@ public class ProgressionTest
         _progression.LearnBetterRecipe();
         _progression.Report(Progression.Eat);
         Progression loaded = CreateProgression();
-        loaded.Restore(ProgressionState.Import(Json.ParseString(Json.Stringify(_progression.GetState().Export())).AsGodotDictionary()));
+        loaded.Restore(TestSave.Reload(_progression.GetState()));
         AssertThat(loaded.IsMet(0)).IsTrue();
         AssertThat(loaded.IsMet(1)).IsFalse();
         AssertThat(loaded.LearnBetterRecipe()).IsNull();

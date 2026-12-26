@@ -28,7 +28,7 @@ public class DesignBookTest
     public void DesignsComeBackFromASave()
     {
         BuildingDesign design = MakeDesign("Home 1");
-        BuildingDesign loaded = SaveJson.Read<DesignBookState>(SaveJson.Write(new DesignBookState([design]))).Designs.Single();
+        BuildingDesign loaded = TestSave.Reload(new DesignBookState([design])).Designs.Single();
         AssertThat(loaded with { Blocks = design.Blocks }).IsEqual(design);
         AssertThat(loaded.Blocks.Count).IsEqual(design.Blocks.Count);
         AssertThat(design.Blocks.All(entry => loaded.Blocks[entry.Key] == entry.Value)).IsTrue();

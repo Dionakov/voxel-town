@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
 using Godot;
-using Godot.Collections;
 using static GdUnit4.Assertions;
 
 namespace VoxelTown;
@@ -193,13 +192,12 @@ public class InventoryTest
     }
 
     [TestCase]
-    public void ExportImportRoundTripThroughJson()
+    public void ComesBackFromASave()
     {
         Inventory original = InventoryWith(["stone x50", "dirt x55"]);
         original.SelectedSlot = 6;
-        Dictionary data = (Dictionary)Json.ParseString(Json.Stringify(original.GetState().Export()));
         Inventory loaded = new(TestContent.Items);
-        loaded.Restore(InventoryState.Import(data));
+        loaded.Restore(TestSave.Reload(original.GetState()));
         AssertThat(DescribeSlots(loaded, 3)).ContainsExactly("stone x50", "dirt x55", Empty);
         AssertThat(loaded.SelectedSlot).IsEqual(6);
     }
@@ -219,7 +217,7 @@ public class InventoryTest
     public void ImportUnknownItemLoadsAsEmpty()
     {
         Inventory inventory = new(TestContent.Items);
-        inventory.Restore(InventoryState.Import(new Dictionary { ["slots"] = new Array { new Array { "unobtainium", 5 }, new Array { "stone", 3 } } }));
+        inventory.Restore(StateWith([new SavedStack("unobtainium", 5), new SavedStack("stone", 3)]));
         AssertThat(DescribeSlots(inventory, 2)).ContainsExactly(Empty, "stone x3");
     }
 
@@ -227,39 +225,25 @@ public class InventoryTest
     public void ImportSplitsCountAboveMaxStack()
     {
         Inventory inventory = new(TestContent.Items);
-        inventory.Restore(InventoryState.Import(new Dictionary { ["slots"] = new Array { new Array { "stone", 250 }, default, new Array { "dirt", 5 } } }));
+        inventory.Restore(StateWith([new SavedStack("stone", 250), null, new SavedStack("dirt", 5)]));
         AssertThat(DescribeSlots(inventory, 4)).ContainsExactly("stone x100", "stone x100", "dirt x5", "stone x50");
         AssertThat(inventory.CountOf(Item("stone"))).IsEqual(250);
     }
 
     [TestCase]
-    public void ImportIgnoresBrokenEntries()
+    public void ImportIgnoresCountsBelowOne()
     {
         Inventory inventory = new(TestContent.Items);
-        inventory.Restore(InventoryState.Import(new Dictionary { ["slots"] = new Array { new Array { "stone", 0 }, new Array { "stone", -3 }, "garbage", new Array { "stone" }, new Array { 42, 5 } } }));
+        inventory.Restore(StateWith([new SavedStack("stone", 0), new SavedStack("stone", -3)]));
         AssertThat(inventory.CountOf(Item("stone"))).IsZero();
-        inventory.Restore(InventoryState.Import(new Dictionary { ["slots"] = "garbage" }));
-        AssertThat(Describe(inventory.GetSlot(0))).IsEqual(Empty);
-    }
-
-    [TestCase]
-    public void ImportOldSaveGivesEmptyInventory()
-    {
-        Inventory inventory = InventoryWith(["stone x50"]);
-        inventory.SelectedSlot = 4;
-        inventory.Restore(InventoryState.Import([]));
-        AssertThat(Describe(inventory.GetSlot(0))).IsEqual(Empty);
-        AssertThat(inventory.SelectedSlot).IsZero();
     }
 
     [TestCase]
     public void ImportClampsSelectedSlot()
     {
         Inventory inventory = new(TestContent.Items);
-        inventory.Restore(InventoryState.Import(new Dictionary { ["selected_slot"] = 42 }));
+        inventory.Restore(new InventoryState([], Held: null, SelectedSlot: 42));
         AssertThat(inventory.SelectedSlot).IsEqual(Inventory.HotbarSize - 1);
-        inventory.Restore(InventoryState.Import(new Dictionary { ["selected_slot"] = "garbage" }));
-        AssertThat(inventory.SelectedSlot).IsZero();
     }
 
     // Nothing held
@@ -293,7 +277,7 @@ public class InventoryTest
             .ContainsExactly(heldAfter, slotAfter);
     }
 
-    private static Inventory InventoryWith(Array stacks)
+    private static Inventory InventoryWith(Godot.Collections.Array stacks)
     {
         Inventory inventory = new(TestContent.Items);
         foreach (string text in stacks)
@@ -326,6 +310,8 @@ public class InventoryTest
         AssertThat(inventory.HasRoomFor(Item("stone"), 11)).IsFalse();
         AssertThat(inventory.HasRoomFor(Item("log"), 1)).IsFalse();
     }
+
+    private static InventoryState StateWith(IReadOnlyList<SavedStack?> slots) => new(slots, Held: null, SelectedSlot: 0);
 
     private static ItemDefinition Item(StringName id) => TestContent.Items.Get(id);
 

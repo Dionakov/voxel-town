@@ -79,7 +79,7 @@ public class GrowthTest
     {
         _blocks.Set(Spot, "oak_seedling");
         _growth.Tick(GetSeconds("oak_seedling") - 1.0);
-        GrowthState state = GrowthState.Import(Json.ParseString(Json.Stringify(_growth.GetState().Export())).AsGodotDictionary());
+        GrowthState state = TestSave.Reload(_growth.GetState());
         Growth loaded = Create();
         loaded.Restore(state);
         loaded.Tick(1.5);
