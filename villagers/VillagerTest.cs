@@ -19,7 +19,7 @@ public class VillagerTest
         Pathfinder pathfinder = new(FlatGround);
         _villager = GD.Load<PackedScene>("res://villagers/villager.tscn").Instantiate<Villager>();
         _villager.Setup(
-            new Worker(new Walker(FlatGround, pathfinder, new WalkerSpeeds(), Start), Traits.Load().Ordinary, new Claims()),
+            new Worker(new Walker(FlatGround, pathfinder, new WalkerSpeeds(), Start, 0.0), Traits.Load().Ordinary, new Claims()),
             new Stroll(FlatGround, pathfinder, new SeededRandom(1), Start),
             new Person("Ada", "ordinary", "red_hoodie"),
             VillagerSkins.Load().Pick(0),

@@ -7,7 +7,7 @@ namespace VoxelTown;
 /// A body that walks from cell to cell. It checks the blocks again before each step. If they have changed, it
 /// looks for another path, and it falls if the ground is gone.
 /// </summary>
-public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, Vector3I startCell)
+public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, Vector3I startCell, double walkedDistanceTotal)
 {
     private const float Tolerance = 0.001f;
     private const float HalfWidth = 0.3f;
@@ -23,7 +23,7 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
     public double SpeedRatio { get; set; } = 1.0;
 
     /// <summary>The distance in meters this Walker has traveled since creation.</summary>
-    public double WalkedDistanceTotal { get; private set; } = 0.0;
+    public double WalkedDistanceTotal { get; private set; } = walkedDistanceTotal;
 
     public Vector3I Cell => WorldCoords.WorldToBlock(Position + Vector3.Up * Tolerance);
     /// <summary>

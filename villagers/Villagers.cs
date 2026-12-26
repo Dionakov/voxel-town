@@ -62,7 +62,7 @@ public partial class Villagers : Node3D
         _chats = new Chats(_random);
     }
 
-    public void Add(Vector3I cell) => Add(new VillagerState(cell, StrollCenter: cell));
+    public void Add(Vector3I cell) => Add(new VillagerState(cell, StrollCenter: cell, WalkedDistanceTotal: 0.0));
 
     public VillagersState GetState() => new(_villagers.Select(villager => villager.GetState()).ToList());
 
@@ -80,7 +80,7 @@ public partial class Villagers : Node3D
         Person person = state.Person ?? MakePerson(state.SkinName);
         Trait trait = _traits.Find(person.TraitId) ?? _traits.Ordinary;
         Villager villager = VillagerScene.Instantiate<Villager>();
-        Walker walker = new(_grid, _pathfinder, new WalkerSpeeds { Walk = WalkerSpeeds.DefaultWalk * trait.WalkSpeedRatio }, state.Cell);
+        Walker walker = new(_grid, _pathfinder, new WalkerSpeeds { Walk = WalkerSpeeds.DefaultWalk * trait.WalkSpeedRatio }, state.Cell, state.WalkedDistanceTotal);
         if (state.Destination is Vector3I destination)
         {
             walker.GoTo(destination);

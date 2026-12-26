@@ -25,7 +25,7 @@ public class WorkerTest
     private static double MeasureHungerSpeed(Trait trait)
     {
         Pathfinder pathfinder = new(FlatGround);
-        Worker worker = new(new Walker(FlatGround, pathfinder, new WalkerSpeeds(), Start),
+        Worker worker = new(new Walker(FlatGround, pathfinder, new WalkerSpeeds(), Start, 0.0),
             trait, new Claims());
         double initialFood = worker.Needs.Food;
         worker.Tick(60);

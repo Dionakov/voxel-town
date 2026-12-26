@@ -178,7 +178,7 @@ public class WalkerTest
     }
 
     private static Walker CreateWalker(SketchedBlocks blocks, Vector3I start) =>
-        new(blocks.Grid, new Pathfinder(blocks.Grid), new WalkerSpeeds(), start);
+        new(blocks.Grid, new Pathfinder(blocks.Grid), new WalkerSpeeds(), start, 0.0);
 
     [TestCase]
     public void ASearchInSmallPartsLeadsThere()
