@@ -4,7 +4,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>What a save keeps about the player.</summary>
-public sealed record PlayerState(Vector3 Position, bool IsFlyMode, double Food = Hunger.Max)
+public sealed record PlayerState(Vector3 Position, bool IsFlyMode, double Food)
 {
     public Godot.Collections.Dictionary Export() => new()
     {

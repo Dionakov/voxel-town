@@ -5,11 +5,10 @@ namespace VoxelTown;
 /// <summary>What a save keeps about one villager.</summary>
 /// <param name="WalkedDistanceTotal">How many meters the villager has walked since they came.</param>
 /// <param name="Destination">Where the villager is walking to. Null if they stand still.</param>
-/// <param name="SkinName">The skin of a villager in saves from before villagers had names. Newer saves have it in Person.</param>
-/// <param name="Person">Null in saves from before villagers had names.</param>
+/// <param name="Person">Null for a new villager whose name, trait and skin are still to be chosen.</param>
 /// <param name="Bed">The position of their bed. Null for a villager without a home.</param>
-/// <param name="Worker">Null for a new villager, and in saves from before villagers could work.</param>
-public readonly record struct VillagerState(Vector3I Cell, Vector3I StrollCenter, double WalkedDistanceTotal, Vector3I? Destination = null, string? SkinName = null, Person? Person = null, Vector3I? Bed = null, WorkerState? Worker = null)
+/// <param name="Worker">Null for a new villager.</param>
+public readonly record struct VillagerState(Vector3I Cell, Vector3I StrollCenter, double WalkedDistanceTotal, Vector3I? Destination = null, Person? Person = null, Vector3I? Bed = null, WorkerState? Worker = null)
 {
     public Godot.Collections.Dictionary Export()
     {
@@ -17,10 +16,6 @@ public readonly record struct VillagerState(Vector3I Cell, Vector3I StrollCenter
         if (Destination != null)
         {
             data["destination"] = SavedCells.Export(Destination.Value);
-        }
-        if (SkinName != null)
-        {
-            data["skin"] = SkinName;
         }
         if (Person != null)
         {
@@ -50,11 +45,8 @@ public readonly record struct VillagerState(Vector3I Cell, Vector3I StrollCenter
             SavedCells.Import(villager.GetValueOrDefault("stroll_center")) ?? cell,
             villager.GetValueOrDefault("walked_distance_total", 0.0),
             SavedCells.Import(villager.GetValueOrDefault("destination")),
-            ImportName(villager.GetValueOrDefault("skin")),
             Person.Import(villager.GetValueOrDefault("person")),
             SavedCells.Import(villager.GetValueOrDefault("bed")),
             WorkerState.Import(villager.GetValueOrDefault("worker")));
     }
-
-    private static string? ImportName(Variant data) => data.VariantType == Variant.Type.String ? data.AsString() : null;
 }

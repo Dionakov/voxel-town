@@ -77,7 +77,7 @@ public partial class Villagers : Node3D
 
     public void Add(VillagerState state)
     {
-        Person person = state.Person ?? MakePerson(state.SkinName);
+        Person person = state.Person ?? MakePerson();
         Trait trait = _traits.Find(person.TraitId) ?? _traits.Ordinary;
         Villager villager = VillagerScene.Instantiate<Villager>();
         Walker walker = new(_grid, _pathfinder, new WalkerSpeeds { Walk = WalkerSpeeds.DefaultWalk * trait.WalkSpeedRatio }, state.Cell, state.WalkedDistanceTotal);
@@ -113,11 +113,11 @@ public partial class Villagers : Node3D
         return state;
     }
 
-    /// <summary>Makes up a person for a villager who has none. This happens with the debug keys and in old saves.</summary>
-    private Person MakePerson(string? skinName)
+    /// <summary>Makes up a person for a villager who has none. This happens with the debug keys.</summary>
+    private Person MakePerson()
     {
         Person person = _peopleMaker.Make(TraitKind.Ordinary, _villagers.Select(villager => villager.Person.Name));
-        return person with { SkinName = (_skins.Find(skinName) ?? _skins.Pick(_villagers.Count)).Name };
+        return person with { SkinName = _skins.Pick(_villagers.Count).Name };
     }
 
     public void SendAllTo(Vector3I cell)

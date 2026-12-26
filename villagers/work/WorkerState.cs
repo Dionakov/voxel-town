@@ -24,7 +24,7 @@ public sealed record WorkerState(string Job, double Food, double Rest, IReadOnly
         ["order"] = OwnOrder?.ToArray() ?? [],
     };
 
-    /// <summary>Null in saves from before villagers could work.</summary>
+    /// <summary>Null if the data can't be read.</summary>
     public static WorkerState? Import(Variant data)
     {
         if (data.VariantType != Variant.Type.Dictionary)

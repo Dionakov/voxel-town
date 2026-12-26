@@ -52,5 +52,15 @@ public class StockGoalsTest
         AssertThat(loaded.Tasks.Count(loaded.IsChosen)).IsEqual(1);
     }
 
+    [TestCase]
+    public void ASaveKeepsAChosenGoalThatIsEqualToTheDefault()
+    {
+        _goals.SetGoal(_bread, _bread.DefaultGoal);
+        StockGoals loaded = CreateGoals();
+        loaded.Restore(GoalsState.Import(_goals.GetState().Export()));
+        _villagers = 61;
+        AssertThat(loaded.GetGoal(_bread)).IsEqual(_bread.DefaultGoal);
+    }
+
     private StockGoals CreateGoals() => new(StockGoals.LoadTasks(), _chests, TestContent.Items, () => _villagers);
 }

@@ -7,7 +7,7 @@ public sealed record Person(string Name, string TraitId, string SkinName)
 {
     public Godot.Collections.Dictionary Export() => new() { ["name"] = Name, ["trait"] = TraitId, ["skin"] = SkinName };
 
-    /// <summary>Null if a part is missing, as in saves from before villagers had names.</summary>
+    /// <summary>Null if a part is missing.</summary>
     public static Person? Import(Variant data)
     {
         if (data.VariantType != Variant.Type.Dictionary)

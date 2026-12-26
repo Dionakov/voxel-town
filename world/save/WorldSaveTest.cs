@@ -74,23 +74,6 @@ public class WorldSaveTest
     }
 
     [TestCase]
-    public void SavesFromBeforeSectionsStillLoad()
-    {
-        _save.Write(new WorldState(0, WorldEdits.None));
-        ReplaceWorldFile("""
-            {"seed": 4000000000, "blocks": [], "day": 3, "time_of_day": 0.5,
-             "player": {"position": [1, 2, 3], "horizontal_angle": 0.25, "vertical_angle": -0.5}}
-            """);
-        WorldState loaded = _save.Read()!;
-
-        AssertThat(loaded.TerrainSeed).IsEqual(-294967296);
-        AssertThat(loaded.Player).IsEqual(new PlayerState(new Vector3(1, 2, 3), IsFlyMode: false));
-        AssertThat(loaded.Camera).IsEqual(new CameraState(0.25, -0.5));
-        AssertThat(loaded.Time).IsEqual(new TimeState(3, 0.5));
-        AssertThat(loaded.Inventory).IsNull();
-    }
-
-    [TestCase]
     public void AnUnreadablePlayerPositionIsIgnored()
     {
         _save.Write(new WorldState(0, WorldEdits.None));
