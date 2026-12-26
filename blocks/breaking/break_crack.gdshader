@@ -11,8 +11,8 @@ uniform float shake_amount = 0.003;   // 3 mm (1 unit = 1 m)
 uniform float shake_rate = 30.0;      // new offset this many times per second
 
 float random(vec2 uv) {
-    return fract(sin(dot(uv.xy,
-        vec2(12.9898,78.233))) * 43758.5453123);
+	return fract(sin(dot(uv.xy,
+		vec2(12.9898,78.233))) * 43758.5453123);
 }
 
 
