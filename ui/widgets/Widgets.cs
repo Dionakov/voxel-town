@@ -65,7 +65,6 @@ public static class Widgets
     /// <summary>Writes whole meters, such as "850 m", then kilometers, such as "3.4 km".</summary>
     public static string FormatDistance(double meters)
     {
-        // From here on, the meters would round up to "1000 m".
         if (meters >= 999.5)
         {
             double kilometers = meters / 1000;
