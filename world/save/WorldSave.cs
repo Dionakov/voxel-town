@@ -84,9 +84,7 @@ public class WorldSave(string worldName)
             return null;
         }
 
-        Godot.Collections.Dictionary world = parsedWorld.AsGodotDictionary();
-        MoveToSections(world);
-        return Import(world, edits.AsGodotDictionary());
+        return Import(parsedWorld.AsGodotDictionary(), edits.AsGodotDictionary());
     }
 
     /// <summary>The contents of world.json, which is everything except the edits.</summary>
@@ -123,8 +121,7 @@ public class WorldSave(string worldName)
     private static WorldState Import(Godot.Collections.Dictionary world, Godot.Collections.Dictionary edits)
     {
         return new WorldState(
-            // JSON numbers are all floats. Older saves hold seeds up to 2^32, which wrap around to the same terrain.
-            unchecked((int)(long)world.GetValueOrDefault(SeedKey, 0.0)),
+            world.GetValueOrDefault(SeedKey, 0),
             RemapEdits(edits, world.GetValueOrDefault(BlocksKey, new Godot.Collections.Array())),
             ImportSection(PlayerKey, PlayerState.Import),
             ImportSection(CameraKey, CameraState.Import),
@@ -142,18 +139,6 @@ public class WorldSave(string worldName)
         {
             Variant section = world.GetValueOrDefault(key);
             return section.VariantType == Variant.Type.Dictionary ? import(section.AsGodotDictionary()) : null;
-        }
-    }
-
-    /// <summary>Saves from before sections kept the time at the top level and the camera angles in "player".</summary>
-    private static void MoveToSections(Godot.Collections.Dictionary world)
-    {
-        if (world.ContainsKey(TimeKey))
-            return;
-        world[TimeKey] = new Godot.Collections.Dictionary { ["day"] = world.GetValueOrDefault("day", 1), ["time_of_day"] = world.GetValueOrDefault("time_of_day", 0.0) };
-        if (world.GetValueOrDefault(PlayerKey).Obj is Godot.Collections.Dictionary player)
-        {
-            world[CameraKey] = new Godot.Collections.Dictionary { ["horizontal_angle"] = player.GetValueOrDefault("horizontal_angle", 0.0), ["vertical_angle"] = player.GetValueOrDefault("vertical_angle", 0.0) };
         }
     }
 
