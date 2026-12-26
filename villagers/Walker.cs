@@ -22,6 +22,9 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
     /// <summary>Multiplies the speeds of WalkerSpeeds. 1 is the normal speed.</summary>
     public double SpeedRatio { get; set; } = 1.0;
 
+    /// <summary>The distance in meters this Walker has traveled since creation.</summary>
+    public double WalkedDistanceTotal { get; private set; } = 0.0;
+
     public Vector3I Cell => WorldCoords.WorldToBlock(Position + Vector3.Up * Tolerance);
     /// <summary>
     /// Whether FindPath() must be called before it can walk. The owner makes the call, because a search is slow and a
@@ -146,6 +149,7 @@ public class Walker(WalkGrid grid, Pathfinder pathfinder, WalkerSpeeds speeds, V
         float wallDistance = isBelowNextCell ? 0.5f + HalfWidth : 0.0f;
         double speed = grid.IsWater(Cell) ? speeds.Swim : speeds.Walk * grid.GetSpeedRatio(Cell);
         float move = Mathf.Clamp(distance - wallDistance, 0.0f, (float)(speed * SpeedRatio * delta));
+        WalkedDistanceTotal += move;
         Position += Facing * move;
     }
 

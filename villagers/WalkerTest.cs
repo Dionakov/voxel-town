@@ -26,6 +26,24 @@ public class WalkerTest
     }
 
     [TestCase]
+    public void WalkedDistanceTotalSumsHorizontalMovements()
+    {
+        SketchedBlocks blocks = FlatGround();
+        blocks.Set(new Vector3I(6, 1, 0), '#');
+        Walker walker = StartWalking(blocks, new Vector3I(0, 1, 0), new Vector3I(6, 2, 0));
+        WalkUntilArrived(walker);
+        AssertThat(walker.WalkedDistanceTotal).IsEqualApprox(6.0, 0.01);
+    }
+
+    [TestCase]
+    public void PutAtDoesNotUpdateWalkedDistanceTotal()
+    {
+        Walker walker = StartWalking(FlatGround(), new Vector3I(0, 1, 0), new Vector3I(6, 1, 0));
+        walker.PutAt(new Vector3I(6, 1, 0));
+        AssertThat(walker.WalkedDistanceTotal).IsEqual(0.0);
+    }
+
+    [TestCase]
     public void StepsAreClimbedAndDropsAreFallenDown()
     {
         SketchedBlocks blocks = new(1,
