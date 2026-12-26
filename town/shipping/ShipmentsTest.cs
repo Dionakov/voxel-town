@@ -159,7 +159,7 @@ public class ShipmentsTest
     public void OrdersAndTripsComeBackFromASave()
     {
         int loaded = SendCarrier(100).Worker.Load.CountOf(Bread);
-        NewTownsState saved = NewTownsState.Import(Json.ParseString(Json.Stringify(_town.Towns.GetNewTownsState().Export())).AsGodotDictionary());
+        NewTownsState saved = TestSave.Reload(_town.Towns.GetNewTownsState());
 
         TestTown loadedTown = new();
         BuildTradeSpot(loadedTown, Counter);
