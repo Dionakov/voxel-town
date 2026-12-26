@@ -1,6 +1,5 @@
 using System.Linq;
 using GdUnit4;
-using Godot;
 using static GdUnit4.Assertions;
 
 namespace VoxelTown;
@@ -68,7 +67,7 @@ public class TradeTest
     {
         _trade.Sell(Log, 10);
         Trade loaded = CreateTrade(new Purse());
-        loaded.Restore(TradeState.Import(Json.ParseString(Json.Stringify(_trade.GetState().Export())).AsGodotDictionary()));
+        loaded.Restore(TestSave.Reload(_trade.GetState()));
         AssertThat(loaded.Toxels).IsEqual(_trade.Toxels);
         AssertThat(loaded.Prices.Quote(Log, 5)).IsEqual(_trade.Prices.Quote(Log, 5));
         AssertThat(loaded.ForHire.SequenceEqual(_trade.ForHire)).IsTrue();

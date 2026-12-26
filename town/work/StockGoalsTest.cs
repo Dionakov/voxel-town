@@ -47,7 +47,7 @@ public class StockGoalsTest
     {
         _goals.SetGoal(_bread, 90);
         StockGoals loaded = CreateGoals();
-        loaded.Restore(GoalsState.Import(_goals.GetState().Export()));
+        loaded.Restore(TestSave.Reload(_goals.GetState()));
         AssertThat(loaded.GetGoal(_bread)).IsEqual(90);
         AssertThat(loaded.Tasks.Count(loaded.IsChosen)).IsEqual(1);
     }
@@ -57,7 +57,7 @@ public class StockGoalsTest
     {
         _goals.SetGoal(_bread, _bread.DefaultGoal);
         StockGoals loaded = CreateGoals();
-        loaded.Restore(GoalsState.Import(_goals.GetState().Export()));
+        loaded.Restore(TestSave.Reload(_goals.GetState()));
         _villagers = 61;
         AssertThat(loaded.GetGoal(_bread)).IsEqual(_bread.DefaultGoal);
     }

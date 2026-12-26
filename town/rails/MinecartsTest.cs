@@ -100,7 +100,7 @@ public class MinecartsTest
     {
         GiveToMine("iron_ore", 30);
         TickFor(seconds: 0.5);
-        MinecartsState saved = MinecartsState.Import(_town.Town.Minecarts.GetState().Export());
+        MinecartsState saved = TestSave.Reload(_town.Town.Minecarts.GetState());
         Minecart.Load.Remove(TestContent.Items.Get("iron_ore"), 30);
         _town.Town.Minecarts.Restore(saved);
         AssertThat(Minecart.Load.CountOf(TestContent.Items.Get("iron_ore"))).IsEqual(30);

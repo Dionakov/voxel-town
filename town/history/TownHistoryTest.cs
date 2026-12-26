@@ -54,7 +54,7 @@ public class TownHistoryTest
         _production.AddMade("bread", 5);
         Tick(days: 1.5);
         TownHistory loaded = CreateHistory();
-        loaded.Restore(HistoryState.Import(Json.ParseString(Json.Stringify(_history.GetState().Export())).AsGodotDictionary()));
+        loaded.Restore(TestSave.Reload(_history.GetState()));
         AssertThat(loaded.Days.Single().Villagers).IsEqual(3);
         AssertThat(loaded.Days.Single().Made["bread"]).IsEqual(5);
         loaded.Tick(SecondsPerDay * 0.6);

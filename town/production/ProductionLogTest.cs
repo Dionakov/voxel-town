@@ -1,5 +1,4 @@
 using GdUnit4;
-using Godot;
 using static GdUnit4.Assertions;
 
 namespace VoxelTown;
@@ -34,7 +33,7 @@ public class ProductionLogTest
         log.Tick(SecondsPerDay * 0.9);
         log.AddUsed("wheat", 4);
         ProductionLog loaded = new(SecondsPerDay);
-        loaded.Restore(ProductionState.Import(Json.ParseString(Json.Stringify(log.GetState().Export())).AsGodotDictionary()));
+        loaded.Restore(TestSave.Reload(log.GetState()));
         AssertThat(loaded.CountMade("bread")).IsEqual(2);
         AssertThat(loaded.CountUsed("wheat")).IsEqual(4);
         loaded.Tick(SecondsPerDay * 0.2);

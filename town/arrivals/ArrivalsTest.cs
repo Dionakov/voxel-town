@@ -92,7 +92,7 @@ public class ArrivalsTest
     public void ASaveKeepsWhoWaits()
     {
         WaitForGroup();
-        ArrivalsState state = ArrivalsState.Import(_arrivals.GetState().Export());
+        ArrivalsState state = TestSave.Reload(_arrivals.GetState());
         AssertThat(state.Group.ToArray()).ContainsExactly(_arrivals.Group.ToArray());
     }
 
