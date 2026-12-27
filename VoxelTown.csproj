@@ -26,6 +26,8 @@
        version of the SDK has other rules, so the check would pass on one computer and fail on another. -->
   <ItemGroup Condition="'$(CheckStyle)' == 'true'">
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="5.0.0" PrivateAssets="all" />
+    <!-- It has the rule about long lines, which the SDK doesn't have. -->
+    <PackageReference Include="Roslynator.Formatting.Analyzers" Version="4.15.0" PrivateAssets="all" />
   </ItemGroup>
 
   <!-- The tests live next to the code they test, in this project: gdUnit4Net can't run tests that

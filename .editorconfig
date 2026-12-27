@@ -11,6 +11,11 @@ indent_size = 4
 insert_final_newline = true
 trim_trailing_whitespace = true
 dotnet_diagnostic.IDE0055.severity = warning
+# A line that is too long to read at once goes on several lines, with one parameter on each.
+# Rider reads the first setting, and Roslynator the others, for "make check".
+max_line_length = 200
+roslynator_max_line_length = 200
+dotnet_diagnostic.RCS0056.severity = warning
 
 # Every class is in the VoxelTown namespace, whatever its folder. Several folders have the name of a class,
 # such as town/ and Town, and C# handles a class and a namespace of the same name badly.
