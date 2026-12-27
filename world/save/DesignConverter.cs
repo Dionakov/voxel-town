@@ -20,8 +20,11 @@ public class DesignConverter : JsonConverter<BuildingDesign>
     {
         Content saved = JsonSerializer.Deserialize<Content>(ref reader, options)!;
         List<Vector3I> cells = GetCells(saved.Size);
-        if (saved.Blocks.Count != cells.Count || saved.Blocks.Any(index => index < NoBlock || index >= saved.Palette.Count))
+        bool fillsTheBox = saved.Blocks.Count == cells.Count;
+        bool usesThePalette = saved.Blocks.All(index => index == NoBlock || (index >= 0 && index < saved.Palette.Count));
+        if (!fillsTheBox || !usesThePalette)
             throw new JsonException($"The blocks of the design '{saved.Name}' don't match its size or its palette.");
+        // Null for a block that no longer exists in the game.
         List<BlockType?> palette = saved.Palette.Select(BlockRegistry.Find).ToList();
         Dictionary<Vector3I, BlockType> blocks = [];
         foreach ((Vector3I cell, int index) in cells.Zip(saved.Blocks))
@@ -40,7 +43,9 @@ public class DesignConverter : JsonConverter<BuildingDesign>
         List<int> blocks = GetCells(design.Size)
             .Select(cell => design.Blocks.TryGetValue(cell, out BlockType? type) ? palette.IndexOf(type) : NoBlock)
             .ToList();
-        JsonSerializer.Serialize(writer, new Content(design.Name, design.SpecialBlock, design.Size, design.Depth, palette.Select(type => type.Key).ToList(), blocks), options);
+        List<StringName> paletteKeys = palette.Select(type => type.Key).ToList();
+        Content content = new(design.Name, design.SpecialBlock, design.Size, design.Depth, paletteKeys, blocks);
+        JsonSerializer.Serialize(writer, content, options);
     }
 
     private static List<Vector3I> GetCells(Vector3I size) => new BlockBox(Vector3I.Zero, size - Vector3I.One).Cells.ToList();
