@@ -6,16 +6,19 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Writes a cell as [1, 2, 3], or as "1,2,3" where it is the key of a dictionary.</summary>
+/// <summary>
+/// Writes a cell as {"x": 1, "y": 2, "z": 3}, or as "1,2,3" where it is the key of a dictionary, which can only be a text.
+/// </summary>
 public class CellConverter : JsonConverter<Vector3I>
 {
-    public override Vector3I Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-        JsonSerializer.Deserialize<int[]>(ref reader, options) is [var x, var y, var z]
-            ? new Vector3I(x, y, z)
-            : throw new JsonException("A cell needs three whole numbers.");
+    public override Vector3I Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        Content saved = JsonSerializer.Deserialize<Content>(ref reader, options);
+        return new Vector3I(saved.X, saved.Y, saved.Z);
+    }
 
     public override void Write(Utf8JsonWriter writer, Vector3I cell, JsonSerializerOptions options) =>
-        JsonSerializer.Serialize(writer, new[] { cell.X, cell.Y, cell.Z }, options);
+        JsonSerializer.Serialize(writer, new Content(cell.X, cell.Y, cell.Z), options);
 
     public override Vector3I ReadAsPropertyName(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
@@ -28,4 +31,6 @@ public class CellConverter : JsonConverter<Vector3I>
 
     public override void WriteAsPropertyName(Utf8JsonWriter writer, Vector3I cell, JsonSerializerOptions options) =>
         writer.WritePropertyName($"{cell.X},{cell.Y},{cell.Z}");
+
+    private readonly record struct Content(int X, int Y, int Z);
 }

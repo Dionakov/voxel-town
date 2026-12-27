@@ -14,11 +14,13 @@ public static class SaveJson
     private static readonly JsonSerializerOptions Options = new()
     {
         WriteIndented = true,
+        // The coordinates of Godot's vectors are fields.
+        IncludeFields = true,
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
         RespectNullableAnnotations = true,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { KeepOnlyRequiredProperties } },
-        Converters = { new CellConverter(), new PositionConverter(), new StringNameConverter(), new DesignConverter() },
+        Converters = { new CellConverter(), new StringNameConverter(), new DesignConverter() },
     };
 
     public static string Write<T>(T state) => JsonSerializer.Serialize(state, Options);

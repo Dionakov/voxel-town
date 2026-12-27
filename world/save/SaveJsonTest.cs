@@ -11,7 +11,7 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class SaveJsonTest
 {
-    private const string Lamp = """{"cell":[1,-2,3],"height":1.5,"is_lit":true,"note":null}""";
+    private const string Lamp = """{"cell":{"x":1,"y":-2,"z":3},"height":1.5,"is_lit":true,"note":null}""";
 
     [TestCase]
     public void ARecordComesBack() =>
@@ -32,7 +32,7 @@ public class SaveJsonTest
     [TestCase("\"note\"", "\"remark\"", "$.remark", TestName = "An unknown name")]
     [TestCase("1.5", "null", "$.height", TestName = "A null that the record doesn't allow")]
     [TestCase("1.5", "\"tall\"", "$.height", TestName = "Another type")]
-    [TestCase("[1,-2,3]", "[1,-2]", "$.cell", TestName = "Half a cell")]
+    [TestCase(",\"z\":3", "", "'z'", TestName = "Half a cell")]
     public void SaysWhatIsWrong(string part, string replacement, string problem)
     {
         string message = "";

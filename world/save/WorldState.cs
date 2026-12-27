@@ -18,7 +18,7 @@ public sealed record WorldState(
     NewTownsState NewTowns,
     MapMark? OldMap)
 {
-    /// <summary>They have their own file, because there can be many of them.</summary>
+    /// <summary>Edits are stored in binary in their own file to save disk space.</summary>
     [JsonIgnore]
     public WorldEdits Edits { get; init; } = WorldEdits.None;
 }
