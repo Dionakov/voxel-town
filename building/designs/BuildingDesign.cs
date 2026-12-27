@@ -10,7 +10,10 @@ namespace VoxelTown;
 /// </summary>
 /// <param name="SpecialBlock">The key of the block that decides the type of the building.</param>
 /// <param name="Depth">How many of its layers are below the ground.</param>
-/// <param name="Blocks">The block type of each cell, by position from the lowest corner of the box. Air means that the cell must be emptied. A cell that isn't in the dictionary keeps the block it has.</param>
+/// <param name="Blocks">
+/// The block type of each cell, by position from the lowest corner of the box. Air means that the cell must be
+/// emptied. A cell that isn't in the dictionary keeps the block it has.
+/// </param>
 public sealed record BuildingDesign(string Name, StringName SpecialBlock, Vector3I Size, int Depth, IReadOnlyDictionary<Vector3I, BlockType> Blocks)
 {
     /// <summary>The design after a quarter turn, seen from above.</summary>

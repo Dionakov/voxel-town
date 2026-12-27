@@ -32,7 +32,17 @@ public partial class JobCard : PanelContainer
     /// <param name="describe">Returns a description, for a job that doesn't make any goods. Empty for the other jobs.</param>
     /// <param name="showPriorities">Opens the screen that changes the priorities of this job.</param>
     /// <param name="onStaffChanged">Called after someone got or lost the job, because the other cards must be updated too.</param>
-    public JobCard(string job, Func<string> describe, IReadOnlyList<WorkTask> tasks, StockGoals goals, ProductionLog production, Workforce workforce, Sales sales, ItemCatalog items, Action showPriorities, Action onStaffChanged)
+    public JobCard(
+        string job,
+        Func<string> describe,
+        IReadOnlyList<WorkTask> tasks,
+        StockGoals goals,
+        ProductionLog production,
+        Workforce workforce,
+        Sales sales,
+        ItemCatalog items,
+        Action showPriorities,
+        Action onStaffChanged)
     {
         Job = job;
         _goals = goals;

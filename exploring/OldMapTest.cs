@@ -49,7 +49,7 @@ public class OldMapTest
     public void IsTheSameAfterASave()
     {
         MapMark mark = new("Ruined house", FarChest);
-        AssertThat(MapMark.Import(Json.ParseString(Json.Stringify(mark.Export())).AsGodotDictionary())).IsEqual(mark);
+        AssertThat(TestSave.Reload(mark)).IsEqual(mark);
     }
 
     [TestCase]

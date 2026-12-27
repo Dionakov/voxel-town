@@ -157,13 +157,18 @@ public partial class Main : Node3D
         World.AreaReady += OnFirstAreaReady;
         // The camera only updates its transform in _Process(), so compute the direction from the angle.
         Vector3 lookDirection = GetLookDirection();
-        if (state?.NewTowns != null)
+        if (state != null)
         {
             _towns.Restore(state.NewTowns);
         }
         _towns.First.Start(state?.Town);
         AddTownViews();
-        AddPlayerActions(items);
+        Messages messages = AddPlayerActions(items);
+        if (hasSave && state == null)
+        {
+            // The loading screen hides the messages until the area is ready.
+            World.AreaReady += _ => messages.Say("Your world couldn't be loaded. This is a new one, and it won't be saved.");
+        }
         World.Start(generator, edits, WorldCoords.WorldToBlock(Player.Position), lookDirection);
     }
 
@@ -191,10 +196,20 @@ public partial class Main : Node3D
     }
 
     /// <summary>Connects what the player does with blocks and villagers to the screens that show it.</summary>
-    private void AddPlayerActions(ItemCatalog items)
+    /// <returns>The messages on the screen.</returns>
+    private Messages AddPlayerActions(ItemCatalog items)
     {
         Screens layer = GetNode<Screens>("Screens");
-        OldChests oldChests = new(World, OldChests.LoadLoot(), chest => World.TerrainGenerator.FindLandmarkOrNull(chest.X, chest.Z)?.Landmark.Treasures ?? [], items, Player.Inventory, _towns.Purse, _progression, _oldMap, new SeededRandom(GD.Randi()));
+        OldChests oldChests = new(
+            World,
+            OldChests.LoadLoot(),
+            chest => World.TerrainGenerator.FindLandmarkOrNull(chest.X, chest.Z)?.Landmark.Treasures ?? [],
+            items,
+            Player.Inventory,
+            _towns.Purse,
+            _progression,
+            _oldMap,
+            new SeededRandom(GD.Randi()));
         UseScreens screens = new(layer, _towns, new Founder(_towns, World, Founder.LoadSupplies(), items), oldChests, _oldMap, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _towns);
@@ -212,6 +227,7 @@ public partial class Main : Node3D
         screens.MoveAsked += designScreens.Move;
         screens.TakeDownAsked += designScreens.TakeDown;
         layer.AddChild(new MapScreen(_towns, _designs, placer, aim => new RoadPlacer(World, aim, _towns), () => Player.Position));
+        return messages;
     }
 
     private Towns CreateTowns(WorldEdits edits, ItemCatalog items)

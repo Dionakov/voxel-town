@@ -25,7 +25,16 @@ public class UseScreens
     private readonly OldMap _oldMap;
     private readonly ItemCatalog _items;
 
-    public UseScreens(Screens screens, Towns towns, Founder founder, OldChests oldChests, OldMap oldMap, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items, Progression progression)
+    public UseScreens(
+        Screens screens,
+        Towns towns,
+        Founder founder,
+        OldChests oldChests,
+        OldMap oldMap,
+        Inventory inventory,
+        Func<Vector3> getPlayerPosition,
+        ItemCatalog items,
+        Progression progression)
     {
         _towns = towns;
         _founder = founder;
@@ -96,7 +105,10 @@ public class UseScreens
         string pioneers = string.Join(", ", _founder.ListPioneers().Select(villager => villager.Person.Name));
         _askScreen.Ask(
             "Found a new town here?",
-            $"{pioneers} will leave their homes and come here now, with their tools. They keep their jobs.\n\n{DescribeSupplies()}\n\nEach town has its own chests, buildings and jobs. You share the money and the recipes. The new town goes {Town.Radius} blocks around the flag, which stays here.",
+            $"{pioneers} will leave their homes and come here now, with their tools. They keep their jobs.\n\n"
+            + $"{DescribeSupplies()}\n\n"
+            + "Each town has its own chests, buildings and jobs. You share the money and the recipes. "
+            + $"The new town goes {Town.Radius} blocks around the flag, which stays here.",
             "Found the town",
             () => Found(flag));
     }

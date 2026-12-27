@@ -215,7 +215,7 @@ public class TownWorkTest
         AssertThat(miner.Worker.Tool?.DisplayName).IsEqual(TestContent.Items.Get("steel_pickaxe").DisplayName);
         AssertThat(miner.Worker.GetToolSpeed(ToolKind.Pickaxe)).IsEqual(4.0);
         AssertThat(_town.CountStock("steel_pickaxe")).IsEqual(0);
-        WorkerState saved = WorkerState.Import(Json.ParseString(Json.Stringify(miner.Worker.GetState().Export())))!;
+        WorkerState saved = TestSave.Reload(miner.Worker.GetState());
         AssertThat(saved.ToolId).IsEqual("steel_pickaxe");
 
         miner.Worker.ChangeJob("Gatherer");
@@ -286,7 +286,7 @@ public class TownWorkTest
         Worker carpenter = _town.AddWorker("Carpenter").Worker;
         carpenter.AddBuilt();
         _town.TickUntil(() => _town.CountStock("planks") > 0, maxSeconds: 60.0);
-        WorkerState saved = WorkerState.Import(carpenter.GetState().Export())!;
+        WorkerState saved = TestSave.Reload(carpenter.GetState());
         AssertThat(saved.Made!["planks"]).IsEqual(_town.CountStock("planks"));
         AssertThat(saved.BlocksBuilt).IsEqual(1);
     }
@@ -358,11 +358,11 @@ public class TownWorkTest
     public void WorkGoesOnAfterASave()
     {
         _town.Town.Goals.SetGoal(_town.Town.Goals.Tasks.Single(task => task.Id == "logs"), 90);
-        TownState saved = TownState.Import(Json.ParseString(Json.Stringify(_town.Town.GetState().Export())).AsGodotDictionary());
-        AssertThat(saved.Goals!.Goals["logs"]).IsEqual(90);
+        TownState saved = TestSave.Reload(_town.Town.GetState());
+        AssertThat(saved.Goals.Goals["logs"]).IsEqual(90);
 
         _town.AddWorker("Miner");
-        VillagersState villagers = VillagersState.Import(Json.ParseString(Json.Stringify(_town.Villagers.GetState().Export())).AsGodotDictionary());
+        VillagersState villagers = TestSave.Reload(_town.Villagers.GetState());
         AssertThat(villagers.Villagers.Single().Worker!.Job).IsEqual("Miner");
     }
 

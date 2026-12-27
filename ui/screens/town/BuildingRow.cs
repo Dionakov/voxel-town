@@ -18,7 +18,14 @@ public partial class BuildingRow : HBoxContainer
     private readonly Label _state = Widgets.Paragraph("", Widgets.SmallFontSize);
     private readonly Label _distance = Widgets.Text(color: Widgets.Muted);
 
-    public BuildingRow(Vector3I position, BuildingType type, BuildingInspector buildings, Workshops workshops, Villagers villagers, Func<Vector3> getPlayerPosition, Action<Vector3I, StringName> showDetails)
+    public BuildingRow(
+        Vector3I position,
+        BuildingType type,
+        BuildingInspector buildings,
+        Workshops workshops,
+        Villagers villagers,
+        Func<Vector3> getPlayerPosition,
+        Action<Vector3I, StringName> showDetails)
     {
         _position = position;
         _type = type;

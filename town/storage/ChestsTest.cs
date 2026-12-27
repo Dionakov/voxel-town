@@ -58,7 +58,7 @@ public class ChestsTest
     public void IsTheSameAfterASave()
     {
         _chests.Find(Far)!.Add(Log, 7);
-        ChestsState saved = ChestsState.Import(Json.ParseString(Json.Stringify(_chests.GetState().Export())).AsGodotDictionary());
+        ChestsState saved = TestSave.Reload(_chests.GetState());
         _chests.Find(Far)!.Take(Log, 7);
         _chests.Restore(saved);
         AssertThat(_chests.Find(Far)!.CountOf(Log)).IsEqual(7);

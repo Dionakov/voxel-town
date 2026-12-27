@@ -39,11 +39,4 @@ public class Orders(ItemCatalog items)
 }
 
 /// <summary>What a save keeps about the orders of a town.</summary>
-public sealed record OrdersState(IReadOnlyList<SavedStack> Orders)
-{
-    public Godot.Collections.Dictionary Export() =>
-        new() { ["list"] = new Godot.Collections.Array(Orders.Select(SavedStack.Export)) };
-
-    public static OrdersState Import(Godot.Collections.Dictionary data) =>
-        new(data.GetValueOrDefault("list", new Godot.Collections.Array()).Select(SavedStack.Import).OfType<SavedStack>().ToList());
-}
+public sealed record OrdersState(IReadOnlyList<SavedStack> Orders);

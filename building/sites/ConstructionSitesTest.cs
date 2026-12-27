@@ -167,7 +167,7 @@ public class ConstructionSitesTest
     {
         ConstructionSite leaving = _site with { Origin = Vector3I.Zero };
         _sites.Add(_site with { TakesDown = leaving });
-        ConstructionSitesState saved = ConstructionSitesState.Import(Json.ParseString(Json.Stringify(_sites.GetState().Export())).AsGodotDictionary());
+        ConstructionSitesState saved = TestSave.Reload(_sites.GetState());
         AssertThat(saved.Sites.Single().Origin).IsEqual(Origin);
         AssertThat(saved.Sites.Single().Design.CountBlocks().Count).IsEqual(_site.Design.CountBlocks().Count);
         AssertThat(saved.Sites.Single().TakesDown!.Origin).IsEqual(leaving.Origin);

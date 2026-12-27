@@ -208,10 +208,12 @@ because several workers use it at once.
 A world is its seed, the changed blocks, and one state record for each system that has something to remember. Chunks are
 never saved: they are generated again, and the changes are applied on top.
 
-- **Saving:** `GameSaver` asks each system for its state, and `WorldSave` writes the files. Only `WorldSave` and the state
-  records know the format.
-- **Loading:** `Main` reads the state first, because the towns find their fixtures in the changed blocks. Then come the
-  player and the other systems, the new towns, the first town, and `World.Start()` at the end.
+- **Saving:** `GameSaver` asks each system for its state, and `WorldSave` writes the files. The state records are the
+  format of `world.json`: `SaveJson` turns them into JSON as they are.
+- **Loading:** `SaveJson` refuses a file that doesn't match the records exactly. You then get a new world that is never
+  saved, so the file stays as it is. Otherwise, `Main` reads the state first, because the towns find their fixtures in
+  the changed blocks. Then come the player and the other systems, the new towns, the first town, and `World.Start()` at
+  the end.
 
 The first town is saved in the sections `villagers` and `town`. The others are together in `new_towns`.
 

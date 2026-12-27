@@ -127,7 +127,7 @@ public class CrewsTest
     public void ASaveKeepsTheCrew()
     {
         WorkerState state = AddMember().Worker.GetState();
-        AssertThat(WorkerState.Import(state.Export())!.CrewId).IsEqual(_woodCrew.Id);
+        AssertThat(TestSave.Reload(state).CrewId).IsEqual(_woodCrew.Id);
     }
 
     private Villager AddMember()

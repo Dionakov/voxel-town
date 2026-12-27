@@ -73,7 +73,12 @@ public partial class MapScreen : GameScreen
         _title.Text = _towns.FindAt(WorldCoords.WorldToBlock(_getPlayerPosition())).Name;
         ShowHint(null);
         _designButtons.Clear();
-        _designButtons.Row([Widgets.Button("Draw a road", () => DrawRoad(RoadKind.Paved)), Widgets.Button("Draw rails", () => DrawRoad(RoadKind.Railway)), .. _designs.All.Select(design => Widgets.Button(design.Name, () => PlaceDesign(design)))]);
+        _designButtons.Row(
+        [
+            Widgets.Button("Draw a road", () => DrawRoad(RoadKind.Paved)),
+            Widgets.Button("Draw rails", () => DrawRoad(RoadKind.Railway)),
+            .. _designs.All.Select(design => Widgets.Button(design.Name, () => PlaceDesign(design))),
+        ]);
     }
 
     protected override void OnClosed()

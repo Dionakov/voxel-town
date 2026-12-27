@@ -119,7 +119,7 @@ public class FounderTest
         _town.Blocks.Set(Outpost, Chests.BlockKey);
         Town town = _founder.Found(Flag);
         town.Chests.Find(Outpost)!.Add(TestContent.Items.Get("bread"), 5);
-        NewTownsState newTowns = NewTownsState.Import(Json.ParseString(Json.Stringify(_town.Towns.GetNewTownsState().Export())).AsGodotDictionary());
+        NewTownsState newTowns = TestSave.Reload(_town.Towns.GetNewTownsState());
         TownState firstTown = _town.Town.GetState();
 
         TestTown loaded = new();

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using Godot;
 
 namespace VoxelTown;
 
 /// <summary>
 /// Knows the save files and their formats; nothing else does. One folder per world:
-/// - world.json: seed, block palette, and one section per saved system. JSON: readable when
-/// something's wrong.
+/// - world.json: the block palette and the WorldState, as SaveJson writes it. JSON: readable when something's wrong.
 /// - edits.bin: the WorldEdits, with FileAccess.store_var(): chunk position -> {block index -> block id}.
 /// Never objects.
 /// The world is the generator plus the edits: chunks are never saved.
@@ -17,19 +17,6 @@ public class WorldSave(string worldName)
     public const string WorldsDir = "user://worlds";
     public const string WorldFile = "world.json";
     private const string EditsFile = "edits.bin";
-    private const string SeedKey = "seed";
-    private const string BlocksKey = "blocks";
-    private const string PlayerKey = "player";
-    private const string CameraKey = "camera";
-    private const string TimeKey = "time";
-    private const string InventoryKey = "inventory";
-    private const string VillagersKey = "villagers";
-    private const string GrowthKey = "growth";
-    private const string TownKey = "town";
-    private const string ProgressionKey = "progression";
-    private const string DesignsKey = "designs";
-    private const string NewTownsKey = "new_towns";
-    private const string OldMapKey = "old_map";
 
     private readonly string _folder = WorldsDir.PathJoin(worldName);
 
@@ -52,98 +39,73 @@ public class WorldSave(string worldName)
             return false;
         }
 
-        Godot.Collections.Dictionary world = Export(state);
+        string json = SaveJson.Write(new Content(GetBlockNames(), state));
         string worldPath = _folder.PathJoin(WorldFile);
         string editsPath = _folder.PathJoin(EditsFile);
-        if (!WriteSafely(worldPath, file => file.StoreString(Json.Stringify(world, "\t"))))
+        if (!WriteSafely(worldPath, file => file.StoreString(json)))
             return false;
         if (!WriteSafely(editsPath, file => file.StoreVar(ToGodotDictionary(state.Edits))))
             return false;
 
-        GD.Print($"Saved world in {((long)Time.GetTicksUsec() - startUsec) / 1000.0:F2} ms: {WorldFile} {GetFileSize(worldPath)} B, {EditsFile} {GetFileSize(editsPath)} B ({state.Edits.Chunks.Count} edited chunks)");
+        GD.Print($"Saved world in {((long)Time.GetTicksUsec() - startUsec) / 1000.0:F2} ms: {WorldFile} {GetFileSize(worldPath)} B, "
+            + $"{EditsFile} {GetFileSize(editsPath)} B ({state.Edits.Chunks.Count} edited chunks)");
         return true;
     }
 
-    /// <summary>Returns null if the save can't be read (error already reported).</summary>
+    /// <summary>
+    /// Returns null if the save can't be read (error already reported). The backup only replaces a file that is broken.
+    /// It isn't used for a file with another format, because it most likely has that format too.
+    /// </summary>
     public WorldState? Read()
     {
-        Variant parsedWorld = ReadWithBackup(_folder.PathJoin(WorldFile), path => Json.ParseString(FileAccess.GetFileAsString(path)));
-        if (parsedWorld.VariantType != Variant.Type.Dictionary)
+        string? json = ReadWithBackup(_folder.PathJoin(WorldFile), ReadJson);
+        if (json == null)
         {
             GD.PushError($"Can't read {WorldFile} in {_folder}");
             return null;
         }
-        Variant edits = ReadWithBackup(_folder.PathJoin(EditsFile), path =>
-        {
-            FileAccess file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
-            return file?.GetVar() ?? default;
-        });
-        if (edits.VariantType != Variant.Type.Dictionary)
+        Godot.Collections.Dictionary? edits = ReadWithBackup(_folder.PathJoin(EditsFile), ReadDictionary);
+        if (edits == null)
         {
             GD.PushError($"Can't read {EditsFile} in {_folder}");
             return null;
         }
 
-        return Import(parsedWorld.AsGodotDictionary(), edits.AsGodotDictionary());
-    }
-
-    /// <summary>The contents of world.json, which is everything except the edits.</summary>
-    private static Godot.Collections.Dictionary Export(WorldState state)
-    {
-        Godot.Collections.Dictionary world = new()
+        try
         {
-            [SeedKey] = state.TerrainSeed,
-            // Block names in id order: ids are assigned at startup and may change, names don't.
-            [BlocksKey] = GetBlockNames().ToArray(),
-        };
-        AddSection(PlayerKey, state.Player?.Export());
-        AddSection(CameraKey, state.Camera?.Export());
-        AddSection(TimeKey, state.Time?.Export());
-        AddSection(InventoryKey, state.Inventory?.Export());
-        AddSection(VillagersKey, state.Villagers?.Export());
-        AddSection(GrowthKey, state.Growth?.Export());
-        AddSection(TownKey, state.Town?.Export());
-        AddSection(ProgressionKey, state.Progression?.Export());
-        AddSection(DesignsKey, state.Designs?.Export());
-        AddSection(NewTownsKey, state.NewTowns?.Export());
-        AddSection(OldMapKey, state.OldMap?.Export());
-        return world;
-
-        void AddSection(string key, Godot.Collections.Dictionary? section)
+            Content content = SaveJson.Read<Content>(json);
+            return content.World with { Edits = RemapEdits(edits, content.Blocks) };
+        }
+        catch (JsonException exception)
         {
-            if (section != null)
-            {
-                world[key] = section;
-            }
+            GD.PushError($"{WorldFile} in {_folder} doesn't have the format of this version of the game. At {exception.Path}: {exception.Message}");
+            return null;
         }
     }
 
-    private static WorldState Import(Godot.Collections.Dictionary world, Godot.Collections.Dictionary edits)
+    /// <summary>Null if the file isn't JSON, for example because it was cut off.</summary>
+    private static string? ReadJson(string path)
     {
-        return new WorldState(
-            world.GetValueOrDefault(SeedKey, 0),
-            RemapEdits(edits, world.GetValueOrDefault(BlocksKey, new Godot.Collections.Array())),
-            ImportSection(PlayerKey, PlayerState.Import),
-            ImportSection(CameraKey, CameraState.Import),
-            ImportSection(TimeKey, TimeState.Import),
-            ImportSection(InventoryKey, InventoryState.Import),
-            ImportSection(VillagersKey, VillagersState.Import),
-            ImportSection(GrowthKey, GrowthState.Import),
-            ImportSection(TownKey, TownState.Import),
-            ImportSection(ProgressionKey, ProgressionState.Import),
-            ImportSection(DesignsKey, DesignBookState.Import),
-            ImportSection(NewTownsKey, NewTownsState.Import),
-            ImportSection(OldMapKey, MapMark.Import));
-
-        T? ImportSection<T>(string key, Func<Godot.Collections.Dictionary, T?> import) where T : class
+        string text = FileAccess.GetFileAsString(path);
+        try
         {
-            Variant section = world.GetValueOrDefault(key);
-            return section.VariantType == Variant.Type.Dictionary ? import(section.AsGodotDictionary()) : null;
+            using JsonDocument _ = JsonDocument.Parse(text);
+            return text;
         }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static Godot.Collections.Dictionary? ReadDictionary(string path)
+    {
+        using FileAccess? file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+        return file?.GetVar().Obj as Godot.Collections.Dictionary;
     }
 
     /// <summary>Saved id -> current id, by name. A block that no longer exists becomes air.</summary>
-    private static WorldEdits RemapEdits(Godot.Collections.Dictionary savedEdits, Godot.Collections.Array savedBlockNames)
+    private static WorldEdits RemapEdits(Godot.Collections.Dictionary savedEdits, IReadOnlyList<string> savedBlockNames)
     {
         Dictionary<string, BlockId> currentIdByName = [];
         foreach (BlockType type in BlockRegistry.BlockTypes)
@@ -250,14 +212,11 @@ public class WorldSave(string worldName)
     }
 
     /// <summary>Reads path with reader (path -> value, null on failure); falls back to path.bak.</summary>
-    private static Variant ReadWithBackup(string path, Func<string, Variant> reader)
+    private static T? ReadWithBackup<T>(string path, Func<string, T?> reader) where T : class
     {
         foreach (string candidate in new[] { path, path + ".bak" })
         {
-            if (!FileAccess.FileExists(candidate))
-                continue;
-            Variant value = reader(candidate);
-            if (value.VariantType != Variant.Type.Nil)
+            if (FileAccess.FileExists(candidate) && reader(candidate) is T value)
             {
                 if (candidate != path)
                 {
@@ -266,7 +225,7 @@ public class WorldSave(string worldName)
                 return value;
             }
         }
-        return default;
+        return null;
     }
 
     private static int GetFileSize(string path)
@@ -274,4 +233,8 @@ public class WorldSave(string worldName)
         FileAccess file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
         return file != null ? (int)(long)file.GetLength() : -1;
     }
+
+    /// <summary>What world.json contains.</summary>
+    /// <param name="Blocks">The block names in id order: ids are assigned at startup and may change, names don't.</param>
+    private sealed record Content(IReadOnlyList<string> Blocks, WorldState World);
 }

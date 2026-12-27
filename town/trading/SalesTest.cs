@@ -81,8 +81,8 @@ public class SalesTest
     public void IsTheSameAfterASave()
     {
         Sales.SetForSale(Bread, true);
-        TownState saved = TownState.Import(Json.ParseString(Json.Stringify(_town.Town.GetState().Export())).AsGodotDictionary());
-        AssertThat(saved.Sales!.ItemIds.ToArray()).ContainsExactly("bread");
+        TownState saved = TestSave.Reload(_town.Town.GetState());
+        AssertThat(saved.Sales.ItemIds.ToArray()).ContainsExactly("bread");
         Sales.SetForSale(Bread, false);
         Sales.Restore(saved.Sales);
         AssertThat(Sales.IsForSale(Bread)).IsTrue();

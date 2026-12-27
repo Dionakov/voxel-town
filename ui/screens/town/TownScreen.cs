@@ -15,7 +15,16 @@ public partial class TownScreen : PanelScreen
     protected override bool CanToggle => _isPlayerHere();
 
     /// <param name="isPlayerHere">Returns whether the player is in this town, and not in another one.</param>
-    public TownScreen(Town town, Towns towns, Progression progression, ItemCatalog items, Func<Vector3> getPlayerPosition, Func<bool> isPlayerHere, VillagerScreen villagerScreen, BuildingScreen buildingScreen, PrioritiesScreen prioritiesScreen)
+    public TownScreen(
+        Town town,
+        Towns towns,
+        Progression progression,
+        ItemCatalog items,
+        Func<Vector3> getPlayerPosition,
+        Func<bool> isPlayerHere,
+        VillagerScreen villagerScreen,
+        BuildingScreen buildingScreen,
+        PrioritiesScreen prioritiesScreen)
         : base(new Vector2(1060.0f, 580.0f))
     {
         _town = town;
