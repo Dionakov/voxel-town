@@ -9,7 +9,20 @@ namespace VoxelTown;
 /// Finds the next errand of each villager. They first put down what they carry, then eat or sleep, then fetch a
 /// tool or a cart, and then do their job.
 /// </summary>
-public class TownWork(IBlockSpace blocks, WalkGrid grid, Fixtures fixtures, BuildingInspector buildings, Machines machines, Chests chests, StockGoals goals, Priorities priorities, Claims claims, BuildWork building, ProductionLog production, ItemCatalog items, SeededRandom random)
+public class TownWork(
+    IBlockSpace blocks,
+    WalkGrid grid,
+    Fixtures fixtures,
+    BuildingInspector buildings,
+    Machines machines,
+    Chests chests,
+    StockGoals goals,
+    Priorities priorities,
+    Claims claims,
+    BuildWork building,
+    ProductionLog production,
+    ItemCatalog items,
+    SeededRandom random)
 {
     /// <summary>How far from a chest villagers work, in blocks.</summary>
     public const int WorkDistance = 48;

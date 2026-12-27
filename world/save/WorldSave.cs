@@ -47,7 +47,8 @@ public class WorldSave(string worldName)
         if (!WriteSafely(editsPath, file => file.StoreVar(ToGodotDictionary(state.Edits))))
             return false;
 
-        GD.Print($"Saved world in {((long)Time.GetTicksUsec() - startUsec) / 1000.0:F2} ms: {WorldFile} {GetFileSize(worldPath)} B, {EditsFile} {GetFileSize(editsPath)} B ({state.Edits.Chunks.Count} edited chunks)");
+        GD.Print($"Saved world in {((long)Time.GetTicksUsec() - startUsec) / 1000.0:F2} ms: {WorldFile} {GetFileSize(worldPath)} B, "
+            + $"{EditsFile} {GetFileSize(editsPath)} B ({state.Edits.Chunks.Count} edited chunks)");
         return true;
     }
 

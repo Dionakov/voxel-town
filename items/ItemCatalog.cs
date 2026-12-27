@@ -61,6 +61,7 @@ public class ItemCatalog
         Debug.Assert(drop != null, $"Block {block.Name} has an empty drop");
         ItemDefinition? item = Find(drop.ItemId);
         Debug.Assert(item != null, $"Block {block.Name} drops item '{drop.ItemId}', which doesn't exist");
-        Debug.Assert(0 <= drop.MinCount && drop.MinCount <= drop.MaxCount && drop.MaxCount <= item.MaxStack, $"Block {block.Name} drops {drop.MinCount}..{drop.MaxCount} {drop.ItemId}, needs 0 <= min <= max <= max_stack ({item.MaxStack})");
+        Debug.Assert(0 <= drop.MinCount && drop.MinCount <= drop.MaxCount && drop.MaxCount <= item.MaxStack,
+            $"Block {block.Name} drops {drop.MinCount}..{drop.MaxCount} {drop.ItemId}, needs 0 <= min <= max <= max_stack ({item.MaxStack})");
     }
 }

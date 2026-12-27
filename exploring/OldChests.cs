@@ -11,7 +11,16 @@ namespace VoxelTown;
 /// </summary>
 /// <param name="loot">The goods that any old chest can contain.</param>
 /// <param name="findTreasures">Returns the goods that the chest at that position always contains.</param>
-public class OldChests(IBlockSpace blocks, IReadOnlyList<Loot> loot, Func<Vector3I, IReadOnlyList<Loot>> findTreasures, ItemCatalog items, Inventory inventory, Purse purse, Progression progression, OldMap map, SeededRandom random)
+public class OldChests(
+    IBlockSpace blocks,
+    IReadOnlyList<Loot> loot,
+    Func<Vector3I, IReadOnlyList<Loot>> findTreasures,
+    ItemCatalog items,
+    Inventory inventory,
+    Purse purse,
+    Progression progression,
+    OldMap map,
+    SeededRandom random)
 {
     public static readonly StringName BlockKey = "old_chest";
     public const int MinToxels = 100;

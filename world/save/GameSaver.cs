@@ -3,7 +3,17 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Collects the state of every system and writes it to the save of the world.</summary>
-public class GameSaver(WorldSave save, World world, Player player, FirstPersonCamera camera, TimeOfDay timeOfDay, Growth growth, Towns towns, Progression progression, DesignBook designs, OldMap oldMap)
+public class GameSaver(
+    WorldSave save,
+    World world,
+    Player player,
+    FirstPersonCamera camera,
+    TimeOfDay timeOfDay,
+    Growth growth,
+    Towns towns,
+    Progression progression,
+    DesignBook designs,
+    OldMap oldMap)
 {
     /// <summary>False if a save exists but couldn't be read, so that a new world never overwrites it.</summary>
     public bool IsEnabled { get; init; } = true;

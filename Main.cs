@@ -200,7 +200,16 @@ public partial class Main : Node3D
     private Messages AddPlayerActions(ItemCatalog items)
     {
         Screens layer = GetNode<Screens>("Screens");
-        OldChests oldChests = new(World, OldChests.LoadLoot(), chest => World.TerrainGenerator.FindLandmarkOrNull(chest.X, chest.Z)?.Landmark.Treasures ?? [], items, Player.Inventory, _towns.Purse, _progression, _oldMap, new SeededRandom(GD.Randi()));
+        OldChests oldChests = new(
+            World,
+            OldChests.LoadLoot(),
+            chest => World.TerrainGenerator.FindLandmarkOrNull(chest.X, chest.Z)?.Landmark.Treasures ?? [],
+            items,
+            Player.Inventory,
+            _towns.Purse,
+            _progression,
+            _oldMap,
+            new SeededRandom(GD.Randi()));
         UseScreens screens = new(layer, _towns, new Founder(_towns, World, Founder.LoadSupplies(), items), oldChests, _oldMap, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _towns);

@@ -20,7 +20,18 @@ public class DesignScreens
     private readonly Towns _towns;
 
     /// <param name="world">The node that gets everything drawn between the blocks, such as the see-through copies.</param>
-    public DesignScreens(Screens screens, Node hud, Node3D world, IBlockSpace blocks, DesignPlacer placer, BuildingPicker picker, Towns towns, DesignBook designs, Player player, ItemCatalog items, Action<string> say)
+    public DesignScreens(
+        Screens screens,
+        Node hud,
+        Node3D world,
+        IBlockSpace blocks,
+        DesignPlacer placer,
+        BuildingPicker picker,
+        Towns towns,
+        DesignBook designs,
+        Player player,
+        ItemCatalog items,
+        Action<string> say)
     {
         _placer = placer;
         _picker = picker;

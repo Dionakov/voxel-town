@@ -123,7 +123,18 @@ public class Town
         Villagers.Add(person with { Cell = cell, StrollCenter = cell, Destination = null, Bed = bed, Worker = worker with { Job = job, CrewId = null } });
     }
 
-    public TownState GetState() => new(Trade.GetState(), Chests.GetState(), Goals.GetState(), Sites.GetState(), Production.GetState(), Arrivals.GetState(), Minecarts.GetState(), Orders.GetState(), Sales.GetState(), History.GetState(), Priorities.GetState());
+    public TownState GetState() => new(
+        Trade.GetState(),
+        Chests.GetState(),
+        Goals.GetState(),
+        Sites.GetState(),
+        Production.GetState(),
+        Arrivals.GetState(),
+        Minecarts.GetState(),
+        Orders.GetState(),
+        Sales.GetState(),
+        History.GetState(),
+        Priorities.GetState());
 
     /// <summary>
     /// Loads the saved state of the town and fills the list of people for hire. Call it once, after

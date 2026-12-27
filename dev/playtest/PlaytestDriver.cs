@@ -194,7 +194,12 @@ public partial class PlaytestDriver : SceneTree
 
     private static void PrintCounters(double atMs)
     {
-        GD.Print($"{ReportPrefix} at {atMs / 1000.0:F0} s: {(int)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} draw calls, {(int)Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame)} triangles, {(int)Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)} nodes, {Performance.GetMonitor(Performance.Monitor.MemoryStatic) / 1048576.0:F0} MB memory, {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576.0:F0} MB video memory");
+        GD.Print($"{ReportPrefix} at {atMs / 1000.0:F0} s: "
+            + $"{(int)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} draw calls, "
+            + $"{(int)Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame)} triangles, "
+            + $"{(int)Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)} nodes, "
+            + $"{Performance.GetMonitor(Performance.Monitor.MemoryStatic) / 1048576.0:F0} MB memory, "
+            + $"{Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576.0:F0} MB video memory");
     }
 
     private async Task Finish()
@@ -221,7 +226,9 @@ public partial class PlaytestDriver : SceneTree
                 slowCount += 1;
             }
         }
-        GD.Print($"{ReportPrefix} frames: {frameCount}, average {totalMs / frameCount:F2} ms ({1000.0 * frameCount / totalMs:F0} FPS), median {sortedTimes[Mathf.FloorToInt(frameCount * 0.5)]:F2}, 99% under {sortedTimes[Mathf.FloorToInt(frameCount * 0.99)]:F2}, worst {sortedTimes[frameCount - 1]:F2}, slower than 60 FPS: {slowCount}");
+        GD.Print($"{ReportPrefix} frames: {frameCount}, average {totalMs / frameCount:F2} ms ({1000.0 * frameCount / totalMs:F0} FPS), "
+            + $"median {sortedTimes[Mathf.FloorToInt(frameCount * 0.5)]:F2}, 99% under {sortedTimes[Mathf.FloorToInt(frameCount * 0.99)]:F2}, "
+            + $"worst {sortedTimes[frameCount - 1]:F2}, slower than 60 FPS: {slowCount}");
     }
 
     private static void TellListener(string message)

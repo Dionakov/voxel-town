@@ -20,7 +20,12 @@ public partial class SettingsScreen : PanelScreen
         VBoxContainer rows = new VBoxContainer().Row(
             CreateSlider("Mouse speed", GameSettings.MouseSpeedRange, current.MouseSpeed, FormatPercent, (settings, value) => settings with { MouseSpeed = value }),
             CreateSlider("Field of view", GameSettings.FieldOfViewRange, current.FieldOfView, value => $"{value:0}°", (settings, value) => settings with { FieldOfView = value }),
-            CreateSlider("View distance (shorter is smoother)", GameSettings.ViewDistanceRange, current.ViewDistance ?? sceneViewDistance, value => $"{value * MetersPerChunk:0} m", (settings, value) => settings with { ViewDistance = (int)value }),
+            CreateSlider(
+                "View distance (shorter is smoother)",
+                GameSettings.ViewDistanceRange,
+                current.ViewDistance ?? sceneViewDistance,
+                value => $"{value * MetersPerChunk:0} m",
+                (settings, value) => settings with { ViewDistance = (int)value }),
             CreateSlider("Size of texts and buttons", GameSettings.InterfaceScaleRange, current.InterfaceScale, FormatPercent, (settings, value) => settings with { InterfaceScale = value }),
             CreateSwitch("Full screen", current.IsFullscreen, (settings, isOn) => settings with { IsFullscreen = isOn }),
             CreateSwitch("Follow the screen's frame rate (V-Sync)", current.IsVsyncOn, (settings, isOn) => settings with { IsVsyncOn = isOn }));

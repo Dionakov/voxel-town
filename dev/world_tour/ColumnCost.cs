@@ -55,7 +55,9 @@ public partial class ColumnCost : SceneTree
             }
         }
         int columnCount = Seeds.Length * PatchesPerSeed * PatchSide * PatchSide;
-        GD.Print($"COST per column of {World.WorldHeight} chunks: generate {generateUsec / 1000.0 / columnCount:F2} ms, mesh {meshUsec / 1000.0 / columnCount:F2} ms, {triangleCount / columnCount} triangles; slowest chunk {slowestUsec / 1000.0:F1} ms");
+        GD.Print($"COST per column of {World.WorldHeight} chunks: "
+            + $"generate {generateUsec / 1000.0 / columnCount:F2} ms, mesh {meshUsec / 1000.0 / columnCount:F2} ms, "
+            + $"{triangleCount / columnCount} triangles; slowest chunk {slowestUsec / 1000.0:F1} ms");
         Quit();
     }
 }
