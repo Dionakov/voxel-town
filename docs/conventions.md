@@ -18,7 +18,7 @@ Rules for code, the world and folders. Milestones and tasks live in the project'
 - A type without `?` is never null, and the compiler checks it. `= null!` is only for what the scene or `_Ready()` sets. A method that may find nothing returns a `?` type.
 - Give ids and shared data a named type, such as `BlockId` or `WorldEdits`, not a bare `int` or nested dictionaries. Data that is passed around is a record or read-only; what must change stays private to its class.
 - What a save keeps is a record next to its system, such as `PlayerState`, and `SaveJson` writes it as it is. The record is therefore the format: a save with a missing, unknown or wrong value doesn't load, so say in the pull request when you change such a record. A type from Godot may need a converter in `world/save/`. Change each new part in `SavedGame.Play()` too: `GameSaverTest` then checks that it comes back after loading, and fails until you do.
-- A line has at most 200 characters, and `make check` fails on longer ones. Put each parameter of a long list on its own line.
+- A line has at most 200 characters. `make check` fails on longer lines of code, but it doesn't see long comments. Put each parameter of a long list on its own line.
 - One class per file, named like its file, in the `VoxelTown` namespace. `[GlobalClass]` when scenes or `.tres` files use it.
 - `[Tool]` on every class that a `[Tool]` class exports or loads: without it the editor can't read that property, and saving the scene loses it.
 - `Rounding` instead of `Mathf.Round`: halves must round like the engine does, or existing worlds change.
