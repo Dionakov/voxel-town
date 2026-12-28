@@ -57,8 +57,7 @@ public partial class CraftTask : WorkTask
     {
         // Take the ingredients for at least one batch, even if the villager can't normally carry that many.
         int maxCarried = Math.Max(worker.Load.Capacity / recipe.Ingredients.Sum(ingredient => ingredient.Count), 1);
-        int maxNeeded = Mathf.CeilToInt((double)maxCount / recipe.OutputCount);
-        int wanted = Math.Min(CountBatches(recipe, work.Items, item => work.CountInReach(worker, item)), Math.Min(maxCarried, maxNeeded));
+        int wanted = Math.Min(CountBatches(recipe, work.Items, item => work.CountInReach(worker, item)), Math.Min(maxCarried, recipe.CountBatchesFor(maxCount)));
         using Making.Batch making = work.Building.Making.Start(work.Items.Get(recipe.OutputItemId), wanted * recipe.OutputCount);
         while (FindChestWithMissing(worker, work, recipe, wanted) is Vector3I source)
         {

@@ -122,17 +122,29 @@ public partial class DesignsScreen : PanelScreen
 
     private Control CreateSiteRow(string name, IReadOnlyList<ConstructionSite> sites)
     {
-        IReadOnlyDictionary<ItemDefinition, int> missing = Town.Sites.CountMissing(sites);
+        IReadOnlyList<SiteSupply> supplies = Town.Supplies.List(sites);
         int total = sites.Sum(site => site.Design.CountBlocks().Values.Sum());
-        string toBring = string.Join(", ", missing
-            .Select(entry => (Item: entry.Key, Count: entry.Value - Town.Chests.CountOf(entry.Key) - Town.Villagers.All.Sum(villager => villager.Worker.Load.CountOf(entry.Key))))
-            .Where(entry => entry.Count > 0)
-            .Select(entry => $"{entry.Count} {entry.Item.DisplayName.ToLower()}"));
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
-        texts.AddChild(Widgets.Text($"{name}: {total - missing.Values.Sum()} of {total} blocks"));
-        texts.AddChild(toBring == "" ? Wrapped("The chests and the builders have everything", Widgets.Good) : Wrapped($"Not in the chests yet: {toBring}", Widgets.Bad));
+        texts.AddChild(Widgets.Text($"{name}: {total - supplies.Sum(supply => supply.Count)} of {total} blocks"));
+        texts.Row([.. ListSupplies(supplies)]);
         return new HBoxContainer().Row(texts.Expand(), CreateCancelButton(sites));
+    }
+
+    private static IEnumerable<Control> ListSupplies(IReadOnlyList<SiteSupply> supplies)
+    {
+        foreach (IGrouping<SiteSupplyState, SiteSupply> group in supplies.GroupBy(supply => supply.State))
+        {
+            (string title, Color color) = group.Key switch
+            {
+                SiteSupplyState.Ready => ("Ready", Widgets.Good),
+                SiteSupplyState.CanBeMade => ("Can be made", Widgets.Good),
+                SiteSupplyState.Waiting => ("On its way", Widgets.Muted),
+                _ => ("Blocked", Widgets.Bad),
+            };
+            // What is ready needs no explanation, so it fits on one line.
+            yield return Wrapped($"{title}: {string.Join(group.Key == SiteSupplyState.Ready ? ", " : "\n", group.Select(supply => supply.Describe()))}", color);
+        }
     }
 
     private Control CreateDemolitionRow(ConstructionSite site)
@@ -169,8 +181,15 @@ public partial class DesignsScreen : PanelScreen
             Close();
             PlaceAsked?.Invoke(chosen.Result);
         });
-        yield return Wrapped("Builders take the blocks from the chests. Carpenters make the furniture that is missing.");
+        yield return Wrapped("What the town has for it:");
+        foreach (Control row in ListSupplies(Town.Supplies.List(ListBlocks(chosen.Result))))
+        {
+            yield return row;
+        }
     }
+
+    private static IEnumerable<BlockType> ListBlocks(BuildingDesign design) =>
+        design.CountBlocks().SelectMany(entry => Enumerable.Repeat(entry.Key, entry.Value));
 
     private Control CreateMaterialRow(MaterialChoice chosen, BlockType material, int count)
     {

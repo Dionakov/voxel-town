@@ -169,11 +169,12 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     /// The next blocks to place: walls first, then furniture, and doors last. Until the doors are placed, builders
     /// can walk in and out through the openings.
     /// </summary>
-    private static List<Vector3I> ListNextToPlace(ConstructionSite site, SiteTodo todo) => todo.ToPlace
+    public static List<Vector3I> ListNextToPlace(ConstructionSite site, SiteTodo todo) => todo.ToPlace
         .GroupBy(cell => GetStage(site.Find(cell)!))
         .MinBy(stage => stage.Key)?.ToList() ?? [];
 
-    private static int GetStage(BlockType type) => type switch { { IsBarrier: true } => 2, { IsFixture: true } => 1, _ => 0 };
+    /// <summary>Blocks of a lower stage are placed first.</summary>
+    public static int GetStage(BlockType type) => type switch { { IsBarrier: true } => 2, { IsFixture: true } => 1, _ => 0 };
 
     private IEnumerable<Vector3I> ListFree(Worker worker, IEnumerable<Vector3I> cells) =>
         cells.Where(cell => !_claims.IsTaken(cell) && !worker.OutOfReach.Contains(cell));

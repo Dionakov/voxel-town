@@ -162,6 +162,9 @@ public class TownWork(
         .Cast<Vector3I?>()
         .FirstOrDefault();
 
+    /// <summary>Why nobody can work at this kind of station. Null if there is one, even if somebody is using it now.</summary>
+    public string? ExplainMissingStation(StringName blockKey) => ListStations(blockKey).Any() ? null : ExplainNothingBuilt(blockKey);
+
     /// <summary>Why FindStation() found nothing, to show the player.</summary>
     public string ExplainNoStation(Worker worker, StringName blockKey)
     {
@@ -170,6 +173,12 @@ public class TownWork(
             return $"Can't get to the {station}";
         if (ListStations(blockKey).Any())
             return $"Somebody else is at the {station}";
+        return ExplainNothingBuilt(blockKey);
+    }
+
+    private string ExplainNothingBuilt(StringName blockKey)
+    {
+        string station = BlockRegistry.GetByKey(blockKey).Name.ToLower();
         return buildings.FindType(blockKey) is BuildingType type ? $"No valid {type.Name.ToLower()} with {Words.WithArticle(station)}" : $"No {station}";
     }
 

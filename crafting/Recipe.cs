@@ -30,6 +30,9 @@ public partial class Recipe : Resource
     [Export]
     public Recipe? Improves { get; set; }
 
+    /// <summary>How many times to use the recipe to get at least that many items.</summary>
+    public int CountBatchesFor(int count) => Mathf.CeilToInt((double)count / OutputCount);
+
     /// <summary>The file name without extension.</summary>
     public string Id => ResourcePath.GetFile().GetBaseName();
 }

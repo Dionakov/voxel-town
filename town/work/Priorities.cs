@@ -24,16 +24,19 @@ public class Priorities(StockGoals goals, ConstructionSites sites, BuildWork bui
     /// <param name="duties">The result of ListDuties().</param>
     public IReadOnlyList<Duty> ListFor(Worker worker, IReadOnlyList<Duty> duties)
     {
-        Func<Duty, bool> isTheirs = ChoosesJob(worker) ? duty => IsForGroup(duty, worker.CrewId!) : duty => IsForGroup(duty, worker.Job);
+        Func<Duty, bool> isTheirs = ChoosesJob(worker) ? duty => IsForGroup(duty.Job, worker.CrewId!) : duty => IsForGroup(duty.Job, worker.Job);
         return Sort(duties.Where(isTheirs), FindOrder(worker));
     }
 
     /// <param name="group">A crew id or a job name.</param>
     /// <param name="duties">The result of ListDuties().</param>
     public IReadOnlyList<Duty> ListFor(string group, IReadOnlyList<Duty> duties) =>
-        Sort(duties.Where(duty => IsForGroup(duty, group)), _groupOrders.GetValueOrDefault(group));
+        Sort(duties.Where(duty => IsForGroup(duty.Job, group)), _groupOrders.GetValueOrDefault(group));
 
     public IReadOnlyList<Villager> ListMembers(string group) => villagers.All.Where(villager => GetGroup(villager.Worker) == group).ToList();
+
+    /// <summary>Whether a villager has this job, or can take it because of their crew.</summary>
+    public bool DoesAnybody(string job) => villagers.All.Any(villager => IsForGroup(job, ChoosesJob(villager.Worker) ? villager.Worker.CrewId! : villager.Worker.Job));
 
     public bool HasOrder(string group) => _groupOrders.ContainsKey(group);
 
@@ -83,8 +86,8 @@ public class Priorities(StockGoals goals, ConstructionSites sites, BuildWork bui
 
     private IReadOnlyList<string>? FindOrder(Worker worker) => worker.OwnOrder ?? _groupOrders.GetValueOrDefault(GetGroup(worker));
 
-    private bool IsForGroup(Duty duty, string group) =>
-        group == Jobs.Any || duty.Job == group || (crews.FirstOrDefault(crew => crew.Id == group)?.Jobs.Contains(duty.Job) ?? false);
+    private bool IsForGroup(string job, string group) =>
+        group == Jobs.Any || job == group || (crews.FirstOrDefault(crew => crew.Id == group)?.Jobs.Contains(job) ?? false);
 
     /// <summary>
     /// Applies a new order at once: a villager who is working on something that now comes later drops it, so
