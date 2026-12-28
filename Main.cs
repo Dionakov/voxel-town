@@ -234,6 +234,7 @@ public partial class Main : Node3D
         AddChild(new DebugTeleports(World, Player, _firstPersonCamera, messages));
         AddChild(new DebugTime(_timeOfDay, messages));
         screens.Said += messages.Say;
+        new MiningNews(World, _towns).Said += messages.Say;
         blockInteractor.BlockUsed += screens.OnBlockUsed;
         blockInteractor.VillagerUsed += screens.OnVillagerUsed;
         blockInteractor.TreeFelled += () => _progression.Report(Progression.FellTree);
