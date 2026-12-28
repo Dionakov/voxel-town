@@ -271,7 +271,9 @@ public partial class Main : Node3D
         hud.AddChild(gains);
         hud.AddChild(new AimHintPanel(blockInteractor.GetAimHint));
         hud.AddChild(new GoalsPanel(_progression, () => _towns.FindAt(WorldCoords.WorldToBlock(Player.Position)), _timeOfDay));
-        hud.AddChild(new WaysPanel(_oldMap, new WaysHome(_towns), () => Player.Position, GetLookDirection));
+        WaysPanel ways = new(_oldMap, new WaysHome(_towns), () => Player.Position, GetLookDirection);
+        hud.AddChild(ways);
+        GetNode<DebugUi>("DebugUi").PanelAbove = ways;
         blockInteractor.Said += messages.Say;
         blockInteractor.Collected += gains.Show;
         _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");
