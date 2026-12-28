@@ -29,6 +29,7 @@ public class Town
     public ConstructionSites Sites { get; }
     /// <summary>Explains what the sites wait for.</summary>
     public SiteSupplies Supplies { get; }
+    public SiteWatch SiteWatch { get; }
     public Demolition Demolition { get; }
     public Chests Chests { get; }
     public StockGoals Goals { get; }
@@ -84,6 +85,7 @@ public class Town
         Crews = new Crews(crews, villagers, Priorities, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));
         TownWork work = new(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, Priorities, villagers.Claims, building, Production, items, new SeededRandom(GD.Randi()));
         Supplies = new SiteSupplies(Sites, Chests, Goals, Priorities, building, items, work.ExplainMissingStation);
+        SiteWatch = new SiteWatch(Sites, Supplies);
         work.AddSpecialJob(Jobs.Foreman, Crews.FindRound);
         work.AddSpecialJob(Jobs.Merchant, Sales.FindErrand);
         villagers.Work = work;
@@ -237,6 +239,7 @@ public class Town
             return;
         }
         Production.Tick(delta);
+        SiteWatch.Tick(delta);
         if (_distantWork.TakeChanges() is { Count: > 0 } changes)
         {
             PlayerCameBack?.Invoke(changes);
