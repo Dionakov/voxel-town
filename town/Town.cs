@@ -76,7 +76,7 @@ public class Town
         Sales = new Sales(Trade, Chests, CountSpare, Production, items);
         _distantWork = new DistantWork(Production, Chests, Goals, purse, items);
         Workshops = new Workshops(Goals, villagers);
-        BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
+        BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers, items);
         IReadOnlyList<CrewType> crews = Crews.LoadTypes();
         Priorities = new Priorities(Goals, Sites, building, crews, villagers);
         Crews = new Crews(crews, villagers, Priorities, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));

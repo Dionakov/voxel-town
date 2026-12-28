@@ -83,9 +83,8 @@ public class ConstructionSites(IBlockSpace blocks, ItemCatalog items)
     /// <summary>
     /// How many items the loaded sites still need. Ground isn't counted, because builders don't need to bring it.
     /// </summary>
-    /// <param name="isTakenCareOf">Returns true for a cell to leave out, for example because a builder is already bringing its block.</param>
-    public IReadOnlyDictionary<ItemDefinition, int> CountMissing(IEnumerable<ConstructionSite> sites, Func<Vector3I, bool>? isTakenCareOf = null) => sites
-        .SelectMany(site => (FindTodo(site)?.ToPlace ?? []).Where(cell => !(isTakenCareOf?.Invoke(cell) ?? false)).Select(cell => site.Find(cell)!))
+    public IReadOnlyDictionary<ItemDefinition, int> CountMissing(IEnumerable<ConstructionSite> sites) => sites
+        .SelectMany(site => (FindTodo(site)?.ToPlace ?? []).Select(cell => site.Find(cell)!))
         .Where(type => type.Ground == GroundKind.None)
         .CountBy(type => type)
         .Select(entry => (Item: items.FindFor(entry.Key), Count: entry.Value))

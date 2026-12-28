@@ -22,7 +22,11 @@ public partial class CraftTask : WorkTask
 
     public override bool IsUnlocked(Func<Recipe, bool> isRecipeUnlocked) => Recipes.Any(isRecipeUnlocked);
 
-    public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest)
+    public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest) =>
+        FindErrand(worker, work, IsOnlyForSites ? work.Building.CountToMake(work.Items.Get(OutputItemIds[0])) : int.MaxValue);
+
+    /// <param name="maxCount">How many items to make at most. The last batch can still give a few more.</param>
+    private ErrandChoice FindErrand(Worker worker, TownWork work, int maxCount)
     {
         if (work.FindStation(worker, Station) is not Vector3I station)
             return ErrandChoice.None(work.ExplainNoStation(worker, Station));
@@ -30,7 +34,7 @@ public partial class CraftTask : WorkTask
         foreach (Recipe recipe in known)
         {
             if (CountBatches(recipe, work.Items, item => work.CountInReach(worker, item)) > 0)
-                return new Errand($"Making {Name.ToLower()}", station, Craft(worker, work, recipe, station));
+                return new Errand($"Making {Name.ToLower()}", station, Craft(worker, work, recipe, station, maxCount));
         }
         return ErrandChoice.None(ExplainShortage(known.FirstOrDefault() ?? Recipes[0], work, item => work.CountInReach(worker, item)));
     }
@@ -49,10 +53,13 @@ public partial class CraftTask : WorkTask
         string NameMissing(ItemDefinition item) => work.HasEmptyGoal(item) ? $"{item.DisplayName.ToLower()} (stock goal 0)" : item.DisplayName.ToLower();
     }
 
-    private IEnumerable<Step> Craft(Worker worker, TownWork work, Recipe recipe, Vector3I station)
+    private IEnumerable<Step> Craft(Worker worker, TownWork work, Recipe recipe, Vector3I station, int maxCount)
     {
         // Take the ingredients for at least one batch, even if the villager can't normally carry that many.
-        int wanted = Math.Min(CountBatches(recipe, work.Items, item => work.CountInReach(worker, item)), Math.Max(worker.Load.Capacity / recipe.Ingredients.Sum(ingredient => ingredient.Count), 1));
+        int maxCarried = Math.Max(worker.Load.Capacity / recipe.Ingredients.Sum(ingredient => ingredient.Count), 1);
+        int maxNeeded = Mathf.CeilToInt((double)maxCount / recipe.OutputCount);
+        int wanted = Math.Min(CountBatches(recipe, work.Items, item => work.CountInReach(worker, item)), Math.Min(maxCarried, maxNeeded));
+        using Making.Batch making = work.Building.Making.Start(work.Items.Get(recipe.OutputItemId), wanted * recipe.OutputCount);
         while (FindChestWithMissing(worker, work, recipe, wanted) is Vector3I source)
         {
             yield return new GoStep(source, work.ListCellsAround(source, worker.Walker.Cell));
@@ -64,6 +71,7 @@ public partial class CraftTask : WorkTask
         int batches = CountBatches(recipe, work.Items, worker.Load.CountOf);
         if (batches == 0)
             yield break;
+        making.SetLeft(batches * recipe.OutputCount);
         yield return new GoStep(station, work.ListCellsAround(station, worker.Walker.Cell));
         for (int batch = 0; batch < batches; batch++)
         {
@@ -74,6 +82,7 @@ public partial class CraftTask : WorkTask
                 work.Production.AddUsed(ingredient.ItemId, ingredient.Count);
             }
             worker.Load.Add(work.Items.Get(recipe.OutputItemId), recipe.OutputCount);
+            making.SetLeft((batches - batch - 1) * recipe.OutputCount);
             work.AddMade(worker, recipe.OutputItemId, recipe.OutputCount);
         }
     }

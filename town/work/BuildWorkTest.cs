@@ -93,6 +93,40 @@ public class BuildWorkTest
     }
 
     [TestCase]
+    public void NobodyMakesAPieceTwice()
+    {
+        _town.Blocks.Set(new Vector3I(-4, 1, 0), "carpentry_bench");
+        _town.Blocks.Set(new Vector3I(-4, 1, 4), "carpentry_bench");
+        PlanWall("timber_wall", length: 10);
+        _town.Give("log", 40);
+        _town.Give("clay", 40);
+        _town.AddWorker("Carpenter");
+        _town.AddWorker("Carpenter");
+        _town.TickFor(seconds: 120.0);
+        // Each batch gives 4 walls, so 10 walls take 3 batches.
+        AssertThat(_town.CountStock("timber_wall")).IsEqual(12);
+        AssertThat(_town.CountStock("clay")).IsEqual(37);
+    }
+
+    [TestCase]
+    public void AnInterruptedPieceIsMadeAgain()
+    {
+        _town.Blocks.Set(new Vector3I(-4, 1, 0), "carpentry_bench");
+        PlanWall("timber_wall", length: 4);
+        _town.Give("log", 10);
+        _town.Give("clay", 10);
+        Villager carpenter = _town.AddWorker("Carpenter");
+        ItemDefinition wall = TestContent.Items.Get("timber_wall");
+        Making making = _town.Villagers.Work!.Building.Making;
+        _town.TickUntil(() => making.CountOf(wall) > 0, maxSeconds: 60.0);
+        AssertThat(making.CountOf(wall)).IsEqual(4);
+        carpenter.Worker.Stop();
+        AssertThat(making.CountOf(wall)).IsEqual(0);
+        _town.TickFor(seconds: 60.0);
+        AssertThat(_town.CountStock("timber_wall")).IsEqual(4);
+    }
+
+    [TestCase]
     public void SaysWhatIsMissing()
     {
         Villager builder = _town.AddWorker(Jobs.Builder);
@@ -193,6 +227,12 @@ public class BuildWorkTest
         AssertThat(_town.Town.Sites.ExplainProblem(site)).IsNull();
         _town.Town.Sites.Add(site);
         return site;
+    }
+
+    private void PlanWall(string blockKey, int length)
+    {
+        Dictionary<Vector3I, BlockType> wall = Enumerable.Range(0, length).ToDictionary(x => new Vector3I(x, 0, 0), _ => BlockRegistry.GetByKey(blockKey));
+        _town.Town.Sites.Add(new ConstructionSite(SiteOrigin with { Y = 1 }, new BuildingDesign("Wall", blockKey, new Vector3I(length, 1, 1), Depth: 0, wall)));
     }
 
     private void GiveMaterials()

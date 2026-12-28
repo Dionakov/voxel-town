@@ -39,6 +39,7 @@ public class TownWork(
     public IBlockSpace Blocks => blocks;
     public Chests Chests => chests;
     public Machines Machines => machines;
+    public BuildWork Building => building;
     public ProductionLog Production => production;
     public ItemCatalog Items => items;
     public SeededRandom Random => random;
