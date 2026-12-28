@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
@@ -32,7 +33,7 @@ public partial class Main : Node3D
     /// <summary>Start a new world instead of loading the save. The next save overwrites the old world.</summary>
     [Export]
     public bool StartFresh { get; set; }
-    /// <summary>The seed of a new world. 0 for a random one. The debug screenshot spots are made for seed 3293283.</summary>
+    /// <summary>The seed of a new world. 0 for a random one.</summary>
     [Export]
     public int NewWorldSeed { get; set; }
     /// <summary>The time between two automatic saves. The time in menus that pause the game doesn't count.</summary>
@@ -52,6 +53,10 @@ public partial class Main : Node3D
 
     public override void _Ready()
     {
+        if (!OS.IsDebugBuild())
+        {
+            RemoveTestingKeys();
+        }
         _timeOfDay = GetNode<TimeOfDay>("TimeOfDay");
         _firstPersonCamera = GetNode<FirstPersonCamera>("FirstPersonCamera");
         ItemCatalog items = ItemCatalog.Load();
@@ -75,6 +80,15 @@ public partial class Main : Node3D
         AddChild(autosaveTimer);
         autosaveTimer.Start();
         _ = BakeItemIcons(items);
+    }
+
+    /// <summary>Keeps the keys that only help to test the game out of a released version.</summary>
+    private static void RemoveTestingKeys()
+    {
+        foreach (StringName action in InputMap.GetActions().Where(action => action == "toggle_debug" || action.ToString().StartsWith("debug_")))
+        {
+            InputMap.ActionEraseEvents(action);
+        }
     }
 
     private void WireTargetChanged()
@@ -215,8 +229,10 @@ public partial class Main : Node3D
         blockInteractor.Setup(items, _towns);
         Messages messages = AddHud(blockInteractor);
         AddChild(new DebugTown(World, _towns, _progression, Player, items, messages));
-        AddChild(new DebugVillagers(World, Player, _towns));
+        AddChild(new DebugVillagers(World, Player, _towns, messages));
         AddChild(new DebugHome(World, Player, _towns, items, messages));
+        AddChild(new DebugTeleports(World, Player, _firstPersonCamera, messages));
+        AddChild(new DebugTime(_timeOfDay, messages));
         screens.Said += messages.Say;
         blockInteractor.BlockUsed += screens.OnBlockUsed;
         blockInteractor.VillagerUsed += screens.OnVillagerUsed;
@@ -255,7 +271,9 @@ public partial class Main : Node3D
         hud.AddChild(gains);
         hud.AddChild(new AimHintPanel(blockInteractor.GetAimHint));
         hud.AddChild(new GoalsPanel(_progression, () => _towns.FindAt(WorldCoords.WorldToBlock(Player.Position)), _timeOfDay));
-        hud.AddChild(new WaysPanel(_oldMap, new WaysHome(_towns), () => Player.Position, GetLookDirection));
+        WaysPanel ways = new(_oldMap, new WaysHome(_towns), () => Player.Position, GetLookDirection);
+        hud.AddChild(ways);
+        GetNode<DebugUi>("DebugUi").PanelAbove = ways;
         blockInteractor.Said += messages.Say;
         blockInteractor.Collected += gains.Show;
         _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");
@@ -339,7 +357,7 @@ public partial class Main : Node3D
 
     public override void _Input(InputEvent @event)
     {
-        if (@event.IsActionPressed("debug_quicksave"))
+        if (@event.IsActionPressed("quicksave"))
         {
             _saver.Save();
         }

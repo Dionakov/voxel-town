@@ -19,27 +19,30 @@ Tick `StartFresh` on the Main node for a new world each time.
 | Esc | Close a screen, or pause: save, quit, settings |
 | Left click, held | Break. The lowest log fells the whole tree |
 | Right click | Use a block (bench, chest, bed, counter), look after a villager, pick apples or wheat, eat, or place |
-| G | Debug: 1,000 Toxels and building materials |
-| L | Debug: 40 of each piece to decorate with |
-| N | Debug: finish the current stage and unlock its recipes |
-| K | Debug: time goes 5 times as fast, and back |
-| U | Debug: a whole town of 13 people at work around you, with the stages before the sawmill finished |
-| J | Debug: a finished home in front of you, and a chest with what a copy takes |
-| V | Debug: add a villager without a home where you look |
+| Ctrl + G | To test: 1,000 Toxels and building materials |
+| Ctrl + L | To test: 40 of each piece to decorate with |
+| Ctrl + N | To test: finish the current stage and unlock its recipes |
+| Ctrl + K | To test: time goes 5 times as fast, and back |
+| Ctrl + U | To test: a whole town of 13 people at work around you, with the stages before the sawmill finished |
+| Ctrl + J | To test: a finished home in front of you, and a chest with what a copy takes |
+| Ctrl + V | To test: add a villager without a home where you look |
+
+Keys with Ctrl only help to test the game. The game itself never mentions them, and a released version doesn't have them.
+F3 shows numbers for developers.
 
 ## Everything in five minutes
 
 Do this in a world that you don't need: tick `StartFresh` and change `WorldName` on the Main node, so that your own world
 stays. The town replaces what stands within 30 blocks of you.
 
-1. Stand on fairly flat ground, wait until the land around you is there, and press U.
+1. Stand on fairly flat ground, wait until the land around you is there, and press Ctrl + U.
 2. Look around. The workshops with tiled roofs are along the middle street. Farmers, sawyers and smiths go to work, a minecart brings ore from its chest, and the wheel at
    the pond drives the mill and the sawmill. Foremen walk from one person to the next.
 3. Walk into a home to see the furniture, and right click on the bed. Right click on somebody to see what they do.
 4. Press T: the stock and its goals, what the last day made and used, the crews, and what the merchant sells.
 5. Press M, choose "Draw a road" and right click on two places. Give somebody the job of builder to see it built.
 6. In one of the homes, press P, save it as a design and place a copy. On the map, drag to place a row.
-7. Press K to go 5 times as fast. Two beds are free, so a small group asks to join within 10 minutes: answer at the trade counter.
+7. Press Ctrl + K to go 5 times as fast. Two beds are free, so a small group asks to join within 10 minutes: answer at the trade counter.
 8. Look for the slow point. The carpenters soon wait for each other at the only bench: make a second one in your bag (E)
    and put it beside the chests. A copied home takes the town about 9 minutes, most of it for the lamp and the furniture.
 
@@ -47,7 +50,7 @@ The rest of this guide has each part in detail.
 
 ## Decorating
 
-Press L to get 40 of each piece, or make them at the carpentry bench: every recipe is known from the start.
+Press Ctrl + L to get 40 of each piece, or make them at the carpentry bench: every recipe is known from the start.
 Builders can make and place them too, when a design has them.
 
 - **Walls and roofs:** timber-framed walls with or without a brace, shuttered windows, roof tiles, awnings, flower boxes.
@@ -64,24 +67,24 @@ L-shaped house. Steps do the same.
 
 ## The shortest way through
 
-1. Press G twice. You have a home and a Trade Spot in your bag, except for the walls.
+1. Press Ctrl + G twice. You have a home and a Trade Spot in your bag, except for the walls.
 2. Build a room of planks: floor, walls, roof, a door. Put the bed, the table and a chair inside.
    Right click on the bed says what is missing. The floor can't be grass or dirt.
 3. Build another room with a door and the trade counter. Right click on the counter to sell and to hire.
 4. Put down the chest and the bench outside. Press T and give the villager a job.
-5. Press K and watch. Walk up to somebody and look at them to read what they are doing, or right click on them for the rest.
-6. Follow the goals in the corner, or press N to skip them.
-7. For bread: finish the Camp stage, or press N until the millstone and the oven are in the recipes. Plant wheat seeds on grass, build a room with a millstone and one with an oven, then give out the
+5. Press Ctrl + K and watch. Walk up to somebody and look at them to read what they are doing, or right click on them for the rest.
+6. Follow the goals in the corner, or press Ctrl + N to skip them.
+7. For bread: finish the Camp stage, or press Ctrl + N until the millstone and the oven are in the recipes. Plant wheat seeds on grass, build a room with a millstone and one with an oven, then give out the
    jobs of farmer, miller and baker.
 
 ## Trying designs in two minutes
 
-1. On flat ground, press J. Look at the home and press P, then "Save as a design".
+1. On flat ground, press Ctrl + J. Look at the home and press P, then "Save as a design".
    The blocks that go into the design glow. Left click leaves one out or adds one, and holding the button does several.
    Right click saves.
 2. Press P, choose "Home 1", change the planks into stone bricks if you like, and "Place it".
 3. Aim at the ground nearby and right click.
-4. Press V a few times, then T, and give those people the job of builder. Press K to go faster.
+4. Press Ctrl + V a few times, then T, and give those people the job of builder. Press Ctrl + K to go faster.
 5. Then try a stranger shape: give the home a second room, a roof, a porch or a tower, and save it again.
 
 ## Moving a building
@@ -122,11 +125,11 @@ L-shaped house. Steps do the same.
 2. Right click on a millstone or an oven: it says who works there, or what they wait for.
 3. Make paving at a bench (1 cut stone gives 4) and right click on grass or dirt with it: it goes into the ground.
    Everybody walks 1.5 times as fast on it, and goes a little out of their way to use it.
-4. The last stage wants 30 bread in a day. Press K to see a day in 9 minutes.
+4. The last stage wants 30 bread in a day. Press Ctrl + K to see a day in 9 minutes.
 
 ## The smithy
 
-1. Press N until the furnace is in the recipes. In the town screen, ask for iron ore and coal, and give somebody the
+1. Press Ctrl + N until the furnace is in the recipes. In the town screen, ask for iron ore and coal, and give somebody the
    job of miner. The nodes are often far: put a chest beside them.
 2. Build a room with a furnace, an anvil and a door. The first anvil takes 5 iron, which you smelt yourself.
 3. Give somebody the job of smith. They keep one of each tool in the chests, and whoever needs one takes it.
@@ -134,13 +137,13 @@ L-shaped house. Steps do the same.
 
 ## Water wheel and carts
 
-1. Finish the Smithy stage, or press N. Both need nails.
+1. Finish the Smithy stage, or press Ctrl + N. Both need nails.
 2. Put the wheel beside water, 8 blocks or less from a millstone. It turns if it works. Right click says why it doesn't.
 3. Carpenters keep one hand cart in the chests, and whoever has a job takes it. They carry 24 items instead of 8.
 
 ## Comfortable homes
 
-1. Finish the Wheels stage, or press N. The lamp and the cupboard take iron and nails.
+1. Finish the Wheels stage, or press Ctrl + N. The lamp and the cupboard take iron and nails.
 2. Put a lamp, a cupboard and a rug in a home. Right click on the bed says what is still missing for comfort.
 3. Who sleeps there rests longer on one night. Homes without them work as before.
 
@@ -187,7 +190,7 @@ until they finish their trip. Auto goes back to what the town lacks most.
 
 ## Rails and minecarts
 
-1. Finish the Comfort stage, or press N. Smiths make rails (1 iron and 1 plank for 4) and minecarts.
+1. Finish the Comfort stage, or press Ctrl + N. Smiths make rails (1 iron and 1 plank for 4) and minecarts.
 2. Put a chest at the mine and the minecart beside it. The chest beside the minecart is the one it empties.
 3. Lay rails from the minecart to a rail beside a chest in town, by hand or with "Draw rails" on the map (M). They turn, and go up and down one block at a time.
 4. The minecart leaves by itself with up to 60 goods and comes back. Food and tools stay in the mine, for the miners.
@@ -195,7 +198,7 @@ until they finish their trip. Auto goes back to what the town lacks most.
 
 ## A second town
 
-1. Finish the Rails stage, or press N. Make a town flag at a bench.
+1. Finish the Rails stage, or press Ctrl + N. Make a town flag at a bench.
 2. Put it down at least 200 blocks from every bed, right click on it, and found the town. With 8 villagers or more, the
    last four who came move there at once, with their tools.
 3. They bring a chest with what their town can spare: bread, wheat seeds, planks, cut stone, and the furniture for four homes and a

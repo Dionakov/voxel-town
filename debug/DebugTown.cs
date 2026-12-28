@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Debug keys to see the whole loop quickly: a kit of goods and money (G), everything to decorate with (L), the next stage (N), faster time (K), and a whole town at work (U).</summary>
+/// <summary>Testing keys to see the whole loop quickly, with Ctrl held: a kit of goods and money (G), everything to decorate with (L), the next stage (N), faster time (K), and a whole town at work (U).</summary>
 public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression progression, Player player, ItemCatalog items, Messages messages) : Node
 {
     private const int KitToxels = 1000;
@@ -49,7 +49,7 @@ public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression prog
         }
         else if (@event.IsActionPressed("debug_finish_stage"))
         {
-            progression.FinishStage();
+            FinishStage();
         }
         else if (@event.IsActionPressed("debug_build_town"))
         {
@@ -58,7 +58,16 @@ public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression prog
         else if (@event.IsActionPressed("debug_fast_forward"))
         {
             Engine.TimeScale = Engine.TimeScale > 1.0 ? 1.0 : FastTimeScale;
-            messages.Say($"Time goes {Engine.TimeScale:0} times as fast");
+            messages.Say($"Testing: time goes {Engine.TimeScale:0} times as fast");
+        }
+    }
+
+    private void FinishStage()
+    {
+        if (progression.CurrentStage is Stage stage)
+        {
+            progression.FinishStage();
+            messages.Say($"Testing: finished the stage {stage.Name}");
         }
     }
 
@@ -69,7 +78,7 @@ public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression prog
         {
             player.Inventory.Add(items.Get(itemId), count);
         }
-        messages.Say($"Debug kit: {KitToxels} Toxels and building materials");
+        messages.Say($"Testing: {KitToxels} Toxels and building materials are in your bag");
     }
 
     private void GiveDecorations()
@@ -78,7 +87,7 @@ public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression prog
         {
             player.Inventory.Add(items.Get(itemId), DecorationCount);
         }
-        messages.Say($"{Decorations.Length} kinds of decoration are in your bag");
+        messages.Say($"Testing: {Decorations.Length} kinds of decoration are in your bag");
     }
 
     /// <summary>Builds the town around the player, and finishes the stages that lead to it.</summary>
@@ -87,7 +96,7 @@ public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression prog
         DebugSettlement settlement = new(blocks, towns, items, WorldCoords.WorldToBlock(player.Position));
         if (!settlement.IsLandLoaded)
         {
-            messages.Say("The land around you is still loading: try again in a moment");
+            messages.Say("Testing: the land around you is still loading, try again in a moment");
             return;
         }
         towns.Purse.Earn(KitToxels);
@@ -96,6 +105,6 @@ public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression prog
             progression.FinishStage();
         }
         settlement.Build();
-        messages.Say($"Debug town: {DebugSettlement.VillagerCount} people at work around you. Press {KeyNames.Get("toggle_town")}");
+        messages.Say($"Testing: built a town with {DebugSettlement.VillagerCount} people at work around you. Press {KeyNames.Get("toggle_town")}");
     }
 }

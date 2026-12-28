@@ -4,7 +4,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// A debug key (J) that builds a finished home in front of the player, with a full chest
+/// A testing key (Ctrl + J) that builds a finished home in front of the player, with a full chest
 /// beside it, to try designs quickly.
 /// </summary>
 public partial class DebugHome(IBlockSpace blocks, Player player, Towns towns, ItemCatalog items, Messages messages) : Node
@@ -28,7 +28,7 @@ public partial class DebugHome(IBlockSpace blocks, Player player, Towns towns, I
         if (@event.IsActionPressed("debug_build_home"))
         {
             Build(FindOrigin());
-            messages.Say($"Debug home: look at it and press {KeyNames.Get("toggle_designs")}");
+            messages.Say($"Testing: built a home. Look at it and press {KeyNames.Get("toggle_designs")}");
         }
     }
 

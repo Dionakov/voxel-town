@@ -15,7 +15,6 @@ public static class InputActions
     public static readonly StringName MoveBack = "move_back";
     public static readonly StringName Jump = "jump";
     public static readonly StringName Sprint = "sprint";
-    public static readonly StringName ToggleFlyMode = "toggle_fly_mode";
     public static readonly StringName FlyLower = "fly_lower";
     public static readonly StringName FlyHigher = "fly_higher";
     public static readonly StringName BreakBlock = "break_block";

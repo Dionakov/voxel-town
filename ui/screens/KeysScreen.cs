@@ -41,19 +41,6 @@ public partial class KeysScreen : PanelScreen
         new("ui_cancel", "Close a screen, or pause"),
     ];
 
-    private static readonly KeyUse[] Testing =
-    [
-        new("debug_give_kit", "1,000 Toxels and materials"),
-        new("debug_build_home", "A home to copy, and a full chest"),
-        new("debug_build_town", "A whole town at work around you"),
-        new("debug_give_decorations", "Get everything to decorate with"),
-        new("debug_finish_stage", "Finish the stage"),
-        new("debug_fast_forward", "Time goes 5 times as fast"),
-        new("debug_add_villager", "Add a villager"),
-        new("toggle_fly_mode", "Fly"),
-        new("toggle_debug", "Numbers for the developer"),
-    ];
-
     protected override string ToggleAction => "toggle_keys";
 
     public KeysScreen() : base(new Vector2(820.0f, 0.0f))
@@ -63,7 +50,7 @@ public partial class KeysScreen : PanelScreen
         Content.AddChild(new HBoxContainer().Row(
             new VBoxContainer().Row([.. CreateGroup("Move", Moving), .. CreateGroup("Act", Acting)]).Expand(),
             new VSeparator(),
-            new VBoxContainer().Row([.. CreateGroup("Screens", Opening), .. CreateGroup("To test the game", Testing)]).Expand()));
+            new VBoxContainer().Row(CreateGroup("Screens", Opening)).Expand()));
     }
 
     private static Control[] CreateGroup(string name, KeyUse[] uses) =>

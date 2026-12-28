@@ -45,7 +45,7 @@ The number is the pull request that added it. Later ones often changed it.
 | Old chests, old maps and the way home | `exploring/` | 71, 78, 86, 88 |
 | How villagers look: what they carry, talking, names | `villagers/look/VillagerLook.cs`, `villagers/Chats.cs` | 32, 81, 90, 91 |
 | Furniture that turns to the wall or the table | `blocks/Facing.cs` | 87 |
-| Debug keys | `debug/DebugTown.cs`, `debug/DebugSettlement.cs` | 39, 89 |
+| Testing keys | `debug/DebugTown.cs`, `debug/DebugSettlement.cs` | 39, 89 |
 | Screens | `ui/screens/PanelScreen.cs`, `ui/widgets/Widgets.cs` | 40, 43, 45, 49, 52, 53 |
 
 ## To change the content

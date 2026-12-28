@@ -10,8 +10,6 @@ public partial class TimeOfDay : Node
     public delegate void DayChangedEventHandler(int old, int @new);
 
     public const int DefaultDayLengthSeconds = 45 * 60;
-    public const int DebugSpeedUpRatio = 60;
-    public const double DebugAdvanceTimeDelta = 1.0 / 24;
 
     [Export]
     public int Day
@@ -56,31 +54,15 @@ public partial class TimeOfDay : Node
         if (IsFrozen || Engine.IsEditorHint())
             return;
 
-        double timeOfDayDelta = delta / DayLengthSeconds * SpeedMultiplier;
-        if (Input.IsActionPressed(InputActions.DebugSpeedUpTime))
-        {
-            timeOfDayDelta *= DebugSpeedUpRatio;
-        }
-        AdvanceTime(timeOfDayDelta);
+        Advance(delta / DayLengthSeconds * SpeedMultiplier);
     }
 
-    private void AdvanceTime(double timeOfDayDelta)
+    /// <param name="days">How much time to add, in days. It can be a fraction.</param>
+    public void Advance(double days)
     {
-        DayProgress += timeOfDayDelta;
+        DayProgress += days;
         int daysPassed = Mathf.FloorToInt(DayProgress);
         DayProgress -= daysPassed;
         Day += daysPassed;
-    }
-
-    public override void _Input(InputEvent @event)
-    {
-        if (@event.IsActionPressed("debug_advance_time"))
-        {
-            AdvanceTime(DebugAdvanceTimeDelta);
-        }
-        if (@event.IsActionPressed("debug_freeze_time"))
-        {
-            IsFrozen = !IsFrozen;
-        }
     }
 }

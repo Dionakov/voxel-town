@@ -239,7 +239,7 @@ any other, so the layers above are a habit, not a guarantee. The exceptions toda
 | `world/save/` knows the systems above it | It collects their state records. Only its folder is in `world/` |
 | `building/` knows the player and one UI class | `DesignPlacer`, `BuildingPicker` and `RoadPlacer` are tools in the player's hands. They sit beside the rules they use |
 | `blocks/doors/Doors.cs` knows the player and the towns | Doors open for whoever is near |
-| `world/environment/` knows the player | The air effects follow the player, and debug keys change the time |
+| `world/environment/` knows the player | The air effects follow the player |
 | `world/generation/landmarks/` knows `exploring/` | Ruins contain old chests and their loot |
 | `player/BlockInteractor.cs` knows `AimHint` in the UI | It describes the block that the player aims at |
 | `crafting/ItemFacts.cs` knows the player's hunger | It explains to the player what a meal does |

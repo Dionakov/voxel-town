@@ -7,6 +7,8 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class DebugUi : CanvasLayer
 {
+    private const float Margin = 12.0f;
+
     private int _day = 1;
     private string _time = "";
     private int _sunElevation;
@@ -30,6 +32,8 @@ public partial class DebugUi : CanvasLayer
     public TimeOfDay? TimeOfDay { get; set; }
     [Export]
     public SunAndMoon? SunAndMoon { get; set; }
+    /// <summary>A panel in the same corner. The text starts below it while it is visible.</summary>
+    public Control? PanelAbove { get; set; }
 
     /// <summary>The longest frame in the current window of 1 second, and how much of the window has passed.</summary>
     private double _worstFrameSecondsInWindow;
@@ -62,6 +66,13 @@ public partial class DebugUi : CanvasLayer
         }
         _selectedItem = DescribeSelectedItem();
         UpdateText();
+        MoveBelowPanel();
+    }
+
+    private void MoveBelowPanel()
+    {
+        Label label = GetNode<Label>("Label");
+        label.Position = label.Position with { Y = PanelAbove is { Visible: true } panel ? panel.GetRect().End.Y + Margin : Margin };
     }
 
     /// <summary>Shows the slowest frame, because the FPS is an average and hides a single slow frame.</summary>
