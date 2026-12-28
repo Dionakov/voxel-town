@@ -50,7 +50,7 @@ public partial class KeysScreen : PanelScreen
         new("debug_finish_stage", "Finish the stage"),
         new("debug_fast_forward", "Time goes 5 times as fast"),
         new("debug_add_villager", "Add a villager"),
-        new("toggle_fly_mode", "Fly"),
+        new("debug_toggle_fly_mode", "Fly"),
         new("toggle_debug", "Numbers for the developer"),
     ];
 

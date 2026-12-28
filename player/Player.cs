@@ -232,11 +232,6 @@ public partial class Player : CharacterBody3D
 
     private void HandleMovementKeys()
     {
-        if (Input.IsActionJustPressed(InputActions.ToggleFlyMode))
-        {
-            IsFlyMode = !IsFlyMode;
-        }
-
         if (!IsFlyMode && Input.IsActionJustPressed(InputActions.Jump))
         {
             if (IsOnFloor() || !GetNode<Timer>("LateJumpTimer").IsStopped())

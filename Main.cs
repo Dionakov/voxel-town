@@ -217,6 +217,8 @@ public partial class Main : Node3D
         AddChild(new DebugTown(World, _towns, _progression, Player, items, messages));
         AddChild(new DebugVillagers(World, Player, _towns));
         AddChild(new DebugHome(World, Player, _towns, items, messages));
+        AddChild(new DebugTeleports(World, Player, _firstPersonCamera));
+        AddChild(new DebugTime(_timeOfDay));
         screens.Said += messages.Say;
         blockInteractor.BlockUsed += screens.OnBlockUsed;
         blockInteractor.VillagerUsed += screens.OnVillagerUsed;
