@@ -270,7 +270,8 @@ public partial class Main : Node3D
         Gains gains = new(Player.Inventory);
         hud.AddChild(messages);
         hud.AddChild(gains);
-        hud.AddChild(new AimHintPanel(blockInteractor.GetAimHint));
+        SiteAim siteAim = new(World, _towns);
+        hud.AddChild(new AimHintPanel(() => blockInteractor.GetAimHint() ?? (blockInteractor.IsPaused ? null : siteAim.Describe(Player.Camera.GlobalPosition, -Player.Camera.GlobalBasis.Z))));
         hud.AddChild(new GoalsPanel(_progression, () => _towns.FindAt(WorldCoords.WorldToBlock(Player.Position)), _timeOfDay));
         WaysPanel ways = new(_oldMap, new WaysHome(_towns), () => Player.Position, GetLookDirection);
         hud.AddChild(ways);

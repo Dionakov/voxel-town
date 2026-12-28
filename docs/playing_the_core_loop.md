@@ -97,6 +97,7 @@ L-shaped house. Steps do the same.
 3. "Take it down" makes it glow too, and right click confirms. A wall shared with the building next door stays. Chests, rails and flags stay where they are.
 4. The designs screen (P) shows what is left to do and can cancel it. For each missing block, it says who will make it,
    or what is missing and what you can do. It says the same about a design before you place it.
+   Look at the see-through blocks of a site to read its progress. A message tells you once when it stops and needs you.
 
 ## The map
 

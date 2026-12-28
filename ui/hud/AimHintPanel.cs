@@ -33,6 +33,10 @@ public partial class AimHintPanel : VBoxContainer
         if (hint == null)
             return;
         AddChild(Widgets.Caption(hint.Name));
+        if (hint.Detail != "")
+        {
+            AddChild(Widgets.Caption(hint.Detail));
+        }
         AddAction("place_block", hint.UseText);
         AddAction("break_block", hint.BreakText);
         if (hint.Problem != "")

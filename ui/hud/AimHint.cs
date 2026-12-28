@@ -1,11 +1,12 @@
 namespace VoxelTown;
 
 /// <summary>
-/// Describes what the player can do with the block they aim at. It only exists for
-/// blocks where this isn't obvious.
+/// Describes what the player can do with the block they aim at, or how a construction site gets on. It only exists
+/// where this isn't obvious.
 /// </summary>
-/// <param name="Problem">Why breaking the block would give nothing. Empty if there is no problem.</param>
-public sealed record AimHint(string Name, string UseText = "", string BreakText = "", string Problem = "")
+/// <param name="Problem">Why breaking the block would give nothing, or why a site has stopped. Empty if there is no problem.</param>
+/// <param name="Detail">More about it, shown under the name. Empty if there is nothing to add.</param>
+public sealed record AimHint(string Name, string UseText = "", string BreakText = "", string Problem = "", string Detail = "")
 {
     /// <summary>The hint for a block. Null if there is nothing to explain.</summary>
     /// <param name="tool">The tool in the player's hand.</param>
