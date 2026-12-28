@@ -66,7 +66,7 @@ These help to test the game. Most of them need Ctrl, so that nobody presses one 
 | Debug overlay | F3 |
 | Fly mode (up / down) | Ctrl + F (Space / Ctrl) |
 | Chunk outlines | Ctrl + O |
-| Villagers: add one where you look (hold for up to 30) / send them all there | Ctrl + V / B |
+| Add a villager where you look (hold for up to 30) | Ctrl + V |
 | Time: faster / advance / freeze | Ctrl + numpad 7 / 8 / 9 |
 
 ## Tests
