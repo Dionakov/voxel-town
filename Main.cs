@@ -246,7 +246,7 @@ public partial class Main : Node3D
         DesignScreens designScreens = new(layer, GetNode("HUD"), this, World, placer, new BuildingPicker(World, Aim.Of(Player), blockInteractor, items), _towns, _designs, Player, items, messages.Say);
         screens.MoveAsked += designScreens.Move;
         screens.TakeDownAsked += designScreens.TakeDown;
-        layer.AddChild(new MapScreen(_towns, _designs, placer, aim => new RoadPlacer(World, aim, _towns), () => Player.Position));
+        layer.AddChild(new MapScreen(_towns, _designs, _foundNodes, placer, aim => new RoadPlacer(World, aim, _towns), () => Player.Position));
         return messages;
     }
 

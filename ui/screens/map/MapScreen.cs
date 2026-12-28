@@ -37,7 +37,7 @@ public partial class MapScreen : GameScreen
 
     protected override string ToggleAction => "toggle_map";
 
-    public MapScreen(Towns towns, DesignBook designs, DesignPlacer placer, Func<Aim, RoadPlacer> createRoadPlacer, Func<Vector3> getPlayerPosition)
+    public MapScreen(Towns towns, DesignBook designs, FoundNodes foundNodes, DesignPlacer placer, Func<Aim, RoadPlacer> createRoadPlacer, Func<Vector3> getPlayerPosition)
     {
         _towns = towns;
         _designs = designs;
@@ -53,7 +53,7 @@ public partial class MapScreen : GameScreen
         _footfall = new MapFootfall(towns, _camera) { Visible = false };
         _footfallButton = Widgets.Button(ShowFootfallText, ToggleFootfall);
         AddChild(_footfall);
-        AddChild(new MapLabels(towns, _camera, getPlayerPosition));
+        AddChild(new MapLabels(towns, foundNodes, _camera, getPlayerPosition));
         PanelContainer bar = new();
         bar.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide, margin: 12);
         bar.GrowVertical = GrowDirection.Begin;
