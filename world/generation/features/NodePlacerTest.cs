@@ -15,7 +15,7 @@ public class NodePlacerTest
     private const int SampleCellsPerSide = 60;
 
     [TestCase]
-    public void StartersAreIronCopperAndCoalNearTheCenter()
+    public void StartersAreOresAndLimestoneNearTheCenter()
     {
         for (int noiseSeed = 0; noiseSeed < 100; noiseSeed++)
         {
@@ -25,13 +25,14 @@ public class NodePlacerTest
             {
                 ResourceNodeType nodeType = NodeType(starter);
                 kinds.Add(nodeType.Kind);
+                (double nearest, double farthest) = nodeType.Kind == "limestone" ? (20.0, 40.0) : (30.0, 80.0);
                 AssertThat(nodeType.Purity).AppendFailureMessage($"seed {noiseSeed}").IsNotEqual(NodePurity.Pure);
                 foreach (Vector3I cell in NodeFootprint.GetCells(starter.Anchor))
                 {
-                    AssertThat((double)new Vector2(cell.X, cell.Z).Length()).AppendFailureMessage($"seed {noiseSeed}").IsBetween(30.0, 80.0);
+                    AssertThat((double)new Vector2(cell.X, cell.Z).Length()).AppendFailureMessage($"seed {noiseSeed}").IsBetween(nearest, farthest);
                 }
             }
-            AssertThat(kinds).ContainsExactlyInAnyOrder("iron", "copper", "coal");
+            AssertThat(kinds).ContainsExactlyInAnyOrder("iron", "copper", "coal", "limestone");
         }
     }
 
@@ -50,12 +51,12 @@ public class NodePlacerTest
     }
 
     [TestCase]
-    public void StartersAreSpreadAroundTheCenter()
+    public void StarterOresAreSpreadAroundTheCenter()
     {
         const double roundingDegrees = 3.0;
         for (int noiseSeed = 0; noiseSeed < 100; noiseSeed++)
         {
-            IReadOnlyList<NodePlan> starters = Placer(noiseSeed).GetStarters();
+            List<NodePlan> starters = Placer(noiseSeed).GetStarters().Where(starter => NodeType(starter).Kind != "limestone").ToList();
             for (int index = 0; index < starters.Count; index++)
             {
                 double angle = ((Vector2)starters[index].Column).Angle();

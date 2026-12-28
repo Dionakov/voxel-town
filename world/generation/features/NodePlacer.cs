@@ -25,6 +25,13 @@ public class NodePlacer
     private const int StarterLayoutsTried = 60;
     private static readonly double StarterAngleJitter = Mathf.DegToRad(20.0);
     private const double MinBlocksToStarter = 8.0;
+    /// <summary>
+    /// The first villager mines limestone, so a chest near the start must be close enough to it. With the size of the
+    /// node, every block of it is 20 to 40 blocks from the center.
+    /// </summary>
+    private const double LimestoneMinBlocksFromCenter = 22.0;
+    private const double LimestoneMaxBlocksFromCenter = 38.0;
+    private const int LimestoneSpotsTried = 200;
 
     private static readonly float[] CenterWeightByPurity = [50.0f, 40.0f, 10.0f];
     private static readonly float[] FarWeightByPurity = [20.0f, 45.0f, 35.0f];
@@ -35,6 +42,7 @@ public class NodePlacer
 
     private const int CellSalt = 0x0de5;
     private const int StarterSalt = 0x57a7;
+    private const int LimestoneSalt = 0x11e5;
 
     private readonly int _seed;
     private readonly TerrainShape _shape;
@@ -216,7 +224,27 @@ public class NodePlacer
             if (starters.All(starter => starter.Anchor.Y >= Terrain.WaterLevel - 1))
                 break;
         }
-        return starters;
+        return [.. starters, PlanStarterLimestone(starters)];
+    }
+
+    private NodePlan PlanStarterLimestone(IReadOnlyList<NodePlan> ores)
+    {
+        SeededRandom rng = new((uint)GD.Hash(new Vector2I(_seed, LimestoneSalt)));
+        List<Vector2I> spots = Enumerable.Range(0, LimestoneSpotsTried)
+            .Select(_ => PickSpot(rng, 0.0f, (float)Math.Tau, LimestoneMinBlocksFromCenter, LimestoneMaxBlocksFromCenter))
+            .Where(spot => ores.All(ore => ore.Column.DistanceTo(spot) >= MinBlocksToStarter))
+            .ToList();
+        return BuildPlan(PickFirstFlatOrFlattestSpot(spots, _shape.GetSurfaceHeight), "limestone", PickStarterPurity(rng));
+    }
+
+    private static NodePurity PickStarterPurity(SeededRandom rng) => rng.NextFraction() < 0.5f ? NodePurity.Impure : NodePurity.Normal;
+
+    /// <summary>A random column between two angles, in radians, and between two distances from the center.</summary>
+    private static Vector2I PickSpot(SeededRandom rng, float firstAngle, float lastAngle, double minDistance, double maxDistance)
+    {
+        float angle = rng.NextFloat(firstAngle, lastAngle);
+        float distance = rng.NextFloat((float)minDistance, (float)maxDistance);
+        return (Vector2I)(Vector2.FromAngle(angle) * distance).RoundHalfAwayFromZero();
     }
 
     private List<NodePlan> PlanStarterLayout(SeededRandom rng)
@@ -234,7 +262,7 @@ public class NodePlacer
                 double distance = rng.NextFloat((float)StarterMinBlocksFromCenter, (float)StarterMaxBlocksFromCenter);
                 spots.Add((Vector2I)(Vector2.FromAngle((float)angle) * (float)distance).RoundHalfAwayFromZero());
             }
-            NodePurity purity = rng.NextFraction() < 0.5f ? NodePurity.Impure : NodePurity.Normal;
+            NodePurity purity = PickStarterPurity(rng);
             starters.Add(BuildPlan(PickFirstFlatOrFlattestSpot(spots, _shape.GetSurfaceHeight), StarterKinds[index], purity));
         }
         return starters;
