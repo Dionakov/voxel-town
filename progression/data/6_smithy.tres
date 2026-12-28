@@ -32,10 +32,16 @@ Text = "See 3 villagers with an iron tool: smiths make them, and the others fetc
 Kind = 7
 Count = 3
 
+[sub_resource type="Resource" id="Resource_outpost"]
+script = ExtResource("1_goal")
+Text = "Start an outpost: put a chest beside an iron boulder"
+Kind = 15
+Target = &"iron"
+
 [resource]
 script = ExtResource("2_stage")
 Name = "Smithy"
 Order = 6
-Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3")])
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_outpost"), SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3")])
 UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_water_wheel"), ExtResource("r_hand_cart")])
 Reward = "You can now make a water wheel and hand carts."
