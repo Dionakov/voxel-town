@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Debug keys to see the whole loop quickly: a kit of goods and money (G), everything to decorate with (L), the next stage (N), faster time (K), and a whole town at work (U).</summary>
+/// <summary>Testing keys to see the whole loop quickly, with Ctrl held: a kit of goods and money (G), everything to decorate with (L), the next stage (N), faster time (K), and a whole town at work (U).</summary>
 public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression progression, Player player, ItemCatalog items, Messages messages) : Node
 {
     private const int KitToxels = 1000;

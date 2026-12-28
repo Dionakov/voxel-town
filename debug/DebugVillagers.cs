@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Debug keys that add villagers where the player looks (V) and send them all there (B).</summary>
+/// <summary>Testing keys, with Ctrl held, that add villagers where the player looks (V) and send them all there (B).</summary>
 public partial class DebugVillagers(World world, Player player, Towns towns) : Node
 {
     private const int MaxVillagers = 30;

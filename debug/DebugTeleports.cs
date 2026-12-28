@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Debug keys that move the player to the nearest resource node, and let them fly.</summary>
+/// <summary>Testing keys that move the player to the nearest resource node, and let them fly.</summary>
 public partial class DebugTeleports(World world, Player player, FirstPersonCamera camera) : Node
 {
     private static readonly int NodeViewDistance = NodeFootprint.Size.Z - 1 + TreePlacer.NodeClearance;

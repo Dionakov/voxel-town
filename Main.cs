@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
@@ -52,6 +53,10 @@ public partial class Main : Node3D
 
     public override void _Ready()
     {
+        if (!OS.IsDebugBuild())
+        {
+            RemoveTestingKeys();
+        }
         _timeOfDay = GetNode<TimeOfDay>("TimeOfDay");
         _firstPersonCamera = GetNode<FirstPersonCamera>("FirstPersonCamera");
         ItemCatalog items = ItemCatalog.Load();
@@ -75,6 +80,15 @@ public partial class Main : Node3D
         AddChild(autosaveTimer);
         autosaveTimer.Start();
         _ = BakeItemIcons(items);
+    }
+
+    /// <summary>Keeps the keys that only help to test the game out of a released version.</summary>
+    private static void RemoveTestingKeys()
+    {
+        foreach (StringName action in InputMap.GetActions().Where(action => action == "toggle_debug" || action.ToString().StartsWith("debug_")))
+        {
+            InputMap.ActionEraseEvents(action);
+        }
     }
 
     private void WireTargetChanged()

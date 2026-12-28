@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Debug keys that change the time of day: make it pass faster, add an hour, or stop it.</summary>
+/// <summary>Testing keys that change the time of day: make it pass faster, add an hour, or stop it.</summary>
 public partial class DebugTime(TimeOfDay timeOfDay) : Node
 {
     private const int SpeedUpRatio = 60;
