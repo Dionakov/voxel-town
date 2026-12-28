@@ -95,6 +95,7 @@ public class ProgressionTest
             {
                 GoalKind.Deed => goal.Target.ToString() is Progression.FellTree or Progression.Eat,
                 GoalKind.Fixture or GoalKind.Building => blocks.Contains(goal.Target),
+                GoalKind.Outposts => BlockRegistry.BlockTypes.Any(type => type.ResourceNode?.Kind == goal.Target),
                 GoalKind.Stock or GoalKind.MadePerDay => TestContent.Items.Find(goal.Target) != null,
                 _ => true,
             };

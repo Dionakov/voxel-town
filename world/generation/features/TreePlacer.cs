@@ -8,7 +8,8 @@ namespace VoxelTown;
 /// Places at most one tree in each cell of CellSize × CellSize columns. Its spot and size depend on the seed and the
 /// cell only, so every chunk a tree reaches draws the same tree.
 /// </summary>
-public class TreePlacer(int noiseSeed, TerrainShape shape)
+/// <param name="starters">Trees that always stand in their cell, whatever is around, instead of the tree that the seed would give.</param>
+public class TreePlacer(int noiseSeed, TerrainShape shape, IReadOnlyList<TreePlan> starters)
 {
     private const int CellSize = 8;
     private static readonly CellGrid Grid = new(CellSize);
@@ -26,6 +27,8 @@ public class TreePlacer(int noiseSeed, TerrainShape shape)
     /// <summary>Where strands of leaves hang from the canopy, seen from above.</summary>
     public static readonly Vector2I[] HangingStrands = [new(3, 1), new(-3, 0), new(1, -3), new(-1, 3)];
 
+    private readonly Dictionary<Vector2I, TreePlan> _starterByCell = starters.ToDictionary(tree => Grid.GetCell(tree.Column));
+
     public IReadOnlyList<TreePlan> PlanTreesNearChunk(Vector2I chunkCorner, IReadOnlyList<NodePlan> nearbyNodes, IReadOnlyList<LandmarkPlan> nearbyLandmarks, IReadOnlyList<OldRoad> nearbyRoads)
     {
         List<TreePlan> trees = [];
@@ -33,6 +36,11 @@ public class TreePlacer(int noiseSeed, TerrainShape shape)
         Vector2I lastColumn = chunkCorner + Vector2I.One * (ChunkData.ChunkSize - 1 + Reach);
         foreach (Vector2I cell in Grid.GetCells(firstColumn, lastColumn))
         {
+            if (_starterByCell.TryGetValue(cell, out TreePlan? starter))
+            {
+                trees.Add(starter);
+                continue;
+            }
             TreePlan? tree = Plan(cell);
             if (tree == null)
                 continue;

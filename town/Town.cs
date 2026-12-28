@@ -52,6 +52,7 @@ public class Town
 
     private readonly DistantWork _distantWork;
     private readonly ItemCatalog _items;
+    private readonly IBlockSpace _blocks;
 
     /// <param name="fixtures">The fixtures on the land of this town only.</param>
     public Town(Country country, Fixtures fixtures, Villagers villagers, string name, Vector3I? flag = null)
@@ -61,6 +62,7 @@ public class Town
         Flag = flag;
         Villagers = villagers;
         _items = items;
+        _blocks = blocks;
         Fixtures = fixtures;
         Buildings = new BuildingInspector(BuildingInspector.LoadTypes(), Fixtures, blocks);
         Machines = new Machines(Machines.LoadTypes(), Fixtures, blocks);
@@ -191,6 +193,7 @@ public class Town
         GoalKind.VillagersWithCart => Villagers.All.Count(villager => villager.Worker.Cart != null),
         GoalKind.Foremen => Crews.CountForemen(),
         GoalKind.GoodsByMinecart => Minecarts.CarriedCount,
+        GoalKind.Outposts => MiningReach.CountOutposts(_blocks, Chests.All.Keys, goal.Target),
         GoalKind.Towns => 1,
         GoalKind.VillagersInNewTowns => Flag == null ? 0 : Villagers.Count,
         GoalKind.Stock => Chests.CountOf(_items.Get(goal.Target)),

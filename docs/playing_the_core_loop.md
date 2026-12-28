@@ -127,10 +127,19 @@ L-shaped house. Steps do the same.
    Everybody walks 1.5 times as fast on it, and goes a little out of their way to use it.
 4. The last stage wants 30 bread in a day. Press Ctrl + K to see a day in 9 minutes.
 
+## Outposts
+
+An outpost is a chest beside a far node.
+
+1. Villagers work within 48 blocks of any chest. The miners walk to the outpost, and put the ore in its chest. It counts
+   for the whole town.
+2. Leave some food in that chest, or the miners walk back to town to eat.
+3. Shorten the way when it takes too much time: paving, then hand carts, then rails and a minecart.
+
 ## The smithy
 
 1. Press Ctrl + N until the furnace is in the recipes. In the town screen, ask for iron ore and coal, and give somebody the
-   job of miner. The nodes are often far: put a chest beside them.
+   job of miner. The nodes are often far: start an outpost.
 2. Build a room with a furnace, an anvil and a door. The first anvil takes 5 iron, which you smelt yourself.
 3. Give somebody the job of smith. They keep one of each tool in the chests, and whoever needs one takes it.
    Pickaxes, axes, hammers (carpenters, builders, smiths) and hoes make the work twice as fast.
@@ -267,7 +276,8 @@ The same corner shows the way back: an arrow to each town, and one to the neares
   numbers (the Work tab) or in people (the Villagers tab)?
 - **The screens.** `dev/labs/ui_lab.tscn` shows all of them over a sample town at once. What do you look for and not find?
 - **The farm, the mill and the bakery.** Do you want to move them closer together? That is what the loop is for.
-- **Outposts.** Resource nodes are often 40 to 80 blocks away. A chest beside one makes a miner go there.
+- **Outposts.** Resource nodes are often 40 to 80 blocks away. A chest beside one makes a miner go there, and the game
+  now says so. Is it clear enough?
 - **Time to the first villager without debug keys.** Nobody has timed it.
 
 ## How long each stage takes

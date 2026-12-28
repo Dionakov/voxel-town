@@ -13,7 +13,7 @@ Target = &"fell_tree"
 
 [sub_resource type="Resource" id="Resource_goal1"]
 script = ExtResource("1_goal")
-Text = "Eat something: apples grow on some trees"
+Text = "Eat something: look for trees with red apples"
 Target = &"eat"
 
 [sub_resource type="Resource" id="Resource_goal2"]

@@ -79,15 +79,33 @@ def flower(petals, heart):
 
 
 def apples_on(image):
-    """Square apples with a light corner, in the leaves."""
+    """Large square apples with a dark edge and a light corner, to be seen from far away in the leaves."""
+    size, edge = 30, 3
     result = image.copy()
     pixels = result.load()
-    for left, top in ((14, 22), (78, 10), (46, 60), (94, 74), (10, 92)):
-        for y in range(18):
-            for x in range(18):
-                if (x in (0, 17)) and (y in (0, 17)):
+    for left, top in ((8, 14), (72, 4), (42, 50), (92, 62), (10, 88), (62, 94)):
+        for y in range(size):
+            for x in range(size):
+                to_side, to_end = min(x, size - 1 - x), min(y, size - 1 - y)
+                if to_side < edge and to_end < edge:
                     continue
-                pixels[left + x, top + y] = ((250, 130, 100) if x in (3, 4, 5) and y in (3, 4, 5) else (231, 66, 48)) + (255,)
+                is_edge = to_side < edge or to_end < edge
+                is_light = 7 <= x < 14 and 7 <= y < 14
+                color = (150, 30, 30) if is_edge else (255, 170, 140) if is_light else (236, 48, 40)
+                pixels[left + x, top + y] = color + (255,)
+    return result
+
+
+def blossoms_on(image):
+    """Small white flowers in the leaves, where apples will grow."""
+    result = image.copy()
+    pixels = result.load()
+    for center_x, center_y in ((22, 28), (86, 18), (56, 64), (106, 76), (24, 102), (76, 108)):
+        for y in range(-7, 8):
+            for x in range(-7, 8):
+                if min(abs(x), abs(y)) <= 2:
+                    is_heart = max(abs(x), abs(y)) <= 2
+                    pixels[center_x + x, center_y + y] = ((250, 205, 70) if is_heart else (250, 235, 240)) + (255,)
     return result
 
 
@@ -146,6 +164,7 @@ DERIVED = [
     recolor(tile(54), hue=0.47, saturation=2.2, value=0.97),  # 113 glow crystal
     framed(recolor(tile(57), value=1.05), 1),  # 114 timber-framed wall
     framed(recolor(tile(57), value=1.05), 1, has_brace=True),  # 115 timber-framed wall with a brace
+    blossoms_on(tile(76)),  # 116 picked apple tree leaves
 ]
 
 row_count = KENNEY_ROWS + -(-len(DERIVED) // COLUMNS)

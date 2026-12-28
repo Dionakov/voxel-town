@@ -42,6 +42,11 @@ public static class BlockSearch
         }
     }
 
+    /// <summary>Every block of the wanted types within maxDistance, in no particular order.</summary>
+    public static IEnumerable<Vector3I> FindAll(IBlockSpace blocks, Vector3I center, int maxDistance, IReadOnlySet<BlockId> wanted) => ListChunks(center, maxDistance)
+        .SelectMany(chunk => blocks.ListBlocks(chunk.Chunk, wanted))
+        .Where(position => (position - center).LengthSquared() <= maxDistance * maxDistance);
+
     /// <summary>
     /// The chunks within maxDistance, nearest first. The distance is squared, and measured to
     /// the nearest block of the chunk.

@@ -386,7 +386,7 @@ Lakes were round, often with a round island. They now have bays, headlands and i
 
 ### 35. Apple trees
 
-One tree in four in plains and hills. Breaking the leaves often gives an apple, the first food of tier 1. The apple icon is from Kenney, the leaves tile is edited.
+One tree in four in plains and hills, and about one in ten in forests, autumn forests and birch meadows. Breaking the leaves often gives an apple, the first food of tier 1. The apple icon is from Kenney, the leaves tile is edited.
 
 **Opinion:** keep, or change how the apple drops. Nothing can be eaten yet.
 

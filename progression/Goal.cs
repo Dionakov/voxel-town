@@ -48,4 +48,6 @@ public enum GoalKind
     VillagersInNewTowns,
     /// <summary>Items that carriers delivered between towns.</summary>
     GoodsBetweenTowns,
+    /// <summary>Chests right beside a resource node, given by the kind of the node, such as iron.</summary>
+    Outposts,
 }

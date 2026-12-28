@@ -38,7 +38,7 @@ public class TerrainGenerator
         _landmarks = new LandmarkPlacer(noiseSeed, _shape, _nodes, content.Landmarks);
         _groundPatches = new GroundPatchPlacer(noiseSeed);
         _oldRoads = new OldRoadPlacer(noiseSeed, _landmarks);
-        _trees = new TreePlacer(noiseSeed, _shape);
+        _trees = new TreePlacer(noiseSeed, _shape, StarterTrees.Plan(noiseSeed, _shape, _nodes));
         _groundPlants = new GroundPlantPlacer(noiseSeed);
         _forage = new ForagePlacer(noiseSeed, _shape, content.ForageKinds);
         // Rebuilt here rather than once so the terrain lab picks up edited biomes. They don't

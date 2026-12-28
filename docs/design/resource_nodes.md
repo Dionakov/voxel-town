@@ -186,8 +186,8 @@ How that rule applies:
 - The three nodes are spread around the center: one every 120°, ±20°.
 - They follow the steep ground rule (12b). A random node closer than 8 blocks to one of
   them is skipped.
-- **Limestone** is placed in the world but not guaranteed, because nothing uses it yet.
-  It joins the set if a recipe up to tier 3 needs it.
+- **Limestone** has a node of its own, 20 to 40 blocks from the center, because it is what the first
+  villager mines. Before, only one world in four had limestone close enough to a chest at the start.
 
 ### 16. Trees and nodes
 **Proposal:** no tree trunk within 3 blocks of a node. Trees elsewhere unchanged
