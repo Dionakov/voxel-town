@@ -254,7 +254,7 @@ public partial class BlockInteractor : Node
         Vector3I target = PlaceRules.ChoosePosition(item.Block, hit, World.GetBlock);
         if (!PlaceRules.CanStandThere(item.Block, target, World.GetBlock) || Player.OverlapsBlock(target) || _towns.IsAnybodyAt(target))
             return;
-        if (World.SetBlock(target, item.Block.Id))
+        if (World.SetBlock(target, FacingRules.Face(item.Block, -Player.Camera.GlobalBasis.Z).Id))
         {
             Vector3I above = target + Vector3I.Up;
             if (item.Block.ReplacesGround && BlockRegistry.IsPlant(World.GetBlock(above)))

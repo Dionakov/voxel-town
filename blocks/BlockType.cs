@@ -139,7 +139,7 @@ public partial class BlockType : Resource
     /// <summary>MODEL only. The front of the model is towards -z.</summary>
     [Export]
     public ModelBox[] ModelBoxes { get; set; } = [];
-    /// <summary>MODEL only: how it is turned, depending on the blocks beside it.</summary>
+    /// <summary>MODEL only: which direction it gets when it is placed.</summary>
     [Export]
     public Facing Facing { get; set; }
     /// <summary>

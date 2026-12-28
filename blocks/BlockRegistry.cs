@@ -49,6 +49,7 @@ public static class BlockRegistry
     /// <summary>[block][Slope.Index], empty for blocks that aren't slopes.</summary>
     private static readonly ModelVertex[][][] SlopesById;
     private static readonly Facing[] FacingById;
+    private static readonly int[] TurnsById;
     private static readonly bool[] JoinsWallsById;
     /// <summary>Indexed by id * CubeFaces.Count + face.</summary>
     private static readonly int[] FaceLayers;
@@ -113,6 +114,7 @@ public static class BlockRegistry
         ModelsById = BlockTypes.Select(ListParts).ToArray();
         SlopesById = BlockTypes.Select(ListSlopes).ToArray();
         FacingById = BlockTypes.Select(type => type.Facing).ToArray();
+        TurnsById = BlockTypes.Select(type => type.Turns).ToArray();
         JoinsWallsById = BlockTypes.Select(type => type.JoinsWalls).ToArray();
         FaceLayers = BlockTypes.SelectMany(ListFaceLayers).ToArray();
     }
@@ -209,7 +211,7 @@ public static class BlockRegistry
     public static int[] GetPlantLayers(BlockId id) => PlantLayersById[id.Value];
 
     /// <summary>The triangles of a MODEL block, relative to its lowest corner.</summary>
-    /// <param name="turns">How many quarter turns to rotate it, from FacingRules.</param>
+    /// <param name="turns">How many quarter turns to rotate it, as an index in FacingRules.Fronts.</param>
     public static ModelVertex[] GetModel(BlockId id, int turns = 0, ModelPart part = ModelPart.Always) => ModelsById[id.Value][(int)part][turns];
 
     /// <summary>The triangles of a MODEL block that faces uphill, such as steps, for the given slope.</summary>
@@ -218,6 +220,9 @@ public static class BlockRegistry
     public static bool JoinsWalls(BlockId id) => JoinsWallsById[id.Value];
 
     public static Facing GetFacing(BlockId id) => FacingById[id.Value];
+
+    /// <summary>The direction of its front, as an index in FacingRules.Fronts.</summary>
+    public static int GetTurns(BlockId id) => TurnsById[id.Value];
 
     public static int GetFaceLayer(BlockId id, int face) => FaceLayers[id.Value * CubeFaces.Count + face];
 }
