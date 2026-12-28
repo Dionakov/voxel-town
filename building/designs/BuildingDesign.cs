@@ -20,16 +20,18 @@ public sealed record BuildingDesign(string Name, StringName SpecialBlock, Vector
     public BuildingDesign Turn() => this with
     {
         Size = new Vector3I(Size.Z, Size.Y, Size.X),
-        Blocks = Blocks.ToDictionary(entry => new Vector3I(Size.Z - 1 - entry.Key.Z, entry.Key.Y, entry.Key.X), entry => entry.Value),
+        Blocks = Blocks.ToDictionary(
+            entry => new Vector3I(Size.Z - 1 - entry.Key.Z, entry.Key.Y, entry.Key.X),
+            entry => BlockRegistry.GetTurned(entry.Value, FacingRules.TurnRight(entry.Value.Turns))),
     };
 
     /// <summary>The same design with some block types replaced by others.</summary>
     public BuildingDesign Swap(IReadOnlyDictionary<BlockType, BlockType> replacements) =>
         this with { Blocks = Blocks.ToDictionary(entry => entry.Key, entry => replacements.GetValueOrDefault(entry.Value, entry.Value)) };
 
-    /// <summary>How many blocks of each type are needed. Something two blocks tall, such as a door, counts once.</summary>
+    /// <summary>How many blocks of each type are needed, whatever their direction. Something two blocks tall, such as a door, counts once.</summary>
     public IReadOnlyDictionary<BlockType, int> CountBlocks() => Blocks.Values
         .Where(type => type.Id != BlockId.Air && !type.IsUpperHalf)
-        .GroupBy(type => type)
-        .ToDictionary(group => group.Key, group => group.Count());
+        .GroupBy(type => type.Key)
+        .ToDictionary(group => BlockRegistry.GetByKey(group.Key), group => group.Count());
 }

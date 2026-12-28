@@ -33,6 +33,7 @@ public static class BlockRegistry
 
     /// <summary>The block types, by id.</summary>
     public static readonly BlockType[] BlockTypes;
+    /// <summary>By key and TurnSuffix.</summary>
     private static readonly Dictionary<StringName, BlockType> TypesByKey = [];
     /// <summary>
     /// The chunk code asks these questions for every block of every chunk. An array of plain values answers
@@ -61,9 +62,8 @@ public static class BlockRegistry
             .Where(file => file.EndsWith(".tres"))
             .Order(StringComparer.Ordinal)
             .ToList();
-        Debug.Assert(files.Count <= MaxBlockTypes, $"{files.Count} block types, chunks store at most {MaxBlockTypes}");
 
-        BlockTypes = new BlockType[files.Count];
+        List<BlockType> types = [];
         int nextId = FixedIds.Count;
         foreach (string file in files)
         {
@@ -78,14 +78,32 @@ public static class BlockRegistry
                 type.Id = new BlockId((byte)nextId);
                 nextId += 1;
             }
-            BlockTypes[type.Id.Value] = type;
-            TypesByKey[type.Key] = type;
+            types.Add(type);
+        }
+        EnrichBlocks(types);
+        foreach (BlockType type in types.Where(type => type.Facing != Facing.Always).ToList())
+        {
+            for (int turns = 1; turns < FacingRules.Fronts.Length; turns++)
+            {
+                BlockType turned = (BlockType)type.Duplicate();
+                turned.Key = type.Key;
+                turned.Turns = turns;
+                turned.ParticleColor = type.ParticleColor;
+                turned.Id = new BlockId((byte)nextId);
+                nextId += 1;
+                types.Add(turned);
+            }
+        }
+        Debug.Assert(types.Count <= MaxBlockTypes, $"{types.Count} block types, chunks store at most {MaxBlockTypes}");
+        BlockTypes = types.OrderBy(type => type.Id.Value).ToArray();
+        foreach (BlockType type in BlockTypes)
+        {
+            TypesByKey[type.Key + type.TurnSuffix] = type;
         }
         foreach (StringName key in FixedIds.Keys)
         {
             Debug.Assert(TypesByKey.ContainsKey(key), $"Missing block file {DataDir}/{key}.tres");
         }
-        EnrichBlocks();
 
         IsOpaqueById = BlockTypes.Select(type => type.IsOpaque).ToArray();
         IsChunkMeshedById = BlockTypes.Select(type => type.IsChunkMeshed).ToArray();
@@ -127,10 +145,10 @@ public static class BlockRegistry
     {
     }
 
-    private static void EnrichBlocks()
+    private static void EnrichBlocks(IEnumerable<BlockType> blocks)
     {
         long startTime = (long)Time.GetTicksUsec();
-        foreach (BlockType block in BlockTypes)
+        foreach (BlockType block in blocks)
         {
             block.ParticleColor = ComputeAvgColor(block);
         }
@@ -163,10 +181,15 @@ public static class BlockRegistry
     public static BlockType GetType(BlockId id) => BlockTypes[id.Value];
 
     /// <summary>key: the file name without extension, e.g. &amp;"node_copper_pure". Throws if there's no such block.</summary>
+    /// <remarks>For a block that turns, it is the type with the front towards -z.</remarks>
     public static BlockType GetByKey(StringName key) => TypesByKey[key];
 
     /// <summary>Finds a block by a key from a save. Null if the game no longer has this block.</summary>
     public static BlockType? Find(StringName key) => TypesByKey.GetValueOrDefault(key);
+
+    /// <summary>The same block with its front in another direction. A block that never turns stays the same.</summary>
+    /// <param name="turns">The new direction, as an index in FacingRules.Fronts.</param>
+    public static BlockType GetTurned(BlockType type, int turns) => type.Facing == Facing.Always ? type : BlockTypes.First(other => other.Key == type.Key && other.Turns == turns);
 
     public static bool IsOpaque(BlockId id) => IsOpaqueById[id.Value];
 

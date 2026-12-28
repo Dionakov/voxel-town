@@ -16,6 +16,13 @@ public partial class BlockType : Resource
     }
     /// <summary>The file name without extension, assigned by BlockRegistry. Stable, unlike id.</summary>
     public StringName Key { get; set; } = null!;
+    /// <summary>
+    /// The direction of its front, as an index in FacingRules.Fronts. A block that turns has four types, one for each
+    /// direction. They have the same key. See BlockRegistry.GetTurned().
+    /// </summary>
+    public int Turns { get; set; }
+    /// <summary>Added to the key or to the name in saves, to tell apart the types of a block that turns.</summary>
+    public string TurnSuffix => Turns == 0 ? "" : $":{Turns}";
     /// <summary>The average color of the faces, computed by BlockRegistry.</summary>
     public Color ParticleColor { get; set; } = Colors.Gray;
 

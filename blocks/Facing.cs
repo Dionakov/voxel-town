@@ -29,7 +29,7 @@ public static class FacingRules
     /// <summary>The direction of a model's front after 0, 1, 2 and 3 quarter turns.</summary>
     public static readonly Vector3I[] Fronts = [Vector3I.Forward, Vector3I.Right, Vector3I.Back, Vector3I.Left];
 
-    private static readonly BlockId Table = BlockRegistry.GetByKey("table").Id;
+    private static BlockId Table => BlockRegistry.GetByKey("table").Id;
 
     /// <summary>How many quarter turns the block needs, as an index in Fronts. ModelVertex.Turn() uses the same turns.</summary>
     /// <param name="getNeighbor">Returns the block at an offset, at most one block away in each direction.</param>
@@ -71,6 +71,8 @@ public static class FacingRules
 
     private static int? FindSide(Func<Vector3I, bool> isWanted) =>
         Enumerable.Range(0, Fronts.Length).Where(turns => isWanted(Fronts[turns])).Cast<int?>().FirstOrDefault();
+
+    public static int TurnRight(int turns) => (turns + 1) % Fronts.Length;
 
     public static int TurnAround(int turns) => (turns + Fronts.Length / 2) % Fronts.Length;
 }

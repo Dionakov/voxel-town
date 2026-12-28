@@ -11,13 +11,13 @@ public class ItemCatalog
     private const string DataDir = "res://items/data";
 
     private readonly Dictionary<StringName, ItemDefinition> _itemsById;
-    private readonly Dictionary<BlockType, ItemDefinition> _itemsByBlock;
+    private readonly Dictionary<StringName, ItemDefinition> _itemsByBlockKey;
 
     private ItemCatalog(IEnumerable<ItemDefinition> items)
     {
         // Throws if two items have the same id.
         _itemsById = items.ToDictionary(item => item.Id);
-        _itemsByBlock = _itemsById.Values.Where(item => item.Block != null).ToDictionary(item => item.Block!);
+        _itemsByBlockKey = _itemsById.Values.Where(item => item.Block != null).ToDictionary(item => item.Block!.Key);
     }
 
     public IReadOnlyCollection<ItemDefinition> All => _itemsById.Values;
@@ -29,7 +29,7 @@ public class ItemCatalog
     public ItemDefinition Get(StringName id) => _itemsById[id];
 
     /// <summary>The item that places this block. Null for a block that nobody can carry.</summary>
-    public ItemDefinition? FindFor(BlockType block) => _itemsByBlock.GetValueOrDefault(block);
+    public ItemDefinition? FindFor(BlockType block) => _itemsByBlockKey.GetValueOrDefault(block.Key);
 
     public static ItemCatalog Load()
     {

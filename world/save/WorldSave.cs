@@ -110,7 +110,7 @@ public class WorldSave(string worldName)
         Dictionary<string, BlockId> currentIdByName = [];
         foreach (BlockType type in BlockRegistry.BlockTypes)
         {
-            currentIdByName[type.Name] = type.Id;
+            currentIdByName[type.Name + type.TurnSuffix] = type.Id;
         }
         List<BlockId> currentIds = [];
         foreach (string savedName in savedBlockNames)
@@ -166,7 +166,7 @@ public class WorldSave(string worldName)
         List<string> names = [];
         foreach (BlockType type in BlockRegistry.BlockTypes)
         {
-            names.Add(type.Name);
+            names.Add(type.Name + type.TurnSuffix);
         }
         return names;
     }
