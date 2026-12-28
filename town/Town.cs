@@ -201,6 +201,7 @@ public class Town
         GoalKind.Outposts => MiningReach.CountOutposts(_blocks, Chests.All.Keys, goal.Target),
         GoalKind.Towns => 1,
         GoalKind.VillagersInNewTowns => Flag == null ? 0 : Villagers.Count,
+        GoalKind.StockGoals => Goals.Tasks.Count(task => Goals.GetGoal(task) > 0),
         GoalKind.Stock => Chests.CountOf(_items.Get(goal.Target)),
         GoalKind.MadePerDay => Production.CountMade(goal.Target),
         _ => throw new ArgumentOutOfRangeException(nameof(goal), goal.Kind, "Not something a town has"),
