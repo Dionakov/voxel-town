@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -15,6 +16,8 @@ public class OutOfReach
     private readonly Dictionary<Vector3I, double> _secondsLeft = [];
 
     public bool Contains(Vector3I target) => _secondsLeft.ContainsKey(target);
+
+    public bool Any(Func<Vector3I, bool> condition) => _secondsLeft.Keys.Any(condition);
 
     public void Add(Vector3I target) => _secondsLeft[target] = SecondsBeforeRetry;
 

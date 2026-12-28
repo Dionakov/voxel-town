@@ -19,6 +19,8 @@ public partial class VillagerTag : Node3D
         PixelSize = 0.005f,
         FontSize = 36,
         OutlineSize = 10,
+        AutowrapMode = TextServer.AutowrapMode.Word,
+        Width = 700,
         VisibilityRangeEnd = ReadingDistance,
         Font = GD.Load<Font>("res://ui/theme/fonts/PixeloidSans.otf"),
     };

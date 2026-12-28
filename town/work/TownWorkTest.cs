@@ -55,6 +55,14 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void AMinerSaysWhereToPutAChest()
+    {
+        Villager miner = _town.AddWorker("Miner");
+        _town.TickFor(seconds: 3.0);
+        AssertThat(miner.Worker.Status).IsEqual("No limestone within 48 blocks of a chest. Put a chest beside a limestone boulder");
+    }
+
+    [TestCase]
     public void FiberDoesNotFillTheChests()
     {
         _town.Give("fiber", 100);
