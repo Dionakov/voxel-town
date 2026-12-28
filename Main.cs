@@ -32,7 +32,7 @@ public partial class Main : Node3D
     /// <summary>Start a new world instead of loading the save. The next save overwrites the old world.</summary>
     [Export]
     public bool StartFresh { get; set; }
-    /// <summary>The seed of a new world. 0 for a random one. The debug screenshot spots are made for seed 3293283.</summary>
+    /// <summary>The seed of a new world. 0 for a random one.</summary>
     [Export]
     public int NewWorldSeed { get; set; }
     /// <summary>The time between two automatic saves. The time in menus that pause the game doesn't count.</summary>

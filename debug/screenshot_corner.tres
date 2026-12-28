@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="ScreenshotTransform" format=3 uid="uid://mgfo83mcrd3n"]
-
-[ext_resource type="Script" uid="uid://b03cfvr1onncx" path="res://debug/ScreenshotTransform.cs" id="1_ri8kb"]
-
-[resource]
-script = ExtResource("1_ri8kb")
-GlobalPosition = Vector3(-184.56676, 65.001, -623.74634)
-Rotation = Vector3(-0.303, -5.277, 0)
-metadata/_custom_type_script = "uid://b03cfvr1onncx"
