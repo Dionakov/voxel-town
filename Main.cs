@@ -46,6 +46,7 @@ public partial class Main : Node3D
     private Towns _towns = null!;
     private Progression _progression = null!;
     private OldMap _oldMap = null!;
+    private FoundNodes _foundNodes = null!;
     private readonly DesignBook _designs = new();
 
     private TimeOfDay _timeOfDay = null!;
@@ -152,7 +153,7 @@ public partial class Main : Node3D
         }
         WorldEdits edits = state?.Edits ?? WorldEdits.None;
         CreateRules(edits, items);
-        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _towns, _progression, _designs, _oldMap) { IsEnabled = !hasSave || state != null };
+        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _towns, _progression, _designs, _oldMap, _foundNodes) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
         _spawnPosition = generator.GetSpawnPosition(SpawnColumn);
@@ -194,6 +195,7 @@ public partial class Main : Node3D
         _towns.ForEach(town => town.Goals.IsRecipeUnlocked = _progression.IsUnlocked);
         // World.Start() creates the terrain generator later, so it can only be read when the map asks for ruins.
         _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around), World);
+        _foundNodes = new FoundNodes(World, () => Player.Position);
     }
 
     /// <summary>
@@ -234,6 +236,7 @@ public partial class Main : Node3D
         AddChild(new DebugTeleports(World, Player, _firstPersonCamera, messages));
         AddChild(new DebugTime(_timeOfDay, messages));
         screens.Said += messages.Say;
+        _foundNodes.Found += node => messages.Say($"Found: {node.Describe().ToLower()}");
         new MiningNews(World, _towns).Said += messages.Say;
         blockInteractor.BlockUsed += screens.OnBlockUsed;
         blockInteractor.VillagerUsed += screens.OnVillagerUsed;
@@ -243,7 +246,7 @@ public partial class Main : Node3D
         DesignScreens designScreens = new(layer, GetNode("HUD"), this, World, placer, new BuildingPicker(World, Aim.Of(Player), blockInteractor, items), _towns, _designs, Player, items, messages.Say);
         screens.MoveAsked += designScreens.Move;
         screens.TakeDownAsked += designScreens.TakeDown;
-        layer.AddChild(new MapScreen(_towns, _designs, placer, aim => new RoadPlacer(World, aim, _towns), () => Player.Position));
+        layer.AddChild(new MapScreen(_towns, _designs, _foundNodes, placer, aim => new RoadPlacer(World, aim, _towns), () => Player.Position));
         return messages;
     }
 
@@ -326,6 +329,7 @@ public partial class Main : Node3D
         {
             _growth.Tick(delta);
             _towns.Tick(delta);
+            _foundNodes.Tick(delta);
             _progression.Tick(delta);
         }
     }

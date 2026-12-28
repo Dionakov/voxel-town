@@ -7,9 +7,9 @@ namespace VoxelTown;
 
 /// <summary>
 /// Writes the names and problems of the buildings on the map. Also shows the chests, construction sites,
-/// villagers, flags and the player.
+/// villagers, flags, the player and the resource nodes they have found.
 /// </summary>
-public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPlayerPosition) : Control
+public partial class MapLabels(Towns towns, FoundNodes foundNodes, Camera3D camera, Func<Vector3> getPlayerPosition) : Control
 {
     private const int FontSize = 16;
     private const int OutlineSize = 6;
@@ -22,6 +22,9 @@ public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPl
     /// </summary>
     private const float NamesView = 45.0f;
     private const float ChestSize = 9.0f;
+    private const float NodeRadius = 10.0f;
+    /// <summary>How much darker a node is that miners can't reach.</summary>
+    private const float FarNodeDarkening = 0.45f;
     /// <summary>A chest that is at least this full is shown as a warning.</summary>
     private const double NearlyFull = 0.9;
 
@@ -73,7 +76,26 @@ public partial class MapLabels(Towns towns, Camera3D camera, Func<Vector3> getPl
                 DrawPerson(villager);
             }
         }
+        List<Vector3I> chests = towns.All.SelectMany(town => town.Chests.All.Keys).ToList();
+        foreach ((Vector3I position, ResourceNodeType node) in foundNodes.All)
+        {
+            DrawNode(position, node, isInReach: MiningReach.Covers(chests, position));
+        }
     }
+
+    /// <summary>Draws a diamond in the color of the ore. A node far from every chest is darker, and says so.</summary>
+    private void DrawNode(Vector3I position, ResourceNodeType node, bool isInReach)
+    {
+        Vector2 place = Project(position + (Vector3)NodeFootprint.Size / 2.0f);
+        DrawDiamond(place, NodeRadius + 5.0f, Colors.Black);
+        DrawDiamond(place, NodeRadius + 3.0f, isInReach ? Colors.White : Widgets.Muted);
+        DrawDiamond(place, NodeRadius, isInReach ? node.CrystalColor : node.CrystalColor.Darkened(FarNodeDarkening));
+        string text = isInReach ? node.Describe() : $"{node.Describe()}: no chest near";
+        WriteAt(place + 1.7f * FontSize * Vector2.Down, text, isInReach ? Colors.White : Widgets.Muted);
+    }
+
+    private void DrawDiamond(Vector2 center, float radius, Color color) =>
+        DrawColoredPolygon([center + radius * Vector2.Up, center + radius * Vector2.Right, center + radius * Vector2.Down, center + radius * Vector2.Left], color);
 
     private void WriteBuilding(Town town, Vector3I position, BuildingReport report)
     {

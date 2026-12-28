@@ -1,9 +1,12 @@
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
+using Godot;
 
 namespace VoxelTown;
 
 /// <summary>Everything that a save contains.</summary>
 /// <param name="OldMap">Null if the player isn't following an old map.</param>
+/// <param name="FoundNodes">The key of the block of each resource node on the map, by position.</param>
 public sealed record WorldState(
     int TerrainSeed,
     PlayerState Player,
@@ -16,7 +19,8 @@ public sealed record WorldState(
     ProgressionState Progression,
     DesignBookState Designs,
     NewTownsState NewTowns,
-    MapMark? OldMap)
+    MapMark? OldMap,
+    IReadOnlyDictionary<Vector3I, string> FoundNodes)
 {
     /// <summary>Edits are stored in binary in their own file to save disk space.</summary>
     [JsonIgnore]

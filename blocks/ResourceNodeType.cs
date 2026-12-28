@@ -32,6 +32,9 @@ public partial class ResourceNodeType : Resource
         return 1.0;
     }
 
+    /// <summary>The kind and the purity, to show the player.</summary>
+    public string Describe() => $"{Kind.ToString().Capitalize()}, {Purity.ToString().ToLower()}";
+
     public double Hardness() => BaseHardness / Multiplier();
 }
 

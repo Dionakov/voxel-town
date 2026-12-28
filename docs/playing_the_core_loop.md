@@ -116,7 +116,9 @@ L-shaped house. Steps do the same.
    the job. Chests turn red when they are full.
 8. "Show where people walk" colors the ground: red is where people walked most for their work in the last day, so a road
    pays off there. Blue is paved already.
-9. Only what is loaded shows, and nothing higher than 120 blocks above you.
+9. Diamonds are the resource nodes you came within 24 blocks of, with their kind and purity. A dark one is more than 48
+   blocks from every chest, so miners don't go there.
+10. Only what is loaded shows, except for these nodes, and nothing higher than 120 blocks above you.
 
 ## Finding the slow point
 
