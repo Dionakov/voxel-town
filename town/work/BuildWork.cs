@@ -7,7 +7,7 @@ namespace VoxelTown;
 
 /// <summary>
 /// The work of builders. For each construction site, they clear the ground, bring blocks from a chest and
-/// place them, the lowest ones first.
+/// place them, the lowest ones first. When no block is left that they can place, they make one that is missing.
 /// </summary>
 public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Villagers villagers, ItemCatalog items)
 {
@@ -32,14 +32,53 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     public ErrandChoice FindErrand(Worker worker, TownWork work)
     {
         List<ErrandChoice> choices = [];
-        foreach (ConstructionSite site in sites.All.OrderBy(site => (site.Center - worker.Walker.Cell).LengthSquared()))
+        List<ConstructionSite> nearestFirst = sites.All.OrderBy(site => (site.Center - worker.Walker.Cell).LengthSquared()).ToList();
+        foreach (ConstructionSite site in nearestFirst)
         {
             ErrandChoice choice = FindErrand(worker, work, site);
             if (choice.Errand != null)
                 return choice;
             choices.Add(choice);
         }
+        foreach (ConstructionSite site in nearestFirst)
+        {
+            ErrandChoice choice = FindCrafting(worker, work, site);
+            if (choice.Errand != null)
+                return choice;
+            // Say why the missing piece can't be made, which helps the player more than the name of the piece alone.
+            if (choice.Reason != "" && site == nearestFirst[0])
+            {
+                choices[0] = choice;
+            }
+        }
         return choices.Count > 0 ? choices[0] : ErrandChoice.None("Nothing to build");
+    }
+
+    /// <summary>
+    /// Makes a piece that the site is missing, if a single recipe is enough. The piece goes to a chest first, so that
+    /// any builder can place it. The reason is empty if there is nothing to make.
+    /// </summary>
+    private ErrandChoice FindCrafting(Worker worker, TownWork work, ConstructionSite site)
+    {
+        if (sites.FindTodo(site) is not SiteTodo todo || (!site.IsRoad && !IsChestNear(chests, site)))
+            return ErrandChoice.None("");
+        string reason = "";
+        IEnumerable<ItemDefinition> missing = todo.ToPlace
+            .Where(cell => site.Find(cell)!.Ground == GroundKind.None)
+            .OrderBy(cell => GetStage(site.Find(cell)!))
+            .Select(cell => GetItem(site, cell))
+            .Distinct();
+        foreach (ItemDefinition item in missing)
+        {
+            int count = CountToMake(item);
+            if (count == 0 || work.FindCraftTask(item) is not CraftTask task)
+                continue;
+            ErrandChoice choice = task.FindErrand(worker, work, count);
+            if (choice.Errand != null)
+                return choice;
+            reason = reason == "" ? $"{choice.Reason} to make {item.DisplayName.ToLower()} for {site.Design.Name}" : reason;
+        }
+        return ErrandChoice.None(reason);
     }
 
     /// <summary>
@@ -131,8 +170,10 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     /// can walk in and out through the openings.
     /// </summary>
     private static List<Vector3I> ListNextToPlace(ConstructionSite site, SiteTodo todo) => todo.ToPlace
-        .GroupBy(cell => site.Find(cell)! switch { { IsBarrier: true } => 2, { IsFixture: true } => 1, _ => 0 })
+        .GroupBy(cell => GetStage(site.Find(cell)!))
         .MinBy(stage => stage.Key)?.ToList() ?? [];
+
+    private static int GetStage(BlockType type) => type switch { { IsBarrier: true } => 2, { IsFixture: true } => 1, _ => 0 };
 
     private IEnumerable<Vector3I> ListFree(Worker worker, IEnumerable<Vector3I> cells) =>
         cells.Where(cell => !_claims.IsTaken(cell) && !worker.OutOfReach.Contains(cell));

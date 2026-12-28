@@ -60,6 +60,9 @@ public class TownWork(
     /// <inheritdoc cref="StockGoals.HasEmptyGoal"/>
     public bool HasEmptyGoal(ItemDefinition item) => goals.HasEmptyGoal(item);
 
+    /// <inheritdoc cref="StockGoals.FindCraftTask"/>
+    public CraftTask? FindCraftTask(ItemDefinition item) => goals.FindCraftTask(item);
+
     public ErrandChoice FindErrand(Worker worker, Vector3I? bed)
     {
         _equipment.GiveUpUseless(worker);

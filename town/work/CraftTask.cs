@@ -26,7 +26,7 @@ public partial class CraftTask : WorkTask
         FindErrand(worker, work, IsOnlyForSites ? work.Building.CountToMake(work.Items.Get(OutputItemIds[0])) : int.MaxValue);
 
     /// <param name="maxCount">How many items to make at most. The last batch can still give a few more.</param>
-    private ErrandChoice FindErrand(Worker worker, TownWork work, int maxCount)
+    public ErrandChoice FindErrand(Worker worker, TownWork work, int maxCount)
     {
         if (work.FindStation(worker, Station) is not Vector3I station)
             return ErrandChoice.None(work.ExplainNoStation(worker, Station));

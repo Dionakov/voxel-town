@@ -80,7 +80,7 @@ a design is the exact blocks of the building, whatever its shape, and the player
 
 | Job | Tasks |
 |---|---|
-| Builder | Clear the ground of a construction site, bring blocks from a chest, build |
+| Builder | Clear the ground of a construction site, bring blocks from a chest, build. When no block is ready, make one that is missing, if one recipe is enough |
 | Woodcutter | Fell trees and replant them |
 | Gatherer | Pick apples |
 | Miner | Mine a resource node |

@@ -50,6 +50,9 @@ public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog 
     /// <summary>Whether villagers could make this item, but don't because its goal is 0.</summary>
     public bool HasEmptyGoal(ItemDefinition item) => ListTasksFor(item).Any() && GetGoal(item) == 0;
 
+    /// <summary>The unlocked task that makes this item from others. Null if there is none.</summary>
+    public CraftTask? FindCraftTask(ItemDefinition item) => ListTasksFor(item).OfType<CraftTask>().FirstOrDefault(task => task.IsUnlocked(IsRecipeUnlocked));
+
     /// <summary>Sets a goal that no longer grows with the town.</summary>
     public void SetGoal(WorkTask task, int goal) => _chosen[task.Id] = Math.Max(goal, 0);
 
