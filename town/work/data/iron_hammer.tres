@@ -11,5 +11,6 @@ Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_iron_hammer")])
 Name = "Iron hammers"
 Job = "Smith"
 OutputItemIds = Array[StringName]([&"iron_hammer"])
+GoalStep = 1
 ToolKind = 3
 Order = 84

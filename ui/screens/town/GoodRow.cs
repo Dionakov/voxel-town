@@ -8,7 +8,7 @@ namespace VoxelTown;
 public partial class GoodRow : HBoxContainer
 {
     private const int IconSize = 28;
-    private const float GoalWidth = 56.0f;
+    private const int MaxGoal = 9999;
     private const float SellWidth = 76.0f;
 
     public WorkTask Task { get; }
@@ -22,8 +22,7 @@ public partial class GoodRow : HBoxContainer
     private readonly TextureRect _icon = Widgets.Icon(null, IconSize);
     private readonly Label _lastDay = Widgets.Text(fontSize: Widgets.SmallFontSize);
     private readonly Label _stock = Widgets.Text();
-    private readonly Label _goal = Widgets.Text();
-    private readonly Button _less;
+    private readonly SpinBox _goal;
     private readonly Button _sell;
 
     public GoodRow(WorkTask task, StockGoals goals, ProductionLog production, Sales sales, ItemCatalog items)
@@ -33,8 +32,19 @@ public partial class GoodRow : HBoxContainer
         _production = production;
         _sales = sales;
         _outputs = task.OutputItemIds.Select(items.Get).ToList();
-        _goal.CustomMinimumSize = new Vector2(GoalWidth, 0.0f);
-        _less = Widgets.Button("-", () => ChangeGoal(-StockGoals.GoalStep));
+        _goal = new SpinBox
+        {
+            MaxValue = MaxGoal,
+            CustomArrowStep = task.GoalStep,
+            UpdateOnTextChanged = true,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            TooltipText = "How many to keep in the chests",
+        };
+        _goal.ValueChanged += goal =>
+        {
+            goals.SetGoal(task, (int)goal);
+            Refresh();
+        };
         _sell = Widgets.Button("Sell", ToggleSale);
         _sell.CustomMinimumSize = new Vector2(SellWidth, 0.0f);
         _sell.TooltipText = "Merchants sell it, down to half the goal";
@@ -42,19 +52,17 @@ public partial class GoodRow : HBoxContainer
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(Widgets.Text(task.Name));
         texts.AddChild(_lastDay);
-        this.Row(_icon, texts.Expand(), _stock, _goal, _sell, _less, Widgets.Button("+", () => ChangeGoal(StockGoals.GoalStep)));
+        this.Row(_icon, texts.Expand(), _stock, Widgets.Text("of", color: Widgets.Muted), _goal, _sell);
     }
 
     public void Refresh()
     {
         int goal = _goals.GetGoal(Task);
+        _goal.Value = goal;
         // The icons of blocks are only ready a moment after the game starts, so set the icon at each refresh.
         _icon.Texture = _outputs[0].Icon;
         _stock.Text = $"{_goals.CountStock(Task)}";
         _stock.AddThemeColorOverride("font_color", goal == 0 || _goals.IsBelowGoal(Task) ? Colors.White : Widgets.Good);
-        _goal.Text = goal == 0 ? "no goal" : $"of {goal}";
-        _goal.AddThemeColorOverride("font_color", Widgets.Muted);
-        _less.Disabled = goal == 0;
         _sell.Visible = CanSell && _outputs.Any(item => item.CanBeSold);
         bool isForSale = _outputs.Any(_sales.IsForSale);
         _sell.Text = isForSale ? "Selling" : "Sell";
@@ -79,11 +87,5 @@ public partial class GoodRow : HBoxContainer
         _lastDay.Visible = made > 0 || used > 0;
         _lastDay.Text = $"Last day: {made} made, {used} used";
         _lastDay.AddThemeColorOverride("font_color", used > made && _goals.IsBelowGoal(Task) ? Widgets.Bad : Widgets.Muted);
-    }
-
-    private void ChangeGoal(int change)
-    {
-        _goals.SetGoal(Task, _goals.GetGoal(Task) + change);
-        Refresh();
     }
 }

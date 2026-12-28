@@ -16,6 +16,9 @@ public abstract partial class WorkTask : Resource
     /// <summary>The ids of the items it makes. Their counts are added up to compare with the goal.</summary>
     [Export]
     public StringName[] OutputItemIds { get; set; } = [];
+    /// <summary>How much one click changes the stock goal.</summary>
+    [Export]
+    public int GoalStep { get; set; } = 10;
     /// <summary>
     /// True for a task that is only done when a construction site needs its items. The player doesn't see its goal.
     /// </summary>

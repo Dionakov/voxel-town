@@ -7,8 +7,6 @@ namespace VoxelTown;
 /// <summary>How much of each item the town should keep in its chests. What is missing is work for the villagers.</summary>
 public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog items)
 {
-    /// <summary>How much one click changes a goal.</summary>
-    public const int GoalStep = 10;
     /// <summary>
     /// How many to keep of each byproduct. Byproducts are items without a goal that come along with other
     /// work, such as fiber and seeds.
