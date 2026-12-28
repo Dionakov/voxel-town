@@ -25,6 +25,7 @@ public class SavedGame
     private readonly Growth _growth;
     private readonly Progression _progression;
     private readonly OldMap _oldMap;
+    private readonly FoundNodes _foundNodes;
 
     private Town Town => _testTown.Town;
 
@@ -33,9 +34,10 @@ public class SavedGame
         _growth = new Growth(_testTown.Blocks, _ => false, new SeededRandom(1));
         _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _testTown.Towns.CountFor);
         _oldMap = new OldMap(_ => [], _testTown.Blocks);
+        _foundNodes = new FoundNodes(_testTown.Blocks, () => _player.Position);
         _testTown.Blocks.Set(MinecartCell, Rails.MinecartKey);
         _world.Start(new TerrainGenerator(1, TestContent.World), WorldEdits.None, Vector3I.Zero, Vector3.Forward);
-        Saver = new GameSaver(save, _world, _player, _camera, _timeOfDay, _growth, _testTown.Towns, _progression, _designs, _oldMap);
+        Saver = new GameSaver(save, _world, _player, _camera, _timeOfDay, _growth, _testTown.Towns, _progression, _designs, _oldMap, _foundNodes);
     }
 
     /// <summary>Gives every part of the game something new to save.</summary>
@@ -50,6 +52,7 @@ public class SavedGame
         _growth.OnBlockChanged(SeedlingCell);
         _progression.FinishStage();
         _oldMap.Restore(new MapMark("Ruined house", new Vector3I(40, 1, 40)));
+        _foundNodes.Restore(new Dictionary<Vector3I, string> { [new Vector3I(30, 1, 30)] = "node_iron_pure" });
         BuildingDesign design = new("Home 1", "bed", Vector3I.One, Depth: 0, new Dictionary<Vector3I, BlockType> { [Vector3I.Zero] = BlockRegistry.GetByKey("bed") });
         _designs.Add(design);
         _testTown.AddWorker("Miner");

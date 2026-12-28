@@ -13,7 +13,8 @@ public class GameSaver(
     Towns towns,
     Progression progression,
     DesignBook designs,
-    OldMap oldMap)
+    OldMap oldMap,
+    FoundNodes foundNodes)
 {
     /// <summary>False if a save exists but couldn't be read, so that a new world never overwrites it.</summary>
     public bool IsEnabled { get; init; } = true;
@@ -29,6 +30,7 @@ public class GameSaver(
         growth.Restore(state.Growth);
         progression.Restore(state.Progression);
         designs.Restore(state.Designs);
+        foundNodes.Restore(state.FoundNodes);
         if (state.OldMap != null)
         {
             oldMap.Restore(state.OldMap);
@@ -58,7 +60,8 @@ public class GameSaver(
         progression.GetState(),
         designs.GetState(),
         towns.GetNewTownsState(),
-        oldMap.Mark)
+        oldMap.Mark,
+        foundNodes.GetState())
     {
         Edits = world.Edits,
     };
