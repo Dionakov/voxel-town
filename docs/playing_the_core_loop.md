@@ -61,7 +61,7 @@ Builders can make and place them too, when a design has them.
 - **Furniture:** a bench, a shelf of books and jars, a fireplace, a barrel, a crate of apples, a wall banner.
 
 A piece takes its direction from where you stand. Steps and roof tiles rise away from you. A chair and the pillow of a bed
-point away from you too, and all other furniture looks at you.
+point away from you too, and all other furniture looks at you. Press R to turn the one you look at.
 
 Steps and roof tiles follow the ones above and below them, whatever their own direction. So lay a roof row by row, from
 the walls up. Where rows turn a corner, the tiles shape themselves into corners, valleys, ridges and peaks, so a roof can

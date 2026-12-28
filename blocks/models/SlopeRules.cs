@@ -19,7 +19,12 @@ public static class SlopeRules
     /// </summary>
     /// <param name="uphill">The side where the block is high if there are no other slopes around it.</param>
     /// <param name="getNeighbor">Returns the block at an offset, at most one block away in each direction.</param>
-    public static IReadOnlyList<Slope> Find(int uphill, Func<Vector3I, BlockId> getNeighbor)
+    public static IReadOnlyList<Slope> Find(int uphill, Func<Vector3I, BlockId> getNeighbor) =>
+        FindAmongOthers(getNeighbor) ?? [Slope.Towards([FacingRules.TurnAround(uphill)])];
+
+    /// <summary>The shapes that the slopes around the block give it. Null if they leave it its own direction.</summary>
+    /// <param name="getNeighbor">Returns the block at an offset, at most one block away in each direction.</param>
+    public static IReadOnlyList<Slope>? FindAmongOthers(Func<Vector3I, BlockId> getNeighbor)
     {
         int[] higher = Sides.Where(side => IsSlope(Front(side) + Vector3I.Up)).ToArray();
         if (higher.Length > 0)
@@ -36,7 +41,7 @@ public static class SlopeRules
         if (lower.Length > 0)
             return [Slope.Towards(lower, isHalf: lower.Any(IsRidgeOpposite))];
 
-        return [Slope.Towards([FacingRules.TurnAround(uphill)])];
+        return null;
 
         // Whether another ridge starts on the side opposite to this one. Such a ridge has a slope that goes down beside it.
         bool IsRidgeOpposite(int lowSide)

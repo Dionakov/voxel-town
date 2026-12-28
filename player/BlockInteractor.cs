@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Finds the block that the player aims at, and lets them break it, use it or place another one.</summary>
+/// <summary>Finds the block that the player aims at, and lets them break it, use it, turn it or place another one.</summary>
 [GlobalClass]
 public partial class BlockInteractor : Node
 {
@@ -75,6 +75,23 @@ public partial class BlockInteractor : Node
         if (canAct && Input.IsActionJustPressed(InputActions.PlaceBlock))
         {
             Use();
+        }
+        if (canAct && Input.IsActionJustPressed(InputActions.Turn) && _target is VoxelRaycast.Hit hit)
+        {
+            Turn(hit.Position);
+        }
+    }
+
+    private void Turn(Vector3I position)
+    {
+        BlockType type = BlockRegistry.GetType(World.GetBlock(position));
+        if (type.Facing == Facing.Uphill && SlopeRules.FindAmongOthers(offset => World.GetBlock(position + offset)) != null)
+        {
+            Said?.Invoke($"{type.Name}: the ones above or below decide the direction");
+        }
+        else if (type.Facing != Facing.Always)
+        {
+            World.SetBlock(position, BlockRegistry.GetTurned(type, FacingRules.TurnRight(type.Turns)).Id);
         }
     }
 

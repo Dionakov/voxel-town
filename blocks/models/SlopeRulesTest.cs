@@ -35,6 +35,9 @@ public class SlopeRulesTest
         Put(Vector3I.Forward, "planks");
         Lay(Vector3I.Zero, Vector3I.Right);
         AssertThat(SlopeRules.Find(uphill: 1, GetBlock)).ContainsExactly(new Slope(Left));
+        AssertThat(SlopeRules.FindAmongOthers(GetBlock)).IsNull();
+        Lay(Vector3I.Forward + Vector3I.Up);
+        AssertThat(SlopeRules.Find(uphill: 1, GetBlock)).ContainsExactly(new Slope(Back));
     }
 
     [TestCase]
