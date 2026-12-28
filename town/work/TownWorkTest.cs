@@ -266,6 +266,16 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void AVillagerWithoutAStockGoalSaysSo()
+    {
+        WorkTask logs = _town.Town.Goals.Tasks.Single(task => task.Id == "logs");
+        _town.Town.Goals.SetGoal(logs, 0);
+        Villager woodcutter = _town.AddWorker(logs.Job);
+        _town.TickFor(seconds: 1.0);
+        AssertThat(woodcutter.Worker.Status).IsEqual("No stock goal for this job: set one in the town screen");
+    }
+
+    [TestCase]
     public void NobodyMakesWhatIsNotUnlockedYet()
     {
         AssertThat(_town.Town.Goals.Jobs.Contains("Smith")).IsTrue();

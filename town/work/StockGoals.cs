@@ -53,6 +53,9 @@ public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog 
 
     public void SetGoal(WorkTask task, int goal) => _goals[task.Id] = Math.Max(goal, 0);
 
+    /// <summary>Whether the player set a goal that gives work to this job.</summary>
+    public bool HasGoalFor(string job) => Tasks.Any(task => (job == VoxelTown.Jobs.Any || task.Job == job) && GetGoal(task) > 0);
+
     public int CountStock(WorkTask task) => task.OutputItemIds.Sum(itemId => chests.CountOf(items.Get(itemId)));
 
     /// <summary>Whether the stock is below the goal. The items that construction sites need are not counted.</summary>

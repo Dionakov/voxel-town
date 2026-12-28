@@ -102,7 +102,9 @@ public class TownWork(
         worker.Obstacles = obstacles;
         if (obstacles.Count > 0)
             return ErrandChoice.None(obstacles.Values.First());
-        return ErrandChoice.None(worker.Job == Jobs.Builder ? "Nothing to build" : GoalsReached);
+        if (worker.Job == Jobs.Builder)
+            return ErrandChoice.None("Nothing to build");
+        return ErrandChoice.None(goals.HasGoalFor(worker.Job) ? GoalsReached : "No stock goal for this job: set one in the town screen");
     }
 
     private ErrandChoice FindErrand(Worker worker, Duty duty, IReadOnlyList<Vector3I> workplaces)
