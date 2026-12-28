@@ -15,12 +15,12 @@ Name = "Picked apple tree leaves"
 IsSolid = true
 Hardness = 0.2
 FaceTextureLayers = Dictionary[int, int]({
-0: 76,
-1: 76,
-2: 76,
-3: 76,
-4: 76,
-5: 76
+0: 116,
+1: 116,
+2: 116,
+3: 116,
+4: 116,
+5: 116
 })
 Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
 TreeLoot = ExtResource("3_loot")
