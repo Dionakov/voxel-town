@@ -12,7 +12,5 @@ Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_clean_iron"), ExtResour
 Name = "Iron"
 Job = "Smith"
 OutputItemIds = Array[StringName]([&"iron"])
-DefaultGoal = 20
-GoalPerVillager = 1.0
 ToolKind = 3
 Order = 80

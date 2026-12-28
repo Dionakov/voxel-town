@@ -18,6 +18,7 @@ public class SampleTown
 
     private const int HomeCount = 9;
     private const int MetersBetweenHomes = 8;
+    private const int TasksWithGoal = 6;
 
     private static readonly Dictionary<string, int> Stock = new()
     {
@@ -121,6 +122,10 @@ public class SampleTown
 
     private void AddVillagers(int count, PeopleMaker peopleMaker)
     {
+        foreach (WorkTask task in Town.Goals.Tasks.Take(TasksWithGoal))
+        {
+            Town.Goals.SetGoal(task, 40);
+        }
         IReadOnlyList<string> jobs = Town.Goals.Jobs;
         foreach (int index in Enumerable.Range(0, count))
         {

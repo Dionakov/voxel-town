@@ -24,7 +24,6 @@ public partial class GoodRow : HBoxContainer
     private readonly Label _stock = Widgets.Text();
     private readonly Label _goal = Widgets.Text();
     private readonly Button _less;
-    private readonly Button _automatic;
     private readonly Button _sell;
 
     public GoodRow(WorkTask task, StockGoals goals, ProductionLog production, Sales sales, ItemCatalog items)
@@ -36,12 +35,6 @@ public partial class GoodRow : HBoxContainer
         _outputs = task.OutputItemIds.Select(items.Get).ToList();
         _goal.CustomMinimumSize = new Vector2(GoalWidth, 0.0f);
         _less = Widgets.Button("-", () => ChangeGoal(-StockGoals.GoalStep));
-        _automatic = Widgets.Button("Auto", () =>
-        {
-            goals.ForgetGoal(task);
-            Refresh();
-        });
-        _automatic.TooltipText = "The goal grows with the town";
         _sell = Widgets.Button("Sell", ToggleSale);
         _sell.CustomMinimumSize = new Vector2(SellWidth, 0.0f);
         _sell.TooltipText = "Merchants sell it, down to half the goal";
@@ -49,7 +42,7 @@ public partial class GoodRow : HBoxContainer
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(Widgets.Text(task.Name));
         texts.AddChild(_lastDay);
-        this.Row(_icon, texts.Expand(), _stock, _goal, _sell, _automatic, _less, Widgets.Button("+", () => ChangeGoal(StockGoals.GoalStep)));
+        this.Row(_icon, texts.Expand(), _stock, _goal, _sell, _less, Widgets.Button("+", () => ChangeGoal(StockGoals.GoalStep)));
     }
 
     public void Refresh()
@@ -62,7 +55,6 @@ public partial class GoodRow : HBoxContainer
         _goal.Text = goal == 0 ? "no goal" : $"of {goal}";
         _goal.AddThemeColorOverride("font_color", Widgets.Muted);
         _less.Disabled = goal == 0;
-        _automatic.Visible = _goals.IsChosen(Task) && Task.GoalPerVillager > 0.0;
         _sell.Visible = CanSell && _outputs.Any(item => item.CanBeSold);
         bool isForSale = _outputs.Any(_sales.IsForSale);
         _sell.Text = isForSale ? "Selling" : "Sell";

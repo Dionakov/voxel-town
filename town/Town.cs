@@ -74,7 +74,7 @@ public class Town
         Chests = new Chests(Fixtures, items);
         Minecarts = new Minecarts(Fixtures, rails, items);
         History = new TownHistory(() => villagers.Count, Production, TimeOfDay.DefaultDayLengthSeconds);
-        Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items, () => villagers.Count);
+        Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
         Trade = new Trade(new PriceBook(), peopleMaker, purse);
         Sales = new Sales(Trade, Chests, CountSpare, Production, items);
         _distantWork = new DistantWork(Production, Chests, Goals, purse, items);

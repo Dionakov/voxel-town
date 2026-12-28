@@ -12,7 +12,5 @@ Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_limestone_bricks"), Ext
 Name = "Cut stone"
 Job = "Carpenter"
 OutputItemIds = Array[StringName]([&"stone_bricks"])
-DefaultGoal = 20
-GoalPerVillager = 1.0
 ToolKind = 3
 Order = 41

@@ -9,7 +9,5 @@ Axe = ExtResource("2_axe")
 Name = "Logs"
 Job = "Woodcutter"
 OutputItemIds = Array[StringName]([&"log", &"birch_log"])
-DefaultGoal = 40
-GoalPerVillager = 2.0
 ToolKind = 2
 Order = 10

@@ -172,6 +172,7 @@ public class TownWorkTest
         _town.Give("iron_ore", 40);
         _town.Give("coal", 20);
         _town.Give("planks", 8);
+        _town.Town.Goals.SetGoal(_town.Town.Goals.Tasks.Single(task => task.Id == "iron_hammer"), 1);
         Villager smith = _town.AddWorker("Smith");
         _town.TickUntil(() => smith.Worker.Tool != null, maxSeconds: 300.0);
         AssertThat(smith.Worker.GetToolSpeed(ToolKind.Hammer)).IsEqual(2.0);
