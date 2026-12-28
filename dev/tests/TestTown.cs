@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -8,6 +9,9 @@ public class TestTown
 {
     public static readonly Vector3I ChestCell = new(0, 1, 0);
     private const double TickSeconds = 1.0 / 60.0;
+    /// <summary>The stock goal of each task in Goods. The other tasks have none.</summary>
+    private const int Goal = 40;
+    private static readonly string[] Goods = ["logs", "planks", "sawn_planks", "apples", "wheat", "flour", "bread", "limestone", "cut_stone", "iron", "nails"];
 
     public BlockSketch Blocks { get; } = new();
     public Towns Towns { get; }
@@ -28,6 +32,10 @@ public class TestTown
         Towns = new Towns(WorldEdits.None, Blocks, grid, CreateVillagers, _ => false, TestContent.Items, traits, new PeopleMaker(traits, skins, new SeededRandom(1)));
         Blocks.BlockChanged += Towns.OnBlockChanged;
         Town.Start(null);
+        foreach (WorkTask task in StockGoals.LoadTasks().Where(task => Goods.Contains(task.Id)))
+        {
+            Town.Goals.SetGoal(task, Goal);
+        }
         Blocks.Set(ChestCell, Chests.BlockKey);
 
         Villagers CreateVillagers()

@@ -74,7 +74,7 @@ public class Town
         Chests = new Chests(Fixtures, items);
         Minecarts = new Minecarts(Fixtures, rails, items);
         History = new TownHistory(() => villagers.Count, Production, TimeOfDay.DefaultDayLengthSeconds);
-        Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items, () => villagers.Count);
+        Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
         Trade = new Trade(new PriceBook(), peopleMaker, purse);
         Sales = new Sales(Trade, Chests, CountSpare, Production, items);
         _distantWork = new DistantWork(Production, Chests, Goals, purse, items);
@@ -201,6 +201,7 @@ public class Town
         GoalKind.Outposts => MiningReach.CountOutposts(_blocks, Chests.All.Keys, goal.Target),
         GoalKind.Towns => 1,
         GoalKind.VillagersInNewTowns => Flag == null ? 0 : Villagers.Count,
+        GoalKind.StockGoals => Goals.Tasks.Count(task => Goals.GetGoal(task) > 0),
         GoalKind.Stock => Chests.CountOf(_items.Get(goal.Target)),
         GoalKind.MadePerDay => Production.CountMade(goal.Target),
         _ => throw new ArgumentOutOfRangeException(nameof(goal), goal.Kind, "Not something a town has"),

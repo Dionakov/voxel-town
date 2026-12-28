@@ -28,10 +28,15 @@ script = ExtResource("1_goal")
 Text = "Give them a job in the town screen (T)"
 Kind = 4
 
+[sub_resource type="Resource" id="Resource_goal4"]
+script = ExtResource("1_goal")
+Text = "Set a stock goal for them to work on, in the town screen (T)"
+Kind = 16
+
 [resource]
 script = ExtResource("2_stage")
 Name = "Open for trade"
 Order = 2
-Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3")])
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3"), SubResource("Resource_goal4")])
 UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_stone_bricks"), ExtResource("r_limestone_bricks")])
 Reward = "You can now cut stone at a bench."

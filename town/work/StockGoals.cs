@@ -1,15 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Godot;
 
 namespace VoxelTown;
 
 /// <summary>How much of each item the town should keep in its chests. What is missing is work for the villagers.</summary>
-public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog items, Func<int> countVillagers)
+public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog items)
 {
-    /// <summary>How much one click changes a goal.</summary>
-    public const int GoalStep = 10;
     /// <summary>
     /// How many to keep of each byproduct. Byproducts are items without a goal that come along with other
     /// work, such as fiber and seeds.
@@ -18,8 +15,8 @@ public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog 
     private const string DataDir = "res://town/work/data";
 
     private readonly IReadOnlyList<WorkTask> _allTasks = tasks.OrderBy(task => task.Order).ToList();
-    /// <summary>The goals that the player set, by task id. Every other goal is suggested from the size of the town.</summary>
-    private readonly Dictionary<string, int> _chosen = [];
+    /// <summary>The goals that the player set, by task id. Every other goal is 0.</summary>
+    private readonly Dictionary<string, int> _goals = [];
 
     /// <summary>Whether the player has unlocked this recipe. Villagers can't use the recipes that are still locked.</summary>
     public Func<Recipe, bool> IsRecipeUnlocked { get; set; } = recipe => recipe.Improves == null;
@@ -38,11 +35,7 @@ public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog 
 
     public static IReadOnlyList<WorkTask> LoadTasks() => DataFolder.Load<WorkTask>(DataDir);
 
-    public int GetGoal(WorkTask task) => _chosen.TryGetValue(task.Id, out int goal) ? goal : SuggestGoal(task);
-
-    /// <summary>The goal that grows with the number of villagers, rounded up to a multiple of GoalStep.</summary>
-    private int SuggestGoal(WorkTask task) =>
-        Math.Max(task.DefaultGoal, Mathf.CeilToInt(task.GoalPerVillager * countVillagers() / GoalStep) * GoalStep);
+    public int GetGoal(WorkTask task) => _goals.GetValueOrDefault(task.Id);
 
     /// <summary>The goal for this item. 0 if it has none.</summary>
     public int GetGoal(ItemDefinition item) => ListTasksFor(item).Select(GetGoal).DefaultIfEmpty(0).Max();
@@ -56,13 +49,10 @@ public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog 
     /// <summary>The unlocked task that makes this item from others. Null if there is none.</summary>
     public CraftTask? FindCraftTask(ItemDefinition item) => FindTask(item) as CraftTask;
 
-    /// <summary>Sets a goal that no longer grows with the town.</summary>
-    public void SetGoal(WorkTask task, int goal) => _chosen[task.Id] = Math.Max(goal, 0);
+    public void SetGoal(WorkTask task, int goal) => _goals[task.Id] = Math.Max(goal, 0);
 
-    public bool IsChosen(WorkTask task) => _chosen.ContainsKey(task.Id);
-
-    /// <summary>Goes back to the suggested goal, which grows with the town.</summary>
-    public void ForgetGoal(WorkTask task) => _chosen.Remove(task.Id);
+    /// <summary>Whether the player set a goal that gives work to this job.</summary>
+    public bool HasGoalFor(string job) => Tasks.Any(task => (job == VoxelTown.Jobs.Any || task.Job == job) && GetGoal(task) > 0);
 
     public int CountStock(WorkTask task) => task.OutputItemIds.Sum(itemId => chests.CountOf(items.Get(itemId)));
 
@@ -100,7 +90,7 @@ public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog 
         ? BuildWork.ToolKind
         : _allTasks.Where(task => task.Job == job).Select(task => task.ToolKind).FirstOrDefault(kind => kind != ToolKind.None);
 
-    public GoalsState GetState() => new(_chosen.ToDictionary());
+    public GoalsState GetState() => new(_goals.ToDictionary());
 
     public void Restore(GoalsState state)
     {

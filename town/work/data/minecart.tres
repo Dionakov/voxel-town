@@ -11,6 +11,6 @@ Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_minecart")])
 Name = "Minecarts"
 Job = "Smith"
 OutputItemIds = Array[StringName]([&"minecart"])
-DefaultGoal = 1
+GoalStep = 1
 ToolKind = 3
 Order = 88

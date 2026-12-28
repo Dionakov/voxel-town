@@ -12,6 +12,5 @@ Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_light_rail"), ExtResour
 Name = "Rails"
 Job = "Smith"
 OutputItemIds = Array[StringName]([&"rail"])
-DefaultGoal = 40
 ToolKind = 3
 Order = 87

@@ -9,6 +9,4 @@ NothingReason = "No ripe apples nearby"
 Name = "Apples"
 Job = "Gatherer"
 OutputItemIds = Array[StringName]([&"apple"])
-DefaultGoal = 30
-GoalPerVillager = 1.0
 Order = 20

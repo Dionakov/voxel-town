@@ -172,6 +172,7 @@ public class TownWorkTest
         _town.Give("iron_ore", 40);
         _town.Give("coal", 20);
         _town.Give("planks", 8);
+        _town.Town.Goals.SetGoal(_town.Town.Goals.Tasks.Single(task => task.Id == "iron_hammer"), 1);
         Villager smith = _town.AddWorker("Smith");
         _town.TickUntil(() => smith.Worker.Tool != null, maxSeconds: 300.0);
         AssertThat(smith.Worker.GetToolSpeed(ToolKind.Hammer)).IsEqual(2.0);
@@ -262,6 +263,16 @@ public class TownWorkTest
         _town.TickFor(seconds: 10.0);
         AssertThat(carpenter.Worker.Load.Capacity).IsEqual(8);
         AssertThat(_town.Town.Chests.CountOf(cart)).IsEqual(1);
+    }
+
+    [TestCase]
+    public void AVillagerWithoutAStockGoalSaysSo()
+    {
+        WorkTask logs = _town.Town.Goals.Tasks.Single(task => task.Id == "logs");
+        _town.Town.Goals.SetGoal(logs, 0);
+        Villager woodcutter = _town.AddWorker(logs.Job);
+        _town.TickFor(seconds: 1.0);
+        AssertThat(woodcutter.Worker.Status).IsEqual("No stock goal for this job: set one in the town screen");
     }
 
     [TestCase]

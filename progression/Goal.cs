@@ -50,4 +50,6 @@ public enum GoalKind
     GoodsBetweenTowns,
     /// <summary>Chests right beside a resource node, given by the kind of the node, such as iron.</summary>
     Outposts,
+    /// <summary>Kinds of goods for which the player set a stock goal.</summary>
+    StockGoals,
 }

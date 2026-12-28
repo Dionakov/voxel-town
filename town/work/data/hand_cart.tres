@@ -11,6 +11,6 @@ Recipes = Array[ExtResource("2_recipe")]([ExtResource("r_hand_cart")])
 Name = "Hand carts"
 Job = "Carpenter"
 OutputItemIds = Array[StringName]([&"hand_cart"])
-DefaultGoal = 1
+GoalStep = 1
 ToolKind = 3
 Order = 43

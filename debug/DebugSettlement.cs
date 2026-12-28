@@ -40,8 +40,23 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
     private static readonly string[] Ores = ["iron_ore", "coal", "limestone"];
     private static readonly string[] GoodsForSale = ["planks", "iron"];
 
-    /// <summary>Goals for the tasks that nobody does unless the player asks for them.</summary>
-    private static readonly Dictionary<string, int> Goals = new() { ["iron_ore"] = 40, ["coal"] = 40 };
+    /// <summary>The stock goals, by the id of the task.</summary>
+    private static readonly Dictionary<string, int> Goals = new()
+    {
+        ["logs"] = 40,
+        ["planks"] = 40,
+        ["sawn_planks"] = 80,
+        ["apples"] = 30,
+        ["wheat"] = 40,
+        ["flour"] = 20,
+        ["bread"] = 60,
+        ["limestone"] = 40,
+        ["cut_stone"] = 20,
+        ["iron_ore"] = 40,
+        ["coal"] = 40,
+        ["iron"] = 20,
+        ["nails"] = 20,
+    };
 
     private static readonly Dictionary<string, int> Stock = new()
     {
