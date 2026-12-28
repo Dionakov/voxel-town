@@ -107,7 +107,7 @@ public class TreePlacerTest
     private static List<Vector3I> DrawAndGetCells(TreeSpecies species, int trunkHeight)
     {
         ChunkCanvas canvas = new([.. ChunkData.FilledWith(BlockId.Air).Blocks], ChunkData.ChunkBlockCount);
-        TreePlacer placer = new(0, null!); // Draw() doesn't use the shape.
+        TreePlacer placer = new(0, null!, []); // Draw() doesn't use the shape.
         placer.Draw(canvas, Vector3I.Zero, [new TreePlan(Base, species, trunkHeight)]);
         List<Vector3I> cells = [];
         foreach (int x in ChunkData.CoordsWithPadding)

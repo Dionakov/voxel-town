@@ -237,7 +237,7 @@ public class NodePlacerTest
         {
             TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
             NodePlacer placer = new(noiseSeed, shape);
-            TreePlacer trees = new(noiseSeed, shape);
+            TreePlacer trees = new(noiseSeed, shape, []);
             foreach (NodePlan node in PlanSquareOfCellsAroundCenter(placer, 6))
             {
                 Vector3I chunkStart = WorldCoords.ChunkToBlock(WorldCoords.BlockToChunk(node.Anchor));

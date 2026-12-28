@@ -142,6 +142,9 @@ first flat and dry spot.
 
 ## 5. Trees and plants
 
+**Apples at the start.** `StarterTrees` plans two apple trees within 30 blocks of the center of every
+world. They replace the tree of their cell.
+
 **Trees.** `TreePlacer` cuts the world into 8×8 cells, and each cell holds one tree at most. The cell
 and the seed give the random numbers, so every chunk near the tree finds the same one (rule 2).
 
