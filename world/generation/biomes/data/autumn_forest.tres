@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://blocks/data/dirt.tres" id="patch"]
 [ext_resource type="Resource" path="res://world/generation/features/trees/fallen_log.tres" id="add_fallen_log"]
 [ext_resource type="Resource" path="res://world/environment/air/falling_leaves.tres" id="air"]
+[ext_resource type="Resource" path="res://world/generation/features/trees/apple_tree.tres" id="apple_tree"]
 
 [sub_resource type="Curve" id="Curve_height"]
 _limits = [64.0, 90.0, -0.86, 0.79]
@@ -39,7 +40,7 @@ BelowBlock = ExtResource("3_dirt")
 BelowBlockLayers = 3
 HeightNoise = SubResource("FastNoiseLite_height")
 TreeDensity = 0.65
-TreeSpecies = Array[ExtResource("4_tree_species")]([ExtResource("5_autumn_oak"), ExtResource("5_autumn_oak"), ExtResource("5_autumn_oak"), ExtResource("6_oak"), ExtResource("add_fallen_log")])
+TreeSpecies = Array[ExtResource("4_tree_species")]([ExtResource("5_autumn_oak"), ExtResource("5_autumn_oak"), ExtResource("5_autumn_oak"), ExtResource("6_oak"), ExtResource("add_fallen_log"), ExtResource("5_autumn_oak"), ExtResource("5_autumn_oak"), ExtResource("5_autumn_oak"), ExtResource("6_oak"), ExtResource("add_fallen_log"), ExtResource("apple_tree")])
 WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
