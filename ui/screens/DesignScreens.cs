@@ -59,6 +59,7 @@ public class DesignScreens
         {
             world.AddChild(new SiteGhosts(town.Sites, blocks.GetBlock));
             town.Sites.Finished += site => SayFinished(town, site);
+            town.SiteWatch.Stopped += (name, reason) => say($"{name} waits for you:\n{reason}");
         });
 
         // A road or a railway is made of many sites, so only announce the last one.

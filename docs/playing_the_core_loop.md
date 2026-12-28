@@ -53,7 +53,7 @@ The rest of this guide has each part in detail.
 Press Ctrl + L to get 40 of each piece, or make them at the carpentry bench: every recipe is known from the start.
 Builders can make and place them too, when a design has them.
 
-- **Walls and roofs:** timber-framed walls with or without a brace, shuttered windows, roof tiles, awnings, flower boxes.
+- **Walls and roofs:** timber-framed walls or framed planks, with or without a brace, shuttered windows, roof tiles, awnings, flower boxes.
   Windows and roof tiles close a room like any wall.
 - **Pieces that join:** garden fences and low walls reach the walls and fences beside them. Carpets of one color
   become one large carpet with a border around it: red, blue and green.
@@ -95,7 +95,9 @@ L-shaped house. Steps do the same.
    as a fence. Right click, then choose the new place. Builders make the copy first, from what is in the chests. Then whoever
    lived in the old one moves over, and the builders take it down and bring its blocks back.
 3. "Take it down" makes it glow too, and right click confirms. A wall shared with the building next door stays. Chests, rails and flags stay where they are.
-4. The designs screen (P) shows what is left to do and can cancel it.
+4. The designs screen (P) shows what is left to do and can cancel it. For each missing block, it says who will make it,
+   or what is missing and what you can do. It says the same about a design before you place it.
+   Look at the see-through blocks of a site to read its progress. A message tells you once when it stops and needs you.
 
 ## The map
 

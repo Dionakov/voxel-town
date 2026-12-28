@@ -7,9 +7,9 @@ namespace VoxelTown;
 
 /// <summary>
 /// The work of builders. For each construction site, they clear the ground, bring blocks from a chest and
-/// place them, the lowest ones first.
+/// place them, the lowest ones first. When no block is left that they can place, they make one that is missing.
 /// </summary>
-public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Claims claims, ItemCatalog items)
+public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Villagers villagers, ItemCatalog items)
 {
     public const ToolKind ToolKind = VoxelTown.ToolKind.Hammer;
     private const int CellsPerClearing = 12;
@@ -24,17 +24,61 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     private const int Reach = 3;
     private static readonly Vector3I[] Sides = [Vector3I.Right, Vector3I.Left, Vector3I.Back, Vector3I.Forward, Vector3I.Up, Vector3I.Down];
 
+    /// <summary>What villagers are making right now, for the sites or for the stock.</summary>
+    public Making Making { get; } = new();
+
+    private readonly Claims _claims = villagers.Claims;
+
     public ErrandChoice FindErrand(Worker worker, TownWork work)
     {
         List<ErrandChoice> choices = [];
-        foreach (ConstructionSite site in sites.All.OrderBy(site => (site.Center - worker.Walker.Cell).LengthSquared()))
+        List<ConstructionSite> nearestFirst = sites.All.OrderBy(site => (site.Center - worker.Walker.Cell).LengthSquared()).ToList();
+        foreach (ConstructionSite site in nearestFirst)
         {
             ErrandChoice choice = FindErrand(worker, work, site);
             if (choice.Errand != null)
                 return choice;
             choices.Add(choice);
         }
+        foreach (ConstructionSite site in nearestFirst)
+        {
+            ErrandChoice choice = FindCrafting(worker, work, site);
+            if (choice.Errand != null)
+                return choice;
+            // Say why the missing piece can't be made, which helps the player more than the name of the piece alone.
+            if (choice.Reason != "" && site == nearestFirst[0])
+            {
+                choices[0] = choice;
+            }
+        }
         return choices.Count > 0 ? choices[0] : ErrandChoice.None("Nothing to build");
+    }
+
+    /// <summary>
+    /// Makes a piece that the site is missing, if a single recipe is enough. The piece goes to a chest first, so that
+    /// any builder can place it. The reason is empty if there is nothing to make.
+    /// </summary>
+    private ErrandChoice FindCrafting(Worker worker, TownWork work, ConstructionSite site)
+    {
+        if (sites.FindTodo(site) is not SiteTodo todo || (!site.IsRoad && !IsChestNear(chests, site)))
+            return ErrandChoice.None("");
+        string reason = "";
+        IEnumerable<ItemDefinition> missing = todo.ToPlace
+            .Where(cell => site.Find(cell)!.Ground == GroundKind.None)
+            .OrderBy(cell => GetStage(site.Find(cell)!))
+            .Select(cell => GetItem(site, cell))
+            .Distinct();
+        foreach (ItemDefinition item in missing)
+        {
+            int count = CountToMake(item);
+            if (count == 0 || work.FindCraftTask(item) is not CraftTask task)
+                continue;
+            ErrandChoice choice = task.FindErrand(worker, work, count);
+            if (choice.Errand != null)
+                return choice;
+            reason = reason == "" ? $"{choice.Reason} to make {item.DisplayName.ToLower()} for {site.Design.Name}" : reason;
+        }
+        return ErrandChoice.None(reason);
     }
 
     /// <summary>
@@ -43,8 +87,21 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     /// </summary>
     public static bool IsChestNear(Chests chests, ConstructionSite site) => chests.All.Keys.Any(chest => chest.DistanceTo(site.Center) <= TownWork.WorkDistance);
 
-    /// <summary>The items that the sites still need, without those that a builder is already bringing.</summary>
-    public IReadOnlyDictionary<ItemDefinition, int> CountMissing() => sites.CountMissing(sites.All, claims.IsTaken);
+    /// <summary>
+    /// The items that the sites still need, without those that a villager is carrying or making. The ones in the
+    /// chests are not subtracted.
+    /// </summary>
+    public IReadOnlyDictionary<ItemDefinition, int> CountMissing() => sites.CountMissing(sites.All)
+        .Select(entry => KeyValuePair.Create(entry.Key, entry.Value - CountOnTheWay(entry.Key)))
+        .Where(entry => entry.Value > 0)
+        .ToDictionary();
+
+    /// <summary>How many of an item villagers are carrying in this town or making.</summary>
+    public int CountOnTheWay(ItemDefinition item) =>
+        Making.CountOf(item) + villagers.All.Where(villager => !villager.Worker.IsAway).Sum(villager => villager.Worker.Load.CountOf(item));
+
+    /// <summary>How many of an item somebody has to make for the sites. 0 if there are enough in the chests.</summary>
+    public int CountToMake(ItemDefinition item) => Math.Max(CountMissing().GetValueOrDefault(item) - chests.CountOf(item), 0);
 
     private ErrandChoice FindErrand(Worker worker, TownWork work, ConstructionSite site)
     {
@@ -112,12 +169,15 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     /// The next blocks to place: walls first, then furniture, and doors last. Until the doors are placed, builders
     /// can walk in and out through the openings.
     /// </summary>
-    private static List<Vector3I> ListNextToPlace(ConstructionSite site, SiteTodo todo) => todo.ToPlace
-        .GroupBy(cell => site.Find(cell)! switch { { IsBarrier: true } => 2, { IsFixture: true } => 1, _ => 0 })
+    public static List<Vector3I> ListNextToPlace(ConstructionSite site, SiteTodo todo) => todo.ToPlace
+        .GroupBy(cell => GetStage(site.Find(cell)!))
         .MinBy(stage => stage.Key)?.ToList() ?? [];
 
+    /// <summary>Blocks of a lower stage are placed first.</summary>
+    public static int GetStage(BlockType type) => type switch { { IsBarrier: true } => 2, { IsFixture: true } => 1, _ => 0 };
+
     private IEnumerable<Vector3I> ListFree(Worker worker, IEnumerable<Vector3I> cells) =>
-        cells.Where(cell => !claims.IsTaken(cell) && !worker.OutOfReach.Contains(cell));
+        cells.Where(cell => !_claims.IsTaken(cell) && !worker.OutOfReach.Contains(cell));
 
     private List<Vector3I> TakeWhatIsThere(ConstructionSite site, IEnumerable<Vector3I> cells, Chest chest, int capacity)
     {
@@ -137,7 +197,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
 
     private IEnumerable<Step> Clear(Worker worker, TownWork work, ConstructionSite site, List<Vector3I> cells)
     {
-        using Claims.Hold hold = claims.TakeAll(cells);
+        using Claims.Hold hold = _claims.TakeAll(cells);
         foreach (Vector3I cell in cells)
         {
             // The cell may have been cleared already: one felled tree can clear several cells, and
@@ -159,7 +219,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     /// </summary>
     private IEnumerable<Step> Fill(Worker worker, ConstructionSite site, List<Vector3I> cells)
     {
-        using Claims.Hold hold = claims.TakeAll(cells);
+        using Claims.Hold hold = _claims.TakeAll(cells);
         foreach (Vector3I cell in cells.Where(cell => IsMissing(site, cell)))
         {
             if (!IsInReach(worker.Walker.Cell, cell))
@@ -176,7 +236,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
 
     private IEnumerable<Step> Build(Worker worker, TownWork work, ConstructionSite site, List<Vector3I> cells, Vector3I source)
     {
-        using Claims.Hold hold = claims.TakeAll(cells);
+        using Claims.Hold hold = _claims.TakeAll(cells);
         yield return new GoStep(source, work.ListCellsAround(source, worker.Walker.Cell));
         if (chests.Find(source) is not Chest chest)
             yield break;

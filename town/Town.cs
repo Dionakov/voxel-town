@@ -27,6 +27,9 @@ public class Town
     public BuildingInspector Buildings { get; }
     public Machines Machines { get; }
     public ConstructionSites Sites { get; }
+    /// <summary>Explains what the sites wait for.</summary>
+    public SiteSupplies Supplies { get; }
+    public SiteWatch SiteWatch { get; }
     public Demolition Demolition { get; }
     public Chests Chests { get; }
     public StockGoals Goals { get; }
@@ -76,11 +79,13 @@ public class Town
         Sales = new Sales(Trade, Chests, CountSpare, Production, items);
         _distantWork = new DistantWork(Production, Chests, Goals, purse, items);
         Workshops = new Workshops(Goals, villagers);
-        BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers.Claims, items);
+        BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers, items);
         IReadOnlyList<CrewType> crews = Crews.LoadTypes();
         Priorities = new Priorities(Goals, Sites, building, crews, villagers);
         Crews = new Crews(crews, villagers, Priorities, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));
         TownWork work = new(blocks, grid, Fixtures, Buildings, Machines, Chests, Goals, Priorities, villagers.Claims, building, Production, items, new SeededRandom(GD.Randi()));
+        Supplies = new SiteSupplies(Sites, Chests, Goals, Priorities, building, items, work.ExplainMissingStation);
+        SiteWatch = new SiteWatch(Sites, Supplies);
         work.AddSpecialJob(Jobs.Foreman, Crews.FindRound);
         work.AddSpecialJob(Jobs.Merchant, Sales.FindErrand);
         villagers.Work = work;
@@ -234,6 +239,7 @@ public class Town
             return;
         }
         Production.Tick(delta);
+        SiteWatch.Tick(delta);
         if (_distantWork.TakeChanges() is { Count: > 0 } changes)
         {
             PlayerCameBack?.Invoke(changes);
