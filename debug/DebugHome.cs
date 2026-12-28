@@ -28,7 +28,7 @@ public partial class DebugHome(IBlockSpace blocks, Player player, Towns towns, I
         if (@event.IsActionPressed("debug_build_home"))
         {
             Build(FindOrigin());
-            messages.Say($"Debug home: look at it and press {KeyNames.Get("toggle_designs")}");
+            messages.Say($"Testing: built a home. Look at it and press {KeyNames.Get("toggle_designs")}");
         }
     }
 

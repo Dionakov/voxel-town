@@ -3,7 +3,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Testing keys that move the player to the nearest resource node, and let them fly.</summary>
-public partial class DebugTeleports(World world, Player player, FirstPersonCamera camera) : Node
+public partial class DebugTeleports(World world, Player player, FirstPersonCamera camera, Messages messages) : Node
 {
     private static readonly int NodeViewDistance = NodeFootprint.Size.Z - 1 + TreePlacer.NodeClearance;
 
@@ -16,6 +16,7 @@ public partial class DebugTeleports(World world, Player player, FirstPersonCamer
         else if (@event.IsActionPressed("debug_toggle_fly_mode"))
         {
             player.IsFlyMode = !player.IsFlyMode;
+            messages.Say(player.IsFlyMode ? "Testing: you can fly" : "Testing: you walk again");
         }
     }
 
@@ -28,5 +29,6 @@ public partial class DebugTeleports(World world, Player player, FirstPersonCamer
         camera.VerticalAngle = Mathf.Atan2(eyesToBoulder.Y, NodeViewDistance);
         camera.HorizontalAngle = 0.0;
         world.SetFocusChunk(WorldCoords.WorldToChunk(feet));
+        messages.Say("Testing: moved you to the nearest resource node");
     }
 }

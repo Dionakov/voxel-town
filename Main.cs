@@ -229,10 +229,10 @@ public partial class Main : Node3D
         blockInteractor.Setup(items, _towns);
         Messages messages = AddHud(blockInteractor);
         AddChild(new DebugTown(World, _towns, _progression, Player, items, messages));
-        AddChild(new DebugVillagers(World, Player, _towns));
+        AddChild(new DebugVillagers(World, Player, _towns, messages));
         AddChild(new DebugHome(World, Player, _towns, items, messages));
-        AddChild(new DebugTeleports(World, Player, _firstPersonCamera));
-        AddChild(new DebugTime(_timeOfDay));
+        AddChild(new DebugTeleports(World, Player, _firstPersonCamera, messages));
+        AddChild(new DebugTime(_timeOfDay, messages));
         screens.Said += messages.Say;
         blockInteractor.BlockUsed += screens.OnBlockUsed;
         blockInteractor.VillagerUsed += screens.OnVillagerUsed;
