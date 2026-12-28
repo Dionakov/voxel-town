@@ -341,7 +341,7 @@ public partial class Main : Node3D
 
     public override void _Input(InputEvent @event)
     {
-        if (@event.IsActionPressed("debug_quicksave"))
+        if (@event.IsActionPressed("quicksave"))
         {
             _saver.Save();
         }
