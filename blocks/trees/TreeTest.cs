@@ -90,13 +90,11 @@ public class TreeTest
     }
 
     [TestCase]
-    public void AShakenAppleTreeGivesTheAppleOfEachLeaf()
+    public void AShakenAppleTreeGivesAFewApples()
     {
         Plant("apple_tree");
-        Tree tree = Find(Base)!;
-        IReadOnlyList<ItemStack> drops = BreakRules.RollPickDrops(
-            tree.Leaves.Select(leaf => BlockRegistry.GetType(GetBlock(leaf))), TestContent.Items, new SeededRandom(1));
-        AssertThat(CountOf(drops, "apple")).IsEqual(tree.Leaves.Count);
+        IReadOnlyList<ItemStack> drops = BreakRules.RollDrops(Find(Base)!.Loot.ShakeDrops, TestContent.Items, new SeededRandom(1));
+        AssertThat(CountOf(drops, "apple")).IsBetween(4, 7);
     }
 
     private static int CountOf(IEnumerable<ItemStack> stacks, string itemId) =>
