@@ -19,14 +19,14 @@ public static class DebugWorkshop
         {
             Set(wall, wall.Y == 1 ? "stone_bricks" : "timber_wall");
         }
-        Set(new Vector3I(0, 2, Middle), "shuttered_window");
-        Set(new Vector3I(Last, 2, Middle), "shuttered_window");
-        BuildRoof(Set);
+        Set(new Vector3I(0, 2, Middle), "shuttered_window", Vector3I.Right);
+        Set(new Vector3I(Last, 2, Middle), "shuttered_window", Vector3I.Left);
+        BuildRoof((cell, key) => Set(cell, key));
         int street = isTurned ? DebugRoom.Side : -1;
-        Set(new Vector3I(1, 1, street), "flower_box");
+        Set(new Vector3I(1, 1, street), "flower_box", isTurned ? Vector3I.Forward : Vector3I.Back);
         Set(new Vector3I(Last - 1, 1, street), "barrel");
 
-        void Set(Vector3I cell, string key) => DebugRoom.Set(blocks, origin + cell, key);
+        void Set(Vector3I cell, string key, Vector3 look = default) => DebugRoom.Set(blocks, origin + cell, key, look);
     }
 
     private static IEnumerable<Vector3I> ListWalls() =>

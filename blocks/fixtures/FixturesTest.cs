@@ -39,6 +39,17 @@ public class FixturesTest
     }
 
     [TestCase]
+    public void AFixtureThatIsOnlyTurnedIsNotTakenAway()
+    {
+        bool isRemoved = false;
+        _blocks.Set(Spot, "chest");
+        _fixtures.Removed += _ => isRemoved = true;
+        _blocks.SetBlock(Spot, BlockRegistry.GetTurned(BlockRegistry.GetByKey("chest"), 1).Id);
+        AssertThat(isRemoved).IsFalse();
+        AssertThat(_fixtures.Find("chest")).ContainsExactly(Spot);
+    }
+
+    [TestCase]
     public void OrdinaryBlocksAreNotFixtures()
     {
         _blocks.Set(Spot, "planks");

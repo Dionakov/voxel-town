@@ -53,7 +53,7 @@ public class SavedGame
         _progression.FinishStage();
         _oldMap.Restore(new MapMark("Ruined house", new Vector3I(40, 1, 40)));
         _foundNodes.Restore(new Dictionary<Vector3I, string> { [new Vector3I(30, 1, 30)] = "node_iron_pure" });
-        BuildingDesign design = new("Home 1", "bed", Vector3I.One, Depth: 0, new Dictionary<Vector3I, BlockType> { [Vector3I.Zero] = BlockRegistry.GetByKey("bed") });
+        BuildingDesign design = new("Home 1", "bed", Vector3I.One, Depth: 0, new Dictionary<Vector3I, BlockType> { [Vector3I.Zero] = BlockRegistry.GetTurned(BlockRegistry.GetByKey("bed"), 1) });
         _designs.Add(design);
         _testTown.AddWorker("Miner");
         PlayTown(bread, design);

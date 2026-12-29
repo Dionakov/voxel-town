@@ -26,7 +26,7 @@ public partial class KeysScreen : PanelScreen
         new("place_block", "Use a block, pick, eat, or place"),
         new("hotbar_next", "Choose what is in your hand"),
         new("hotbar_1", "First slot in your hand, up to 9"),
-        new("turn_design", "Turn a building you are placing"),
+        new("turn", "Turn the furniture or steps you look at, or a building you are placing"),
         new("raise_design", "Raise it"),
         new("lower_design", "Lower it"),
     ];

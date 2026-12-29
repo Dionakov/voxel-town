@@ -41,8 +41,12 @@ public class Fixtures
 
     public void OnBlockChanged(Vector3I position)
     {
+        BlockType type = BlockRegistry.GetType(_getBlock(position));
+        // A chest that is only turned keeps what is inside.
+        if (_types.GetValueOrDefault(position)?.Key == type.Key)
+            return;
         Remove(position);
-        Add(position, BlockRegistry.GetType(_getBlock(position)));
+        Add(position, type);
     }
 
     /// <summary>

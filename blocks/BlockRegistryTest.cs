@@ -24,8 +24,23 @@ public class BlockRegistryTest
     [TestCase]
     public void NamesAreUnique()
     {
-        string[] names = BlockRegistry.BlockTypes.Select(type => type.Name).ToArray();
+        string[] names = BlockRegistry.BlockTypes.Select(type => type.Name + type.TurnSuffix).ToArray();
         AssertThat(names).ContainsExactly(names.Distinct().ToArray());
+    }
+
+    [TestCase]
+    public void ABlockThatTurnsHasATypeForEachDirection()
+    {
+        BlockType chest = BlockRegistry.GetByKey("chest");
+        BlockType turned = BlockRegistry.GetTurned(chest, 3);
+        AssertThat(turned.Id).IsNotEqual(chest.Id);
+        AssertThat(turned.Key).IsEqual(chest.Key);
+        AssertThat(turned.Turns).IsEqual(3);
+        AssertThat(turned.IsUsable).IsTrue();
+        AssertThat(BlockRegistry.GetTurned(turned, 0)).IsSame(chest);
+        AssertThat(TestContent.Items.FindFor(turned)).IsSame(TestContent.Items.FindFor(chest));
+        BlockType planks = BlockRegistry.GetByKey("planks");
+        AssertThat(BlockRegistry.GetTurned(planks, 3)).IsSame(planks);
     }
 
     [TestCase]

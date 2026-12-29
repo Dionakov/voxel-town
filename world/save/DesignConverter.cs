@@ -43,7 +43,7 @@ public class DesignConverter : JsonConverter<BuildingDesign>
         List<int> blocks = GetCells(design.Size)
             .Select(cell => design.Blocks.TryGetValue(cell, out BlockType? type) ? palette.IndexOf(type) : NoBlock)
             .ToList();
-        List<StringName> paletteKeys = palette.Select(type => type.Key).ToList();
+        List<StringName> paletteKeys = palette.Select(type => new StringName(type.Key + type.TurnSuffix)).ToList();
         Content content = new(design.Name, design.SpecialBlock, design.Size, design.Depth, paletteKeys, blocks);
         JsonSerializer.Serialize(writer, content, options);
     }

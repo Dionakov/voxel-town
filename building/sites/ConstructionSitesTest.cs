@@ -47,6 +47,16 @@ public class ConstructionSitesTest
     }
 
     [TestCase]
+    public void ABedInAnotherDirectionCountsAsPlaced()
+    {
+        Vector3I bed = Origin + Vector3I.One;
+        AssertThat(_site.NeedsBlock(bed, _blocks.GetBlock)).IsTrue();
+        _blocks.SetBlock(bed, BlockRegistry.GetTurned(BlockRegistry.GetByKey("bed"), 2).Id);
+        AssertThat(_site.NeedsBlock(bed, _blocks.GetBlock)).IsFalse();
+        AssertThat(_site.NeedsClearing(bed, _blocks.GetBlock)).IsFalse();
+    }
+
+    [TestCase]
     public void ARoadCanPassCloseToABuildingButNotUnderIt()
     {
         _sites.Add(_site);

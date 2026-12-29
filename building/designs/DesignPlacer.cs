@@ -103,7 +103,7 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
 
     private void HandleMoveKeys(BuildingDesign design)
     {
-        if (Input.IsActionJustPressed("turn_design"))
+        if (Input.IsActionJustPressed("turn"))
         {
             Hold(design.Turn());
         }
@@ -162,7 +162,7 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
             .Select(site => (site, towns.FindAt(site.Origin).Sites.ExplainProblem(site)))
             .ToList();
         Show(copies);
-        HintChanged?.Invoke($"{Describe(copies)}\n{KeyNames.Get("turn_design")}: turn  -  {KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: height  -  {CancelHint}");
+        HintChanged?.Invoke($"{Describe(copies)}\n{KeyNames.Get("turn")}: turn  -  {KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: height  -  {CancelHint}");
     }
 
     private string Describe(List<(ConstructionSite Site, string? Problem)> copies)

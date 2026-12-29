@@ -18,11 +18,10 @@ public static class BlockModel
     public static IEnumerable<ModelVertex> ListVertices(BlockId block, Func<Vector3I, BlockId> getNeighbor)
     {
         if (BlockRegistry.GetFacing(block) == Facing.Uphill)
-            return ListSlopeVertices(block, SlopeRules.Find(getNeighbor));
-        int turns = FacingRules.FindTurns(BlockRegistry.GetFacing(block), getNeighbor);
+            return ListSlopeVertices(block, SlopeRules.Find(BlockRegistry.GetTurns(block), getNeighbor));
         IEnumerable<ModelVertex> sides = Enumerable.Range(0, FacingRules.Fronts.Length)
             .SelectMany(side => BlockRegistry.GetModel(block, side, FindPart(block, getNeighbor(FacingRules.Fronts[side]))));
-        return BlockRegistry.GetModel(block, turns).Concat(sides);
+        return BlockRegistry.GetModel(block, BlockRegistry.GetTurns(block)).Concat(sides);
     }
 
     private static IEnumerable<ModelVertex> ListSlopeVertices(BlockId block, IReadOnlyList<Slope> slopes) =>

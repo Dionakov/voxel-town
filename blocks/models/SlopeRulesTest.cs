@@ -30,6 +30,17 @@ public class SlopeRulesTest
     }
 
     [TestCase]
+    public void StepsOnTheirOwnRiseInTheirDirection()
+    {
+        Put(Vector3I.Forward, "planks");
+        Lay(Vector3I.Zero, Vector3I.Right);
+        AssertThat(SlopeRules.Find(uphill: 1, GetBlock)).ContainsExactly(new Slope(Left));
+        AssertThat(SlopeRules.FindAmongOthers(GetBlock)).IsNull();
+        Lay(Vector3I.Forward + Vector3I.Up);
+        AssertThat(SlopeRules.Find(uphill: 1, GetBlock)).ContainsExactly(new Slope(Back));
+    }
+
+    [TestCase]
     public void ARoofWithFourSlopesHasCornersAndAPeak()
     {
         LayRing(side: 5, height: 0);
@@ -101,7 +112,9 @@ public class SlopeRulesTest
         }
     }
 
+    private BlockId GetBlock(Vector3I cell) => _blocks.GetValueOrDefault(cell, BlockId.Air);
+
     private void Put(Vector3I cell, string key) => _blocks[cell] = BlockRegistry.GetByKey(key).Id;
 
-    private IReadOnlyList<Slope> FindAt(Vector3I cell) => SlopeRules.Find(offset => _blocks.GetValueOrDefault(cell + offset, BlockId.Air));
+    private IReadOnlyList<Slope> FindAt(Vector3I cell) => SlopeRules.Find(uphill: 0, offset => GetBlock(cell + offset));
 }

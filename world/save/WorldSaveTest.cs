@@ -44,6 +44,14 @@ public class WorldSaveTest
     }
 
     [TestCase]
+    public void TheDirectionOfABlockComesBack()
+    {
+        BlockId turned = BlockRegistry.GetTurned(BlockRegistry.GetByKey("wooden_steps"), 3).Id;
+        _save.Write(MakeState(1) with { Edits = WorldEdits.None.With(Vector3I.Zero, Vector3I.One, turned) });
+        AssertThat(_save.Read()!.Edits.Chunks[Vector3I.Zero].Blocks[Vector3I.One]).IsEqual(turned);
+    }
+
+    [TestCase]
     public void EveryPartComesBack()
     {
         PlayerState player = new(new Vector3(1.5f, 70.25f, -3), IsFlyMode: true, Food: 42.5);

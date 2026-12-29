@@ -84,6 +84,7 @@ public class DesignCopierTest
         BuildingDesign turned = design.Turn();
         AssertThat(turned.Size).IsEqual(new Vector3I(5, 5, 6));
         AssertThat(GetKey(turned, new Vector3I(4, 1, 2))).IsEqual("door");
+        AssertThat(turned.Blocks.Values.Single(type => type.Key == "bed").Turns).IsEqual(1);
         AssertThat(turned.Turn().Turn().Turn().Blocks.All(entry => design.Blocks[entry.Key] == entry.Value)).IsTrue();
     }
 

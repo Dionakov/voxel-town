@@ -21,7 +21,7 @@ public class SiteRules(IBlockSpace blocks)
                 return "A resource node is in the way";
             if (current.Shape == BlockShape.Liquid)
                 return "There is water in the way";
-            if (current != wanted && IsMadeByPeople(cell, current))
+            if (current.Key != wanted.Key && IsMadeByPeople(cell, current))
                 return $"Something you built is in the way: {current.Name}";
         }
         if (site.IsFinished(blocks.GetBlock))
