@@ -156,7 +156,7 @@ public class TownWorkTest
         {
             _town.AddWorker(job);
         }
-        _town.TickFor(seconds: 150.0);
+        _town.TickFor(seconds: 330.0);
         AssertThat(_town.CountStock("bread")).IsEqual(8);
         AssertThat(_town.Blocks.GetKey(new Vector3I(8, 1, -3))).IsEqual("sown_wheat");
         AssertThat(_town.Town.Production.CountMade("bread")).IsEqual(8);
@@ -209,7 +209,7 @@ public class TownWorkTest
         Villager villager = _town.AddWorker(Jobs.None, bed: new Vector3I(-10, 1, 2));
         villager.Worker.Needs.Restore(food: 30.0, rest: 30.0);
         _town.TickFor(seconds: 90.0);
-        AssertThat(villager.Worker.Needs.Food).IsGreater(80.0);
+        AssertThat(villager.Worker.Needs.Food).IsGreater(70.0);
         AssertThat(villager.Worker.Needs.Rest).IsGreater(90.0);
         AssertThat(_town.CountStock("apple")).IsEqual(6);
         AssertThat(_town.Town.Production.CountUsed("apple")).IsEqual(4);

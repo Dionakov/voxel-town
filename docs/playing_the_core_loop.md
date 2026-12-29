@@ -133,7 +133,7 @@ go around an L-shaped house. Steps do the same.
 2. Right click on a millstone or an oven: it says who works there, or what they wait for.
 3. Make paving at a bench (1 cut stone gives 4) and right click on grass or dirt with it: it goes into the ground.
    Everybody walks 1.5 times as fast on it, and goes a little out of their way to use it.
-4. The last stage wants 30 bread in a day. Press Ctrl + K to see a day in 9 minutes.
+4. A town needs 7 or 8 bread in a day for each villager. Press Ctrl + K to see a day in 9 minutes.
 
 ## Outposts
 
@@ -295,7 +295,8 @@ a screen is clear, whether a stage is fun, or what the frame rate is.
 - **Rails stay empty when nobody mines.** Miners stop at their stock goals. Let a merchant sell the ore, or raise its goal.
 - **From 60 people on, most have nothing to do** when every stock goal is reached. That is the time to sell more. They stand together and talk meanwhile, so a crowd that talks is a town with hands to spare.
 
-No stage goal or price was changed after these games.
+No stage goal or price was changed after these games. On 2026-12-29, villagers became twice as hungry, a batch of flour or
+bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game was played since.
 
 ## Numbers that are guesses
 
@@ -305,7 +306,7 @@ No stage goal or price was changed after these games.
 | Apples grow back in | 10 minutes | `GrowSeconds` in `blocks/data/picked_apple_leaves.tres` |
 | Wheat ripens in | 5 minutes | `GrowSeconds` in the three `*wheat.tres` stages |
 | Player hunger, full to empty | 25 minutes | `player/Hunger.cs` |
-| Villager food and rest, full to empty | 30 and 45 minutes | `villagers/work/Needs.cs` |
+| Villager food and rest, full to empty | 15 and 45 minutes | `villagers/work/Needs.cs` |
 | Food in an apple, in a bread | 15 and 40 | `Food` in `items/data/` |
 | Goods for one bread | 1 wheat | `crafting/data/flour.tres` and `bread.tres` |
 | Items carried | 8 | `CarryCapacity` in `villagers/people/data/` |
@@ -346,7 +347,8 @@ No stage goal or price was changed after these games.
   furniture, down to 40%), 1,000 Toxels for a villager, the Trade Spot as a closed room with a door and a counter,
   4 fiber and 1 or 2 seeds per tree.
 - **Villager needs:** only food and rest, looked after at 40. Nobody dies or leaves.
-- **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 4 seconds to grind or bake.
+- **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 30 seconds to grind or bake.
+  One miller and one baker make about 155 bread in a day, enough for 20 villagers.
 - **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
   the eight traits, the smithy and all it makes, the water wheel, the cart, the sawmill, the lamp, the
   cupboard, the rug, all the pieces to decorate with, the small groups, the crews and what a foreman does, the rails and minecarts, and every goal.

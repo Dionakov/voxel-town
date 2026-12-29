@@ -13,5 +13,5 @@ script = ExtResource("2_recipe")
 OutputItemId = &"flour"
 Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredient0")])
 Station = &"millstone"
-Seconds = 4.0
+Seconds = 30.0
 Order = 110

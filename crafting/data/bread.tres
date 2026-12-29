@@ -13,5 +13,5 @@ OutputItemId = &"bread"
 OutputCount = 2
 Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredient0")])
 Station = &"oven"
-Seconds = 4.0
+Seconds = 30.0
 Order = 120

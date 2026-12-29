@@ -15,6 +15,6 @@ OutputItemId = &"flour"
 OutputCount = 2
 Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredient0")])
 Station = &"millstone"
-Seconds = 6.0
+Seconds = 45.0
 Order = 111
 Improves = ExtResource("3_usual")
