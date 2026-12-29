@@ -30,6 +30,7 @@ public partial class Main : Node3D
     /// <summary>The settings that the player chose in the settings screen.</summary>
     public SettingsStore Settings { get; set; } = new();
 
+    /// <summary>The title screen changes it. The value in the scene is for starting this scene directly.</summary>
     [ExportGroup("Save")]
     [Export]
     public string WorldName { get; set; } = "default"; // Folder in user://worlds/.
@@ -124,13 +125,21 @@ public partial class Main : Node3D
         GetTree().Quit();
     }
 
+    private void SaveAndLeave()
+    {
+        _saver.Save();
+        GetTree().Paused = false;
+        GetTree().AutoAcceptQuit = true;
+        GetTree().ChangeSceneToFile(TitleScreen.ScenePath);
+    }
+
     private void AddMenus(Screens screens, int sceneViewDistance)
     {
         SettingsScreen settings = new(Settings, sceneViewDistance);
         KeysScreen keys = new();
         screens.AddChild(settings);
         screens.AddChild(keys);
-        screens.AddChild(new PauseScreen(settings, keys, _saver.Save, SaveAndQuit));
+        screens.AddChild(new PauseScreen(settings, keys, _saver.Save, SaveAndLeave, SaveAndQuit));
     }
 
     private void SetupInventory(ItemCatalog items)

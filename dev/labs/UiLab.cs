@@ -60,7 +60,7 @@ public partial class UiLab : Node
         KeysScreen keysScreen = new();
         screens.AddChild(settingsScreen);
         screens.AddChild(keysScreen);
-        screens.AddChild(new PauseScreen(settingsScreen, keysScreen, () => true, () => GetTree().Quit()));
+        screens.AddChild(new PauseScreen(settingsScreen, keysScreen, () => true, () => GetTree().Quit(), () => GetTree().Quit()));
         Building? mill = sample.Town.Buildings.FindAround(SampleTown.Millstone);
         screens.AddChild(new DesignsScreen(MakeDesigns(sample, mill), sample.Town, sample.Inventory, sample.Items, () => mill, () => true));
         AddBlock("hotbar_1", SampleTown.Chest, Chests.BlockKey);

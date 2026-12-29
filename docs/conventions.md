@@ -51,7 +51,7 @@ Rules for code, the world and folders. Milestones and tasks live in the project'
 
 ```
 res://
-  main.tscn  Main.cs   the starting scene, nothing else at the root
+  main.tscn  Main.cs   the game in one world, nothing else at the root
   DESIGN.md
   docs/                conventions, design/ (decisions per feature), notes/, images/ (ignored by Godot)
   common/              small helpers used everywhere (Utils.cs)
@@ -84,7 +84,7 @@ res://
   villagers/           villagers: walking, strolling, their look/, who they are (people/), what they do (work/)
   player/              player, hand; cameras/, targeting/ (aimed-block outline)
   settings/            what the player prefers, the same in every world
-  ui/                  hud/, screens/, theme/ (fonts, styles), widgets/ (small pieces for screens built in code)
+  ui/                  title/ (the first screen of the game), hud/, screens/, theme/ (fonts, styles), widgets/ (small pieces for screens built in code)
   debug/               in-game debug tools (overlay, chunk outline, screenshot spots, adding villagers, a whole town)
   dev/                 never runs in the game: labs/, benchmarks/, tests/ (whole-game tests),
                        playtest/ (scripted runs with screenshots and profiling)

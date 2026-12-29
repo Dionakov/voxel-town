@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts the game without a window, waits until the world has loaded, and fails if there was any error.
+# Starts the title screen, then the game, without a window. Waits until the world has loaded, and fails if there was any error.
 # The unit tests never start the whole game, so they can't see a mistake in Main.
 # Env: GODOT_BIN  path to the .NET Godot binary (otherwise looked up in the usual places)
 #
@@ -22,7 +22,8 @@ fi
 home="$(mktemp -d)"
 trap 'rm -rf "$home"' EXIT
 log="$home/game.log"
-HOME="$home" XDG_DATA_HOME="$home" "$godot" --headless --path "$root" --quit-after 1500 > "$log" 2>&1
+HOME="$home" XDG_DATA_HOME="$home" "$godot" --headless --path "$root" --quit-after 60 > "$log" 2>&1
+HOME="$home" XDG_DATA_HOME="$home" "$godot" --headless --path "$root" res://main.tscn --quit-after 1500 >> "$log" 2>&1
 
 # Without a window, Godot can't capture the mouse or read the keyboard, and says so.
 first="$(grep -n 'ERROR:' "$log" | grep -v 'Not supported by this display server' | head -1 | cut -d: -f1)"

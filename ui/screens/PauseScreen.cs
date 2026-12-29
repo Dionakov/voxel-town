@@ -11,8 +11,9 @@ public partial class PauseScreen : PanelScreen
     protected override string ToggleAction => "ui_cancel";
 
     /// <param name="save">Saves the world. Returns false if that fails.</param>
+    /// <param name="leave">Saves the world and goes back to the title screen.</param>
     /// <param name="quit">Saves the world and quits the game.</param>
-    public PauseScreen(SettingsScreen settings, KeysScreen keys, Func<bool> save, Action quit) : base(new Vector2(320.0f, 0.0f), hasCloseButton: false)
+    public PauseScreen(SettingsScreen settings, KeysScreen keys, Func<bool> save, Action leave, Action quit) : base(new Vector2(320.0f, 0.0f), hasCloseButton: false)
     {
         Title = "Paused";
         ProcessMode = ProcessModeEnum.Always;
@@ -22,6 +23,7 @@ public partial class PauseScreen : PanelScreen
             Widgets.MenuButton("Settings", () => settings.OpenOver(this)),
             Widgets.MenuButton("Keys", () => keys.OpenOver(this)),
             Widgets.MenuButton("Save", () => ShowSaved(save())),
+            Widgets.MenuButton("Save and go to the title", leave),
             Widgets.MenuButton("Save and quit", quit),
             _saved);
     }

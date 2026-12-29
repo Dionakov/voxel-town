@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
@@ -41,6 +42,15 @@ public class WorldSaveTest
         AssertThat(loaded.Edits.Chunks[chunk].Blocks.Count).IsEqual(2);
         AssertThat(loaded.Edits.Chunks[chunk].Blocks[first]).IsEqual(BlockId.Air);
         AssertThat(loaded.Edits.Chunks[chunk].Blocks[second]).IsEqual(BlockId.Log);
+    }
+
+    [TestCase]
+    public void ASavedWorldIsInTheList()
+    {
+        AssertThat(SavedWorlds.List().Any(world => world.Name == WorldName)).IsFalse();
+        _save.Write(MakeState(1));
+        SavedWorlds.SavedWorld saved = SavedWorlds.List().Single(world => world.Name == WorldName);
+        AssertThat((DateTime.Now - saved.LastPlayed).Duration().TotalMinutes).IsLess(1.0);
     }
 
     [TestCase]

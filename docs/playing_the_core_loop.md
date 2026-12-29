@@ -3,8 +3,9 @@
 A guide to the first rough version, to try it and judge it. The design and its reasons are in
 [design/core_loop.md](design/core_loop.md).
 
-`main.tscn` now keeps its world between two runs (world "core_loop") and starts with an axe and a pickaxe.
-Tick `StartFresh` on the Main node for a new world each time.
+The game starts on a title screen, where you create a world, play one again, or move one to the trash. A new world starts
+with an axe and a pickaxe. To skip that screen in Godot, run `main.tscn` (F6): it plays the world "core_loop", or a new
+one each time if you tick `StartFresh` on the Main node.
 
 ## Keys
 
@@ -16,7 +17,7 @@ Tick `StartFresh` on the Main node for a new world each time.
 | M | Map: the town from above, to place designs on it |
 | R, up and down arrows | While placing a design: turn it, raise it, lower it |
 | H | Every key |
-| Esc | Close a screen, or pause: save, quit, settings |
+| Esc | Close a screen, or pause: save, quit, settings, back to the title screen |
 | Left click, held | Break. The lowest log fells the whole tree |
 | Right click | Use a block (bench, chest, bed, counter), look after a villager, pick wheat, or place. Hold it to eat, or on an apple tree to shake the apples down |
 | Ctrl + G | To test: 1,000 Toxels and building materials |
@@ -32,8 +33,7 @@ F3 shows numbers for developers.
 
 ## Everything in five minutes
 
-Do this in a world that you don't need: tick `StartFresh` and change `WorldName` on the Main node, so that your own world
-stays. The town replaces what stands within 30 blocks of you.
+Do this in a new world, so that your own world stays. The town replaces what stands within 30 blocks of you.
 
 1. Stand on fairly flat ground, wait until the land around you is there, and press Ctrl + U.
 2. Look around. The workshops with tiled roofs are along the middle street. Farmers, sawyers and smiths go to work, a minecart brings ore from its chest, and the wheel at
