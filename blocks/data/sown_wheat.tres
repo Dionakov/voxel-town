@@ -22,5 +22,6 @@ FaceTextureLayers = Dictionary[int, int]({
 Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
 Shape = 1
 NeedsSoil = true
+NeedsFarmland = true
 GrowSeconds = 100.0
 GrowsInto = &"growing_wheat"

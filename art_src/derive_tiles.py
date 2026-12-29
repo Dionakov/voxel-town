@@ -136,6 +136,19 @@ def framed(plaster, wood_layer, has_brace=False):
     return result
 
 
+def furrowed(image):
+    """Dark furrows between ridges of soil. They run from left to right, so that they meet on the next tile."""
+    result = image.copy()
+    pixels = result.load()
+    for y in range(TILE):
+        # Four ridges per tile, each with a light top and a dark furrow below.
+        value = 0.52 if y % 32 >= 22 else 0.92 if y % 32 < 6 else 0.76
+        for x in range(TILE):
+            red, green, blue, alpha = pixels[x, y]
+            pixels[x, y] = (round(red * value), round(green * value), round(blue * value), alpha)
+    return result
+
+
 # Layer 90 and up, in order. Only add at the end: blocks refer to layers by number.
 DERIVED = [
     recolor(tile(76), hue=0.42, value=0.62),  # 90 pine leaves
@@ -167,6 +180,7 @@ DERIVED = [
     blossoms_on(tile(76)),  # 116 picked apple tree leaves
     framed(recolor(tile(9), saturation=0.55, value=1.18), 1),  # 117 framed planks
     framed(recolor(tile(9), saturation=0.55, value=1.18), 1, has_brace=True),  # 118 framed planks with a brace
+    furrowed(tile(52)),  # 119 farmland, top
 ]
 
 row_count = KENNEY_ROWS + -(-len(DERIVED) // COLUMNS)

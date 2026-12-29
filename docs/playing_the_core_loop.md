@@ -76,7 +76,7 @@ go around an L-shaped house. Steps do the same.
 4. Put down the chest and the bench outside. Put the axe or the pickaxe in the chest for a woodcutter or a miner. Press T, give the villager a job, and set a stock goal for them to work on.
 5. Press Ctrl + K and watch. Walk up to somebody and look at them to read what they are doing, or right click on them for the rest.
 6. Follow the goals in the corner, or press Ctrl + N to skip them.
-7. For bread: finish the Camp stage, or press Ctrl + N until the millstone and the oven are in the recipes. Plant wheat seeds on grass, build a room with a millstone and one with an oven, then give out the
+7. For bread: finish the Camp stage, or press Ctrl + N until the millstone and the oven are in the recipes. Right click on grass with the hoe to make a field, plant one wheat seed there and put the others in the chest, build a room with a millstone and one with an oven, then give out the
    jobs of farmer, miller and baker, and set stock goals for wheat, flour and bread.
 
 ## Trying designs in two minutes
@@ -311,7 +311,7 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 | Goods for one bread | 1 wheat | `crafting/data/flour.tres` and `bread.tres` |
 | Items carried | 8 | `CarryCapacity` in `villagers/people/data/` |
 | Fiber, seeds and other extras kept | 100 of each, villagers throw away the rest | `MaxByproducts` in `town/work/StockGoals.cs` |
-| Rows of trees planted by woodcutters | 5 blocks apart, 12 to 32 from the chest | `town/work/FellTreesTask.cs` |
+| Trees in a field | 5 blocks apart | `town/work/Planting.cs` |
 | How far villagers look for a way | About 100 blocks around obstacles | `navigation/Pathfinder.cs` |
 | Distance from a chest | 48 blocks | `town/work/TownWork.cs` |
 | Room in a chest | 500 items | `town/storage/Chest.cs` |

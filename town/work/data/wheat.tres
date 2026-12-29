@@ -6,9 +6,10 @@
 script = ExtResource("1_task")
 Seconds = 5.0
 Activity = "Harvesting wheat"
-NothingReason = "No ripe wheat nearby"
+NothingReason = "No ripe wheat in the fields"
 Name = "Wheat"
 Job = "Farmer"
 OutputItemIds = Array[StringName]([&"wheat"])
 ToolKind = 4
+SeedsId = &"wheat_seeds"
 Order = 50

@@ -94,6 +94,7 @@ public class DebugSettlement(IBlockSpace blocks, Town town, ItemCatalog items, V
         PavePaths();
         Fill(Pond, _ => "water");
         Set(WaterWheel, "water_wheel");
+        Fill(new BlockBox(Farm.First + Vector3I.Down, Farm.Last + Vector3I.Down), _ => "wheat_farmland");
         Fill(Farm, cell => Crops[Math.Abs(cell.X + cell.Z) % Crops.Length]);
         Set(Bench, "carpentry_bench");
         BuildMine();

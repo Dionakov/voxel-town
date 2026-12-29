@@ -21,7 +21,7 @@ public class ItemFactsTest
     }
 
     [TestCase]
-    public void SaysWhereSeedsGo() => AssertThat(Describe("wheat_seeds")).Contains("grass or dirt");
+    public void SaysWhereSeedsGo() => AssertThat(Describe("wheat_seeds")).Contains("in a field");
 
     private string Describe(string itemId) =>
         string.Join("\n", new ItemFacts(RecipeCatalog.Load().All, TestContent.Items, _progression).List(TestContent.Items.Get(itemId)));
