@@ -21,12 +21,11 @@ public partial class MapScreen : GameScreen
     /// <summary>How fast the view moves, as a share of its size per second.</summary>
     private const float PanSpeed = 0.8f;
 
-    private readonly Towns _towns;
     private readonly DesignBook _designs;
     private readonly DesignPlacer _placer;
     private readonly Func<Vector3> _getPlayerPosition;
     private readonly Camera3D _camera = new() { Projection = Camera3D.ProjectionType.Orthogonal, Size = FirstView, Far = Depth, RotationDegrees = new Vector3(-90.0f, 0.0f, 0.0f) };
-    private readonly Label _title = Widgets.Text(fontSize: Widgets.TitleFontSize);
+    private readonly Label _title = Widgets.Text("Your town", fontSize: Widgets.TitleFontSize);
     private readonly Label _hint = Widgets.Text();
     private readonly HBoxContainer _designButtons = new();
     private readonly MapFootfall _footfall;
@@ -37,9 +36,8 @@ public partial class MapScreen : GameScreen
 
     protected override string ToggleAction => "toggle_map";
 
-    public MapScreen(Towns towns, DesignBook designs, FoundNodes foundNodes, DesignPlacer placer, Func<Aim, RoadPlacer> createRoadPlacer, Func<Vector3> getPlayerPosition)
+    public MapScreen(Town town, DesignBook designs, FoundNodes foundNodes, DesignPlacer placer, Func<Aim, RoadPlacer> createRoadPlacer, Func<Vector3> getPlayerPosition)
     {
-        _towns = towns;
         _designs = designs;
         _placer = placer;
         _getPlayerPosition = getPlayerPosition;
@@ -50,10 +48,10 @@ public partial class MapScreen : GameScreen
         SetAnchorsPreset(LayoutPreset.FullRect);
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
         AddChild(_camera);
-        _footfall = new MapFootfall(towns, _camera) { Visible = false };
+        _footfall = new MapFootfall(town, _camera) { Visible = false };
         _footfallButton = Widgets.Button(ShowFootfallText, ToggleFootfall);
         AddChild(_footfall);
-        AddChild(new MapLabels(towns, foundNodes, _camera, getPlayerPosition));
+        AddChild(new MapLabels(town, foundNodes, _camera, getPlayerPosition));
         PanelContainer bar = new();
         bar.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide, margin: 12);
         bar.GrowVertical = GrowDirection.Begin;
@@ -70,7 +68,6 @@ public partial class MapScreen : GameScreen
         _camera.GlobalPosition = _getPlayerPosition() + Height * Vector3.Up;
         _camera.Environment = MakeClearAir();
         _camera.MakeCurrent();
-        _title.Text = _towns.FindAt(WorldCoords.WorldToBlock(_getPlayerPosition())).Name;
         ShowHint(null);
         _designButtons.Clear();
         _designButtons.Row(

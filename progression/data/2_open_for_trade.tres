@@ -30,7 +30,7 @@ Kind = 4
 [sub_resource type="Resource" id="Resource_goal4"]
 script = ExtResource("1_goal")
 Text = "Set a stock goal for them to work on, in the town screen (T)"
-Kind = 16
+Kind = 13
 
 [resource]
 script = ExtResource("2_stage")

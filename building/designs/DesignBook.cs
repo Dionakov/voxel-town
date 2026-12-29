@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>The designs that the player saved, in the order in which they were saved. All the towns share them.</summary>
+/// <summary>The designs that the player saved, in the order in which they were saved.</summary>
 public class DesignBook
 {
     private readonly List<BuildingDesign> _designs = [];

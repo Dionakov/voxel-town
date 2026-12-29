@@ -9,7 +9,7 @@ namespace VoxelTown;
 /// Lets the player draw a road or rails with clicks. Each click adds a part, starting where the last one ended.
 /// </summary>
 /// <param name="aim">How the player points at the ground.</param>
-public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
+public partial class RoadPlacer(World world, Aim aim, Town town) : Node3D
 {
     /// <summary>Raised with a text about what the player can do or what is wrong. Null when the drawing ends.</summary>
     public event Action<string?>? HintChanged;
@@ -68,11 +68,11 @@ public partial class RoadPlacer(World world, Aim aim, Towns towns) : Node3D
             MoveEnd(next);
             Say(kind == RoadKind.Railway ? "Where do they go? Choose another chest" : "Where does it go?");
         }
-        else if (new RoadPlanner(kind, world, _grid).Plan(from, next, towns.All.SelectMany(town => town.Sites.All).ToList()) is IReadOnlyList<ConstructionSite> road)
+        else if (new RoadPlanner(kind, world, _grid).Plan(from, next, town.Sites.All.ToList()) is IReadOnlyList<ConstructionSite> road)
         {
             foreach (ConstructionSite part in road)
             {
-                towns.FindAt(part.Center).Sites.Add(part);
+                town.Sites.Add(part);
             }
             MoveEnd(next);
             Say($"{DescribeBlocks(road)}{DescribeDigging(road)}. Where next?");

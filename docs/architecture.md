@@ -60,7 +60,7 @@ Four ideas explain most of the design:
 
 | System | Responsible for | Where it ends | Start with |
 |---|---|---|---|
-| Town, `town/` | The stock, the goals, the jobs, the money, trade, rails, and other towns | Chooses the work. The villagers do the walking and the work | `Towns.cs`, `Town.cs` |
+| Town, `town/` | The stock, the goals, the jobs, the money, trade and rails | Chooses the work. The villagers do the walking and the work | `Town.cs` |
 | Villagers, `villagers/` | Who the villagers are, their needs, walking, and carrying out an errand | Asks the town for an errand, and doesn't know why it is useful | `Villagers.cs`, `work/Worker.cs` |
 | Building, `building/` | Whether a room counts as a home or a mill, saved designs, construction sites, and planning roads | Says what is missing on a site. Builders are villagers, sent by `town/work/BuildWork.cs` | `BuildingInspector.cs`, `sites/ConstructionSites.cs` |
 | Machines, `machines/` | How much faster a station works near a running machine | Answers a question. The task that works at the station asks it | `Machines.cs` |
@@ -80,12 +80,11 @@ Four ideas explain most of the design:
 
 ## Inside the town
 
-`Towns` holds what all the towns share: the money (`Purse`), the rails, the shipments, and the fixtures of the whole world.
-Each `Town` has its own villagers, chests, goals, construction sites and trade. Its main parts form a circle:
+`Town` holds the villagers, the money (`Purse`), the rails, the chests, the goals, the construction sites and the trade. Its main parts form a circle:
 
 ```mermaid
 flowchart LR
-    subgraph town["One Town"]
+    subgraph town["Town"]
         goals[StockGoals<br>what should be in stock]
         sites[ConstructionSites<br>what should be built]
         priorities[Priorities<br>what comes first]
@@ -103,14 +102,12 @@ flowchart LR
     chests -->|what is missing| goals
 ```
 
-- **Land.** `Towns.FindAt(position)` says which town owns a place. The first town owns everything that isn't within 128
-  blocks of another town's flag.
 - **Fixtures.** `Fixtures` remembers where furniture, chests, stations and rails stand, because searching the world would
-  take too long. Each town sees only the part on its own land. Chests, buildings, machines and minecarts all start from it.
-- **Special jobs.** Foremen, merchants and carriers have no stock goal. `Crews`, `Sales` and `Shipments` register a
+  take too long. Chests, buildings, machines and minecarts all start from it.
+- **Special jobs.** Foremen and merchants have no stock goal. `Crews` and `Sales` register a
   function with `TownWork.AddSpecialJob()` to provide their errands.
 - **Far away.** Villagers only work where chunks are loaded. When a town has nobody in a loaded chunk, `DistantWork` changes
-  its stock by the hourly average of its last day of work. Minecarts and shipments continue as usual.
+  its stock by the hourly average of its last day of work. Minecarts continue as usual.
 
 ## How the systems talk to each other
 
@@ -119,7 +116,7 @@ There are three ways, and each one has its purpose.
 | Way | Used when | Example |
 |---|---|---|
 | A method call | The caller knows the other system | `TownWork` asks `Chests.FindNearest()` |
-| A function passed in | A lower system needs an answer from a higher one | `Progression` receives `Towns.CountFor` |
+| A function passed in | A lower system needs an answer from a higher one | `Progression` receives `Town.CountFor` |
 | An event | Something happened, and the sender doesn't need to know who cares | `World.BlockChanged`, `BlockInteractor.BlockUsed` |
 
 Godot signals do the same as events. They connect nodes in `main.tscn`, such as the player and the loading screen.
@@ -145,13 +142,13 @@ sequenceDiagram
     participant Any as Player, villager<br>or plant
     participant World
     participant Growth
-    participant Towns
+    participant Town
     participant Worker as Worker thread
     Any->>World: SetBlock()
     World->>World: changes the chunk, remembers the edit
     World->>Growth: BlockChanged
-    World->>Towns: BlockChanged
-    Towns->>Towns: Fixtures first, then the buildings<br>and sites of each town
+    World->>Town: BlockChanged
+    Town->>Town: Fixtures first, then the buildings<br>and sites
     Note over World: next frame
     World->>Worker: mesh this chunk again
     Worker-->>World: triangles
@@ -159,7 +156,7 @@ sequenceDiagram
 ```
 
 `SetBlock()` returns false and changes nothing where no chunk is loaded, or on a resource node. Otherwise, the rules are up
-to date as soon as it returns, and only the picture comes a little later. The order inside `Towns` matters, because
+to date as soon as it returns, and only the picture comes a little later. The order inside `Town` matters, because
 buildings are checked against the fixtures.
 
 ### ...a villager works
@@ -188,9 +185,7 @@ The reason is as important as the errand: the screens show it to the player, for
 
 ### ...the player uses a block
 
-`BlockInteractor` finds the block and raises `BlockUsed`. `UseScreens` finds the town that owns the place, and its
-`TownScreens` opens the right screen. `UseScreens` itself handles what isn't part of a town, such as an old chest or
-a flag where no town is founded yet. An open screen reads the town twice a second, and its buttons call methods of the town.
+`BlockInteractor` finds the block and raises `BlockUsed`. `TownScreens` opens the right screen. `UseScreens` itself handles what isn't part of a town, such as an old chest. An open screen reads the town twice a second, and its buttons call methods of the town.
 
 Messages go the other way: a rule raises an event, and the UI or `Main` turns it into a text on the HUD.
 
@@ -211,18 +206,18 @@ never saved: they are generated again, and the changes are applied on top.
 - **Saving:** `GameSaver` asks each system for its state, and `WorldSave` writes the files. The state records are the
   format of `world.json`: `SaveJson` turns them into JSON as they are.
 - **Loading:** `SaveJson` refuses a file that doesn't match the records exactly. You then get a new world that is never
-  saved, so the file stays as it is. Otherwise, `Main` reads the state first, because the towns find their fixtures in
-  the changed blocks. Then come the player and the other systems, the new towns, the first town, and `World.Start()` at
+  saved, so the file stays as it is. Otherwise, `Main` reads the state first, because the town finds its fixtures in
+  the changed blocks. Then come the player and the other systems, the town, and `World.Start()` at
   the end.
 
-The first town is saved in the sections `villagers` and `town`. The others are together in `new_towns`.
+The town is saved in the sections `villagers` and `town`.
 
 ## Who advances the time
 
 | Who | What |
 |---|---|
-| `Main`, each physics tick, once the world is loaded | `Growth`, then `Towns` (each `Town`, then `Shipments`), then `Progression` |
-| `Villagers`, one node for each town, each physics tick | Paths, errands, and every villager |
+| `Main`, each physics tick, once the world is loaded | `Growth`, then `Town`, then `Progression` |
+| `Villagers`, one node, each physics tick | Paths, errands, and every villager |
 | `World`, each frame | Loading and showing chunks |
 | Other nodes | Themselves: the player, the time of day, the doors, the HUD |
 
@@ -238,7 +233,7 @@ any other, so the layers above are a habit, not a guarantee. The exceptions toda
 |---|---|
 | `world/save/` knows the systems above it | It collects their state records. Only its folder is in `world/` |
 | `building/` knows the player and one UI class | `DesignPlacer`, `BuildingPicker` and `RoadPlacer` are tools in the player's hands. They sit beside the rules they use |
-| `blocks/doors/Doors.cs` knows the player and the towns | Doors open for whoever is near |
+| `blocks/doors/Doors.cs` knows the player and the town | Doors open for whoever is near |
 | `world/environment/` knows the player | The air effects follow the player |
 | `world/generation/landmarks/` knows `exploring/` | Ruins contain old chests and their loot |
 | `player/BlockInteractor.cs` knows `AimHint` in the UI | It describes the block that the player aims at |

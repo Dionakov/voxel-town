@@ -19,7 +19,7 @@ public class SiteAimTest
     public void BeforeTest()
     {
         _town = new TestTown();
-        _aim = new SiteAim(_town.Blocks, _town.Towns);
+        _aim = new SiteAim(_town.Blocks, _town.Town);
         Dictionary<Vector3I, BlockType> wall = Enumerable.Range(0, 4).ToDictionary(x => new Vector3I(x, 0, 0), _ => BlockRegistry.GetByKey("planks"));
         _town.Town.Sites.Add(new ConstructionSite(new Vector3I(8, 1, 6), new BuildingDesign("Wall", "planks", new Vector3I(4, 1, 1), Depth: 0, wall)));
         _town.AddWorker(Jobs.Builder);

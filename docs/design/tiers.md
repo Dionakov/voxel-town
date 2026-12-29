@@ -68,6 +68,8 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 
 ## 9. A second town
 
+*Removed from the game on 2026-12-29, until the early game is good. It comes back with the late game.*
+
 - A town flag, far from every home, starts a town with four people from the largest one. They bring their tools and
   their jobs, but no food and no home, so the player prepares the place first.
 - Each town has its own land, chests, buildings, jobs and prices. Money, recipes and designs are shared.
@@ -78,6 +80,8 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
   preparing pays off. **Guess:** furniture for four homes and a Trade Spot, bread, planks and cut stone.
 
 ## 10. Towns that trade
+
+*Removed from the game on 2026-12-29, until the early game is good. It comes back with the late game.*
 
 - A town orders goods, and the town that has the most to spare sends them. Both need a Trade Spot, so the player builds
   that first, as in the first town.
@@ -124,7 +128,7 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - The player says what is for sale, and goods that are sold are made again. So people who had nothing left to do now earn
   the money for the next villager, and a town with many kinds of goods earns more than one that sells only planks.
 - A merchant waits for a good price. So a second one helps only when there are enough kinds of goods.
-- **Guess:** the town keeps half of each stock goal, as when it sends goods to other towns.
+- **Guess:** the town keeps half of each stock goal.
 
 ## 16. Later
 

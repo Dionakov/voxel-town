@@ -42,17 +42,17 @@ public partial class BlockInteractor : Node
 
     /// <summary>The block that the player aims at. Null if there is none in reach.</summary>
     private VoxelRaycast.Hit? _target;
-    private Towns _towns = null!;
+    private Town _town = null!;
     private BlockDigger _digger = null!;
     private ItemCatalog _items = null!;
     private readonly SeededRandom _random = new(GD.Randi());
     private Boulder? _shakenBoulder;
 
     /// <summary>Call once, before the first frame.</summary>
-    public void Setup(ItemCatalog items, Towns towns)
+    public void Setup(ItemCatalog items, Town town)
     {
         _items = items;
-        _towns = towns;
+        _town = town;
         BlockBreaker breaker = new();
         breaker.ProgressChanged += (position, progress, blockType) =>
             EmitSignal(SignalName.BreakProgressChanged, position, progress, blockType!); // Godot signals take null.
@@ -168,7 +168,7 @@ public partial class BlockInteractor : Node
         Vector3 eyes = Player.Camera.GlobalPosition;
         Vector3 direction = -Player.Camera.GlobalBasis.Z;
         double distance = VoxelRaycast.Raycast(eyes, direction, Reach, World.IsSolid)?.Distance ?? Reach;
-        return _towns.FindOnLine(eyes, eyes + direction * (float)distance);
+        return _town.Villagers.FindOnLine(eyes, eyes + direction * (float)distance);
     }
 
     /// <summary>What to tell the player about the block they aim at. Null if there is nothing to say.</summary>
@@ -192,7 +192,7 @@ public partial class BlockInteractor : Node
 
     private void Dig(double delta, Vector3I position)
     {
-        if (_towns.ExplainProtection(position) is string explanation)
+        if (_town.ExplainProtection(position) is string explanation)
         {
             Said?.Invoke(explanation);
             StopBreaking();
@@ -269,7 +269,7 @@ public partial class BlockInteractor : Node
             return;
 
         Vector3I target = PlaceRules.ChoosePosition(item.Block, hit, World.GetBlock);
-        if (!PlaceRules.CanStandThere(item.Block, target, World.GetBlock) || Player.OverlapsBlock(target) || _towns.IsAnybodyAt(target))
+        if (!PlaceRules.CanStandThere(item.Block, target, World.GetBlock) || Player.OverlapsBlock(target) || _town.Villagers.OverlapsBlock(target))
             return;
         if (World.SetBlock(target, FacingRules.Face(item.Block, -Player.Camera.GlobalBasis.Z).Id))
         {

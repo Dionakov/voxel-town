@@ -60,18 +60,14 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public Step? CurrentStep { get; private set; }
     /// <summary>The block that the current errand is about. Null when the villager has no errand.</summary>
     public Vector3I? Target => _errand?.Target;
-    public bool IsBusy => IsAway || _errand != null;
-    /// <summary>Whether the villager is on a trip to another town.</summary>
-    public bool IsAway { get; private set; }
-    /// <summary>Their position on the road during a trip. Null when they are away from the roads, or not on a trip.</summary>
-    public Vector3? RoadPosition { get; private set; }
+    public bool IsBusy => _errand != null;
     /// <summary>Whether the last search found no errand, and the next search is still to come.</summary>
-    public bool IsIdle => !IsAway && _errand == null && _secondsToSearch > 0.0;
+    public bool IsIdle => _errand == null && _secondsToSearch > 0.0;
     /// <summary>
     /// Whether it is time to look for an errand. The owner does the search, because it is slow and a crowd
     /// must not do them all in one tick.
     /// </summary>
-    public bool WantsErrand => !IsAway && _errand == null && _secondsToSearch <= 0.0;
+    public bool WantsErrand => _errand == null && _secondsToSearch <= 0.0;
 
     /// <summary>How many of each item the villager has made, gathered or earned since they arrived, by item id.</summary>
     public IReadOnlyDictionary<StringName, int> Made => _made;
@@ -208,26 +204,6 @@ public class Worker(Walker walker, Trait trait, Claims claims)
             claims.Take(errand.Target);
         }
         GoToNextStep();
-    }
-
-    /// <summary>Starts a trip to another town. Call it at the end of an errand, or when there is no errand.</summary>
-    public void Leave() => IsAway = true;
-
-    /// <summary>Call it instead of Tick() during a trip. The villager doesn't get hungry or tired meanwhile.</summary>
-    /// <param name="roadPosition">Null when the villager is away from the roads.</param>
-    public void Travel(string status, Vector3? roadPosition, double delta)
-    {
-        Status = status;
-        RoadPosition = roadPosition;
-        TimeUse = TimeUse.Add(Activity.OnTheWay, delta);
-    }
-
-    /// <summary>Ends a trip. The villager is back where they left from.</summary>
-    public void ComeBack()
-    {
-        IsAway = false;
-        RoadPosition = null;
-        Status = "";
     }
 
     /// <summary>Moves a villager who is stuck, for example in a pit, to that cell.</summary>

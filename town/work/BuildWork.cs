@@ -98,7 +98,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
 
     /// <summary>How many of an item villagers are carrying in this town or making.</summary>
     public int CountOnTheWay(ItemDefinition item) =>
-        Making.CountOf(item) + villagers.All.Where(villager => !villager.Worker.IsAway).Sum(villager => villager.Worker.Load.CountOf(item));
+        Making.CountOf(item) + villagers.All.Sum(villager => villager.Worker.Load.CountOf(item));
 
     /// <summary>How many of an item somebody has to make for the sites. 0 if there are enough in the chests.</summary>
     public int CountToMake(ItemDefinition item) => Math.Max(CountMissing().GetValueOrDefault(item) - chests.CountOf(item), 0);

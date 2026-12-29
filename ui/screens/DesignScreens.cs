@@ -17,7 +17,7 @@ public class DesignScreens
     private readonly DesignPlacer _placer;
     private readonly BuildingPicker _picker;
     private readonly Action<string> _say;
-    private readonly Towns _towns;
+    private readonly Town _town;
 
     /// <param name="world">The node that gets everything drawn between the blocks, such as the see-through copies.</param>
     public DesignScreens(
@@ -27,7 +27,7 @@ public class DesignScreens
         IBlockSpace blocks,
         DesignPlacer placer,
         BuildingPicker picker,
-        Towns towns,
+        Town town,
         DesignBook designs,
         Player player,
         ItemCatalog items,
@@ -36,9 +36,9 @@ public class DesignScreens
         _placer = placer;
         _picker = picker;
         _say = say;
-        _towns = towns;
+        _town = town;
         PlacingHint hint = new();
-        DesignsScreen designsScreen = new(designs, () => towns.FindAt(WorldCoords.WorldToBlock(player.Position)), player.Inventory, items, FindBuilding, () => !picker.IsPicking);
+        DesignsScreen designsScreen = new(designs, town, player.Inventory, items, FindBuilding, () => !picker.IsPicking);
         world.AddChild(picker);
         world.AddChild(placer);
         hud.AddChild(hint);
@@ -55,15 +55,12 @@ public class DesignScreens
         placer.HintChanged += hint.Say;
         placer.Started += picker.Stop;
         placer.Placed += sites => say($"{(sites.Count == 1 ? "" : $"{sites.Count} x ")}{sites[0].Design.Name} planned. Press {KeyNames.Get("toggle_designs")} to follow the work");
-        towns.ForEach(town =>
-        {
-            world.AddChild(new SiteGhosts(town.Sites, blocks.GetBlock));
-            town.Sites.Finished += site => SayFinished(town, site);
-            town.SiteWatch.Stopped += (name, reason) => say($"{name} waits for you:\n{reason}");
-        });
+        world.AddChild(new SiteGhosts(town.Sites, blocks.GetBlock));
+        town.Sites.Finished += SayFinished;
+        town.SiteWatch.Stopped += (name, reason) => say($"{name} waits for you:\n{reason}");
 
         // A road or a railway is made of many sites, so only announce the last one.
-        void SayFinished(Town town, ConstructionSite site)
+        void SayFinished(ConstructionSite site)
         {
             if (!site.IsRoad || town.Sites.All.All(other => other.Design.SpecialBlock != site.Design.SpecialBlock))
             {
@@ -75,11 +72,11 @@ public class DesignScreens
         Building? FindBuilding()
         {
             Vector3I feet = WorldCoords.WorldToBlock(player.Position);
-            return towns.FindAt(feet).Buildings.FindAround(feet) ?? (Aim() is VoxelRaycast.Hit hit ? FindBuildingOf(hit.Position) : null);
+            return town.Buildings.FindAround(feet) ?? (Aim() is VoxelRaycast.Hit hit ? FindBuildingOf(hit.Position) : null);
         }
 
         Building? FindBuildingOf(Vector3I block) =>
-            new BuildingBlocks(blocks).FindBuildingOf(block, towns.FindAt(block).Buildings.ListIn(BuildingBlocks.GetRange(block)));
+            new BuildingBlocks(blocks).FindBuildingOf(block, town.Buildings.ListIn(BuildingBlocks.GetRange(block)));
 
         VoxelRaycast.Hit? Aim() =>
             VoxelRaycast.Raycast(player.Camera.GlobalPosition, -player.Camera.GlobalBasis.Z, AimDistance, cell => BlockRegistry.GetType(blocks.GetBlock(cell)).IsSolid);
@@ -94,12 +91,12 @@ public class DesignScreens
 
     public void TakeDown(Building building) => Pick(building, "builders will take them away", "take it down", selection =>
     {
-        _towns.FindAt(building.Position).Sites.Add(PlanDemolition(building, selection));
+        _town.Sites.Add(PlanDemolition(building, selection));
         _say($"Builders will take the {building.Type.Name.ToLower()} down and bring its blocks to a chest. Press {KeyNames.Get("toggle_designs")} to cancel.");
     });
 
     private ConstructionSite PlanDemolition(Building building, DesignSelection selection) =>
-        _towns.FindAt(building.Position).Demolition.Plan(building, selection.Cells, ListNeighbors(building));
+        _town.Demolition.Plan(building, selection.Cells, ListNeighbors(building));
 
     private void Pick(Building building, string goal, string action, Action<DesignSelection> onPicked)
     {
@@ -107,5 +104,5 @@ public class DesignScreens
         _picker.Start(building, ListNeighbors(building), new PickPurpose(goal, action, onPicked));
     }
 
-    private IEnumerable<Building> ListNeighbors(Building building) => _towns.FindAt(building.Position).Buildings.ListNeighbors(building);
+    private IEnumerable<Building> ListNeighbors(Building building) => _town.Buildings.ListNeighbors(building);
 }

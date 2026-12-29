@@ -11,7 +11,6 @@ public class SavedGame
 {
     private static readonly Vector3I MinecartCell = new(5, 1, 5);
     private static readonly Vector3I SeedlingCell = new(8, 1, 8);
-    private static readonly Vector3I OtherFlag = new(300, 1, 0);
 
     public GameSaver Saver { get; }
 
@@ -32,12 +31,12 @@ public class SavedGame
     public SavedGame(WorldSave save)
     {
         _growth = new Growth(_testTown.Blocks, _ => false, new SeededRandom(1));
-        _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _testTown.Towns.CountFor);
+        _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _testTown.Town.CountFor);
         _oldMap = new OldMap(_ => [], _testTown.Blocks);
         _foundNodes = new FoundNodes(_testTown.Blocks, () => _player.Position);
         _testTown.Blocks.Set(MinecartCell, Rails.MinecartKey);
         _world.Start(new TerrainGenerator(1, TestContent.World), WorldEdits.None, Vector3I.Zero, Vector3.Forward);
-        Saver = new GameSaver(save, _world, _player, _camera, _timeOfDay, _growth, _testTown.Towns, _progression, _designs, _oldMap, _foundNodes);
+        Saver = new GameSaver(save, _world, _player, _camera, _timeOfDay, _growth, _testTown.Town, _progression, _designs, _oldMap, _foundNodes);
     }
 
     /// <summary>Gives every part of the game something new to save.</summary>
@@ -57,17 +56,15 @@ public class SavedGame
         _designs.Add(design);
         _testTown.AddWorker("Miner");
         PlayTown(bread, design);
-        _testTown.Towns.Add(OtherFlag).Start(null);
     }
 
     private void PlayTown(ItemDefinition bread, BuildingDesign design)
     {
-        _testTown.Towns.Purse.Earn(100);
+        _testTown.Town.Purse.Earn(100);
         _testTown.Give("bread", 5);
         Town.Minecarts.Find(MinecartCell)!.Load.Add(TestContent.Items.Get("coal"), 7);
         Town.Goals.SetGoal(Town.Goals.Tasks[0], 990);
         Town.Priorities.SetOrder("Miner", [Town.Goals.Tasks[0].Id]);
-        Town.Orders.Set(bread, 20);
         Town.Sales.SetForSale(bread, true);
         Town.Sites.Add(new ConstructionSite(new Vector3I(-10, 1, -10), design));
         Town.Production.AddMade(bread.Id, 8);
@@ -79,7 +76,6 @@ public class SavedGame
     public void Load(WorldState state)
     {
         Saver.Restore(state);
-        _testTown.Towns.Restore(state.NewTowns);
         Town.Start(state.Town);
     }
 

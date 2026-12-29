@@ -10,7 +10,7 @@ namespace VoxelTown;
 /// goods, and villagers with jobs.
 /// </summary>
 /// <param name="center">The middle of the town, where someone can stand. All the positions below are relative to it.</param>
-public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items, Vector3I center)
+public class DebugSettlement(IBlockSpace blocks, Town town, ItemCatalog items, Vector3I center)
 {
     /// <summary>Two homes stay free, so that a group of newcomers can move in.</summary>
     public const int VillagerCount = 13;
@@ -160,11 +160,11 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
     }
 
     private void Give(Vector3I chest, string itemId, int count) =>
-        FindTown().Chests.Find(center + chest)?.Add(items.Get(itemId), count);
+        town.Chests.Find(center + chest)?.Add(items.Get(itemId), count);
 
     private void SetGoals()
     {
-        StockGoals goals = FindTown().Goals;
+        StockGoals goals = town.Goals;
         foreach (WorkTask task in goals.Tasks.Where(task => Goals.ContainsKey(task.Id)))
         {
             goals.SetGoal(task, Goals[task.Id]);
@@ -174,8 +174,7 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
     /// <summary>Adds the villagers: a crew with a foreman for each kind of work, and a merchant.</summary>
     private void AddVillagers()
     {
-        Town town = FindTown();
-        List<Villager> newcomers = Enumerable.Range(0, VillagerCount).Select(index => AddVillager(town, index)).ToList();
+        List<Villager> newcomers = Enumerable.Range(0, VillagerCount).Select(index => AddVillager(index)).ToList();
         IReadOnlyList<CrewType> crews = town.Crews.Types;
         foreach ((Villager villager, int index) in newcomers.Skip(1).Select((villager, index) => (villager, index)))
         {
@@ -193,14 +192,13 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
     }
 
     /// <summary>Adds one villager, who finds a free bed by themselves.</summary>
-    private Villager AddVillager(Town town, int index)
+    private Villager AddVillager(int index)
     {
         Vector3I cell = center + new Vector3I(index % 8 - 4, 0, index / 8 - 1);
         town.Villagers.Add(cell);
         return town.Villagers.All[^1];
     }
 
-    private Town FindTown() => towns.FindAt(center);
 
     private void Fill(BlockBox box, Func<Vector3I, string> chooseKey)
     {

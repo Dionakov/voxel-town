@@ -106,28 +106,6 @@ public partial class Villager : Node3D
         ShowTag();
     }
 
-    /// <summary>Moves the villager along a road while they are away. Call it instead of Tick().</summary>
-    /// <param name="roadPosition">Null while the villager is away from the roads, which hides them.</param>
-    public void Travel(Vector3? roadPosition, double delta)
-    {
-        bool appears = !Visible;
-        Visible = roadPosition != null;
-        if (roadPosition is not Vector3 position)
-            return;
-        Vector3 move = (position - Position) with { Y = 0.0f };
-        Position = position;
-        if (appears)
-        {
-            ResetPhysicsInterpolation();
-        }
-        else if (!move.IsZeroApprox())
-        {
-            Look.Walk(move.Normalized(), delta);
-        }
-        ShowGear();
-        ShowTag();
-    }
-
     /// <summary>The item shown in the villager's arms or cart. If they carry several kinds, it is the first one.</summary>
     private ItemDefinition? Goods => Worker.Load.Counts.Keys.FirstOrDefault();
 

@@ -7,7 +7,7 @@ namespace VoxelTown;
 /// A testing key (Ctrl + J) that builds a finished home in front of the player, with a full chest
 /// beside it, to try designs quickly.
 /// </summary>
-public partial class DebugHome(IBlockSpace blocks, Player player, Towns towns, ItemCatalog items, Messages messages) : Node
+public partial class DebugHome(IBlockSpace blocks, Player player, Town town, ItemCatalog items, Messages messages) : Node
 {
     private const int Distance = 6;
 
@@ -45,7 +45,7 @@ public partial class DebugHome(IBlockSpace blocks, Player player, Towns towns, I
         DebugRoom.Set(blocks, chest, Chests.BlockKey);
         foreach ((string itemId, int count) in ChestContent)
         {
-            towns.FindAt(chest).Chests.Find(chest)?.Add(items.Get(itemId), count);
+            town.Chests.Find(chest)?.Add(items.Get(itemId), count);
         }
     }
 }

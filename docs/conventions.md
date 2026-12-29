@@ -28,7 +28,7 @@ Rules for code, the world and folders. Milestones and tasks live in the project'
 - `.editorconfig` holds the style rules. Rider shows them while you type, `make check` and the commit hook fail on them, and `make format` fixes many of them. The hook also runs the tests in the folders of the changed files. GitHub also runs Rider's own inspections on every pull request, and a single issue fails it, even a hint. When a rule doesn't fit the project, turn it off in `.editorconfig` and say why there. `ExternalAnnotations/` tells Rider which code Godot and gdUnit4 use. When that folder changes, Rider still shows its old results, until you clear them with File > Invalidate Caches.
 - To clean a file up each time you save it, open Rider's settings, Tools > Actions on Save, check "Reformat and Cleanup Code" and choose the profile "Voxel Town". It is in the repository, and leaves the layout of the lines alone.
 - Comment only what the code can't show, and prefer a clear name to a comment.
-- A comment is made of full, plain sentences that make sense without reading the code around it. It says what it is about: "The other towns send what is missing.", not "From other towns." Only a unit or a null can stay short: "In blocks.", "Null if there is none."
+- A comment is made of full, plain sentences that make sense without reading the code around it. It says what it is about: "Villagers make what is missing.", not "From villagers." Only a unit or a null can stay short: "In blocks.", "Null if there is none."
 
 ## Screens and HUD
 
@@ -77,7 +77,7 @@ res://
   building/            what makes a room a home, a mill...; data/, designs/ (copies of buildings), sites/ (where a design is being built), roads/ (roads and rails drawn on the map)
   crafting/            recipes (data/: every Recipe .tres), and crafting from the bag
   navigation/          where one can stand, and finding a path across the blocks
-  town/                what people build and own; trading/ (prices, money, people for hire), storage/ (chests), work/ (tasks, stock goals), production/ (what is made and used in a day), history/ (its past days), shipping/ (goods between towns), founding/ (new towns; data/: what pioneers take along), arrivals/ (groups who ask to join), crews/ (foremen; data/: which jobs), rails/ (rails and minecarts)
+  town/                what people build and own; trading/ (prices, money, people for hire), storage/ (chests), work/ (tasks, stock goals), production/ (what is made and used in a day), history/ (its past days), arrivals/ (groups who ask to join), crews/ (foremen; data/: which jobs), rails/ (rails and minecarts)
   machines/            what makes work faster around it, such as a water wheel; data/
   progression/         stages, their goals and what they unlock; data/
   exploring/           what the player finds away from town: old chests, old maps, the ways home; data/ (what they can hold)

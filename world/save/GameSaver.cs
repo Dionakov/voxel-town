@@ -10,7 +10,7 @@ public class GameSaver(
     FirstPersonCamera camera,
     TimeOfDay timeOfDay,
     Growth growth,
-    Towns towns,
+    Town town,
     Progression progression,
     DesignBook designs,
     OldMap oldMap,
@@ -19,14 +19,14 @@ public class GameSaver(
     /// <summary>False if a save exists but couldn't be read, so that a new world never overwrites it.</summary>
     public bool IsEnabled { get; init; } = true;
 
-    /// <summary>Restores everything except the world and the towns, which are restored when they start.</summary>
+    /// <summary>Restores everything except the world and the town, which are restored when they start.</summary>
     public void Restore(WorldState state)
     {
         player.Restore(state.Player);
         camera.Restore(state.Camera);
         timeOfDay.Restore(state.Time);
         player.Inventory.Restore(state.Inventory);
-        towns.First.Villagers.Restore(state.Villagers);
+        town.Villagers.Restore(state.Villagers);
         growth.Restore(state.Growth);
         progression.Restore(state.Progression);
         designs.Restore(state.Designs);
@@ -54,12 +54,11 @@ public class GameSaver(
         camera.GetState(),
         timeOfDay.GetState(),
         player.Inventory.GetState(),
-        towns.First.Villagers.GetState(),
+        town.Villagers.GetState(),
         growth.GetState(),
-        towns.First.GetState(),
+        town.GetState(),
         progression.GetState(),
         designs.GetState(),
-        towns.GetNewTownsState(),
         oldMap.Mark,
         foundNodes.GetState())
     {

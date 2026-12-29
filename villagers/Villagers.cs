@@ -17,8 +17,6 @@ public partial class Villagers : Node3D
     private const int FailuresWhenStuck = 5;
     /// <summary>The limit for all the villagers together. Exploring this many cells takes about 2 ms.</summary>
     private const int CellsExploredPerTick = 200;
-    /// <summary>The heights at which to look for the ground of a road, in the order to try them.</summary>
-    private static readonly int[] StepHeights = [0, 1, -1, 2, -2];
 
     [Export]
     public PackedScene VillagerScene { get; set; } = null!;
@@ -101,16 +99,13 @@ public partial class Villagers : Node3D
         _villagers.Add(villager);
     }
 
-    /// <summary>Removes the villager from this town. Returns their state, so that they can be added to another town.</summary>
-    public VillagerState Remove(Villager villager)
+    public void Remove(Villager villager)
     {
         villager.Worker.Stop();
         _chats.Forget(villager);
         _watched = _watched == villager ? null : _watched;
-        VillagerState state = villager.GetState();
         _villagers.Remove(villager);
         villager.QueueFree();
-        return state;
     }
 
     /// <summary>Makes up a person for a villager who has none. This happens with the debug keys.</summary>
@@ -165,10 +160,6 @@ public partial class Villagers : Node3D
 
     public void Tick(double delta)
     {
-        foreach (Villager villager in _villagers.Where(villager => villager.Worker.IsAway))
-        {
-            villager.Travel(FindGround(villager.Worker.RoadPosition), delta);
-        }
         List<Villager> present = _villagers.Where(IsPresent).ToList();
         FindPaths(present);
         // One errand per tick at most: looking for one is slow.
@@ -200,24 +191,7 @@ public partial class Villagers : Node3D
     /// Whether the villager can be simulated. In a chunk that isn't loaded, every block reads as
     /// air, so the villager would fall.
     /// </summary>
-    private bool IsPresent(Villager villager) => !villager.Worker.IsAway && _isLoaded(villager.Cell);
-
-    /// <summary>
-    /// Moves a position of a route to the real height of the road, which goes up and down by whole blocks. Null
-    /// if the world isn't loaded there.
-    /// </summary>
-    private Vector3? FindGround(Vector3? roadPosition)
-    {
-        if (roadPosition is not Vector3 position)
-            return null;
-        Vector3I cell = WorldCoords.WorldToBlock(position);
-        foreach (int height in StepHeights)
-        {
-            if (_isLoaded(cell) && _grid.CanStand(cell + height * Vector3I.Up))
-                return position with { Y = cell.Y + height };
-        }
-        return null;
-    }
+    private bool IsPresent(Villager villager) => _isLoaded(villager.Cell);
 
     /// <summary>
     /// The next villager who wants an errand. Everyone gets a turn: always starting from the first one would leave

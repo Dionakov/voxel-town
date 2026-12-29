@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>The screens of one town, and the rules for which block opens which screen.</summary>
+/// <summary>The screens of the town, and the rules for which block opens which screen.</summary>
 public class TownScreens
 {
     /// <summary>Raised with a text to show the player, for example about a block that has no screen.</summary>
@@ -18,14 +18,13 @@ public class TownScreens
     private readonly TradeScreen _tradeScreen;
     private readonly ChestScreen _chestScreen;
     private readonly VillagerScreen _villagerScreen;
-    private readonly TownScreen _townScreen;
     private readonly AskScreen _askScreen = new();
     /// <summary>
     /// The last group that the player was asked about. The question doesn't block the trade screen a second time.
     /// </summary>
     private IReadOnlyList<Person> _askedGroup = [];
 
-    public TownScreens(Screens screens, Town town, Towns towns, Inventory inventory, Func<Vector3> getPlayerPosition, Func<bool> isPlayerHere, Progression progression, ItemCatalog items)
+    public TownScreens(Screens screens, Town town, Inventory inventory, Func<Vector3> getPlayerPosition, Progression progression, ItemCatalog items)
     {
         _town = town;
         _buildingScreen = new BuildingScreen(town);
@@ -33,7 +32,7 @@ public class TownScreens
         _buildingScreen.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
         _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, inventory);
         _chestScreen = new ChestScreen(town.Chests, inventory);
-        _villagerScreen = new VillagerScreen(town, towns, items);
+        _villagerScreen = new VillagerScreen(town, items);
         PrioritiesScreen prioritiesScreen = new(town.Priorities, items);
         screens.AddChild(prioritiesScreen);
         screens.AddChild(_buildingScreen);
@@ -41,11 +40,10 @@ public class TownScreens
         screens.AddChild(_chestScreen);
         screens.AddChild(_villagerScreen);
         screens.AddChild(_askScreen);
-        town.PlayerCameBack += changes => Said?.Invoke($"{town.Name}, while you were away: {AwayReport.Describe(changes)}");
-        town.Records.Broken += (person, item) => Said?.Invoke($"{person.Name} is the first in the {town.Name.ToLower()} with {Records.Threshold} {item.DisplayName.ToLower()} to their name!");
-        town.Arrivals.GroupCame += () => Said?.Invoke($"{town.Arrivals.Group.Count} people want to live in the {town.Name.ToLower()}. Answer them at the trade counter.");
-        _townScreen = new TownScreen(town, towns, progression, items, getPlayerPosition, isPlayerHere, _villagerScreen, _buildingScreen, prioritiesScreen);
-        screens.AddChild(_townScreen);
+        town.PlayerCameBack += changes => Said?.Invoke($"While you were away: {AwayReport.Describe(changes)}");
+        town.Records.Broken += (person, item) => Said?.Invoke($"{person.Name} is the first in the town with {Records.Threshold} {item.DisplayName.ToLower()} to their name!");
+        town.Arrivals.GroupCame += () => Said?.Invoke($"{town.Arrivals.Group.Count} people want to live in the town. Answer them at the trade counter.");
+        screens.AddChild(new TownScreen(town, progression, items, getPlayerPosition, _villagerScreen, _buildingScreen, prioritiesScreen));
     }
 
     public void ShowVillager(Villager villager)
@@ -78,10 +76,6 @@ public class TownScreens
         else if (_town.Machines.Describe(position, type.Key) is string description)
         {
             Said?.Invoke(description);
-        }
-        else if (position == _town.Flag)
-        {
-            _townScreen.Open();
         }
         else
         {

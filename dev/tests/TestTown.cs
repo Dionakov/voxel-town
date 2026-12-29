@@ -14,8 +14,7 @@ public class TestTown
     private static readonly string[] Goods = ["logs", "planks", "sawn_planks", "apples", "wheat", "flour", "bread", "stone", "cut_stone", "iron", "nails"];
 
     public BlockSketch Blocks { get; } = new();
-    public Towns Towns { get; }
-    public Town Town => Towns.First;
+    public Town Town { get; }
     public Villagers Villagers => Town.Villagers;
     /// <summary>Whether the land of the town is loaded. Set it to false to act as if the player was far away.</summary>
     public bool IsLoaded { get; set; } = true;
@@ -29,30 +28,19 @@ public class TestTown
         WalkGrid grid = WalkGrid.Over(Blocks);
         VillagerSkins skins = VillagerSkins.Load();
         Traits traits = Traits.Load();
-        Towns = new Towns(WorldEdits.None, Blocks, grid, CreateVillagers, _ => false, TestContent.Items, traits, new PeopleMaker(traits, skins, new SeededRandom(1)));
-        Blocks.BlockChanged += Towns.OnBlockChanged;
+        Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
+        villagers.Setup(grid, _ => IsLoaded, skins, traits, TestContent.Items);
+        Town = new Town(WorldEdits.None, Blocks, grid, villagers, _ => false, TestContent.Items, traits, new PeopleMaker(traits, skins, new SeededRandom(1)));
+        Blocks.BlockChanged += Town.OnBlockChanged;
         Town.Start(null);
         foreach (WorkTask task in StockGoals.LoadTasks().Where(task => Goods.Contains(task.Id)))
         {
             Town.Goals.SetGoal(task, Goal);
         }
         Blocks.Set(ChestCell, Chests.BlockKey);
-
-        Villagers CreateVillagers()
-        {
-            Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-            villagers.Setup(grid, _ => IsLoaded, skins, traits, TestContent.Items);
-            return villagers;
-        }
     }
 
-    public void Free()
-    {
-        foreach (Town town in Towns.All)
-        {
-            town.Villagers.Free();
-        }
-    }
+    public void Free() => Villagers.Free();
 
     public Villager AddWorker(string job, Vector3I? bed = null)
     {

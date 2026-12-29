@@ -3,7 +3,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>A testing key (Ctrl + V) that adds villagers where the player looks.</summary>
-public partial class DebugVillagers(World world, Player player, Towns towns, Messages messages) : Node
+public partial class DebugVillagers(World world, Player player, Town town, Messages messages) : Node
 {
     private const int MaxVillagers = 30;
     private const double Reach = 64.0;
@@ -13,7 +13,7 @@ public partial class DebugVillagers(World world, Player player, Towns towns, Mes
         // Holding the key adds many villagers.
         if (@event.IsActionPressed("debug_add_villager", allowEcho: true) && FindAimedCell() is Vector3I cell)
         {
-            Villagers villagers = towns.FindAt(cell).Villagers;
+            Villagers villagers = town.Villagers;
             if (villagers.Count < MaxVillagers)
             {
                 villagers.Add(cell);

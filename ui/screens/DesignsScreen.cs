@@ -11,7 +11,7 @@ public partial class DesignsScreen : PanelScreen
     private const int IconSize = 32;
 
     private readonly DesignBook _designs;
-    private readonly Func<Town> _findTown;
+    private readonly Town _town;
     private readonly Inventory _inventory;
     private readonly ItemCatalog _items;
     private readonly Func<Building?> _findBuilding;
@@ -23,18 +23,15 @@ public partial class DesignsScreen : PanelScreen
     public event Action<Building>? CopyAsked;
     public event Action<BuildingDesign>? PlaceAsked;
 
-    private Town Town => _findTown();
-
     protected override string ToggleAction => "toggle_designs";
     protected override bool CanToggle => _canOpen();
 
-    /// <param name="findTown">Returns the town where the player is.</param>
     /// <param name="findBuilding">Returns the building where the player stands or that they look at.</param>
     /// <param name="canOpen">Returns false while the key that opens this screen is used for something else.</param>
-    public DesignsScreen(DesignBook designs, Func<Town> findTown, Inventory inventory, ItemCatalog items, Func<Building?> findBuilding, Func<bool> canOpen) : base(new Vector2(1000.0f, 540.0f))
+    public DesignsScreen(DesignBook designs, Town town, Inventory inventory, ItemCatalog items, Func<Building?> findBuilding, Func<bool> canOpen) : base(new Vector2(1000.0f, 540.0f))
     {
         _designs = designs;
-        _findTown = findTown;
+        _town = town;
         _inventory = inventory;
         _items = items;
         _findBuilding = findBuilding;
@@ -102,19 +99,19 @@ public partial class DesignsScreen : PanelScreen
     private IEnumerable<Control> ListSites()
     {
         yield return Widgets.Text("Construction sites", color: Widgets.Muted);
-        if (Town.Sites.All.Count == 0)
+        if (_town.Sites.All.Count == 0)
         {
             yield return Widgets.Text("None. Choose a design and place it.", Widgets.SmallFontSize);
         }
-        else if (Town.Villagers.All.All(villager => villager.Worker.Job is not (Jobs.Builder or Jobs.Any)))
+        else if (_town.Villagers.All.All(villager => villager.Worker.Job is not (Jobs.Builder or Jobs.Any)))
         {
             yield return Wrapped($"Nobody builds yet. Press {KeyNames.Get("toggle_town")} and give somebody the job of builder.", Widgets.Bad);
         }
-        foreach (ConstructionSite site in Town.Sites.All.Where(site => !site.IsRoad))
+        foreach (ConstructionSite site in _town.Sites.All.Where(site => !site.IsRoad))
         {
             yield return site.IsDemolition ? CreateDemolitionRow(site) : CreateSiteRow(site.Design.Name, [site]);
         }
-        foreach (IGrouping<string, ConstructionSite> parts in Town.Sites.All.Where(site => site.IsRoad).GroupBy(site => site.Design.Name))
+        foreach (IGrouping<string, ConstructionSite> parts in _town.Sites.All.Where(site => site.IsRoad).GroupBy(site => site.Design.Name))
         {
             yield return CreateSiteRow(parts.Key, parts.ToList());
         }
@@ -122,7 +119,7 @@ public partial class DesignsScreen : PanelScreen
 
     private Control CreateSiteRow(string name, IReadOnlyList<ConstructionSite> sites)
     {
-        IReadOnlyList<SiteSupply> supplies = Town.Supplies.List(sites);
+        IReadOnlyList<SiteSupply> supplies = _town.Supplies.List(sites);
         int total = sites.Sum(site => site.Design.CountBlocks().Values.Sum());
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
@@ -149,7 +146,7 @@ public partial class DesignsScreen : PanelScreen
 
     private Control CreateDemolitionRow(ConstructionSite site)
     {
-        string left = Town.Sites.FindTodo(site) is SiteTodo todo ? $"{todo.ToClear.Count} blocks left" : "too far away";
+        string left = _town.Sites.FindTodo(site) is SiteTodo todo ? $"{todo.ToClear.Count} blocks left" : "too far away";
         return new HBoxContainer().Row(Widgets.Text($"Taking down the {site.Design.Name.ToLower()}: {left}").Expand(), CreateCancelButton([site]));
     }
 
@@ -157,7 +154,7 @@ public partial class DesignsScreen : PanelScreen
     {
         foreach (ConstructionSite site in sites)
         {
-            Town.Sites.Cancel(site);
+            _town.Sites.Cancel(site);
         }
         RefreshSoon();
     });
@@ -182,7 +179,7 @@ public partial class DesignsScreen : PanelScreen
             PlaceAsked?.Invoke(chosen.Result);
         });
         yield return Wrapped("What the town has for it:");
-        foreach (Control row in ListSupplies(Town.Supplies.List(ListBlocks(chosen.Result))))
+        foreach (Control row in ListSupplies(_town.Supplies.List(ListBlocks(chosen.Result))))
         {
             yield return row;
         }
@@ -197,7 +194,7 @@ public partial class DesignsScreen : PanelScreen
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(Widgets.Text($"{count} {item.DisplayName}"));
-        texts.AddChild(Widgets.Text($"{Town.Chests.CountOf(item)} in the chests, {_inventory.CountOf(item)} in your bag", Widgets.SmallFontSize, Widgets.Muted));
+        texts.AddChild(Widgets.Text($"{_town.Chests.CountOf(item)} in the chests, {_inventory.CountOf(item)} in your bag", Widgets.SmallFontSize, Widgets.Muted));
         HBoxContainer row = new HBoxContainer().Row(Widgets.Icon(item.Icon, IconSize), texts.Expand());
         return MaterialChoice.IsMaterial(material)
             ? row.Row(Widgets.Button("<", () => Swap(chosen, material, -1)), Widgets.Button(">", () => Swap(chosen, material, 1)))
@@ -206,7 +203,7 @@ public partial class DesignsScreen : PanelScreen
 
     private void Swap(MaterialChoice chosen, BlockType material, int offset)
     {
-        IEnumerable<ItemDefinition> owned = _inventory.ListItems().Concat(Town.Chests.All.Values.SelectMany(chest => chest.Counts.Keys));
+        IEnumerable<ItemDefinition> owned = _inventory.ListItems().Concat(_town.Chests.All.Values.SelectMany(chest => chest.Counts.Keys));
         chosen.Change(material, offset, owned.Select(item => item.Block).OfType<BlockType>());
         RefreshSoon();
     }

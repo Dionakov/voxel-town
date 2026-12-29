@@ -18,7 +18,6 @@ public sealed record WorldState(
     TownState Town,
     ProgressionState Progression,
     DesignBookState Designs,
-    NewTownsState NewTowns,
     MapMark? OldMap,
     IReadOnlyDictionary<Vector3I, string> FoundNodes)
 {
