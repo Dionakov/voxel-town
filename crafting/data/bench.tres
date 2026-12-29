@@ -8,15 +8,10 @@ script = ExtResource("1_ingredient")
 ItemId = &"planks"
 Count = 4
 
-[sub_resource type="Resource" id="Resource_ingredient1"]
-script = ExtResource("1_ingredient")
-ItemId = &"stick"
-Count = 2
-
 [resource]
 script = ExtResource("2_recipe")
 OutputItemId = &"bench"
-Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredient0"), SubResource("Resource_ingredient1")])
+Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredient0")])
 Station = &"carpentry_bench"
 Seconds = 5.0
 Order = 330

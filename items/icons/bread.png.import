@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://biwqf21mrupec"
-path="res://.godot/imported/stick.png-f89ab88cef443f61fe7713ee6f61b29e.ctex"
+uid="uid://qkaabgaowauk"
+path="res://.godot/imported/bread.png-6c23819128a778d28d7223a9de0aa131.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://items/icons/stick.png"
-dest_files=["res://.godot/imported/stick.png-f89ab88cef443f61fe7713ee6f61b29e.ctex"]
+source_file="res://items/icons/bread.png"
+dest_files=["res://.godot/imported/bread.png-6c23819128a778d28d7223a9de0aa131.ctex"]
 
 [params]
 

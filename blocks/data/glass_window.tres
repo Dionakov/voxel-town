@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="3_box"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"glass_window"
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("3_box")
+From = Vector3(0, 0, 7.4)
+To = Vector3(16, 16, 8.6)
+TextureLayer = 87
+
+[resource]
+script = ExtResource("2_block")
+Name = "Glass window"
+IsSolid = true
+Hardness = 0.5
+FaceTextureLayers = Dictionary[int, int]({
+0: 87,
+1: 87,
+2: 87,
+3: 87,
+4: 87,
+5: 87
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 3
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0")])
+Facing = 1
+JoinsWalls = true
+IsBarrier = true

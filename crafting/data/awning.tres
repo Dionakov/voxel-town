@@ -5,8 +5,7 @@
 
 [sub_resource type="Resource" id="Resource_ingredient0"]
 script = ExtResource("1_ingredient")
-ItemId = &"stick"
-Count = 2
+ItemId = &"planks"
 
 [sub_resource type="Resource" id="Resource_ingredient1"]
 script = ExtResource("1_ingredient")

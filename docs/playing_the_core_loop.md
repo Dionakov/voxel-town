@@ -53,7 +53,7 @@ The rest of this guide has each part in detail.
 Press Ctrl + L to get 40 of each piece, or make them at the carpentry bench: every recipe is known from the start.
 Builders can make and place them too, when a design has them.
 
-- **Walls and roofs:** timber-framed walls or framed planks, with or without a brace, shuttered windows, roof tiles, awnings, flower boxes.
+- **Walls and roofs:** timber-framed walls or framed planks, with or without a brace, glass and shuttered windows, roof tiles, awnings, flower boxes.
   Windows and roof tiles close a room like any wall.
 - **Pieces that join:** garden fences and low walls reach the walls and fences beside them. Carpets of one color
   become one large carpet with a border around it: red, blue and green.

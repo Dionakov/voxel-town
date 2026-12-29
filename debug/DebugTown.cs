@@ -32,7 +32,7 @@ public partial class DebugTown(IBlockSpace blocks, Town town, Progression progre
     private const int DecorationCount = 40;
     private static readonly string[] Decorations =
     [
-        "timber_wall", "braced_timber_wall", "framed_planks", "braced_framed_planks", "shuttered_window", "roof_tiles",
+        "timber_wall", "braced_timber_wall", "framed_planks", "braced_framed_planks", "shuttered_window", "wooden_shuttered_window", "glass_window", "roof_tiles",
         "wooden_steps", "stone_steps", "garden_fence", "low_wall", "awning", "flower_box", "red_carpet", "blue_carpet", "green_carpet",
         "bench", "bookshelf", "fireplace", "barrel", "apple_crate", "wall_banner",
     ];
