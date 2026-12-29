@@ -337,6 +337,14 @@ common/physics_interpolation=true
 
 [shader_globals]
 
+sun_direction={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+sky_rotation={
+"type": "mat3",
+"value": Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
+}
 shaken_tree_start={
 "type": "vec3",
 "value": Vector3(0, 0, 0)

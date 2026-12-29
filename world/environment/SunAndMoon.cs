@@ -2,6 +2,10 @@ using Godot;
 
 namespace VoxelTown;
 
+/// <summary>
+/// The light of the sun by day and of the moon by night. Its sky mode is "Light Only": otherwise, the engine
+/// computes the light of the sky again each time it turns.
+/// </summary>
 [Tool]
 [GlobalClass]
 public partial class SunAndMoon : DirectionalLight3D
@@ -27,7 +31,7 @@ public partial class SunAndMoon : DirectionalLight3D
     private bool IsDaytime { get; set; }
     public double SunAngle { get; private set; }
 
-    /// <summary>Turns the light to match the time. DaySky calls it when the time has changed enough to be visible.</summary>
+    /// <summary>Turns the light to match the time.</summary>
     public void FollowClock()
     {
         double time = TimeOfDay.DayProgress;
@@ -57,7 +61,7 @@ public partial class SunAndMoon : DirectionalLight3D
     public Vector3 GetSunDirection() => IsDaytime ? GetDirectionToLight() : -GetDirectionToLight();
 
     /// <summary>Unit vector toward the moon, day or night (always opposite the sun).</summary>
-    public Vector3 GetMoonDirection() => -GetSunDirection();
+    private Vector3 GetMoonDirection() => -GetSunDirection();
 
     /// <summary>Sine of the sun's elevation: 1 at the zenith, 0 on the horizon, negative below it.</summary>
     public double GetSunElevation() => GetSunDirection().Y;
