@@ -38,11 +38,11 @@ public class Chests
     /// <summary>How many of an item all the chests hold together.</summary>
     public int CountOf(ItemDefinition item) => _chests.Values.Sum(chest => chest.CountOf(item));
 
-    /// <summary>Adds items to any chests that have room. Returns how many fit.</summary>
+    /// <summary>Adds items to any chests that accept them and have room. Returns how many fit.</summary>
     public int Add(ItemDefinition item, int count)
     {
         int added = 0;
-        foreach (Chest chest in _chests.Values)
+        foreach (Chest chest in _chests.Values.Where(chest => chest.Accepts(item)))
         {
             added += count - added - chest.Add(item, count - added);
         }
@@ -69,9 +69,13 @@ public class Chests
         .Select(entry => (Vector3I?)entry.Key)
         .FirstOrDefault();
 
-    public ChestsState GetState() => new(_chests.ToDictionary(
-        entry => entry.Key,
-        entry => (IReadOnlyList<SavedStack>)entry.Value.Counts.Select(content => new SavedStack(content.Key.Id, content.Value)).ToList()));
+    public ChestsState GetState() => new(
+        _chests.ToDictionary(
+            entry => entry.Key,
+            entry => (IReadOnlyList<SavedStack>)entry.Value.Counts.Select(content => new SavedStack(content.Key.Id, content.Value)).ToList()),
+        _chests.Where(entry => entry.Value.AcceptedKinds.Count > 0).ToDictionary(
+            entry => entry.Key,
+            entry => (IReadOnlyList<string>)entry.Value.AcceptedKinds.Select(item => item.Id.ToString()).ToList()));
 
     /// <summary>
     /// Restores the contents of the chests. The chest blocks themselves are restored with the
@@ -89,6 +93,13 @@ public class Chests
                     continue;
                 }
                 chest.Add(item, stack.Count);
+            }
+        }
+        foreach ((Vector3I position, IReadOnlyList<string> itemIds) in state.AcceptedKinds)
+        {
+            if (Find(position) is Chest chest)
+            {
+                chest.AcceptedKinds = itemIds.Select(itemId => _items.Find(itemId)).OfType<ItemDefinition>().ToList();
             }
         }
     }

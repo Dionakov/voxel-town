@@ -70,9 +70,9 @@ public class TownWork(
         _equipment.GiveUpUseless(worker);
         if (!worker.Load.IsEmpty)
         {
-            return FindChest(worker, chest => chest.FreeSpace > 0) is Vector3I store
+            return FindChest(worker, chest => HasRoomFor(chest, worker.Load)) is Vector3I store
                 ? new Errand("Carrying things to a chest", store, PutDown(worker, store), IsShared: true)
-                : ErrandChoice.None(ExplainNoRoom());
+                : ErrandChoice.None(ExplainNoRoom(worker.Load));
         }
         return _dailyLife.FindErrand(worker, this, bed) ?? _equipment.FindErrand(worker, this) ?? FindWork(worker);
     }
@@ -172,11 +172,19 @@ public class TownWork(
     public Vector3I? FindChest(Worker worker, Func<Chest, bool> willDo) =>
         chests.FindNearest(worker.Walker.Cell, (position, chest) => willDo(chest) && IsFree(worker, position));
 
-    private string ExplainNoRoom()
+    /// <summary>Whether the chest can take at least a part of the load.</summary>
+    private static bool HasRoomFor(Chest chest, Load load) => chest.FreeSpace > 0 && load.Counts.Keys.Any(chest.Accepts);
+
+    private string ExplainNoRoom(Load load)
     {
-        List<Vector3I> withRoom = chests.All.Where(entry => entry.Value.FreeSpace > 0).Select(entry => entry.Key).ToList();
+        if (chests.All.Count == 0)
+            return "Needs a chest to put things in";
+        ItemDefinition item = load.Counts.Keys.First();
+        if (!chests.All.Values.Any(chest => load.Counts.Keys.Any(chest.Accepts)))
+            return $"No chest accepts {item.DisplayName.ToLower()}";
+        List<Vector3I> withRoom = chests.All.Where(entry => HasRoomFor(entry.Value, load)).Select(entry => entry.Key).ToList();
         if (withRoom.Count == 0)
-            return chests.All.Count == 0 ? "Needs a chest to put things in" : "Every chest is full";
+            return chests.All.Values.Any(chest => chest.FreeSpace > 0) ? $"Every chest for {item.DisplayName.ToLower()} is full" : "Every chest is full";
         return withRoom.Any(IsLandLoaded) ? "Can't get to a chest with room" : "Waiting for the land around the chest";
     }
 

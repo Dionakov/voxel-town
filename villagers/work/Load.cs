@@ -40,10 +40,10 @@ public class Load(int handCapacity)
         }
     }
 
-    /// <summary>Moves everything to the chest. What doesn't fit stays in the load.</summary>
+    /// <summary>Moves what the chest accepts. What doesn't fit stays in the load.</summary>
     public void MoveTo(Chest chest)
     {
-        foreach ((ItemDefinition item, int count) in _counts.ToList())
+        foreach ((ItemDefinition item, int count) in _counts.Where(entry => chest.Accepts(entry.Key)).ToList())
         {
             Remove(item, count - chest.Add(item, count));
         }

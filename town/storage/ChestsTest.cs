@@ -55,6 +55,19 @@ public class ChestsTest
     }
 
     [TestCase]
+    public void AChestCanAcceptOnlySomeItems()
+    {
+        Chest chest = _chests.Find(Near)!;
+        AssertThat(chest.Accepts(Log)).IsTrue();
+        chest.AcceptedKinds = [TestContent.Items.Get("wheat")];
+        AssertThat(chest.Accepts(Log)).IsFalse();
+        AssertThat(_chests.Add(Log, 5)).IsEqual(5);
+        AssertThat(_chests.Find(Far)!.CountOf(Log)).IsEqual(5);
+        _chests.Restore(TestSave.Reload(_chests.GetState()));
+        AssertThat(chest.AcceptedKinds).ContainsExactly(TestContent.Items.Get("wheat"));
+    }
+
+    [TestCase]
     public void IsTheSameAfterASave()
     {
         _chests.Find(Far)!.Add(Log, 7);
