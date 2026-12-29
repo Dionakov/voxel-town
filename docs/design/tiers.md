@@ -123,15 +123,7 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - Each one also leads to the next, with an old map. So exploring has a direction, and one lucky find starts a trail.
 - They are only in what people built. Caves stay empty until they are designed.
 
-## 15. Merchants
-
-- The player sold by hand to pay for the first people. A merchant takes that over: a job, so it costs somebody's time.
-- The player says what is for sale, and goods that are sold are made again. So people who had nothing left to do now earn
-  the money for the next villager, and a town with many kinds of goods earns more than one that sells only planks.
-- A merchant waits for a good price. So a second one helps only when there are enough kinds of goods.
-- **Guess:** the town keeps half of each stock goal.
-
-## 16. Later
+## 15. Later
 
 - Rails between towns that carry orders too.
 

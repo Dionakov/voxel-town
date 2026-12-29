@@ -59,11 +59,10 @@ public partial class HistoryTab : VBoxContainer
     private List<Choice> ListChoices()
     {
         IReadOnlyList<StringName> made = _history.ListMade();
-        IEnumerable<Choice> earned = made.Contains(Purse.CurrencyId) ? [new Choice(Purse.CurrencyId, "Toxels", "Toxels earned by merchants each day", null)] : [];
         IEnumerable<Choice> goods = made.Select(_items.Find).OfType<ItemDefinition>()
             .OrderBy(item => item.DisplayName, StringComparer.Ordinal)
             .Select(item => new Choice(item.Id, item.DisplayName, $"{item.DisplayName}: made each day", item.Icon));
-        return [Villagers, .. earned, .. goods];
+        return [Villagers, .. goods];
     }
 
     private void ShowChoices()

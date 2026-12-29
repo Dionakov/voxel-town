@@ -72,8 +72,8 @@ public class Town
         History = new TownHistory(() => villagers.Count, Production, TimeOfDay.DefaultDayLengthSeconds);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
         Trade = new Trade(new PriceBook(), Purse);
-        Sales = new Sales(Trade, Chests, CountSpare, Production, items);
-        _distantWork = new DistantWork(Production, Chests, Goals, Purse, items);
+        Sales = new Sales(Trade, Chests, CountSpare, Production);
+        _distantWork = new DistantWork(Production, Chests, Goals, items);
         Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, cell => isPlayerAt(cell) || villagers.OverlapsBlock(cell), villagers, items);
         IReadOnlyList<CrewType> crews = Crews.LoadTypes();
@@ -83,7 +83,6 @@ public class Town
         Supplies = new SiteSupplies(Sites, Chests, Goals, Priorities, building, items, work.ExplainMissingStation);
         SiteWatch = new SiteWatch(Sites, Supplies);
         work.AddSpecialJob(Jobs.Foreman, Crews.FindRound);
-        work.AddSpecialJob(Jobs.Merchant, Sales.FindErrand);
         villagers.Work = work;
         Records = new Records(villagers);
         work.Made += (worker, itemId, count) =>
@@ -112,7 +111,6 @@ public class Town
         Production.GetState(),
         Arrivals.GetState(),
         Minecarts.GetState(),
-        Sales.GetState(),
         History.GetState(),
         Priorities.GetState(),
         Recruiter.PlayerBed);
@@ -127,7 +125,6 @@ public class Town
         Production.Restore(state.Production);
         Arrivals.Restore(state.Arrivals);
         Minecarts.Restore(state.Minecarts);
-        Sales.Restore(state.Sales);
         History.Restore(state.History);
         Priorities.Restore(state.Priorities);
         Recruiter.PlayerBed = state.PlayerBed;

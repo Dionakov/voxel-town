@@ -24,7 +24,7 @@ public partial class TownScreen : PanelScreen
     {
         _town = town;
         Workforce workforce = new(town.Villagers);
-        WorkTab work = new(town.Goals, town.Production, workforce, town.Sales, items, town.Priorities, job =>
+        WorkTab work = new(town.Goals, town.Production, workforce, items, town.Priorities, job =>
         {
             prioritiesScreen.Choose(job);
             prioritiesScreen.OpenOver(this);

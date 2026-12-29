@@ -104,8 +104,8 @@ flowchart LR
 
 - **Fixtures.** `Fixtures` remembers where furniture, chests, stations and rails stand, because searching the world would
   take too long. Chests, buildings, machines and minecarts all start from it.
-- **Special jobs.** Foremen and merchants have no stock goal. `Crews` and `Sales` register a
-  function with `TownWork.AddSpecialJob()` to provide their errands.
+- **Special jobs.** Foremen have no stock goal. `Crews` registers a function with `TownWork.AddSpecialJob()` to provide
+  their errands.
 - **Far away.** Villagers only work where chunks are loaded. When a town has nobody in a loaded chunk, `DistantWork` changes
   its stock by the hourly average of its last day of work. Minecarts continue as usual.
 

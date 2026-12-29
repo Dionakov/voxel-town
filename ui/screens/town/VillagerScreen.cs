@@ -150,10 +150,6 @@ public partial class VillagerScreen : PanelScreen
         {
             texts.Add($"built {Widgets.Count(worker.BlocksBuilt, "block")}");
         }
-        if (worker.Made.TryGetValue(Purse.CurrencyId, out int earned))
-        {
-            texts.Add($"earned {Widgets.FormatToxels(earned)}");
-        }
         List<(ItemDefinition Item, int Count)> goods = worker.Made
             .Where(made => _items.Find(made.Key) != null)
             .Select(made => (_items.Get(made.Key), made.Value))

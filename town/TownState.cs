@@ -11,7 +11,6 @@ public sealed record TownState(
     ProductionState Production,
     ArrivalsState Arrivals,
     MinecartsState Minecarts,
-    SalesState Sales,
     HistoryState History,
     PrioritiesState Priorities,
     Vector3I? PlayerBed);

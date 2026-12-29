@@ -43,7 +43,7 @@ Do this in a new world, so that your own world stays. The town replaces what sta
 2. Look around. The workshops with tiled roofs are along the middle street. Farmers, sawyers and smiths go to work, a minecart brings ore from its chest, and the wheel at
    the pond drives the mill and the sawmill. Foremen walk from one person to the next.
 3. Walk into a home to see the furniture, and right click on the bed. Right click on somebody to see what they do.
-4. Press T: the stock and its goals, what the last day made and used, the crews, and what the merchant sells.
+4. Press T: the stock and its goals, what the last day made and used and the crews.
 5. Press M, choose "Draw a road" and right click on two places. Give somebody the job of builder to see it built.
 6. In one of the homes, press P, save it as a design and place a copy. On the map, drag to place a row.
 7. Press Ctrl + K to go 5 times as fast. Two beds are free, so a small group asks to join within 10 minutes: answer at the trade counter.
@@ -195,10 +195,10 @@ An outpost is a chest beside a far node.
 Press I to open the Progress screen. It shows the goals of the stage you are at with what they let you make. Below, click on a stage
 that you finished to see its goals and what it gave you. The screen also counts the better recipes that you found in ruins.
 
-The History tab of the town screen (T) shows how the town grew: a bar for each day, for its villagers, what merchants earned, or one
-good. It starts when the first day is over, and keeps the last 60.
+The History tab of the town screen (T) shows how the town grew: a bar for each day, for its villagers
+or one good. It starts when the first day is over, and keeps the last 60.
 
-Right click on a villager to see what they made, earned and built since they came, and how far they walked. A message names
+Right click on a villager to see what they made and built since they came, and how far they walked. A message names
 the first in town to reach 100 of a good.
 
 ## Crews
@@ -229,15 +229,6 @@ until they finish their trip. Auto goes back to what the town lacks most.
 Put one of each item that a chest should store in it, and tick "Villagers only bring what is in it now". They then bring
 nothing else, for example only wheat to the chest beside the mill. You can still put in anything. Somebody who carries
 what no chest accepts keeps it, and says so.
-
-## A merchant who sells for you
-
-You can sell straight from the chests at the Trade Spot. The town keeps half of each stock goal. To stop going there:
-
-1. Press T, and in the Work tab press + on the Merchant job. Then press Sell on a few goods.
-2. The merchant takes them from the chests to the Trade Spot, as long as their price is good. The town keeps half of each
-   stock goal, and the others make new ones. Different kinds of goods earn more than a lot of one kind.
-3. The card of the job says what merchants earned in the last day. They earn while you are far away too.
 
 ## Rails and minecarts
 
@@ -326,10 +317,8 @@ The script never hesitates, looks around or gets lost, and it walks straight to 
 first, so expect a person to need clearly longer. It chooses in the menus without opening them. It can't tell whether
 a screen is clear, whether a stage is fun, or what the frame rate is.
 
-- **One merchant earns a lot:** 6,000 to 9,000 Toxels a day from about 20 villagers on. Then money no longer limits
-  growth, but homes do. If that feels too easy, `town/trading/Sales.cs` and the prices of the goods are the places to change.
-- **Rails stay empty when nobody mines.** Miners stop at their stock goals. Let a merchant sell the ore, or raise its goal.
-- **From 60 people on, most have nothing to do** when every stock goal is reached. That is the time to sell more. They stand together and talk meanwhile, so a crowd that talks is a town with hands to spare.
+- **Rails stay empty when nobody mines.** Miners stop at their stock goals. Raise the goal of the ore.
+- **From 60 people on, most have nothing to do** when every stock goal is reached. They stand together and talk meanwhile, so a crowd that talks is a town with hands to spare.
 
 No stage goal or price was changed after these games. On 2026-12-29, villagers became twice as hungry, a batch of flour or
 bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game was played since.
@@ -367,7 +356,6 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 | A foreman moves | One person every 5 seconds | `town/crews/Crews.cs` |
 | A minecart | 60 items, 6 blocks per second | `town/rails/Minecart.cs` |
 | Goods for rails and a minecart | 1 iron and 1 plank for 4 rails; 8 iron and 8 nails | `crafting/data/rail.tres` and `minecart.tres` |
-| Merchants | They sell from 90% of the full price, down to 70%, and half of the stock goal stays | `town/trading/Sales.cs` |
 | Roads | 2 blocks wide, about 40,000 cells searched per click, a block up costs as much as 2 blocks around, a block of bridge as much as 5, a block of tunnel as much as 6 | `building/roads/RoadPlanner.cs` |
 | Rows of a design | at most 30 copies, streets of 2 blocks | `building/designs/DesignRows.cs` |
 | What the map shows | 20 to 240 blocks from top to bottom | `ui/screens/map/MapScreen.cs` |

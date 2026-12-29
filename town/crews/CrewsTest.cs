@@ -28,7 +28,7 @@ public class CrewsTest
     [TestCase]
     public void EveryTradeIsInOneCrew()
     {
-        string[] jobs = _town.Town.Goals.Jobs.Except([Jobs.None, Jobs.Any, Jobs.Merchant]).Order().ToArray();
+        string[] jobs = _town.Town.Goals.Jobs.Except([Jobs.None, Jobs.Any]).Order().ToArray();
         AssertThat(_crews.Types.SelectMany(crew => crew.Jobs).Order().ToArray()).ContainsExactly(jobs);
     }
 
@@ -36,7 +36,7 @@ public class CrewsTest
     public void AJobBelongsToACrewEvenWithoutMembers()
     {
         AssertThat(_crews.FindFor(_town.AddWorker("Carpenter").Worker)).IsEqual(_woodCrew);
-        AssertThat(_crews.FindFor(_town.AddWorker(Jobs.Merchant).Worker)).IsNull();
+        AssertThat(_crews.FindFor(_town.AddWorker(Jobs.Any).Worker)).IsNull();
     }
 
     [TestCase]
