@@ -9,7 +9,7 @@ namespace VoxelTown;
 /// Shows see-through copies of a design where the player aims. The player can turn, raise and lower them, then
 /// place them as construction sites.
 /// </summary>
-public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor interactor, Towns towns) : Node3D
+public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor interactor, Town town) : Node3D
 {
     private static readonly Color Good = new(0.45f, 0.8f, 1.0f, 0.75f);
     private static readonly Color Bad = new(1.0f, 0.3f, 0.25f, 0.75f);
@@ -96,7 +96,7 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
         Stop();
         foreach (ConstructionSite site in placed)
         {
-            towns.FindAt(site.Origin).Sites.Add(site);
+            town.Sites.Add(site);
         }
         Placed?.Invoke(placed);
     }
@@ -159,7 +159,7 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
         Vector3I firstCorner = _takesDown == null ? _firstGround ?? ground : ground;
         List<(ConstructionSite Site, string? Problem)> copies = DesignRows.ListGrounds(world, firstCorner, ground, design.Size)
             .Select(place => new ConstructionSite(FindOrigin(design, place), design, _takesDown))
-            .Select(site => (site, towns.FindAt(site.Origin).Sites.ExplainProblem(site)))
+            .Select(site => (site, town.Sites.ExplainProblem(site)))
             .ToList();
         Show(copies);
         HintChanged?.Invoke($"{Describe(copies)}\n{KeyNames.Get("turn")}: turn  -  {KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: height  -  {CancelHint}");
@@ -172,7 +172,7 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
         if (copies.Select(copy => copy.Problem).FirstOrDefault() is string problem)
             return problem;
         string hint = $"{KeyNames.Get("place_block")}: {(_takesDown == null ? "build here, drag for several" : "move it here")}";
-        return copies.All(copy => BuildWork.IsChestNear(towns.FindAt(copy.Site.Origin).Chests, copy.Site))
+        return copies.All(copy => BuildWork.IsChestNear(town.Chests, copy.Site))
             ? hint
             : $"{hint}. Builders will wait for a chest {TownWork.WorkDistance} blocks or less from here";
     }

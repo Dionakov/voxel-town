@@ -18,7 +18,7 @@ public class WaysHomeTest
     public void BeforeTest()
     {
         _town = new TestTown();
-        _ways = new WaysHome(_town.Towns);
+        _ways = new WaysHome(_town.Town);
     }
 
     [AfterTest]

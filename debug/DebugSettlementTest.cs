@@ -17,7 +17,7 @@ public class DebugSettlementTest
     public void BuildSettlement()
     {
         _town = new TestTown();
-        new DebugSettlement(_town.Blocks, _town.Towns, TestContent.Items, Center).Build();
+        new DebugSettlement(_town.Blocks, _town.Town, TestContent.Items, Center).Build();
     }
 
     [AfterTest]
@@ -47,6 +47,6 @@ public class DebugSettlementTest
         Vector3I millstone = _town.Town.Fixtures.Find("millstone").Single();
         Vector3I minecart = _town.Town.Fixtures.Find(Rails.MinecartKey).Single();
         AssertThat(_town.Town.Machines.GetSpeedRatio(millstone, "millstone")).IsGreater(1.0);
-        AssertThat(_town.Towns.Rails.FindRoute(minecart) != null).IsTrue();
+        AssertThat(_town.Town.Rails.FindRoute(minecart) != null).IsTrue();
     }
 }

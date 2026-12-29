@@ -5,17 +5,16 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One town: its villagers and everything they build and own.</summary>
+/// <summary>The town of the player: its villagers and everything they build and own.</summary>
 public class Town
 {
-    /// <summary>
-    /// The share of each stock goal that a town keeps for itself instead of selling it.
-    /// </summary>
+    /// <summary>The share of each stock goal that the town keeps for itself instead of selling it.</summary>
     private const double KeptShare = 0.5;
 
-    public string Name { get; }
     public Villagers Villagers { get; }
     public Fixtures Fixtures { get; }
+    public Rails Rails { get; }
+    public Purse Purse { get; } = new();
     public BuildingInspector Buildings { get; }
     public Machines Machines { get; }
     public ConstructionSites Sites { get; }
@@ -47,27 +46,36 @@ public class Town
     private readonly ItemCatalog _items;
     private readonly IBlockSpace _blocks;
 
-    public Town(Country country, Fixtures fixtures, Villagers villagers, string name)
+    /// <param name="edits">The player's changes to the world, which contain every fixture already built.</param>
+    /// <param name="isPlayerAt">Whether the player's body is in that cell.</param>
+    public Town(
+        WorldEdits edits,
+        IBlockSpace blocks,
+        WalkGrid grid,
+        Villagers villagers,
+        Func<Vector3I, bool> isPlayerAt,
+        ItemCatalog items,
+        Traits traits,
+        PeopleMaker peopleMaker)
     {
-        (IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Rails rails, Purse purse, ItemCatalog items, Traits traits, PeopleMaker peopleMaker) = country;
-        Name = name;
         Villagers = villagers;
         _items = items;
         _blocks = blocks;
-        Fixtures = fixtures;
+        Fixtures = new Fixtures(edits, blocks.GetBlock);
+        Rails = new Rails(Fixtures, position => Chests!.Find(position));
         Buildings = new BuildingInspector(BuildingInspector.LoadTypes(), Fixtures, blocks);
         Machines = new Machines(Machines.LoadTypes(), Fixtures, blocks);
         Sites = new ConstructionSites(blocks, items);
         Demolition = new Demolition(blocks, items);
         Chests = new Chests(Fixtures, items);
-        Minecarts = new Minecarts(Fixtures, rails, items);
+        Minecarts = new Minecarts(Fixtures, Rails, items);
         History = new TownHistory(() => villagers.Count, Production, TimeOfDay.DefaultDayLengthSeconds);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
-        Trade = new Trade(new PriceBook(), peopleMaker, purse);
+        Trade = new Trade(new PriceBook(), peopleMaker, Purse);
         Sales = new Sales(Trade, Chests, CountSpare, Production, items);
-        _distantWork = new DistantWork(Production, Chests, Goals, purse, items);
+        _distantWork = new DistantWork(Production, Chests, Goals, Purse, items);
         Workshops = new Workshops(Goals, villagers);
-        BuildWork building = new(Sites, Chests, blocks, grid, isOccupied, villagers, items);
+        BuildWork building = new(Sites, Chests, blocks, grid, cell => isPlayerAt(cell) || villagers.OverlapsBlock(cell), villagers, items);
         IReadOnlyList<CrewType> crews = Crews.LoadTypes();
         Priorities = new Priorities(Goals, Sites, building, crews, villagers);
         Crews = new Crews(crews, villagers, Priorities, job => job == Jobs.Builder ? Sites.All.Count : Goals.MeasureNeed(job, building.CountMissing()), new SeededRandom(GD.Randi()));
@@ -131,21 +139,18 @@ public class Town
         Trade.FillForHire(Villagers.All.Select(villager => villager.Person.Name));
     }
 
-    /// <summary>
-    /// Call it after Fixtures has been told about the change, because the buildings are checked against the fixtures.
-    /// </summary>
     public void OnBlockChanged(Vector3I position)
     {
+        // The buildings are checked against the fixtures, so the fixtures come first.
+        Fixtures.OnBlockChanged(position);
         Buildings.OnBlockChanged(position);
         Sites.OnBlockChanged(position);
     }
 
-    /// <summary>
-    /// How many of an item the town can spare without going below what it keeps for its goals.
-    /// </summary>
+    /// <summary>How many of an item the town can sell without going below what it keeps for its goals.</summary>
     private int CountSpare(ItemDefinition item) => Math.Max(Chests.CountOf(item) - (int)(Goals.GetGoal(item) * KeptShare), 0);
 
-    /// <summary>How much of the goal's target this town has now, to compare with what the goal asks for.</summary>
+    /// <summary>How much of the goal's target the town has now, to compare with what the goal asks for.</summary>
     public int CountFor(Goal goal) => goal.Kind switch
     {
         GoalKind.Fixture => Fixtures.Find(goal.Target).Count,
@@ -171,7 +176,7 @@ public class Town
             return "Empty the chest before you break it";
         if (Minecarts.Find(position) is { Load.IsEmpty: false })
             return "Wait until the minecart has unloaded";
-        return null;
+        return _blocks.GetBlock(position) == BlockRegistry.GetByKey(OldChests.BlockKey).Id ? "Open it instead: breaking it would ruin what's inside" : null;
     }
 
     public void Tick(double delta)

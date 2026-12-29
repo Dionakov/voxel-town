@@ -31,12 +31,12 @@ public class SavedGame
     public SavedGame(WorldSave save)
     {
         _growth = new Growth(_testTown.Blocks, _ => false, new SeededRandom(1));
-        _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _testTown.Towns.CountFor);
+        _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _testTown.Town.CountFor);
         _oldMap = new OldMap(_ => [], _testTown.Blocks);
         _foundNodes = new FoundNodes(_testTown.Blocks, () => _player.Position);
         _testTown.Blocks.Set(MinecartCell, Rails.MinecartKey);
         _world.Start(new TerrainGenerator(1, TestContent.World), WorldEdits.None, Vector3I.Zero, Vector3.Forward);
-        Saver = new GameSaver(save, _world, _player, _camera, _timeOfDay, _growth, _testTown.Towns, _progression, _designs, _oldMap, _foundNodes);
+        Saver = new GameSaver(save, _world, _player, _camera, _timeOfDay, _growth, _testTown.Town, _progression, _designs, _oldMap, _foundNodes);
     }
 
     /// <summary>Gives every part of the game something new to save.</summary>
@@ -60,7 +60,7 @@ public class SavedGame
 
     private void PlayTown(ItemDefinition bread, BuildingDesign design)
     {
-        _testTown.Towns.Purse.Earn(100);
+        _testTown.Town.Purse.Earn(100);
         _testTown.Give("bread", 5);
         Town.Minecarts.Find(MinecartCell)!.Load.Add(TestContent.Items.Get("coal"), 7);
         Town.Goals.SetGoal(Town.Goals.Tasks[0], 990);

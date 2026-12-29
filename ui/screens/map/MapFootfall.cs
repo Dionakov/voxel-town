@@ -6,9 +6,9 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Colors the ground of the map where villagers walk a lot. Red places are the best ones for a road.</summary>
-public partial class MapFootfall(Towns towns, Camera3D camera) : Control
+public partial class MapFootfall(Town town, Camera3D camera) : Control
 {
-    /// <summary>How many cells are colored in each town, at most.</summary>
+    /// <summary>How many cells are colored, at most.</summary>
     private const int MaxCells = 1500;
     private const double SecondsBetweenUpdates = 1.0;
     private static readonly Color Rare = new(1.0f, 0.9f, 0.2f, 0.25f);
@@ -33,7 +33,7 @@ public partial class MapFootfall(Towns towns, Camera3D camera) : Control
         {
             _secondsToUpdate = SecondsBetweenUpdates;
             _marks.Clear();
-            _marks.AddRange(towns.All.SelectMany(ListMarks));
+            _marks.AddRange(ListMarks());
         }
         QueueRedraw();
     }
@@ -47,7 +47,7 @@ public partial class MapFootfall(Towns towns, Camera3D camera) : Control
         }
     }
 
-    private static IEnumerable<(Vector3I, Color)> ListMarks(Town town)
+    private IEnumerable<(Vector3I, Color)> ListMarks()
     {
         IReadOnlyList<(Vector3I Cell, double Count)> busiest = town.Villagers.Footfall.ListBusiest(MaxCells);
         IReadOnlySet<Vector3I> paving = town.Fixtures.Find(RoadKind.Paved.BlockKey);

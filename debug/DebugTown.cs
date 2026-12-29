@@ -4,7 +4,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Testing keys to see the whole loop quickly, with Ctrl held: a kit of goods and money (G), everything to decorate with (L), the next stage (N), faster time (K), and a whole town at work (U).</summary>
-public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression progression, Player player, ItemCatalog items, Messages messages) : Node
+public partial class DebugTown(IBlockSpace blocks, Town town, Progression progression, Player player, ItemCatalog items, Messages messages) : Node
 {
     private const int KitToxels = 1000;
     /// <summary>How many stages are left to finish once the town is built, after the current one.</summary>
@@ -73,7 +73,7 @@ public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression prog
 
     private void GiveKit()
     {
-        towns.Purse.Earn(KitToxels);
+        town.Purse.Earn(KitToxels);
         foreach ((string itemId, int count) in Kit)
         {
             player.Inventory.Add(items.Get(itemId), count);
@@ -93,13 +93,13 @@ public partial class DebugTown(IBlockSpace blocks, Towns towns, Progression prog
     /// <summary>Builds the town around the player, and finishes the stages that lead to it.</summary>
     private void BuildTown()
     {
-        DebugSettlement settlement = new(blocks, towns, items, WorldCoords.WorldToBlock(player.Position));
+        DebugSettlement settlement = new(blocks, town, items, WorldCoords.WorldToBlock(player.Position));
         if (!settlement.IsLandLoaded)
         {
             messages.Say("Testing: the land around you is still loading, try again in a moment");
             return;
         }
-        towns.Purse.Earn(KitToxels);
+        town.Purse.Earn(KitToxels);
         while (progression.NextStages.Count > StagesLeftForTown)
         {
             progression.FinishStage();

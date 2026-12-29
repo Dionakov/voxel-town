@@ -57,8 +57,7 @@ public class SampleTown
     public BlockSketch Blocks { get; } = new();
     public Inventory Inventory { get; }
     public Villagers Villagers { get; }
-    public Towns Towns { get; }
-    public Town Town => Towns.First;
+    public Town Town { get; }
     public Progression Progression { get; }
 
     /// <param name="villagerCount">How many villagers live there. If there aren't enough beds, some of them have no home.</param>
@@ -72,11 +71,11 @@ public class SampleTown
         PeopleMaker peopleMaker = new(traits, skins, new SeededRandom(1));
         Villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
         Villagers.Setup(grid, _ => true, skins, traits, Items);
-        Towns = new Towns(WorldEdits.None, blocks, grid, () => Villagers, _ => false, Items, traits, peopleMaker);
-        blocks.BlockChanged += Towns.OnBlockChanged;
+        Town = new Town(WorldEdits.None, blocks, grid, Villagers, _ => false, Items, traits, peopleMaker);
+        blocks.BlockChanged += Town.OnBlockChanged;
         Town.Start(null);
-        Towns.Purse.Earn(2350);
-        Progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, Towns.CountFor);
+        Town.Purse.Earn(2350);
+        Progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, Town.CountFor);
         Inventory = new Inventory(Items);
 
         Build(blocks);

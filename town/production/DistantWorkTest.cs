@@ -18,7 +18,7 @@ public class DistantWorkTest
     public void BeforeTest()
     {
         _town = new TestTown();
-        _work = new DistantWork(_town.Town.Production, _town.Town.Chests, _town.Town.Goals, _town.Towns.Purse, TestContent.Items);
+        _work = new DistantWork(_town.Town.Production, _town.Town.Chests, _town.Town.Goals, _town.Town.Purse, TestContent.Items);
     }
 
     [AfterTest]
@@ -45,7 +45,7 @@ public class DistantWorkTest
     {
         _town.Town.Production.AddMade(Purse.CurrencyId, 240);
         _work.Tick(SecondsPerDay / 2.0 + 1.0);
-        AssertThat(_town.Towns.Purse.Toxels).IsEqual(120);
+        AssertThat(_town.Town.Purse.Toxels).IsEqual(120);
         AssertThat(_work.TakeChanges().Count).IsEqual(0);
     }
 

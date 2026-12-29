@@ -43,7 +43,7 @@ public partial class Main : Node3D
     private Vector3I _spawnPosition;
     private GameSaver _saver = null!;
     private Growth _growth = null!;
-    private Towns _towns = null!;
+    private Town _town = null!;
     private Progression _progression = null!;
     private OldMap _oldMap = null!;
     private FoundNodes _foundNodes = null!;
@@ -61,7 +61,7 @@ public partial class Main : Node3D
         _timeOfDay = GetNode<TimeOfDay>("TimeOfDay");
         _firstPersonCamera = GetNode<FirstPersonCamera>("FirstPersonCamera");
         ItemCatalog items = ItemCatalog.Load();
-        _growth = new Growth(World, cell => Player.OverlapsBlock(cell) || _towns.IsAnybodyAt(cell), new SeededRandom(GD.Randi()));
+        _growth = new Growth(World, cell => Player.OverlapsBlock(cell) || _town.Villagers.OverlapsBlock(cell), new SeededRandom(GD.Randi()));
         World.BlockChanged += _growth.OnBlockChanged;
         // Godot calls _Ready() on the children before their parent. All of them exist here, but the game hasn't started.
         WireTargetChanged();
@@ -153,7 +153,7 @@ public partial class Main : Node3D
         }
         WorldEdits edits = state?.Edits ?? WorldEdits.None;
         CreateRules(edits, items);
-        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _towns, _progression, _designs, _oldMap, _foundNodes) { IsEnabled = !hasSave || state != null };
+        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _town, _progression, _designs, _oldMap, _foundNodes) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
         _spawnPosition = generator.GetSpawnPosition(SpawnColumn);
@@ -172,7 +172,7 @@ public partial class Main : Node3D
         World.AreaReady += OnFirstAreaReady;
         // The camera only updates its transform in _Process(), so compute the direction from the angle.
         Vector3 lookDirection = GetLookDirection();
-        _towns.First.Start(state?.Town);
+        _town.Start(state?.Town);
         AddTownViews();
         Messages messages = AddPlayerActions(items);
         if (hasSave && state == null)
@@ -185,26 +185,26 @@ public partial class Main : Node3D
 
     private void CreateRules(WorldEdits edits, ItemCatalog items)
     {
-        _towns = CreateTowns(edits, items);
-        World.BlockChanged += _towns.OnBlockChanged;
-        _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _towns.CountFor);
-        _towns.ForEach(town => town.Goals.IsRecipeUnlocked = _progression.IsUnlocked);
+        _town = CreateTown(edits, items);
+        World.BlockChanged += _town.OnBlockChanged;
+        _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _town.CountFor);
+        _town.Goals.IsRecipeUnlocked = _progression.IsUnlocked;
         // World.Start() creates the terrain generator later, so it can only be read when the map asks for ruins.
         _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around), World);
         _foundNodes = new FoundNodes(World, () => Player.Position);
     }
 
     /// <summary>
-    /// Adds the nodes that draw the moving and shining things of the towns: doors, lamps,
+    /// Adds the nodes that draw the moving and shining things of the town: doors, lamps,
     /// water wheels, rails and minecarts.
     /// </summary>
     private void AddTownViews()
     {
-        GetNode<Doors>("Doors").Setup(_towns, World, Player);
-        AddChild(new Lamps(_towns.Fixtures));
-        AddChild(new WaterWheels(_towns.Fixtures, new Machines(Machines.LoadTypes(), _towns.Fixtures, World), World));
-        AddChild(new RailsView(_towns.Fixtures, _towns.Rails));
-        AddChild(new MinecartsView(_towns));
+        GetNode<Doors>("Doors").Setup(_town, World, Player);
+        AddChild(new Lamps(_town.Fixtures));
+        AddChild(new WaterWheels(_town.Fixtures, new Machines(Machines.LoadTypes(), _town.Fixtures, World), World));
+        AddChild(new RailsView(_town.Fixtures, _town.Rails));
+        AddChild(new MinecartsView(_town));
     }
 
     /// <summary>Connects what the player does with blocks and villagers to the screens that show it.</summary>
@@ -218,48 +218,43 @@ public partial class Main : Node3D
             chest => World.TerrainGenerator.FindLandmarkOrNull(chest.X, chest.Z)?.Landmark.Treasures ?? [],
             items,
             Player.Inventory,
-            _towns.Purse,
+            _town.Purse,
             _progression,
             _oldMap,
             new SeededRandom(GD.Randi()));
-        UseScreens screens = new(layer, _towns, oldChests, _oldMap, Player.Inventory, () => Player.Position, items, _progression);
+        UseScreens screens = new(layer, _town, oldChests, _oldMap, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
-        blockInteractor.Setup(items, _towns);
+        blockInteractor.Setup(items, _town);
         Messages messages = AddHud(blockInteractor);
-        AddChild(new DebugTown(World, _towns, _progression, Player, items, messages));
-        AddChild(new DebugVillagers(World, Player, _towns, messages));
-        AddChild(new DebugHome(World, Player, _towns, items, messages));
+        AddChild(new DebugTown(World, _town, _progression, Player, items, messages));
+        AddChild(new DebugVillagers(World, Player, _town, messages));
+        AddChild(new DebugHome(World, Player, _town, items, messages));
         AddChild(new DebugTeleports(World, Player, _firstPersonCamera, messages));
         AddChild(new DebugTime(_timeOfDay, messages));
         screens.Said += messages.Say;
         _foundNodes.Found += node => messages.Say($"Found: {node.Describe().ToLower()}");
-        new MiningNews(World, _towns).Said += messages.Say;
+        new MiningNews(World, _town).Said += messages.Say;
         blockInteractor.BlockUsed += screens.OnBlockUsed;
         blockInteractor.VillagerUsed += screens.OnVillagerUsed;
         blockInteractor.TreeFelled += () => _progression.Report(Progression.FellTree);
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
-        DesignPlacer placer = new(World, Aim.Of(Player), blockInteractor, _towns);
-        DesignScreens designScreens = new(layer, GetNode("HUD"), this, World, placer, new BuildingPicker(World, Aim.Of(Player), blockInteractor, items), _towns, _designs, Player, items, messages.Say);
+        DesignPlacer placer = new(World, Aim.Of(Player), blockInteractor, _town);
+        DesignScreens designScreens = new(layer, GetNode("HUD"), this, World, placer, new BuildingPicker(World, Aim.Of(Player), blockInteractor, items), _town, _designs, Player, items, messages.Say);
         screens.MoveAsked += designScreens.Move;
         screens.TakeDownAsked += designScreens.TakeDown;
-        layer.AddChild(new MapScreen(_towns, _designs, _foundNodes, placer, aim => new RoadPlacer(World, aim, _towns), () => Player.Position));
+        layer.AddChild(new MapScreen(_town, _designs, _foundNodes, placer, aim => new RoadPlacer(World, aim, _town), () => Player.Position));
         return messages;
     }
 
-    private Towns CreateTowns(WorldEdits edits, ItemCatalog items)
+    private Town CreateTown(WorldEdits edits, ItemCatalog items)
     {
         VillagerSkins skins = VillagerSkins.Load();
         Traits traits = Traits.Load();
         WalkGrid grid = WalkGrid.Over(World);
-        return new Towns(edits, World, grid, CreateVillagers, Player.OverlapsBlock, items, traits, new PeopleMaker(traits, skins, new SeededRandom(GD.Randi())));
-
-        Villagers CreateVillagers()
-        {
-            Villagers villagers = new() { VillagerScene = VillagerScene };
-            villagers.Setup(grid, World.IsLoaded, skins, traits, items);
-            AddChild(villagers);
-            return villagers;
-        }
+        Villagers villagers = new() { VillagerScene = VillagerScene };
+        villagers.Setup(grid, World.IsLoaded, skins, traits, items);
+        AddChild(villagers);
+        return new Town(edits, World, grid, villagers, Player.OverlapsBlock, items, traits, new PeopleMaker(traits, skins, new SeededRandom(GD.Randi())));
     }
 
     private Messages AddHud(BlockInteractor blockInteractor)
@@ -269,10 +264,10 @@ public partial class Main : Node3D
         Gains gains = new(Player.Inventory);
         hud.AddChild(messages);
         hud.AddChild(gains);
-        SiteAim siteAim = new(World, _towns);
+        SiteAim siteAim = new(World, _town);
         hud.AddChild(new AimHintPanel(() => blockInteractor.GetAimHint() ?? (blockInteractor.IsPaused ? null : siteAim.Describe(Player.Camera.GlobalPosition, -Player.Camera.GlobalBasis.Z))));
-        hud.AddChild(new GoalsPanel(_progression, () => _towns.FindAt(WorldCoords.WorldToBlock(Player.Position)), _timeOfDay));
-        WaysPanel ways = new(_oldMap, new WaysHome(_towns), () => Player.Position, GetLookDirection);
+        hud.AddChild(new GoalsPanel(_progression, _town, _timeOfDay));
+        WaysPanel ways = new(_oldMap, new WaysHome(_town), () => Player.Position, GetLookDirection);
         hud.AddChild(ways);
         GetNode<DebugUi>("DebugUi").PanelAbove = ways;
         blockInteractor.Said += messages.Say;
@@ -324,7 +319,7 @@ public partial class Main : Node3D
         if (!World.IsLoading)
         {
             _growth.Tick(delta);
-            _towns.Tick(delta);
+            _town.Tick(delta);
             _foundNodes.Tick(delta);
             _progression.Tick(delta);
         }

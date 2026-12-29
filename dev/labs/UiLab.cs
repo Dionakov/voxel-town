@@ -39,12 +39,12 @@ public partial class UiLab : Node
         GetNode("HUD").AddChild(messages);
         GetNode("HUD").AddChild(gains);
         GetNode("HUD").AddChild(new AimHintPanel(() => AimHint.Describe(BlockRegistry.GetByKey("chest"), BlockInteractor.ToolHand)));
-        GetNode("HUD").AddChild(new GoalsPanel(sample.Progression, () => sample.Town, timeOfDay));
+        GetNode("HUD").AddChild(new GoalsPanel(sample.Progression, sample.Town, timeOfDay));
         OldMap oldMap = new(_ => [], sample.Blocks);
-        OldChests oldChests = new(sample.Blocks, OldChests.LoadLoot(), _ => [], sample.Items, sample.Inventory, sample.Towns.Purse, sample.Progression, oldMap, new SeededRandom(1));
+        OldChests oldChests = new(sample.Blocks, OldChests.LoadLoot(), _ => [], sample.Items, sample.Inventory, sample.Town.Purse, sample.Progression, oldMap, new SeededRandom(1));
         UseScreens useScreens = new(
             screens,
-            sample.Towns,
+            sample.Town,
             oldChests,
             oldMap,
             sample.Inventory,
@@ -59,7 +59,7 @@ public partial class UiLab : Node
         screens.AddChild(keysScreen);
         screens.AddChild(new PauseScreen(settingsScreen, keysScreen, () => true, () => GetTree().Quit()));
         Building? mill = sample.Town.Buildings.FindAround(SampleTown.Millstone);
-        screens.AddChild(new DesignsScreen(MakeDesigns(sample, mill), () => sample.Town, sample.Inventory, sample.Items, () => mill, () => true));
+        screens.AddChild(new DesignsScreen(MakeDesigns(sample, mill), sample.Town, sample.Inventory, sample.Items, () => mill, () => true));
         AddBlock("hotbar_1", SampleTown.Chest, Chests.BlockKey);
         AddBlock("hotbar_2", SampleTown.TradeCounter, "trade_counter");
         AddBlock("hotbar_3", SampleTown.Millstone, "millstone");

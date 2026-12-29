@@ -48,7 +48,7 @@ public class MiningReachTest
     public void TheGameSaysWhatAChestMakesPossibleButNotTwice()
     {
         List<string> said = [];
-        new MiningNews(_town.Blocks, _town.Towns).Said += said.Add;
+        new MiningNews(_town.Blocks, _town.Town).Said += said.Add;
         _town.Blocks.Set(new Vector3I(5, 1, 5), Chests.BlockKey);
         AssertThat(said).IsEmpty();
         _town.Blocks.Set(Iron + new Vector3I(3, 0, 0), Chests.BlockKey);
@@ -61,7 +61,7 @@ public class MiningReachTest
     public void NothingIsSaidAboutCopperWhichMinersDoNotLookFor()
     {
         List<string> said = [];
-        new MiningNews(_town.Blocks, _town.Towns).Said += said.Add;
+        new MiningNews(_town.Blocks, _town.Town).Said += said.Add;
         _town.Blocks.Set(new Vector3I(0, 1, -100), "node_copper_normal");
         _town.Blocks.Set(new Vector3I(3, 1, -100), Chests.BlockKey);
         AssertThat(said).IsEmpty();

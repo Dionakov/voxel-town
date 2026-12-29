@@ -11,7 +11,7 @@ namespace VoxelTown;
 /// </summary>
 public partial class WaysPanel : PanelContainer
 {
-    /// <summary>How often the list of places is updated. Towns and chests rarely change, so once per second is enough.</summary>
+    /// <summary>How often the list of places is updated. The town and the chests rarely change, so once per second is enough.</summary>
     private const double SecondsBetweenSearches = 1.0;
 
     private readonly OldMap _map;
