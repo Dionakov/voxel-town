@@ -314,6 +314,7 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 |---|---|---|
 | Trees grow in | 15 minutes | `GrowSeconds` in `blocks/data/oak_seedling.tres` and `apple_seedling.tres` |
 | Apples from a shaken tree | 4 to 7 | `ShakeDrops` in `blocks/trees/data/apple_tree.tres` |
+| Leaves of an apple tree that give an apple | 1 in 4 to villagers, 1 in 10 when broken | `Chance` in `blocks/data/apple_leaves.tres` |
 | Apples grow back in | 10 minutes | `GrowSeconds` in `blocks/data/picked_apple_leaves.tres` |
 | Wheat ripens in | 5 minutes | `GrowSeconds` in the three `*wheat.tres` stages |
 | Player hunger, full to empty | 25 minutes | `player/Hunger.cs` |
