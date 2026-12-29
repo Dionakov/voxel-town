@@ -13,6 +13,8 @@ public class TownScreens
     public event Action<Building>? MoveAsked;
     public event Action<Building>? TakeDownAsked;
 
+    private const int FaceSize = 40;
+
     private readonly Town _town;
     private readonly BuildingScreen _buildingScreen;
     private readonly TradeScreen _tradeScreen;
@@ -104,13 +106,18 @@ public class TownScreens
 
     private void AskAboutGroup(IReadOnlyList<Person> group, Vector3I tradeCounter)
     {
-        string people = string.Join("\n", group.Select(person => $"{person.Name}: {_town.Recruiter.GetTrait(person).Name}"));
         _askScreen.Ask(
             $"{group.Count} people want to live here",
-            $"They come for free. Each needs a free bed, food and a job.\n\n{people}",
+            "They come for free. Each needs a free bed, food and a job.",
             "Welcome them",
             () => Said?.Invoke(_town.Arrivals.Welcome(tradeCounter) ? "They moved in. Give them a job in the town screen." : $"They need {group.Count} free beds in homes. They keep waiting."),
             "Send them away",
-            _town.Arrivals.SendAway);
+            _town.Arrivals.SendAway,
+            new VBoxContainer().Row([.. group.Select(CreatePersonRow)]));
+
+        HBoxContainer CreatePersonRow(Person person) => new HBoxContainer().Row(
+            Widgets.Icon(VillagerSkins.LoadFace(person), FaceSize),
+            Widgets.Text(person.Name).Expand(),
+            Widgets.Text(_town.Recruiter.GetTrait(person).Name, Widgets.SmallFontSize, Widgets.Muted));
     }
 }
