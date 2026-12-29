@@ -16,6 +16,7 @@
 #   inputs       {"at_ms", "hold_ms", "action": "move_forward"}, any action of the Input Map
 #                {"at_ms", "look": [x, y]}, mouse motion in pixels
 #                {"at_ms", "hold_ms", "click": [x, y]}; the player needs one first, to capture the mouse
+#                Add "drag_to": [x, y] to a click to move the mouse there before letting go.
 #   screenshots  {"at_ms", "name"}, saved as <output folder>/<name>.png
 
 set -u

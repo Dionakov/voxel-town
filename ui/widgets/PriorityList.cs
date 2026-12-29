@@ -7,7 +7,7 @@ namespace VoxelTown;
 
 /// <summary>
 /// Shows the duties of a group or a villager in the order they do them, with who works on each, the problems,
-/// and buttons to change the order.
+/// and lets the player drag them into another order.
 /// </summary>
 public partial class PriorityList : VBoxContainer
 {
@@ -49,7 +49,7 @@ public partial class PriorityList : VBoxContainer
             order => _priorities.SetOrder(group, order),
             () => _priorities.ListMembers(group),
             "Your order: they do the first one that is possible.",
-            "Automatic: what the town lacks most comes first.");
+            "Automatic: what the town lacks most comes first. Drag a line to change the order.");
         _forget.TooltipText = "What the town lacks most comes first again";
     }
 
@@ -62,7 +62,7 @@ public partial class PriorityList : VBoxContainer
             order => _priorities.SetOrder(worker, order),
             () => [villager],
             $"An order for {villager.Person.Name} alone.",
-            worker.CrewId == null ? "The same as others with this job. Move something to make an exception." : "The same as the crew. Move something to make an exception.");
+            worker.CrewId == null ? "The same as others with this job. Drag a line to make an exception." : "The same as the crew. Drag a line to make an exception.");
         _forget.TooltipText = "Do the same as the others again";
     }
 
@@ -81,7 +81,7 @@ public partial class PriorityList : VBoxContainer
         IReadOnlyList<Villager> workers = _subject.ListWorkers();
         foreach ((int index, Duty duty) in _shown.Index())
         {
-            ((PriorityRow)_box.GetChild(index)).Update(duty, index, _shown.Count, workers, FindIcon(duty));
+            ((PriorityRow)_box.GetChild(index)).Update(duty, index, workers, FindIcon(duty));
         }
         string notAsked = string.Join(", ", byGoal[false].Where(duty => duty.Task is { IsOnlyForSites: false }).Select(duty => duty.Name.ToLower()));
         _notAsked.Text = $"No stock goal: {notAsked}";
@@ -90,7 +90,7 @@ public partial class PriorityList : VBoxContainer
 
     /// <summary>
     /// Without an order from the player, the rows move when the stock changes. This keeps them in place while the
-    /// mouse is over the list, so that the player doesn't press the wrong button.
+    /// mouse is over the list, so that the player doesn't grab the wrong one.
     /// </summary>
     private IReadOnlyList<Duty> KeepUnderMouse(IEnumerable<Duty> duties)
     {

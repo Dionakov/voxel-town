@@ -214,7 +214,7 @@ the first in town to reach 100 of a good.
 
 Without an order from you, people do what the town lacks most, compared with its stock goals. To change that:
 
-- **A crew:** press T, open the Crews tab, and use First, Up and Down on its list. With a foreman, everybody in the crew
+- **A crew:** press T, open the Crews tab, and drag the lines of its list. With a foreman, everybody in the crew
   does the first thing on the list that is possible, and changes job for it. Without one, they keep to what is for their job.
 - **The people who have a single job and no crew:** press Priorities on the job in the Work tab.
 - **One villager:** right click on them, or press Details in the Villagers tab. Their own order comes before that of the crew
