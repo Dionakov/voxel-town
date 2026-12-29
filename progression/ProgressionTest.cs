@@ -103,6 +103,31 @@ public class ProgressionTest
         }
     }
 
+    [TestCase]
+    public void ANewPlayerOnlyKnowsWhatTheFirstHomeNeeds()
+    {
+        Progression progression = new(Progression.LoadStages(), [], _ => 0);
+        IEnumerable<string> known = RecipeCatalog.Load().All.Where(progression.IsUnlocked).Select(recipe => recipe.OutputItemId.ToString());
+        AssertThat(known).ContainsExactlyInAnyOrder("planks", "planks", "carpentry_bench", "bed", "table", "chair", "door");
+    }
+
+    [TestCase]
+    public void AKnownRecipeNeverNeedsALockedOne()
+    {
+        Progression progression = new(Progression.LoadStages(), [], _ => 0);
+        ILookup<string, Recipe> makers = RecipeCatalog.Load().All.ToLookup(recipe => recipe.OutputItemId.ToString());
+        while (progression.CurrentStage != null)
+        {
+            foreach (Recipe recipe in makers.SelectMany(group => group).Where(progression.IsUnlocked))
+            {
+                IEnumerable<string> locked = recipe.Ingredients.Select(ingredient => ingredient.ItemId.ToString())
+                    .Where(item => makers.Contains(item) && !makers[item].Any(progression.IsUnlocked));
+                AssertThat(locked).AppendFailureMessage(recipe.Id).IsEmpty();
+            }
+            progression.FinishStage();
+        }
+    }
+
     private Progression CreateProgression() => new(
         [
             TestContent.Keep(new Stage { Name = "First", Goals = [new Goal { Target = Progression.Eat }, new Goal { Kind = GoalKind.Villagers, Count = 2 }], UnlockedRecipes = [Planks] }),

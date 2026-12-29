@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://progression/Stage.cs" id="2_stage"]
 [ext_resource type="Script" path="res://crafting/Recipe.cs" id="3_recipe"]
 [ext_resource type="Resource" path="res://crafting/data/stone_bricks.tres" id="r_stone_bricks"]
+[ext_resource type="Resource" path="res://crafting/data/low_wall.tres" id="r_low_wall"]
+[ext_resource type="Resource" path="res://crafting/data/stone_steps.tres" id="r_stone_steps"]
+[ext_resource type="Resource" path="res://crafting/data/fireplace.tres" id="r_fireplace"]
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
@@ -37,5 +40,5 @@ script = ExtResource("2_stage")
 Name = "Open for trade"
 Order = 2
 Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3"), SubResource("Resource_goal4")])
-UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_stone_bricks")])
-Reward = "You can now cut stone at a bench."
+UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_stone_bricks"), ExtResource("r_low_wall"), ExtResource("r_stone_steps"), ExtResource("r_fireplace")])
+Reward = "You can now cut stone at a bench, and make low walls, stone steps and a fireplace of it."
