@@ -46,7 +46,7 @@ The town leads, and exploration and machines serve it. The design, with its pill
 
 1. Install [Godot 4.8, **.NET edition**](https://godotengine.org/download) and the [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 2. Clone the repo and open `project.godot`.
-3. Press **F5**. Godot builds the C# code first.
+3. Press **F5**. Godot builds the C# code first. The title screen lists your worlds and creates new ones.
 
 ### Controls
 
