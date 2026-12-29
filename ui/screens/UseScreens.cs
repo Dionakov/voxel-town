@@ -13,9 +13,9 @@ public class UseScreens
 
     private readonly TownScreens _townScreens;
     private readonly BagScreen _bagScreen;
+    private readonly OldChestScreen _oldChestScreen;
     private readonly OldChests _oldChests;
     private readonly OldMap _oldMap;
-    private readonly ItemCatalog _items;
 
     public UseScreens(
         Screens screens,
@@ -30,7 +30,8 @@ public class UseScreens
     {
         _oldChests = oldChests;
         _oldMap = oldMap;
-        _items = items;
+        _oldChestScreen = new OldChestScreen(items);
+        screens.AddChild(_oldChestScreen);
         _townScreens = new TownScreens(screens, town, inventory, getPlayerPosition, items);
         _townScreens.Said += text => Said?.Invoke(text);
         _townScreens.MoveAsked += building => MoveAsked?.Invoke(building);
@@ -62,14 +63,9 @@ public class UseScreens
     private void OpenOldChest(Vector3I position)
     {
         OldChestFind find = _oldChests.Open(position);
-        Said?.Invoke(find.DescribeGoods());
-        if (find.Plans != null)
-        {
-            Said?.Invoke(find.DescribePlans(_items));
-        }
-        if (_oldMap.Mark is MapMark mark)
-        {
-            Said?.Invoke($"There is an old map too! It leads to another place: {mark.Name.ToLower()}, {Widgets.FormatDistance(position.DistanceTo(mark.Chest))} away. Follow the arrow");
-        }
+        string? nextPlace = _oldMap.Mark is MapMark mark
+            ? $"There is an old map too! It leads to another place: {mark.Name.ToLower()}, {Widgets.FormatDistance(position.DistanceTo(mark.Chest))} away. Follow the arrow"
+            : null;
+        _oldChestScreen.Show(find, nextPlace);
     }
 }
