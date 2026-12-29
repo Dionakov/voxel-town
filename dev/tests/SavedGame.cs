@@ -69,7 +69,7 @@ public class SavedGame
         Town.Sites.Add(new ConstructionSite(new Vector3I(-10, 1, -10), design));
         Town.Production.AddMade(bread.Id, 8);
         Town.History.Tick(TimeOfDay.DefaultDayLengthSeconds);
-        Town.Arrivals.Tick(1.0);
+        Town.Arrivals.SendAway();
         Town.Recruiter.PlayerBed = new Vector3I(1, 1, 1);
     }
 

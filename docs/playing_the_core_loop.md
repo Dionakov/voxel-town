@@ -263,11 +263,13 @@ When you are so far that the world around your people isn't loaded (about 500 bl
 change instead as in the last day that they worked: up to each stock goal, and never below zero. On your way back, a
 message says what changed.
 
-## Groups who want to live here
+## People who want to live here
 
-1. Have 8 villagers (V adds one), a Trade Spot, at least 2 free beds in homes, and 3 meals in the chests for each person.
-2. Within 10 minutes, a message says that a group wants to live here. The corner of the screen keeps saying so.
-3. Right click on the trade counter to welcome them or send them away. They come for free, but you don't choose who.
+1. Build a Trade Spot and a home with a free bed, and put 3 meals in a chest for each villager and for the newcomer.
+2. A minute later, a message says who wants to live here. The corner of the screen keeps saying so.
+3. Right click on the trade counter to answer. "Not now" lets them wait.
+4. The next person comes 5 minutes after your answer. From 8 villagers on, groups come every 10 minutes. The trade counter
+   and the Villagers tab say when, or what the town is missing.
 
 A group has up to 4 people in a small town. A town of 60 or more can get 12 at once, if it has the beds and the food.
 
@@ -307,7 +309,7 @@ keys: three games without merchants, and two with one merchant from 6 villagers 
 | Stage | Minutes | What takes the time |
 |---|---|---|
 | Settle in | 3 | |
-| Open for trade | 12 or 13 | Wood and stone for the Trade Spot |
+| Open the gates (then "Open for trade") | 12 or 13 | Wood and stone for the Trade Spot |
 | Camp | 27 to 29 | Making goods to sell for the first three villagers |
 | Daily bread | about 41 to 59 | Homes, and 1,000 Toxels per villager. It was still two stages, "Village" and "Daily bread" |
 | Smithy | 14 to 32 | The first iron, then a smith |
@@ -358,7 +360,7 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 | Rest after a night in a comfortable home | 150 instead of 100 | `villagers/work/Needs.cs` |
 | Height that the player walks up without a jump | 0.3 blocks | `StepHeight` in `player/Player.cs` |
 | Light of a lamp | 7 blocks around | `blocks/fixtures/Lamps.cs` |
-| Groups | Every 10 minutes, 2 to 4 people, or up to a fifth of the town and 12 at most, from 8 villagers, with 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
+| Newcomers | One a minute after the town is ready, then one every 5 minutes. From 8 villagers, every 10 minutes, up to 4 people or a fifth of the town, and 12 at most. 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
 | Goods for one iron | 2 iron ore, 1 coal | `crafting/data/iron.tres` |
 | Crews | From 8 villagers | `VillagersNeeded` in `town/crews/Crews.cs` |
 | Jobs of each crew | Food; wood and building; mining and metal | `town/crews/data/` |

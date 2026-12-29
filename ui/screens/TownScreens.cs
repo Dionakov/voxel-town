@@ -44,7 +44,7 @@ public class TownScreens
         screens.AddChild(_askScreen);
         town.PlayerCameBack += changes => Said?.Invoke($"While you were away: {AwayReport.Describe(changes)}");
         town.Records.Broken += (person, item) => Said?.Invoke($"{person.Name} is the first in the town with {Records.Threshold} {item.DisplayName.ToLower()} to their name!");
-        town.Arrivals.GroupCame += () => Said?.Invoke($"{town.Arrivals.Group.Count} people want to live in the town. Answer them at the trade counter.");
+        town.Arrivals.GroupCame += () => Said?.Invoke(town.Arrivals.Describe());
         screens.AddChild(new TownScreen(town, items, getPlayerPosition, _villagerScreen, _buildingScreen, prioritiesScreen));
     }
 
@@ -107,11 +107,11 @@ public class TownScreens
     private void AskAboutGroup(IReadOnlyList<Person> group, Vector3I tradeCounter)
     {
         _askScreen.Ask(
-            $"{group.Count} people want to live here",
-            "They come for free. Each needs a free bed, food and a job.",
-            "Welcome them",
-            () => Said?.Invoke(_town.Arrivals.Welcome(tradeCounter) ? "They moved in. Give them a job in the town screen." : $"They need {group.Count} free beds in homes. They keep waiting."),
-            "Send them away",
+            group.Count == 1 ? $"{group[0].Name} wants to live here" : $"{group.Count} people want to live here",
+            "Everybody needs a free bed, food and a job.",
+            group.Count == 1 ? "Welcome" : "Welcome them",
+            () => Said?.Invoke(_town.Arrivals.Welcome(tradeCounter) ? "Welcome! Give them a job in the town screen." : $"They need {Widgets.Count(group.Count, "free bed")}. They keep waiting."),
+            group.Count == 1 ? "Send away" : "Send them away",
             _town.Arrivals.SendAway,
             new VBoxContainer().Row([.. group.Select(CreatePersonRow)]));
 

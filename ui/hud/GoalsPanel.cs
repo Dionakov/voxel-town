@@ -75,7 +75,7 @@ public partial class GoalsPanel : PanelContainer
         }
         if (_town.Arrivals.Group.Count > 0)
         {
-            _lines.AddChild(Widgets.Text($"{_town.Arrivals.Group.Count} people ask to join, at the trade counter", Widgets.SmallFontSize, Widgets.Good));
+            _lines.AddChild(Widgets.Text($"{Widgets.Count(_town.Arrivals.Group.Count, "newcomer")} waiting at the trade counter", Widgets.SmallFontSize, Widgets.Good));
         }
         _lines.AddChild(new HSeparator());
         if (_progression.CurrentStage is not Stage stage)

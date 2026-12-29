@@ -101,7 +101,7 @@ public class Town
                 Recruiter.Rehouse(site.TakesDown);
             }
         };
-        Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker);
+        Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker, new SeededRandom(GD.Randi()));
     }
 
     public TownState GetState() => new(

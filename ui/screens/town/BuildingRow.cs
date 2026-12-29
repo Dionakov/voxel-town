@@ -58,6 +58,6 @@ public partial class BuildingRow : HBoxContainer
             return ("Your own bed", Widgets.Muted);
         return _recruiter.FindOwner(_position) is Villager owner
             ? ($"{owner.Person.Name} lives here", Widgets.Muted)
-            : ("Free: you can hire somebody", Widgets.Good);
+            : ("Free: somebody can move in", Widgets.Good);
     }
 }
