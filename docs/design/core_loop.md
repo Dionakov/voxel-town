@@ -68,6 +68,8 @@ a design is the exact blocks of the building, whatever its shape, and the player
 - **Guess:** changing materials is for one copy. The saved design keeps its own.
 - **Guess:** a new design goes into the category of its building type, such as "Home". The player can type another
   category, which exists as long as a design is in it.
+- A design can be copied as text and pasted by another player, with the materials that the screen shows. The game
+  refuses a text with blocks that nobody can place.
 
 ## Trading and recruiting
 

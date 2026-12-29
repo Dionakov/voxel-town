@@ -86,6 +86,7 @@ go around an L-shaped house. Steps do the same.
    Right click saves.
 2. Press P, choose "Home 1", change the planks into stone bricks if you like, and "Place it".
    Type another name or category at the top right. The designs are grouped by category here and on the map.
+   "Copy as text to share it" puts the design in the clipboard, and "Paste" reads one that another player shared.
 3. Aim at the ground nearby and right click.
 4. Press Ctrl + V a few times, then T, and give those people the job of builder. Press Ctrl + K to go faster.
 5. Then try a stranger shape: give the home a second room, a roof, a porch or a tower, and save it again.
