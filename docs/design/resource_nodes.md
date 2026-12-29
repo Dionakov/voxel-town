@@ -83,9 +83,8 @@ sparse/dense tile variants (purity shows through crystal count, see 7).
 **Your call:** 
 
 ### 6. Items and icons
-**Proposal:** items `iron_ore`, `copper_ore`, `coal` (and `limestone`), stack 100,
-not placeable. Icons come from Kenney's Voxel Pack, like the blocks and tools. Limestone is
-the pack's coal lump, mirrored and recolored with the pack's sand colors.
+**Proposal:** items `iron_ore`, `copper_ore`, `coal`, stack 100,
+not placeable. Icons come from Kenney's Voxel Pack, like the blocks and tools.
 **Alternatives:** you draw them.
 **Your call:**
 
