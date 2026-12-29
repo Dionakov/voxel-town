@@ -12,6 +12,11 @@
 [ext_resource type="Resource" path="res://crafting/data/iron_hammer.tres" id="r_iron_hammer"]
 [ext_resource type="Resource" path="res://crafting/data/iron_hoe.tres" id="r_iron_hoe"]
 
+[sub_resource type="Resource" id="Resource_field"]
+script = ExtResource("1_goal")
+Text = "Start a field: find seeds in wild wheat, and plant them on grass"
+Target = &"sown_wheat"
+
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
 Text = "Build a mill: a closed room with a millstone and a door"
@@ -48,6 +53,6 @@ Count = 30
 script = ExtResource("2_stage")
 Name = "Daily bread"
 Order = 5
-Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3"), SubResource("Resource_goal4")])
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_field"), SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3"), SubResource("Resource_goal4")])
 UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_furnace"), ExtResource("r_anvil"), ExtResource("r_iron"), ExtResource("r_nails"), ExtResource("r_steel_pickaxe"), ExtResource("r_iron_axe"), ExtResource("r_iron_hammer"), ExtResource("r_iron_hoe")])
 Reward = "You can now make a furnace, and iron from ore and coal."

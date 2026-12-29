@@ -16,6 +16,7 @@ public partial class BlockInteractor : Node
     public event Action<Villager>? VillagerUsed;
     public event Action? TreeFelled;
     public event Action? Ate;
+    public event Action<BlockType>? Placed;
     /// <summary>Raised with a message for the player.</summary>
     public event Action<string>? Said;
     /// <summary>Raised when items go into the bag, from a block that the player broke or picked.</summary>
@@ -283,6 +284,7 @@ public partial class BlockInteractor : Node
                 World.SetBlock(otherHalf, BlockRegistry.GetByKey(item.Block.OtherHalf).Id);
             }
             Player.Inventory.RemoveFromSlot(Player.Inventory.SelectedSlot, 1);
+            Placed?.Invoke(item.Block);
         }
     }
 }

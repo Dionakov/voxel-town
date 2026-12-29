@@ -23,7 +23,10 @@ public partial class Goal : Resource
 
 public enum GoalKind
 {
-    /// <summary>An action of the player, reported with Progression.Report().</summary>
+    /// <summary>
+    /// An action of the player, reported with Progression.Report(). Placing a block is reported with the key of the
+    /// block.
+    /// </summary>
     Deed,
     /// <summary>A placed block, such as furniture, a station or a chest.</summary>
     Fixture,
