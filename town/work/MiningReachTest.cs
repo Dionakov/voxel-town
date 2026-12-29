@@ -56,4 +56,14 @@ public class MiningReachTest
         _town.Blocks.Set(Iron + new Vector3I(5, 0, 0), Chests.BlockKey);
         AssertThat(said.Count).IsEqual(1);
     }
+
+    [TestCase]
+    public void NothingIsSaidAboutCopperWhichMinersDoNotLookFor()
+    {
+        List<string> said = [];
+        new MiningNews(_town.Blocks, _town.Towns).Said += said.Add;
+        _town.Blocks.Set(new Vector3I(0, 1, -100), "node_copper_normal");
+        _town.Blocks.Set(new Vector3I(3, 1, -100), Chests.BlockKey);
+        AssertThat(said).IsEmpty();
+    }
 }
