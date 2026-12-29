@@ -37,6 +37,22 @@ public class TreeTest
     }
 
     [TestCase]
+    public void AnyLeafFindsItsTree()
+    {
+        Plant("oak");
+        Tree expected = Find(Base)!;
+        foreach (Vector3I leaf in expected.Leaves)
+        {
+            AssertThat(Tree.FindAround(leaf, GetBlock)!.Base).IsEqual(Base);
+        }
+        foreach (Vector3I log in expected.Logs)
+        {
+            _blocks.Remove(log);
+        }
+        AssertThat(Tree.FindAround(expected.Leaves[0], GetBlock)).IsNull();
+    }
+
+    [TestCase]
     public void LogsWithoutLeavesAreNotATree()
     {
         _blocks[Base] = BlockId.Log;
