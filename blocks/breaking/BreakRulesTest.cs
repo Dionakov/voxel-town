@@ -77,6 +77,17 @@ public class BreakRulesTest
     }
 
     [TestCase]
+    public void AShovelDigsEveryKindOfEarthFaster()
+    {
+        ToolStats shovel = TestContent.Items.Get("stone_shovel").Tool!;
+        foreach (string key in new[] { "grass", "dirt", "sand", "clay", "gravel", "snow", "mud", "farmland" })
+        {
+            BlockType earth = BlockRegistry.GetByKey(key);
+            AssertThat(BreakRules.BreakSeconds(earth, shovel)).AppendFailureMessage(key).IsLess(BreakRules.BreakSeconds(earth, Tool(None, 1.0)));
+        }
+    }
+
+    [TestCase]
     public void LeavesDropApplesAboutOneInFive()
     {
         BlockType leaves = Block(0.2, None, false, [Drop("apple", 1, 1, 0.2)]);

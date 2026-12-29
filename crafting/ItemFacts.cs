@@ -14,6 +14,8 @@ public class ItemFacts(IReadOnlyList<Recipe> recipes, ItemCatalog items, Progres
             yield return $"Breaks wood {axe.Speed:0.#} times as fast.";
         if (item.Tool is ToolStats { Kind: ToolKind.Pickaxe } pickaxe)
             yield return $"Breaks stone {pickaxe.Speed:0.#} times as fast, and mines ore.";
+        if (item.Tool is ToolStats { Kind: ToolKind.Shovel } shovel)
+            yield return $"Digs earth, sand and snow {shovel.Speed:0.#} times as fast.";
         if (item.Tool is { Kind: ToolKind.Hoe })
             yield return "Use it on grass or dirt to make a field.";
         if (item.Block is { NeedsFarmland: true })

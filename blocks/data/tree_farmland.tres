@@ -22,6 +22,7 @@ FaceTextureLayers = Dictionary[int, int]({
 5: 52
 })
 Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+ToolKind = 5
 Ground = 2
 IsFarmland = true
 Crop = &"tree_seeds"

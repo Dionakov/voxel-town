@@ -30,6 +30,7 @@ public partial class DebugTown(IBlockSpace blocks, Town town, Progression progre
         ["stone_axe"] = 1,
         ["stone_pickaxe"] = 1,
         ["stone_hoe"] = 1,
+        ["stone_shovel"] = 1,
     };
 
     private const int DecorationCount = 40;
