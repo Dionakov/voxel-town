@@ -44,7 +44,9 @@ public class DesignCopier(IBlockSpace blocks, ItemCatalog items)
     }
 
     /// <summary>Whether an item exists that places this block. Without one, nobody could build it again.</summary>
-    public bool CanCopy(Vector3I cell) => GetType(cell) is var type && (type.IsUpperHalf || items.FindFor(type) != null);
+    public static bool CanCopy(BlockType type, ItemCatalog items) => type.IsUpperHalf || items.FindFor(type) != null;
+
+    public bool CanCopy(Vector3I cell) => CanCopy(GetType(cell), items);
 
     private bool IsHalfMissing(Vector3I cell, IReadOnlySet<Vector3I> cells) =>
         PairedBlocks.FindOtherHalf(cell, GetType(cell)) is Vector3I otherHalf && !cells.Contains(otherHalf);

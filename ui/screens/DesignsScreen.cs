@@ -9,7 +9,6 @@ namespace VoxelTown;
 public partial class DesignsScreen : PanelScreen
 {
     private const int IconSize = 32;
-    private const int MaxNameLength = 30;
 
     private readonly DesignBook _designs;
     private readonly Town _town;
@@ -22,7 +21,10 @@ public partial class DesignsScreen : PanelScreen
     private readonly LineEdit _name;
     private readonly LineEdit _category;
     private readonly VBoxContainer _names = new() { Visible = false };
+    private readonly IReadOnlyList<BuildingType> _buildingTypes = BuildingInspector.LoadTypes();
     private MaterialChoice? _chosen;
+    private bool _isCopied;
+    private bool _isPasteRefused;
 
     public event Action<Building>? CopyAsked;
     public event Action<BuildingDesign>? PlaceAsked;
@@ -42,8 +44,8 @@ public partial class DesignsScreen : PanelScreen
         _canOpen = canOpen;
         Title = "Designs";
         HBoxContainer columns = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
-        _name = Widgets.Field(MaxNameLength, text => Change(design => design with { Name = OrDefault(text, "No name") }));
-        _category = Widgets.Field(MaxNameLength, text => Change(design => design with { Category = OrDefault(text, "Other") }));
+        _name = Widgets.Field(BuildingDesign.MaxNameLength, text => Change(design => design with { Name = OrDefault(text, "No name") }));
+        _category = Widgets.Field(BuildingDesign.MaxNameLength, text => Change(design => design with { Category = OrDefault(text, "Other") }));
         // The rest of the details is created again at each refresh, which would interrupt the typing.
         _names.Row(
             new HBoxContainer().Row(Widgets.Text("Name"), _name),
@@ -54,10 +56,17 @@ public partial class DesignsScreen : PanelScreen
         Content.AddChild(columns);
     }
 
+    protected override void OnOpened()
+    {
+        base.OnOpened();
+        _isCopied = false;
+        _isPasteRefused = false;
+    }
+
     protected override void Refresh()
     {
         _list.Clear();
-        _list.Row([CreateCopyRow(), new HSeparator(), .. ListDesigns(), new HSeparator(), .. ListSites()]);
+        _list.Row([CreateCopyRow(), .. ListPasteRows(), new HSeparator(), .. ListDesigns(), new HSeparator(), .. ListSites()]);
         _details.Clear();
         _details.Row([.. ListDetails()]);
     }
@@ -72,6 +81,7 @@ public partial class DesignsScreen : PanelScreen
         BuildingDesign changed = change(chosen.Original);
         _designs.Replace(chosen.Original, changed);
         chosen.Original = changed;
+        _isCopied = false;
         RefreshSoon();
     }
 
@@ -109,6 +119,29 @@ public partial class DesignsScreen : PanelScreen
             }));
     }
 
+    private IEnumerable<Control> ListPasteRows()
+    {
+        yield return new HBoxContainer().Row(
+            Widgets.Text("A design from another player").Expand(),
+            Widgets.Button("Paste", Paste));
+        if (_isPasteRefused)
+        {
+            yield return Wrapped("What you copied isn't a design. Copy the whole text that starts with \"VoxelTownDesign\", then paste again.", Widgets.Bad);
+        }
+    }
+
+    private void Paste()
+    {
+        BuildingDesign? design = DesignText.Read(DisplayServer.ClipboardGet(), _items, _buildingTypes);
+        _isPasteRefused = design == null;
+        if (design != null)
+        {
+            _designs.Add(design);
+            Choose(design);
+        }
+        RefreshSoon();
+    }
+
     private IEnumerable<Control> ListDesigns()
     {
         yield return Widgets.Text("Saved designs", color: Widgets.Muted);
@@ -141,6 +174,7 @@ public partial class DesignsScreen : PanelScreen
         _name.Text = design.Name;
         _category.Text = design.Category;
         _names.Show();
+        _isCopied = false;
         RefreshSoon();
     }
 
@@ -236,6 +270,12 @@ public partial class DesignsScreen : PanelScreen
             Close();
             PlaceAsked?.Invoke(chosen.Result);
         });
+        yield return Widgets.Button(_isCopied ? "Copied! Paste it in a message" : "Copy as text to share it", () =>
+        {
+            DisplayServer.ClipboardSet(DesignText.Write(chosen.Result));
+            _isCopied = true;
+            RefreshSoon();
+        });
         yield return Wrapped("What the town has for it:");
         foreach (Control row in ListSupplies(_town.Supplies.List(ListBlocks(chosen.Result))))
         {
@@ -263,6 +303,7 @@ public partial class DesignsScreen : PanelScreen
     {
         IEnumerable<ItemDefinition> owned = _inventory.ListItems().Concat(_town.Chests.All.Values.SelectMany(chest => chest.Counts.Keys));
         chosen.Change(material, offset, owned.Select(item => item.Block).OfType<BlockType>());
+        _isCopied = false;
         RefreshSoon();
     }
 

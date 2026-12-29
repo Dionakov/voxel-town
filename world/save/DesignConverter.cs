@@ -15,19 +15,21 @@ public class DesignConverter : JsonConverter<BuildingDesign>
 {
     /// <summary>The number for a cell that keeps the block it has.</summary>
     private const int NoBlock = -1;
+    /// <summary>The largest side of a design, in blocks. A shared text could contain any size, and a huge one would fill the memory.</summary>
+    private const int MaxSide = 256;
 
     public override BuildingDesign Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         Content saved = JsonSerializer.Deserialize<Content>(ref reader, options)!;
-        List<Vector3I> cells = GetCells(saved.Size);
-        bool fillsTheBox = saved.Blocks.Count == cells.Count;
+        (int width, int height, int depth) = saved.Size;
+        bool fillsTheBox = saved.Size == saved.Size.Clamp(1, MaxSide) && saved.Blocks.Count == width * height * depth;
         bool usesThePalette = saved.Blocks.All(index => index == NoBlock || (index >= 0 && index < saved.Palette.Count));
         if (!fillsTheBox || !usesThePalette)
             throw new JsonException($"The blocks of the design '{saved.Name}' don't match its size or its palette.");
         // Null for a block that no longer exists in the game.
         List<BlockType?> palette = saved.Palette.Select(BlockRegistry.Find).ToList();
         Dictionary<Vector3I, BlockType> blocks = [];
-        foreach ((Vector3I cell, int index) in cells.Zip(saved.Blocks))
+        foreach ((Vector3I cell, int index) in GetCells(saved.Size).Zip(saved.Blocks))
         {
             if (index != NoBlock && palette[index] is BlockType type)
             {
