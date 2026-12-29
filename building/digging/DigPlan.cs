@@ -9,24 +9,27 @@ namespace VoxelTown;
 /// Plans a zone to dig up. The plan is a construction site that wants air in the whole zone, so builders work on it like
 /// on any other site.
 /// </summary>
-public class DigPlan(IBlockSpace blocks, ConstructionSites sites)
+public class DigPlan(IBlockSpace blocks, ConstructionSites sites) : IZonePlan
 {
-    public const int MaxLength = 32;
-    public const int MaxHeight = 16;
+    private const int MaxLayers = 16;
     /// <summary>Builders reach the middle of a narrower pit from its edge, so it needs no steps.</summary>
     private const int MinWidthForSteps = 7;
     private static readonly Vector3I[] Sides = [Vector3I.Right, Vector3I.Left, Vector3I.Back, Vector3I.Forward, Vector3I.Up, Vector3I.Down];
+
+    public int MinHeight => 1 - MaxLayers;
+    public int MaxHeight => MaxLayers;
+    public int StartHeight => 0;
+    public string? Problem => null;
 
     /// <summary>
     /// The box between two corners. The first one decides the height: 1 is the layer above it, 2 is that layer and the one
     /// above, and so on. 0 is the layer of the corner itself, and -1 goes one block deeper.
     /// </summary>
-    public static BlockBox MakeBox(Vector3I first, Vector3I second, int height)
-    {
-        Vector3I farthest = (second - first).Clamp((1 - MaxLength) * Vector3I.One, (MaxLength - 1) * Vector3I.One) + first;
-        (int bottom, int top) = height > 0 ? (first.Y + 1, first.Y + Math.Min(height, MaxHeight)) : (first.Y + Math.Max(height, 1 - MaxHeight), first.Y);
-        return new BlockBox(first.Min(farthest) with { Y = bottom }, first.Max(farthest) with { Y = top });
-    }
+    public BlockBox MakeBox(Vector3I first, Vector3I second, int height) => height > 0
+        ? IZonePlan.MakeBox(first, second, bottom: first.Y + 1, top: first.Y + height)
+        : IZonePlan.MakeBox(first, second, bottom: first.Y + height, top: first.Y);
+
+    public string Describe(BlockBox box, int height) => $"{box.Size.X} x {box.Size.Z} blocks, {box.Size.Y} {(height > 0 ? "high" : "deep")}";
 
     /// <summary>
     /// Null if there is nothing to dig in the box. What people built stays, and so do resource nodes, water and the ground

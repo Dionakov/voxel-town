@@ -53,7 +53,7 @@ public partial class SiteGhosts(ConstructionSites sites, Func<Vector3I, BlockId>
         AddChild(ghost);
         if (site.IsDigging)
         {
-            DigBox box = new(showsThroughGround: false);
+            ZoneBox box = new(showsThroughGround: false);
             ghost.AddChild(box);
             box.ShowBox(new BlockBox(Vector3I.Zero, site.Design.Size - Vector3I.One));
         }

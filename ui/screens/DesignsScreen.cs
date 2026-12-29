@@ -29,6 +29,7 @@ public partial class DesignsScreen : PanelScreen
     public event Action<Building>? CopyAsked;
     public event Action<BuildingDesign>? PlaceAsked;
     public event Action? DigAsked;
+    public event Action<ShapeKind>? ShapeAsked;
 
     protected override string ToggleAction => "toggle_designs";
     protected override bool CanToggle => _canOpen();
@@ -67,7 +68,7 @@ public partial class DesignsScreen : PanelScreen
     protected override void Refresh()
     {
         _list.Clear();
-        _list.Row([CreateDigRow(), CreateCopyRow(), .. ListPasteRows(), new HSeparator(), .. ListDesigns(), new HSeparator(), .. ListSites()]);
+        _list.Row([CreateShapeRow(), CreateDigRow(), CreateCopyRow(), .. ListPasteRows(), new HSeparator(), .. ListDesigns(), new HSeparator(), .. ListSites()]);
         _details.Clear();
         _details.Row([.. ListDetails()]);
     }
@@ -106,6 +107,16 @@ public partial class DesignsScreen : PanelScreen
         };
         return menu;
     }
+
+    private Control CreateShapeRow() => new HBoxContainer().Row(
+    [
+        Widgets.Text("Shapes made of the block in your hand").Expand(),
+        .. Enum.GetValues<ShapeKind>().Select(kind => Widgets.Button(kind.ToString(), () =>
+        {
+            Close();
+            ShapeAsked?.Invoke(kind);
+        })),
+    ]);
 
     private Control CreateDigRow() => new HBoxContainer().Row(
         Widgets.Text("A zone of ground, to flatten it or to get its blocks").Expand(),

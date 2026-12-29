@@ -96,6 +96,15 @@ go around an L-shaped house. Steps do the same.
 4. Press Ctrl + V a few times, then T, and give those people the job of builder. Press Ctrl + K to go faster.
 5. Then try a stranger shape: give the home a second room, a roof, a porch or a tower, and save it again.
 
+## Walls, floors and roofs without a design
+
+1. Put down the door where you want it, and hold the block to build with.
+2. Press P, then "Floor", "Walls" or "Roof". Right click on two corners. The keys for the height of a design work here too.
+3. Builders do the rest, and make missing planks themselves. What you built already stays, so the door keeps its place.
+
+A roof gets smaller with each layer until it is closed. Roof tiles turn toward the middle by themselves. For a flat roof,
+raise a floor.
+
 ## Digging a zone
 
 1. Press P, then "Have it dug". Right click on two corners of the zone.
