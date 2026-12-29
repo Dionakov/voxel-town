@@ -122,7 +122,7 @@ public partial class VillagerScreen : PanelScreen
     {
         _gear.Clear();
         ItemDefinition[] gear = new[] { worker.Tool, worker.Cart }.OfType<ItemDefinition>().ToArray();
-        _gear.Row(Widgets.Text(gear.Length == 0 ? "No tool: a good one in a chest makes many jobs faster" : "Uses", Widgets.SmallFontSize, Widgets.Muted));
+        _gear.Row(Widgets.Text(gear.Length == 0 ? "No tool: they take the one for their job from a chest" : "Uses", Widgets.SmallFontSize, Widgets.Muted));
         foreach (ItemDefinition item in gear)
         {
             _gear.Row(Widgets.Icon(item.Icon, IconSize), Widgets.Text(item.DisplayName));

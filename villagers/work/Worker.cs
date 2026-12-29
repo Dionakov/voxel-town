@@ -18,8 +18,8 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public Load Load { get; } = new(trait.CarryCapacity);
     public OutOfReach OutOfReach { get; } = new();
     /// <summary>
-    /// The better tool that the villager got from the town. They keep it until a change of job makes it useless. Null
-    /// if they only use the basic tools, which everyone has.
+    /// The tool that the villager got from the town. They keep it until a change of job makes it useless. Null if they
+    /// work with their hands.
     /// </summary>
     public ItemDefinition? Tool { get; private set; }
     /// <summary>
@@ -136,11 +136,10 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         Load.CartCapacity = cart?.CartCapacity ?? 0;
     }
 
+    public bool HasTool(ToolKind kind) => Tool?.Tool?.Kind == kind;
+
     /// <summary>How much faster the villager works with their tool. 1 if they have no tool of that kind.</summary>
     public double GetToolSpeed(ToolKind kind) => Tool?.Tool is ToolStats own && own.Kind == kind ? own.Speed : 1.0;
-
-    /// <summary>The villager's own tool if it is faster than the basic one, else the basic one.</summary>
-    public ToolStats ChooseTool(ToolStats basic) => GetToolSpeed(basic.Kind) > basic.Speed ? Tool!.Tool! : basic;
 
     /// <param name="crewId">The crew to be in from now on. Null to be in no crew.</param>
     public void ChangeJob(string job, string? crewId = null)

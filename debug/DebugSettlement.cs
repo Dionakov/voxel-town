@@ -60,6 +60,8 @@ public class DebugSettlement(IBlockSpace blocks, Town town, ItemCatalog items, V
 
     private static readonly Dictionary<string, int> Stock = new()
     {
+        ["stone_axe"] = 6,
+        ["stone_pickaxe"] = 6,
         ["bread"] = 60,
         ["apple"] = 40,
         ["wheat"] = 30,

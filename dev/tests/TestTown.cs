@@ -42,17 +42,25 @@ public class TestTown
 
     public void Free() => Villagers.Free();
 
-    public Villager AddWorker(string job, Vector3I? bed = null)
+    /// <param name="hasTool">Whether they come with the stone tool that their job needs.</param>
+    public Villager AddWorker(string job, Vector3I? bed = null, bool hasTool = true)
     {
         Villagers.Add(new VillagerState(
             new Vector3I(2 + Villagers.Count, 1, 2),
             StrollCenter: new Vector3I(2, 1, 2),
             Person: new Person("Ada", "ordinary", "red_hoodie"),
             Bed: bed,
-            Worker: new WorkerState(job, Needs.Max, Needs.Max, []),
+            Worker: new WorkerState(job, Needs.Max, Needs.Max, [], ToolId: hasTool ? FindBasicTool(job) : null),
             WalkedDistanceTotal: 0.0));
         return Villagers.All[^1];
     }
+
+    private static string? FindBasicTool(string job) => job switch
+    {
+        "Woodcutter" => "stone_axe",
+        "Miner" => "stone_pickaxe",
+        _ => null,
+    };
 
     public void Give(string itemId, int count) => Town.Chests.Find(ChestCell)!.Add(TestContent.Items.Get(itemId), count);
 

@@ -38,6 +38,7 @@ public enum GoalKind
     Stock,
     /// <summary>A number of items that the villagers made during the last day.</summary>
     MadePerDay,
+    /// <summary>Villagers with a tool that is better than the stone ones.</summary>
     VillagersWithTool,
     VillagersWithCart,
     /// <summary>A building that is valid and has everything that makes it comfortable.</summary>

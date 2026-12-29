@@ -92,6 +92,7 @@ public class PrioritiesTest
         AssertThat(ListToDo(worker)).NotContains("iron_ore");
         Villager foreman = _town.AddWorker(Jobs.None);
         foreman.Worker.ChangeJob(Jobs.Foreman, crew.Id);
+        _town.Give("stone_pickaxe", 1);
         AssertThat(ListToDo(worker)).Contains("iron_ore");
         _town.TickFor(seconds: 3.0);
         AssertThat(worker.Worker.DutyId).IsEqual("iron_ore");

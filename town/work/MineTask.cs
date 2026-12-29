@@ -9,8 +9,7 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class MineTask : WorkTask
 {
-    [Export]
-    public ItemDefinition Pickaxe { get; set; } = null!;
+    public override bool NeedsTool => true;
 
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest)
     {
@@ -24,7 +23,7 @@ public partial class MineTask : WorkTask
 
     private bool IsWanted(BlockType type) => type.ResourceNode != null && type.Drops.Any(drop => OutputItemIds.Contains(drop.ItemId));
 
-    private IEnumerable<Step> Mine(Worker worker, TownWork work, Vector3I node)
+    private static IEnumerable<Step> Mine(Worker worker, TownWork work, Vector3I node)
     {
         IEnumerable<Vector3I> cells = NodeFootprint.GetCells(node)
             .SelectMany(cell => work.ListCellsAround(cell, worker.Walker.Cell))
@@ -33,7 +32,7 @@ public partial class MineTask : WorkTask
         yield return new GoStep(node, cells);
         while (!worker.Load.IsFull)
         {
-            yield return work.Dig(node, worker.ChooseTool(Pickaxe.Tool!));
+            yield return work.Dig(node, worker.Tool!.Tool!);
         }
     }
 }

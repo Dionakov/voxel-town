@@ -116,7 +116,7 @@ public class TownWork(
         {
             ErrandChoice choice = task.FindErrand(worker, this, chest);
             if (choice.Errand != null)
-                return choice;
+                return task.NeedsTool && !worker.HasTool(task.ToolKind) ? _equipment.FindNeededTool(worker, this, task.ToolKind) : choice;
             // Keep the reason found at the nearest chest, which is the most useful one to the player.
             reason = reason == "" ? choice.Reason : reason;
         }

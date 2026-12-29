@@ -160,7 +160,7 @@ public class Town
         GoalKind.ComfortableBuilding => Buildings.ListComfortable(goal.Target).Count(),
         GoalKind.Villagers => Villagers.Count,
         GoalKind.VillagersWithJob => Villagers.All.Count(villager => villager.Worker.Job != Jobs.None),
-        GoalKind.VillagersWithTool => Villagers.All.Count(villager => villager.Worker.Tool != null),
+        GoalKind.VillagersWithTool => Villagers.All.Count(villager => villager.Worker.Tool?.Tool is { IsBasic: false }),
         GoalKind.VillagersWithCart => Villagers.All.Count(villager => villager.Worker.Cart != null),
         GoalKind.Foremen => Crews.CountForemen(),
         GoalKind.GoodsByMinecart => Minecarts.CarriedCount,

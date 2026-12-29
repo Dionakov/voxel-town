@@ -29,23 +29,26 @@ public class Equipment(StockGoals goals)
     public Errand? FindErrand(Worker worker, TownWork work) => FindToolErrand(worker, work) ?? FindCartErrand(worker, work);
 
     /// <summary>
-    /// Whether the villager should keep this tool. In a crew, people keep it during a job that needs no tool, because
-    /// they often return to the previous job. Outside a crew, the tool is left for someone else.
+    /// Whether the villager should keep this tool. People who help everywhere or who are in a crew keep it during a job
+    /// that needs no tool, because they often return to the previous job. The others leave it for someone else.
     /// </summary>
     private bool IsUseful(ItemDefinition tool, Worker worker)
     {
         ToolKind kind = goals.GetToolKind(worker.Job);
-        return tool.Tool!.Kind == kind || (kind == ToolKind.None && worker.CrewId != null);
+        return tool.Tool!.Kind == kind || (kind == ToolKind.None && (worker.CrewId != null || worker.Job == Jobs.Any));
     }
 
+    /// <summary>Fetches a tool for a task that nobody can do without it.</summary>
+    public ErrandChoice FindNeededTool(Worker worker, TownWork work, ToolKind kind) =>
+        FindToolErrand(worker, work, kind) ?? ErrandChoice.None($"No {kind.ToString().ToLower()} in the chests: make one at a carpentry bench");
+
     /// <summary>Null if no chest has a better tool for the villager's job.</summary>
-    private Errand? FindToolErrand(Worker worker, TownWork work)
-    {
-        ToolKind kind = goals.GetToolKind(worker.Job);
-        return kind != ToolKind.None && work.FindChest(worker, chest => FindBetterTool(worker, kind, chest) != null) is Vector3I toolbox
+    private Errand? FindToolErrand(Worker worker, TownWork work) => FindToolErrand(worker, work, goals.GetToolKind(worker.Job));
+
+    private static Errand? FindToolErrand(Worker worker, TownWork work, ToolKind kind) =>
+        kind != ToolKind.None && work.FindChest(worker, chest => FindBetterTool(worker, kind, chest) != null) is Vector3I toolbox
             ? new Errand("Fetching a tool", toolbox, FetchTool(worker, work, kind, toolbox), IsShared: true)
             : null;
-    }
 
     /// <summary>Null if the villager already has a cart, or if no chest has one.</summary>
     private static Errand? FindCartErrand(Worker worker, TownWork work) =>

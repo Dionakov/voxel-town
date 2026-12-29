@@ -9,9 +9,6 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class FellTreesTask : WorkTask
 {
-    [Export]
-    public ItemDefinition Axe { get; set; } = null!;
-
     /// <summary>The distance between two trees of a row, in blocks.</summary>
     private const int RowSpacing = 5;
     /// <summary>
@@ -22,6 +19,8 @@ public partial class FellTreesTask : WorkTask
     private const int MaxPlantingDistance = 32;
     private const int HeightOfATree = 8;
     private const string WaitingForTrees = "Waiting for the trees to grow";
+
+    public override bool NeedsTool => true;
 
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest)
     {
@@ -79,10 +78,10 @@ public partial class FellTreesTask : WorkTask
         work.Blocks.SetBlock(cell, seeds.Block!.Id);
     }
 
-    private IEnumerable<Step> Fell(Worker worker, TownWork work, Vector3I log)
+    private static IEnumerable<Step> Fell(Worker worker, TownWork work, Vector3I log)
     {
         yield return new GoStep(log, work.ListCellsAround(log, worker.Walker.Cell));
-        yield return work.Dig(log, worker.ChooseTool(Axe.Tool!));
+        yield return work.Dig(log, worker.Tool!.Tool!);
         if (FindSeeds(worker.Load.Counts.Keys) is not ItemDefinition seeds || !PlaceRules.CanStandThere(seeds.Block!, log, work.Blocks.GetBlock))
             yield break;
         yield return PlantStep(log);

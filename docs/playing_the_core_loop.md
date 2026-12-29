@@ -73,7 +73,7 @@ go around an L-shaped house. Steps do the same.
 2. Build a room of planks: floor, walls, roof, a door. Put the bed, the table and a chair inside.
    Right click on the bed says what is missing. The floor can't be grass or dirt.
 3. Build another room with a door and the trade counter. Right click on the counter to sell and to hire.
-4. Put down the chest and the bench outside. Press T, give the villager a job, and set a stock goal for them to work on.
+4. Put down the chest and the bench outside. Put the axe or the pickaxe in the chest for a woodcutter or a miner. Press T, give the villager a job, and set a stock goal for them to work on.
 5. Press Ctrl + K and watch. Walk up to somebody and look at them to read what they are doing, or right click on them for the rest.
 6. Follow the goals in the corner, or press Ctrl + N to skip them.
 7. For bread: finish the Camp stage, or press Ctrl + N until the millstone and the oven are in the recipes. Plant wheat seeds on grass, build a room with a millstone and one with an oven, then give out the
