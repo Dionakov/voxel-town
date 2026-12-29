@@ -31,6 +31,14 @@ public class AimHintTest
     }
 
     [TestCase]
+    public void OnlyATreeCanBeFelled()
+    {
+        BlockType log = BlockRegistry.GetByKey("log");
+        AssertThat(AimHint.Describe(log, BlockInteractor.ToolHand, isInTree: true)!.BreakText).IsEqual("Hold to fell the tree");
+        AssertThat(AimHint.Describe(log, BlockInteractor.ToolHand)).IsNull();
+    }
+
+    [TestCase]
     public void IsSilentAboutOrdinaryBlocks() => AssertThat(Describe("grass", BlockInteractor.ToolHand)).IsNull();
 
     [TestCase]
