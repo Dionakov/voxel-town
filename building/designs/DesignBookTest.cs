@@ -36,6 +36,17 @@ public class DesignBookTest
     }
 
     [TestCase]
+    public void ARenamedDesignKeepsItsPlace()
+    {
+        DesignBook book = new();
+        BuildingDesign first = MakeDesign("Home 1");
+        book.Add(first);
+        book.Add(MakeDesign("Home 2"));
+        book.Replace(first, first with { Name = "Cottage" });
+        AssertThat(book.All.Select(design => design.Name)).ContainsExactly("Cottage", "Home 2");
+    }
+
+    [TestCase]
     public void DesignsComeBackFromASave()
     {
         BuildingDesign design = MakeDesign("Home 1") with { Category = "Small homes" };

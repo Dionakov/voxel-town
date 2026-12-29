@@ -9,6 +9,7 @@ namespace VoxelTown;
 public partial class DesignsScreen : PanelScreen
 {
     private const int IconSize = 32;
+    private const int MaxNameLength = 30;
 
     private readonly DesignBook _designs;
     private readonly Town _town;
@@ -18,6 +19,9 @@ public partial class DesignsScreen : PanelScreen
     private readonly Func<bool> _canOpen;
     private readonly VBoxContainer _list = new();
     private readonly VBoxContainer _details = new();
+    private readonly LineEdit _name;
+    private readonly LineEdit _category;
+    private readonly VBoxContainer _names = new() { Visible = false };
     private MaterialChoice? _chosen;
 
     public event Action<Building>? CopyAsked;
@@ -38,7 +42,15 @@ public partial class DesignsScreen : PanelScreen
         _canOpen = canOpen;
         Title = "Designs";
         HBoxContainer columns = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
-        columns.Row(Widgets.Scroll(_list), new VSeparator(), Widgets.Scroll(_details));
+        _name = Widgets.Field(MaxNameLength, text => Change(design => design with { Name = OrDefault(text, "No name") }));
+        _category = Widgets.Field(MaxNameLength, text => Change(design => design with { Category = OrDefault(text, "Other") }));
+        // The rest of the details is created again at each refresh, which would interrupt the typing.
+        _names.Row(
+            new HBoxContainer().Row(Widgets.Text("Name"), _name),
+            new HBoxContainer().Row(Widgets.Text("Category"), _category, CreateCategoryMenu()));
+        ScrollContainer details = Widgets.Scroll(_details);
+        details.SizeFlagsVertical = SizeFlags.ExpandFill;
+        columns.Row(Widgets.Scroll(_list), new VSeparator(), new VBoxContainer().Row(_names, details).Expand());
         Content.AddChild(columns);
     }
 
@@ -48,6 +60,40 @@ public partial class DesignsScreen : PanelScreen
         _list.Row([CreateCopyRow(), new HSeparator(), .. ListDesigns(), new HSeparator(), .. ListSites()]);
         _details.Clear();
         _details.Row([.. ListDetails()]);
+    }
+
+    private static string OrDefault(string text, string defaultText) => string.IsNullOrWhiteSpace(text) ? defaultText : text.Trim();
+
+    /// <summary>Changes the name or the category of the chosen design.</summary>
+    private void Change(Func<BuildingDesign, BuildingDesign> change)
+    {
+        if (_chosen is not MaterialChoice chosen)
+            return;
+        BuildingDesign changed = change(chosen.Original);
+        _designs.Replace(chosen.Original, changed);
+        chosen.Original = changed;
+        RefreshSoon();
+    }
+
+    /// <summary>A menu of the categories that exist, so that the player doesn't have to type them again.</summary>
+    private MenuButton CreateCategoryMenu()
+    {
+        MenuButton menu = new() { Text = "Pick", Flat = false, ThemeTypeVariation = "Button", SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        PopupMenu popup = menu.GetPopup();
+        menu.AboutToPopup += () =>
+        {
+            popup.Clear();
+            foreach (IGrouping<string, BuildingDesign> category in _designs.ByCategory)
+            {
+                popup.AddItem(category.Key);
+            }
+        };
+        popup.IndexPressed += index =>
+        {
+            _category.Text = popup.GetItemText((int)index);
+            Change(design => design with { Category = _category.Text });
+        };
+        return menu;
     }
 
     private Control CreateCopyRow()
@@ -92,6 +138,9 @@ public partial class DesignsScreen : PanelScreen
     private void Choose(BuildingDesign design)
     {
         _chosen = new MaterialChoice(design);
+        _name.Text = design.Name;
+        _category.Text = design.Category;
+        _names.Show();
         RefreshSoon();
     }
 
@@ -101,6 +150,7 @@ public partial class DesignsScreen : PanelScreen
         if (_chosen?.Original == design)
         {
             _chosen = null;
+            _names.Hide();
         }
         RefreshSoon();
     }
@@ -176,7 +226,6 @@ public partial class DesignsScreen : PanelScreen
             yield break;
         }
         Vector3I size = chosen.Original.Size;
-        yield return Widgets.Text(chosen.Original.Name, Widgets.TitleFontSize);
         yield return Widgets.Text($"{size.X} x {size.Z} blocks, {size.Y} high", color: Widgets.Muted);
         foreach ((BlockType material, int count) in chosen.Original.CountBlocks().OrderByDescending(entry => entry.Value))
         {
