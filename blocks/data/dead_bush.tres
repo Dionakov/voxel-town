@@ -1,12 +1,6 @@
 [gd_resource type="Resource" script_class="BlockType" format=3]
 
-[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
 [ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
-
-[sub_resource type="Resource" id="Resource_drop0"]
-script = ExtResource("1_drop")
-ItemId = &"stick"
-Chance = 0.6
 
 [resource]
 script = ExtResource("2_block")
@@ -20,6 +14,5 @@ FaceTextureLayers = Dictionary[int, int]({
 4: 33,
 5: 33
 })
-Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
 Shape = 1
 PlantTextureLayers = Array[int]([33, 24])

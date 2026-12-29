@@ -77,19 +77,19 @@ public class BreakRulesTest
     }
 
     [TestCase]
-    public void LeavesDropSticksAboutOneInFive()
+    public void LeavesDropApplesAboutOneInFive()
     {
-        BlockType leaves = Block(0.2, None, false, [Drop("stick", 1, 1, 0.2)]);
+        BlockType leaves = Block(0.2, None, false, [Drop("apple", 1, 1, 0.2)]);
         SeededRandom rng = Rng();
-        int sticks = 0;
+        int apples = 0;
         for (int i = 0; i < 1000; i++)
         {
             foreach (ItemStack stack in BreakRules.RollDrops(leaves, Tool(None, 1.0), TestContent.Items, rng))
             {
-                sticks += stack.Count;
+                apples += stack.Count;
             }
         }
-        AssertThat(sticks).IsBetween(160, 240);
+        AssertThat(apples).IsBetween(160, 240);
     }
 
     [TestCase]
@@ -110,7 +110,7 @@ public class BreakRulesTest
     [TestCase]
     public void SameSeedSameRolls()
     {
-        BlockType leaves = Block(0.2, None, false, [Drop("stick", 1, 1, 0.2)]);
+        BlockType leaves = Block(0.2, None, false, [Drop("apple", 1, 1, 0.2)]);
         List<string> first = [];
         List<string> second = [];
         SeededRandom rngA = Rng();

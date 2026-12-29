@@ -12,14 +12,10 @@ Count = 8
 script = ExtResource("1_ingredient")
 ItemId = &"flower_blue"
 
-[sub_resource type="Resource" id="Resource_ingredient2"]
-script = ExtResource("1_ingredient")
-ItemId = &"stick"
-
 [resource]
 script = ExtResource("2_recipe")
 OutputItemId = &"wall_banner"
-Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredient0"), SubResource("Resource_ingredient1"), SubResource("Resource_ingredient2")])
+Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredient0"), SubResource("Resource_ingredient1")])
 Station = &"carpentry_bench"
 Seconds = 5.0
 Order = 335
