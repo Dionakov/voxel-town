@@ -8,7 +8,6 @@ public partial class GoalsPanel : PanelContainer
 {
     private const double RefreshSeconds = 0.5;
     private const float Width = 330.0f;
-    private const string FinishedText = "You reached the end of this version. The town is yours!";
 
     private readonly Progression _progression;
     private readonly Town _town;
@@ -67,9 +66,9 @@ public partial class GoalsPanel : PanelContainer
         _lines.AddChild(new HSeparator());
         if (_progression.CurrentStage is not Stage stage)
         {
-            _lines.AddChild(Widgets.Paragraph(FinishedText, Widgets.SmallFontSize, Widgets.Good));
+            _lines.AddChild(Widgets.Paragraph(Progression.FinishedText, Widgets.SmallFontSize, Widgets.Good));
             return;
         }
-        _lines.Row([Widgets.Text(stage.Name), .. GoalLines.Create(_progression)]);
+        _lines.Row([new HBoxContainer().Row(Widgets.Text(stage.Name).Expand(), Widgets.KeyCap(KeyNames.Get("toggle_progress"))), .. GoalLines.Create(_progression)]);
     }
 }

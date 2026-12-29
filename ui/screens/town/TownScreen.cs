@@ -13,7 +13,6 @@ public partial class TownScreen : PanelScreen
 
     public TownScreen(
         Town town,
-        Progression progression,
         ItemCatalog items,
         Func<Vector3> getPlayerPosition,
         VillagerScreen villagerScreen,
@@ -44,7 +43,6 @@ public partial class TownScreen : PanelScreen
         _tabs.AddChild(people);
         _tabs.AddChild(buildings);
         _tabs.AddChild(new HistoryTab(town.History, items));
-        _tabs.AddChild(new StagesTab(progression, items));
         _tabs.TabChanged += _ => Refresh();
         Content.AddChild(_tabs);
     }
@@ -68,9 +66,6 @@ public partial class TownScreen : PanelScreen
                 break;
             case HistoryTab history:
                 history.Refresh();
-                break;
-            case StagesTab stages:
-                stages.Refresh();
                 break;
         }
     }

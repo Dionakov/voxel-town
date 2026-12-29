@@ -176,10 +176,10 @@ An outpost is a chest beside a far node.
 
 ## What comes next
 
-Press T and open the Goals tab. It shows the stages you finished, the one you are at, and the next three with what they let you
+Press I to open the Progress screen. It shows the stages you finished, and the goals of the one you are at with what they let you
 make. It also counts the better recipes that you found in ruins.
 
-The History tab beside it shows how the town grew: a bar for each day, for its villagers, what merchants earned, or one
+The History tab of the town screen (T) shows how the town grew: a bar for each day, for its villagers, what merchants earned, or one
 good. It starts when the first day is over, and keeps the last 60.
 
 Right click on a villager to see what they made, earned and built since they came, and how far they walked. A message names
