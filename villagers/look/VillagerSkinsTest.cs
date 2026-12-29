@@ -18,6 +18,16 @@ public class VillagerSkinsTest
     }
 
     [TestCase]
+    public void EverySkinHasAFace()
+    {
+        foreach (VillagerSkin skin in Enumerable.Range(0, _skins.Count).Select(_skins.Pick))
+        {
+            AssertThat(VillagerSkins.LoadFace(new Person("Ada", "", skin.Name)) == null).IsFalse();
+        }
+        AssertThat(VillagerSkins.LoadFace(new Person("Ada", "", "unknown")) == null).IsTrue();
+    }
+
+    [TestCase]
     public void SkinsAreFoundByName()
     {
         VillagerSkin skin = _skins.Pick(3);

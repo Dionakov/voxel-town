@@ -6,6 +6,8 @@ namespace VoxelTown;
 /// <summary>Shows one person for hire, what is special about them, and why they can't be hired yet.</summary>
 public partial class HireRow : PanelContainer
 {
+    private const int FaceSize = 72;
+
     private readonly Person _person;
     private readonly Recruiter _recruiter;
     private readonly Label _refusal = Widgets.Text(fontSize: Widgets.SmallFontSize, color: Widgets.Bad);
@@ -18,10 +20,12 @@ public partial class HireRow : PanelContainer
         Trait trait = recruiter.GetTrait(person);
         ThemeTypeVariation = "Card";
         _hire = Widgets.Button("", hire);
-        AddChild(new VBoxContainer().Row(
-            new HBoxContainer().Row(Widgets.Text(person.Name).Expand(), Widgets.Text(trait.Name, Widgets.SmallFontSize, Widgets.Muted)),
-            Widgets.Paragraph(trait.Description, Widgets.SmallFontSize, Widgets.Muted),
-            new HBoxContainer().Row(_refusal.Expand(), _hire)));
+        AddChild(new HBoxContainer().Row(
+            Widgets.Icon(VillagerSkins.LoadFace(person), FaceSize),
+            new VBoxContainer().Row(
+                new HBoxContainer().Row(Widgets.Text(person.Name).Expand(), Widgets.Text(trait.Name, Widgets.SmallFontSize, Widgets.Muted)),
+                Widgets.Paragraph(trait.Description, Widgets.SmallFontSize, Widgets.Muted),
+                new HBoxContainer().Row(_refusal.Expand(), _hire)).Expand()));
     }
 
     public void Refresh()

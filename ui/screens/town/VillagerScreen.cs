@@ -10,11 +10,13 @@ public partial class VillagerScreen : PanelScreen
     private const float BarWidth = 200.0f;
     private const float MaxListHeight = 220.0f;
     private const int IconSize = 28;
+    private const int FaceSize = 72;
     /// <summary>How many kinds of goods to list, starting with those that the villager made most.</summary>
     private const int ShownGoods = 4;
 
     private readonly Town _town;
     private readonly ItemCatalog _items;
+    private readonly TextureRect _face = Widgets.Icon(null, FaceSize);
     private readonly Label _trait = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     private readonly HBoxContainer _job = new();
     private readonly Label _status = Widgets.Paragraph("");
@@ -39,7 +41,7 @@ public partial class VillagerScreen : PanelScreen
         _priorities = new PriorityList(town.Priorities, items);
         _prioritiesScroll = Widgets.Scroll(_priorities);
         Content.Row(
-            _trait,
+            new HBoxContainer().Row(_face, _trait),
             _job,
             _status,
             _timeUse,
@@ -62,6 +64,7 @@ public partial class VillagerScreen : PanelScreen
         _villager = villager;
         Trait trait = _town.Recruiter.GetTrait(villager.Person);
         Title = villager.Person.Name;
+        _face.Texture = VillagerSkins.LoadFace(villager.Person);
         _trait.Text = $"{trait.Name}. {trait.Description}";
         _jobMenu = new JobMenu(villager.Worker, _town.Goals, _town.Crews);
         _job.Clear();

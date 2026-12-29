@@ -9,6 +9,7 @@ namespace VoxelTown;
 public partial class PersonRow : HBoxContainer
 {
     private const float BarWidth = 90.0f;
+    private const int FaceSize = 40;
 
     private readonly Villager _villager;
     private readonly Label _status = Widgets.Paragraph("", Widgets.SmallFontSize);
@@ -25,7 +26,7 @@ public partial class PersonRow : HBoxContainer
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(Widgets.Text(villager.Person.Name));
         texts.AddChild(_status);
-        this.Row(texts.Expand(), _noHome, _food, _rest, _job, Widgets.Button("Details", showDetails));
+        this.Row(Widgets.Icon(VillagerSkins.LoadFace(villager.Person), FaceSize), texts.Expand(), _noHome, _food, _rest, _job, Widgets.Button("Details", showDetails));
     }
 
     /// <param name="duties">The result of Priorities.ListDuties().</param>
