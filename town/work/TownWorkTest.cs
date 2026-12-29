@@ -265,6 +265,32 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void OneVillagerDoesTheWholeBreadChain()
+    {
+        BuildWorkshop(new Vector3I(-12, 1, 6), "millstone");
+        BuildWorkshop(new Vector3I(-12, 1, -10), "oven");
+        _town.Blocks.Fill(new Vector3I(8, 1, -3), new Vector3I(9, 1, -2), "ripe_wheat");
+        Worker worker = _town.AddWorker("Farmer").Worker;
+        worker.SetJob("Miller", isOn: true);
+        worker.SetJob("Baker", isOn: true);
+        _town.TickUntil(() => _town.CountStock("bread") > 0, maxSeconds: 600.0);
+        AssertThat(_town.CountStock("bread")).IsGreater(0);
+        AssertThat(worker.Jobs).ContainsExactly("Farmer", "Miller", "Baker");
+        AssertThat(worker.Job).IsEqual("Baker");
+    }
+
+    [TestCase]
+    public void ABuilderWithoutASiteDoesTheirOtherJob()
+    {
+        _town.Blocks.Set(BenchCell, "carpentry_bench");
+        _town.Give("log", 4);
+        Worker worker = _town.AddWorker(Jobs.Builder).Worker;
+        worker.SetJob("Carpenter", isOn: true);
+        _town.TickUntil(() => _town.CountStock("planks") > 0, maxSeconds: 60.0);
+        AssertThat(_town.CountStock("planks")).IsGreater(0);
+    }
+
+    [TestCase]
     public void HungryAndTiredVillagersEatAndSleep()
     {
         _town.Blocks.BuildHome(new Vector3I(-10, 1, 2));
@@ -476,7 +502,7 @@ public class TownWorkTest
 
         _town.AddWorker("Miner");
         VillagersState villagers = TestSave.Reload(_town.Villagers.GetState());
-        AssertThat(villagers.Villagers.Single().Worker!.Job).IsEqual("Miner");
+        AssertThat(villagers.Villagers.Single().Worker!.Jobs).ContainsExactly("Miner");
     }
 
     [TestCase]

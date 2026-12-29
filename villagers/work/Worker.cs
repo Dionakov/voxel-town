@@ -31,8 +31,10 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     /// How many errands failed since the last one that succeeded. A high number means that the villager is stuck.
     /// </summary>
     public int FailuresInARow { get; private set; }
-    /// <summary>The name of the job: one of Jobs, or the Job of a WorkTask.</summary>
-    public string Job { get; private set; } = Jobs.None;
+    /// <summary>The jobs that the villager may do, never empty. Each is one of VoxelTown.Jobs, or the Job of a WorkTask.</summary>
+    public IReadOnlyList<string> Jobs { get; private set; } = [VoxelTown.Jobs.None];
+    /// <summary>The job that they are doing now, or did last: one of Jobs.</summary>
+    public string Job { get; private set; } = VoxelTown.Jobs.None;
     /// <summary>The id of the crew. Its foreman chooses the villager's job. Null for a villager who isn't in a crew.</summary>
     public string? CrewId { get; private set; }
     /// <summary>What the villager is doing, or why they do nothing, to show the player.</summary>
@@ -52,7 +54,7 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     /// Updated each time they look for work.
     /// </summary>
     public IReadOnlyDictionary<string, string> Obstacles { get; set; } = NoObstacles;
-    /// <summary>How the villager spent their time in the current job.</summary>
+    /// <summary>How the villager spent their time since the player gave them their first job of now.</summary>
     public TimeUse TimeUse { get; private set; }
     /// <summary>How fast the villager works, from their trait and their needs. 1 is the normal speed.</summary>
     public double WorkSpeed => trait.WorkSpeedRatio * Needs.SpeedRatio;
@@ -80,11 +82,12 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     private double _secondsToSearch;
 
     public WorkerState GetState() =>
-        new(Job, Needs.Food, Needs.Rest, Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList(), Tool?.Id, Cart?.Id, CrewId, _made.ToDictionary(), BlocksBuilt, OwnOrder);
+        new(Jobs, Needs.Food, Needs.Rest, Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList(), Tool?.Id, Cart?.Id, CrewId, _made.ToDictionary(), BlocksBuilt, OwnOrder);
 
     public void Restore(WorkerState state, ItemCatalog items)
     {
-        Job = state.Job;
+        Jobs = state.Jobs;
+        Job = state.Jobs[0];
         CrewId = state.CrewId;
         OwnOrder = state.OwnOrder;
         Needs.Restore(state.Food, state.Rest);
@@ -142,18 +145,37 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public double GetToolSpeed(ToolKind kind) => Tool?.Tool is ToolStats own && own.Kind == kind ? own.Speed : 1.0;
 
     /// <param name="crewId">The crew to be in from now on. Null to be in no crew.</param>
-    public void ChangeJob(string job, string? crewId = null)
+    public void ChangeJob(string job, string? crewId = null) => ChangeJobs([job], crewId);
+
+    /// <summary>
+    /// Adds a job to the others, or takes it away. Somebody who helps everywhere has no other job, and a crew chooses
+    /// the job of its people, so a change by hand takes them out of it.
+    /// </summary>
+    public void SetJob(string job, bool isOn)
     {
-        if (job != Job)
+        IEnumerable<string> chosen = CrewId != null ? [] : Jobs.Where(other => other != job && other != VoxelTown.Jobs.None);
+        if (isOn)
+        {
+            chosen = job == VoxelTown.Jobs.Any ? [job] : chosen.Where(other => other != VoxelTown.Jobs.Any).Append(job);
+        }
+        string[] jobs = chosen.ToArray();
+        ChangeJobs(jobs.Length == 0 ? [VoxelTown.Jobs.None] : jobs, crewId: null);
+    }
+
+    private void ChangeJobs(IReadOnlyList<string> jobs, string? crewId)
+    {
+        bool isNewWork = !jobs.Intersect(Jobs).Any();
+        if (isNewWork)
         {
             TimeUse = new TimeUse();
         }
-        // The player's order only makes sense for the duties of one crew or one job.
-        if (crewId != CrewId || (crewId == null && job != Job))
+        // The player's order only makes sense for the duties of the same crew or jobs.
+        if (crewId != CrewId || (crewId == null && isNewWork))
         {
             OwnOrder = null;
         }
-        Job = job;
+        Jobs = jobs;
+        Job = jobs.Contains(Job) ? Job : jobs[0];
         CrewId = crewId;
         Stop();
         _secondsToSearch = 0.0;
@@ -162,14 +184,15 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         Obstacles = NoObstacles;
     }
 
-    /// <summary>Changes to another job of the same crew, for the errand that is about to start.</summary>
-    public void TakeJobOfCrew(string job)
+    /// <summary>Changes to another of their jobs, or another job of the same crew, for the errand that is about to start.</summary>
+    public void TakeJob(string job)
     {
-        if (job != Job)
+        if (!Jobs.Contains(job))
         {
+            Jobs = [job];
             TimeUse = new TimeUse();
-            Job = job;
         }
+        Job = job;
     }
 
     /// <summary>

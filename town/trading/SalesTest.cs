@@ -55,6 +55,17 @@ public class SalesTest
     }
 
     [TestCase]
+    public void SomebodyWithSeveralJobsSellsWhenThereIsNothingToMake()
+    {
+        _town.Give("bread", 200);
+        Sales.SetForSale(Bread, true);
+        Worker worker = _town.AddWorker(Jobs.Merchant).Worker;
+        worker.SetJob("Baker", isOn: true);
+        _town.TickUntil(() => Trade.Toxels > 0, 60.0);
+        AssertThat(Trade.Toxels).IsGreater(0);
+    }
+
+    [TestCase]
     public void MerchantsWaitWhilePricesAreLow()
     {
         _town.Give("bread", 200);

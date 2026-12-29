@@ -16,7 +16,7 @@ public class Workshops(StockGoals goals, Villagers villagers)
         List<Villager> present = villagers.All.Where(villager => villager.Worker.Target == station).ToList();
         if (present.Count > 0)
             return new WorkshopState(WorkshopActivity.Working, present.Select(Describe).ToList());
-        List<Villager> absent = villagers.All.Where(villager => jobs.Contains(villager.Worker.Job)).ToList();
+        List<Villager> absent = villagers.All.Where(villager => villager.Worker.Jobs.Intersect(jobs).Any()).ToList();
         if (absent.Count == 0)
         {
             string problem = $"Nobody has the job of {string.Join(" or ", jobs).ToLower()}";

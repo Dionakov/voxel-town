@@ -7,7 +7,7 @@ namespace VoxelTown;
 /// <summary>
 /// Decides in which order villagers do their duties. By default, they start with what the town lacks
 /// most. The player can choose another order for one villager or for a group. A group is a crew, or
-/// everyone who has the same job and no crew.
+/// everyone who has only that job and no crew.
 /// </summary>
 public class Priorities(StockGoals goals, ConstructionSites sites, BuildWork building, IReadOnlyList<CrewType> crews, Villagers villagers)
 {
@@ -24,8 +24,8 @@ public class Priorities(StockGoals goals, ConstructionSites sites, BuildWork bui
     /// <param name="duties">The result of ListDuties().</param>
     public IReadOnlyList<Duty> ListFor(Worker worker, IReadOnlyList<Duty> duties)
     {
-        Func<Duty, bool> isTheirs = ChoosesJob(worker) ? duty => IsForGroup(duty.Job, worker.CrewId!) : duty => IsForGroup(duty.Job, worker.Job);
-        return Sort(duties.Where(isTheirs), FindOrder(worker));
+        IReadOnlyList<string> groups = ListGroups(worker);
+        return Sort(duties.Where(duty => groups.Any(group => IsForGroup(duty.Job, group))), FindOrder(worker));
     }
 
     /// <param name="group">A crew id or a job name.</param>
@@ -36,7 +36,7 @@ public class Priorities(StockGoals goals, ConstructionSites sites, BuildWork bui
     public IReadOnlyList<Villager> ListMembers(string group) => villagers.All.Where(villager => GetGroup(villager.Worker) == group).ToList();
 
     /// <summary>Whether a villager has this job, or can take it because of their crew.</summary>
-    public bool DoesAnybody(string job) => villagers.All.Any(villager => IsForGroup(job, ChoosesJob(villager.Worker) ? villager.Worker.CrewId! : villager.Worker.Job));
+    public bool DoesAnybody(string job) => villagers.All.Any(villager => ListGroups(villager.Worker).Any(group => IsForGroup(job, group)));
 
     public bool HasOrder(string group) => _groupOrders.ContainsKey(group);
 
@@ -82,9 +82,14 @@ public class Priorities(StockGoals goals, ConstructionSites sites, BuildWork bui
         }
     }
 
-    private static string GetGroup(Worker worker) => worker.CrewId ?? worker.Job;
+    /// <summary>The crew or the jobs whose duties the villager can do.</summary>
+    private IReadOnlyList<string> ListGroups(Worker worker) => ChoosesJob(worker) ? [worker.CrewId!] : worker.Jobs;
 
-    private IReadOnlyList<string>? FindOrder(Worker worker) => worker.OwnOrder ?? _groupOrders.GetValueOrDefault(GetGroup(worker));
+    /// <summary>The group whose order the villager follows. Null for somebody with several jobs, who isn't in a group.</summary>
+    private static string? GetGroup(Worker worker) => worker.CrewId ?? (worker.Jobs.Count == 1 ? worker.Job : null);
+
+    private IReadOnlyList<string>? FindOrder(Worker worker) =>
+        worker.OwnOrder ?? (GetGroup(worker) is string group ? _groupOrders.GetValueOrDefault(group) : null);
 
     private bool IsForGroup(string job, string group) =>
         group == Jobs.Any || job == group || (crews.FirstOrDefault(crew => crew.Id == group)?.Jobs.Contains(job) ?? false);

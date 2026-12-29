@@ -63,7 +63,7 @@ public partial class WorkTab : VBoxContainer
         }
         int free = _workforce.Count(Jobs.None);
         _free.Text = free == 0
-            ? "Everybody has a job. Press - on a job to free somebody."
+            ? "Everybody has a job. Press - on a job to take it from somebody, or give people several jobs in the Villagers tab."
             : $"{Widgets.Count(free, "villager")} without a job. Press + on a job to give it to one of them.";
         _free.AddThemeColorOverride("font_color", free == 0 ? Widgets.Muted : Widgets.Good);
         IReadOnlyList<Duty> duties = _priorities.ListDuties();

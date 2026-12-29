@@ -82,7 +82,7 @@ go around an L-shaped house. Steps do the same.
 5. Press Ctrl + K and watch. Walk up to somebody and look at them to read what they are doing, or right click on them for the rest.
 6. Follow the goals in the corner, or press Ctrl + N to skip them.
 7. For bread: finish the Camp stage, or press Ctrl + N until the millstone and the oven are in the recipes. Right click on grass with the hoe to make a field, plant one wheat seed there and put the others in the chest, build a room with a millstone and one with an oven, then give out the
-   jobs of farmer, miller and baker, and set stock goals for wheat, flour and bread.
+   jobs of farmer, miller and baker, and set stock goals for wheat, flour and bread. In the Villagers tab, one person can have all three.
 
 ## Trying designs in two minutes
 
@@ -207,7 +207,7 @@ Without an order from you, people do what the town lacks most, compared with its
 
 - **A crew:** press T, open the Crews tab, and use First, Up and Down on its list. With a foreman, everybody in the crew
   does the first thing on the list that is possible, and changes job for it. Without one, they keep to what is for their job.
-- **The people of a job who aren't in a crew:** press Priorities on the job in the Work tab.
+- **The people who have a single job and no crew:** press Priorities on the job in the Work tab.
 - **One villager:** right click on them, or press Details in the Villagers tab. Their own order comes before that of the crew
   or the job, until they get another job.
 
@@ -274,7 +274,7 @@ The same corner shows the way back: an arrow to each town, and one to the neares
 
 - **Building by rules.** Is a closed room around one special block clear enough? Is it fun to do by hand?
 - **Watching.** Does a villager's day read well from a distance? Is the item over their head useful or ugly?
-- **Jobs and goals.** One job per villager, and stock goals for the town: enough control, or too much? Do you think in
+- **Jobs and goals.** One or several jobs per villager, and stock goals for the town: enough control, or too much? Do you think in
   numbers (the Work tab) or in people (the Villagers tab)?
 - **The screens.** `dev/labs/ui_lab.tscn` shows all of them over a sample town at once. What do you look for and not find?
 - **The farm, the mill and the bakery.** Do you want to move them closer together? That is what the loop is for.

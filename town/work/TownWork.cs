@@ -81,8 +81,24 @@ public class TownWork(
     {
         if (worker.Job == Jobs.None)
             return ErrandChoice.None("Waiting for a job");
-        if (_specialJobs.TryGetValue(worker.Job, out Func<Worker, TownWork, ErrandChoice>? findErrand))
-            return findErrand(worker, this);
+        ErrandChoice choice = worker.Jobs.All(_specialJobs.ContainsKey) ? ErrandChoice.None("") : FindDuty(worker);
+        // Somebody with several jobs sells goods when there is nothing left to make.
+        foreach (string job in worker.Jobs.Where(_specialJobs.ContainsKey))
+        {
+            if (choice.Errand != null)
+                break;
+            ErrandChoice special = _specialJobs[job](worker, this);
+            if (special.Errand != null)
+            {
+                worker.TakeJob(job);
+            }
+            choice = special.Errand != null || choice.Reason == "" ? special : choice;
+        }
+        return choice;
+    }
+
+    private ErrandChoice FindDuty(Worker worker)
+    {
         List<Vector3I> workplaces = ListWorkplaces(worker.Walker.Cell);
         if (workplaces.Count == 0)
             return ErrandChoice.None("Needs a chest to work");
@@ -93,9 +109,9 @@ public class TownWork(
             if (choice.Errand is Errand errand)
             {
                 worker.Obstacles = obstacles;
-                if (priorities.ChoosesJob(worker))
+                if (worker.Jobs.Count > 1 || priorities.ChoosesJob(worker))
                 {
-                    worker.TakeJobOfCrew(duty.Job);
+                    worker.TakeJob(duty.Job);
                 }
                 return errand with { DutyId = duty.Id };
             }
@@ -104,9 +120,9 @@ public class TownWork(
         worker.Obstacles = obstacles;
         if (obstacles.Count > 0)
             return ErrandChoice.None(obstacles.Values.First());
-        if (worker.Job == Jobs.Builder)
-            return ErrandChoice.None("Nothing to build");
-        return ErrandChoice.None(goals.HasGoalFor(worker.Job) ? GoalsReached : "No stock goal for this job: set one in the town screen");
+        if (worker.Jobs.Any(goals.HasGoalFor))
+            return ErrandChoice.None(GoalsReached);
+        return ErrandChoice.None(worker.Jobs.Contains(Jobs.Builder) ? "Nothing to build" : "No stock goal for this job: set one in the town screen");
     }
 
     private ErrandChoice FindErrand(Worker worker, Duty duty, IReadOnlyList<Vector3I> workplaces)

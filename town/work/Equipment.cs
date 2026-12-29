@@ -29,13 +29,13 @@ public class Equipment(StockGoals goals)
     public Errand? FindErrand(Worker worker, TownWork work) => FindToolErrand(worker, work) ?? FindCartErrand(worker, work);
 
     /// <summary>
-    /// Whether the villager should keep this tool. People who help everywhere or who are in a crew keep it during a job
+    /// Whether the villager should keep this tool. People who have several jobs or who are in a crew keep it during a job
     /// that needs no tool, because they often return to the previous job. The others leave it for someone else.
     /// </summary>
     private bool IsUseful(ItemDefinition tool, Worker worker)
     {
         ToolKind kind = goals.GetToolKind(worker.Job);
-        return tool.Tool!.Kind == kind || (kind == ToolKind.None && (worker.CrewId != null || worker.Job == Jobs.Any));
+        return tool.Tool!.Kind == kind || (kind == ToolKind.None && (worker.CrewId != null || worker.Job == Jobs.Any || worker.Jobs.Count > 1));
     }
 
     /// <summary>Fetches a tool for a task that nobody can do without it.</summary>
