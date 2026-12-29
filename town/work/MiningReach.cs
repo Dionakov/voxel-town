@@ -9,7 +9,12 @@ public static class MiningReach
 {
     /// <summary>How close to a node a chest must be to count as an outpost, in blocks.</summary>
     private const int OutpostDistance = 12;
-    private static readonly HashSet<BlockId> NodeBlocks = BlockRegistry.BlockTypes.Where(type => type.ResourceNode != null).Select(type => type.Id).ToHashSet();
+    private static readonly HashSet<StringName> MinedItems = StockGoals.LoadTasks().OfType<MineTask>().SelectMany(task => task.OutputItemIds).ToHashSet();
+    /// <summary>The nodes that give something that miners look for.</summary>
+    private static readonly HashSet<BlockId> NodeBlocks = BlockRegistry.BlockTypes
+        .Where(type => type.ResourceNode != null && type.Drops.Any(drop => MinedItems.Contains(drop.ItemId)))
+        .Select(type => type.Id)
+        .ToHashSet();
 
     /// <summary>Whether miners go to this node, because one of the chests is close enough.</summary>
     public static bool Covers(IEnumerable<Vector3I> chests, Vector3I node) => chests.Any(chest => chest.DistanceTo(node) <= TownWork.WorkDistance);
