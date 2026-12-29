@@ -26,7 +26,7 @@ The number is the pull request that added it. Later ones often changed it.
 |---|---|---|
 | Gathering and crafting by hand | `player/BlockInteractor.cs`, `crafting/Crafter.cs` | 34, 35 |
 | Buildings | `building/BuildingInspector.cs`, `building/Room.cs` | 36 |
-| Selling, and who gets which bed | `town/trading/Trade.cs`, `Recruiter.cs` | 37 |
+| Newcomers, and who gets which bed | `town/arrivals/Arrivals.cs`, `Recruiter.cs` | 37 |
 | Jobs, chests and stock goals | `town/work/TownWork.cs` | 38, 39, 47, 70, 80 |
 | Stages and what they unlock | `progression/Progression.cs` | 39, 77 |
 | Saved designs and builders | `building/designs/`, `building/sites/`, `town/work/BuildWork.cs` | 41, 44, 63, 64 |
