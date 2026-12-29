@@ -37,7 +37,10 @@ public class DesignCopier(IBlockSpace blocks, ItemCatalog items)
             building.Type.SpecialBlock,
             box.Size,
             FindDepth(box, copied.Keys.ToHashSet()),
-            copied.ToDictionary(entry => entry.Key - box.First, entry => entry.Value)));
+            copied.ToDictionary(entry => entry.Key - box.First, entry => entry.Value))
+        {
+            Category = building.Type.Name,
+        });
     }
 
     /// <summary>Whether an item exists that places this block. Without one, nobody could build it again.</summary>

@@ -70,14 +70,23 @@ public partial class DesignsScreen : PanelScreen
         {
             yield return Widgets.Text("None yet.", Widgets.SmallFontSize);
         }
-        foreach (BuildingDesign design in _designs.All)
+        foreach (IGrouping<string, BuildingDesign> category in _designs.ByCategory)
         {
-            bool isChosen = _chosen?.Original == design;
-            yield return new HBoxContainer().Row(
-                Widgets.Text(isChosen ? $"> {design.Name}" : design.Name).Expand(),
-                Widgets.Button("Choose", () => Choose(design)),
-                Widgets.Button("Delete", () => Delete(design)));
+            yield return Widgets.Text(category.Key, Widgets.SmallFontSize, Widgets.Idle);
+            foreach (BuildingDesign design in category)
+            {
+                yield return CreateDesignRow(design);
+            }
         }
+    }
+
+    private Control CreateDesignRow(BuildingDesign design)
+    {
+        bool isChosen = _chosen?.Original == design;
+        return new HBoxContainer().Row(
+            Widgets.Text(isChosen ? $"> {design.Name}" : design.Name).Expand(),
+            Widgets.Button("Choose", () => Choose(design)),
+            Widgets.Button("Delete", () => Delete(design)));
     }
 
     private void Choose(BuildingDesign design)

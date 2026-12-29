@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -9,6 +10,10 @@ public class DesignBook
     private readonly List<BuildingDesign> _designs = [];
 
     public IReadOnlyList<BuildingDesign> All => _designs;
+
+    /// <summary>The designs of each category, in alphabetical order of the categories.</summary>
+    public IEnumerable<IGrouping<string, BuildingDesign>> ByCategory =>
+        _designs.GroupBy(design => design.Category).OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase);
 
     public void Add(BuildingDesign design) => _designs.Add(design);
 

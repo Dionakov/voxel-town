@@ -25,9 +25,20 @@ public class DesignBookTest
     }
 
     [TestCase]
+    public void CategoriesAreInAlphabeticalOrder()
+    {
+        DesignBook book = new();
+        book.Add(MakeDesign("Watermill") with { Category = "Mill" });
+        book.Add(MakeDesign("Cottage") with { Category = "Home" });
+        book.Add(MakeDesign("Windmill") with { Category = "Mill" });
+        AssertThat(book.ByCategory.Select(group => $"{group.Key}: {string.Join(", ", group.Select(design => design.Name))}"))
+            .ContainsExactly("Home: Cottage", "Mill: Watermill, Windmill");
+    }
+
+    [TestCase]
     public void DesignsComeBackFromASave()
     {
-        BuildingDesign design = MakeDesign("Home 1");
+        BuildingDesign design = MakeDesign("Home 1") with { Category = "Small homes" };
         BuildingDesign loaded = TestSave.Reload(new DesignBookState([design])).Designs.Single();
         AssertThat(loaded with { Blocks = design.Blocks }).IsEqual(design);
         AssertThat(loaded.Blocks.Count).IsEqual(design.Blocks.Count);
