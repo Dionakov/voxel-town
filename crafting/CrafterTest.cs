@@ -124,7 +124,7 @@ public class CrafterTest
         _crafter.Tick(planks.Seconds);
         AssertThat(_inventory.CountOf(Planks)).IsEqual(planks.OutputCount);
         AssertThat(_inventory.CountOf(Log)).IsEqual(2);
-        _crafter.Stop();
+        _crafter.Cancel(_crafter.Orders[0]);
         _crafter.Tick(100.0);
         AssertThat(_inventory.CountOf(Log)).IsEqual(2);
         AssertThat(_crafter.Status).IsNull();
@@ -139,6 +139,26 @@ public class CrafterTest
         _crafter.Craft(Find("chair"));
         _crafter.Tick(100.0);
         AssertThat(_inventory.CountOf(TestContent.Items.Get("chair"))).IsEqual(2);
+    }
+
+    [TestCase]
+    public void OneOrderCanBeCanceledWithoutTheOthers()
+    {
+        _isBenchInReach = true;
+        _inventory.Add(Log, 3);
+        _crafter.Craft(Find("planks"), times: 2);
+        _crafter.Craft(Find("chair"));
+        _crafter.Craft(Find("door"));
+        _crafter.Tick(Find("planks").Seconds);
+        AssertThat(_crafter.Orders.Select(order => order.TimesLeft)).ContainsExactly(1, 1, 1);
+        _crafter.Cancel(_crafter.Orders[1]);
+        _crafter.Cancel(_crafter.Orders[0]);
+        AssertThat(_crafter.Orders.Select(order => order.Recipe.Id)).ContainsExactly("door");
+        _crafter.Tick(1000.0);
+        AssertThat(_crafter.Orders).IsEmpty();
+        AssertThat(_inventory.CountOf(TestContent.Items.Get("door"))).IsEqual(1);
+        AssertThat(_inventory.CountOf(TestContent.Items.Get("chair"))).IsEqual(0);
+        AssertThat(_inventory.CountOf(Log)).IsEqual(2);
     }
 
     [TestCase]
