@@ -10,8 +10,8 @@ ItemId = &"birch_log"
 [resource]
 script = ExtResource("2_recipe")
 OutputItemId = &"planks"
-OutputCount = 6
+OutputCount = 12
 Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredient0")])
 Station = &"saw"
-Seconds = 2.0
+Seconds = 1.0
 Order = 13

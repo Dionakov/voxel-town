@@ -75,7 +75,7 @@ public class CrafterTest
         AssertThat(CraftNow(chair)).IsTrue();
         AssertThat(_inventory.CountOf(output)).IsEqual(1);
         AssertThat(_inventory.CountOf(Log)).IsEqual(0);
-        AssertThat(_inventory.CountOf(Planks)).IsEqual(4 - chair.Ingredients[0].Count);
+        AssertThat(_inventory.CountOf(Planks)).IsEqual(8 - chair.Ingredients[0].Count);
     }
 
     [TestCase]

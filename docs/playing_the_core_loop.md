@@ -234,7 +234,7 @@ until they finish their trip. Auto goes back to what the town lacks most.
 
 1. After the Rails stage you can make a saw bench (6 iron, 10 nails, 10 planks). A closed room with it and a door is a
    sawmill.
-2. A sawyer gets 6 planks from a log instead of 4. A water wheel 8 blocks or less away makes it 3 times as fast.
+2. A sawyer gets 12 planks from a log instead of 8. A water wheel 8 blocks or less away makes it 3 times as fast.
 3. The last stages ask for 45, 60 and 100 villagers. Drag rows of homes on the map to keep up.
 
 A tick with 100 villagers took about 2 ms on average in the cloud, and 26 ms at worst. Drawing 100 villagers was not

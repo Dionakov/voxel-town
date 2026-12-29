@@ -9,5 +9,5 @@ Id = &"planks"
 DisplayName = "Planks"
 Block = ExtResource("1_block")
 CanBeSold = true
-Price = 3
+Price = 2
 PriceDrop = 0.0025
