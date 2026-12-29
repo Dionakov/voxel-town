@@ -7,6 +7,9 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class Main : Node3D
 {
+    /// <summary>How far from a station the player can craft with it, in blocks.</summary>
+    private const float CraftingReach = 6.0f;
+
     [Export]
     public World World { get; set; } = null!;
     [Export]
@@ -47,6 +50,7 @@ public partial class Main : Node3D
     private Progression _progression = null!;
     private OldMap _oldMap = null!;
     private FoundNodes _foundNodes = null!;
+    private Crafter _crafter = null!;
     private readonly DesignBook _designs = new();
 
     private TimeOfDay _timeOfDay = null!;
@@ -192,6 +196,9 @@ public partial class Main : Node3D
         // World.Start() creates the terrain generator later, so it can only be read when the map asks for ruins.
         _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around), World);
         _foundNodes = new FoundNodes(World, () => Player.Position);
+        _crafter = new Crafter(Player.Inventory, items, RecipeCatalog.Load().All, _progression.IsUnlocked, station => _town.Fixtures.Find(station).Any(IsInReach));
+
+        bool IsInReach(Vector3I station) => Player.Position.DistanceTo(station + Vector3.One / 2.0f) <= CraftingReach;
     }
 
     /// <summary>
@@ -222,7 +229,7 @@ public partial class Main : Node3D
             _progression,
             _oldMap,
             new SeededRandom(GD.Randi()));
-        UseScreens screens = new(layer, _town, oldChests, _oldMap, Player.Inventory, () => Player.Position, items, _progression);
+        UseScreens screens = new(layer, _town, oldChests, _oldMap, Player.Inventory, () => Player.Position, items, _progression, _crafter);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _town);
         Messages messages = AddHud(blockInteractor);
@@ -265,6 +272,8 @@ public partial class Main : Node3D
         Gains gains = new(Player.Inventory);
         hud.AddChild(messages);
         hud.AddChild(gains);
+        hud.AddChild(CraftingBar.CreateForHud(_crafter));
+        _crafter.Said += messages.Say;
         SiteAim siteAim = new(World, _town);
         hud.AddChild(new AimHintPanel(() => blockInteractor.GetAimHint() ?? (blockInteractor.IsPaused ? null : siteAim.Describe(Player.Camera.GlobalPosition, -Player.Camera.GlobalBasis.Z))));
         hud.AddChild(new GoalsPanel(_progression, _town, _timeOfDay));
@@ -322,6 +331,7 @@ public partial class Main : Node3D
             _growth.Tick(delta);
             _town.Tick(delta);
             _foundNodes.Tick(delta);
+            _crafter.Tick(delta);
             _progression.Tick(delta);
         }
     }

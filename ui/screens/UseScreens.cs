@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -7,9 +6,6 @@ namespace VoxelTown;
 /// <summary>Opens the right screen when the player uses a block or a villager.</summary>
 public class UseScreens
 {
-    /// <summary>How far from a station the player can craft with it, in blocks.</summary>
-    private const float CraftingReach = 6.0f;
-
     /// <summary>Raised with a text to show the player, for example about a block that has no screen.</summary>
     public event Action<string>? Said;
     public event Action<Building>? MoveAsked;
@@ -29,7 +25,8 @@ public class UseScreens
         Inventory inventory,
         Func<Vector3> getPlayerPosition,
         ItemCatalog items,
-        Progression progression)
+        Progression progression,
+        Crafter crafter)
     {
         _oldChests = oldChests;
         _oldMap = oldMap;
@@ -40,12 +37,8 @@ public class UseScreens
         _townScreens.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
 
         RecipeCatalog recipes = RecipeCatalog.Load();
-        Crafter crafter = new(inventory, items, recipes.All, progression.IsUnlocked, station => town.Fixtures.Find(station).Any(IsInReach));
         _bagScreen = new BagScreen(inventory, new ItemFacts(recipes.All, items, progression), new CraftingPanel(recipes, crafter, inventory, items, progression));
         screens.AddChild(_bagScreen);
-
-        bool IsInReach(Vector3I position) =>
-            getPlayerPosition().DistanceTo(position + Vector3.One / 2.0f) <= CraftingReach;
     }
 
     public void OnVillagerUsed(Villager villager) =>
