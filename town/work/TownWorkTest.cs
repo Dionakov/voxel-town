@@ -216,6 +216,23 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void NobodyFellsATreeWithoutAnAxe()
+    {
+        Vector3I trunk = new(10, 1, 3);
+        _town.Blocks.Fill(trunk, trunk + 3 * Vector3I.Up, "log");
+        _town.Blocks.Fill(trunk + new Vector3I(-1, 4, -1), trunk + new Vector3I(1, 4, 1), "leaves");
+        Villager woodcutter = _town.AddWorker("Woodcutter", hasTool: false);
+        _town.TickFor(seconds: 5.0);
+        AssertThat(woodcutter.Worker.Status).IsEqual("No axe in the chests: make one at a carpentry bench");
+        AssertThat(_town.Blocks.GetKey(trunk)).IsEqual("log");
+
+        _town.Give("stone_axe", 1);
+        _town.TickFor(seconds: 30.0);
+        AssertThat(_town.CountStock("log")).IsGreater(0);
+        AssertThat(_town.Town.CountFor(new Goal { Kind = GoalKind.VillagersWithTool })).AppendFailureMessage("a stone tool doesn't count").IsEqual(0);
+    }
+
+    [TestCase]
     public void AWorkerTakesTheToolOfTheirJobAndGivesItBack()
     {
         _town.Give("steel_pickaxe", 1);

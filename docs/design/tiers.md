@@ -18,8 +18,9 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - A smithy is a closed room around a furnace, with a door. It turns iron ore and coal into iron.
 - An anvil turns iron into nails and tools. **Guess:** the anvil stands in the same smithy.
 - The player smelts by hand first, then gives the job to a smith.
+- Woodcutters need an axe and miners a pickaxe. The player or a carpenter makes stone ones from planks and stone.
 - Tools go into a chest. Villagers fetch the one for their job, and work faster from then on. Tools never wear out.
-- Somebody who helps everywhere takes no tool: having one job pays off.
+- Somebody who helps everywhere takes a tool only when the work needs one, and changes it for another kind of work: having one job pays off.
 - **Guess:** better tools make work twice as fast, as the steel pickaxe already does. This is how a new good speeds up an old chain.
 
 ## 3. Water wheel and carts

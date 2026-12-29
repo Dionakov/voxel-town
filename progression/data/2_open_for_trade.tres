@@ -27,7 +27,7 @@ Kind = 3
 
 [sub_resource type="Resource" id="Resource_goal3"]
 script = ExtResource("1_goal")
-Text = "Give them a job in the town screen (T)"
+Text = "Give them a job in the town screen (T). Put an axe in a chest for a woodcutter, or a pickaxe for a miner"
 Kind = 4
 
 [sub_resource type="Resource" id="Resource_goal4"]

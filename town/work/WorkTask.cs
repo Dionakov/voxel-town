@@ -27,6 +27,8 @@ public abstract partial class WorkTask : Resource
     /// <summary>The kind of tool that makes this work faster, or None.</summary>
     [Export]
     public ToolKind ToolKind { get; set; }
+    /// <summary>Whether nobody can do this task without a tool of its ToolKind.</summary>
+    public virtual bool NeedsTool => false;
     [Export]
     public int Order { get; set; }
 

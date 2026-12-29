@@ -44,6 +44,7 @@ _surfaces = [{
 script = ExtResource("3_bvdrt")
 Kind = 1
 Speed = 2.0
+IsBasic = true
 metadata/_custom_type_script = "uid://ch1povtnk1jm0"
 
 [resource]

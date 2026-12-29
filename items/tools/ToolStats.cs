@@ -10,6 +10,9 @@ public partial class ToolStats : Resource
     public ToolKind Kind { get; set; }
     [Export]
     public double Speed { get; set; }
+    /// <summary>Whether it is one of the stone tools that the first villagers start with.</summary>
+    [Export]
+    public bool IsBasic { get; set; }
 }
 
 public enum ToolKind
