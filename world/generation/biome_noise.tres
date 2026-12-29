@@ -2,5 +2,5 @@
 
 [resource]
 seed = 2132684971
-frequency = 0.002
+frequency = 0.0005
 fractal_octaves = 1

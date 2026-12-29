@@ -92,8 +92,11 @@ The arrays are flat. For column `x, z` in the chunk, the index is `(x + 1) + (z 
 Biomes used to sit on one line, so mountains only ever touched hills. They now sit on a grid,
 in `TerrainShape`:
 
-- The **landform** noise picks the row: mountains, hills, plains, lowlands. It changes every 100 blocks or so.
-- The **climate** noise picks the column: frozen, cool, mild, warm, hot. It changes much more slowly, so a cold region holds several landforms.
+- The **landform** noise picks the row: mountains, hills, plains, lowlands. It changes every 400 blocks or so.
+- The **climate** noise picks the column: frozen, cool, mild, warm, hot. It changes more slowly, so a cold region holds several landforms.
+
+Both change slowly enough to see about 3 biomes when you look at the horizon, and rarely 5. Most small patches of a biome are gone
+too, but a noise can't promise a smallest size: about 0.2% of the ground is still in patches less than 150 blocks wide.
 
 `BiomeRegistry.build_grid` fills the grid from the biome files. A biome lists the `climates` it
 claims in its `landform` row. One biome per row claims none: it is the fallback for every free cell.
@@ -106,9 +109,9 @@ grounds along the line.
 
 **A good start.** Godot's noises are 0 at their origin for every seed, so every world used to start on
 the same border. `MoveToAGoodStart` slides all the noises together to a random place, checks
-the center, and tries again until it likes it: open plains around, other biomes within 160 blocks.
+the center, and tries again until it likes it: open dry ground around, and a biome with many trees within 160 blocks.
 
-**Numbers to play with:** `LandformJitter`, `StartVarietyRadius`, and `frequency` in
+**Numbers to play with:** `LandformJitter`, `StartWoodRadius`, and `frequency` in
 `biome_noise.tres` and `climate_noise.tres`. Look at the result with `world_tour.sh map`.
 
 

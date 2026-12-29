@@ -78,7 +78,7 @@ public class TerrainShapeTest
             TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
             bool isWoodFound = Enumerable.Range(0, 8).Any(step =>
             {
-                Vector2I column = (Vector2I)(Vector2.FromAngle((float)(step * Math.Tau / 8.0)) * Terrain.StartVarietyRadius);
+                Vector2I column = (Vector2I)(Vector2.FromAngle((float)(step * Math.Tau / 8.0)) * Terrain.StartWoodRadius);
                 return shape.GetBiome(column.X, column.Y).TreeDensity >= Terrain.WoodedTreeDensity;
             });
             AssertThat(isWoodFound).AppendFailureMessage($"seed {noiseSeed}").IsTrue();
