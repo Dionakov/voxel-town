@@ -13,8 +13,8 @@ public partial class TimeUseBar : VBoxContainer
 
     private static readonly IReadOnlyList<(Activity Activity, string Name, Color Color)> Parts =
     [
-        (Activity.AtWork, "at work", Widgets.Good),
-        (Activity.OnTheWay, "on the way", Widgets.Idle),
+        (Activity.AtWork, "working", Widgets.Good),
+        (Activity.OnTheWay, "walking", Widgets.Idle),
         (Activity.Waiting, "waiting", new Color(0.42f, 0.44f, 0.5f)),
     ];
 
