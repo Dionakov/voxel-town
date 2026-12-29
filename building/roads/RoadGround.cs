@@ -16,7 +16,7 @@ public class RoadGround(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
     /// bridge, or through a hill with a tunnel.
     /// </summary>
     public bool CanPass(Vector3I feet) =>
-        blocks.IsLoaded(feet) && !IsInTheWay(feet)
+        blocks.IsLoaded(feet) && !IsInTheWay(feet) && !GetType(feet + Vector3I.Down).IsFarmland
         && (NeedsBridge(feet) || NeedsDigging(feet) || (grid.CanStand(feet) && !grid.IsWater(feet) && CanCarryRoad(feet + Vector3I.Down)));
 
     /// <summary>Whether the cell is directly above water and has room to walk.</summary>

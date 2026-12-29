@@ -18,7 +18,7 @@
 
 [sub_resource type="Resource" id="Resource_field"]
 script = ExtResource("1_goal")
-Text = "Start a field: find seeds in wild wheat, and plant them on grass"
+Text = "Start a field: use a hoe on grass or dirt, and plant seeds from wild wheat there. Farmers plant the rest"
 Target = &"sown_wheat"
 
 [sub_resource type="Resource" id="Resource_goal0"]

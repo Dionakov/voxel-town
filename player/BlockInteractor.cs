@@ -124,6 +124,12 @@ public partial class BlockInteractor : Node
             StartEating(meal);
             return;
         }
+        if (GetSelectedTool().Kind == ToolKind.Hoe && _target is VoxelRaycast.Hit aimed)
+        {
+            // Aiming at a wild plant means the ground below it.
+            Farmland.Till(World, GetBlockType(aimed.Position).IsReplaceable ? aimed.Position + Vector3I.Down : aimed.Position);
+            return;
+        }
         PlaceBlock();
     }
 
@@ -326,6 +332,11 @@ public partial class BlockInteractor : Node
             return;
 
         Vector3I target = PlaceRules.ChoosePosition(item.Block, hit, World.GetBlock);
+        if (item.Block.NeedsFarmland && !GetBlockType(target + Vector3I.Down).IsFarmland)
+        {
+            Said?.Invoke($"{item.DisplayName}: use a hoe on grass or dirt first");
+            return;
+        }
         if (!PlaceRules.CanStandThere(item.Block, target, World.GetBlock) || Player.OverlapsBlock(target) || _town.Villagers.OverlapsBlock(target))
             return;
         if (World.SetBlock(target, FacingRules.Face(item.Block, -Player.Camera.GlobalBasis.Z).Id))
@@ -339,6 +350,7 @@ public partial class BlockInteractor : Node
             {
                 World.SetBlock(otherHalf, BlockRegistry.GetByKey(item.Block.OtherHalf).Id);
             }
+            Farmland.ChooseCrop(World, target + Vector3I.Down, item.Id);
             Player.Inventory.RemoveFromSlot(Player.Inventory.SelectedSlot, 1);
             Placed?.Invoke(item.Block);
         }

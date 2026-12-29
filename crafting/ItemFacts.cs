@@ -14,8 +14,12 @@ public class ItemFacts(IReadOnlyList<Recipe> recipes, ItemCatalog items, Progres
             yield return $"Breaks wood {axe.Speed:0.#} times as fast.";
         if (item.Tool is ToolStats { Kind: ToolKind.Pickaxe } pickaxe)
             yield return $"Breaks stone {pickaxe.Speed:0.#} times as fast, and mines ore.";
-        if (item.Block is { NeedsSoil: true })
-            yield return "Plant it on grass or dirt.";
+        if (item.Tool is { Kind: ToolKind.Hoe })
+            yield return "Use it on grass or dirt to make a field.";
+        if (item.Block is { NeedsFarmland: true })
+            yield return "Plant it in a field, made with a hoe.";
+        else if (item.Block is { NeedsSoil: true })
+            yield return "Plant it on grass or dirt. In a field, villagers plant the rest.";
         string uses = string.Join(", ", ListUses(item));
         if (uses != "")
             yield return $"Used for: {uses}.";

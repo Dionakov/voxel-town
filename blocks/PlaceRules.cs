@@ -22,6 +22,8 @@ public static class PlaceRules
 
     public static bool CanStandThere(BlockType block, Vector3I position, Func<Vector3I, BlockId> getBlock)
     {
+        if (block.NeedsFarmland && !GetType(position + Vector3I.Down).IsFarmland)
+            return false;
         if (block.NeedsSoil && GetType(position + Vector3I.Down).Ground != GroundKind.Soil)
             return false;
         return PairedBlocks.FindOtherHalf(position, block) is not Vector3I otherHalf

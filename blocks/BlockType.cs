@@ -75,6 +75,15 @@ public partial class BlockType : Resource
     /// <summary>Can only be placed on soil.</summary>
     [Export]
     public bool NeedsSoil { get; set; }
+    /// <summary>Can only be placed on farmland.</summary>
+    [Export]
+    public bool NeedsFarmland { get; set; }
+    /// <summary>Whether it is soil that somebody prepared with a hoe. See Farmland.</summary>
+    [Export]
+    public bool IsFarmland { get; set; }
+    /// <summary>Only for farmland: the id of the seeds that villagers plant there. Empty if they plant nothing.</summary>
+    [Export]
+    public StringName Crop { get; set; } = "";
 
     /// <summary>
     /// Whether it is something that people place and the game must be able to find again, such as furniture, doors,
