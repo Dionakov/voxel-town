@@ -69,7 +69,7 @@ public class UseScreens
         }
         if (_oldMap.Mark is MapMark mark)
         {
-            Said?.Invoke($"There is an old map too! It leads to another place: {mark.Name.ToLower()}, {position.DistanceTo(mark.Chest):0} blocks away. Follow the arrow");
+            Said?.Invoke($"There is an old map too! It leads to another place: {mark.Name.ToLower()}, {Widgets.FormatDistance(position.DistanceTo(mark.Chest))} away. Follow the arrow");
         }
     }
 }
