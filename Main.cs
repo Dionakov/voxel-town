@@ -267,7 +267,7 @@ public partial class Main : Node3D
             World,
             placer,
             new BuildingPicker(World, playerAim, blockInteractor, items),
-            new DigPlacer(World, playerAim, blockInteractor, _town),
+            new ZonePlacer(World, playerAim, blockInteractor, _town),
             _town,
             _designs,
             Player,

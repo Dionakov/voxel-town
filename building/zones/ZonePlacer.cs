@@ -3,39 +3,39 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Lets the player choose a zone to dig up, with a click on two of its corners.</summary>
-public partial class DigPlacer(World world, Aim aim, BlockInteractor interactor, Town town) : Node3D
+/// <summary>Lets the player choose a zone where builders have to dig or build, with a click on two of its corners.</summary>
+public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor, Town town) : Node3D
 {
     /// <summary>Raised with a text about what the player can do. Null when the choosing ends.</summary>
     public event Action<string?>? HintChanged;
     /// <summary>Raised when the choosing starts, so that other tools stop using the mouse buttons.</summary>
     public event Action? Started;
-    public event Action? Placed;
+    public event Action<ConstructionSite>? Placed;
 
-    private readonly DigPlan _plan = new(world, town.Sites);
-    private readonly DigBox _box = new(showsThroughGround: true) { Visible = false };
-    private bool _isActive;
+    private readonly ZoneBox _box = new(showsThroughGround: true) { Visible = false };
+    /// <summary>Null while the player isn't choosing.</summary>
+    private IZonePlan? _plan;
     /// <summary>Null before the first click.</summary>
     private Vector3I? _firstCorner;
-    /// <summary>See DigPlan.MakeBox().</summary>
+    /// <summary>See IZonePlan.MakeBox().</summary>
     private int _height;
 
     public override void _Ready() => AddChild(_box);
 
-    public void Start()
+    public void Start(IZonePlan plan)
     {
         Started?.Invoke();
-        _isActive = true;
+        _plan = plan;
         _firstCorner = null;
-        _height = 0;
+        _height = plan.StartHeight;
         interactor.IsPaused = true;
     }
 
     public void Stop()
     {
-        if (!_isActive)
+        if (_plan == null)
             return;
-        _isActive = false;
+        _plan = null;
         _box.Hide();
         interactor.IsPaused = false;
         HintChanged?.Invoke(null);
@@ -43,7 +43,7 @@ public partial class DigPlacer(World world, Aim aim, BlockInteractor interactor,
 
     public override void _PhysicsProcess(double delta)
     {
-        if (!_isActive || !aim.CanAct())
+        if (_plan is not IZonePlan plan || !aim.CanAct())
             return;
         if (Input.IsActionJustPressed(InputActions.BreakBlock))
         {
@@ -52,41 +52,41 @@ public partial class DigPlacer(World world, Aim aim, BlockInteractor interactor,
         }
         if (Input.IsActionJustPressed("raise_design"))
         {
-            _height = Math.Min(_height + 1, DigPlan.MaxHeight);
+            _height = Math.Min(_height + 1, plan.MaxHeight);
         }
         if (Input.IsActionJustPressed("lower_design"))
         {
-            _height = Math.Max(_height - 1, 1 - DigPlan.MaxHeight);
+            _height = Math.Max(_height - 1, plan.MinHeight);
         }
-        if (aim.FindGround(world) is Vector3I aimed)
+        if (plan.Problem == null && aim.FindGround(world) is Vector3I aimed)
         {
-            PointAt(aimed);
+            PointAt(plan, aimed);
         }
         else
         {
             _box.Hide();
-            Say("Aim at the ground");
+            Say(plan.Problem ?? "Aim at the ground");
         }
     }
 
-    private void PointAt(Vector3I aimed)
+    private void PointAt(IZonePlan plan, Vector3I aimed)
     {
-        BlockBox box = DigPlan.MakeBox(_firstCorner ?? aimed, aimed, _height);
+        BlockBox box = plan.MakeBox(_firstCorner ?? aimed, aimed, _height);
         _box.ShowBox(box);
-        Say($"{box.Size.X} x {box.Size.Z} blocks, {box.Size.Y} {(_height > 0 ? "high" : "deep")}{DescribeChest(box)}\n"
+        Say($"{plan.Describe(box, _height)}{DescribeChest(box)}\n"
             + $"{KeyNames.Get("place_block")}: {(_firstCorner == null ? "first corner" : "opposite corner, and start")}  -  "
-            + $"{KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: higher or deeper");
+            + $"{KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: higher or lower");
         if (!Input.IsActionJustPressed(InputActions.PlaceBlock))
             return;
         if (_firstCorner == null)
         {
             _firstCorner = aimed;
         }
-        else if (_plan.Plan(box) is ConstructionSite site)
+        else if (plan.Plan(box) is ConstructionSite site)
         {
             Stop();
             town.Sites.Add(site);
-            Placed?.Invoke();
+            Placed?.Invoke(site);
         }
     }
 

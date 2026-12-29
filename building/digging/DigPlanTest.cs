@@ -27,10 +27,10 @@ public class DigPlanTest
     {
         Vector3I first = new(5, 3, 5);
         Vector3I second = new(2, 7, 9);
-        AssertThat(DigPlan.MakeBox(first, second, height: 0) == new BlockBox(new Vector3I(2, 3, 5), new Vector3I(5, 3, 9))).IsTrue();
-        AssertThat(DigPlan.MakeBox(first, second, height: 2) == new BlockBox(new Vector3I(2, 4, 5), new Vector3I(5, 5, 9))).IsTrue();
-        AssertThat(DigPlan.MakeBox(first, second, height: -2) == new BlockBox(new Vector3I(2, 1, 5), new Vector3I(5, 3, 9))).IsTrue();
-        AssertThat(DigPlan.MakeBox(first, first + 100 * Vector3I.Right, height: 0).Size.X).IsEqual(DigPlan.MaxLength);
+        AssertThat(_plan.MakeBox(first, second, height: 0) == new BlockBox(new Vector3I(2, 3, 5), new Vector3I(5, 3, 9))).IsTrue();
+        AssertThat(_plan.MakeBox(first, second, height: 2) == new BlockBox(new Vector3I(2, 4, 5), new Vector3I(5, 5, 9))).IsTrue();
+        AssertThat(_plan.MakeBox(first, second, height: -2) == new BlockBox(new Vector3I(2, 1, 5), new Vector3I(5, 3, 9))).IsTrue();
+        AssertThat(_plan.MakeBox(first, first + 100 * Vector3I.Right, height: 0).Size.X).IsEqual(IZonePlan.MaxLength);
     }
 
     [TestCase]
