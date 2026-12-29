@@ -32,27 +32,26 @@ public static class Terrain
     public const double LandformNoiseStretch = 1.4;
     public const double ClimateNoiseStretch = 1.9;
     /// <summary>Mixes the blocks of two biomes along their border, instead of a clean line.</summary>
-    public const double LandformJitter = 0.06;
-    public const double ClimateJitter = 0.03;
+    public const double LandformJitter = 0.015;
+    public const double ClimateJitter = 0.0075;
     /// <summary>
     /// The heights of two neighboring cells blend between these points on the way from one to the next.
     /// The border is halfway, at 0.5. A wider blend makes gentler slopes, a narrower one makes cliffs.
     /// </summary>
-    public const double BlendStart = 0.4;
-    public const double BlendEnd = 0.6;
+    public const double BlendStart = 0.45;
+    public const double BlendEnd = 0.55;
 
     // The world center
 
     public const int StartsTried = 4000;
     public const double StartTryDistance = 100_000.0;
-    /// <summary>How far the world center is from any other biome, at least. Another biome is still within reach.</summary>
+    /// <summary>How far the world center is from any other biome, at least.</summary>
     public const int StartClearRadius = 24;
-    public const int StartVarietyRadius = 160;
-    public const int MinBiomesNearStart = 3;
     /// <summary>
-    /// One of the biomes near the world center must have at least this tree density, because wood is the
-    /// first thing that the player needs.
+    /// A biome with at least WoodedTreeDensity must be this close to the world center, because wood is the first thing that the
+    /// player needs.
     /// </summary>
+    public const int StartWoodRadius = 160;
     public const double WoodedTreeDensity = 0.5;
 
     // Rivers. Widths are in noise units, about 1 per 200 blocks.

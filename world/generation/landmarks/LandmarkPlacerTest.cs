@@ -11,7 +11,8 @@ namespace VoxelTown;
 public class LandmarkPlacerTest
 {
     private static readonly int[] Seeds = [1, 42, 3293283];
-    private const int CellsAround = 8;
+    /// <summary>Far enough to cross every biome with one of the seeds.</summary>
+    private const int CellsAround = 16;
 
     [TestCase]
     public void LandmarksStayWithinTheirReach()

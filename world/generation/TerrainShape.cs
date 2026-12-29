@@ -9,8 +9,8 @@ namespace VoxelTown;
 /// Where the biomes are and how high the ground is, for any column of the world.
 /// A column's surface height is the y of its first air block.
 ///
-/// Biomes sit on a grid: the landform (mountains, hills, plains, lowlands) changes every ~100
-/// blocks, the climate (frozen, cool, mild, warm, hot) much more slowly. Each biome claims cells.
+/// Biomes sit on a grid: the landform (mountains, hills, plains, lowlands) changes every ~400
+/// blocks, the climate (frozen, cool, mild, warm, hot) more slowly. Each biome claims cells.
 /// </summary>
 public class TerrainShape
 {
@@ -24,7 +24,6 @@ public class TerrainShape
     private readonly FastNoiseLite _climateNoise;
     /// <summary>Indexed by biome id. Null for the ids no biome has.</summary>
     private readonly FastNoiseLite?[] _heightNoises;
-    private readonly int _biomeCount;
     private readonly BiomeDefinition[] _biomesByCell;
     private readonly RiverCarver _rivers;
     private readonly LakeCarver _lakes;
@@ -32,7 +31,6 @@ public class TerrainShape
 
     public TerrainShape(int noiseSeed, BiomeCatalog biomes)
     {
-        _biomeCount = biomes.All.Count;
         _biomesByCell = biomes.BuildGrid(Terrain.LandformCount, Terrain.ClimateCount);
         _landformNoise = (FastNoiseLite)GD.Load<FastNoiseLite>("res://world/generation/biome_noise.tres").Duplicate();
         _landformNoise.Seed = noiseSeed;
@@ -156,25 +154,15 @@ public class TerrainShape
         GD.PushWarning($"No good start found for seed {noiseSeed}");
     }
 
-    private bool IsCenterAGoodStart()
-    {
-        if (!IsGoodDryGround(0, 0))
-            return false;
-        HashSet<BiomeDefinition> nearbyBiomes = [];
-        for (int step = 0; step < 8; step++)
-        {
-            Vector2 direction = Vector2.FromAngle((float)(step * Math.Tau / 8.0));
-            Vector2I close = (Vector2I)(direction * Terrain.StartClearRadius);
-            if (!IsGoodDryGround(close.X, close.Y))
-                return false;
-            Vector2I far = (Vector2I)(direction * Terrain.StartVarietyRadius);
-            nearbyBiomes.Add(GetBiome(far.X, far.Y));
-        }
-        bool hasWoodNearby = nearbyBiomes.Any(biome => biome.TreeDensity >= Terrain.WoodedTreeDensity);
-        bool hasVarietyNearby = nearbyBiomes.Count >= Mathf.Min(Terrain.MinBiomesNearStart, _biomeCount);
-        return hasWoodNearby && hasVarietyNearby;
-    }
+    private bool IsCenterAGoodStart() =>
+        IsGoodDryGround(Vector2I.Zero)
+        && ListAround(Terrain.StartClearRadius).All(IsGoodDryGround)
+        && ListAround(Terrain.StartWoodRadius).Any(column => GetBiome(column.X, column.Y).TreeDensity >= Terrain.WoodedTreeDensity);
 
-    private bool IsGoodDryGround(int blockX, int blockZ) =>
-        GetBiome(blockX, blockZ).IsGoodStart && GetSurfaceHeight(blockX, blockZ) > Terrain.WaterLevel;
+    /// <summary>8 columns on a circle around the world center.</summary>
+    private static IEnumerable<Vector2I> ListAround(int radius) =>
+        Enumerable.Range(0, 8).Select(step => (Vector2I)(Vector2.FromAngle((float)(step * Math.Tau / 8.0)) * radius));
+
+    private bool IsGoodDryGround(Vector2I column) =>
+        GetBiome(column.X, column.Y).IsGoodStart && GetSurfaceHeight(column.X, column.Y) > Terrain.WaterLevel;
 }
