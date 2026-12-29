@@ -9,5 +9,3 @@ Id = &"bread"
 DisplayName = "Bread"
 Icon = ExtResource("1_icon")
 Food = 40.0
-CanBeSold = true
-Price = 7

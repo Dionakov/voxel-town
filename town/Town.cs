@@ -8,13 +8,9 @@ namespace VoxelTown;
 /// <summary>The town of the player: its villagers and everything they build and own.</summary>
 public class Town
 {
-    /// <summary>The share of each stock goal that the town keeps for itself instead of selling it.</summary>
-    private const double KeptShare = 0.5;
-
     public Villagers Villagers { get; }
     public Fixtures Fixtures { get; }
     public Rails Rails { get; }
-    public Purse Purse { get; } = new();
     public BuildingInspector Buildings { get; }
     public Machines Machines { get; }
     public ConstructionSites Sites { get; }
@@ -30,8 +26,6 @@ public class Town
     public Records Records { get; }
     public Workshops Workshops { get; }
     public Crews Crews { get; }
-    public Trade Trade { get; }
-    public Sales Sales { get; }
     public Recruiter Recruiter { get; }
     public Arrivals Arrivals { get; }
     public Minecarts Minecarts { get; }
@@ -71,8 +65,6 @@ public class Town
         Minecarts = new Minecarts(Fixtures, Rails, items);
         History = new TownHistory(() => villagers.Count, Production, TimeOfDay.DefaultDayLengthSeconds);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
-        Trade = new Trade(new PriceBook(), Purse);
-        Sales = new Sales(Trade, Chests, CountSpare, Production);
         _distantWork = new DistantWork(Production, Chests, Goals, items);
         Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, cell => isPlayerAt(cell) || villagers.OverlapsBlock(cell), villagers, items);
@@ -104,7 +96,6 @@ public class Town
     }
 
     public TownState GetState() => new(
-        Trade.GetState(),
         Chests.GetState(),
         Goals.GetState(),
         Sites.GetState(),
@@ -118,7 +109,6 @@ public class Town
     /// <summary>Loads the saved state of the town. Call it once, after the villagers have been restored.</summary>
     public void Restore(TownState state)
     {
-        Trade.Restore(state.Trade);
         Chests.Restore(state.Chests);
         Goals.Restore(state.Goals);
         Sites.Restore(state.Sites);
@@ -137,9 +127,6 @@ public class Town
         Buildings.OnBlockChanged(position);
         Sites.OnBlockChanged(position);
     }
-
-    /// <summary>How many of an item the town can sell without going below what it keeps for its goals.</summary>
-    private int CountSpare(ItemDefinition item) => Math.Max(Chests.CountOf(item) - (int)(Goals.GetGoal(item) * KeptShare), 0);
 
     /// <summary>How much of the goal's target the town has now, to compare with what the goal asks for.</summary>
     public int CountFor(Goal goal) => goal.Kind switch
@@ -172,7 +159,6 @@ public class Town
 
     public void Tick(double delta)
     {
-        Trade.Prices.Tick(delta);
         Recruiter.Tick(delta);
         History.Tick(delta);
         TickWork(delta);

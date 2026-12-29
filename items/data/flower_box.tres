@@ -8,6 +8,3 @@ script = ExtResource("2_item")
 Id = &"flower_box"
 DisplayName = "Flower box"
 Block = ExtResource("1_block")
-CanBeSold = true
-Price = 12
-PriceDrop = 0.05

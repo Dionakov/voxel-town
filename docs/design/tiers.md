@@ -73,7 +73,7 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 
 - A town flag, far from every home, starts a town with four people from the largest one. They bring their tools and
   their jobs, but no food and no home, so the player prepares the place first.
-- Each town has its own land, chests, buildings, jobs and prices. Money, recipes and designs are shared.
+- Each town has its own land, chests, buildings and jobs. Recipes and designs are shared.
 - **Guess:** 200 blocks from homes, and 128 blocks of land around the flag. The first town has all the other land, so
   an outpost can become a town: what is around the flag goes to the new town.
 
@@ -132,4 +132,4 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - Caves, until they are designed.
 - Power, belts, trains and fighting: the design puts them later.
 - Water as a need and happiness: they wait for a decision on villager needs.
-- Copper. It can still be sold.
+- Copper has no use yet.

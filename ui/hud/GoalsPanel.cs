@@ -62,10 +62,7 @@ public partial class GoalsPanel : PanelContainer
     {
         RefreshKeys();
         _lines.Clear();
-        _lines.Row(
-            new HBoxContainer().Row(
-                Widgets.Text(Widgets.FormatToxels(_town.Trade.Toxels)).Expand(),
-                Widgets.Text($"Day {_timeOfDay.Day}, {_timeOfDay.GetFormattedTime()}", Widgets.SmallFontSize, Widgets.Muted)));
+        _lines.AddChild(Widgets.Text($"Day {_timeOfDay.Day}, {_timeOfDay.GetFormattedTime()}", Widgets.SmallFontSize, Widgets.Muted));
         if (_town.Villagers.Count > 0)
         {
             int jobless = _town.Villagers.All.Count(villager => villager.Worker.Job == Jobs.None);

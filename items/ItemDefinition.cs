@@ -24,18 +24,6 @@ public partial class ItemDefinition : Resource
     /// <summary>How many more items a villager can carry with this cart. 0 for an item that isn't a cart.</summary>
     [Export]
     public int CartCapacity { get; set; }
-    /// <summary>Whether it can be sold at a Trade Spot.</summary>
-    [Export]
-    public bool CanBeSold { get; set; }
-    /// <summary>The full price in Toxels. Each sale lowers the price for a while.</summary>
-    [Export]
-    public int Price { get; set; }
-    /// <summary>
-    /// The share of the full price that each sale takes off, from 0 to 1. It is higher
-    /// for items that people need less.
-    /// </summary>
-    [Export]
-    public double PriceDrop { get; set; } = 0.01;
     [Export]
     public Mesh? Mesh { get; set; }
 

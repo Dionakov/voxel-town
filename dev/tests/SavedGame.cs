@@ -60,7 +60,6 @@ public class SavedGame
 
     private void PlayTown(ItemDefinition bread, BuildingDesign design)
     {
-        _testTown.Town.Purse.Earn(100);
         _testTown.Give("bread", 5);
         Town.Minecarts.Find(MinecartCell)!.Load.Add(TestContent.Items.Get("coal"), 7);
         Town.Goals.SetGoal(Town.Goals.Tasks[0], 990);

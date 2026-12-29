@@ -17,14 +17,9 @@ public class TownScreens
 
     private readonly Town _town;
     private readonly BuildingScreen _buildingScreen;
-    private readonly TradeScreen _tradeScreen;
     private readonly ChestScreen _chestScreen;
     private readonly VillagerScreen _villagerScreen;
     private readonly AskScreen _askScreen = new();
-    /// <summary>
-    /// The last group that the player was asked about. The question doesn't block the trade screen a second time.
-    /// </summary>
-    private IReadOnlyList<Person> _askedGroup = [];
 
     public TownScreens(Screens screens, Town town, Inventory inventory, Func<Vector3> getPlayerPosition, ItemCatalog items)
     {
@@ -32,13 +27,11 @@ public class TownScreens
         _buildingScreen = new BuildingScreen(town);
         _buildingScreen.MoveAsked += building => MoveAsked?.Invoke(building);
         _buildingScreen.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
-        _tradeScreen = new TradeScreen(town.Trade, town.Sales, inventory);
         _chestScreen = new ChestScreen(town.Chests, inventory);
         _villagerScreen = new VillagerScreen(town, items);
         PrioritiesScreen prioritiesScreen = new(town.Priorities, items);
         screens.AddChild(prioritiesScreen);
         screens.AddChild(_buildingScreen);
-        screens.AddChild(_tradeScreen);
         screens.AddChild(_chestScreen);
         screens.AddChild(_villagerScreen);
         screens.AddChild(_askScreen);
@@ -57,10 +50,9 @@ public class TownScreens
     /// <summary>Opens the screen of a block, or shows a text about it. Returns false if the block has neither.</summary>
     public bool TryToUse(Vector3I position, BlockType type)
     {
-        bool isValidBuilding = _town.Buildings.Inspect(position, type.Key)?.IsValid ?? false;
-        if (type.Key == "trade_counter" && isValidBuilding)
+        if (type.Key == Arrivals.TradeCounterKey && _town.Arrivals.Group.Count > 0 && _town.Buildings.Inspect(position, type.Key) is { IsValid: true })
         {
-            UseTradeCounter(position);
+            AskAboutGroup(_town.Arrivals.Group, position);
         }
         else if (_town.Buildings.FindType(type.Key) != null)
         {
@@ -84,24 +76,6 @@ public class TownScreens
             return false;
         }
         return true;
-    }
-
-    /// <summary>
-    /// Asks about a new group before trading. If the player already saw the question, it comes
-    /// after the trade screen is closed.
-    /// </summary>
-    private void UseTradeCounter(Vector3I position)
-    {
-        IReadOnlyList<Person> group = _town.Arrivals.Group;
-        if (group.Count == 0 || ReferenceEquals(group, _askedGroup))
-        {
-            _tradeScreen.Open();
-        }
-        if (group.Count > 0)
-        {
-            _askedGroup = group;
-            AskAboutGroup(group, position);
-        }
     }
 
     private void AskAboutGroup(IReadOnlyList<Person> group, Vector3I tradeCounter)

@@ -90,9 +90,10 @@ a design is the exact blocks of the building, whatever its shape, and the player
 - A design can be copied as text and pasted by another player, with the materials that the screen shows. The game
   refuses a text with blocks that nobody can place.
 
-## Trading and recruiting
+## Newcomers
 
-- The Trade Spot buys from the player's bag and from the chests, in Toxels. The chests keep half of each stock goal. Each sale lowers the price of that item; prices recover with time.
+- Nothing can be sold, and there is no money. The town grows because it has homes and food. Money comes back with a shop for
+  rare things found by exploring.
 - Nobody can be hired. People come for free and ask to stay. They need a Trade Spot, a free bed in a valid home, and 3 meals in the chests for
   each villager and each newcomer. **Guess:** the first comes a minute after that, and the next ones every 5 minutes. From 8 villagers on,
   groups come every 10 minutes. The trade counter and the Villagers tab say when somebody comes, or why nobody does.
@@ -144,5 +145,5 @@ a design is the exact blocks of the building, whatever its shape, and the player
 
 - A bed of the player's own that moves the respawn point: nothing makes the player respawn yet, except falling out of the world.
 - Water, happiness, foremen, quirks beyond speed and strength, treasure, the town map, roads that speed people up.
-- Machines, carts, metal. Ore can only be sold.
+- Machines, carts, metal. Ore has no use.
 - A second town. The code keeps a town as one object, so that there can be several.

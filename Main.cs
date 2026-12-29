@@ -239,7 +239,6 @@ public partial class Main : Node3D
             chest => World.TerrainGenerator.FindLandmarkOrNull(chest.X, chest.Z)?.Landmark.Treasures ?? [],
             items,
             Player.Inventory,
-            _town.Purse,
             _progression,
             _oldMap,
             new SeededRandom(GD.Randi()));

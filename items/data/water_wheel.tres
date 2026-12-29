@@ -8,6 +8,3 @@ script = ExtResource("2_item")
 Id = &"water_wheel"
 DisplayName = "Water wheel"
 Block = ExtResource("1_block")
-CanBeSold = true
-Price = 240
-PriceDrop = 0.05

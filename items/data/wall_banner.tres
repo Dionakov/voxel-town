@@ -8,6 +8,3 @@ script = ExtResource("2_item")
 Id = &"wall_banner"
 DisplayName = "Wall banner"
 Block = ExtResource("1_block")
-CanBeSold = true
-Price = 24
-PriceDrop = 0.05

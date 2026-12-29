@@ -43,7 +43,7 @@ public partial class UiLab : Node
         GetNode("HUD").AddChild(new AimHintPanel(() => AimHint.Describe(BlockRegistry.GetByKey("chest"), BlockInteractor.ToolHand)));
         GetNode("HUD").AddChild(new GoalsPanel(sample.Progression, sample.Town, timeOfDay));
         OldMap oldMap = new(_ => [], sample.Blocks);
-        OldChests oldChests = new(sample.Blocks, OldChests.LoadLoot(), _ => [], sample.Items, sample.Inventory, sample.Town.Purse, sample.Progression, oldMap, new SeededRandom(1));
+        OldChests oldChests = new(sample.Blocks, OldChests.LoadLoot(), _ => [], sample.Items, sample.Inventory, sample.Progression, oldMap, new SeededRandom(1));
         _crafter = new Crafter(sample.Inventory, sample.Items, RecipeCatalog.Load().All, sample.Progression.IsUnlocked, _ => true);
         GetNode("HUD").AddChild(CraftingBar.CreateForHud(_crafter));
         UseScreens useScreens = new(

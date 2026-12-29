@@ -5,7 +5,7 @@ namespace VoxelTown;
 
 /// <summary>What the player gets from an old chest.</summary>
 /// <param name="Plans">A better recipe. Null if the player already knows them all.</param>
-public sealed record OldChestFind(IReadOnlyList<ItemStack> Goods, int Toxels, Recipe? Plans)
+public sealed record OldChestFind(IReadOnlyList<ItemStack> Goods, Recipe? Plans)
 {
     /// <summary>For example "Old plans: 3 bread from 1 flour. Usually 2 from 1 flour". Empty if there are no plans.</summary>
     public string DescribePlans(ItemCatalog items)

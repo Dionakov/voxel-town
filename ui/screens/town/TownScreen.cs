@@ -55,7 +55,7 @@ public partial class TownScreen : PanelScreen
         // These tabs have nothing to show yet in a new town.
         _tabs.SetTabHidden(_crewsTab.GetIndex(), !_town.Crews.IsOpen);
         _tabs.SetTabHidden(_historyTab.GetIndex(), _town.History.Days.Count == 0);
-        Title = $"Your town  -  {Widgets.Count(_town.Villagers.Count, "villager")}, {Widgets.FormatToxels(_town.Trade.Toxels)}";
+        Title = $"Your town  -  {Widgets.Count(_town.Villagers.Count, "villager")}";
         switch (_tabs.GetCurrentTabControl())
         {
             case WorkTab work:

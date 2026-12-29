@@ -7,4 +7,4 @@ script = ExtResource("1_building")
 Name = "Trade Spot"
 SpecialBlock = &"trade_counter"
 NeededBlocks = Array[StringName]([&"door"])
-Description = "Sell goods and recruit people here."
+Description = "People who want to live in the town come here."

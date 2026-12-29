@@ -3,10 +3,9 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Testing keys to see the whole loop quickly, with Ctrl held: a kit of goods and money (G), everything to decorate with (L), the next stage (N), faster time (K), and a whole town at work (U).</summary>
+/// <summary>Testing keys to see the whole loop quickly, with Ctrl held: a kit of goods (G), everything to decorate with (L), the next stage (N), faster time (K), and a whole town at work (U).</summary>
 public partial class DebugTown(IBlockSpace blocks, Town town, Progression progression, Player player, ItemCatalog items, Messages messages) : Node
 {
-    private const int KitToxels = 1000;
     /// <summary>How many stages are left to finish once the town is built, after the current one.</summary>
     private const int StagesLeftForTown = 2;
     private const double FastTimeScale = 5.0;
@@ -77,12 +76,11 @@ public partial class DebugTown(IBlockSpace blocks, Town town, Progression progre
 
     private void GiveKit()
     {
-        town.Purse.Earn(KitToxels);
         foreach ((string itemId, int count) in Kit)
         {
             player.Inventory.Add(items.Get(itemId), count);
         }
-        messages.Say($"Testing: {KitToxels} Toxels and building materials are in your bag");
+        messages.Say("Testing: building materials are in your bag");
     }
 
     private void GiveDecorations()
@@ -103,7 +101,6 @@ public partial class DebugTown(IBlockSpace blocks, Town town, Progression progre
             messages.Say("Testing: the land around you is still loading, try again in a moment");
             return;
         }
-        town.Purse.Earn(KitToxels);
         while (progression.NextStages.Count > StagesLeftForTown)
         {
             progression.FinishStage();

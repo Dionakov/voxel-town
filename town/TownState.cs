@@ -4,7 +4,6 @@ namespace VoxelTown;
 
 /// <summary>What a save keeps about a town.</summary>
 public sealed record TownState(
-    TradeState Trade,
     ChestsState Chests,
     GoalsState Goals,
     ConstructionSitesState Sites,

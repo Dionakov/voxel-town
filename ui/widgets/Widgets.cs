@@ -60,7 +60,6 @@ public static class Widgets
     /// <summary>A number with its noun, such as "1 villager" or "2 villagers".</summary>
     public static string Count(int count, string noun) => count == 1 ? $"1 {noun}" : $"{Format(count)} {noun}s";
 
-    public static string FormatToxels(int toxels) => $"{Format(toxels)} Toxels";
 
     /// <summary>Writes whole meters, such as "850 m", then kilometers, such as "3.4 km".</summary>
     public static string FormatDistance(double meters)
