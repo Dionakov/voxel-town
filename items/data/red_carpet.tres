@@ -9,5 +9,5 @@ Id = &"red_carpet"
 DisplayName = "Red carpet"
 Block = ExtResource("1_block")
 CanBeSold = true
-Price = 12
+Price = 4
 PriceDrop = 0.05

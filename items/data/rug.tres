@@ -9,5 +9,5 @@ Id = &"rug"
 DisplayName = "Rug"
 Block = ExtResource("1_block")
 CanBeSold = true
-Price = 120
+Price = 30
 PriceDrop = 0.05
