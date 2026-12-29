@@ -110,6 +110,10 @@ public partial class World : Node3D, IBlockSpace
     {
         // Running tasks still use our jobs and the generator: wait for them before we're freed.
         _queue.WaitForAll();
+        // The next world adds its own.
+        Performance.RemoveCustomMonitor("Loaded chunks");
+        Performance.RemoveCustomMonitor("Jobs in flight");
+        Performance.RemoveCustomMonitor("Pending jobs");
     }
 
     public WorldEdits Edits => _map.Edits;
