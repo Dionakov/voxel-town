@@ -14,6 +14,7 @@ public partial class Door : Node3D
     private readonly Vector3I _position;
     private bool _isAlongX = true;
     private bool _isOpen;
+    private float _openAngle = OpenAngle;
 
     /// <param name="position">The position of the lower block.</param>
     public Door(Vector3I position, BlockType lower, BlockType upper)
@@ -28,21 +29,29 @@ public partial class Door : Node3D
     public Vector3 Center => _position + new Vector3(0.5f, 0.0f, 0.5f);
 
     /// <param name="isAlongX">True if the wall around the door runs along x, false if it runs along z.</param>
-    public void Update(bool isAlongX, bool isOpen)
+    /// <param name="nearestPerson">The door opens away from them. It keeps its direction while they walk through.</param>
+    public void Update(bool isAlongX, bool isOpen, Vector3 nearestPerson)
     {
         if (isAlongX != _isAlongX)
         {
             _isAlongX = isAlongX;
             Place();
         }
+        if (isOpen && !_isOpen)
+        {
+            _openAngle = IsInFront(nearestPerson) ? OpenAngle : -OpenAngle;
+        }
         _isOpen = isOpen;
     }
 
     public override void _Process(double delta)
     {
-        float targetAngle = GetClosedAngle() + (_isOpen ? OpenAngle : 0.0f);
+        float targetAngle = GetClosedAngle() + (_isOpen ? _openAngle : 0.0f);
         Rotation = new Vector3(0.0f, Mathf.LerpAngle(Rotation.Y, targetAngle, Mathf.Min(TurnSpeed * (float)delta, 1.0f)), 0.0f);
     }
+
+    /// <summary>A positive angle turns the door away from the people in front of it.</summary>
+    private bool IsInFront(Vector3 person) => _isAlongX ? person.Z > Center.Z : person.X < Center.X;
 
     private float GetClosedAngle() => _isAlongX ? 0.0f : -Mathf.Pi / 2.0f;
 
