@@ -12,6 +12,6 @@ script = ExtResource("2_recipe")
 OutputItemId = &"stone_bricks"
 Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredient0")])
 Station = &"carpentry_bench"
-Seconds = 4.0
+Seconds = 2.0
 Order = 80
 Category = 2

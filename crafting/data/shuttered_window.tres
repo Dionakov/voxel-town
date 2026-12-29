@@ -18,6 +18,6 @@ OutputItemId = &"shuttered_window"
 OutputCount = 2
 Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredient0"), SubResource("Resource_ingredient1")])
 Station = &"carpentry_bench"
-Seconds = 4.0
+Seconds = 2.0
 Order = 322
 Category = 2
