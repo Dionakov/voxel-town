@@ -8,6 +8,8 @@ public partial class HandAnchor : Node3D
 {
     [Export]
     public Player Player { get; set; } = null!;
+    [Export]
+    public BlockInteractor BlockInteractor { get; set; } = null!;
     [ExportGroup("Walk bob")]
     [Export]
     public double StrideLength { get; set; } = 2.0;
@@ -23,9 +25,20 @@ public partial class HandAnchor : Node3D
     [Export(PropertyHint.Range, "0.0,1.0")]
     public double FovCompensation { get; set; } = 1.0;
 
+    /// <summary>From the place of the hand to the mouth, as the camera sees it.</summary>
+    private static readonly Vector3 ToMouth = new(-0.42f, 0.07f, 0.0f);
+    /// <summary>Turns the food, because only its edge would be seen in front of the camera.</summary>
+    private static readonly float TurnAtMouth = Mathf.DegToRad(65.0f);
+    private const double SecondsToMouth = 0.2;
+    private const double BitesPerSecond = 3.0;
+    private const float BiteHeight = 0.03f;
+
     private Transform3D _restTransform;
     private double _phase;
     private double _strength;
+    /// <summary>How far the hand is on its way to the mouth, from 0 to 1.</summary>
+    private double _raised;
+    private double _eatingSeconds;
     private Camera3D _camera = null!;
 
     public override void _Ready()
@@ -36,8 +49,20 @@ public partial class HandAnchor : Node3D
 
     public override void _Process(double delta)
     {
-        Vector3 bob = WalkBob(delta);
-        Transform = new Transform3D(Basis.FromScale(FovScale()), Vector3.Zero) * _restTransform.Translated(bob);
+        Transform3D hand = Eat(delta, _restTransform.Translated(WalkBob(delta)));
+        Transform = new Transform3D(Basis.FromScale(FovScale()), Vector3.Zero) * hand;
+    }
+
+    /// <summary>Moves the food to the mouth, then up and down for each bite.</summary>
+    private Transform3D Eat(double delta, Transform3D hand)
+    {
+        bool isEating = BlockInteractor.IsEating;
+        _raised = Mathf.MoveToward(_raised, isEating ? 1.0 : 0.0, delta / SecondsToMouth);
+        _eatingSeconds = isEating ? _eatingSeconds + delta : 0.0;
+        double bite = Mathf.Abs(Mathf.Sin(_eatingSeconds * BitesPerSecond * Mathf.Pi));
+        float raised = (float)Mathf.SmoothStep(0.0, 1.0, _raised);
+        Vector3 offset = ToMouth + (float)bite * BiteHeight * Vector3.Up;
+        return new Transform3D(new Basis(Vector3.Up, raised * TurnAtMouth) * hand.Basis, hand.Origin + raised * offset);
     }
 
     private Vector3 WalkBob(double delta)

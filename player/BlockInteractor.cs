@@ -28,6 +28,7 @@ public partial class BlockInteractor : Node
     public delegate void NodeGaveOreEventHandler(ResourceNodeType node);
 
     private const double ShakeSeconds = 3.0;
+    private const double EatSeconds = 2.0;
 
     [Export]
     public Player Player { get; set; } = null!;
@@ -40,6 +41,8 @@ public partial class BlockInteractor : Node
     /// Whether the player holds the break button and is allowed to act. It is true even if they don't aim at a block.
     /// </summary>
     public bool IsBreaking { get; set; }
+
+    public bool IsEating => _heldUse is { IsEating: true };
 
     /// <summary>True while something else uses the mouse buttons, such as placing a design.</summary>
     public bool IsPaused { get; set; }
@@ -118,19 +121,27 @@ public partial class BlockInteractor : Node
             return;
         if (Player.SelectedItem() is ItemDefinition { Food: > 0.0 } meal)
         {
-            Eat(meal);
+            StartEating(meal);
             return;
         }
         PlaceBlock();
     }
 
+    private void StartEating(ItemDefinition meal)
+    {
+        if (Player.Hunger.IsFull)
+        {
+            Said?.Invoke("You aren't hungry");
+            return;
+        }
+        _heldUse = new HeldUse(EatSeconds, () => Player.SelectedItem() == meal, (_, _) => { }, () => Eat(meal)) { IsEating = true };
+    }
+
     private void Eat(ItemDefinition meal)
     {
-        if (Player.Hunger.Eat(meal.Food))
-        {
-            Player.Inventory.RemoveFromSlot(Player.Inventory.SelectedSlot, 1);
-            Ate?.Invoke();
-        }
+        Player.Hunger.Eat(meal.Food);
+        Player.Inventory.RemoveFromSlot(Player.Inventory.SelectedSlot, 1);
+        Ate?.Invoke();
     }
 
     /// <summary>Returns false if the block doesn't react to being used.</summary>
