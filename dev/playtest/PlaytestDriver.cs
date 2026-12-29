@@ -131,8 +131,15 @@ public partial class PlaytestDriver : SceneTree
             else if (input.ContainsKey("click"))
             {
                 Vector2 clickPosition = new((float)input["click"].AsGodotArray()[0], (float)input["click"].AsGodotArray()[1]);
+                Vector2 releasePosition = clickPosition;
+                if (input.ContainsKey("drag_to"))
+                {
+                    releasePosition = new Vector2((float)input["drag_to"].AsGodotArray()[0], (float)input["drag_to"].AsGodotArray()[1]);
+                    _steps.Add(new TimedStep((atMs + releaseMs) / 2.0, () => SendMove(clickPosition, releasePosition, MouseButtonMask.Left)));
+                }
+                _steps.Add(new TimedStep(atMs, () => SendMove(clickPosition, clickPosition, 0)));
                 _steps.Add(new TimedStep(atMs, () => SendClick(clickPosition, true)));
-                _steps.Add(new TimedStep(releaseMs, () => SendClick(clickPosition, false)));
+                _steps.Add(new TimedStep(releaseMs, () => SendClick(releasePosition, false)));
             }
             else
             {
@@ -166,6 +173,16 @@ public partial class PlaytestDriver : SceneTree
         InputEventMouseMotion @event = new();
         @event.Relative = motion;
         @event.ScreenRelative = motion;
+        Input.ParseInputEvent(@event);
+    }
+
+    private static void SendMove(Vector2 from, Vector2 to, MouseButtonMask buttons)
+    {
+        InputEventMouseMotion @event = new();
+        @event.Position = to;
+        @event.GlobalPosition = to;
+        @event.Relative = to - from;
+        @event.ButtonMask = buttons;
         Input.ParseInputEvent(@event);
     }
 
