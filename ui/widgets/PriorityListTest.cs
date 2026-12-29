@@ -13,7 +13,7 @@ public class PriorityListTest
     private const string Miner = "Miner";
 
     [TestCase]
-    public void AButtonPutsAGoodFirstAndAutoForgetsIt()
+    public void DraggingAGoodPutsItFirstAndAutoForgetsIt()
     {
         TestTown town = new();
         foreach (WorkTask task in town.Town.Goals.Tasks.Where(task => task.Job == Miner))
@@ -27,7 +27,9 @@ public class PriorityListTest
         list.ShowGroup(Miner);
         list.Refresh(priorities.ListDuties());
         AssertThat(ListIds().Last()).IsEqual("iron_ore");
-        Press("First");
+        List<PriorityRow> rows = list.FindChildren("*", nameof(HBoxContainer), owned: false).OfType<PriorityRow>().ToList();
+        AssertThat(rows[0]._CanDropData(Vector2.Zero, rows[^1])).IsTrue();
+        rows[0]._DropData(Vector2.Zero, rows[^1]);
         AssertThat(ListIds().First()).IsEqual("iron_ore");
         AssertThat(priorities.HasOrder(Miner)).IsTrue();
         Press("Auto");
@@ -37,8 +39,7 @@ public class PriorityListTest
 
         IEnumerable<string> ListIds() => priorities.ListFor(Miner, priorities.ListDuties()).Select(duty => duty.Id);
 
-        // Every row has the same buttons, so press the one of the last row.
-        void Press(string text) => list.FindChildren("*", nameof(Button), owned: false).OfType<Button>().Last(button => button.Text == text)
+        void Press(string text) => list.FindChildren("*", nameof(Button), owned: false).OfType<Button>().Single(button => button.Text == text)
             .EmitSignal(BaseButton.SignalName.Pressed);
     }
 }

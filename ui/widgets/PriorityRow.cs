@@ -5,7 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows one duty in a PriorityList.</summary>
+/// <summary>Shows one duty in a PriorityList. The player drags it onto another one to put it in that place.</summary>
 public partial class PriorityRow : HBoxContainer
 {
     private const int IconSize = 24;
@@ -17,36 +17,43 @@ public partial class PriorityRow : HBoxContainer
     private readonly Label _name = Widgets.Text();
     private readonly Label _note = Widgets.Paragraph("", Widgets.SmallFontSize);
     private readonly Label _stock = Widgets.Text();
-    private readonly Button _first;
-    private readonly Button _up;
-    private readonly Button _down;
-    private int _index;
+    private readonly string _dutyId;
+    private readonly Action<string, int> _move;
 
     /// <param name="move">Moves the duty with that id to a position in the list, counted from 0.</param>
     public PriorityRow(string dutyId, Action<string, int> move)
     {
         _rank.CustomMinimumSize = new Vector2(RankWidth, 0.0f);
-        _first = Widgets.Button("First", () => move(dutyId, 0));
-        _up = Widgets.Button("Up", () => move(dutyId, _index - 1));
-        _down = Widgets.Button("Down", () => move(dutyId, _index + 1));
+        _dutyId = dutyId;
+        _move = move;
+        MouseDefaultCursorShape = CursorShape.Drag;
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(_name);
         texts.AddChild(_note);
-        this.Row(_rank, _icon, texts.Expand(), _stock, _first, _up, _down);
+        this.Row(_rank, _icon, texts.Expand(), _stock);
     }
 
-    public void Update(Duty duty, int index, int count, IReadOnlyList<Villager> workers, Texture2D? icon)
+    public override Variant _GetDragData(Vector2 atPosition)
     {
-        _index = index;
+        PanelContainer preview = new() { ThemeTypeVariation = "KeyCap" };
+        preview.AddChild(Widgets.Text(_name.Text));
+        SetDragPreview(preview);
+        return this;
+    }
+
+    /// <summary>Accepts only the rows of the same list.</summary>
+    public override bool _CanDropData(Vector2 atPosition, Variant data) => data.Obj is PriorityRow row && row.GetParent() == GetParent();
+
+    public override void _DropData(Vector2 atPosition, Variant data) => _move(data.As<PriorityRow>()._dutyId, GetIndex());
+
+    public void Update(Duty duty, int index, IReadOnlyList<Villager> workers, Texture2D? icon)
+    {
         _rank.Text = $"{index + 1}.";
         _icon.Texture = icon;
         _name.Text = duty.Name;
         _stock.Text = duty.Task == null ? Widgets.Count(duty.Wanted, "site") : $"{duty.Stock} of {duty.Wanted}";
         _stock.AddThemeColorOverride("font_color", duty.IsToDo ? Colors.White : Widgets.Good);
-        _first.Disabled = index == 0;
-        _up.Disabled = index == 0;
-        _down.Disabled = index == count - 1;
         (_note.Text, Color color) = Describe(duty, workers);
         _note.AddThemeColorOverride("font_color", color);
         _note.Visible = _note.Text != "";
