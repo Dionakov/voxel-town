@@ -68,7 +68,7 @@ public class WorkshopsTest
         _town.TickFor(seconds: 10.0);
         AssertThat(Describe()).ContainsExactly("Ada: No wheat in the chests");
         _town.Give("wheat", 10);
-        _town.TickFor(seconds: 40.0);
+        _town.TickFor(seconds: 140.0);
         AssertThat(_town.CountStock("flour")).IsGreater(0);
     }
 

@@ -12,7 +12,7 @@ public class Needs(double hungerSpeedRatio)
     public const double Max = 100.0;
     /// <summary>The rest after a night in a comfortable home. An ordinary night only gives Max.</summary>
     private const double ComfortableRest = 150.0;
-    public const double FoodSecondsToEmpty = 30.0 * 60.0;
+    public const double FoodSecondsToEmpty = 15.0 * 60.0;
     private const double RestSecondsToEmpty = 45.0 * 60.0;
     /// <summary>Below this, the villager looks for food or goes to bed.</summary>
     public const double SeekLevel = 40.0;

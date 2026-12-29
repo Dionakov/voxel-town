@@ -11,10 +11,10 @@ Count = 60
 
 [sub_resource type="Resource" id="Resource_goal1"]
 script = ExtResource("1_goal")
-Text = "Make 150 bread in a day"
+Text = "Make 450 bread in a day"
 Kind = 6
 Target = &"bread"
-Count = 150
+Count = 450
 
 [sub_resource type="Resource" id="Resource_goal2"]
 script = ExtResource("1_goal")
