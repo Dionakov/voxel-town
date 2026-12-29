@@ -54,6 +54,7 @@ public class DesignTextTest
         BlockType node = BlockRegistry.BlockTypes.First(type => type.ResourceNode != null);
         AssertThat(Share(Add(design, Vector3I.Zero, node))).IsNull();
         AssertThat(Share(Add(design, Vector3I.Zero, BlockRegistry.GetByKey("door")))).AppendFailureMessage("half a door").IsNull();
+        AssertThat(Share(Add(design, new Vector3I(1, 1, 3), BlockRegistry.GetByKey("bed_head")))).AppendFailureMessage("a pillow in another direction").IsNull();
     }
 
     private static BuildingDesign Add(BuildingDesign design, Vector3I cell, BlockType type) =>
@@ -66,7 +67,8 @@ public class DesignTextTest
     private static BuildingDesign MakeDesign() => new("Small home", "bed", new Vector3I(2, 3, 4), Depth: 1, new Dictionary<Vector3I, BlockType>
     {
         [new Vector3I(0, 0, 0)] = BlockRegistry.GetByKey("planks"),
-        [new Vector3I(1, 1, 3)] = BlockRegistry.GetTurned(BlockRegistry.GetByKey("bed"), 1),
+        [new Vector3I(0, 1, 3)] = BlockRegistry.GetTurned(BlockRegistry.GetByKey("bed"), 1),
+        [new Vector3I(1, 1, 3)] = BlockRegistry.GetTurned(BlockRegistry.GetByKey("bed_head"), 1),
         [new Vector3I(1, 2, 3)] = BlockRegistry.GetByKey("air"),
     })
     {

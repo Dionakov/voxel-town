@@ -27,7 +27,7 @@ public class DemolitionTest
     [TestCase]
     public void BuildersTakeAHomeDownAndKeepItsBlocks()
     {
-        Vector3I chest = Bed + Vector3I.Back;
+        Vector3I chest = Bed + 2 * Vector3I.Back;
         _town.Blocks.Set(chest, Chests.BlockKey);
         ConstructionSite site = PlanDemolition();
         AssertThat(site.IsDemolition).IsTrue();

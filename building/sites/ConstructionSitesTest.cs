@@ -47,13 +47,27 @@ public class ConstructionSitesTest
     }
 
     [TestCase]
-    public void ABedInAnotherDirectionCountsAsPlaced()
+    public void AChairInAnotherDirectionCountsAsPlaced()
+    {
+        Vector3I chair = Origin + new Vector3I(2, 1, 3);
+        AssertThat(_site.NeedsBlock(chair, _blocks.GetBlock)).IsTrue();
+        _blocks.SetBlock(chair, BlockRegistry.GetTurned(BlockRegistry.GetByKey("chair"), 2).Id);
+        AssertThat(_site.NeedsBlock(chair, _blocks.GetBlock)).IsFalse();
+        AssertThat(_site.NeedsClearing(chair, _blocks.GetBlock)).IsFalse();
+    }
+
+    [TestCase]
+    public void ABedInAnotherDirectionMustGo()
     {
         Vector3I bed = Origin + Vector3I.One;
-        AssertThat(_site.NeedsBlock(bed, _blocks.GetBlock)).IsTrue();
-        _blocks.SetBlock(bed, BlockRegistry.GetTurned(BlockRegistry.GetByKey("bed"), 2).Id);
-        AssertThat(_site.NeedsBlock(bed, _blocks.GetBlock)).IsFalse();
+        BlockType wanted = _site.Find(bed)!;
+        PairedBlocks.Place(_blocks, bed, BlockRegistry.GetTurned(wanted, 1));
+        AssertThat(_site.NeedsClearing(bed, _blocks.GetBlock)).IsTrue();
+        AssertThat(_site.NeedsClearing(bed + Vector3I.Right, _blocks.GetBlock)).IsTrue();
+        PairedBlocks.Place(_blocks, bed, wanted);
         AssertThat(_site.NeedsClearing(bed, _blocks.GetBlock)).IsFalse();
+        AssertThat(_site.NeedsBlock(bed, _blocks.GetBlock)).IsFalse();
+        AssertThat(_site.NeedsBlock(bed + Vector3I.Back, _blocks.GetBlock)).IsFalse();
     }
 
     [TestCase]

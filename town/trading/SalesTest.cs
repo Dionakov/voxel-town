@@ -21,8 +21,7 @@ public class SalesTest
     public void BeforeTest()
     {
         _town = new TestTown();
-        _town.Blocks.BuildHome(Counter);
-        _town.Blocks.Set(Counter, "trade_counter");
+        _town.Blocks.BuildHome(Counter, "trade_counter");
     }
 
     [AfterTest]

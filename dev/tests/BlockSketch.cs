@@ -10,6 +10,9 @@ public class BlockSketch : IBlockSpace
 {
     public event Action<Vector3I>? BlockChanged;
 
+    /// <summary>The direction of the bed of a home, as an index in FacingRules.Fronts.</summary>
+    private const int TowardsTable = 2;
+
     private readonly Dictionary<Vector3I, BlockId> _blocks = [];
     private readonly HashSet<Vector3I> _natural = [];
 
@@ -46,12 +49,13 @@ public class BlockSketch : IBlockSpace
     }
 
     /// <summary>Builds a valid home of planks, 3 blocks wide inside, with its door on the -z side.</summary>
-    public void BuildHome(Vector3I bed)
+    /// <param name="specialBlock">Something else to put in place of the bed, for another type of building.</param>
+    public void BuildHome(Vector3I bed, string specialBlock = "bed")
     {
         Vector3I corner = bed - Vector3I.One;
         Fill(corner, corner + 4 * Vector3I.One, "planks");
         Fill(bed, bed + 2 * Vector3I.One, "air");
-        Set(bed, "bed");
+        PairedBlocks.Place(this, bed, BlockRegistry.GetTurned(BlockRegistry.GetByKey(specialBlock), specialBlock == "bed" ? TowardsTable : 0));
         Set(bed + new Vector3I(2, 0, 2), "table");
         Set(bed + new Vector3I(1, 0, 2), "chair");
         Set(bed + new Vector3I(1, 0, -1), "door");

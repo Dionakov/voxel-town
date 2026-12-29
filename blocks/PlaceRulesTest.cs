@@ -45,6 +45,15 @@ public class PlaceRulesTest
     }
 
     [TestCase]
+    public void ABedNeedsRoomForItsPillow()
+    {
+        BlockType bed = BlockRegistry.GetTurned(BlockRegistry.GetByKey("bed"), 1);
+        Vector3I pillow = TopFace.Position + Vector3I.Right;
+        AssertThat(PlaceRules.CanStandThere(bed, TopFace.Position, cell => cell == pillow ? BlockId.Air : BlockId.Stone)).IsTrue();
+        AssertThat(PlaceRules.CanStandThere(bed, TopFace.Position, cell => cell == pillow ? BlockId.Stone : BlockId.Air)).IsFalse();
+    }
+
+    [TestCase]
     public void ADoorNeedsRoomForItsUpperHalf()
     {
         BlockType door = BlockRegistry.GetByKey("door");

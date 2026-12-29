@@ -206,7 +206,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
             // another villager may have felled it.
             if (!IsStillPlanned(site) || !site.NeedsClearing(cell, blocks.GetBlock))
                 continue;
-            if (!IsInReach(worker.Walker.Cell, cell))
+            if (!IsInReach(site, worker.Walker.Cell, cell))
             {
                 yield return new GoStep(cell, ListCellsToStand(site, cell, worker.Walker.Cell));
             }
@@ -234,7 +234,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
         using Claims.Hold hold = _claims.TakeAll(cells);
         foreach (Vector3I cell in cells.Where(cell => IsMissing(site, cell)))
         {
-            if (!IsInReach(worker.Walker.Cell, cell))
+            if (!IsInReach(site, worker.Walker.Cell, cell))
             {
                 yield return new GoStep(cell, ListCellsToStand(site, cell, worker.Walker.Cell));
             }
@@ -260,7 +260,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
         {
             if (!CanPlace(worker, site, cell))
                 continue;
-            if (!IsInReach(worker.Walker.Cell, cell))
+            if (!IsInReach(site, worker.Walker.Cell, cell))
             {
                 yield return new GoStep(cell, ListCellsToStand(site, cell, worker.Walker.Cell));
             }
@@ -283,14 +283,15 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     private bool IsStillPlanned(ConstructionSite site) => sites.All.Contains(site);
 
     private bool IsAnybodyIn(ConstructionSite site, Vector3I cell) =>
-        site.Find(cell)!.IsSolid && isOccupied(cell);
+        site.Find(cell) is { IsSolid: true } type && PairedBlocks.ListHalves(cell, type).Any(isOccupied);
 
     private ItemDefinition GetItem(ConstructionSite site, Vector3I cell) => items.FindFor(site.Find(cell)!)!;
 
-    private static bool IsInReach(Vector3I feet, Vector3I target)
+    /// <summary>Whether a builder can place the block from there, without standing where the block or its other half goes.</summary>
+    private static bool IsInReach(ConstructionSite site, Vector3I feet, Vector3I target)
     {
         Vector3I offset = (target - feet) with { Y = 0 };
-        return offset.LengthSquared() <= Reach * Reach && !IsInBody(feet, target);
+        return offset.LengthSquared() <= Reach * Reach && !PairedBlocks.ListHalves(target, site.Find(target)!).Any(half => IsInBody(feet, half));
     }
 
     private static bool IsInBody(Vector3I feet, Vector3I target) => target == feet || target == feet + Vector3I.Up;
@@ -303,7 +304,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     {
         BlockBox around = new(target with { Y = site.Origin.Y - 2 } - new Vector3I(Reach, 0, Reach), target with { Y = site.Box.Last.Y + 1 } + new Vector3I(Reach, 0, Reach));
         return around.Cells
-            .Where(cell => IsInReach(cell, target) && grid.CanStand(cell) && !grid.IsWater(cell))
+            .Where(cell => IsInReach(site, cell, target) && grid.CanStand(cell) && !grid.IsWater(cell))
             .OrderBy(cell => site.Find(cell) is { IsSolid: true } || site.Find(cell + Vector3I.Up) is { IsSolid: true })
             .ThenBy(cell => ((cell - from) with { Y = 0 }).Length() + 4 * Math.Abs(cell.Y - from.Y))
             .ToList();

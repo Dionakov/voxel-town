@@ -8,7 +8,7 @@ namespace VoxelTown;
 /// <summary>
 /// A design to build at a certain place. It doesn't store any progress: what is left to do is found by comparing
 /// the design with the world. Any villager can therefore help, and the player too. A block may have another direction
-/// than in the design.
+/// than in the design, except a bed, whose other half would be in another cell.
 /// </summary>
 /// <param name="Origin">The position of the design's lowest corner.</param>
 /// <param name="TakesDown">The demolition site to add once this site is finished, to replace a building by its copy. Null for none.</param>
@@ -47,7 +47,7 @@ public sealed record ConstructionSite(Vector3I Origin, BuildingDesign Design, Co
             return false;
         BlockType current = BlockRegistry.GetType(getBlock(position));
         bool makesRoom = current.IsReplaceable || current.Shape == BlockShape.Liquid || (wanted.ReplacesGround && current.Ground != GroundKind.None);
-        return current.Key != wanted.Key && current.Id != BlockId.Air && (wanted.Id == BlockId.Air || !makesRoom);
+        return !IsAsWanted(current, wanted) && current.Id != BlockId.Air && (wanted.Id == BlockId.Air || !makesRoom);
     }
 
     /// <summary>
@@ -55,8 +55,10 @@ public sealed record ConstructionSite(Vector3I Origin, BuildingDesign Design, Co
     /// placed together with the first one.
     /// </summary>
     public bool NeedsBlock(Vector3I position, Func<Vector3I, BlockId> getBlock) =>
-        Find(position) is BlockType wanted && wanted.Id != BlockId.Air && !wanted.IsSecondHalf && BlockRegistry.GetType(getBlock(position)).Key != wanted.Key;
+        Find(position) is BlockType wanted && wanted.Id != BlockId.Air && !wanted.IsSecondHalf && !IsAsWanted(BlockRegistry.GetType(getBlock(position)), wanted);
 
     public bool IsFinished(Func<Vector3I, BlockId> getBlock) =>
-        Cells.All(entry => BlockRegistry.GetType(getBlock(entry.Key)).Key == entry.Value.Key);
+        Cells.All(entry => IsAsWanted(BlockRegistry.GetType(getBlock(entry.Key)), entry.Value));
+
+    public static bool IsAsWanted(BlockType current, BlockType wanted) => current.Key == wanted.Key && (wanted.OtherHalf.IsEmpty || current.Turns == wanted.Turns);
 }

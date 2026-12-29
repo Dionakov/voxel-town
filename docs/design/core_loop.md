@@ -51,6 +51,8 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 
 - Right-click on the special block shows which rules are met.
 - **Guess:** a home sleeps one person per bed.
+- A bed is two blocks long. It is placed at the foot, and the pillow goes one block further away from the player. If there is
+  no room for the pillow, the game says so. R turns the bed around its foot, to the next side that has room.
 - The player can keep one bed for themselves, on the screen of the bed. Nobody else gets it, and nothing asks the player to do so.
 - **Guess:** a bench, a chest and fields need no building.
 

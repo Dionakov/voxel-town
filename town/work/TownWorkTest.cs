@@ -296,6 +296,21 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void ABedCanBeReachedBesideThePillow()
+    {
+        Vector3I bed = new(-10, 1, 2);
+        foreach (Vector3I side in new[] { Vector3I.Left, Vector3I.Right, Vector3I.Back })
+        {
+            _town.Blocks.Fill(bed + side, bed + side + 2 * Vector3I.Up, "planks");
+        }
+        PairedBlocks.Place(_town.Blocks, bed, BlockRegistry.GetByKey("bed"));
+        Villager villager = _town.AddWorker(Jobs.None, bed: bed);
+        villager.Worker.Needs.Restore(food: 100.0, rest: 30.0);
+        _town.TickFor(seconds: 80.0);
+        AssertThat(villager.Worker.Needs.Rest).IsGreater(30.0);
+    }
+
+    [TestCase]
     public void SomebodyWithACartCarriesMore()
     {
         ItemDefinition cart = new() { Id = "test_cart", DisplayName = "Cart", CartCapacity = 16 };
@@ -459,7 +474,6 @@ public class TownWorkTest
 
     private void BuildWorkshop(Vector3I station, string key)
     {
-        _town.Blocks.BuildHome(station);
-        _town.Blocks.Set(station, key);
+        _town.Blocks.BuildHome(station, key);
     }
 }

@@ -77,6 +77,15 @@ public class DesignCopierTest
     }
 
     [TestCase]
+    public void DoesNotCutABedInTwo()
+    {
+        HashSet<Vector3I> cells = [.. FindRoom()];
+        cells.Remove(Bed + Vector3I.Back);
+        BuildingDesign design = _copier.CopyBlocks("Home 1", _blocks.FindBuilding(Bed), cells).Design;
+        AssertThat(GetKey(design, Bed)).IsEqual("air");
+    }
+
+    [TestCase]
     public void FourTurnsBringItBack()
     {
         Vector3I corner = new(5, 1, 0);
@@ -84,7 +93,9 @@ public class DesignCopierTest
         BuildingDesign turned = design.Turn();
         AssertThat(turned.Size).IsEqual(new Vector3I(5, 5, 6));
         AssertThat(GetKey(turned, new Vector3I(4, 1, 2))).IsEqual("door");
-        AssertThat(turned.Blocks.Values.Single(type => type.Key == "bed").Turns).IsEqual(1);
+        AssertThat(turned.Blocks.Values.Single(type => type.Key == "bed").Turns).IsEqual(3);
+        AssertThat(GetKey(turned, Bed + 2 * Vector3I.Right)).IsEqual("bed");
+        AssertThat(GetKey(turned, Bed + Vector3I.Right)).IsEqual("bed_head");
         AssertThat(turned.Turn().Turn().Turn().Blocks.All(entry => design.Blocks[entry.Key] == entry.Value)).IsTrue();
     }
 
