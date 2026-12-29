@@ -35,22 +35,29 @@ public class SettingsApplier
         store.Changed += Apply;
     }
 
+    /// <summary>Applies only what concerns the window, for a screen without a world.</summary>
+    /// <param name="applied">The settings that the window has now.</param>
+    public static void ApplyToWindow(GameSettings settings, GameSettings applied, Window window)
+    {
+        window.ContentScaleFactor = (float)settings.InterfaceScale;
+        if (settings.IsFullscreen != applied.IsFullscreen)
+        {
+            window.Mode = settings.IsFullscreen ? Window.ModeEnum.Fullscreen : Window.ModeEnum.Windowed;
+        }
+        if (settings.IsVsyncOn != applied.IsVsyncOn)
+        {
+            DisplayServer.WindowSetVsyncMode(settings.IsVsyncOn ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+        }
+    }
+
     private void Apply(GameSettings settings)
     {
         _camera.MouseSpeed = settings.MouseSpeed;
-        _window.ContentScaleFactor = (float)settings.InterfaceScale;
         if (settings.FieldOfView != _applied.FieldOfView)
         {
             _camera.ChangeFov(settings.FieldOfView);
         }
-        if (settings.IsFullscreen != _applied.IsFullscreen)
-        {
-            _window.Mode = settings.IsFullscreen ? Window.ModeEnum.Fullscreen : Window.ModeEnum.Windowed;
-        }
-        if (settings.IsVsyncOn != _applied.IsVsyncOn)
-        {
-            DisplayServer.WindowSetVsyncMode(settings.IsVsyncOn ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
-        }
+        ApplyToWindow(settings, _applied, _window);
         if (settings.ViewDistance != _applied.ViewDistance)
         {
             _world.ChangeLoadRadius(settings.ViewDistance ?? SceneViewDistance);
