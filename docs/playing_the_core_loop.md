@@ -257,7 +257,7 @@ A group has up to 4 people in a small town. A town of 60 or more can get 12 at o
 ## Old chests
 
 1. People left a chest in every place they built and abandoned: ruined houses, watchtowers, mines, windmills, farms and so
-   on. It has a mossy lid and stands on the lowest floor. Right click opens it.
+   on. It has a mossy lid and stands on the lowest floor. Right click opens it and shows what is inside.
 2. It holds what fits the place, such as a hammer and nails in an old forge or flour in a windmill. The desert pyramid and the
    jungle temple hold several glow crystals, which nobody can make. Next to that it holds goods, some Toxels, and old plans until you have them all. Each plan is a better recipe for something you make
    already, such as 3 bread from 1 flour instead of 2. Villagers use it by themselves from then on.

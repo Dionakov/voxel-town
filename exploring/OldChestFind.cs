@@ -7,10 +7,6 @@ namespace VoxelTown;
 /// <param name="Plans">A better recipe. Null if the player already knows them all.</param>
 public sealed record OldChestFind(IReadOnlyList<ItemStack> Goods, int Toxels, Recipe? Plans)
 {
-    /// <summary>For example "The old chest held iron ×5, nails ×12 and 240 Toxels".</summary>
-    public string DescribeGoods() =>
-        $"The old chest held {string.Join(", ", Goods.Select(stack => $"{stack.Item.DisplayName.ToLower()} ×{stack.Count}"))} and {Toxels} Toxels";
-
     /// <summary>For example "Old plans: 3 bread from 1 flour. Usually 2 from 1 flour". Empty if there are no plans.</summary>
     public string DescribePlans(ItemCatalog items)
     {
