@@ -12,15 +12,19 @@ namespace VoxelTown;
 public partial class MapLabels(Town town, FoundNodes foundNodes, Camera3D camera, Func<Vector3> getPlayerPosition) : Control
 {
     private const int FontSize = 16;
+    /// <summary>Smaller, so that many of them fit.</summary>
+    private const int PersonFontSize = 13;
     private const int OutlineSize = 6;
     private const float LineHeight = 1.4f * FontSize;
-    private const float PersonRadius = 4.0f;
+    private const float PersonRadius = 6.0f;
     private const float PlayerRadius = 7.0f;
     /// <summary>
-    /// The names of the villagers only appear when the view is smaller than this. In blocks, from the
+    /// The names and tasks of the villagers only appear when the view is smaller than this. In blocks, from the
     /// top to the bottom of the window.
     /// </summary>
-    private const float NamesView = 45.0f;
+    private const float NamesView = 80.0f;
+    /// <summary>The same for the chests that still have room.</summary>
+    private const float ChestsView = 45.0f;
     private const float ChestSize = 9.0f;
     private const float NodeRadius = 10.0f;
     /// <summary>How much darker a node is that miners can't reach.</summary>
@@ -53,7 +57,8 @@ public partial class MapLabels(Town town, FoundNodes foundNodes, Camera3D camera
         Vector2 player = Project(getPlayerPosition());
         DrawCircle(player, PlayerRadius, Widgets.Good);
         WriteAt(player + PlayerRadius * 3.0f * Vector2.Down, "You", Widgets.Good);
-        foreach ((Vector3I position, BuildingReport report) in town.Buildings.ListAll())
+        ILookup<bool, (Vector3I Position, BuildingReport Report)> buildings = town.Buildings.ListAll().ToLookup(building => IsFinishedHome(building.Report));
+        foreach ((Vector3I position, BuildingReport report) in buildings[false])
         {
             WriteBuilding(position, report);
         }
@@ -65,9 +70,10 @@ public partial class MapLabels(Town town, FoundNodes foundNodes, Camera3D camera
         {
             DrawChest(position, chest);
         }
-        foreach (Villager villager in town.Villagers.All.Where(villager => villager.Visible))
+        DrawPeople();
+        foreach ((Vector3I position, BuildingReport report) in buildings[true])
         {
-            DrawPerson(villager);
+            WriteBuilding(position, report);
         }
         List<Vector3I> chests = town.Chests.All.Keys.ToList();
         foreach ((Vector3I position, ResourceNodeType node) in foundNodes.All)
@@ -120,37 +126,53 @@ public partial class MapLabels(Town town, FoundNodes foundNodes, Camera3D camera
         Rect2 square = new(place - ChestSize / 2.0f * Vector2.One, ChestSize * Vector2.One);
         DrawRect(square.Grow(1.0f), Colors.Black);
         DrawRect(square, color);
-        if (fullness >= NearlyFull || camera.Size <= NamesView)
+        if (fullness >= NearlyFull || camera.Size <= ChestsView)
         {
             WriteAt(place + 1.5f * FontSize * Vector2.Up, chest.FreeSpace == 0 ? "Chest is full" : $"Chest, {fullness * 100.0:0}% full", color);
+        }
+    }
+
+    private static bool IsFinishedHome(BuildingReport report) => report.IsValid && report.Type.SpecialBlock == Recruiter.BedKey;
+
+    /// <summary>
+    /// Starts with whoever is closest to the mouse. In a crowd, not every text has room, so the player can point at somebody to read theirs.
+    /// </summary>
+    private void DrawPeople()
+    {
+        Vector2 mouse = GetLocalMousePosition();
+        foreach (Villager villager in town.Villagers.All.Where(villager => villager.Visible).OrderBy(villager => Project(villager.Position).DistanceSquaredTo(mouse)))
+        {
+            DrawPerson(villager);
         }
     }
 
     private void DrawPerson(Villager villager)
     {
         Vector2 place = Project(villager.Position);
-        Color color = villager.Worker.IsBusy ? Colors.White : Widgets.Idle;
         DrawCircle(place, PersonRadius + 1.0f, Colors.Black);
-        DrawCircle(place, PersonRadius, color);
+        DrawCircle(place, PersonRadius, town.Crews.FindFor(villager.Worker)?.Color ?? Colors.White);
         if (camera.Size <= NamesView)
         {
-            WriteAt(place + 2.0f * FontSize * Vector2.Down, villager.Person.Name, color);
+            Color color = villager.Worker.IsBusy ? Colors.White : Widgets.Idle;
+            string text = villager.Worker.Status == "" ? villager.Person.Name : $"{villager.Person.Name}: {villager.Worker.Status}";
+            float width = _font.GetStringSize(text, fontSize: PersonFontSize).X;
+            WriteAt(place + (width / 2.0f + 2.0f * PersonRadius) * Vector2.Right, text, color, PersonFontSize);
         }
     }
 
     private void Write(Vector3I position, string text, Color color) => WriteAt(Project(position + Vector3.One / 2.0f), text, color);
 
     /// <summary>Writes a text centered on that point.</summary>
-    private void WriteAt(Vector2 place, string text, Color color)
+    private void WriteAt(Vector2 place, string text, Color color, int fontSize = FontSize)
     {
-        Vector2 size = _font.GetStringSize(text, fontSize: FontSize);
+        Vector2 size = _font.GetStringSize(text, fontSize: fontSize);
         Rect2 area = new(place - size / 2.0f, size);
         if (_written.Any(other => other.Intersects(area)))
             return;
         _written.Add(area);
         Vector2 start = place + new Vector2(-size.X / 2.0f, size.Y / 4.0f);
-        DrawStringOutline(_font, start, text, fontSize: FontSize, size: OutlineSize, modulate: Colors.Black);
-        DrawString(_font, start, text, fontSize: FontSize, modulate: color);
+        DrawStringOutline(_font, start, text, fontSize: fontSize, size: OutlineSize, modulate: Colors.Black);
+        DrawString(_font, start, text, fontSize: fontSize, modulate: color);
     }
 
     private Vector2 Project(Vector3 position) => camera.UnprojectPosition(position);

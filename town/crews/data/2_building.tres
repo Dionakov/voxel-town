@@ -6,3 +6,4 @@
 script = ExtResource("1_crew")
 Name = "Wood and building crew"
 Jobs = PackedStringArray("Woodcutter", "Sawyer", "Carpenter", "Builder")
+Color = Color(0.45, 0.85, 0.4, 1)

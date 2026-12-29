@@ -15,6 +15,10 @@ public partial class CrewType : Resource
     [Export]
     public string[] Jobs { get; set; } = [];
 
+    /// <summary>The color of its people on the map.</summary>
+    [Export]
+    public Color Color { get; set; } = Colors.White;
+
     /// <summary>The file name without extension. Saves use it, so don't rename the files.</summary>
     public string Id => ResourcePath.GetFile().GetBaseName();
 }

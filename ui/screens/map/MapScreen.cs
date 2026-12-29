@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -59,12 +60,21 @@ public partial class MapScreen : GameScreen
         PanelContainer bar = new();
         bar.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide, margin: 12);
         bar.GrowVertical = GrowDirection.Begin;
-        bar.AddChild(new VBoxContainer().Row(new HBoxContainer().Row(_title.Expand(), _footfallButton, Widgets.Button("Close", Close)), _hint, _roadButtons, _designButtons));
+        bar.AddChild(new VBoxContainer().Row(
+            new HBoxContainer().Row(_title.Expand(), _footfallButton, Widgets.Button("Close", Close)),
+            _hint,
+            CreateLegend(town.Crews.Types),
+            _roadButtons,
+            _designButtons));
         AddChild(bar);
         placer.HintChanged += ShowHint;
         placer.Placed += _ => ShowHint(null);
         _roads.HintChanged += ShowHint;
     }
+
+    /// <summary>Says which color the people of each crew have.</summary>
+    private static HBoxContainer CreateLegend(IReadOnlyList<CrewType> crews) =>
+        new HBoxContainer().Row([.. crews.Select(crew => Widgets.Text(crew.Name, Widgets.SmallFontSize, crew.Color))]);
 
     protected override void OnOpened()
     {
