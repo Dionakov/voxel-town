@@ -32,7 +32,6 @@ public class TestTown
         villagers.Setup(grid, _ => IsLoaded, skins, traits, TestContent.Items);
         Town = new Town(WorldEdits.None, Blocks, grid, villagers, _ => false, TestContent.Items, traits, new PeopleMaker(traits, skins, new SeededRandom(1)));
         Blocks.BlockChanged += Town.OnBlockChanged;
-        Town.Start(null);
         foreach (WorkTask task in StockGoals.LoadTasks().Where(task => Goods.Contains(task.Id)))
         {
             Town.Goals.SetGoal(task, Goal);

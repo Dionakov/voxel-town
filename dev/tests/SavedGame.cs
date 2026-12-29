@@ -77,7 +77,7 @@ public class SavedGame
     public void Load(WorldState state)
     {
         Saver.Restore(state);
-        Town.Start(state.Town);
+        Town.Restore(state.Town);
     }
 
     public void Free()

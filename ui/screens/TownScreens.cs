@@ -32,7 +32,7 @@ public class TownScreens
         _buildingScreen = new BuildingScreen(town);
         _buildingScreen.MoveAsked += building => MoveAsked?.Invoke(building);
         _buildingScreen.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
-        _tradeScreen = new TradeScreen(town.Trade, town.Sales, town.Recruiter, inventory);
+        _tradeScreen = new TradeScreen(town.Trade, town.Sales, inventory);
         _chestScreen = new ChestScreen(town.Chests, inventory);
         _villagerScreen = new VillagerScreen(town, items);
         PrioritiesScreen prioritiesScreen = new(town.Priorities, items);
@@ -95,7 +95,7 @@ public class TownScreens
         IReadOnlyList<Person> group = _town.Arrivals.Group;
         if (group.Count == 0 || ReferenceEquals(group, _askedGroup))
         {
-            _tradeScreen.Show(position);
+            _tradeScreen.Open();
         }
         if (group.Count > 0)
         {
@@ -115,9 +115,13 @@ public class TownScreens
             _town.Arrivals.SendAway,
             new VBoxContainer().Row([.. group.Select(CreatePersonRow)]));
 
-        HBoxContainer CreatePersonRow(Person person) => new HBoxContainer().Row(
-            Widgets.Icon(VillagerSkins.LoadFace(person), FaceSize),
-            Widgets.Text(person.Name).Expand(),
-            Widgets.Text(_town.Recruiter.GetTrait(person).Name, Widgets.SmallFontSize, Widgets.Muted));
+        HBoxContainer CreatePersonRow(Person person)
+        {
+            Trait trait = _town.Recruiter.GetTrait(person);
+            return new HBoxContainer().Row(
+                Widgets.Icon(VillagerSkins.LoadFace(person), FaceSize),
+                Widgets.Text(person.Name).Expand(),
+                Widgets.Text($"{trait.Name}: {trait.Description.TrimEnd('.').ToLower()}", Widgets.SmallFontSize, Widgets.Muted));
+        }
     }
 }

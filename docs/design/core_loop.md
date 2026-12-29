@@ -93,12 +93,8 @@ a design is the exact blocks of the building, whatever its shape, and the player
 ## Trading and recruiting
 
 - The Trade Spot buys from the player's bag and from the chests, in Toxels. The chests keep half of each stock goal. Each sale lowers the price of that item; prices recover with time.
-- Three people are for hire at first. Another comes every 5 minutes until there are 8, and nobody leaves. The next one is
-  of the kind that the list has the fewest of. An ordinary one costs 1,000, one with a drawback 750, one with a talent 2,500.
-  The first villager costs 500, unless they have a talent.
-- Recruiting needs a free bed in a valid home.
-- People also come for free and ask to stay. They need a Trade Spot, a free bed, and 3 meals in the chests for each villager
-  and each newcomer. **Guess:** the first comes a minute after that, and the next ones every 5 minutes. From 8 villagers on,
+- Nobody can be hired. People come for free and ask to stay. They need a Trade Spot, a free bed in a valid home, and 3 meals in the chests for
+  each villager and each newcomer. **Guess:** the first comes a minute after that, and the next ones every 5 minutes. From 8 villagers on,
   groups come every 10 minutes. The trade counter and the Villagers tab say when somebody comes, or why nobody does.
 - The player sees who it is before answering. Whoever is sent away is replaced after the same time.
 

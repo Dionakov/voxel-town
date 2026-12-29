@@ -7,5 +7,4 @@ script = ExtResource("1_trait")
 Name = "Small eater"
 Description = "Gets hungry half as fast."
 Kind = 2
-Cost = 2500
 HungerSpeedRatio = 0.5

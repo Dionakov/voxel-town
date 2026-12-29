@@ -71,7 +71,7 @@ public class Town
         Minecarts = new Minecarts(Fixtures, Rails, items);
         History = new TownHistory(() => villagers.Count, Production, TimeOfDay.DefaultDayLengthSeconds);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
-        Trade = new Trade(new PriceBook(), peopleMaker, Purse);
+        Trade = new Trade(new PriceBook(), Purse);
         Sales = new Sales(Trade, Chests, CountSpare, Production, items);
         _distantWork = new DistantWork(Production, Chests, Goals, Purse, items);
         Workshops = new Workshops(Goals, villagers);
@@ -93,7 +93,7 @@ public class Town
                 Records.OnMade(worker, item, count);
             }
         };
-        Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
+        Recruiter = new Recruiter(traits, Buildings, villagers, grid);
         Sites.Finished += site =>
         {
             if (site.TakesDown != null)
@@ -117,31 +117,20 @@ public class Town
         Priorities.GetState(),
         Recruiter.PlayerBed);
 
-    /// <summary>
-    /// Loads the saved state of the town, or offers the first people for hire in a new one. Call it once, after
-    /// the villagers have been restored.
-    /// </summary>
-    /// <param name="state">Null for a new town.</param>
-    public void Start(TownState? state)
+    /// <summary>Loads the saved state of the town. Call it once, after the villagers have been restored.</summary>
+    public void Restore(TownState state)
     {
-        if (state != null)
-        {
-            Trade.Restore(state.Trade);
-            Chests.Restore(state.Chests);
-            Goals.Restore(state.Goals);
-            Sites.Restore(state.Sites);
-            Production.Restore(state.Production);
-            Arrivals.Restore(state.Arrivals);
-            Minecarts.Restore(state.Minecarts);
-            Sales.Restore(state.Sales);
-            History.Restore(state.History);
-            Priorities.Restore(state.Priorities);
-            Recruiter.PlayerBed = state.PlayerBed;
-        }
-        else
-        {
-            Trade.OfferFirstPeople();
-        }
+        Trade.Restore(state.Trade);
+        Chests.Restore(state.Chests);
+        Goals.Restore(state.Goals);
+        Sites.Restore(state.Sites);
+        Production.Restore(state.Production);
+        Arrivals.Restore(state.Arrivals);
+        Minecarts.Restore(state.Minecarts);
+        Sales.Restore(state.Sales);
+        History.Restore(state.History);
+        Priorities.Restore(state.Priorities);
+        Recruiter.PlayerBed = state.PlayerBed;
     }
 
     public void OnBlockChanged(Vector3I position)
@@ -186,7 +175,7 @@ public class Town
 
     public void Tick(double delta)
     {
-        Trade.Tick(delta, Villagers.All.Select(villager => villager.Person.Name));
+        Trade.Prices.Tick(delta);
         Recruiter.Tick(delta);
         History.Tick(delta);
         TickWork(delta);

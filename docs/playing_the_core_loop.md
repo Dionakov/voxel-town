@@ -77,7 +77,7 @@ go around an L-shaped house. Steps do the same.
 2. Build a room of planks: floor, walls, roof, a door. Put the bed, the table and a chair inside.
    The bed is two blocks long: aim at the place for its foot, and the pillow goes behind it.
    Right click on the bed says what is missing. The floor can't be grass or dirt.
-3. Build another room with a door and the trade counter. Right click on the counter to sell and to hire.
+3. Build another room with a door and the trade counter. Right click on the counter to sell, and to answer the people who want to live here.
 4. Put down the chest and the bench outside. Put the axe or the pickaxe in the chest for a woodcutter or a miner. Press Ctrl + N to finish the first stage, then T, give the villager a job, and set a stock goal for them to work on.
 5. Press Ctrl + K and watch. Walk up to somebody and look at them to read what they are doing, or right click on them for the rest.
 6. Follow the goals in the corner, or press Ctrl + N to skip them.
@@ -382,7 +382,7 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 ## Taken from drafts that aren't approved
 
 - **Trade Spot economy:** most prices, the furniture recipes, falling prices (1% per raw good, 5% per piece of
-  furniture, down to 40%), 1,000 Toxels for a villager, the Trade Spot as a closed room with a door and a counter,
+  furniture, down to 40%), the Trade Spot as a closed room with a door and a counter,
   4 fiber and 1 or 2 seeds per tree.
 - **Villager needs:** only food and rest, looked after at 40. Nobody dies or leaves.
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 30 seconds to grind or bake.
