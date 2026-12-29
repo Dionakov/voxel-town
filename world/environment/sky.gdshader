@@ -1,7 +1,8 @@
 shader_type sky;
 
-uniform vec3 sun_direction = vec3(0.0, 1.0, 0.0);
-uniform vec3 moon_direction;
+// Global, because changing a uniform of the material makes the engine compute the light of the sky again.
+global uniform vec3 sun_direction;
+global uniform mat3 sky_rotation;
 
 uniform vec3 star_color : source_color = vec3(1.0);
 uniform float min_star_strength = 0.3;
@@ -24,8 +25,6 @@ uniform vec3 horizon_color : source_color = vec3(0.2, 0.4, 0.9);
 uniform vec3 ground_bottom_color : source_color = vec3(0.1, 0.3, 0.8);
 uniform vec3 ground_horizon_color : source_color = vec3(0.1, 0.3, 0.8);
 
-uniform mat3 sky_rotation;
-
 uniform float star_density = 500.0;
 uniform float star_threshold = 0.995;
 uniform float star_size = 0.1; // star radius in degrees; keep radians(star_size) * star_density < 0.5
@@ -39,6 +38,7 @@ float hash13(vec3 p) {
 }
 
 void sky() {
+	vec3 moon_direction = -sun_direction;
 	if (EYEDIR.y < 0.0) {
 		float ground_ratio = pow(-EYEDIR.y, 0.3);
 		COLOR = mix(ground_horizon_color, ground_bottom_color, ground_ratio);

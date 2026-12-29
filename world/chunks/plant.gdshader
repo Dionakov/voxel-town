@@ -1,6 +1,9 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+// Like TIME, but stops while the game is paused.
+global uniform float world_seconds;
+
 // Clamped: at the top edge, UV.y can land a hair below 0 and wrap to the tile's opaque bottom
 // row, which drew a line above every plant.
 uniform sampler2DArray block_textures : source_color, filter_nearest, repeat_disable;
@@ -38,11 +41,11 @@ void vertex() {
 
 	vec3 world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec2 direction = normalize(wind_direction);
-	vec2 gust_uv = (world_position.xz - direction * wind_speed * TIME) / gust_scale;
+	vec2 gust_uv = (world_position.xz - direction * wind_speed * world_seconds) / gust_scale;
 	float gust = textureLod(wind_noise, gust_uv, 0.0).r;
-	float sway = mix(calm_sway, 1.0, gust) * (0.85 + 0.15 * sin(TIME * 1.7 + phase));
+	float sway = mix(calm_sway, 1.0, gust) * (0.85 + 0.15 * sin(world_seconds * 1.7 + phase));
 	vec2 bend = direction * sway * wind_strength;
-	bend += vec2(sin(TIME * flutter_speed + phase), cos(TIME * flutter_speed * 1.3 + phase)) * flutter_strength;
+	bend += vec2(sin(world_seconds * flutter_speed + phase), cos(world_seconds * flutter_speed * 1.3 + phase)) * flutter_strength;
 
 	VERTEX.xz += bend * sway_weight;
 	// Bent tips get shorter, so a blade doesn't stretch.
