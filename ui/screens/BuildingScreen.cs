@@ -38,7 +38,7 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
             Widgets.Paragraph(report.Type.Description, color: Widgets.Muted),
             .. report.Rules.Select(rule => Widgets.CheckLine(rule.Text, rule.IsMet)),
             report.IsValid
-                ? Widgets.Paragraph($"Ready to use. Press {KeyNames.Get("toggle_designs")} to save it as a design.")
+                ? Widgets.Paragraph(DescribeReady())
                 : Widgets.Paragraph("Not in use until every box above is checked.", color: Widgets.Bad),
             .. ListComforts(report),
             .. (town.Workshops.Inspect(_position, _specialBlock)?.Lines ?? []).Select(line => Widgets.Paragraph(line)),
@@ -46,6 +46,10 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
             .. ListActions(),
         ]);
     }
+
+    private string DescribeReady() => GetParent<Screens>().IsUnlocked("toggle_designs")
+        ? $"Ready to use. Press {KeyNames.Get("toggle_designs")} to save it as a design."
+        : "Ready to use.";
 
     /// <summary>Lets the player keep the bed for themselves, or give it back.</summary>
     private Control CreateBedChoice()

@@ -228,6 +228,7 @@ public partial class Main : Node3D
     private Messages AddPlayerActions(ItemCatalog items)
     {
         Screens layer = GetNode<Screens>("Screens");
+        layer.IsUnlocked = _progression.IsScreenUnlocked;
         OldChests oldChests = new(
             World,
             OldChests.LoadLoot(),

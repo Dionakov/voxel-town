@@ -9,10 +9,20 @@ public partial class GoalsPanel : PanelContainer
     private const double RefreshSeconds = 0.5;
     private const float Width = 330.0f;
 
+    private static readonly (string Action, string Name)[] Keys =
+    [
+        ("toggle_inventory", "Bag"),
+        ("toggle_town", "Town"),
+        ("toggle_designs", "Designs"),
+        ("toggle_map", "Map"),
+        ("toggle_keys", "Keys"),
+    ];
+
     private readonly Progression _progression;
     private readonly Town _town;
     private readonly TimeOfDay _timeOfDay;
     private readonly VBoxContainer _lines = new();
+    private readonly HBoxContainer _keys = new() { Alignment = BoxContainer.AlignmentMode.Center };
     private double _secondsToRefresh;
 
     public GoalsPanel(Progression progression, Town town, TimeOfDay timeOfDay)
@@ -26,15 +36,18 @@ public partial class GoalsPanel : PanelContainer
         CustomMinimumSize = new Vector2(Width, 0.0f);
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight, margin: 12);
         GrowHorizontal = GrowDirection.Begin;
-        AddChild(new VBoxContainer().Row(_lines, new HSeparator(), CreateKeys()));
+        AddChild(new VBoxContainer().Row(_lines, new HSeparator(), _keys));
     }
 
-    private static Control CreateKeys() => new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }.Row(
-        Widgets.KeyCap(KeyNames.Get("toggle_inventory")), Widgets.Text("Bag", Widgets.SmallFontSize, Widgets.Muted),
-        Widgets.KeyCap(KeyNames.Get("toggle_town")), Widgets.Text("Town", Widgets.SmallFontSize, Widgets.Muted),
-        Widgets.KeyCap(KeyNames.Get("toggle_designs")), Widgets.Text("Designs", Widgets.SmallFontSize, Widgets.Muted),
-        Widgets.KeyCap(KeyNames.Get("toggle_map")), Widgets.Text("Map", Widgets.SmallFontSize, Widgets.Muted),
-        Widgets.KeyCap(KeyNames.Get("toggle_keys")), Widgets.Text("Keys", Widgets.SmallFontSize, Widgets.Muted));
+    /// <summary>Shows the keys of the screens that the player can already open.</summary>
+    private void RefreshKeys()
+    {
+        _keys.Clear();
+        foreach ((string action, string name) in Keys.Where(key => _progression.IsScreenUnlocked(key.Action)))
+        {
+            _keys.Row(Widgets.KeyCap(KeyNames.Get(action)), Widgets.Text(name, Widgets.SmallFontSize, Widgets.Muted));
+        }
+    }
 
     public override void _Process(double delta)
     {
@@ -47,6 +60,7 @@ public partial class GoalsPanel : PanelContainer
 
     private void Refresh()
     {
+        RefreshKeys();
         _lines.Clear();
         _lines.Row(
             new HBoxContainer().Row(

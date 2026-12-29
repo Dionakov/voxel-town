@@ -16,6 +16,7 @@ one each time if you tick `StartFresh` on the Main node.
 | P | Designs: save the building you look at, place a copy, follow the construction sites |
 | M | Map: the town from above, to place designs on it |
 | R, up and down arrows | While placing a design: turn it, raise it, lower it |
+| I | Progress: the goals of the current stage and what they unlock |
 | H | Every key |
 | Esc | Close a screen, or pause: save, quit, settings, back to the title screen |
 | Left click, held | Break. The lowest log fells the whole tree |
@@ -27,6 +28,9 @@ one each time if you tick `StartFresh` on the Main node.
 | Ctrl + U | To test: a whole town of 13 people at work around you, with the stages before the sawmill finished |
 | Ctrl + J | To test: a finished home in front of you, and a chest with what a copy takes |
 | Ctrl + V | To test: add a villager without a home where you look |
+
+The town screen opens after the first stage, and the designs after the second. The town screen shows the crews from 8
+villagers on, and the history after the first day.
 
 Keys with Ctrl only help to test the game. The game itself never mentions them, and a released version doesn't have them.
 F3 shows numbers for developers.
@@ -73,7 +77,7 @@ go around an L-shaped house. Steps do the same.
 2. Build a room of planks: floor, walls, roof, a door. Put the bed, the table and a chair inside.
    Right click on the bed says what is missing. The floor can't be grass or dirt.
 3. Build another room with a door and the trade counter. Right click on the counter to sell and to hire.
-4. Put down the chest and the bench outside. Put the axe or the pickaxe in the chest for a woodcutter or a miner. Press T, give the villager a job, and set a stock goal for them to work on.
+4. Put down the chest and the bench outside. Put the axe or the pickaxe in the chest for a woodcutter or a miner. Press Ctrl + N to finish the first stage, then T, give the villager a job, and set a stock goal for them to work on.
 5. Press Ctrl + K and watch. Walk up to somebody and look at them to read what they are doing, or right click on them for the rest.
 6. Follow the goals in the corner, or press Ctrl + N to skip them.
 7. For bread: finish the Camp stage, or press Ctrl + N until the millstone and the oven are in the recipes. Right click on grass with the hoe to make a field, plant one wheat seed there and put the others in the chest, build a room with a millstone and one with an oven, then give out the
@@ -81,7 +85,7 @@ go around an L-shaped house. Steps do the same.
 
 ## Trying designs in two minutes
 
-1. On flat ground, press Ctrl + J. Look at the home and press P, then "Save as a design".
+1. In a new world, press Ctrl + N twice to unlock the designs. On flat ground, press Ctrl + J. Look at the home and press P, then "Save as a design".
    The blocks that go into the design glow. Left click leaves one out or adds one, and holding the button does several.
    Right click saves.
 2. Press P, choose "Home 1", change the planks into stone bricks if you like, and "Place it".

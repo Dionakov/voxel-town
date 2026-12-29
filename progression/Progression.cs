@@ -54,6 +54,10 @@ public class Progression(IReadOnlyList<Stage> stages, IReadOnlyList<Recipe> bett
         ? _learnedRecipes.Contains(recipe.Id) && IsUnlocked(usual)
         : !stages.Skip(_stageIndex).Any(stage => stage.UnlockedRecipes.Contains(recipe));
 
+    /// <summary>Whether the player can open a screen. A screen that no stage unlocks is there from the start.</summary>
+    /// <param name="action">The action of the key that opens it, such as "toggle_town".</param>
+    public bool IsScreenUnlocked(string action) => !stages.Skip(_stageIndex).Any(stage => stage.UnlockedScreens.Contains(action));
+
     /// <summary>
     /// Gives the player the next better recipe. They can use it once the usual recipe is unlocked too. Null
     /// if they already know them all.
