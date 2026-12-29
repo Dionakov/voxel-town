@@ -60,7 +60,7 @@ Four ideas explain most of the design:
 
 | System | Responsible for | Where it ends | Start with |
 |---|---|---|---|
-| Town, `town/` | The stock, the goals, the jobs, the money, trade, rails, and other towns | Chooses the work. The villagers do the walking and the work | `Towns.cs`, `Town.cs` |
+| Town, `town/` | The stock, the goals, the jobs, the money, trade and rails | Chooses the work. The villagers do the walking and the work | `Towns.cs`, `Town.cs` |
 | Villagers, `villagers/` | Who the villagers are, their needs, walking, and carrying out an errand | Asks the town for an errand, and doesn't know why it is useful | `Villagers.cs`, `work/Worker.cs` |
 | Building, `building/` | Whether a room counts as a home or a mill, saved designs, construction sites, and planning roads | Says what is missing on a site. Builders are villagers, sent by `town/work/BuildWork.cs` | `BuildingInspector.cs`, `sites/ConstructionSites.cs` |
 | Machines, `machines/` | How much faster a station works near a running machine | Answers a question. The task that works at the station asks it | `Machines.cs` |
@@ -103,10 +103,8 @@ flowchart LR
     chests -->|what is missing| goals
 ```
 
-- **Land.** `Towns.FindAt(position)` says which town owns a place. The first town owns everything that isn't within 128
-  blocks of another town's flag.
 - **Fixtures.** `Fixtures` remembers where furniture, chests, stations and rails stand, because searching the world would
-  take too long. Each town sees only the part on its own land. Chests, buildings, machines and minecarts all start from it.
+  take too long. Chests, buildings, machines and minecarts all start from it.
 - **Special jobs.** Foremen and merchants have no stock goal. `Crews` and `Sales` register a
   function with `TownWork.AddSpecialJob()` to provide their errands.
 - **Far away.** Villagers only work where chunks are loaded. When a town has nobody in a loaded chunk, `DistantWork` changes
@@ -212,10 +210,10 @@ never saved: they are generated again, and the changes are applied on top.
   format of `world.json`: `SaveJson` turns them into JSON as they are.
 - **Loading:** `SaveJson` refuses a file that doesn't match the records exactly. You then get a new world that is never
   saved, so the file stays as it is. Otherwise, `Main` reads the state first, because the towns find their fixtures in
-  the changed blocks. Then come the player and the other systems, the new towns, the first town, and `World.Start()` at
+  the changed blocks. Then come the player and the other systems, the town, and `World.Start()` at
   the end.
 
-The first town is saved in the sections `villagers` and `town`. The others are together in `new_towns`.
+The town is saved in the sections `villagers` and `town`.
 
 ## Who advances the time
 

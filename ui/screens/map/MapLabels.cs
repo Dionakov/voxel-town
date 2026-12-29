@@ -7,7 +7,7 @@ namespace VoxelTown;
 
 /// <summary>
 /// Writes the names and problems of the buildings on the map. Also shows the chests, construction sites,
-/// villagers, flags, the player and the resource nodes they have found.
+/// villagers, the player and the resource nodes they have found.
 /// </summary>
 public partial class MapLabels(Towns towns, FoundNodes foundNodes, Camera3D camera, Func<Vector3> getPlayerPosition) : Control
 {
@@ -53,10 +53,6 @@ public partial class MapLabels(Towns towns, FoundNodes foundNodes, Camera3D came
         Vector2 player = Project(getPlayerPosition());
         DrawCircle(player, PlayerRadius, Widgets.Good);
         WriteAt(player + PlayerRadius * 3.0f * Vector2.Down, "You", Widgets.Good);
-        foreach (Town town in towns.All.Where(town => town.Flag != null))
-        {
-            Write(town.Flag!.Value, town.Name, Widgets.Good);
-        }
         foreach (Town town in towns.All)
         {
             foreach ((Vector3I position, BuildingReport report) in town.Buildings.ListAll())

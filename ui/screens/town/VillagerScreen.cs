@@ -14,7 +14,6 @@ public partial class VillagerScreen : PanelScreen
     private const int ShownGoods = 4;
 
     private readonly Town _town;
-    private readonly Towns _towns;
     private readonly ItemCatalog _items;
     private readonly Label _trait = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     private readonly HBoxContainer _job = new();
@@ -30,15 +29,12 @@ public partial class VillagerScreen : PanelScreen
     private readonly HBoxContainer _load = new();
     private readonly HFlowContainer _made = new();
     private readonly Label _walkedDistanceTotal = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
-    /// <summary>Contains one button for each other town.</summary>
-    private readonly VBoxContainer _moves = new();
     private Villager? _villager;
     private JobMenu? _jobMenu;
 
-    public VillagerScreen(Town town, Towns towns, ItemCatalog items) : base(new Vector2(560.0f, 0.0f))
+    public VillagerScreen(Town town, ItemCatalog items) : base(new Vector2(560.0f, 0.0f))
     {
         _town = town;
-        _towns = towns;
         _items = items;
         _priorities = new PriorityList(town.Priorities, items);
         _prioritiesScroll = Widgets.Scroll(_priorities);
@@ -57,8 +53,7 @@ public partial class VillagerScreen : PanelScreen
             _load,
             new HSeparator(),
             _made,
-            _walkedDistanceTotal,
-            _moves);
+            _walkedDistanceTotal);
     }
 
     /// <summary>Chooses the villager to show. Call it before opening the screen.</summary>
@@ -72,7 +67,6 @@ public partial class VillagerScreen : PanelScreen
         _job.Clear();
         _job.Row(Widgets.Text("Job").Expand(), _jobMenu);
         _priorities.ShowVillager(villager);
-        ShowMoves(villager);
     }
 
     protected override void Refresh()
@@ -105,27 +99,6 @@ public partial class VillagerScreen : PanelScreen
         _prioritiesScroll.Visible = _priorities.Visible;
         _beforeWork.Visible = _priorities.Visible;
         _prioritiesScroll.CustomMinimumSize = new Vector2(0.0f, Mathf.Min(_priorities.GetCombinedMinimumSize().Y, MaxListHeight));
-    }
-
-    private void ShowMoves(Villager villager)
-    {
-        _moves.Clear();
-        foreach (Town destination in _towns.All.Where(town => town != _town))
-        {
-            bool hasRoom = destination.Recruiter.FindFreeBed() != null;
-            Button move = Widgets.Button(hasRoom ? $"Move to the {destination.Name.ToLower()}" : $"No free bed in the {destination.Name.ToLower()}", () => Move(villager, destination));
-            move.Disabled = !hasRoom;
-            _moves.AddChild(move);
-        }
-    }
-
-    private void Move(Villager villager, Town destination)
-    {
-        if (_towns.Move(villager, destination))
-        {
-            _villager = null;
-            Close();
-        }
     }
 
     private static IEnumerable<string> ListAdvice(Villager villager)

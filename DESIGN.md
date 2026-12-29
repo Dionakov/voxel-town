@@ -128,7 +128,7 @@ The game is first person. A town map with a planning view comes with the first r
 
 ## Many towns
 
-Code should treat a town as one of many from the start. Distant towns are not simulated in full: record what each one makes and uses, and apply those rates until the player returns.
+Several towns belong to the late game. The first version of them was removed on 2026-12-29, so for now the code has a single town, which is simpler while the early game changes. Distant towns are not simulated in full: record what each one makes and uses, and apply those rates until the player returns.
 
 # Progression
 

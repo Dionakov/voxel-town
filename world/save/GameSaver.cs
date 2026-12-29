@@ -59,7 +59,6 @@ public class GameSaver(
         towns.First.GetState(),
         progression.GetState(),
         designs.GetState(),
-        towns.GetNewTownsState(),
         oldMap.Mark,
         foundNodes.GetState())
     {

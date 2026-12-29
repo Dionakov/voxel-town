@@ -211,19 +211,6 @@ until they finish their trip. Auto goes back to what the town lacks most.
 4. The minecart leaves by itself with up to 60 goods and comes back. Food and tools stay in the mine, for the miners.
    Right click on its place beside the chest says what it does or needs.
 
-## A second town
-
-1. Finish the Rails stage, or press Ctrl + N. Make a town flag at a bench.
-2. Put it down at least 200 blocks from every bed, right click on it, and found the town. With 8 villagers or more, the
-   last four who came move there at once, with their tools.
-3. They bring a chest with what their town can spare: bread, wheat seeds, planks, cut stone, and the furniture for four homes and a
-   Trade Spot. The question on the flag says what they bring and what is missing, so you can fill the chests of the old
-   town first. Give two of them the Builder job and place your saved designs.
-4. T, P and the corner of the screen show the town you are in. Everything 128 blocks around the flag belongs to the
-   new town, and the rest to the first one. Money, recipes, designs and goals are for all towns together.
-5. Rails can lead from one town to the other: a minecart then brings goods across.
-6. To move somebody to the other town, right click on them. They need a free bed there, and arrive at once.
-
 ## The sawmill and a town of 100
 
 1. After the Rails stage you can make a saw bench (6 iron, 10 nails, 10 planks). A closed room with it and a door is a
@@ -293,7 +280,6 @@ keys: three games without merchants, and two with one merchant from 6 villagers 
 | Comfort | 19 to 33 | Furniture for 8 homes |
 | Crews | 14 to 32, or 5 to 9 with a merchant | Homes for 20 villagers |
 | Rails | 20 to 72 | 10 to 15 once the rails are drawn. In the long games the script did other things first |
-| A second town | 48 to 52, or 33 with a merchant | Its first buildings, and 1,000 Toxels per villager |
 | Sawmill | 25 to 34 | Homes for 45 villagers |
 | A large town | 42 to 103 | Homes for 60 villagers |
 | A hundred people | 129, in the one game that got there, after 8 h | Homes for 100 villagers in two towns |
@@ -341,19 +327,15 @@ No stage goal or price was changed after these games.
 | A foreman moves | One person every 5 seconds | `town/crews/Crews.cs` |
 | A minecart | 60 items, 6 blocks per second | `town/rails/Minecart.cs` |
 | Goods for rails and a minecart | 1 iron and 1 plank for 4 rails; 8 iron and 8 nails | `crafting/data/rail.tres` and `minecart.tres` |
-| A new town | 200 blocks from homes, 8 villagers before, 4 of them leave | `town/founding/Founder.cs` |
-| Land around a town flag | 128 blocks | `Radius` in `town/Town.cs` |
-| Goods for a town flag | 20 planks, 30 fiber, 10 nails | `crafting/data/town_flag.tres` |
 | Merchants | They sell from 90% of the full price, down to 70%, and half of the stock goal stays | `town/trading/Sales.cs` |
 | Roads | 2 blocks wide, about 40,000 cells searched per click, a block up costs as much as 2 blocks around, a block of bridge as much as 5, a block of tunnel as much as 6 | `building/roads/RoadPlanner.cs` |
 | Rows of a design | at most 30 copies, streets of 2 blocks | `building/designs/DesignRows.cs` |
 | What the map shows | 20 to 240 blocks from top to bottom | `ui/screens/map/MapScreen.cs` |
 | Recent time of a job | the last 5 minutes count most; a line from 50% on the way or waiting | `villagers/work/TimeUse.cs`, `ui/screens/town/JobCard.cs` |
-| What pioneers bring | 40 bread, 20 wheat seeds, 200 planks, furniture for 4 homes, at most what their town can spare | `town/founding/data/` |
 | An old chest | 2 kinds of goods, 100 to 300 Toxels | `exploring/data/` and `exploring/OldChests.cs` |
 | What each ruin holds | one or two kinds of goods | `Treasures` in `world/generation/landmarks/data/` |
 | Old maps | They lead up to about 600 blocks away, and the arrow shows from 48 blocks from your chests | `world/generation/TerrainGenerator.cs`, `exploring/WaysHome.cs` |
-| Arrows home | From 48 blocks from your chests. A chest 100 blocks from every town counts as a place of its own | `exploring/WaysHome.cs` |
+| Arrows home | From 48 blocks from your chests. A chest 100 blocks from the town counts as a place of its own | `exploring/WaysHome.cs` |
 | Better recipes | 25 to 50% more from the same goods | the recipes with `Improves` in `crafting/data/` |
 | Stage goals | 3, 5, 8, 12, 15, 20, 25, 45, 60, then 100 villagers | `progression/data/` |
 
@@ -366,11 +348,10 @@ No stage goal or price was changed after these games.
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 4 seconds to grind or bake.
 - **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
   the eight traits, the smithy and all it makes, the water wheel, the cart, the sawmill, the lamp, the
-  cupboard, the rug, all the pieces to decorate with, the small groups, the crews and what a foreman does, the rails and minecarts, how a second town starts, and every goal.
+  cupboard, the rug, all the pieces to decorate with, the small groups, the crews and what a foreman does, the rails and minecarts, and every goal.
 
 ## Known limits
 
-- A town can't be given up.
 - The light of a lamp goes through walls.
 - A fireplace glows but doesn't light the room.
 - Villagers can jump over a fence or a low wall.

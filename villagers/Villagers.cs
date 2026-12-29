@@ -99,16 +99,13 @@ public partial class Villagers : Node3D
         _villagers.Add(villager);
     }
 
-    /// <summary>Removes the villager from this town. Returns their state, so that they can be added to another town.</summary>
-    public VillagerState Remove(Villager villager)
+    public void Remove(Villager villager)
     {
         villager.Worker.Stop();
         _chats.Forget(villager);
         _watched = _watched == villager ? null : _watched;
-        VillagerState state = villager.GetState();
         _villagers.Remove(villager);
         villager.QueueFree();
-        return state;
     }
 
     /// <summary>Makes up a person for a villager who has none. This happens with the debug keys.</summary>

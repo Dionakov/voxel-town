@@ -15,7 +15,7 @@ public class BuildingBlocks(IBlockSpace blocks)
     private const int MaxDistance = 16;
 
     /// <summary>Blocks that belong to the town, even if they touch a building.</summary>
-    private static readonly StringName[] TownBlocks = [Town.FlagKey, Rails.MinecartKey, .. RoadKind.All.Select(kind => kind.BlockKey)];
+    private static readonly StringName[] TownBlocks = [Rails.MinecartKey, .. RoadKind.All.Select(kind => kind.BlockKey)];
 
     /// <summary>The box that contains every block that can belong to the building.</summary>
     public static BlockBox GetRange(Building building) => Widen(BlockBox.Around(building.Room.Shell));

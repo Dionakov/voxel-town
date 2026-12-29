@@ -11,7 +11,7 @@ namespace VoxelTown;
 public class Demolition(IBlockSpace blocks, ItemCatalog items)
 {
     /// <summary>Blocks that are never removed, because they may contain something or be in use.</summary>
-    private static readonly StringName[] KeptBlocks = [Chests.BlockKey, Town.FlagKey, Rails.BlockKey, Rails.MinecartKey];
+    private static readonly StringName[] KeptBlocks = [Chests.BlockKey, Rails.BlockKey, Rails.MinecartKey];
 
     /// <param name="cells">The blocks that belong to the building.</param>
     /// <param name="neighbors">Other buildings, whose walls must stay even if they are shared with this one.</param>

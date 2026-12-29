@@ -68,6 +68,8 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 
 ## 9. A second town
 
+*Removed from the game on 2026-12-29, until the early game is good. It comes back with the late game.*
+
 - A town flag, far from every home, starts a town with four people from the largest one. They bring their tools and
   their jobs, but no food and no home, so the player prepares the place first.
 - Each town has its own land, chests, buildings, jobs and prices. Money, recipes and designs are shared.

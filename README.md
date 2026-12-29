@@ -12,7 +12,7 @@ A first-person voxel game in **Godot 4.8** (C#). You start alone in an endless b
 
 *The town was placed by a script for these pictures. Its blocks, villagers and landscape are the game's own.*
 
-> **Status:** early, work in progress. A first rough version can be played from the first tree to a network of towns with a hundred villagers. Its numbers are guesses, and it needs playtesting. [How to play it](docs/playing_the_core_loop.md) starts with a tour of five minutes.
+> **Status:** early, work in progress. A first rough version can be played from the first tree to a town with a hundred villagers. Its numbers are guesses, and it needs playtesting. [How to play it](docs/playing_the_core_loop.md) starts with a tour of five minutes.
 
 ## The game
 
@@ -38,7 +38,7 @@ The town leads, and exploration and machines serve it. The design, with its pill
 - **Gathering**: breaking a block takes time and depends on the tool, with drops defined as data (`blocks/breaking/`).
 - **Villagers**: they walk, eat, sleep, and gather, craft, mine and build for the stock goals of the town (`villagers/`, `town/work/`).
 - **Buildings**: any closed room with the right furniture counts. Saved designs can be placed again, and builders build them (`building/`).
-- **Growing**: stages that unlock recipes, trade, crews with a foreman, roads, rails, merchants, and several towns (`progression/`, `town/`).
+- **Growing**: stages that unlock recipes, trade, crews with a foreman, roads, rails, and merchants (`progression/`, `town/`).
 
 [Architecture](docs/architecture.md) describes the systems and how they work together. [Reading the code](docs/reading_the_code.md) says where each part starts, and which pull request added it.
 
@@ -106,7 +106,7 @@ The plan format is described at the top of the script. A game window opens and c
 Folders are organized by game feature, not by file type:
 
 ```
-town/       work, storage, trade, crews, rails, several towns
+town/       work, storage, trade, crews, rails
 villagers/  walking, looks, needs, errands
 building/   rules for buildings, designs, sites, roads
 world/      chunks/ (data, meshing, streaming), generation/, environment/, save/

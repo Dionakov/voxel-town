@@ -6,7 +6,7 @@ Where to start, what each part does, and in which pull request it came. The rule
 
 ## What to read first
 
-1. `town/Town.cs`: everything that one town has, created in one place. Its constructor is the best list of the systems.
+1. `town/Town.cs`: everything that the town has, created in one place. Its constructor is the best list of the systems.
 2. `villagers/work/Worker.cs`: what one villager does. A worker has an errand, and an errand is a list of steps: go there, work,
    take, put down.
 3. `town/work/TownWork.cs`: chooses the next errand. First putting down what is in the hands, then sleep and food, then a tool or a cart,
@@ -36,7 +36,6 @@ The number is the pull request that added it. Later ones often changed it.
 | What people do first | `town/work/Priorities.cs`, `ui/widgets/PriorityList.cs` | 97 |
 | Rails and minecarts | `town/rails/Rails.cs`, `Minecarts.cs` | 57 |
 | A town while the player is far away | `town/production/DistantWork.cs` | 58 |
-| Several towns | `town/Towns.cs`, `town/founding/Founder.cs` | 59, 60, 75 |
 | Merchants | `town/trading/Sales.cs` | 76 |
 | The map | `ui/screens/map/MapScreen.cs` | 61, 74 |
 | Roads and rails drawn on the map | `building/roads/RoadPlanner.cs` | 62, 66, 69, 82 |

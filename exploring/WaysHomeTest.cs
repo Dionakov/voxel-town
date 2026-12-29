@@ -25,14 +25,12 @@ public class WaysHomeTest
     public void AfterTest() => _town.Free();
 
     [TestCase]
-    public void LeadToEachTown()
+    public void LeadToTheTown()
     {
         Vector3I counter = new(4, 1, 0);
         _town.Blocks.Set(counter, "trade_counter");
-        Vector3I flag = new(300, 1, 0);
-        _town.Towns.Add(flag);
-        AssertThat(_ways.List(FarAway).Select(place => place.Name)).ContainsExactly("Home town", "Second town");
-        AssertThat(_ways.List(FarAway).Select(place => place.Position).SequenceEqual([counter, flag])).IsTrue();
+        AssertThat(_ways.List(FarAway).Select(place => place.Name)).ContainsExactly("Home town");
+        AssertThat(_ways.List(FarAway).Select(place => place.Position).SequenceEqual([counter])).IsTrue();
     }
 
     [TestCase]

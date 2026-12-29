@@ -38,9 +38,9 @@ public class WaysHome(Towns towns)
     private IEnumerable<Vector3I> Chests => towns.Fixtures.Find(VoxelTown.Chests.BlockKey);
 
     /// <summary>
-    /// The position that stands for the town. The first town has no flag, so its Trade Spot is used, or its first bed
-    /// if there is no Trade Spot yet.
+    /// The position that stands for the town. It is the Trade Spot, or the first bed if there is
+    /// no Trade Spot yet.
     /// </summary>
     private static Vector3I? FindCenter(Town town) =>
-        town.Flag ?? town.Fixtures.Find(TradeCounterKey).Concat(town.Fixtures.Find("bed")).Cast<Vector3I?>().FirstOrDefault();
+        town.Fixtures.Find(TradeCounterKey).Concat(town.Fixtures.Find("bed")).Cast<Vector3I?>().FirstOrDefault();
 }

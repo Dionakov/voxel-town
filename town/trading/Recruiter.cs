@@ -16,13 +16,13 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
     private double _secondsToCheck;
 
     /// <summary>Null if there is no free bed in a valid home.</summary>
-    public Vector3I? FindFreeBed() => ListFreeBeds().Cast<Vector3I?>().FirstOrDefault();
+    private Vector3I? FindFreeBed() => ListFreeBeds().Cast<Vector3I?>().FirstOrDefault();
 
     /// <summary>The beds in valid homes that belong to nobody.</summary>
     public IEnumerable<Vector3I> ListFreeBeds() =>
         buildings.ListValid(BedKey).Except(villagers.All.Select(villager => villager.Bed).OfType<Vector3I>());
 
-    /// <summary>Gives free beds to the villagers who have none, such as pioneers and people whose bed was removed.</summary>
+    /// <summary>Gives free beds to the villagers who have none, for example because their bed was removed.</summary>
     public void Tick(double delta)
     {
         _secondsToCheck -= delta;

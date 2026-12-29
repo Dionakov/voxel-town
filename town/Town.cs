@@ -5,23 +5,15 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>One town: its villagers and everything they build and own. The game can have several towns.</summary>
+/// <summary>One town: its villagers and everything they build and own.</summary>
 public class Town
 {
-    /// <summary>How far the land of a town reaches around its flag, in blocks.</summary>
-    public const int Radius = 128;
-    public static readonly StringName FlagKey = "town_flag";
     /// <summary>
     /// The share of each stock goal that a town keeps for itself instead of selling it.
     /// </summary>
     private const double KeptShare = 0.5;
 
     public string Name { get; }
-    /// <summary>
-    /// The position of the flag, at the middle of the town's land. Null for the first town: it has no flag, and owns
-    /// all the land outside the other towns.
-    /// </summary>
-    public Vector3I? Flag { get; }
     public Villagers Villagers { get; }
     public Fixtures Fixtures { get; }
     public BuildingInspector Buildings { get; }
@@ -55,12 +47,10 @@ public class Town
     private readonly ItemCatalog _items;
     private readonly IBlockSpace _blocks;
 
-    /// <param name="fixtures">The fixtures on the land of this town only.</param>
-    public Town(Country country, Fixtures fixtures, Villagers villagers, string name, Vector3I? flag = null)
+    public Town(Country country, Fixtures fixtures, Villagers villagers, string name)
     {
         (IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Rails rails, Purse purse, ItemCatalog items, Traits traits, PeopleMaker peopleMaker) = country;
         Name = name;
-        Flag = flag;
         Villagers = villagers;
         _items = items;
         _blocks = blocks;
@@ -104,27 +94,6 @@ public class Town
             }
         };
         Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker);
-    }
-
-    /// <summary>
-    /// Whether the position is on the land around the town's flag. Always false for the
-    /// first town, which has no flag.
-    /// </summary>
-    public bool IsAroundFlag(Vector3I position) => Flag is Vector3I flag && IsAround(position, flag);
-
-    /// <summary>Whether the position is within Radius of the flag. Only the horizontal distance counts.</summary>
-    public static bool IsAround(Vector3I position, Vector3I flag) => new Vector2I(position.X - flag.X, position.Z - flag.Z).Length() <= Radius;
-
-    /// <summary>
-    /// Adds a villager who moves here from another town. They keep their tool, their cart and their job, but leave
-    /// their crew. A foreman has no job afterwards.
-    /// </summary>
-    /// <param name="bed">The bed they get here. Null if there is none for them yet.</param>
-    public void TakeIn(VillagerState person, Vector3I cell, Vector3I? bed)
-    {
-        WorkerState worker = person.Worker!;
-        string job = worker.Job == Jobs.Foreman ? Jobs.None : worker.Job;
-        Villagers.Add(person with { Cell = cell, StrollCenter = cell, Destination = null, Bed = bed, Worker = worker with { Job = job, CrewId = null } });
     }
 
     public TownState GetState() => new(
@@ -174,7 +143,7 @@ public class Town
     /// <summary>
     /// How many of an item the town can spare without going below what it keeps for its goals.
     /// </summary>
-    public int CountSpare(ItemDefinition item) => Math.Max(Chests.CountOf(item) - (int)(Goals.GetGoal(item) * KeptShare), 0);
+    private int CountSpare(ItemDefinition item) => Math.Max(Chests.CountOf(item) - (int)(Goals.GetGoal(item) * KeptShare), 0);
 
     /// <summary>How much of the goal's target this town has now, to compare with what the goal asks for.</summary>
     public int CountFor(Goal goal) => goal.Kind switch
@@ -189,8 +158,6 @@ public class Town
         GoalKind.Foremen => Crews.CountForemen(),
         GoalKind.GoodsByMinecart => Minecarts.CarriedCount,
         GoalKind.Outposts => MiningReach.CountOutposts(_blocks, Chests.All.Keys, goal.Target),
-        GoalKind.Towns => 1,
-        GoalKind.VillagersInNewTowns => Flag == null ? 0 : Villagers.Count,
         GoalKind.StockGoals => Goals.Tasks.Count(task => Goals.GetGoal(task) > 0),
         GoalKind.Stock => Chests.CountOf(_items.Get(goal.Target)),
         GoalKind.MadePerDay => Production.CountMade(goal.Target),
@@ -204,7 +171,7 @@ public class Town
             return "Empty the chest before you break it";
         if (Minecarts.Find(position) is { Load.IsEmpty: false })
             return "Wait until the minecart has unloaded";
-        return position == Flag ? "The town needs its flag" : null;
+        return null;
     }
 
     public void Tick(double delta)

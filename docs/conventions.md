@@ -77,7 +77,7 @@ res://
   building/            what makes a room a home, a mill...; data/, designs/ (copies of buildings), sites/ (where a design is being built), roads/ (roads and rails drawn on the map)
   crafting/            recipes (data/: every Recipe .tres), and crafting from the bag
   navigation/          where one can stand, and finding a path across the blocks
-  town/                what people build and own; trading/ (prices, money, people for hire), storage/ (chests), work/ (tasks, stock goals), production/ (what is made and used in a day), history/ (its past days), founding/ (new towns; data/: what pioneers take along), arrivals/ (groups who ask to join), crews/ (foremen; data/: which jobs), rails/ (rails and minecarts)
+  town/                what people build and own; trading/ (prices, money, people for hire), storage/ (chests), work/ (tasks, stock goals), production/ (what is made and used in a day), history/ (its past days), arrivals/ (groups who ask to join), crews/ (foremen; data/: which jobs), rails/ (rails and minecarts)
   machines/            what makes work faster around it, such as a water wheel; data/
   progression/         stages, their goals and what they unlock; data/
   exploring/           what the player finds away from town: old chests, old maps, the ways home; data/ (what they can hold)

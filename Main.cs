@@ -172,10 +172,6 @@ public partial class Main : Node3D
         World.AreaReady += OnFirstAreaReady;
         // The camera only updates its transform in _Process(), so compute the direction from the angle.
         Vector3 lookDirection = GetLookDirection();
-        if (state != null)
-        {
-            _towns.Restore(state.NewTowns);
-        }
         _towns.First.Start(state?.Town);
         AddTownViews();
         Messages messages = AddPlayerActions(items);
@@ -226,7 +222,7 @@ public partial class Main : Node3D
             _progression,
             _oldMap,
             new SeededRandom(GD.Randi()));
-        UseScreens screens = new(layer, _towns, new Founder(_towns, World, Founder.LoadSupplies(), items), oldChests, _oldMap, Player.Inventory, () => Player.Position, items, _progression);
+        UseScreens screens = new(layer, _towns, oldChests, _oldMap, Player.Inventory, () => Player.Position, items, _progression);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _towns);
         Messages messages = AddHud(blockInteractor);

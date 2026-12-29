@@ -45,7 +45,6 @@ public partial class UiLab : Node
         UseScreens useScreens = new(
             screens,
             sample.Towns,
-            new Founder(sample.Towns, sample.Blocks, Founder.LoadSupplies(), sample.Items),
             oldChests,
             oldMap,
             sample.Inventory,

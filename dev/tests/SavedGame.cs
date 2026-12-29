@@ -11,7 +11,6 @@ public class SavedGame
 {
     private static readonly Vector3I MinecartCell = new(5, 1, 5);
     private static readonly Vector3I SeedlingCell = new(8, 1, 8);
-    private static readonly Vector3I OtherFlag = new(300, 1, 0);
 
     public GameSaver Saver { get; }
 
@@ -57,7 +56,6 @@ public class SavedGame
         _designs.Add(design);
         _testTown.AddWorker("Miner");
         PlayTown(bread, design);
-        _testTown.Towns.Add(OtherFlag).Start(null);
     }
 
     private void PlayTown(ItemDefinition bread, BuildingDesign design)
@@ -78,7 +76,6 @@ public class SavedGame
     public void Load(WorldState state)
     {
         Saver.Restore(state);
-        _testTown.Towns.Restore(state.NewTowns);
         Town.Start(state.Town);
     }
 
