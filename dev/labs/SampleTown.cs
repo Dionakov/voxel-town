@@ -26,7 +26,7 @@ public class SampleTown
         ["birch_log"] = 12,
         ["planks"] = 18,
         ["apple"] = 26,
-        ["limestone"] = 40,
+        ["stone"] = 40,
         ["wheat"] = 9,
         ["flour"] = 3,
         ["bread"] = 7,

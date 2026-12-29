@@ -21,9 +21,9 @@ public class PrioritiesTest
         _town = new TestTown();
         _priorities = _town.Town.Priorities;
         SetGoal("iron_ore", 10);
-        SetGoal("limestone", 40);
+        SetGoal("stone", 40);
         _town.Give("iron_ore", 5);
-        AddNode(new Vector3I(9, 1, 3), "node_limestone_normal");
+        AddNode(new Vector3I(9, 1, 3), "node_stone_normal");
         AddNode(new Vector3I(9, 1, -5), "node_iron_normal");
     }
 
@@ -32,19 +32,19 @@ public class PrioritiesTest
 
     [TestCase]
     public void WithoutAnOrderWhatTheTownLacksMostComesFirst() =>
-        AssertThat(ListToDo(_town.AddWorker(Miner))).ContainsExactly("limestone", "iron_ore");
+        AssertThat(ListToDo(_town.AddWorker(Miner))).ContainsExactly("stone", "iron_ore");
 
     [TestCase]
     public void MinersDropTheirWorkForWhatThePlayerPutsFirst()
     {
         Villager miner = _town.AddWorker(Miner);
         _town.TickFor(seconds: 1.0);
-        AssertThat(miner.Worker.DutyId).IsEqual("limestone");
-        _priorities.SetOrder(Miner, ["iron_ore", "limestone"]);
+        AssertThat(miner.Worker.DutyId).IsEqual("stone");
+        _priorities.SetOrder(Miner, ["iron_ore", "stone"]);
         _town.TickFor(seconds: 1.0);
         AssertThat(miner.Worker.DutyId).IsEqual("iron_ore");
         _town.Give("iron_ore", 100);
-        AssertThat(ListToDo(miner)).ContainsExactly("limestone");
+        AssertThat(ListToDo(miner)).ContainsExactly("stone");
     }
 
     [TestCase]
@@ -65,12 +65,12 @@ public class PrioritiesTest
     {
         Villager miner = _town.AddWorker(Miner);
         Villager other = _town.AddWorker(Miner);
-        _priorities.SetOrder(Miner, ["iron_ore", "limestone"]);
-        _priorities.SetOrder(miner.Worker, ["limestone", "iron_ore"]);
-        AssertThat(ListToDo(miner)).ContainsExactly("limestone", "iron_ore");
-        AssertThat(ListToDo(other)).ContainsExactly("iron_ore", "limestone");
+        _priorities.SetOrder(Miner, ["iron_ore", "stone"]);
+        _priorities.SetOrder(miner.Worker, ["stone", "iron_ore"]);
+        AssertThat(ListToDo(miner)).ContainsExactly("stone", "iron_ore");
+        AssertThat(ListToDo(other)).ContainsExactly("iron_ore", "stone");
         _priorities.SetOrder(miner.Worker, null);
-        AssertThat(ListToDo(miner)).ContainsExactly("iron_ore", "limestone");
+        AssertThat(ListToDo(miner)).ContainsExactly("iron_ore", "stone");
     }
 
     [TestCase]
@@ -88,7 +88,7 @@ public class PrioritiesTest
         CrewType crew = _town.Town.Crews.Types.Single(type => type.Jobs.Contains(Miner));
         Villager worker = _town.AddWorker(Jobs.None);
         worker.Worker.ChangeJob("Smith", crew.Id);
-        _priorities.SetOrder(crew.Id, ["iron", "iron_ore", "limestone"]);
+        _priorities.SetOrder(crew.Id, ["iron", "iron_ore", "stone"]);
         AssertThat(ListToDo(worker)).NotContains("iron_ore");
         Villager foreman = _town.AddWorker(Jobs.None);
         foreman.Worker.ChangeJob(Jobs.Foreman, crew.Id);
@@ -102,11 +102,11 @@ public class PrioritiesTest
     public void ASaveKeepsTheOrders()
     {
         Villager miner = _town.AddWorker(Miner);
-        _priorities.SetOrder(Miner, ["iron_ore", "limestone"]);
-        _priorities.SetOrder(miner.Worker, ["limestone"]);
+        _priorities.SetOrder(Miner, ["iron_ore", "stone"]);
+        _priorities.SetOrder(miner.Worker, ["stone"]);
         PrioritiesState state = TestSave.Reload(_town.Town.GetState()).Priorities;
-        AssertThat(state.GroupOrders[Miner]).ContainsExactly("iron_ore", "limestone");
-        AssertThat(TestSave.Reload(miner.Worker.GetState()).OwnOrder!).ContainsExactly("limestone");
+        AssertThat(state.GroupOrders[Miner]).ContainsExactly("iron_ore", "stone");
+        AssertThat(TestSave.Reload(miner.Worker.GetState()).OwnOrder!).ContainsExactly("stone");
     }
 
     private IEnumerable<string> ListToDo(Villager villager) => _priorities.ListToDo(villager.Worker).Select(duty => duty.Id);

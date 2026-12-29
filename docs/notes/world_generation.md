@@ -136,7 +136,7 @@ the rest. `WaterEmitter` skips the faces between two water blocks, and puts the 
 a block so that banks show. Its shader is more see-through when you look straight down.
 
 **Starter ores stay dry.** `NodePlacer` treats a flooded spot as very steep ground, and draws the
-whole starter layout again, up to 60 times, until the three ores are out of the water. The limestone near the start is planned after them, on the
+whole starter layout again, up to 60 times, until the three ores are out of the water. The stone node near the start is planned after them, on the
 first flat and dry spot.
 
 

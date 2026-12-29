@@ -284,6 +284,7 @@ public class BuildWorkTest
         AssertThat(_town.Blocks.GetKey(new Vector3I(40, 0, 0))).IsEqual("paving");
         AssertThat(_town.Blocks.GetKey(new Vector3I(40, 1, 0))).IsEqual("air");
         AssertThat(_town.Blocks.GetKey(new Vector3I(40, 3, 0))).IsEqual("stone");
+        AssertThat(_town.CountStock("stone")).AppendFailureMessage("the rock is thrown away").IsEqual(0);
     }
 
     private bool IsBuilt() => _town.Town.Sites.All.Count == 0;

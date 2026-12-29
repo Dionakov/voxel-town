@@ -15,7 +15,7 @@ public class NodePlacerTest
     private const int SampleCellsPerSide = 60;
 
     [TestCase]
-    public void StartersAreOresAndLimestoneNearTheCenter()
+    public void StartersAreOresAndStoneNearTheCenter()
     {
         for (int noiseSeed = 0; noiseSeed < 100; noiseSeed++)
         {
@@ -25,14 +25,14 @@ public class NodePlacerTest
             {
                 ResourceNodeType nodeType = NodeType(starter);
                 kinds.Add(nodeType.Kind);
-                (double nearest, double farthest) = nodeType.Kind == "limestone" ? (20.0, 40.0) : (30.0, 80.0);
+                (double nearest, double farthest) = nodeType.Kind == "stone" ? (20.0, 40.0) : (30.0, 80.0);
                 AssertThat(nodeType.Purity).AppendFailureMessage($"seed {noiseSeed}").IsNotEqual(NodePurity.Pure);
                 foreach (Vector3I cell in NodeFootprint.GetCells(starter.Anchor))
                 {
                     AssertThat((double)new Vector2(cell.X, cell.Z).Length()).AppendFailureMessage($"seed {noiseSeed}").IsBetween(nearest, farthest);
                 }
             }
-            AssertThat(kinds).ContainsExactlyInAnyOrder("iron", "copper", "coal", "limestone");
+            AssertThat(kinds).ContainsExactlyInAnyOrder("iron", "copper", "coal", "stone");
         }
     }
 
@@ -56,7 +56,7 @@ public class NodePlacerTest
         const double roundingDegrees = 3.0;
         for (int noiseSeed = 0; noiseSeed < 100; noiseSeed++)
         {
-            List<NodePlan> starters = Placer(noiseSeed).GetStarters().Where(starter => NodeType(starter).Kind != "limestone").ToList();
+            List<NodePlan> starters = Placer(noiseSeed).GetStarters().Where(starter => NodeType(starter).Kind != "stone").ToList();
             for (int index = 0; index < starters.Count; index++)
             {
                 double angle = ((Vector2)starters[index].Column).Angle();
@@ -96,7 +96,7 @@ public class NodePlacerTest
             StringName kind = NodeType(node).Kind;
             countByKind[kind] = countByKind.GetValueOrDefault(kind, 0) + 1;
         }
-        AssertThat(countByKind.Keys).ContainsExactlyInAnyOrder("coal", "iron", "copper", "limestone");
+        AssertThat(countByKind.Keys).ContainsExactlyInAnyOrder("coal", "iron", "copper", "stone");
         foreach (StringName kind in countByKind.Keys)
         {
             AssertThat(countByKind[kind] / (double)nodes.Count).AppendFailureMessage(kind).IsBetween(0.2, 0.3);
@@ -109,7 +109,7 @@ public class NodePlacerTest
         foreach (BiomeDefinition biome in TestContent.World.Biomes.All)
         {
             AssertThat(biome.WeightByNodeKind).AppendFailureMessage(biome.Name)
-                .IsEqual(new Godot.Collections.Dictionary<StringName, int> { ["coal"] = 25, ["iron"] = 25, ["copper"] = 25, ["limestone"] = 25 });
+                .IsEqual(new Godot.Collections.Dictionary<StringName, int> { ["coal"] = 25, ["iron"] = 25, ["copper"] = 25, ["stone"] = 25 });
         }
     }
 
@@ -408,7 +408,7 @@ public class NodePlacerTest
                 pureCount += 1;
             }
         }
-        AssertThat(kinds.Keys).ContainsExactlyInAnyOrder("coal", "copper", "iron", "limestone");
+        AssertThat(kinds.Keys).ContainsExactlyInAnyOrder("coal", "copper", "iron", "stone");
         AssertThat(pureCount / 500.0).IsEqualApprox(NodePlacer.RichPureChance, 0.07);
     }
 }

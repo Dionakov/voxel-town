@@ -209,7 +209,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
                 yield return new GoStep(cell, ListCellsToStand(site, cell, worker.Walker.Cell));
             }
             BlockType type = BlockRegistry.GetType(blocks.GetBlock(cell));
-            yield return work.Dig(cell, Tools[type.ToolKind], keepsDrops: type.Ground == GroundKind.None);
+            yield return work.Dig(cell, Tools[type.ToolKind], keepsDrops: type.Ground == GroundKind.None && !type.IsRock);
         }
     }
 

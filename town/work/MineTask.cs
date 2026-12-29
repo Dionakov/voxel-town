@@ -18,8 +18,8 @@ public partial class MineTask : WorkTask
         if (work.FindNearest(worker, chest, IsWanted) is Vector3I node)
             return new Errand($"Mining {name}", node, Mine(worker, work, node), IsShared: true);
         return ErrandChoice.None(worker.OutOfReach.Any(target => IsWanted(BlockRegistry.GetType(work.Blocks.GetBlock(target))))
-            ? $"Can't get to the {name}"
-            : $"No {name} within {TownWork.WorkDistance} blocks of a chest. Put a chest beside {Words.WithArticle(name)} boulder");
+            ? $"Can't get to the {name} node"
+            : $"No {name} node within {TownWork.WorkDistance} blocks of a chest. Put a chest beside one");
     }
 
     private bool IsWanted(BlockType type) => type.ResourceNode != null && type.Drops.Any(drop => OutputItemIds.Contains(drop.ItemId));

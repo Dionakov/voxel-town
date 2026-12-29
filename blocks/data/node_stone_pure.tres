@@ -6,12 +6,12 @@
 
 [sub_resource type="Resource" id="Resource_2w334"]
 script = ExtResource("1_p27bh")
-ItemId = &"limestone"
+ItemId = &"stone"
 metadata/_custom_type_script = "uid://b5wwij3urg65k"
 
 [sub_resource type="Resource" id="Resource_y5d4m"]
 script = ExtResource("2_t8bkg")
-Kind = &"limestone"
+Kind = &"stone"
 Purity = 2
 CrystalColor = Color(0.8132577, 0.8132577, 0.81325763, 1)
 RockLayer = 86
@@ -19,7 +19,7 @@ metadata/_custom_type_script = "uid://b82oexr8mwuyg"
 
 [resource]
 script = ExtResource("3_aeysj")
-Name = "Limestone node - Pure"
+Name = "Stone node - Pure"
 IsSolid = true
 FaceTextureLayers = Dictionary[int, int]({
 0: 82,

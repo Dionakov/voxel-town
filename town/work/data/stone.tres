@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_task")
 Pickaxe = ExtResource("2_pickaxe")
-Name = "Limestone"
+Name = "Stone"
 Job = "Miner"
-OutputItemIds = Array[StringName]([&"limestone"])
+OutputItemIds = Array[StringName]([&"stone"])
 ToolKind = 1
 Order = 30

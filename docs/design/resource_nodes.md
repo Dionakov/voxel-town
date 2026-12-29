@@ -71,21 +71,20 @@ land on a node's footprint are ignored. You can build around and over it.
 Gold, quartz/diamond, red crystal (on the tile sheet) are kept for caves.
 **Why coal:** otherwise the furnace burns logs, and automation would eat forests
 (the wasteland problem).
-**Open:** a **limestone** node (stone-based tier materials like concrete, so tiers never
+**Open:** a **stone** node (stone-based tier materials like concrete, so tiers never
 eat world stone)? Proposal: **yes**, or wait until a recipe needs it.
-**Your call:** yes
+**Your call:** yes. It gave limestone at first. Since playtest 1 it gives the same stone as the ground.
 
 ### 5. Textures and colors
-**Proposal:** the rock body uses the sheet's stone tile (limestone: a pale stone
+**Proposal:** the rock body uses the sheet's stone tile (stone node: a pale stone
 tile). The crystals use a flat color per resource, picked from the sheet's ore tiles:
-iron = grey-silver, copper = orange, coal = black, limestone = off-white. No
+iron = grey-silver, copper = orange, coal = black, stone = off-white. No
 sparse/dense tile variants (purity shows through crystal count, see 7).
 **Your call:** 
 
 ### 6. Items and icons
-**Proposal:** items `iron_ore`, `copper_ore`, `coal` (and `limestone`), stack 100,
-not placeable. Icons come from Kenney's Voxel Pack, like the blocks and tools. Limestone is
-the pack's coal lump, mirrored and recolored with the pack's sand colors.
+**Proposal:** items `iron_ore`, `copper_ore`, `coal`, stack 100,
+not placeable. Icons come from Kenney's Voxel Pack, like the blocks and tools.
 **Alternatives:** you draw them.
 **Your call:**
 
@@ -96,7 +95,7 @@ the pack's coal lump, mirrored and recolored with the pack's sand colors.
 ### 7. ★ Purity levels
 **Proposal:** three purities like Satisfactory: **impure ×0.5, normal ×1, pure ×2**.
 Purity is part of the block type (`iron_node_impure`, `iron_node`, `iron_node_pure`):
-9 anchor block types (12 with limestone), plus one shared filler block.
+9 anchor block types (12 with stone), plus one shared filler block.
 Purity shows on the model through **crystal count**: impure 1–2, normal 3–4, pure
 6+ with a slight glow.
 **Alternatives:** purity stored beside the block (more systems, no gain).
@@ -164,7 +163,7 @@ Simulated share of partly buried nodes:
 | Desert | 3% | under 0.1% |
 
 ### 13. Biome weights
-**Decision:** for now, coal, iron, copper and limestone are **equally common in every
+**Decision:** for now, coal, iron, copper and stone are **equally common in every
 biome** (25% each). Weights stay as data on each biome, all set to the same value.
 **Later:** once world generation has more biomes and blocks, give each biome its own
 mix, so exploring biomes pays.
@@ -186,8 +185,8 @@ How that rule applies:
 - The three nodes are spread around the center: one every 120°, ±20°.
 - They follow the steep ground rule (12b). A random node closer than 8 blocks to one of
   them is skipped.
-- **Limestone** has a node of its own, 20 to 40 blocks from the center, because it is what the first
-  villager mines. Before, only one world in four had limestone close enough to a chest at the start.
+- **Stone** has a node of its own, 20 to 40 blocks from the center, because it is what the first
+  villager mines. Before, only one world in four had a stone node close enough to a chest at the start.
 
 ### 16. Trees and nodes
 **Proposal:** no tree trunk within 3 blocks of a node. Trees elsewhere unchanged
