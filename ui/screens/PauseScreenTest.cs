@@ -20,7 +20,7 @@ public class PauseScreenTest
         _tree.Root.AddChild(screens);
         SettingsScreen settings = new(new SettingsStore("user://pause_screen_test.json"), sceneViewDistance: 32);
         KeysScreen keys = new();
-        PauseScreen pause = new(settings, keys, () => true, () => { });
+        PauseScreen pause = new(settings, keys, () => true, () => { }, () => { });
         screens.AddChild(settings);
         screens.AddChild(keys);
         screens.AddChild(pause);
