@@ -9,4 +9,5 @@ NothingReason = "No ripe apples nearby"
 Name = "Apples"
 Job = "Gatherer"
 OutputItemIds = Array[StringName]([&"apple"])
+SeedsId = &"apple_seeds"
 Order = 20

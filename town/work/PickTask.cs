@@ -4,7 +4,10 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Picks what plants give, such as apples or ripe wheat. The plants stay and grow again.</summary>
+/// <summary>
+/// Plants the fields of its crop, then picks what plants give, such as apples or ripe wheat. The plants stay and grow
+/// again.
+/// </summary>
 [Tool]
 [GlobalClass]
 public partial class PickTask : WorkTask
@@ -22,9 +25,16 @@ public partial class PickTask : WorkTask
     public string NothingReason { get; set; } = "Nothing to pick nearby";
 
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest) =>
+        Planting.FindErrand(worker, work, chest, SeedsId) ?? FindPicking(worker, work, chest);
+
+    private ErrandChoice FindPicking(Worker worker, TownWork work, Vector3I chest) =>
         work.FindNearest(worker, chest, IsRipe) is Vector3I plant ? new Errand(Activity, plant, Pick(worker, work, plant)) : ErrandChoice.None(NothingReason);
 
     private bool IsRipe(BlockType type) => type.PickDrops.Any(drop => OutputItemIds.Contains(drop.ItemId));
+
+    /// <summary>Whether the plant stands in a field that has another crop now.</summary>
+    private bool IsUnwanted(TownWork work, Vector3I plant) =>
+        BlockRegistry.GetType(work.Blocks.GetBlock(plant + Vector3I.Down)) is { IsFarmland: true } soil && soil.Crop != SeedsId;
 
     private IEnumerable<Step> Pick(Worker worker, TownWork work, Vector3I firstPlant)
     {
@@ -37,7 +47,7 @@ public partial class PickTask : WorkTask
             if (IsRipe(type))
             {
                 work.Collect(worker, BreakRules.RollDrops(type.PickDrops, work.Items, work.Random));
-                work.Blocks.SetBlock(plant, BlockRegistry.GetByKey(type.PickedBlock).Id);
+                work.Blocks.SetBlock(plant, IsUnwanted(work, plant) ? BlockId.Air : BlockRegistry.GetByKey(type.PickedBlock).Id);
             }
         }
     }

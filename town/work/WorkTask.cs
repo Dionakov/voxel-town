@@ -29,6 +29,9 @@ public abstract partial class WorkTask : Resource
     public ToolKind ToolKind { get; set; }
     /// <summary>Whether nobody can do this task without a tool of its ToolKind.</summary>
     public virtual bool NeedsTool => false;
+    /// <summary>The id of the seeds that villagers plant in fields as a part of this work. Empty if they plant nothing.</summary>
+    [Export]
+    public StringName SeedsId { get; set; } = "";
     [Export]
     public int Order { get; set; }
 
