@@ -194,7 +194,7 @@ public class TownWorkTest
         _town.Town.Goals.IsRecipeUnlocked = _ => true;
         _town.AddWorker("Carpenter");
         _town.TickFor(30.0);
-        AssertThat(_town.CountStock("planks")).IsEqual(5);
+        AssertThat(_town.CountStock("planks")).IsEqual(10);
     }
 
     [TestCase]
@@ -204,9 +204,9 @@ public class TownWorkTest
         _town.Give("log", 30);
         _town.AddWorker("Carpenter");
         _town.TickFor(seconds: 120.0);
-        // Each trip makes planks from 8 logs. The first trip ends just below the goal of 40, so there is a second one.
+        // One trip makes planks from 8 logs, which is above the goal of 40.
         AssertThat(_town.CountStock("planks")).IsEqual(64);
-        AssertThat(_town.CountStock("log")).IsEqual(14);
+        AssertThat(_town.CountStock("log")).IsEqual(22);
     }
 
     [TestCase]
@@ -260,7 +260,7 @@ public class TownWorkTest
         _town.Give("log", 4);
         _town.AddWorker(Jobs.Any);
         _town.TickFor(seconds: 150.0);
-        AssertThat(_town.CountStock("planks")).IsEqual(16);
+        AssertThat(_town.CountStock("planks")).IsEqual(32);
         AssertThat(_town.CountStock("apple")).IsBetween(1, 12);
     }
 

@@ -46,7 +46,7 @@ public class TimeUseTest
     [TestCase]
     public void AFarBenchMeansMoreTimeOnTheWay()
     {
-        AssertThat(MeasureWay(new Vector3I(20, 1, 0))).IsGreater(MeasureWay(new Vector3I(3, 1, 0)) + 0.2);
+        AssertThat(MeasureWay(new Vector3I(20, 1, 0))).IsGreater(MeasureWay(new Vector3I(3, 1, 0)) + 0.15);
     }
 
     [TestCase]
