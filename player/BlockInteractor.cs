@@ -52,6 +52,8 @@ public partial class BlockInteractor : Node
 
     /// <summary>The block that the player aims at. Null if there is none in reach.</summary>
     private VoxelRaycast.Hit? _target;
+    /// <summary>Whether that block is the trunk of a tree. It is kept because searching for a tree is slow.</summary>
+    private bool _isTreeAimed;
     private Town _town = null!;
     private BlockDigger _digger = null!;
     private ItemCatalog _items = null!;
@@ -242,6 +244,7 @@ public partial class BlockInteractor : Node
         if (_target != target)
         {
             _target = target;
+            _isTreeAimed = target is VoxelRaycast.Hit hit && Tree.Find(hit.Position, World.GetBlock) != null;
             TargetChanged?.Invoke(target);
         }
     }
@@ -268,7 +271,7 @@ public partial class BlockInteractor : Node
         if (_target is not VoxelRaycast.Hit target)
             return null;
         Vector3I position = NodeFootprint.FindAnchor(target.Position, World.GetBlock) ?? target.Position;
-        return AimHint.Describe(GetBlockType(PairedBlocks.FindFirstHalf(position, GetBlockType(position))), GetSelectedTool());
+        return AimHint.Describe(GetBlockType(PairedBlocks.FindFirstHalf(position, GetBlockType(position))), GetSelectedTool(), _isTreeAimed);
     }
 
     private ToolStats GetSelectedTool()

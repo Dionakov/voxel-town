@@ -10,7 +10,8 @@ public sealed record AimHint(string Name, string UseText = "", string BreakText 
 {
     /// <summary>The hint for a block. Null if there is nothing to explain.</summary>
     /// <param name="tool">The tool in the player's hand.</param>
-    public static AimHint? Describe(BlockType block, ToolStats tool)
+    /// <param name="isInTree">Whether the block belongs to a tree that falls at once. A log in a wall doesn't.</param>
+    public static AimHint? Describe(BlockType block, ToolStats tool, bool isInTree = false)
     {
         bool canHarvest = BreakRules.CanHarvest(block, tool);
         string problem = canHarvest ? "" : $"Needs {NameTool(block.ToolKind)}";
@@ -22,7 +23,7 @@ public sealed record AimHint(string Name, string UseText = "", string BreakText 
             return new AimHint(block.Name, UseText: block.IsTreePart ? "Hold to shake the tree" : "Pick");
         if (block.ResourceNode != null)
             return new AimHint(block.Name, BreakText: canHarvest ? "Hold to mine" : "", Problem: problem);
-        if (block.IsTrunk)
+        if (block.IsTrunk && isInTree)
             return new AimHint(block.Name, BreakText: "Hold to fell the tree");
         if (block.GrowSeconds > 0.0)
             return new AimHint(block.Name, Problem: "Still growing");
