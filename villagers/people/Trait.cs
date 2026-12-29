@@ -13,7 +13,7 @@ public partial class Trait : Resource
     public string Description { get; set; } = "";
     [Export]
     public TraitKind Kind { get; set; }
-    /// <summary>The price to hire someone with this trait, in Toxels.</summary>
+    /// <summary>The usual price to hire someone with this trait, in Toxels. Recruiter lowers it for the first villager.</summary>
     [Export]
     public int Cost { get; set; } = 1000;
     /// <summary>1 is ordinary, 2 twice as fast.</summary>

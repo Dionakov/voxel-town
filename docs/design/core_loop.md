@@ -70,6 +70,7 @@ a design is the exact blocks of the building, whatever its shape, and the player
 
 - The Trade Spot buys from the player's bag, in Toxels. Each sale lowers the price of that item; prices recover with time.
 - Three people are for hire at a time. An ordinary one costs 1,000, one with a drawback 750, one with a talent 2,500.
+  The first villager costs 500, unless they have a talent.
 - Recruiting needs a free bed in a valid home.
 
 ## Villagers at work

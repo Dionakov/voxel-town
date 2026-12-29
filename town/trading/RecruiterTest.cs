@@ -76,6 +76,16 @@ public class RecruiterTest
     }
 
     [TestCase]
+    public void TheFirstVillagerIsCheapUnlessTheyHaveATalent()
+    {
+        AssertThat(_trade.ForHire.Select(_recruiter.GetPrice)).ContainsExactly(500, 500, 2500);
+        _blocks.BuildHome(Bed);
+        _recruiter.Hire(0, TradeCounter);
+        AssertThat(_purse.Toxels).IsEqual(4500);
+        AssertThat(_trade.ForHire.Select(_recruiter.GetPrice)).ContainsExactly(1000, 750, 2500);
+    }
+
+    [TestCase]
     public void WhoHasNoBedGetsTheNextFreeOne()
     {
         _villagers.Add(new Vector3I(8, 1, 8));

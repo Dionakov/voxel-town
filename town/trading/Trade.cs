@@ -44,15 +44,15 @@ public class Trade(PriceBook prices, PeopleMaker peopleMaker, Purse purse)
         return earned;
     }
 
-    public bool CanPay(Trait trait) => purse.CanPay(trait.Cost);
+    public bool CanPay(int price) => purse.CanPay(price);
 
     /// <summary>
     /// Takes the money and removes the person from the list for hire. Someone else of the same kind takes
     /// their place. Check CanPay() first.
     /// </summary>
-    public Person Hire(int index, Trait trait, IEnumerable<string> townNames)
+    public Person Hire(int index, int price, IEnumerable<string> townNames)
     {
-        purse.Pay(trait.Cost);
+        purse.Pay(price);
         Person hired = _forHire[index];
         _forHire[index] = MakePerson(index, townNames.Append(hired.Name));
         return hired;
