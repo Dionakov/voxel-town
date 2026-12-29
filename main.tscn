@@ -123,10 +123,6 @@ shader_parameter/shake_start = 0.75
 shader_parameter/shake_amount = 0.003
 shader_parameter/shake_rate = 30.0
 
-[sub_resource type="BoxMesh" id="BoxMesh_ryguw"]
-material = SubResource("ShaderMaterial_d13ii")
-size = Vector3(1.002, 1.002, 1.002)
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lswn8"]
 shader = ExtResource("25_0odxb")
 shader_parameter/default_color = Color(1, 1, 1, 1)
@@ -359,7 +355,7 @@ metadata/_custom_type_script = "uid://bsn1x1mda23kj"
 [node name="BreakCrack" type="MeshInstance3D" parent="." unique_id=744425035 node_paths=PackedStringArray("World")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0)
 top_level = true
-mesh = SubResource("BoxMesh_ryguw")
+material_override = SubResource("ShaderMaterial_d13ii")
 script = ExtResource("21_getpj")
 World = NodePath("../World")
 metadata/_custom_type_script = "uid://d3qsao6kguebd"

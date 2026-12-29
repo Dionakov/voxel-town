@@ -15,14 +15,17 @@ public static class BlockMesher
     /// Same vertex layout as in a chunk (UV2 = texture layer, AO level), so the chunk material draws it
     /// exactly like a block in the world. The block is 1 unit wide and centred on the origin.
     /// </summary>
-    public static ArrayMesh MeshBlock(BlockType block)
+    public static ArrayMesh MeshBlock(BlockType block) => MeshBlock(block, side => GetNeighborInHand(block, side));
+
+    /// <summary>The same mesh, for a block with these neighbors.</summary>
+    public static ArrayMesh MeshBlock(BlockType block, Func<Vector3I, BlockId> getNeighbor)
     {
         List<Vector3> vertices = [];
         List<Vector3> normals = [];
         List<Vector2> uvs = [];
         List<Vector2> uvs2 = [];
 
-        foreach (ModelVertex vertex in ListVertices(block, side => GetNeighborInHand(block, side)))
+        foreach (ModelVertex vertex in ListVertices(block, getNeighbor))
         {
             vertices.Add(vertex.Position - CenterOffset);
             normals.Add(vertex.Normal);
