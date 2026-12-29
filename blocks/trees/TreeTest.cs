@@ -37,6 +37,22 @@ public class TreeTest
     }
 
     [TestCase]
+    public void AnyLeafFindsItsTree()
+    {
+        Plant("oak");
+        Tree expected = Find(Base)!;
+        foreach (Vector3I leaf in expected.Leaves)
+        {
+            AssertThat(Tree.FindAround(leaf, GetBlock)!.Base).IsEqual(Base);
+        }
+        foreach (Vector3I log in expected.Logs)
+        {
+            _blocks.Remove(log);
+        }
+        AssertThat(Tree.FindAround(expected.Leaves[0], GetBlock)).IsNull();
+    }
+
+    [TestCase]
     public void LogsWithoutLeavesAreNotATree()
     {
         _blocks[Base] = BlockId.Log;
@@ -71,6 +87,16 @@ public class TreeTest
             Find(Base)!, GetBlock, BlockInteractor.ToolHand, TestContent.Items, new SeededRandom(1));
         AssertThat(CountOf(drops, "apple")).IsGreaterEqual(4);
         AssertThat(CountOf(drops, "apple_seeds")).IsGreaterEqual(1);
+    }
+
+    [TestCase]
+    public void AShakenAppleTreeGivesTheAppleOfEachLeaf()
+    {
+        Plant("apple_tree");
+        Tree tree = Find(Base)!;
+        IReadOnlyList<ItemStack> drops = BreakRules.RollPickDrops(
+            tree.Leaves.Select(leaf => BlockRegistry.GetType(GetBlock(leaf))), TestContent.Items, new SeededRandom(1));
+        AssertThat(CountOf(drops, "apple")).IsEqual(tree.Leaves.Count);
     }
 
     private static int CountOf(IEnumerable<ItemStack> stacks, string itemId) =>

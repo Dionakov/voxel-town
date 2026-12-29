@@ -17,7 +17,7 @@ public sealed record AimHint(string Name, string UseText = "", string BreakText 
         if (block.IsUsable)
             return new AimHint(block.Name, UseText: block.UseText);
         if (block.PickDrops.Length > 0)
-            return new AimHint(block.Name, UseText: "Pick");
+            return new AimHint(block.Name, UseText: block.IsTreePart ? "Hold to shake the tree" : "Pick");
         if (block.ResourceNode != null)
             return new AimHint(block.Name, BreakText: canHarvest ? "Hold to mine" : "", Problem: problem);
         if (block.IsTrunk)
