@@ -9,7 +9,6 @@ namespace VoxelTown;
 public partial class DesignsScreen : PanelScreen
 {
     private const int IconSize = 32;
-    private const int MaxNameLength = 30;
 
     private readonly DesignBook _designs;
     private readonly Town _town;
@@ -42,8 +41,8 @@ public partial class DesignsScreen : PanelScreen
         _canOpen = canOpen;
         Title = "Designs";
         HBoxContainer columns = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
-        _name = Widgets.Field(MaxNameLength, text => Change(design => design with { Name = OrDefault(text, "No name") }));
-        _category = Widgets.Field(MaxNameLength, text => Change(design => design with { Category = OrDefault(text, "Other") }));
+        _name = Widgets.Field(BuildingDesign.MaxNameLength, text => Change(design => design with { Name = OrDefault(text, "No name") }));
+        _category = Widgets.Field(BuildingDesign.MaxNameLength, text => Change(design => design with { Category = OrDefault(text, "Other") }));
         // The rest of the details is created again at each refresh, which would interrupt the typing.
         _names.Row(
             new HBoxContainer().Row(Widgets.Text("Name"), _name),

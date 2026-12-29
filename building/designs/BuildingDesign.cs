@@ -16,6 +16,9 @@ namespace VoxelTown;
 /// </param>
 public sealed record BuildingDesign(string Name, StringName SpecialBlock, Vector3I Size, int Depth, IReadOnlyDictionary<Vector3I, BlockType> Blocks)
 {
+    /// <summary>The longest name or category, in letters.</summary>
+    public const int MaxNameLength = 30;
+
     /// <summary>The name of the group where the player finds this design. Only saved designs use it.</summary>
     public string Category { get; init; } = "Other";
 
