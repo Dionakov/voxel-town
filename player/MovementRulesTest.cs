@@ -22,6 +22,7 @@ public class MovementRulesTest
         SwimRiseSpeed = 3.5,
         SwimClimbHeight = 2.0,
         SinkSpeed = 2.0,
+        ClimbSpeed = 4.0,
     };
     private static readonly MovementState Standing = new() { IsOnFloor = true };
     private static readonly MovementInput NoInput = new();
@@ -84,6 +85,18 @@ public class MovementRulesTest
         AssertThat((double)Rules.GetNextVelocity(swimming, NoInput, 1.0).Y).IsEqualApprox(-Rules.SinkSpeed, 0.001);
         AssertThat(rising).IsEqualApprox(Rules.SwimRiseSpeed, 0.001);
         AssertThat(climbing).IsGreater(rising);
+    }
+
+    [TestCase(Climbing.Inside, false, 0.0f, 0.0)]
+    [TestCase(Climbing.Inside, true, 0.0f, 4.0)]
+    [TestCase(Climbing.Inside, false, -1.0f, -4.0)]
+    [TestCase(Climbing.OnTop, false, 0.0f, 0.0)]
+    [TestCase(Climbing.OnTop, true, 0.0f, 0.0)]
+    [TestCase(Climbing.OnTop, false, -1.0f, -4.0)]
+    public void AClimberOnlyMovesWithAKeyAndStopsAtTheTop(Climbing climbing, bool isRising, float axis, double speed)
+    {
+        MovementState state = new() { Climbing = climbing, Velocity = 10.0f * Vector3.Down };
+        AssertThat((double)Rules.GetNextVelocity(state, NoInput with { IsRising = isRising, FlyAxis = axis }, Tick).Y).IsEqualApprox(speed, 0.001);
     }
 
     private static double HorizontalSpeedAfterOneSecond(MovementState start, MovementInput input)

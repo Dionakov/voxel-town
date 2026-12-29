@@ -61,6 +61,18 @@ public class BuildingBlocksTest
     }
 
     [TestCase]
+    public void LeavesScaffoldingOut()
+    {
+        Vector3I inside = new(2, 1, 2);
+        Vector3I outside = new(5, 1, 0);
+        _blocks.Fill(inside, inside + 2 * Vector3I.Up, "scaffolding");
+        _blocks.Fill(outside, outside + 4 * Vector3I.Up, "scaffolding");
+        IReadOnlySet<Vector3I> cells = FindConnected();
+        AssertThat(cells.Contains(inside)).IsFalse();
+        AssertThat(cells.Contains(outside)).IsFalse();
+    }
+
+    [TestCase]
     public void StopsAtTheHomeNextDoorButKeepsAWallTheyShare()
     {
         _blocks.BuildHome(Bed + 4 * Vector3I.Right);

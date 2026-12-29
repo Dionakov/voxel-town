@@ -16,6 +16,8 @@ public sealed record AimHint(string Name, string UseText = "", string BreakText 
         string problem = canHarvest ? "" : $"Needs {NameTool(block.ToolKind)}";
         if (block.IsUsable)
             return new AimHint(block.Name, UseText: block.UseText);
+        if (block.IsClimbable)
+            return new AimHint(block.Name, UseText: "Hold to take the column down");
         if (block.PickDrops.Length > 0)
             return new AimHint(block.Name, UseText: block.IsTreePart ? "Hold to shake the tree" : "Pick");
         if (block.ResourceNode != null)

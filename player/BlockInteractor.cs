@@ -18,6 +18,8 @@ public partial class BlockInteractor : Node
     public event Action? TreeFelled;
     public event Action? Ate;
     public event Action<BlockType>? Placed;
+    /// <summary>Raised when the player starts to place scaffolding, with the lowest cell of the column.</summary>
+    public event Action<Vector3I, ItemDefinition>? ScaffoldingStarted;
     /// <summary>Raised with a message for the player.</summary>
     public event Action<string>? Said;
     /// <summary>Raised when items go into the bag, with the place where the player broke or picked the block.</summary>
@@ -29,6 +31,7 @@ public partial class BlockInteractor : Node
 
     private const double ShakeSeconds = 3.0;
     private const double EatSeconds = 2.0;
+    private const double TakeDownSeconds = 1.5;
 
     [Export]
     public Player Player { get; set; } = null!;
@@ -187,6 +190,11 @@ public partial class BlockInteractor : Node
         {
             _heldUse = new HeldUse(ShakeSeconds, () => IsAimingAt(tree), (ratio, delta) => _treeShake.Shake(tree, ratio, delta), () => PickAll(tree, hit));
         }
+        else if (type.IsClimbable)
+        {
+            IReadOnlyList<Vector3I> column = Scaffolding.FindColumn(World, position);
+            _heldUse = new HeldUse(TakeDownSeconds, () => _target is VoxelRaycast.Hit aimed && column.Contains(aimed.Position), (_, _) => { }, () => TakeDown(column, type, hit));
+        }
         else if (type.PickDrops.Length > 0)
         {
             CollectDrops(BreakRules.RollDrops(type.PickDrops, _items, _random), hit);
@@ -197,6 +205,19 @@ public partial class BlockInteractor : Node
             return false;
         }
         return true;
+    }
+
+    /// <summary>Removes the whole column of scaffolding, and puts it in the bag.</summary>
+    /// <param name="aimed">A face of the column.</param>
+    private void TakeDown(IReadOnlyList<Vector3I> column, BlockType scaffolding, VoxelRaycast.Hit aimed)
+    {
+        // Builders may have removed some of it meanwhile.
+        List<Vector3I> left = column.Where(cell => GetBlockType(cell) == scaffolding).ToList();
+        foreach (Vector3I cell in left)
+        {
+            World.RemoveBlock(cell);
+        }
+        CollectDrops(ItemStack.Split(_items.FindFor(scaffolding)!, left.Count).ToList(), aimed);
     }
 
     private bool IsAimingAt(Tree tree) => _target is VoxelRaycast.Hit hit && tree.Blocks.Contains(hit.Position);
@@ -357,6 +378,11 @@ public partial class BlockInteractor : Node
             return;
 
         Vector3I target = PlaceRules.ChoosePosition(item.Block, hit, World.GetBlock);
+        if (item.Block.IsClimbable)
+        {
+            ScaffoldingStarted?.Invoke(target, item);
+            return;
+        }
         if (item.Block.NeedsFarmland && !GetBlockType(target + Vector3I.Down).IsFarmland)
         {
             Said?.Invoke($"{item.DisplayName}: use a hoe on grass or dirt first");

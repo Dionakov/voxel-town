@@ -110,6 +110,13 @@ public partial class BlockType : Resource
     [Export]
     public bool IsSecondHalf { get; set; }
 
+    /// <summary>
+    /// Whether the player goes up and down inside it, like scaffolding. It must not be solid. It only helps to build, so it never
+    /// belongs to a building.
+    /// </summary>
+    [Export]
+    public bool IsClimbable { get; set; }
+
     /// <summary>What the player gets by picking it with the use button. The block then changes to PickedBlock.</summary>
     [ExportGroup("Picking")]
     [Export]

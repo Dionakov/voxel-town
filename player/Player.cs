@@ -45,6 +45,8 @@ public partial class Player : CharacterBody3D
     [Export]
     public double SinkSpeed { get; set; } = 2.0;
     [Export]
+    public double ClimbSpeed { get; set; } = 4.0;
+    [Export]
     public double LateJumpSeconds { get; set; } = 0.1;
     [Export]
     public double EarlyJumpSeconds { get; set; } = 0.1;
@@ -52,6 +54,12 @@ public partial class Player : CharacterBody3D
     public FirstPersonCamera FirstPersonCamera { get; set; } = null!;
     [Export]
     public World World { get; set; } = null!;
+
+    /// <summary>
+    /// How far below the feet scaffolding still holds the player, in blocks. It is more than they climb in one tick, so that
+    /// they don't fall back at the top.
+    /// </summary>
+    private const float ClimbableDepth = 0.1f;
 
     public Camera3D Camera { get; set; } = null!;
     public bool IsFrozen { get; set; }
@@ -101,6 +109,15 @@ public partial class Player : CharacterBody3D
     /// <summary>Whether the water reaches the hips.</summary>
     public bool IsSwimming() => World.IsWater(WorldCoords.WorldToBlock(Position + Vector3.Up * 0.8f));
 
+    private Climbing GetClimbing()
+    {
+        if (IsClimbable(Position))
+            return Climbing.Inside;
+        return IsClimbable(Position + ClimbableDepth * Vector3.Down) ? Climbing.OnTop : Climbing.No;
+
+        bool IsClimbable(Vector3 position) => BlockRegistry.GetType(World.GetBlock(WorldCoords.WorldToBlock(position))).IsClimbable;
+    }
+
     private double GetGroundSpeedRatio() => BlockRegistry.GetType(World.GetBlock(WorldCoords.WorldToBlock(Position + 0.5f * Vector3.Down))).WalkSpeedRatio;
 
     /// <summary>Built from the exported values each time, so changing them in the inspector works while playing.</summary>
@@ -117,6 +134,7 @@ public partial class Player : CharacterBody3D
         SwimRiseSpeed = SwimRiseSpeed,
         SwimClimbHeight = SwimClimbHeight,
         SinkSpeed = SinkSpeed,
+        ClimbSpeed = ClimbSpeed,
     };
 
     public override void _PhysicsProcess(double delta)
@@ -192,8 +210,8 @@ public partial class Player : CharacterBody3D
             canMove ? GetMoveDirection() : Vector3.Zero,
             _isSprinting,
             canMove && Input.IsActionPressed(InputActions.Jump),
-            Input.GetAxis(InputActions.FlyLower, InputActions.FlyHigher));
-        MovementState state = new(Velocity, IsOnFloor(), IsOnWall(), IsFlyMode, IsSwimming());
+            canMove ? Input.GetAxis(InputActions.FlyLower, InputActions.FlyHigher) : 0.0f);
+        MovementState state = new(Velocity, IsOnFloor(), IsOnWall(), IsFlyMode, IsSwimming(), GetClimbing());
         Vector3 velocity = GetRules().GetNextVelocity(state, input, delta);
         Velocity = IsFrozen ? velocity with { Y = 0.0f } : velocity;
     }
