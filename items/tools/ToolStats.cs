@@ -23,4 +23,5 @@ public enum ToolKind
     Hammer,
     // ReSharper disable once UnusedMember.Global : the .tres file of the hoe has it.
     Hoe,
+    Shovel,
 }

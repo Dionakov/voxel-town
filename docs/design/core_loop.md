@@ -20,6 +20,7 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 - Breaking any log of a tree fells the whole tree. It takes as long as breaking its logs one by one.
 - A tree is a group of joined logs that touches leaves. **Guess:** at least 5 leaves, so a log wall is not a tree.
 - A felled tree gives its logs, 4 fiber, 1 or 2 seeds and sometimes an apple. It doesn't grow back.
+- A shovel digs earth, sand, clay and snow faster. Only the player uses it: builders dig with their hammer.
 - A hoe turns grass or dirt into a field. The first seed planted there chooses the crop of the whole field: wheat, trees or
   apple trees. Villagers plant the rest with seeds from the chests. They fell wild trees too, but they never plant outside
   a field. To change the crop, plant another seed in an empty place.
