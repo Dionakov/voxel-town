@@ -10,6 +10,10 @@ public static class GoalLines
     public static IEnumerable<Control> Create(Progression progression) =>
         progression.CurrentStage?.Goals.Select((goal, index) => CreateLine(progression, goal, progression.IsMet(index))) ?? [];
 
+    /// <summary>Creates only the lines of the goals that are left, for the small panel over the game.</summary>
+    public static IEnumerable<Control> CreateLeft(Progression progression) =>
+        progression.CurrentStage?.Goals.Where((_, index) => !progression.IsMet(index)).Select(goal => CreateLine(progression, goal, isMet: false)) ?? [];
+
     private static HBoxContainer CreateLine(Progression progression, Goal goal, bool isMet) =>
         Widgets.CheckLine(goal.Text, isMet, goal.Count > 1 && !isMet ? $"{progression.CountFor(goal)}/{goal.Count}" : "");
 }

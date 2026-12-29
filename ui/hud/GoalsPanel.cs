@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows the state of the town and the next goals, in the corner of the screen.</summary>
+/// <summary>Shows the state of the town and the goals that are left in this stage, in the corner of the screen.</summary>
 public partial class GoalsPanel : PanelContainer
 {
     private const double RefreshSeconds = 0.5;
@@ -22,7 +22,7 @@ public partial class GoalsPanel : PanelContainer
         _timeOfDay = timeOfDay;
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
         MouseFilter = MouseFilterEnum.Ignore;
-        SelfModulate = new Color(1.0f, 1.0f, 1.0f, 0.8f);
+        SelfModulate = new Color(1.0f, 1.0f, 1.0f, 0.55f);
         CustomMinimumSize = new Vector2(Width, 0.0f);
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight, margin: 12);
         GrowHorizontal = GrowDirection.Begin;
@@ -69,6 +69,6 @@ public partial class GoalsPanel : PanelContainer
             _lines.AddChild(Widgets.Paragraph(Progression.FinishedText, Widgets.SmallFontSize, Widgets.Good));
             return;
         }
-        _lines.Row([new HBoxContainer().Row(Widgets.Text(stage.Name).Expand(), Widgets.KeyCap(KeyNames.Get("toggle_progress"))), .. GoalLines.Create(_progression)]);
+        _lines.Row([new HBoxContainer().Row(Widgets.Text(stage.Name).Expand(), Widgets.KeyCap(KeyNames.Get("toggle_progress"))), .. GoalLines.CreateLeft(_progression)]);
     }
 }
