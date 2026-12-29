@@ -118,7 +118,7 @@ public class Town
         Recruiter.PlayerBed);
 
     /// <summary>
-    /// Loads the saved state of the town and fills the list of people for hire. Call it once, after
+    /// Loads the saved state of the town, or offers the first people for hire in a new one. Call it once, after
     /// the villagers have been restored.
     /// </summary>
     /// <param name="state">Null for a new town.</param>
@@ -138,7 +138,10 @@ public class Town
             Priorities.Restore(state.Priorities);
             Recruiter.PlayerBed = state.PlayerBed;
         }
-        Trade.FillForHire(Villagers.All.Select(villager => villager.Person.Name));
+        else
+        {
+            Trade.OfferFirstPeople();
+        }
     }
 
     public void OnBlockChanged(Vector3I position)
@@ -183,7 +186,7 @@ public class Town
 
     public void Tick(double delta)
     {
-        Trade.Prices.Tick(delta);
+        Trade.Tick(delta, Villagers.All.Select(villager => villager.Person.Name));
         Recruiter.Tick(delta);
         History.Tick(delta);
         TickWork(delta);

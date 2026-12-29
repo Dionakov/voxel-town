@@ -19,7 +19,7 @@ public class TradeTest
     {
         _purse = new Purse();
         _trade = CreateTrade(_purse);
-        _trade.FillForHire([]);
+        _trade.OfferFirstPeople();
     }
 
     [TestCase]
@@ -49,16 +49,37 @@ public class TradeTest
     }
 
     [TestCase]
-    public void SomebodyOfTheSameKindReplacesWhoIsHired()
+    public void HiringSomebodyCostsMoneyAndTakesThemOffTheList()
     {
         Person hired = _trade.ForHire[0];
         AssertThat(_trade.CanPay(1000)).IsFalse();
         _purse.Earn(1005);
         AssertThat(_trade.CanPay(1000)).IsTrue();
-        AssertThat(_trade.Hire(0, price: 1000, [])).IsEqual(hired);
+        AssertThat(_trade.Hire(0, price: 1000)).IsEqual(hired);
         AssertThat(_trade.Toxels).IsEqual(5);
-        AssertThat(_trade.ForHire[0].Name).IsNotEqual(hired.Name);
-        AssertThat(AllTraits.Find(_trade.ForHire[0].TraitId)!.Kind).IsEqual(TraitKind.Ordinary);
+        AssertThat(_trade.ForHire.Contains(hired)).IsFalse();
+        AssertThat(_trade.ForHire.Count).IsEqual(2);
+    }
+
+    [TestCase]
+    public void PeopleForHireKeepComingUntilTheListIsFullAndNobodyLeaves()
+    {
+        Person[] first = _trade.ForHire.ToArray();
+        TickPeople(count: 1);
+        AssertThat(_trade.ForHire.Count).IsEqual(4);
+        TickPeople(count: 20);
+        AssertThat(_trade.ForHire.Count).IsEqual(Trade.MaxForHire);
+        AssertThat(_trade.ForHire.Take(first.Length).SequenceEqual(first)).IsTrue();
+        AssertThat(_trade.ForHire.Select(person => person.Name).Distinct().Count()).IsEqual(Trade.MaxForHire);
+    }
+
+    [TestCase]
+    public void TheNextPersonIsOfTheKindThatIsMissing()
+    {
+        _purse.Earn(5000);
+        _trade.Hire(1, price: 750);
+        TickPeople(count: 1);
+        AssertThat(AllTraits.Find(_trade.ForHire[^1].TraitId)!.Kind).IsEqual(TraitKind.Drawback);
     }
 
     [TestCase]
@@ -70,6 +91,14 @@ public class TradeTest
         AssertThat(loaded.Toxels).IsEqual(_trade.Toxels);
         AssertThat(loaded.Prices.Quote(Log, 5)).IsEqual(_trade.Prices.Quote(Log, 5));
         AssertThat(loaded.ForHire.SequenceEqual(_trade.ForHire)).IsTrue();
+    }
+
+    private void TickPeople(int count)
+    {
+        for (int index = 0; index < count; index++)
+        {
+            _trade.Tick(Trade.SecondsBetweenPeople, []);
+        }
     }
 
     private static Trade CreateTrade(Purse purse) => new(new PriceBook(), new PeopleMaker(AllTraits, VillagerSkins.Load(), new SeededRandom(1)), purse);
