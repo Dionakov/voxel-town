@@ -29,7 +29,8 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 
 ## Crafting
 
-- The bag shows the recipes. Those that need a bench or another station work when one is within reach.
+- The bag shows the recipes that can be made here: by hand, and at the stations within reach. A switch shows the others.
+  Filters show only goods, workstations, building, furniture or tools, or several of them.
 - A missing ingredient is made first, when the bag holds enough for it and its own station is within reach.
 - The player takes the recipe's time, like a villager. They can walk around the station meanwhile, but not away from it, and order more things to make after.
 - Recipes and amounts come from the Trade Spot economy draft.

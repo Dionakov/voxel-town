@@ -14,3 +14,4 @@ OutputItemId = &"door"
 Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredient0")])
 Station = &"carpentry_bench"
 Order = 30
+Category = 2

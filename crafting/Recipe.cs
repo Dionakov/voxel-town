@@ -22,6 +22,9 @@ public partial class Recipe : Resource
     /// <summary>The position in the list of recipes, lowest first.</summary>
     [Export]
     public int Order { get; set; }
+    /// <summary>The filter that shows it in the list of recipes.</summary>
+    [Export]
+    public RecipeCategory Category { get; set; }
 
     /// <summary>
     /// Only for a better recipe, which the player learns from old plans: the usual recipe that it
@@ -35,4 +38,19 @@ public partial class Recipe : Resource
 
     /// <summary>The file name without extension.</summary>
     public string Id => ResourcePath.GetFile().GetBaseName();
+}
+
+/// <summary>What a recipe is for. The .tres files store the number, so add new ones at the end.</summary>
+// ReSharper disable UnusedMember.Global : the .tres files of crafting/data have them.
+public enum RecipeCategory
+{
+    // Food and materials, such as bread, planks or nails.
+    Goods,
+    Workstations,
+    // What walls, roofs and paths are made of.
+    Building,
+    // Furniture and decoration.
+    Furniture,
+    // Tools and transport.
+    Tools,
 }

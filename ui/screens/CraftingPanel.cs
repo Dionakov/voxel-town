@@ -1,10 +1,14 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows the recipes, grouped by the station where they are made.</summary>
+/// <summary>
+/// Shows the recipes that can be made here, grouped by the station where they are made. The player can also show the
+/// others, and filter them by category.
+/// </summary>
 public partial class CraftingPanel : VBoxContainer
 {
     private readonly record struct Group(StringName Station, HBoxContainer Heading, IReadOnlyList<RecipeRow> Rows);
@@ -13,6 +17,10 @@ public partial class CraftingPanel : VBoxContainer
     private readonly ItemCatalog _items;
     private readonly Progression _progression;
     private readonly List<Group> _groups;
+    /// <summary>The categories to show. Empty to show them all.</summary>
+    private readonly HashSet<RecipeCategory> _chosen = [];
+    private readonly CheckButton _showAll = new() { Text = "Show what other stations make", FocusMode = FocusModeEnum.None };
+    private readonly Label _nothing = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     private readonly Label _nextStage = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
 
     public CraftingPanel(RecipeCatalog recipes, Crafter crafter, Inventory inventory, ItemCatalog items, Progression progression)
@@ -30,10 +38,37 @@ public partial class CraftingPanel : VBoxContainer
         {
             list.Row([group.Heading, .. group.Rows]);
         }
-        list.AddChild(_nextStage);
+        list.Row(_nothing, _nextStage);
+        _showAll.Toggled += _ => Refresh();
         ScrollContainer scroll = Widgets.Scroll(list);
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
-        this.Row(new CraftingBar(crafter, hasStopButton: true), scroll);
+        this.Row(new CraftingBar(crafter, hasStopButton: true), CreateFilters(), _showAll, scroll);
+    }
+
+    private HBoxContainer CreateFilters()
+    {
+        HBoxContainer filters = new();
+        foreach (RecipeCategory category in Enum.GetValues<RecipeCategory>())
+        {
+            Button button = new() { Text = category.ToString(), ToggleMode = true, FocusMode = FocusModeEnum.None };
+            button.AddThemeFontSizeOverride("font_size", Widgets.SmallFontSize);
+            button.Toggled += isOn => Choose(category, isOn);
+            filters.AddChild(button);
+        }
+        return filters;
+    }
+
+    private void Choose(RecipeCategory category, bool isOn)
+    {
+        if (isOn)
+        {
+            _chosen.Add(category);
+        }
+        else
+        {
+            _chosen.Remove(category);
+        }
+        Refresh();
     }
 
     public void Refresh()
@@ -42,14 +77,21 @@ public partial class CraftingPanel : VBoxContainer
         {
             foreach (RecipeRow row in group.Rows)
             {
-                row.Visible = _progression.IsUnlocked(row.Recipe);
+                row.Visible = IsShown(row.Recipe);
                 row.Refresh();
             }
             group.Heading.Visible = group.Rows.Any(row => row.Visible);
             ShowHeading(group);
         }
+        _nothing.Visible = !_groups.Any(group => group.Heading.Visible);
+        _nothing.Text = _showAll.ButtonPressed ? "You know no recipe of this kind yet." : "Nothing of this kind can be made here.";
         ShowNextStage();
     }
+
+    private bool IsShown(Recipe recipe) =>
+        _progression.IsUnlocked(recipe)
+        && (_showAll.ButtonPressed || _crafter.IsStationInReach(recipe))
+        && (_chosen.Count == 0 || _chosen.Contains(recipe.Category));
 
     private void ShowHeading(Group group)
     {

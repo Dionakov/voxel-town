@@ -20,3 +20,4 @@ Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredie
 Station = &"carpentry_bench"
 Seconds = 4.0
 Order = 303
+Category = 3

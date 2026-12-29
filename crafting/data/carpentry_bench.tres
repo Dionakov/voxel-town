@@ -13,3 +13,4 @@ script = ExtResource("2_recipe")
 OutputItemId = &"carpentry_bench"
 Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredient0")])
 Order = 20
+Category = 1
