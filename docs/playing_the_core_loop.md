@@ -50,7 +50,7 @@ The rest of this guide has each part in detail.
 
 ## Decorating
 
-Press Ctrl + L to get 40 of each piece, or make them at the carpentry bench: every recipe is known from the start.
+Press Ctrl + L to get 40 of each piece, or make them at the carpentry bench. The first recipes come after the first home, and more with the next three stages.
 Builders can make and place them too, when a design has them.
 
 - **Walls and roofs:** timber-framed walls or framed planks, with or without a brace, glass and shuttered windows, roof tiles, awnings, flower boxes.
