@@ -139,7 +139,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
             return new Errand($"Filling the ground of {name}", toFill[0], Fill(worker, site, toFill), IsShared: true);
         foreach (ItemDefinition item in free.Select(cell => GetItem(site, cell)).Distinct())
         {
-            if (chests.FindNearest(worker.Walker.Cell, (position, content) => content.CountOf(item) > 0 && !worker.OutOfReach.Contains(position)) is Vector3I source)
+            if (work.FindChest(worker, content => content.CountOf(item) > 0) is Vector3I source)
             {
                 List<Vector3I> next = TakeWhatIsThere(site, free, chests.Find(source)!, worker.Load.Capacity);
                 return new Errand($"Building {name}", next[0], Build(worker, work, site, next, source), IsShared: true);

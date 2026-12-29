@@ -18,7 +18,11 @@ public class BlockSketch : IBlockSpace
 
     public bool IsEverythingLoaded { get; set; } = true;
 
-    public BlockId GetBlock(Vector3I blockPosition) => _blocks.GetValueOrDefault(blockPosition, BlockId.Air);
+    /// <summary>Chunks that aren't loaded: as in the game, all their blocks read as air.</summary>
+    public HashSet<Vector3I> UnloadedChunks { get; } = [];
+
+    public BlockId GetBlock(Vector3I blockPosition) =>
+        UnloadedChunks.Contains(WorldCoords.BlockToChunk(blockPosition)) ? BlockId.Air : _blocks.GetValueOrDefault(blockPosition, BlockId.Air);
 
     public string GetKey(Vector3I blockPosition) => BlockRegistry.GetType(GetBlock(blockPosition)).Key;
 
@@ -68,7 +72,7 @@ public class BlockSketch : IBlockSpace
 
     public bool RemoveBlock(Vector3I blockPosition) => SetBlock(blockPosition, BlockId.Air);
 
-    public bool IsLoaded(Vector3I blockPosition) => IsEverythingLoaded;
+    public bool IsLoaded(Vector3I blockPosition) => IsEverythingLoaded && !UnloadedChunks.Contains(WorldCoords.BlockToChunk(blockPosition));
 
     public bool IsEdited(Vector3I blockPosition) => _blocks.ContainsKey(blockPosition) && !_natural.Contains(blockPosition);
 
