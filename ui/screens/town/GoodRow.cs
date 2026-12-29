@@ -12,8 +12,8 @@ public partial class GoodRow : HBoxContainer
     private const float SellWidth = 76.0f;
 
     public WorkTask Task { get; }
-    /// <summary>Whether the town has a merchant who can sell it.</summary>
-    public bool CanSell { get; set; }
+    /// <summary>Whether somebody sells the goods that are marked for sale.</summary>
+    public bool HasMerchant { get; set; }
 
     private readonly StockGoals _goals;
     private readonly ProductionLog _production;
@@ -47,7 +47,6 @@ public partial class GoodRow : HBoxContainer
         };
         _sell = Widgets.Button("Sell", ToggleSale);
         _sell.CustomMinimumSize = new Vector2(SellWidth, 0.0f);
-        _sell.TooltipText = "Merchants sell it, down to half the goal";
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(Widgets.Text(task.Name));
@@ -63,10 +62,11 @@ public partial class GoodRow : HBoxContainer
         _icon.Texture = _outputs[0].Icon;
         _stock.Text = $"{_goals.CountStock(Task)}";
         _stock.AddThemeColorOverride("font_color", goal == 0 || _goals.IsBelowGoal(Task) ? Colors.White : Widgets.Good);
-        _sell.Visible = CanSell && _outputs.Any(item => item.CanBeSold);
+        _sell.Visible = _outputs.Any(item => item.CanBeSold);
         bool isForSale = _outputs.Any(_sales.IsForSale);
         _sell.Text = isForSale ? "Selling" : "Sell";
-        _sell.AddThemeColorOverride("font_color", isForSale ? Widgets.Good : Colors.White);
+        _sell.AddThemeColorOverride("font_color", !isForSale ? Colors.White : HasMerchant ? Widgets.Good : Widgets.Idle);
+        _sell.TooltipText = HasMerchant ? "Merchants sell it, down to half the goal" : "Needs somebody with the job of merchant, who sells it down to half the goal";
         ShowLastDay();
     }
 

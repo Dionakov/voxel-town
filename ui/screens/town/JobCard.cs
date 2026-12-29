@@ -82,7 +82,7 @@ public partial class JobCard : PanelContainer
         _advice.Visible = _advice.Text != "";
         foreach (GoodRow good in _goods)
         {
-            good.CanSell = _workforce.Count(Jobs.Merchant) > 0;
+            good.HasMerchant = _workforce.Count(Jobs.Merchant) > 0;
             good.Refresh();
         }
     }

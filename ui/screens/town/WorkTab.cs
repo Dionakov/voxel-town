@@ -96,6 +96,8 @@ public partial class WorkTab : VBoxContainer
         string description = SpecialJobs.GetValueOrDefault(job, "");
         if (job != Jobs.Merchant)
             return description;
+        if (_sales.IsAnythingForSale && _workforce.Count(Jobs.Merchant) == 0)
+            return $"{description}. Nobody has this job yet, so nothing is sold";
         int earned = _sales.CountEarned();
         return earned > 0
             ? $"{description}. Earned in the last day: {Widgets.FormatToxels(earned)}"

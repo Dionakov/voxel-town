@@ -6,8 +6,8 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// What merchants sell at the Trade Spot: the goods that the player marked for sale. They only sell what the town
-/// can spare, and only at a good price.
+/// Sells what the town can spare from its chests. The player does it at the Trade Spot, and merchants do it for the
+/// goods that the player marked for sale, as long as their price is good.
 /// </summary>
 /// <param name="countSpare">Returns how many of an item the town can sell without going below what it keeps.</param>
 public class Sales(Trade trade, Chests chests, Func<ItemDefinition, int> countSpare, ProductionLog production, ItemCatalog items)
@@ -23,6 +23,27 @@ public class Sales(Trade trade, Chests chests, Func<ItemDefinition, int> countSp
     private const string TradeCounterKey = "trade_counter";
 
     private readonly HashSet<ItemDefinition> _forSale = [];
+
+    /// <summary>Whether the player marked anything for merchants to sell.</summary>
+    public bool IsAnythingForSale => _forSale.Count > 0;
+
+    /// <summary>What the player can sell from the chests, by name.</summary>
+    public IReadOnlyList<ItemDefinition> ListSpare() => chests.All.Values
+        .SelectMany(chest => chest.Counts.Keys)
+        .Distinct()
+        .Where(item => item.CanBeSold && countSpare(item) > 0)
+        .OrderBy(item => item.DisplayName)
+        .ToList();
+
+    public int CountSpare(ItemDefinition item) => countSpare(item);
+
+    /// <summary>Sells goods straight from the chests, at most what the town can spare. Nobody has to carry them.</summary>
+    public void SellFromChests(ItemDefinition item, int count)
+    {
+        int sold = chests.Take(item, Math.Min(count, countSpare(item)));
+        production.AddUsed(item.Id, sold);
+        trade.Sell(item, sold);
+    }
 
     public bool IsForSale(ItemDefinition item) => _forSale.Contains(item);
 
@@ -41,7 +62,7 @@ public class Sales(Trade trade, Chests chests, Func<ItemDefinition, int> countSp
     /// <summary>The errand of a merchant: bring goods from a chest to the counter and sell them.</summary>
     public ErrandChoice FindErrand(Worker merchant, TownWork work)
     {
-        if (_forSale.Count == 0)
+        if (!IsAnythingForSale)
             return ErrandChoice.None("Nothing is marked for sale in the town screen");
         if (work.FindStation(merchant, TradeCounterKey) is not Vector3I counter)
             return ErrandChoice.None(work.ExplainNoStation(merchant, TradeCounterKey));
