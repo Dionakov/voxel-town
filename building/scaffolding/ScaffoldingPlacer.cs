@@ -6,8 +6,8 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Shows a see-through column of scaffolding while the player holds the place button. The column grows up to where they look,
-/// and is placed when they let go.
+/// Shows a see-through column of scaffolding after the player pressed the place button. The column grows up to where they look,
+/// and is placed when they press the button again.
 /// </summary>
 public partial class ScaffoldingPlacer(World world, Player player, BlockInteractor interactor) : MeshInstance3D
 {
@@ -18,12 +18,15 @@ public partial class ScaffoldingPlacer(World world, Player player, BlockInteract
     /// <summary>The lowest cell of the column. Null while the player isn't placing any.</summary>
     private Vector3I? _foot;
     private IReadOnlyList<Vector3I> _column = [];
+    /// <summary>Whether the player let go of the button since the first press, so that the next press confirms.</summary>
+    private bool _canConfirm;
 
     public void Start(Vector3I foot, ItemDefinition item)
     {
         _foot = foot;
         _item = item;
         _column = [];
+        _canConfirm = false;
         interactor.IsPaused = true;
     }
 
@@ -31,14 +34,15 @@ public partial class ScaffoldingPlacer(World world, Player player, BlockInteract
     {
         if (_foot is not Vector3I foot)
             return;
-        if (!player.CanAct() || Input.IsActionPressed(InputActions.BreakBlock))
+        if (!player.CanAct() || Input.IsActionJustPressed(InputActions.BreakBlock))
         {
             Stop();
             return;
         }
         int height = Scaffolding.ChooseHeight(player.Camera.GlobalPosition, -player.Camera.GlobalBasis.Z, foot);
         Show(foot, Scaffolding.ListFree(world, foot, Math.Min(height, player.Inventory.CountOf(_item))));
-        if (!Input.IsActionPressed(InputActions.PlaceBlock))
+        _canConfirm |= !Input.IsActionPressed(InputActions.PlaceBlock);
+        if (_canConfirm && Input.IsActionJustPressed(InputActions.PlaceBlock))
         {
             Place();
             Stop();
@@ -52,7 +56,9 @@ public partial class ScaffoldingPlacer(World world, Player player, BlockInteract
         _column = column;
         Mesh = GhostMesher.MeshBlocks(column.ToDictionary(cell => cell - foot, _ => _item.Block!));
         GlobalPosition = foot;
-        HintChanged?.Invoke($"{column.Count} high, of {player.Inventory.CountOf(_item)} in your bag\nLook up or down: height  -  let go: place it  -  {KeyNames.Get("break_block")}: cancel");
+        HintChanged?.Invoke(
+            $"{column.Count} high, of {player.Inventory.CountOf(_item)} in your bag\n"
+            + $"Look up or down: height  -  {KeyNames.Get("place_block")}: place it  -  {KeyNames.Get("break_block")}: cancel");
     }
 
     private void Place()
