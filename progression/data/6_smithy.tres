@@ -13,6 +13,12 @@ Kind = 5
 Target = &"iron_ore"
 Count = 20
 
+[sub_resource type="Resource" id="Resource_anvil"]
+script = ExtResource("1_goal")
+Text = "Put down an anvil: smelt its 5 iron yourself, at a furnace"
+Kind = 1
+Target = &"anvil"
+
 [sub_resource type="Resource" id="Resource_goal1"]
 script = ExtResource("1_goal")
 Text = "Build a smithy: a closed room with a furnace, an anvil and a door"
@@ -42,6 +48,6 @@ Target = &"iron"
 script = ExtResource("2_stage")
 Name = "Smithy"
 Order = 6
-Goals = Array[ExtResource("1_goal")]([SubResource("Resource_outpost"), SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3")])
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_outpost"), SubResource("Resource_goal0"), SubResource("Resource_anvil"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3")])
 UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_water_wheel"), ExtResource("r_hand_cart")])
 Reward = "You can now make a water wheel and hand carts."
