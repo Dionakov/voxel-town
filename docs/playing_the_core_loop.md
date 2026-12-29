@@ -217,7 +217,9 @@ until they finish their trip. Auto goes back to what the town lacks most.
 
 ## A merchant who sells for you
 
-1. Press T, and in the Work tab press + on the Merchant job. Now every good has a Sell button: press it on a few.
+You can sell straight from the chests at the Trade Spot. The town keeps half of each stock goal. To stop going there:
+
+1. Press T, and in the Work tab press + on the Merchant job. Then press Sell on a few goods.
 2. The merchant takes them from the chests to the Trade Spot, as long as their price is good. The town keeps half of each
    stock goal, and the others make new ones. Different kinds of goods earn more than a lot of one kind.
 3. The card of the job says what merchants earned in the last day. They earn while you are far away too.

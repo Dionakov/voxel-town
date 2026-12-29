@@ -55,6 +55,20 @@ public class SalesTest
     }
 
     [TestCase]
+    public void ThePlayerSellsWhatTheChestsCanSpare()
+    {
+        int kept = _town.Town.Goals.GetGoal(Bread) / 2;
+        AssertThat(Sales.ListSpare()).IsEmpty();
+        _town.Give("bread", kept + 3);
+        AssertThat(Sales.ListSpare()).ContainsExactly(Bread);
+        Sales.SellFromChests(Bread, 1);
+        AssertThat(Sales.CountSpare(Bread)).IsEqual(2);
+        Sales.SellFromChests(Bread, 100);
+        AssertThat(_town.CountStock("bread")).IsEqual(kept);
+        AssertThat(Trade.Toxels).IsGreater(0);
+    }
+
+    [TestCase]
     public void SomebodyWithSeveralJobsSellsWhenThereIsNothingToMake()
     {
         _town.Give("bread", 200);

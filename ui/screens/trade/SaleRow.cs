@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows one kind of goods from the bag, its current price, and buttons to sell some or all of it.</summary>
+/// <summary>Shows one kind of goods, its current price, and buttons to sell some or all of it.</summary>
 public partial class SaleRow : HBoxContainer
 {
     private const int IconSize = 36;
@@ -15,20 +15,21 @@ public partial class SaleRow : HBoxContainer
 
     private readonly ItemDefinition _item;
     private readonly PriceBook _prices;
-    private readonly Inventory _inventory;
+    private readonly Func<int> _count;
     private readonly TextureRect _icon = Widgets.Icon(null, IconSize);
     private readonly Label _name = Widgets.Text();
     private readonly Label _price = Widgets.Text(fontSize: Widgets.SmallFontSize);
     private readonly Button[] _amountButtons;
     private readonly Button _sellAll;
 
-    public SaleRow(ItemDefinition item, PriceBook prices, Inventory inventory, Action<int> sell)
+    /// <param name="count">Returns how many can be sold.</param>
+    public SaleRow(ItemDefinition item, PriceBook prices, Func<int> count, Action<int> sell)
     {
         _item = item;
         _prices = prices;
-        _inventory = inventory;
+        _count = count;
         _amountButtons = Amounts.Select(amount => CreateButton(() => sell(amount))).ToArray();
-        _sellAll = CreateButton(() => sell(inventory.CountOf(item)));
+        _sellAll = CreateButton(() => sell(count()));
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(_name);
@@ -38,7 +39,7 @@ public partial class SaleRow : HBoxContainer
 
     public void Refresh()
     {
-        int count = _inventory.CountOf(_item);
+        int count = _count();
         double ratio = _prices.GetRatio(_item);
         // The icons of blocks are only ready a moment after the game starts, so set the icon at each refresh.
         _icon.Texture = _item.Icon;

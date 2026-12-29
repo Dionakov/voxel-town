@@ -32,7 +32,7 @@ public class TownScreens
         _buildingScreen = new BuildingScreen(town);
         _buildingScreen.MoveAsked += building => MoveAsked?.Invoke(building);
         _buildingScreen.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
-        _tradeScreen = new TradeScreen(town.Trade, town.Recruiter, inventory);
+        _tradeScreen = new TradeScreen(town.Trade, town.Sales, town.Recruiter, inventory);
         _chestScreen = new ChestScreen(town.Chests, inventory);
         _villagerScreen = new VillagerScreen(town, items);
         PrioritiesScreen prioritiesScreen = new(town.Priorities, items);

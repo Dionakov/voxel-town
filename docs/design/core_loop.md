@@ -89,7 +89,7 @@ a design is the exact blocks of the building, whatever its shape, and the player
 
 ## Trading and recruiting
 
-- The Trade Spot buys from the player's bag, in Toxels. Each sale lowers the price of that item; prices recover with time.
+- The Trade Spot buys from the player's bag and from the chests, in Toxels. The chests keep half of each stock goal. Each sale lowers the price of that item; prices recover with time.
 - Three people are for hire at first. Another comes every 5 minutes until there are 8, and nobody leaves. The next one is
   of the kind that the list has the fewest of. An ordinary one costs 1,000, one with a drawback 750, one with a talent 2,500.
   The first villager costs 500, unless they have a talent.
