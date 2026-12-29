@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Godot;
 
@@ -9,6 +10,9 @@ public partial class Screens : CanvasLayer
 {
     [Export]
     public CanvasLayer Hud { get; set; } = null!;
+
+    /// <summary>Whether the key with this action can open its screen yet.</summary>
+    public Func<string, bool> IsUnlocked { get; set; } = _ => true;
 
     public bool IsAnyOpen => GetChildren().OfType<GameScreen>().Any(screen => screen.Visible);
 

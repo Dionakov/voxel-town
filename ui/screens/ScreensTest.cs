@@ -61,6 +61,23 @@ public class ScreensTest
         AssertThat(screen.Visible).IsFalse();
     }
 
+    [TestCase]
+    public void TheKeyOpensAScreenOnceItIsUnlocked()
+    {
+        Screens screens = CreateScreens(AutoFree(new CanvasLayer()));
+        KeysScreen keys = new();
+        screens.AddChild(keys);
+        InputEventAction key = new() { Action = "toggle_keys", Pressed = true };
+
+        screens.IsUnlocked = _ => false;
+        keys._Input(key);
+        AssertThat(keys.Visible).IsFalse();
+
+        screens.IsUnlocked = _ => true;
+        keys._Input(key);
+        AssertThat(keys.Visible).IsTrue();
+    }
+
     private static Screens CreateScreens(CanvasLayer hud)
     {
         Screens screens = AutoFree(new Screens { Hud = hud });

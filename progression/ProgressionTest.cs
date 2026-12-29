@@ -40,6 +40,16 @@ public class ProgressionTest
     }
 
     [TestCase]
+    public void AStageUnlocksScreens()
+    {
+        Progression progression = new([TestContent.Keep(new Stage { UnlockedScreens = ["toggle_town"] })], [], _ => 0);
+        AssertThat(progression.IsScreenUnlocked("toggle_town")).IsFalse();
+        AssertThat(progression.IsScreenUnlocked("toggle_map")).IsTrue();
+        progression.FinishStage();
+        AssertThat(progression.IsScreenUnlocked("toggle_town")).IsTrue();
+    }
+
+    [TestCase]
     public void TheNextStagesFollowTheCurrentOne()
     {
         AssertThat(_progression.FinishedStages.Count).IsEqual(0);

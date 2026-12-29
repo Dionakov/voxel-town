@@ -40,12 +40,14 @@ public partial class GameScreen : Control
             Close();
             GetViewport().SetInputAsHandled();
         }
-        else if (!Visible && ToggleAction != "" && @event.IsActionPressed(ToggleAction) && CanToggle && !GetParent<Screens>().IsAnyOpen)
+        else if (!Visible && ToggleAction != "" && @event.IsActionPressed(ToggleAction) && CanToggle && CanOpenIn(GetParent<Screens>()))
         {
             Open();
             GetViewport().SetInputAsHandled();
         }
     }
+
+    private bool CanOpenIn(Screens screens) => !screens.IsAnyOpen && screens.IsUnlocked(ToggleAction);
 
     public void Open()
     {

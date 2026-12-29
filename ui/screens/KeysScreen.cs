@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -42,6 +43,8 @@ public partial class KeysScreen : PanelScreen
         new("ui_cancel", "Close a screen, or pause"),
     ];
 
+    private readonly VBoxContainer _opening = new();
+
     protected override string ToggleAction => "toggle_keys";
 
     public KeysScreen() : base(new Vector2(820.0f, 0.0f))
@@ -51,10 +54,19 @@ public partial class KeysScreen : PanelScreen
         Content.AddChild(new HBoxContainer().Row(
             new VBoxContainer().Row([.. CreateGroup("Move", Moving), .. CreateGroup("Act", Acting)]).Expand(),
             new VSeparator(),
-            new VBoxContainer().Row(CreateGroup("Screens", Opening)).Expand()));
+            _opening.Expand()));
     }
 
-    private static Control[] CreateGroup(string name, KeyUse[] uses) =>
+    /// <summary>Lists only the screens that the player can already open.</summary>
+    protected override void OnOpened()
+    {
+        base.OnOpened();
+        Screens screens = GetParent<Screens>();
+        _opening.Clear();
+        _opening.Row(CreateGroup("Screens", Opening.Where(use => screens.IsUnlocked(use.Action))));
+    }
+
+    private static Control[] CreateGroup(string name, IEnumerable<KeyUse> uses) =>
         [Widgets.Text(name, color: Widgets.Muted), .. uses.Select(CreateRow)];
 
     private static Control CreateRow(KeyUse use)

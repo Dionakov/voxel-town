@@ -27,6 +27,7 @@ public partial class UiLab : Node
             sample.Progression.FinishStage();
         }
         Screens screens = GetNode<Screens>("Screens");
+        screens.IsUnlocked = sample.Progression.IsScreenUnlocked;
         GetNode<Hotbar>("HUD/Hotbar").Bind(sample.Inventory);
         TimeOfDay timeOfDay = new() { Day = 3, DayProgress = 0.6 };
         AddChild(timeOfDay);

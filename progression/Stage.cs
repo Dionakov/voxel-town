@@ -16,6 +16,11 @@ public partial class Stage : Resource
     /// <summary>The recipes that the player gets for meeting the goals.</summary>
     [Export]
     public Recipe[] UnlockedRecipes { get; set; } = [];
+    /// <summary>
+    /// The screens that the player can open once the goals are met, given by the action of their key, such as "toggle_town".
+    /// </summary>
+    [Export]
+    public string[] UnlockedScreens { get; set; } = [];
     /// <summary>The message shown when all the goals are met.</summary>
     [Export]
     public string Reward { get; set; } = "";

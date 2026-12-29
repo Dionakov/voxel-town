@@ -118,8 +118,8 @@ a design is the exact blocks of the building, whatever its shape, and the player
 
 | Stage | Goals | Unlocks |
 |---|---|---|
-| Settle in | Fell a tree, eat, craft a bench, build a home | Trade counter, chest, first decorations |
-| Open for trade | Build a Trade Spot, put down a chest, recruit someone, give them a job | Cut stone, decorations of stone |
+| Settle in | Fell a tree, eat, craft a bench, build a home | Trade counter, chest, first decorations, the town screen |
+| Open for trade | Build a Trade Spot, put down a chest, recruit someone, give them a job | Cut stone, decorations of stone, the designs screen |
 | Camp | 3 villagers; 40 planks, 20 cut stone and 20 apples in stock | Wheat fields, millstone, oven, paving, more decorations |
 | Daily bread | A field, a mill, a bakery, 30 blocks of paving, 8 villagers, 60 bread made in a day | Furnace, anvil, iron, nails, tools, timber-framed walls, roof tiles |
 | Smithy | A chest beside an iron node, 20 iron ore, an anvil, a smithy, 10 iron made in a day, 3 villagers with a tool | Water wheel, hand cart |

@@ -7,6 +7,8 @@ namespace VoxelTown;
 public partial class TownScreen : PanelScreen
 {
     private readonly Town _town;
+    private readonly CrewsTab _crewsTab;
+    private readonly HistoryTab _historyTab;
     private readonly TabContainer _tabs = new() { SizeFlagsVertical = SizeFlags.ExpandFill, TabFocusMode = FocusModeEnum.None };
 
     protected override string ToggleAction => "toggle_town";
@@ -27,7 +29,8 @@ public partial class TownScreen : PanelScreen
             prioritiesScreen.Choose(job);
             prioritiesScreen.OpenOver(this);
         });
-        CrewsTab crews = new(town.Crews, town.Priorities, workforce, items);
+        _crewsTab = new CrewsTab(town.Crews, town.Priorities, workforce, items);
+        _historyTab = new HistoryTab(town.History, items);
         PeopleTab people = new(town.Villagers, town.Goals, town.Crews, town.Priorities, villager =>
         {
             villagerScreen.Choose(villager);
@@ -39,16 +42,19 @@ public partial class TownScreen : PanelScreen
             buildingScreen.OpenOver(this);
         });
         _tabs.AddChild(work);
-        _tabs.AddChild(crews);
+        _tabs.AddChild(_crewsTab);
         _tabs.AddChild(people);
         _tabs.AddChild(buildings);
-        _tabs.AddChild(new HistoryTab(town.History, items));
+        _tabs.AddChild(_historyTab);
         _tabs.TabChanged += _ => Refresh();
         Content.AddChild(_tabs);
     }
 
     protected override void Refresh()
     {
+        // These tabs have nothing to show yet in a new town.
+        _tabs.SetTabHidden(_crewsTab.GetIndex(), !_town.Crews.IsOpen);
+        _tabs.SetTabHidden(_historyTab.GetIndex(), _town.History.Days.Count == 0);
         Title = $"Your town  -  {Widgets.Count(_town.Villagers.Count, "villager")}, {Widgets.FormatToxels(_town.Trade.Toxels)}";
         switch (_tabs.GetCurrentTabControl())
         {

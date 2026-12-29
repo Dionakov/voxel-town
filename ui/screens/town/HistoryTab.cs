@@ -6,7 +6,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Shows how the town grew, with one bar per day. The player chooses between the villagers, the money
+/// Shows how the town grew since the first day ended, with one bar per day. The player chooses between the villagers, the money
 /// earned and each kind of goods.
 /// </summary>
 public partial class HistoryTab : VBoxContainer
@@ -24,8 +24,6 @@ public partial class HistoryTab : VBoxContainer
     private readonly Label _title = Widgets.Text();
     private readonly BarChart _chart = new BarChart { SizeFlagsVertical = SizeFlags.ExpandFill }.Expand();
     private readonly VBoxContainer _choices = new VBoxContainer().Row();
-    private readonly HBoxContainer _content;
-    private readonly Label _empty = Widgets.Paragraph("The first day isn't over yet. Come back tomorrow to see how the town grows.", color: Widgets.Muted);
     private IReadOnlyList<Choice> _shown = [];
     private Choice _choice = Villagers;
 
@@ -37,15 +35,12 @@ public partial class HistoryTab : VBoxContainer
         ScrollContainer scroll = Widgets.Scroll(_choices);
         scroll.SizeFlagsHorizontal = SizeFlags.Fill;
         scroll.CustomMinimumSize = new Vector2(ChoicesWidth, 0.0f);
-        _content = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill }.Row(scroll, new VBoxContainer().Row(_title, _chart).Expand());
-        this.Row(_empty, _content);
+        this.Row(new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill }.Row(scroll, new VBoxContainer().Row(_title, _chart).Expand()));
     }
 
     public void Refresh()
     {
         int count = _history.Days.Count;
-        _empty.Visible = count == 0;
-        _content.Visible = count > 0;
         List<Choice> choices = ListChoices();
         if (!choices.SequenceEqual(_shown))
         {
