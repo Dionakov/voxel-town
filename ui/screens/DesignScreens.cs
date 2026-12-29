@@ -16,6 +16,7 @@ public class DesignScreens
 
     private readonly DesignPlacer _placer;
     private readonly BuildingPicker _picker;
+    private readonly DigPlacer _digPlacer;
     private readonly Action<string> _say;
     private readonly Town _town;
 
@@ -27,6 +28,7 @@ public class DesignScreens
         IBlockSpace blocks,
         DesignPlacer placer,
         BuildingPicker picker,
+        DigPlacer digPlacer,
         Town town,
         DesignBook designs,
         Player player,
@@ -35,12 +37,14 @@ public class DesignScreens
     {
         _placer = placer;
         _picker = picker;
+        _digPlacer = digPlacer;
         _say = say;
         _town = town;
         PlacingHint hint = new();
         DesignsScreen designsScreen = new(designs, town, player.Inventory, items, FindBuilding, () => !picker.IsPicking);
         world.AddChild(picker);
         world.AddChild(placer);
+        world.AddChild(digPlacer);
         hud.AddChild(hint);
         screens.AddChild(designsScreen);
 
@@ -51,7 +55,13 @@ public class DesignScreens
             say($"{design.Name} is saved. Press {KeyNames.Get("toggle_designs")} to build it again somewhere else");
         });
         designsScreen.PlaceAsked += design => placer.Start(design);
+        designsScreen.DigAsked += digPlacer.Start;
         picker.HintChanged += hint.Say;
+        digPlacer.HintChanged += hint.Say;
+        digPlacer.Started += picker.Stop;
+        digPlacer.Started += placer.Stop;
+        digPlacer.Placed += () => say($"Builders will dig there and bring the blocks to a chest. Press {KeyNames.Get("toggle_designs")} to follow the work");
+        placer.Started += digPlacer.Stop;
         placer.HintChanged += hint.Say;
         placer.Started += picker.Stop;
         placer.Placed += sites => say($"{(sites.Count == 1 ? "" : $"{sites.Count} x ")}{sites[0].Design.Name} planned. Press {KeyNames.Get("toggle_designs")} to follow the work");
@@ -64,7 +74,12 @@ public class DesignScreens
         {
             if (!site.IsRoad || town.Sites.All.All(other => other.Design.SpecialBlock != site.Design.SpecialBlock))
             {
-                say(site.IsDemolition ? $"The {site.Design.Name.ToLower()} is taken down." : $"{site.Design.Name}: all built!");
+                say(site switch
+                {
+                    { IsDigging: true } => "The zone is dug.",
+                    { IsDemolition: true } => $"The {site.Design.Name.ToLower()} is taken down.",
+                    _ => $"{site.Design.Name}: all built!",
+                });
             }
         }
 
@@ -101,6 +116,7 @@ public class DesignScreens
     private void Pick(Building building, string goal, string action, Action<DesignSelection> onPicked)
     {
         _placer.Stop();
+        _digPlacer.Stop();
         _picker.Start(building, ListNeighbors(building), new PickPurpose(goal, action, onPicked));
     }
 
