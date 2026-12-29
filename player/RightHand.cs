@@ -15,7 +15,6 @@ public partial class RightHand : MeshInstance3D
     private static readonly Vector3 SwingOffset = new(-0.1f, 0.0f, -0.1f);
     private const double SwingRollDegrees = -10.0;
     private const double SwingHalfDuration = 0.125;
-    private const double ReturnDuration = 0.08;
     private const double BlockScale = 0.35;
 
     private Tween? _swing;
@@ -31,17 +30,10 @@ public partial class RightHand : MeshInstance3D
 
     public override void _Process(double delta)
     {
-        if (BlockInteractor.IsBreaking)
+        // A short press is enough to break a plant. The swing still goes on to its end, so that it can be seen.
+        if (BlockInteractor.IsBreaking && _swing?.IsRunning() != true)
         {
-            // Start a new swing each time the previous one finishes, as long as the button is held.
-            if (_swing == null || !_swing.IsRunning())
-            {
-                StartSwing();
-            }
-        }
-        else if (_swing != null && _swing.IsRunning())
-        {
-            ReturnToRest();
+            StartSwing();
         }
     }
 
@@ -54,15 +46,6 @@ public partial class RightHand : MeshInstance3D
         _swing.Parallel().TweenProperty(this, "rotation_degrees", swungRotation, SwingHalfDuration);
         _swing.TweenProperty(this, "position", _restPosition, SwingHalfDuration);
         _swing.Parallel().TweenProperty(this, "rotation_degrees", _restRotationDegrees, SwingHalfDuration);
-    }
-
-    private void ReturnToRest()
-    {
-        // Button released mid-swing: go back to rest quickly instead of snapping.
-        _swing?.Kill();
-        _swing = CreateTween().SetEase(Tween.EaseType.Out);
-        _swing.TweenProperty(this, "position", _restPosition, ReturnDuration);
-        _swing.Parallel().TweenProperty(this, "rotation_degrees", _restRotationDegrees, ReturnDuration);
     }
 
     /// <summary>

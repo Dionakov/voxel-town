@@ -56,7 +56,9 @@ public class BlockDiggerTest
         SetAll(leaves, BlockId.Leaves);
         double secondsPerLog = BreakRules.BreakSeconds(BlockRegistry.GetType(BlockId.Log), BlockInteractor.ToolHand);
 
-        AssertThat(_digger.Dig(secondsPerLog * 2.9, logs[0], BlockInteractor.ToolHand).Finished).IsNull();
+        BlockDigger.Progress almostDone = _digger.Dig(secondsPerLog * 2.9, logs[0], BlockInteractor.ToolHand);
+        AssertThat(almostDone.Finished).IsNull();
+        AssertThat(almostDone.Tree!.Logs).ContainsExactlyInAnyOrder(logs);
         BlockDigger.DugBlock dug = _digger.Dig(secondsPerLog * 0.2, logs[0], BlockInteractor.ToolHand).Finished!;
         AssertThat(dug.ToRemove.ToHashSet().SetEquals(logs.Concat(leaves))).IsTrue();
         AssertThat(dug.Drops.Single(stack => stack.Item.Id == "log").Count).IsEqual(logs.Length);

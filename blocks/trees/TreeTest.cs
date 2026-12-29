@@ -31,6 +31,8 @@ public class TreeTest
             AssertThat(tree.Logs).HasSize(TrunkHeight);
             AssertThat(tree.Blocks.ToHashSet().SetEquals(_blocks.Keys)).IsTrue();
             AssertThat(tree.Base).IsEqual(Base);
+            AssertThat(tree.Bounds.Position.Y).IsEqual(Base.Y);
+            AssertThat(_blocks.Keys.All(cell => tree.Bounds.Encloses(new Aabb(cell, Vector3.One)))).IsTrue();
         }
     }
 

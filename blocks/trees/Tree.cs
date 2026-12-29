@@ -25,6 +25,11 @@ public sealed record Tree(IReadOnlyList<Vector3I> Logs, IReadOnlyList<Vector3I> 
     /// <summary>The lowest log.</summary>
     public Vector3I Base => Logs.MinBy(log => log.Y);
 
+    /// <summary>The smallest box around all the blocks.</summary>
+    public Aabb Bounds => Blocks
+        .Select(cell => new Aabb(cell, Vector3.One))
+        .Aggregate((box, other) => box.Merge(other));
+
     /// <summary>The tree that this log belongs to. Null if it isn't part of a tree.</summary>
     /// <param name="log">Any log of the tree.</param>
     public static Tree? Find(Vector3I log, Func<Vector3I, BlockId> getBlock)

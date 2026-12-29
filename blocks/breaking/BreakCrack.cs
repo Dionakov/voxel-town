@@ -31,6 +31,8 @@ public partial class BreakCrack : MeshInstance3D
     private Color _burstColor = Colors.White;
     private Vector3I _faceNormal = Vector3I.Back;
     private Vector3I _targetPosition;
+    /// <summary>The block that the mesh of the cracks was made for. Null if nothing breaks.</summary>
+    private (Vector3I Position, BlockType Type)? _crackedBlock;
 
     private ShaderMaterial _particleMaterial = null!;
     /// <summary>One R8 image per z slice; reused on every rebuild.</summary>
@@ -45,7 +47,7 @@ public partial class BreakCrack : MeshInstance3D
         _particles = GetNode<GpuParticles3D>("ParticlesEmitter");
         _timer = GetNode<Timer>("BurstTimer");
         TopLevel = true;
-        ShaderMaterial = (ShaderMaterial)((BoxMesh)Mesh).Material;
+        ShaderMaterial = (ShaderMaterial)MaterialOverride;
         _timer.Timeout += () => EmitBurst(BurstSize, _burstColor);
         ShaderMaterial.SetShaderParameter("progress", 0.0);
 
@@ -100,7 +102,7 @@ public partial class BreakCrack : MeshInstance3D
             // position is the anchor, underground: particles would be hidden there.
             position = _targetPosition;
         }
-        ShaderMaterial.SetShaderParameter("progress", isNode ? 0.0 : progress);
+        ShowCracks(position, progress, blockType);
         GlobalPosition = position + new Vector3(0.5f, 0.5f, 0.5f);
 
         if (blockType != null)
@@ -129,6 +131,23 @@ public partial class BreakCrack : MeshInstance3D
             _timer.Stop();
         }
     }
+
+    /// <summary>The cracks have the shape of the block, for example of steps.</summary>
+    private void ShowCracks(Vector3I position, double progress, BlockType? blockType)
+    {
+        ShaderMaterial.SetShaderParameter("progress", progress);
+        (Vector3I, BlockType)? block = blockType == null ? null : (position, blockType);
+        if (block == _crackedBlock)
+            return;
+        _crackedBlock = block;
+        Mesh = blockType != null && CanCrack(blockType) ? BlockMesher.MeshBlock(blockType, side => World.GetBlock(position + side)) : null;
+    }
+
+    /// <summary>
+    /// Plants are too thin for cracks. Doors, minecarts and resource nodes have a model that moves, so the cracks wouldn't
+    /// stay on it.
+    /// </summary>
+    internal static bool CanCrack(BlockType type) => type.IsChunkMeshed && type.Shape != BlockShape.Cross;
 
     private void OnBlockInteractorNodeGaveOre(ResourceNodeType node)
     {
