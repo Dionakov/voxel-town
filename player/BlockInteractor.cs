@@ -89,7 +89,7 @@ public partial class BlockInteractor : Node
         {
             Said?.Invoke($"{type.Name}: the ones above or below decide the direction");
         }
-        else if (type.Facing != Facing.Always)
+        else if (type.Facing != Facing.Static)
         {
             World.SetBlock(position, BlockRegistry.GetTurned(type, FacingRules.TurnRight(type.Turns)).Id);
         }

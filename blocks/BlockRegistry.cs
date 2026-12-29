@@ -82,7 +82,7 @@ public static class BlockRegistry
             types.Add(type);
         }
         EnrichBlocks(types);
-        foreach (BlockType type in types.Where(type => type.Facing != Facing.Always).ToList())
+        foreach (BlockType type in types.Where(type => type.Facing != Facing.Static).ToList())
         {
             for (int turns = 1; turns < FacingRules.Fronts.Length; turns++)
             {
@@ -191,7 +191,7 @@ public static class BlockRegistry
 
     /// <summary>The same block with its front in another direction. A block that never turns stays the same.</summary>
     /// <param name="turns">The new direction, as an index in FacingRules.Fronts.</param>
-    public static BlockType GetTurned(BlockType type, int turns) => type.Facing == Facing.Always ? type : BlockTypes.First(other => other.Key == type.Key && other.Turns == turns);
+    public static BlockType GetTurned(BlockType type, int turns) => type.Facing == Facing.Static ? type : BlockTypes.First(other => other.Key == type.Key && other.Turns == turns);
 
     public static bool IsOpaque(BlockId id) => IsOpaqueById[id.Value];
 

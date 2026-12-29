@@ -7,7 +7,7 @@ namespace VoxelTown;
 public enum Facing
 {
     // Never turned, for a block that looks the same from all sides.
-    Always,
+    Static,
     // The front is towards the player, for example a cupboard or a window.
     ToPlayer,
     // The front is away from the player, for example a chair or the pillow of a bed.
