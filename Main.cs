@@ -238,6 +238,7 @@ public partial class Main : Node3D
         blockInteractor.VillagerUsed += screens.OnVillagerUsed;
         blockInteractor.TreeFelled += () => _progression.Report(Progression.FellTree);
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
+        blockInteractor.Placed += type => _progression.Report(type.Key);
         DesignPlacer placer = new(World, Aim.Of(Player), blockInteractor, _town);
         DesignScreens designScreens = new(layer, GetNode("HUD"), this, World, placer, new BuildingPicker(World, Aim.Of(Player), blockInteractor, items), _town, _designs, Player, items, messages.Say);
         screens.MoveAsked += designScreens.Move;

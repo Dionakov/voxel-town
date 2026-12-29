@@ -110,8 +110,8 @@ a design is the exact blocks of the building, whatever its shape, and the player
 | Settle in | Fell a tree, eat, craft a bench, build a home | Trade counter, chest |
 | Open for trade | Build a Trade Spot, put down a chest, recruit someone, give them a job | Cut stone |
 | Camp | 3 villagers; 40 planks, 20 cut stone and 20 apples in stock | Wheat fields, millstone, oven, paving |
-| Daily bread | A mill, a bakery, 30 blocks of paving, 8 villagers, 30 bread made in a day | Furnace, anvil, iron, nails, tools |
-| Smithy | A chest beside an iron node, 20 iron ore, a smithy, 10 iron made in a day, 3 villagers with a tool | Water wheel, hand cart |
+| Daily bread | A field, a mill, a bakery, 30 blocks of paving, 8 villagers, 30 bread made in a day | Furnace, anvil, iron, nails, tools |
+| Smithy | A chest beside an iron node, 20 iron ore, an anvil, a smithy, 10 iron made in a day, 3 villagers with a tool | Water wheel, hand cart |
 | Wheels | A water wheel, 3 villagers with a cart, 12 villagers, 50 bread made in a day | Lamp, cupboard, rug |
 | Comfort | 8 beds in a comfortable home, 8 villagers with an iron tool, 15 villagers | See [tiers.md](tiers.md) |
 

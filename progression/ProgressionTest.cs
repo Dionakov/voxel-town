@@ -93,7 +93,7 @@ public class ProgressionTest
         {
             bool exists = goal.Kind switch
             {
-                GoalKind.Deed => goal.Target.ToString() is Progression.FellTree or Progression.Eat,
+                GoalKind.Deed => goal.Target.ToString() is Progression.FellTree or Progression.Eat || blocks.Contains(goal.Target),
                 GoalKind.Fixture or GoalKind.Building => blocks.Contains(goal.Target),
                 GoalKind.Outposts => BlockRegistry.BlockTypes.Any(type => type.ResourceNode?.Kind == goal.Target),
                 GoalKind.Stock or GoalKind.MadePerDay => TestContent.Items.Find(goal.Target) != null,
