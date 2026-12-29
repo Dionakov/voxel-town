@@ -26,6 +26,8 @@ public class TownWork(
 {
     /// <summary>How far from a chest villagers work, in blocks.</summary>
     public const int WorkDistance = 48;
+    /// <summary>How far from a block villagers stand to use it, at most, in blocks.</summary>
+    private const int MaxReach = 2;
     /// <summary>The status of a villager who has nothing to do because no goal is missing anything.</summary>
     public const string GoalsReached = "Every stock goal is reached";
 
@@ -70,7 +72,7 @@ public class TownWork(
         {
             return FindChest(worker, chest => chest.FreeSpace > 0) is Vector3I store
                 ? new Errand("Carrying things to a chest", store, PutDown(worker, store), IsShared: true)
-                : ErrandChoice.None("No chest with room in reach");
+                : ErrandChoice.None(ExplainNoRoom());
         }
         return _dailyLife.FindErrand(worker, this, bed) ?? _equipment.FindErrand(worker, this) ?? FindWork(worker);
     }
@@ -154,6 +156,14 @@ public class TownWork(
     public Vector3I? FindChest(Worker worker, Func<Chest, bool> willDo) =>
         chests.FindNearest(worker.Walker.Cell, (position, chest) => willDo(chest) && IsFree(worker, position));
 
+    private string ExplainNoRoom()
+    {
+        List<Vector3I> withRoom = chests.All.Where(entry => entry.Value.FreeSpace > 0).Select(entry => entry.Key).ToList();
+        if (withRoom.Count == 0)
+            return chests.All.Count == 0 ? "Needs a chest to put things in" : "Every chest is full";
+        return withRoom.Any(IsLandLoaded) ? "Can't get to a chest with room" : "Waiting for the land around the chest";
+    }
+
     /// <summary>How many of an item there are in all the chests that this villager can reach.</summary>
     public int CountInReach(Worker worker, ItemDefinition item) =>
         chests.All.Where(entry => IsFree(worker, entry.Key)).Sum(entry => entry.Value.CountOf(item));
@@ -171,6 +181,8 @@ public class TownWork(
     public string ExplainNoStation(Worker worker, StringName blockKey)
     {
         string station = BlockRegistry.GetByKey(blockKey).Name.ToLower();
+        if (ListStations(blockKey).Any() && !ListStations(blockKey).Any(IsLandLoaded))
+            return $"Waiting for the land around the {station}";
         if (ListStations(blockKey).Any(worker.OutOfReach.Contains))
             return $"Can't get to the {station}";
         if (ListStations(blockKey).Any())
@@ -187,8 +199,21 @@ public class TownWork(
     private IEnumerable<Vector3I> ListStations(StringName blockKey) =>
         buildings.FindType(blockKey) != null ? buildings.ListValid(blockKey) : fixtures.Find(blockKey);
 
-    /// <summary>Whether nobody else is working on this block, and this villager hasn't recently failed to reach it.</summary>
-    public bool IsFree(Worker worker, Vector3I target) => !claims.IsTaken(target) && !worker.OutOfReach.Contains(target);
+    /// <summary>
+    /// Whether this villager can go to a block now: nobody else is working on it, they haven't recently failed to
+    /// reach it, and the land around it is loaded.
+    /// </summary>
+    public bool IsFree(Worker worker, Vector3I target) => !claims.IsTaken(target) && !worker.OutOfReach.Contains(target) && IsLandLoaded(target);
+
+    /// <summary>
+    /// Whether everything around a block is loaded. Just after a world is loaded, or when the player comes back
+    /// from far away, a villager would find no place to stand there and give up.
+    /// </summary>
+    private bool IsLandLoaded(Vector3I target)
+    {
+        BlockBox chunks = new(WorldCoords.BlockToChunk(target - MaxReach * Vector3I.One), WorldCoords.BlockToChunk(target + MaxReach * Vector3I.One));
+        return chunks.Cells.All(chunk => blocks.IsLoaded(WorldCoords.ChunkToBlock(chunk)));
+    }
 
     /// <summary>The cells where one can stand to reach a block or its other half, those nearest to origin first.</summary>
     /// <param name="reachSideways">How far away the cell can be, in blocks. With 1, it is directly beside the block and never diagonal, because there could be a wall in between.</param>

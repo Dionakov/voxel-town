@@ -156,6 +156,37 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void ACarrierWaitsForTheLandAroundTheChest()
+    {
+        Vector3I chest = new(20, 1, 2);
+        Vector3I chunk = WorldCoords.BlockToChunk(chest);
+        _town.Blocks.Set(TestTown.ChestCell, "air");
+        _town.Blocks.Set(chest, Chests.BlockKey);
+        Villager carrier = _town.AddWorker(Jobs.None);
+        carrier.Worker.Load.Add(TestContent.Items.Get("log"), 2);
+        _town.Blocks.UnloadedChunks.Add(chunk);
+        _town.TickFor(seconds: 5.0);
+        AssertThat(carrier.Worker.Status).IsEqual("Waiting for the land around the chest");
+
+        _town.Blocks.UnloadedChunks.Remove(chunk);
+        _town.TickFor(seconds: 20.0);
+        AssertThat(_town.CountStock("log")).IsEqual(2);
+    }
+
+    [TestCase]
+    public void ACarrierSaysWhyNoChestWillDo()
+    {
+        _town.Give("dirt", Chest.Capacity);
+        Villager carrier = _town.AddWorker(Jobs.None);
+        carrier.Worker.Load.Add(TestContent.Items.Get("log"), 2);
+        _town.TickFor(seconds: 1.0);
+        AssertThat(carrier.Worker.Status).IsEqual("Every chest is full");
+        _town.Blocks.Set(TestTown.ChestCell, "air");
+        _town.TickFor(seconds: 3.0);
+        AssertThat(carrier.Worker.Status).IsEqual("Needs a chest to put things in");
+    }
+
+    [TestCase]
     public void ABetterRecipeIsUsedOnceItIsKnown()
     {
         _town.Blocks.Set(new Vector3I(3, 1, 0), "carpentry_bench");
