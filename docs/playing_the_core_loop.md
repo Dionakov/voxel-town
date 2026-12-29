@@ -215,6 +215,12 @@ The list says who is at each thing now, and why something can't be done. A chang
 urgent drops it, puts down what they carry, and starts. A meal or a night isn't interrupted. A new stock goal waits
 until they finish their trip. Auto goes back to what the town lacks most.
 
+## Chests for some goods only
+
+Put one of each item that a chest should store in it, and tick "Villagers only bring what is in it now". They then bring
+nothing else, for example only wheat to the chest beside the mill. You can still put in anything. Somebody who carries
+what no chest accepts keeps it, and says so.
+
 ## A merchant who sells for you
 
 You can sell straight from the chests at the Trade Spot. The town keeps half of each stock goal. To stop going there:

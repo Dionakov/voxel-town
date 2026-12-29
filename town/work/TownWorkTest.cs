@@ -174,6 +174,24 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void ACarrierOnlyBringsWhatAChestAccepts()
+    {
+        Vector3I farChest = TestTown.ChestCell + new Vector3I(6, 0, 0);
+        ItemDefinition log = TestContent.Items.Get("log");
+        _town.Town.Chests.Find(TestTown.ChestCell)!.AcceptedKinds = [TestContent.Items.Get("wheat")];
+        Villager carrier = _town.AddWorker(Jobs.None);
+        carrier.Worker.Load.Add(log, 2);
+        carrier.Worker.Load.Add(TestContent.Items.Get("wheat"), 2);
+        _town.TickFor(seconds: 20.0);
+        AssertThat(_town.CountStock("wheat")).IsEqual(2);
+        AssertThat(_town.CountStock("log")).IsEqual(0);
+        AssertThat(carrier.Worker.Status).IsEqual("No chest accepts log");
+        _town.Blocks.Set(farChest, Chests.BlockKey);
+        _town.TickFor(seconds: 20.0);
+        AssertThat(_town.Town.Chests.Find(farChest)!.CountOf(log)).IsEqual(2);
+    }
+
+    [TestCase]
     public void ACarrierSaysWhyNoChestWillDo()
     {
         _town.Give("dirt", Chest.Capacity);

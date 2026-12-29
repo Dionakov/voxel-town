@@ -11,9 +11,15 @@ public class Chest
 
     private readonly Dictionary<ItemDefinition, int> _counts = [];
 
+    /// <summary>The only kinds of items that villagers bring to this chest. Empty if they bring anything.</summary>
+    public IReadOnlyList<ItemDefinition> AcceptedKinds { get; set; } = [];
+
     public IReadOnlyDictionary<ItemDefinition, int> Counts => _counts;
     public int FreeSpace => Capacity - _counts.Values.Sum();
     public bool IsEmpty => _counts.Count == 0;
+
+    /// <summary>Whether villagers may bring this item. The player can put in anything.</summary>
+    public bool Accepts(ItemDefinition item) => AcceptedKinds.Count == 0 || AcceptedKinds.Contains(item);
 
     public int CountOf(ItemDefinition item) => _counts.GetValueOrDefault(item);
 
