@@ -1,3 +1,5 @@
+using Godot;
+
 namespace VoxelTown;
 
 /// <summary>What a save keeps about a town.</summary>
@@ -11,4 +13,5 @@ public sealed record TownState(
     MinecartsState Minecarts,
     SalesState Sales,
     HistoryState History,
-    PrioritiesState Priorities);
+    PrioritiesState Priorities,
+    Vector3I? PlayerBed);

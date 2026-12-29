@@ -10,17 +10,38 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
 {
     /// <summary>The highest price of the first villager of the town, unless they have a talent.</summary>
     private const int FirstVillagerPrice = 500;
-    private const string BedKey = "bed";
+    public const string BedKey = "bed";
     private const double SecondsBetweenChecks = 2.0;
 
     private double _secondsToCheck;
 
+    /// <summary>The bed that the player keeps for themselves. Null if they have none.</summary>
+    public Vector3I? PlayerBed { get; set; }
+
     /// <summary>Null if there is no free bed in a valid home.</summary>
-    private Vector3I? FindFreeBed() => ListFreeBeds().Cast<Vector3I?>().FirstOrDefault();
+    public Vector3I? FindFreeBed() => ListFreeBeds().Cast<Vector3I?>().FirstOrDefault();
 
     /// <summary>The beds in valid homes that belong to nobody.</summary>
     public IEnumerable<Vector3I> ListFreeBeds() =>
-        buildings.ListValid(BedKey).Except(villagers.All.Select(villager => villager.Bed).OfType<Vector3I>());
+        buildings.ListValid(BedKey).Except(villagers.All.Select(villager => villager.Bed).Append(PlayerBed).OfType<Vector3I>());
+
+    public Villager? FindOwner(Vector3I bed) => villagers.All.FirstOrDefault(villager => villager.Bed == bed);
+
+    /// <summary>
+    /// Gives a bed to the player, instead of the one they had. If a villager sleeps there, they move to a free bed.
+    /// Returns false, and changes nothing, if there is no free bed for them.
+    /// </summary>
+    public bool KeepForPlayer(Vector3I bed)
+    {
+        if (FindOwner(bed) is Villager owner)
+        {
+            if (FindFreeBed() is not Vector3I newBed)
+                return false;
+            owner.Bed = newBed;
+        }
+        PlayerBed = bed;
+        return true;
+    }
 
     /// <summary>Gives free beds to the villagers who have none, for example because their bed was removed.</summary>
     public void Tick(double delta)
@@ -29,6 +50,10 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
         if (_secondsToCheck > 0.0)
             return;
         _secondsToCheck = SecondsBetweenChecks;
+        if (PlayerBed is Vector3I playerBed && !buildings.IsThere(playerBed, BedKey))
+        {
+            PlayerBed = null;
+        }
         foreach (Villager villager in villagers.All.Where(villager => villager.Bed is not Vector3I bed || !buildings.IsThere(bed, BedKey)))
         {
             villager.Bed = FindFreeBed();
@@ -36,11 +61,15 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
     }
 
     /// <summary>
-    /// Gives new beds to the villagers who live in a building that is about to be taken down. If no bed is
-    /// free, they keep their old one.
+    /// Gives new beds to the people who live in a building that is about to be taken down, the player included. If no
+    /// bed is free, they keep their old one.
     /// </summary>
     public void Rehouse(ConstructionSite leaving)
     {
+        if (PlayerBed is Vector3I playerBed && leaving.Find(playerBed) != null)
+        {
+            PlayerBed = FindFreeBed() ?? PlayerBed;
+        }
         foreach (Villager villager in villagers.All.Where(villager => villager.Bed is Vector3I bed && leaving.Find(bed) != null))
         {
             villager.Bed = FindFreeBed() ?? villager.Bed;

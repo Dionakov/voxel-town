@@ -70,6 +70,7 @@ public class SavedGame
         Town.Production.AddMade(bread.Id, 8);
         Town.History.Tick(TimeOfDay.DefaultDayLengthSeconds);
         Town.Arrivals.Tick(1.0);
+        Town.Recruiter.PlayerBed = new Vector3I(1, 1, 1);
     }
 
     /// <summary>Loads a save into this game, in the same order as Main.</summary>

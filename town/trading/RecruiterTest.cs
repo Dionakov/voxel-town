@@ -76,6 +76,41 @@ public class RecruiterTest
     }
 
     [TestCase]
+    public void ThePlayersBedIsNotFree()
+    {
+        _blocks.BuildHome(Bed);
+        AssertThat(_recruiter.KeepForPlayer(Bed)).IsTrue();
+        AssertThat(_recruiter.ExplainRefusal(_trade.ForHire[0])).IsEqual("Needs a free bed");
+        _recruiter.PlayerBed = null;
+        AssertThat(_recruiter.Hire(0, TradeCounter)).IsTrue();
+    }
+
+    [TestCase]
+    public void AVillagerLeavesTheirBedToThePlayerIfThereIsAnother()
+    {
+        Vector3I otherBed = Bed + 6 * Vector3I.Back;
+        _blocks.BuildHome(Bed);
+        _recruiter.Hire(0, TradeCounter);
+        AssertThat(_recruiter.KeepForPlayer(Bed)).IsFalse();
+        AssertThat(_recruiter.PlayerBed == null).IsTrue();
+
+        _blocks.BuildHome(otherBed);
+        AssertThat(_recruiter.KeepForPlayer(Bed)).IsTrue();
+        AssertThat(_recruiter.PlayerBed == Bed).IsTrue();
+        AssertThat(_villagers.All.Single().Bed == otherBed).IsTrue();
+    }
+
+    [TestCase]
+    public void ABedThatIsGoneIsNoLongerThePlayers()
+    {
+        _blocks.BuildHome(Bed);
+        _recruiter.KeepForPlayer(Bed);
+        _blocks.RemoveBlock(Bed);
+        _recruiter.Tick(10.0);
+        AssertThat(_recruiter.PlayerBed == null).IsTrue();
+    }
+
+    [TestCase]
     public void TheFirstVillagerIsCheapUnlessTheyHaveATalent()
     {
         AssertThat(_trade.ForHire.Select(_recruiter.GetPrice)).ContainsExactly(500, 500, 2500);

@@ -42,8 +42,25 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
                 : Widgets.Paragraph("Not in use until every box above is checked.", color: Widgets.Bad),
             .. ListComforts(report),
             .. (town.Workshops.Inspect(_position, _specialBlock)?.Lines ?? []).Select(line => Widgets.Paragraph(line)),
+            .. report.IsValid && _specialBlock == Recruiter.BedKey ? [CreateBedChoice()] : Array.Empty<Control>(),
             .. ListActions(),
         ]);
+    }
+
+    /// <summary>Lets the player keep the bed for themselves, or give it back.</summary>
+    private Control CreateBedChoice()
+    {
+        if (town.Recruiter.PlayerBed == _position)
+            return CreateButton("Leave this bed to somebody else", () => town.Recruiter.PlayerBed = null);
+        return town.Recruiter.FindOwner(_position) is Villager owner && town.Recruiter.FindFreeBed() == null
+            ? Widgets.Paragraph($"{owner.Person.Name} sleeps here. Build another bed for them if you want this one.", color: Widgets.Muted)
+            : CreateButton("This is my bed", () => town.Recruiter.KeepForPlayer(_position));
+
+        Button CreateButton(string text, Action act) => Widgets.Button(text, () =>
+        {
+            act();
+            RefreshSoon();
+        });
     }
 
     private IEnumerable<Control> ListActions()
