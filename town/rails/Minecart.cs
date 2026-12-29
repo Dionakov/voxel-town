@@ -74,7 +74,7 @@ public class Minecart(Vector3I home, Rails rails)
         if (Load.IsEmpty)
             return "it waits for goods in the chest beside it, except food and tools";
         _route = route;
-        return $"it carries goods to a chest {home.DistanceTo(otherChest):0} blocks away";
+        return $"it carries goods to a chest {home.DistanceTo(otherChest):0} m away";
     }
 
     private void TakeGoods(Chest chest)

@@ -41,6 +41,8 @@ public partial class VillagerTag : Node3D
             _icon.Texture = carried;
             _icon.PixelSize = IconSize / carried.GetHeight();
         }
+        // Otherwise, a block right above the villager would hide what the player looks at.
+        _label.NoDepthTest = activity != null;
         _label.Text = activity == null ? name : $"{name}\n{activity}";
     }
 }

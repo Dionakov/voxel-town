@@ -42,7 +42,7 @@ public partial class BuildingRow : HBoxContainer
     {
         (_state.Text, Color color) = Describe();
         _state.AddThemeColorOverride("font_color", color);
-        _distance.Text = $"{_getPlayerPosition().DistanceTo(_position):0} m away";
+        _distance.Text = $"{Widgets.FormatDistance(_getPlayerPosition().DistanceTo(_position))} away";
     }
 
     private (string Text, Color Color) Describe()

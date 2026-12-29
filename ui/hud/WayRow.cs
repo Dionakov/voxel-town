@@ -17,7 +17,7 @@ public partial class WayRow : HBoxContainer
     public void Update(string name, Vector3 way, Vector3 lookDirection)
     {
         _arrow.Angle = GetTurn(lookDirection, way);
-        _text.Text = $"{name}, {Flatten(way).Length():0} blocks";
+        _text.Text = $"{name}, {Widgets.FormatDistance(Flatten(way).Length())}";
     }
 
     /// <summary>
