@@ -33,6 +33,13 @@ public class CrewsTest
     }
 
     [TestCase]
+    public void AJobBelongsToACrewEvenWithoutMembers()
+    {
+        AssertThat(_crews.FindFor(_town.AddWorker("Carpenter").Worker)).IsEqual(_woodCrew);
+        AssertThat(_crews.FindFor(_town.AddWorker(Jobs.Merchant).Worker)).IsNull();
+    }
+
+    [TestCase]
     public void SomebodyNewGetsTheJobThatNeedsHandsMost()
     {
         _town.Give("log", 40);

@@ -121,7 +121,9 @@ go around an L-shaped house. Steps do the same.
 ## The map
 
 1. Press M. Move with the walking keys and zoom with the wheel. The world goes on while you look.
-2. White names are buildings that work, red ones miss something. Dots are people: yellow ones have nothing to do.
+2. White names are buildings that work, red ones miss something. Dots are people, in the color of the crew that does
+   their job. Their name and what they do are beside the dot, in yellow if they have nothing to do.
+   In a crowd, point at somebody to read theirs.
 3. Click a saved design, aim with the mouse and right click to have it built there. R turns it, left click cancels.
 4. Keep the right button pressed and drag to place rows of the design, up to 30 copies with streets of 2 blocks. Each
    copy stands on its own ground. The red ones can't be built and are left out. This works without the map too.

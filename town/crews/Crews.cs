@@ -29,6 +29,10 @@ public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Prioritie
     /// <summary>The people of the crew, including the foreman.</summary>
     public IReadOnlyList<Villager> ListMembers(CrewType crew) => villagers.All.Where(villager => villager.Worker.CrewId == crew.Id).ToList();
 
+    /// <summary>The crew that the villager is in, or else the one that does their job. Null for the other jobs.</summary>
+    public CrewType? FindFor(Worker worker) =>
+        types.FirstOrDefault(crew => crew.Id == worker.CrewId) ?? types.FirstOrDefault(crew => crew.Jobs.Contains(worker.Job));
+
     public Villager? FindForeman(CrewType crew) => ListMembers(crew).FirstOrDefault(IsForeman);
 
     public int CountForemen() => villagers.All.Count(IsForeman);

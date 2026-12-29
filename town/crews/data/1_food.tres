@@ -6,3 +6,4 @@
 script = ExtResource("1_crew")
 Name = "Food crew"
 Jobs = PackedStringArray("Farmer", "Miller", "Baker", "Gatherer")
+Color = Color(0.98, 0.82, 0.25, 1)
