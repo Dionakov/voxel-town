@@ -18,6 +18,7 @@ public class AimHintTest
     {
         AssertThat(Describe("chest", Pickaxe)!.UseText).IsEqual("Open");
         AssertThat(Describe("ripe_wheat", Pickaxe)!.UseText).IsEqual("Pick");
+        AssertThat(Describe("scaffolding", Pickaxe)!.UseText).IsEqual("Hold to take the column down");
         AssertThat(Describe("apple_leaves", Pickaxe)!.UseText).IsEqual("Hold to shake the tree");
     }
 

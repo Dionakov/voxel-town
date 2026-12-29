@@ -42,4 +42,16 @@ public class ScaffoldingTest
         _blocks.Set(Foot, "water");
         AssertThat(Scaffolding.ListFree(_blocks, Foot, height: 9)).IsEmpty();
     }
+
+    [TestCase]
+    public void EveryBlockOfAColumnLeadsToTheWholeColumn()
+    {
+        Vector3I top = Foot + 3 * Vector3I.Up;
+        _blocks.Fill(Foot, top, "scaffolding");
+        _blocks.Fill(Foot + Vector3I.Right, top + Vector3I.Right, "scaffolding");
+        foreach (Vector3I cell in new[] { Foot, Foot + Vector3I.Up, top })
+        {
+            AssertThat(Scaffolding.FindColumn(_blocks, cell)).ContainsExactlyInAnyOrder(BlockSketch.ListBox(Foot, top).ToArray());
+        }
+    }
 }

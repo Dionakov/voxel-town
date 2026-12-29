@@ -30,6 +30,20 @@ public static class Scaffolding
     public static IReadOnlyList<Vector3I> ListFree(IBlockSpace blocks, Vector3I foot, int height) =>
         Enumerable.Range(0, height).Select(level => foot + level * Vector3I.Up).TakeWhile(cell => IsFree(blocks, cell)).ToList();
 
+    /// <summary>The cells of the column that this block of scaffolding belongs to.</summary>
+    public static IReadOnlyList<Vector3I> FindColumn(IBlockSpace blocks, Vector3I position)
+    {
+        return [.. Follow(position, Vector3I.Up), .. Follow(position + Vector3I.Down, Vector3I.Down)];
+
+        IEnumerable<Vector3I> Follow(Vector3I start, Vector3I direction)
+        {
+            for (Vector3I cell = start; BlockRegistry.GetType(blocks.GetBlock(cell)).IsClimbable; cell += direction)
+            {
+                yield return cell;
+            }
+        }
+    }
+
     private static bool IsFree(IBlockSpace blocks, Vector3I cell) =>
         blocks.IsLoaded(cell) && BlockRegistry.GetType(blocks.GetBlock(cell)) is { Shape: not BlockShape.Liquid } type && (type.Id == BlockId.Air || type.IsReplaceable);
 }
