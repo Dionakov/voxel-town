@@ -18,8 +18,8 @@ public partial class BlockInteractor : Node
     public event Action? Ate;
     /// <summary>Raised with a message for the player.</summary>
     public event Action<string>? Said;
-    /// <summary>Raised when items go into the bag, from a block that the player broke or picked.</summary>
-    public event Action<ItemDefinition, int>? Collected;
+    /// <summary>Raised when items go into the bag, with the place where the player broke or picked the block.</summary>
+    public event Action<ItemDefinition, int, Vector3>? Collected;
     [Signal]
     public delegate void BreakProgressChangedEventHandler(Vector3I position, double progress, BlockType? blockType);
     [Signal]
@@ -66,7 +66,7 @@ public partial class BlockInteractor : Node
         IsBreaking = canAct && Input.IsActionPressed(InputActions.BreakBlock);
         if (IsBreaking && _target is VoxelRaycast.Hit target)
         {
-            Dig(delta, target.Position);
+            Dig(delta, target);
         }
         else
         {
@@ -102,7 +102,7 @@ public partial class BlockInteractor : Node
             VillagerUsed?.Invoke(villager);
             return;
         }
-        if (_target is VoxelRaycast.Hit hit && UseBlock(hit.Position))
+        if (_target is VoxelRaycast.Hit hit && UseBlock(hit))
             return;
         if (Player.SelectedItem() is ItemDefinition { Food: > 0.0 } meal)
         {
@@ -122,16 +122,16 @@ public partial class BlockInteractor : Node
     }
 
     /// <summary>Returns false if the block doesn't react to being used.</summary>
-    private bool UseBlock(Vector3I position)
+    private bool UseBlock(VoxelRaycast.Hit hit)
     {
-        BlockType type = BlockRegistry.GetType(World.GetBlock(position));
+        BlockType type = BlockRegistry.GetType(World.GetBlock(hit.Position));
         if (type.IsUsable)
         {
-            BlockUsed?.Invoke(position, type);
+            BlockUsed?.Invoke(hit.Position, type);
         }
         else if (type.PickDrops.Length > 0)
         {
-            Pick(position, type);
+            Pick(hit, type);
         }
         else
         {
@@ -140,10 +140,10 @@ public partial class BlockInteractor : Node
         return true;
     }
 
-    private void Pick(Vector3I position, BlockType type)
+    private void Pick(VoxelRaycast.Hit hit, BlockType type)
     {
-        CollectDrops(BreakRules.RollDrops(type.PickDrops, _items, _random));
-        World.SetBlock(position, BlockRegistry.GetByKey(type.PickedBlock).Id);
+        CollectDrops(BreakRules.RollDrops(type.PickDrops, _items, _random), hit);
+        World.SetBlock(hit.Position, BlockRegistry.GetByKey(type.PickedBlock).Id);
     }
 
     private void UpdateTarget()
@@ -190,20 +190,20 @@ public partial class BlockInteractor : Node
         return item.Tool;
     }
 
-    private void Dig(double delta, Vector3I position)
+    private void Dig(double delta, VoxelRaycast.Hit target)
     {
-        if (_town.ExplainProtection(position) is string explanation)
+        if (_town.ExplainProtection(target.Position) is string explanation)
         {
             Said?.Invoke(explanation);
             StopBreaking();
             return;
         }
-        BlockDigger.Progress progress = _digger.Dig(delta, position, GetSelectedTool());
+        BlockDigger.Progress progress = _digger.Dig(delta, target.Position, GetSelectedTool());
         Boulder? boulder = progress.NodeAnchor is Vector3I anchor ? World.FindBoulder(anchor) : null;
         ShakeBoulder(boulder, progress.Ratio);
         if (progress.Finished is not BlockDigger.DugBlock dug)
             return;
-        CollectDrops(dug.Drops);
+        CollectDrops(dug.Drops, target);
         foreach (Vector3I removed in dug.ToRemove)
         {
             World.RemoveBlock(removed);
@@ -244,14 +244,16 @@ public partial class BlockInteractor : Node
         _shakenBoulder = null;
     }
 
-    private void CollectDrops(IReadOnlyList<ItemStack> stacks)
+    /// <param name="source">The face of the block that gives the items.</param>
+    private void CollectDrops(IReadOnlyList<ItemStack> stacks, VoxelRaycast.Hit source)
     {
+        Vector3 from = source.Position + (Vector3.One + source.Normal) / 2.0f;
         foreach (ItemStack stack in stacks)
         {
             int lost = Player.Inventory.Add(stack.Item, stack.Count);
             if (lost < stack.Count)
             {
-                Collected?.Invoke(stack.Item, stack.Count - lost);
+                Collected?.Invoke(stack.Item, stack.Count - lost, from);
             }
             if (lost > 0)
             {

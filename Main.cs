@@ -271,7 +271,13 @@ public partial class Main : Node3D
         hud.AddChild(ways);
         GetNode<DebugUi>("DebugUi").PanelAbove = ways;
         blockInteractor.Said += messages.Say;
-        blockInteractor.Collected += gains.Show;
+        FlyingItems flyingItems = new(Player.Camera);
+        AddChild(flyingItems);
+        blockInteractor.Collected += (item, count, from) =>
+        {
+            gains.Show(item, count);
+            flyingItems.Show(item, count, from);
+        };
         _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");
         return messages;
     }
