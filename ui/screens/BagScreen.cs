@@ -9,7 +9,6 @@ public partial class BagScreen : PanelScreen
 {
     private const int Columns = Inventory.HotbarSize;
     private const float FactsHeight = 112.0f;
-    private const string Help = "Click: take all or put down.  Right click: half, or one.\nShift and click: from the bag to the hotbar, or back.\n1 to 9: into that slot of the hotbar.";
     private static readonly PackedScene ItemSlotScene = GD.Load<PackedScene>("res://ui/hud/item_slot.tscn");
 
     private readonly Inventory _inventory;
@@ -131,10 +130,6 @@ public partial class BagScreen : PanelScreen
         {
             _description.AddChild(Widgets.Text($"{item.DisplayName}  ({_inventory.CountOf(item) + (_inventory.GetHeld() == stack ? stack.Count : 0)} in all)"));
             _description.AddChild(Widgets.Paragraph(string.Join("\n", _facts.List(item)), Widgets.SmallFontSize, Widgets.Muted));
-        }
-        else
-        {
-            _description.AddChild(Widgets.Paragraph(Help, Widgets.SmallFontSize, Widgets.Muted));
         }
     }
 
