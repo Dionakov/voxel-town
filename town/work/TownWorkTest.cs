@@ -59,7 +59,7 @@ public class TownWorkTest
     {
         Villager miner = _town.AddWorker("Miner");
         _town.TickFor(seconds: 3.0);
-        AssertThat(miner.Worker.Status).IsEqual("No limestone node within 48 blocks of a chest. Put a chest beside one");
+        AssertThat(miner.Worker.Status).IsEqual("No stone node within 48 blocks of a chest. Put a chest beside one");
     }
 
     [TestCase]
@@ -91,11 +91,11 @@ public class TownWorkTest
         Vector3I node = new(9, 1, 3);
         foreach (Vector3I cell in NodeFootprint.GetCells(node))
         {
-            _town.Blocks.Set(cell, cell == node ? "node_limestone_normal" : "node_filler");
+            _town.Blocks.Set(cell, cell == node ? "node_stone_normal" : "node_filler");
         }
         _town.AddWorker("Miner");
         _town.TickFor(seconds: 60.0);
-        AssertThat(_town.CountStock("limestone")).IsGreaterEqual(8);
+        AssertThat(_town.CountStock("stone")).IsGreaterEqual(8);
     }
 
     [TestCase]

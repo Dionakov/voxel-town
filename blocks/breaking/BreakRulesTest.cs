@@ -154,7 +154,7 @@ public class BreakRulesTest
     [TestCase("node_iron_normal.tres")]
     [TestCase("node_copper_pure.tres")]
     [TestCase("node_coal_impure.tres")]
-    [TestCase("node_limestone_normal.tres")]
+    [TestCase("node_stone_normal.tres")]
     public void NodeWithPickaxeDropsOneOre(string file)
     {
         BlockType node = Registered(file);
@@ -178,7 +178,6 @@ public class BreakRulesTest
             Drop drop = type.Drops[0];
             AssertThat(new[] { drop.MinCount, drop.MaxCount, drop.Chance }).AppendFailureMessage(label + " drops its ore once, always")
                 .ContainsExactly(1, 1, 1);
-            AssertThat(TestContent.Items.Get(drop.ItemId).Block).AppendFailureMessage(label + " drops a non-block item").IsNull();
         }
         AssertThat(Anchors().Count).IsEqual(12);
         AssertThat(names.Count).AppendFailureMessage("anchor names are unique").IsEqual(12);

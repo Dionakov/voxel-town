@@ -45,7 +45,7 @@ WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,
-&"limestone": 25
+&"stone": 25
 })
 GroundPlants = Dictionary[ExtResource("7_block_type"), float]({
 ExtResource("8_tall_grass"): 0.1,

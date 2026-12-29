@@ -38,5 +38,5 @@ WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
 &"iron": 25,
 &"copper": 25,
-&"limestone": 25
+&"stone": 25
 })

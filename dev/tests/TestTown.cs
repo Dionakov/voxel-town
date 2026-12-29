@@ -11,7 +11,7 @@ public class TestTown
     private const double TickSeconds = 1.0 / 60.0;
     /// <summary>The stock goal of each task in Goods. The other tasks have none.</summary>
     private const int Goal = 40;
-    private static readonly string[] Goods = ["logs", "planks", "sawn_planks", "apples", "wheat", "flour", "bread", "limestone", "cut_stone", "iron", "nails"];
+    private static readonly string[] Goods = ["logs", "planks", "sawn_planks", "apples", "wheat", "flour", "bread", "stone", "cut_stone", "iron", "nails"];
 
     public BlockSketch Blocks { get; } = new();
     public Towns Towns { get; }

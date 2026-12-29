@@ -37,7 +37,7 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
     private static readonly string[][] Workshops = [["millstone"], ["saw"], ["trade_counter"], ["oven"], ["furnace", "anvil"]];
 
     private static readonly string[] Crops = ["ripe_wheat", "growing_wheat", "half_grown_wheat"];
-    private static readonly string[] Ores = ["iron_ore", "coal", "limestone"];
+    private static readonly string[] Ores = ["iron_ore", "coal", "stone"];
     private static readonly string[] GoodsForSale = ["planks", "iron"];
 
     /// <summary>The stock goals, by the id of the task.</summary>
@@ -50,7 +50,7 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
         ["wheat"] = 40,
         ["flour"] = 20,
         ["bread"] = 60,
-        ["limestone"] = 40,
+        ["stone"] = 40,
         ["cut_stone"] = 20,
         ["iron_ore"] = 40,
         ["coal"] = 40,
@@ -68,7 +68,7 @@ public class DebugSettlement(IBlockSpace blocks, Towns towns, ItemCatalog items,
         ["log"] = 60,
         ["planks"] = 150,
         ["stone_bricks"] = 60,
-        ["limestone"] = 40,
+        ["stone"] = 40,
         ["fiber"] = 40,
         ["iron_ore"] = 30,
         ["coal"] = 30,
