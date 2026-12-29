@@ -42,7 +42,7 @@ public partial class CraftingPanel : VBoxContainer
         _showAll.Toggled += _ => Refresh();
         ScrollContainer scroll = Widgets.Scroll(list);
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
-        this.Row(new CraftingBar(crafter, hasStopButton: true), CreateFilters(), _showAll, scroll);
+        this.Row(new CraftingBar(crafter, isHiddenWhenIdle: false), new CraftQueue(crafter, items), CreateFilters(), _showAll, scroll);
     }
 
     private HBoxContainer CreateFilters()

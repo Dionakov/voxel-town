@@ -17,6 +17,7 @@ public partial class UiLab : Node
     public int FinishedStages { get; set; } = 1;
 
     private readonly Dictionary<string, Action> _openByAction = [];
+    private Crafter? _crafter;
 
     public override void _Ready()
     {
@@ -43,8 +44,8 @@ public partial class UiLab : Node
         GetNode("HUD").AddChild(new GoalsPanel(sample.Progression, sample.Town, timeOfDay));
         OldMap oldMap = new(_ => [], sample.Blocks);
         OldChests oldChests = new(sample.Blocks, OldChests.LoadLoot(), _ => [], sample.Items, sample.Inventory, sample.Town.Purse, sample.Progression, oldMap, new SeededRandom(1));
-        Crafter crafter = new(sample.Inventory, sample.Items, RecipeCatalog.Load().All, sample.Progression.IsUnlocked, _ => true);
-        GetNode("HUD").AddChild(CraftingBar.CreateForHud(crafter));
+        _crafter = new Crafter(sample.Inventory, sample.Items, RecipeCatalog.Load().All, sample.Progression.IsUnlocked, _ => true);
+        GetNode("HUD").AddChild(CraftingBar.CreateForHud(_crafter));
         UseScreens useScreens = new(
             screens,
             sample.Town,
@@ -54,7 +55,7 @@ public partial class UiLab : Node
             () => new Vector3(4.0f, 1.0f, 2.0f),
             sample.Items,
             sample.Progression,
-            crafter);
+            _crafter);
         SettingsStore settings = new("user://ui_lab_settings.json");
         settings.Changed += changed => GetWindow().ContentScaleFactor = (float)changed.InterfaceScale;
         SettingsScreen settingsScreen = new(settings, sceneViewDistance: 32);
@@ -100,6 +101,8 @@ public partial class UiLab : Node
         }
         return designs;
     }
+
+    public override void _Process(double delta) => _crafter?.Tick(delta);
 
     public override void _UnhandledInput(InputEvent @event)
     {

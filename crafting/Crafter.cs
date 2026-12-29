@@ -23,10 +23,13 @@ public class Crafter(
     /// <summary>Raised with a message for the player.</summary>
     public event Action<string>? Said;
 
-    private readonly Queue<CraftStep> _orders = [];
-    /// <summary>What is left to make for the current order, with one entry for each use of a recipe.</summary>
+    private readonly List<CraftOrder> _orders = [];
+    /// <summary>What is left to make for the first order, with one entry for each use of a recipe. Empty before it starts.</summary>
     private readonly Queue<Recipe> _batches = [];
     private double _secondsDone;
+
+    /// <summary>What the player asked for, starting with what is being made now.</summary>
+    public IReadOnlyList<CraftOrder> Orders => _orders;
 
     /// <summary>What is being made now. Null if nothing is.</summary>
     private Recipe? Current => _batches.TryPeek(out Recipe? recipe) ? recipe : null;
@@ -59,12 +62,23 @@ public class Crafter(
     {
         if (!CanCraft(recipe, times))
             return false;
-        _orders.Enqueue(new CraftStep(recipe, times));
+        _orders.Add(new CraftOrder(recipe, times));
         return true;
     }
 
+    /// <summary>Forgets one order. What is already made for it stays in the bag. Does nothing if the order is over.</summary>
+    public void Cancel(CraftOrder order)
+    {
+        if (_orders.FirstOrDefault() == order)
+        {
+            _batches.Clear();
+            _secondsDone = 0.0;
+        }
+        _orders.Remove(order);
+    }
+
     /// <summary>Forgets every order. What is already made stays in the bag.</summary>
-    public void Stop()
+    private void Stop()
     {
         _orders.Clear();
         _batches.Clear();
@@ -86,6 +100,14 @@ public class Crafter(
                 return;
             _secondsDone -= recipe.Seconds;
             Make(_batches.Dequeue());
+            if (recipe == _orders[0].Recipe)
+            {
+                _orders[0].TimesLeft--;
+            }
+            if (_batches.Count == 0)
+            {
+                _orders.RemoveAt(0);
+            }
         }
         _secondsDone = 0.0;
     }
@@ -94,14 +116,15 @@ public class Crafter(
     private Recipe? FindNextBatch()
     {
         // An order is planned when its turn comes, because the ones before it change what is in the bag.
-        while (_batches.Count == 0 && _orders.TryDequeue(out CraftStep order))
+        while (_batches.Count == 0 && _orders.FirstOrDefault() is CraftOrder order)
         {
-            if (Plan(order.Recipe, order.Times) is IReadOnlyList<CraftStep> steps)
+            if (Plan(order.Recipe, order.TimesLeft) is IReadOnlyList<CraftStep> steps)
             {
                 steps.SelectMany(step => Enumerable.Repeat(step.Recipe, step.Times)).ToList().ForEach(_batches.Enqueue);
             }
             else
             {
+                _orders.RemoveAt(0);
                 Said?.Invoke($"Not enough left to make {NameOutput(order.Recipe)}");
             }
         }
