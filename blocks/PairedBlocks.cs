@@ -5,7 +5,7 @@ namespace VoxelTown;
 
 /// <summary>
 /// Things that are two blocks large, such as a door or a bed. Their two blocks are always placed and removed together.
-/// The game knows the thing by the position of its first half.
+/// Other code refers to the pair by the position of its first half only: the foot of a bed, the lower half of a door.
 /// </summary>
 public static class PairedBlocks
 {
@@ -21,7 +21,9 @@ public static class PairedBlocks
         return type.IsSecondHalf ? position - toSecond : position + toSecond;
     }
 
-    /// <summary>The position by which the game knows the thing, for either of its halves.</summary>
+    /// <summary>
+    /// The position of the first half of the pair, whichever half is given. A block that isn't part of a pair gives its own position.
+    /// </summary>
     public static Vector3I FindFirstHalf(Vector3I position, BlockType type) =>
         type.IsSecondHalf ? FindOtherHalf(position, type)!.Value : position;
 
