@@ -16,20 +16,16 @@ public class Hunger
 
     public double Food { get; private set; } = StartFood;
 
+    /// <summary>Whether eating now would be a waste.</summary>
+    public bool IsFull => Food >= Max - 1.0;
+
     public bool IsHungry => Food < HungryFood;
 
     public void Restore(double food) => Food = Mathf.Clamp(food, 0.0, Max);
 
     public void Tick(double delta) => Food = Mathf.Max(Food - Max / SecondsToEmpty * delta, 0.0);
 
-    /// <summary>Returns false if the player isn't hungry enough. The food isn't used in that case.</summary>
-    public bool Eat(double food)
-    {
-        if (Food >= Max - 1.0)
-            return false;
-        Food = Mathf.Min(Food + food, Max);
-        return true;
-    }
+    public void Eat(double food) => Food = Mathf.Min(Food + food, Max);
 
     /// <summary>How fast the player can move because of hunger. 1 is the normal speed.</summary>
     public double SpeedRatio => Mathf.Lerp(SpeedWhenEmpty, 1.0, Mathf.Min(Food / HungryFood, 1.0));

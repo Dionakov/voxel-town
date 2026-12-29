@@ -8,6 +8,9 @@ namespace VoxelTown;
 /// <param name="finish">What happens at the end.</param>
 public class HeldUse(double seconds, Func<bool> canContinue, Action<double, double> show, Action finish)
 {
+    /// <summary>Whether the player eats, which the hand shows.</summary>
+    public bool IsEating { get; init; }
+
     private double _elapsedSeconds;
 
     /// <summary>Call it on each tick while the button is held. Returns false once it is over.</summary>

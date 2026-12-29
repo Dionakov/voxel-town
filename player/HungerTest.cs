@@ -25,11 +25,12 @@ public class HungerTest
     }
 
     [TestCase]
-    public void FoodIsNotWastedOnAFullStomach()
+    public void EatingGivesFoodBackUpToTheMaximum()
     {
-        AssertThat(_hunger.Eat(20.0)).IsFalse();
+        AssertThat(_hunger.IsFull).IsTrue();
         _hunger.Tick(Hunger.SecondsToEmpty / 2.0);
-        AssertThat(_hunger.Eat(20.0)).IsTrue();
+        AssertThat(_hunger.IsFull).IsFalse();
+        _hunger.Eat(20.0);
         AssertThat(_hunger.Food).IsEqualApprox(70.0, 0.001);
         _hunger.Eat(1000.0);
         AssertThat(_hunger.Food).IsEqual(Hunger.Max);

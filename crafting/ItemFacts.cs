@@ -9,7 +9,7 @@ public class ItemFacts(IReadOnlyList<Recipe> recipes, ItemCatalog items, Progres
     public IEnumerable<string> List(ItemDefinition item)
     {
         if (item.Food > 0.0)
-            yield return $"Food: gives back {item.Food:0} out of {Hunger.Max:0}.";
+            yield return $"Food: gives back {item.Food:0} out of {Hunger.Max:0}. Hold the use button to eat it.";
         if (item.Tool is ToolStats { Kind: ToolKind.Axe } axe)
             yield return $"Breaks wood {axe.Speed:0.#} times as fast.";
         if (item.Tool is ToolStats { Kind: ToolKind.Pickaxe } pickaxe)

@@ -221,10 +221,11 @@ World = NodePath("../../World")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.725765, 0)
 Target = NodePath("../Player/PlayerEyes")
 
-[node name="HandAnchor" type="Node3D" parent="FirstPersonCamera/Camera3D" parent_id_path=PackedInt32Array(1077249198, 1004064852) index="0" unique_id=1832628038 node_paths=PackedStringArray("Player")]
+[node name="HandAnchor" type="Node3D" parent="FirstPersonCamera/Camera3D" parent_id_path=PackedInt32Array(1077249198, 1004064852) index="0" unique_id=1832628038 node_paths=PackedStringArray("Player", "BlockInteractor")]
 transform = Transform3D(0.8452619, -0.053071734, -0.53171015, 0, 0.9950555, -0.09931974, 0.5343523, 0.08395119, 0.84108245, 0.5, -0.365, -0.48)
 script = ExtResource("27_handbob")
 Player = NodePath("../../../Player")
+BlockInteractor = NodePath("../../../Player/BlockInteractor")
 StrideLength = 3.0
 FovCompensation = 0.842
 
