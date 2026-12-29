@@ -1,3 +1,4 @@
+using System.Linq;
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
@@ -14,13 +15,15 @@ public class CrafterTest
     private Inventory _inventory = null!;
     private Crafter _crafter = null!;
     private bool _isBenchInReach;
+    private bool _areRecipesUnlocked;
 
     [BeforeTest]
     public void BeforeTest()
     {
         _isBenchInReach = false;
         _inventory = new Inventory(TestContent.Items);
-        _crafter = new Crafter(_inventory, TestContent.Items, station => station == "carpentry_bench" && _isBenchInReach);
+        _areRecipesUnlocked = true;
+        _crafter = new Crafter(_inventory, TestContent.Items, RecipeCatalog.Load().All, _ => _areRecipesUnlocked, station => station == "carpentry_bench" && _isBenchInReach);
     }
 
     [TestCase]
@@ -61,6 +64,55 @@ public class CrafterTest
         AssertThat(_crafter.Craft(CreateRecipe(station: ""))).IsFalse();
         AssertThat(_inventory.CountOf(Log)).IsEqual(Log.MaxStack * Inventory.SlotsCount);
     }
+
+    [TestCase]
+    public void MissingPlanksAreMadeFirst()
+    {
+        Recipe chair = Find("chair");
+        ItemDefinition output = TestContent.Items.Get("chair");
+        _isBenchInReach = true;
+        _inventory.Add(Log, 1);
+        AssertThat(_crafter.Craft(chair)).IsTrue();
+        AssertThat(_inventory.CountOf(output)).IsEqual(1);
+        AssertThat(_inventory.CountOf(Log)).IsEqual(0);
+        AssertThat(_inventory.CountOf(Planks)).IsEqual(4 - chair.Ingredients[0].Count);
+    }
+
+    [TestCase]
+    public void AnIngredientIsOnlyMadeFirstWhenThePlayerCanMakeIt()
+    {
+        _inventory.Add(Log, 1);
+        AssertThat(_crafter.Craft(Find("chair"))).AppendFailureMessage("without the bench").IsFalse();
+        _isBenchInReach = true;
+        _areRecipesUnlocked = false;
+        AssertThat(_crafter.Craft(Find("chair"))).AppendFailureMessage("without the recipe").IsFalse();
+        AssertThat(_inventory.CountOf(Log)).IsEqual(1);
+    }
+
+    [TestCase]
+    public void TwoIngredientsNeverCountOnTheSameItems()
+    {
+        // The only log becomes the planks, so it is missing as a log.
+        Recipe two = TestContent.Keep(new Recipe
+        {
+            OutputItemId = "door",
+            Ingredients = [new Ingredient { ItemId = "planks", Count = 4 }, new Ingredient { ItemId = "log", Count = 1 }],
+        });
+        _inventory.Add(Log, 1);
+        AssertThat(_crafter.CanCraft(two)).IsFalse();
+        _inventory.Add(Log, 1);
+        AssertThat(_crafter.CanCraft(two)).IsTrue();
+    }
+
+    [TestCase]
+    public void EveryRecipeOfTheGameCanBePlannedFromAnEmptyBag()
+    {
+        // Recipes that need each other would never end here.
+        CraftPlanner planner = new(RecipeCatalog.Load().All, _ => true);
+        AssertThat(RecipeCatalog.Load().All.All(recipe => planner.Find(recipe, 1, []) == null)).IsTrue();
+    }
+
+    private static Recipe Find(string id) => RecipeCatalog.Load().All.Single(recipe => recipe.Id == id);
 
     private static Recipe CreateRecipe(StringName station) => TestContent.Keep(new Recipe
     {

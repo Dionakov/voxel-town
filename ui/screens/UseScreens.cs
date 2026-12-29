@@ -39,8 +39,8 @@ public class UseScreens
         _townScreens.MoveAsked += building => MoveAsked?.Invoke(building);
         _townScreens.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
 
-        Crafter crafter = new(inventory, items, station => town.Fixtures.Find(station).Any(IsInReach));
         RecipeCatalog recipes = RecipeCatalog.Load();
+        Crafter crafter = new(inventory, items, recipes.All, progression.IsUnlocked, station => town.Fixtures.Find(station).Any(IsInReach));
         _bagScreen = new BagScreen(inventory, new ItemFacts(recipes.All, items, progression), new CraftingPanel(recipes, crafter, inventory, items, progression));
         screens.AddChild(_bagScreen);
 

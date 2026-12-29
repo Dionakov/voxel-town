@@ -64,7 +64,7 @@ Four ideas explain most of the design:
 | Villagers, `villagers/` | Who the villagers are, their needs, walking, and carrying out an errand | Asks the town for an errand, and doesn't know why it is useful | `Villagers.cs`, `work/Worker.cs` |
 | Building, `building/` | Whether a room counts as a home or a mill, saved designs, construction sites, and planning roads | Says what is missing on a site. Builders are villagers, sent by `town/work/BuildWork.cs` | `BuildingInspector.cs`, `sites/ConstructionSites.cs` |
 | Machines, `machines/` | How much faster a station works near a running machine | Answers a question. The task that works at the station asks it | `Machines.cs` |
-| Crafting, `crafting/` | The recipes, and crafting from the bag | Villagers use the same recipes, but through `town/work/CraftTask.cs` | `Recipe.cs`, `Crafter.cs` |
+| Crafting, `crafting/` | The recipes, and crafting from the bag | Villagers use the same recipes, but through `town/work/CraftTask.cs` | `Recipe.cs`, `Crafter.cs`, `CraftPlanner.cs` |
 | Progression, `progression/` | The current stage, its goals, and which recipes are unlocked | Doesn't know towns. It receives a function that counts things | `Progression.cs` |
 | Exploring, `exploring/` | Old chests, the old map, and the way home | The ruins themselves come from the terrain generator | `OldChests.cs`, `OldMap.cs` |
 

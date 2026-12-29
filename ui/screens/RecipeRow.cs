@@ -46,15 +46,17 @@ public partial class RecipeRow : HBoxContainer
     {
         // The icons of blocks are only ready a moment after the game starts, so set the icon at each refresh.
         _icon.Texture = _items.Get(Recipe.OutputItemId).Icon;
+        bool canCraft = _crafter.CanCraft(Recipe);
         foreach ((Ingredient ingredient, TextureRect icon, Label label) in _ingredients)
         {
             ItemDefinition item = _items.Get(ingredient.ItemId);
             int owned = _inventory.CountOf(item);
             icon.Texture = item.Icon;
-            label.Text = $"{owned}/{ingredient.Count} {item.DisplayName.ToLower()}";
-            label.AddThemeColorOverride("font_color", owned >= ingredient.Count ? Widgets.Good : Widgets.Bad);
+            bool isMadeFirst = canCraft && owned < ingredient.Count;
+            label.Text = $"{owned}/{ingredient.Count} {item.DisplayName.ToLower()}{(isMadeFirst ? " (made first)" : "")}";
+            label.AddThemeColorOverride("font_color", owned >= ingredient.Count ? Widgets.Good : isMadeFirst ? Widgets.Idle : Widgets.Bad);
         }
-        _craftOne.Disabled = !_crafter.CanCraft(Recipe);
+        _craftOne.Disabled = !canCraft;
         _craftSeveral.Disabled = !_crafter.CanCraft(Recipe, Several);
     }
 }
