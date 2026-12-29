@@ -58,6 +58,17 @@ public class BuildingInspectorTest
     }
 
     [TestCase]
+    public void ARoomCanBeSeveralBuildings()
+    {
+        Vector3I oven = Bed + new Vector3I(1, 0, 1);
+        AssertThat(_inspector.Inspect(Bed, "bed")!.AlsoHere).IsEmpty();
+        _blocks.Set(oven, "oven");
+        AssertThat(_inspector.Inspect(oven, "oven")!.IsValid).IsTrue();
+        AssertThat(_inspector.Inspect(oven, "oven")!.AlsoHere.Single().Key).IsEqual(new StringName("bed"));
+        AssertThat(_inspector.Inspect(Bed, "bed")!.AlsoHere.Single().Key).IsEqual(new StringName("oven"));
+    }
+
+    [TestCase]
     public void AHomeIsComfortableWithItsThreeExtras()
     {
         _blocks.Set(Bed + new Vector3I(1, 0, 1), "rug");

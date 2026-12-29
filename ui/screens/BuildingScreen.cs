@@ -40,6 +40,9 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
             report.IsValid
                 ? Widgets.Paragraph(DescribeReady())
                 : Widgets.Paragraph("Not in use until every box above is checked.", color: Widgets.Bad),
+            .. report.AlsoHere.Count == 0
+                ? Array.Empty<Control>()
+                : [Widgets.Paragraph($"In the same room: {string.Join(", ", report.AlsoHere.Select(block => block.Name.ToLower()))}. A room can be several buildings.", color: Widgets.Muted)],
             .. ListComforts(report),
             .. (town.Workshops.Inspect(_position, _specialBlock)?.Lines ?? []).Select(line => Widgets.Paragraph(line)),
             .. report.IsValid && _specialBlock == Recruiter.BedKey ? [CreateBedChoice()] : Array.Empty<Control>(),

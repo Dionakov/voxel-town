@@ -51,9 +51,13 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
         bool isFullyLoaded = blocks.IsLoaded(position);
         Room? room = Room.Find(position, GetLoadedBlock);
         if (!isFullyLoaded)
-            return new BuildingReport(type, [], []);
+            return new BuildingReport(type, [], [], []);
         HashSet<StringName> present = room == null ? [] : room.Cells.Concat(room.Walls).Select(cell => GetType(cell).Key).ToHashSet();
-        BuildingReport report = new(type, [.. ListRoomRules(room), .. ListBlockRules(type.NeededBlocks, present)], ListBlockRules(type.ComfortBlocks, present).ToList());
+        BuildingReport report = new(
+            type,
+            [.. ListRoomRules(room), .. ListBlockRules(type.NeededBlocks, present)],
+            ListBlockRules(type.ComfortBlocks, present).ToList(),
+            types.Where(other => other != type && present.Contains(other.SpecialBlock)).Select(other => BlockRegistry.GetByKey(other.SpecialBlock)).ToList());
         _reports[position] = report;
         return report;
 
