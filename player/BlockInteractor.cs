@@ -18,6 +18,8 @@ public partial class BlockInteractor : Node
     public event Action? TreeFelled;
     public event Action? Ate;
     public event Action<BlockType>? Placed;
+    /// <summary>Raised when the player starts to place scaffolding, with the lowest cell of the column.</summary>
+    public event Action<Vector3I, ItemDefinition>? ScaffoldingStarted;
     /// <summary>Raised with a message for the player.</summary>
     public event Action<string>? Said;
     /// <summary>Raised when items go into the bag, with the place where the player broke or picked the block.</summary>
@@ -357,6 +359,11 @@ public partial class BlockInteractor : Node
             return;
 
         Vector3I target = PlaceRules.ChoosePosition(item.Block, hit, World.GetBlock);
+        if (item.Block.IsClimbable)
+        {
+            ScaffoldingStarted?.Invoke(target, item);
+            return;
+        }
         if (item.Block.NeedsFarmland && !GetBlockType(target + Vector3I.Down).IsFarmland)
         {
             Said?.Invoke($"{item.DisplayName}: use a hoe on grass or dirt first");

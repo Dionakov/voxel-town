@@ -257,6 +257,7 @@ public partial class Main : Node3D
         blockInteractor.TreeFelled += () => _progression.Report(Progression.FellTree);
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
         blockInteractor.Placed += type => _progression.Report(type.Key);
+        AddScaffoldingPlacer(blockInteractor);
         Aim playerAim = Aim.Of(Player);
         DesignPlacer placer = new(World, playerAim, blockInteractor, _town);
         DesignScreens designScreens = new(
@@ -276,6 +277,16 @@ public partial class Main : Node3D
         screens.TakeDownAsked += designScreens.TakeDown;
         layer.AddChild(new MapScreen(_town, _designs, _foundNodes, placer, aim => new RoadPlacer(World, aim, _town), () => Player.Position));
         return messages;
+    }
+
+    private void AddScaffoldingPlacer(BlockInteractor blockInteractor)
+    {
+        ScaffoldingPlacer placer = new(World, Player, blockInteractor);
+        PlacingHint hint = new();
+        placer.HintChanged += hint.Say;
+        blockInteractor.ScaffoldingStarted += placer.Start;
+        AddChild(placer);
+        GetNode("HUD").AddChild(hint);
     }
 
     private Town CreateTown(WorldEdits edits, ItemCatalog items)

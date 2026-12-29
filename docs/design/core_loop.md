@@ -60,6 +60,8 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 
 - Scaffolding is made by hand: 2 planks give 8. The player walks into it, and goes up with the jump key and down with Ctrl. They
   stay at the height where they let go, to build from there, and stand on top.
+- The player holds the place button to put down a whole column: it grows up to where they look, see-through, and stops below a
+  ceiling. Letting go places it, and the break button cancels.
 - Only the player uses it. Builders reach any height, and scaffolding never becomes a part of a design.
 
 ## Saved designs
