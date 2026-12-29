@@ -14,18 +14,30 @@
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
+Text = "Build a mill: a closed room with a millstone and a door"
+Kind = 2
+Target = &"millstone"
+
+[sub_resource type="Resource" id="Resource_goal1"]
+script = ExtResource("1_goal")
+Text = "Build a bakery: a closed room with an oven and a door"
+Kind = 2
+Target = &"oven"
+
+[sub_resource type="Resource" id="Resource_goal2"]
+script = ExtResource("1_goal")
 Text = "Lay 30 blocks of paving, from the chest to the workshops"
 Kind = 1
 Target = &"paving"
 Count = 30
 
-[sub_resource type="Resource" id="Resource_goal1"]
+[sub_resource type="Resource" id="Resource_goal3"]
 script = ExtResource("1_goal")
 Text = "Have 8 villagers"
 Kind = 3
 Count = 8
 
-[sub_resource type="Resource" id="Resource_goal2"]
+[sub_resource type="Resource" id="Resource_goal4"]
 script = ExtResource("1_goal")
 Text = "Make 30 bread in a day"
 Kind = 6
@@ -36,6 +48,6 @@ Count = 30
 script = ExtResource("2_stage")
 Name = "Daily bread"
 Order = 5
-Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2")])
+Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3"), SubResource("Resource_goal4")])
 UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_furnace"), ExtResource("r_anvil"), ExtResource("r_iron"), ExtResource("r_nails"), ExtResource("r_steel_pickaxe"), ExtResource("r_iron_axe"), ExtResource("r_iron_hammer"), ExtResource("r_iron_hoe")])
 Reward = "You can now make a furnace, and iron from ore and coal."

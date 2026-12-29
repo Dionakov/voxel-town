@@ -273,8 +273,7 @@ keys: three games without merchants, and two with one merchant from 6 villagers 
 | Settle in | 3 | |
 | Open for trade | 12 or 13 | Wood and stone for the Trade Spot |
 | Camp | 27 to 29 | Making goods to sell for the first three villagers |
-| Village | 37 to 43 | Homes, and 1,000 Toxels per villager |
-| Daily bread | 4 to 16 | Its goals are nearly met when it starts |
+| Daily bread | about 41 to 59 | Homes, and 1,000 Toxels per villager. It was still two stages, "Village" and "Daily bread" |
 | Smithy | 14 to 32 | The first iron, then a smith |
 | Wheels | 7 to 23 | Villagers and their homes |
 | Comfort | 19 to 33 | Furniture for 8 homes |
