@@ -339,16 +339,12 @@ public partial class BlockInteractor : Node
         }
         if (!PlaceRules.CanStandThere(item.Block, target, World.GetBlock) || Player.OverlapsBlock(target) || _town.Villagers.OverlapsBlock(target))
             return;
-        if (World.SetBlock(target, FacingRules.Face(item.Block, -Player.Camera.GlobalBasis.Z).Id))
+        if (PairedBlocks.Place(World, target, FacingRules.Face(item.Block, -Player.Camera.GlobalBasis.Z)))
         {
             Vector3I above = target + Vector3I.Up;
             if (item.Block.ReplacesGround && BlockRegistry.IsPlant(World.GetBlock(above)))
             {
                 World.RemoveBlock(above);
-            }
-            if (PairedBlocks.FindOtherHalf(target, item.Block) is Vector3I otherHalf)
-            {
-                World.SetBlock(otherHalf, BlockRegistry.GetByKey(item.Block.OtherHalf).Id);
             }
             Farmland.ChooseCrop(World, target + Vector3I.Down, item.Id);
             Player.Inventory.RemoveFromSlot(Player.Inventory.SelectedSlot, 1);

@@ -30,12 +30,11 @@ public static class DebugRoom
             Set(blocks, cell, key, look: cell - origin - Side / 2 * Vector3I.One);
         }
         Set(blocks, GetCell(Door, height: 1), "door");
-        Set(blocks, GetCell(Door, height: 2), "door_top");
 
         Vector3I GetCell(Vector2I spot, int height) => origin + new Vector3I(spot.X, height, isTurned ? Side - 1 - spot.Y : spot.Y);
     }
 
     /// <param name="look">Where a player who placed the block would look. It only matters for a block that turns.</param>
     public static void Set(IBlockSpace blocks, Vector3I cell, string key, Vector3 look = default) =>
-        blocks.SetBlock(cell, FacingRules.Face(BlockRegistry.GetByKey(key), look).Id);
+        PairedBlocks.Place(blocks, cell, FacingRules.Face(BlockRegistry.GetByKey(key), look));
 }

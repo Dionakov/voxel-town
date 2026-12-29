@@ -103,11 +103,12 @@ public partial class BlockType : Resource
     /// <summary>Whether it closes a room although people can walk through it, such as a door.</summary>
     [Export]
     public bool IsBarrier { get; set; }
-    /// <summary>The key of the other half, for something two blocks tall. See PairedBlocks.</summary>
+    /// <summary>The key of the other half, for something two blocks large. See PairedBlocks.</summary>
     [Export]
     public StringName OtherHalf { get; set; } = "";
+    /// <summary>Whether it is the half that never counts by itself, such as the upper half of a door.</summary>
     [Export]
-    public bool IsUpperHalf { get; set; }
+    public bool IsSecondHalf { get; set; }
 
     /// <summary>What the player gets by picking it with the use button. The block then changes to PickedBlock.</summary>
     [ExportGroup("Picking")]

@@ -241,7 +241,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
             yield return new WorkStep(cell, SecondsPerBlock / worker.GetToolSpeed(ToolKind));
             if (IsMissing(site, cell) && !IsAnybodyIn(site, cell))
             {
-                Place(site.Find(cell)!, cell);
+                PairedBlocks.Place(blocks, cell, site.Find(cell)!);
             }
         }
     }
@@ -270,7 +270,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
                 worker.Load.Remove(GetItem(site, cell), 1);
                 work.Production.AddUsed(GetItem(site, cell).Id, 1);
                 worker.AddBuilt();
-                Place(site.Find(cell)!, cell);
+                PairedBlocks.Place(blocks, cell, site.Find(cell)!);
             }
         }
     }
@@ -284,15 +284,6 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
 
     private bool IsAnybodyIn(ConstructionSite site, Vector3I cell) =>
         site.Find(cell)!.IsSolid && isOccupied(cell);
-
-    private void Place(BlockType type, Vector3I cell)
-    {
-        blocks.SetBlock(cell, type.Id);
-        if (PairedBlocks.FindOtherHalf(cell, type) is Vector3I otherHalf)
-        {
-            blocks.SetBlock(otherHalf, BlockRegistry.GetByKey(type.OtherHalf).Id);
-        }
-    }
 
     private ItemDefinition GetItem(ConstructionSite site, Vector3I cell) => items.FindFor(site.Find(cell)!)!;
 

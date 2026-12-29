@@ -45,4 +45,4 @@ ToolKind = 2
 IsChunkMeshed = false
 IsBarrier = true
 OtherHalf = &"door"
-IsUpperHalf = true
+IsSecondHalf = true

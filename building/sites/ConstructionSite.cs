@@ -51,11 +51,11 @@ public sealed record ConstructionSite(Vector3I Origin, BuildingDesign Design, Co
     }
 
     /// <summary>
-    /// Whether the wanted block still has to be placed. The upper half of a door never counts, because it is
-    /// placed together with the lower half.
+    /// Whether the wanted block still has to be placed. The second half of a pair never counts, because it is
+    /// placed together with the first one.
     /// </summary>
     public bool NeedsBlock(Vector3I position, Func<Vector3I, BlockId> getBlock) =>
-        Find(position) is BlockType wanted && wanted.Id != BlockId.Air && !wanted.IsUpperHalf && BlockRegistry.GetType(getBlock(position)).Key != wanted.Key;
+        Find(position) is BlockType wanted && wanted.Id != BlockId.Air && !wanted.IsSecondHalf && BlockRegistry.GetType(getBlock(position)).Key != wanted.Key;
 
     public bool IsFinished(Func<Vector3I, BlockId> getBlock) =>
         Cells.All(entry => BlockRegistry.GetType(getBlock(entry.Key)).Key == entry.Value.Key);

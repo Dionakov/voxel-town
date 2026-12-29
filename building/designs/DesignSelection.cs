@@ -40,10 +40,9 @@ public class DesignSelection
     {
         if (ExplainProblem(cell, isIn) is string problem)
             return problem;
-        SetIn(cell, isIn);
-        if (PairedBlocks.FindOtherHalf(cell, GetType(cell)) is Vector3I otherHalf)
+        foreach (Vector3I half in PairedBlocks.ListHalves(cell, GetType(cell)))
         {
-            SetIn(otherHalf, isIn);
+            SetIn(half, isIn);
         }
         return null;
     }
