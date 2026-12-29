@@ -335,6 +335,21 @@ debug_give_kit={
 3d/physics_engine="Jolt Physics"
 common/physics_interpolation=true
 
+[shader_globals]
+
+shaken_tree_start={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+shaken_tree_end={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+shaken_tree_offset={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+
 [rendering]
 
 rendering_device/driver.windows="d3d12"

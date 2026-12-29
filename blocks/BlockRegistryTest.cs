@@ -10,14 +10,16 @@ namespace VoxelTown;
 public class BlockRegistryTest
 {
     [TestCase]
-    public void OnlyGlowingBlocksCarryTheGlowFlag()
+    public void OnlyTheFlagsOfABlockAreAddedToItsLayers()
     {
         foreach (BlockType type in BlockRegistry.BlockTypes)
         {
-            bool isFlagged = BlockRegistry.GetFaceLayer(type.Id, (int)BlockFace.Top) >= BlockRegistry.GlowFlag;
-            AssertThat(isFlagged).AppendFailureMessage(type.Name).IsEqual(type.Glows);
+            int layer = BlockRegistry.GetFaceLayer(type.Id, (int)BlockFace.Top);
+            AssertThat((layer & BlockRegistry.GlowFlag) != 0).AppendFailureMessage(type.Name).IsEqual(type.Glows);
+            AssertThat((layer & BlockRegistry.TreeFlag) != 0).AppendFailureMessage(type.Name).IsEqual(type.IsTreePart);
         }
         AssertThat(BlockRegistry.GetByKey("magma").Glows).IsTrue();
+        AssertThat(BlockRegistry.GetByKey("log").IsTreePart).IsTrue();
     }
 
     /// <summary>Two blocks with the same name would load as the same block, because saves identify blocks by name.</summary>

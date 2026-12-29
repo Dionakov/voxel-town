@@ -13,9 +13,10 @@ namespace VoxelTown;
 public class BlockDigger(BlockBreaker breaker, ItemCatalog items, SeededRandom random, Func<Vector3I, BlockId> getBlock)
 {
     /// <param name="NodeAnchor">The anchor of the resource node. Null for another block.</param>
+    /// <param name="Tree">The tree that falls at the end. Null for another block.</param>
     /// <param name="Ratio">How much of the work is done, from 0 to 1.</param>
     /// <param name="Finished">The result, on the tick when the work ends. Null before.</param>
-    public readonly record struct Progress(Vector3I? NodeAnchor, double Ratio, DugBlock? Finished);
+    public readonly record struct Progress(Vector3I? NodeAnchor, Tree? Tree, double Ratio, DugBlock? Finished);
 
     /// <param name="ToRemove">The blocks to remove from the world: none for a resource node, the whole tree for a log.</param>
     public sealed record DugBlock(Vector3I Position, BlockType Type, IReadOnlyList<Vector3I> ToRemove, IReadOnlyList<ItemStack> Drops);
@@ -36,7 +37,7 @@ public class BlockDigger(BlockBreaker breaker, ItemCatalog items, SeededRandom r
         bool isFinished = breaker.Update(delta, position, blockType, tool, tree?.Logs.Count ?? 1);
         double ratio = breaker.GetProgressRatio();
         if (!isFinished)
-            return new Progress(nodeAnchor, ratio, null);
+            return new Progress(nodeAnchor, tree, ratio, null);
         if (nodeAnchor == null)
         {
             Stop();
@@ -49,7 +50,7 @@ public class BlockDigger(BlockBreaker breaker, ItemCatalog items, SeededRandom r
         IReadOnlyList<ItemStack> drops = tree != null
             ? BreakRules.RollTreeDrops(tree, getBlock, tool, items, random)
             : BreakRules.RollDrops(blockType, tool, items, random);
-        return new Progress(nodeAnchor, ratio, new DugBlock(position, blockType, toRemove, drops));
+        return new Progress(nodeAnchor, tree, ratio, new DugBlock(position, blockType, toRemove, drops));
     }
 
     private static IReadOnlyList<Vector3I> ListHalves(Vector3I position, BlockType type) =>

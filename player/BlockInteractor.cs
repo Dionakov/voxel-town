@@ -48,6 +48,7 @@ public partial class BlockInteractor : Node
     private ItemCatalog _items = null!;
     private readonly SeededRandom _random = new(GD.Randi());
     private Boulder? _shakenBoulder;
+    private readonly TreeShake _treeShake = new();
 
     /// <summary>Call once, before the first frame.</summary>
     public void Setup(ItemCatalog items, Town town)
@@ -202,6 +203,7 @@ public partial class BlockInteractor : Node
         BlockDigger.Progress progress = _digger.Dig(delta, target.Position, GetSelectedTool());
         Boulder? boulder = progress.NodeAnchor is Vector3I anchor ? World.FindBoulder(anchor) : null;
         ShakeBoulder(boulder, progress.Ratio);
+        ShakeTree(progress, delta);
         if (progress.Finished is not BlockDigger.DugBlock dug)
             return;
         CollectDrops(dug.Drops, target);
@@ -224,6 +226,19 @@ public partial class BlockInteractor : Node
     {
         _digger.Stop();
         StopShakingBoulder();
+        _treeShake.Stop();
+    }
+
+    private void ShakeTree(BlockDigger.Progress progress, double delta)
+    {
+        if (progress.Tree is Tree tree && progress.Finished == null)
+        {
+            _treeShake.Shake(tree, progress.Ratio, delta);
+        }
+        else
+        {
+            _treeShake.Stop();
+        }
     }
 
     private void ShakeBoulder(Boulder? boulder, double progressRatio)

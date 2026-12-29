@@ -1,4 +1,7 @@
 shader_type spatial;
+
+#include "res://blocks/trees/tree_shake.gdshaderinc"
+
 render_mode unshaded, cull_back;
 
 uniform vec3 albedo : source_color = vec3(0.3);
@@ -24,6 +27,7 @@ float random(vec2 uv) {
 void vertex() {
 	// Each side of the block shows another part of the noise.
 	UV = UV * noise_share + NORMAL.xy * 0.3 + NORMAL.zx * 0.2;
+	VERTEX += get_tree_shake((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	VERTEX += NORMAL * distance_to_block;
 	if (progress > shake_start) {
 		float t = floor(TIME * shake_rate);

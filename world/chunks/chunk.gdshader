@@ -1,5 +1,7 @@
 shader_type spatial;
 
+#include "res://blocks/trees/tree_shake.gdshaderinc"
+
 // Repeat: blocks only use UVs 0..1, boulders go past 1.
 uniform sampler2DArray block_textures : source_color, filter_nearest_mipmap, repeat_enable;
 uniform float face_shading_ratio_top = 1.0;
@@ -15,8 +17,9 @@ uniform vec4 ao_curve = vec4(0.45, 0.65, 0.85, 1.0);   // brightness for levels 
 // Below 1 only for the held block: pulls it towards the camera so it draws in front of walls.
 uniform float z_clip_scale = 1.0;
 
-// Same number in BlockRegistry.cs.
+// Same numbers in BlockRegistry.cs.
 const int GLOW_FLAG = 1024;
+const int TREE_FLAG = 2048;
 varying flat int texture_layer;
 varying flat float glow;
 // Interpolated on purpose: the gradient across the face is the whole point.
@@ -32,13 +35,17 @@ float hash13(vec3 p) {
 }
 
 void vertex() {
-	texture_layer = int(UV2.x) % GLOW_FLAG;
-	glow = int(UV2.x) >= GLOW_FLAG ? 1.0 : 0.0;
+	int layer_and_flags = int(UV2.x);
+	texture_layer = layer_and_flags % GLOW_FLAG;
+	glow = (layer_and_flags & GLOW_FLAG) != 0 ? 1.0 : 0.0;
 	// Chunks never rotate, but boulders do.
 	world_space_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	ambient_occlusion_level = UV2.y;
 	tint_variation = 1.0 - (hash13(VERTEX) / 15.0);
 	Z_CLIP_SCALE = z_clip_scale;
+	if ((layer_and_flags & TREE_FLAG) != 0) {
+		VERTEX += get_tree_shake((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
+	}
 }
 
 // Maps an interpolated level (0..3) onto ao_curve, linearly between its 4 points.

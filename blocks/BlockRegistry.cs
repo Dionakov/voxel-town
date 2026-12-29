@@ -56,6 +56,8 @@ public static class BlockRegistry
 
     /// <summary>Added to the texture layers of glowing blocks. Same number in chunk.gdshader.</summary>
     public const int GlowFlag = 1024;
+    /// <summary>Added to the texture layers of logs and leaves, so that a tree can shake. Same number in chunk.gdshader.</summary>
+    public const int TreeFlag = 2048;
 
     static BlockRegistry()
     {
@@ -137,7 +139,7 @@ public static class BlockRegistry
         type.PlantTextureLayers.Length > 0 ? type.PlantTextureLayers : [type.FaceTextureLayers[BlockFace.Top]];
 
     private static IEnumerable<int> ListFaceLayers(BlockType type) =>
-        Enum.GetValues<BlockFace>().Select(face => type.FaceTextureLayers[face] + (type.Glows ? GlowFlag : 0));
+        Enum.GetValues<BlockFace>().Select(face => type.FaceTextureLayers[face] + (type.Glows ? GlowFlag : 0) + (type.IsTreePart ? TreeFlag : 0));
 
     /// <summary>
     /// C# runs a static constructor at the first use of its class, maybe in the middle of a chunk job.
