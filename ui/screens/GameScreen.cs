@@ -11,7 +11,7 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class GameScreen : Control
 {
-    private static readonly string[] CloseActions = ["ui_cancel", "toggle_inventory", "toggle_town", "toggle_designs", "toggle_map", "toggle_keys"];
+    private static readonly string[] CloseActions = ["ui_cancel", "toggle_inventory", "toggle_town", "toggle_designs", "toggle_map", "toggle_progress", "toggle_keys"];
 
     private GameScreen? _previous;
 

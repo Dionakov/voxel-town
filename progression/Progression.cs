@@ -11,6 +11,7 @@ namespace VoxelTown;
 /// <param name="betterRecipes">The better recipes, in the order in which the player finds them.</param>
 public class Progression(IReadOnlyList<Stage> stages, IReadOnlyList<Recipe> betterRecipes, Func<Goal, int> count)
 {
+    public const string FinishedText = "You reached the end of this version. The town is yours!";
     public const string FellTree = "fell_tree";
     public const string Eat = "eat";
 

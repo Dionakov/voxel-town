@@ -31,7 +31,7 @@ public class UseScreens
         _oldChests = oldChests;
         _oldMap = oldMap;
         _items = items;
-        _townScreens = new TownScreens(screens, town, inventory, getPlayerPosition, progression, items);
+        _townScreens = new TownScreens(screens, town, inventory, getPlayerPosition, items);
         _townScreens.Said += text => Said?.Invoke(text);
         _townScreens.MoveAsked += building => MoveAsked?.Invoke(building);
         _townScreens.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
@@ -39,6 +39,7 @@ public class UseScreens
         RecipeCatalog recipes = RecipeCatalog.Load();
         _bagScreen = new BagScreen(inventory, new ItemFacts(recipes.All, items, progression), new CraftingPanel(recipes, crafter, inventory, items, progression));
         screens.AddChild(_bagScreen);
+        screens.AddChild(new ProgressScreen(progression, items));
     }
 
     public void OnVillagerUsed(Villager villager) =>

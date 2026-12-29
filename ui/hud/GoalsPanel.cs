@@ -3,12 +3,11 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows the state of the town and the next goals, in the corner of the screen.</summary>
+/// <summary>Shows the state of the town and the goals that are left in this stage, in the corner of the screen.</summary>
 public partial class GoalsPanel : PanelContainer
 {
     private const double RefreshSeconds = 0.5;
     private const float Width = 330.0f;
-    private const string FinishedText = "You reached the end of this version. The town is yours!";
 
     private readonly Progression _progression;
     private readonly Town _town;
@@ -23,7 +22,7 @@ public partial class GoalsPanel : PanelContainer
         _timeOfDay = timeOfDay;
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
         MouseFilter = MouseFilterEnum.Ignore;
-        SelfModulate = new Color(1.0f, 1.0f, 1.0f, 0.8f);
+        SelfModulate = new Color(1.0f, 1.0f, 1.0f, 0.55f);
         CustomMinimumSize = new Vector2(Width, 0.0f);
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight, margin: 12);
         GrowHorizontal = GrowDirection.Begin;
@@ -67,9 +66,9 @@ public partial class GoalsPanel : PanelContainer
         _lines.AddChild(new HSeparator());
         if (_progression.CurrentStage is not Stage stage)
         {
-            _lines.AddChild(Widgets.Paragraph(FinishedText, Widgets.SmallFontSize, Widgets.Good));
+            _lines.AddChild(Widgets.Paragraph(Progression.FinishedText, Widgets.SmallFontSize, Widgets.Good));
             return;
         }
-        _lines.Row([Widgets.Text(stage.Name), .. GoalLines.Create(_progression)]);
+        _lines.Row([new HBoxContainer().Row(Widgets.Text(stage.Name).Expand(), Widgets.KeyCap(KeyNames.Get("toggle_progress"))), .. GoalLines.CreateLeft(_progression)]);
     }
 }

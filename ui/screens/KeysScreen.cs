@@ -37,6 +37,7 @@ public partial class KeysScreen : PanelScreen
         new("toggle_town", "Town: people and stock"),
         new("toggle_designs", "Designs and construction sites"),
         new("toggle_map", "Map, to place designs from above"),
+        new("toggle_progress", "Progress: goals and what they unlock"),
         new("toggle_keys", "This list"),
         new("ui_cancel", "Close a screen, or pause"),
     ];
