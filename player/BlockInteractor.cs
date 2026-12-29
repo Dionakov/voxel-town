@@ -160,11 +160,12 @@ public partial class BlockInteractor : Node
         }
         else if (type.IsTreePart && Tree.FindAround(hit.Position, World.GetBlock) is Tree tree && ListRipeLeaves(tree).Count > 0)
         {
-            _heldUse = new HeldUse(ShakeSeconds, () => IsAimingAt(tree), (ratio, delta) => _treeShake.Shake(tree, ratio, delta), () => Pick(ListRipeLeaves(tree), hit));
+            _heldUse = new HeldUse(ShakeSeconds, () => IsAimingAt(tree), (ratio, delta) => _treeShake.Shake(tree, ratio, delta), () => PickAll(tree, hit));
         }
         else if (type.PickDrops.Length > 0)
         {
-            Pick([hit.Position], hit);
+            CollectDrops(BreakRules.RollDrops(type.PickDrops, _items, _random), hit);
+            ShowAsPicked(hit.Position);
         }
         else
         {
@@ -180,14 +181,13 @@ public partial class BlockInteractor : Node
     private BlockType GetBlockType(Vector3I position) => BlockRegistry.GetType(World.GetBlock(position));
 
     /// <param name="source">The face that the items come from.</param>
-    private void Pick(IReadOnlyList<Vector3I> plants, VoxelRaycast.Hit source)
+    private void PickAll(Tree tree, VoxelRaycast.Hit source)
     {
-        CollectDrops(BreakRules.RollPickDrops(plants.Select(GetBlockType), _items, _random), source);
-        foreach (Vector3I plant in plants)
-        {
-            World.SetBlock(plant, BlockRegistry.GetByKey(GetBlockType(plant).PickedBlock).Id);
-        }
+        CollectDrops(BreakRules.RollDrops(tree.Loot.ShakeDrops, _items, _random), source);
+        ListRipeLeaves(tree).ForEach(ShowAsPicked);
     }
+
+    private void ShowAsPicked(Vector3I plant) => World.SetBlock(plant, BlockRegistry.GetByKey(GetBlockType(plant).PickedBlock).Id);
 
     private void UpdateTarget()
     {

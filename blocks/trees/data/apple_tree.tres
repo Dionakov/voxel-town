@@ -27,3 +27,4 @@ MaxCount = 7
 [resource]
 script = ExtResource("2_loot")
 Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0"), SubResource("Resource_drop1"), SubResource("Resource_drop2"), SubResource("Resource_drop3")])
+ShakeDrops = Array[ExtResource("1_drop")]([SubResource("Resource_drop3")])
