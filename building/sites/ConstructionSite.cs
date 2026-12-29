@@ -17,7 +17,12 @@ public sealed record ConstructionSite(Vector3I Origin, BuildingDesign Design, Co
     /// <summary>The value of SpecialBlock in the design of a demolition.</summary>
     public static readonly StringName DemolitionKey = "air";
 
+    /// <summary>The value of SpecialBlock in the design of a zone to dig up. See DigPlan.</summary>
+    public static readonly StringName DiggingKey = "dig";
+
     public bool IsDemolition => Design.SpecialBlock == DemolitionKey;
+
+    public bool IsDigging => Design.SpecialBlock == DiggingKey;
 
     /// <summary>Whether it is a part of a road or of rails, rather than a building.</summary>
     public bool IsRoad => RoadKind.All.Any(kind => kind.BlockKey == Design.SpecialBlock);
