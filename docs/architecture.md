@@ -80,7 +80,7 @@ Four ideas explain most of the design:
 
 ## Inside the town
 
-`Towns` holds what all the towns share: the money (`Purse`), the rails, the shipments, and the fixtures of the whole world.
+`Towns` holds what all the towns share: the money (`Purse`), the rails, and the fixtures of the whole world.
 Each `Town` has its own villagers, chests, goals, construction sites and trade. Its main parts form a circle:
 
 ```mermaid
@@ -107,10 +107,10 @@ flowchart LR
   blocks of another town's flag.
 - **Fixtures.** `Fixtures` remembers where furniture, chests, stations and rails stand, because searching the world would
   take too long. Each town sees only the part on its own land. Chests, buildings, machines and minecarts all start from it.
-- **Special jobs.** Foremen, merchants and carriers have no stock goal. `Crews`, `Sales` and `Shipments` register a
+- **Special jobs.** Foremen and merchants have no stock goal. `Crews` and `Sales` register a
   function with `TownWork.AddSpecialJob()` to provide their errands.
 - **Far away.** Villagers only work where chunks are loaded. When a town has nobody in a loaded chunk, `DistantWork` changes
-  its stock by the hourly average of its last day of work. Minecarts and shipments continue as usual.
+  its stock by the hourly average of its last day of work. Minecarts continue as usual.
 
 ## How the systems talk to each other
 
@@ -221,7 +221,7 @@ The first town is saved in the sections `villagers` and `town`. The others are t
 
 | Who | What |
 |---|---|
-| `Main`, each physics tick, once the world is loaded | `Growth`, then `Towns` (each `Town`, then `Shipments`), then `Progression` |
+| `Main`, each physics tick, once the world is loaded | `Growth`, then `Towns` (each `Town`), then `Progression` |
 | `Villagers`, one node for each town, each physics tick | Paths, errands, and every villager |
 | `World`, each frame | Loading and showing chunks |
 | Other nodes | Themselves: the player, the time of day, the doors, the HUD |

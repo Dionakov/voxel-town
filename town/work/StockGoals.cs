@@ -20,8 +20,6 @@ public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog 
 
     /// <summary>Whether the player has unlocked this recipe. Villagers can't use the recipes that are still locked.</summary>
     public Func<Recipe, bool> IsRecipeUnlocked { get; set; } = recipe => recipe.Improves == null;
-    /// <summary>Whether there is another town to bring goods to.</summary>
-    public Func<bool> HasNeighbours { get; set; } = () => false;
     /// <summary>The tasks whose goal the player can set.</summary>
     public IReadOnlyList<WorkTask> Tasks => _allTasks.Where(task => !task.IsOnlyForSites && task.IsUnlocked(IsRecipeUnlocked)).ToList();
     /// <summary>
@@ -29,9 +27,7 @@ public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog 
     /// those of the tasks, in task order.
     /// </summary>
     public IReadOnlyList<string> Jobs =>
-        [VoxelTown.Jobs.None, VoxelTown.Jobs.Any, VoxelTown.Jobs.Builder, VoxelTown.Jobs.Merchant, .. ListCarriers(), .. Tasks.Select(task => task.Job).Distinct()];
-
-    private IEnumerable<string> ListCarriers() => HasNeighbours() ? [VoxelTown.Jobs.Carrier] : [];
+        [VoxelTown.Jobs.None, VoxelTown.Jobs.Any, VoxelTown.Jobs.Builder, VoxelTown.Jobs.Merchant, .. Tasks.Select(task => task.Job).Distinct()];
 
     public static IReadOnlyList<WorkTask> LoadTasks() => DataFolder.Load<WorkTask>(DataDir);
 

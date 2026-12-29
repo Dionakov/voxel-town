@@ -79,6 +79,8 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 
 ## 10. Towns that trade
 
+*Removed from the game on 2026-12-29, until the early game is good. It comes back with the late game.*
+
 - A town orders goods, and the town that has the most to spare sends them. Both need a Trade Spot, so the player builds
   that first, as in the first town.
 - Carriers bring the goods: a job that the player gives, so trade costs people and carts. They bring goods back too.
@@ -124,7 +126,7 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - The player says what is for sale, and goods that are sold are made again. So people who had nothing left to do now earn
   the money for the next villager, and a town with many kinds of goods earns more than one that sells only planks.
 - A merchant waits for a good price. So a second one helps only when there are enough kinds of goods.
-- **Guess:** the town keeps half of each stock goal, as when it sends goods to other towns.
+- **Guess:** the town keeps half of each stock goal.
 
 ## 16. Later
 

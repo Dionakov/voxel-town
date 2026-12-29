@@ -67,7 +67,6 @@ public class SavedGame
         Town.Minecarts.Find(MinecartCell)!.Load.Add(TestContent.Items.Get("coal"), 7);
         Town.Goals.SetGoal(Town.Goals.Tasks[0], 990);
         Town.Priorities.SetOrder("Miner", [Town.Goals.Tasks[0].Id]);
-        Town.Orders.Set(bread, 20);
         Town.Sales.SetForSale(bread, true);
         Town.Sites.Add(new ConstructionSite(new Vector3I(-10, 1, -10), design));
         Town.Production.AddMade(bread.Id, 8);

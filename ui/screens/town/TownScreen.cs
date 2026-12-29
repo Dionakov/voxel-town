@@ -17,7 +17,6 @@ public partial class TownScreen : PanelScreen
     /// <param name="isPlayerHere">Returns whether the player is in this town, and not in another one.</param>
     public TownScreen(
         Town town,
-        Towns towns,
         Progression progression,
         ItemCatalog items,
         Func<Vector3> getPlayerPosition,
@@ -50,7 +49,6 @@ public partial class TownScreen : PanelScreen
         _tabs.AddChild(crews);
         _tabs.AddChild(people);
         _tabs.AddChild(buildings);
-        _tabs.AddChild(new OrdersTab(town, towns));
         _tabs.AddChild(new HistoryTab(town.History, items));
         _tabs.AddChild(new StagesTab(progression, items));
         _tabs.TabChanged += _ => Refresh();
@@ -73,9 +71,6 @@ public partial class TownScreen : PanelScreen
                 break;
             case BuildingsTab buildings:
                 buildings.Refresh();
-                break;
-            case OrdersTab orders:
-                orders.Refresh();
                 break;
             case HistoryTab history:
                 history.Refresh();

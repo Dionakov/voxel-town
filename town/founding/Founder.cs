@@ -39,10 +39,10 @@ public class Founder(Towns towns, IBlockSpace blocks, IReadOnlyList<Supply> supp
 
     /// <summary>
     /// The villagers who would leave for the new town: the newest ones of the largest town, except
-    /// foremen and people who are away.
+    /// foremen.
     /// </summary>
     public IReadOnlyList<Villager> ListPioneers() => FindLargestTown().Villagers.All
-        .Where(villager => villager.Worker.Job != Jobs.Foreman && !villager.Worker.IsAway)
+        .Where(villager => villager.Worker.Job != Jobs.Foreman)
         .TakeLast(PioneerCount)
         .ToList();
 

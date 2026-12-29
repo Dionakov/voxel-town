@@ -21,7 +21,6 @@ public partial class WorkTab : VBoxContainer
     private static readonly Dictionary<string, string> SpecialJobs = new()
     {
         [Jobs.Builder] = "Builds the designs you place",
-        [Jobs.Carrier] = "Brings what other towns ordered. A cart helps a lot",
         [Jobs.Merchant] = "Sells the goods you mark at the Trade Spot, as long as their price is good",
         [Jobs.Any] = "Does whatever the town needs most",
     };

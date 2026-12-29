@@ -50,22 +50,6 @@ public class Chests
     }
 
     /// <summary>
-    /// Moves a load into any chests that have room. What doesn't fit stays in the load.
-    /// Returns how many items were moved.
-    /// </summary>
-    public int Unload(Load load)
-    {
-        int unloaded = 0;
-        foreach ((ItemDefinition item, int count) in load.Counts.ToList())
-        {
-            int added = Add(item, count);
-            load.Remove(item, added);
-            unloaded += added;
-        }
-        return unloaded;
-    }
-
-    /// <summary>
     /// Takes items from any chests. Returns how many were taken: count, or fewer if the chests didn't have that many.
     /// </summary>
     public int Take(ItemDefinition item, int count)

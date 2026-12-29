@@ -9,7 +9,6 @@ public sealed record TownState(
     ProductionState Production,
     ArrivalsState Arrivals,
     MinecartsState Minecarts,
-    OrdersState Orders,
     SalesState Sales,
     HistoryState History,
     PrioritiesState Priorities);

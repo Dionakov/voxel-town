@@ -37,7 +37,6 @@ The number is the pull request that added it. Later ones often changed it.
 | Rails and minecarts | `town/rails/Rails.cs`, `Minecarts.cs` | 57 |
 | A town while the player is far away | `town/production/DistantWork.cs` | 58 |
 | Several towns | `town/Towns.cs`, `town/founding/Founder.cs` | 59, 60, 75 |
-| Goods between towns | `town/shipping/Shipments.cs` | 60, 72, 73 |
 | Merchants | `town/trading/Sales.cs` | 76 |
 | The map | `ui/screens/map/MapScreen.cs` | 61, 74 |
 | Roads and rails drawn on the map | `building/roads/RoadPlanner.cs` | 62, 66, 69, 82 |

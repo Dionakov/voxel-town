@@ -5,14 +5,13 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>All the towns of the world, and what they share: rails, money and shipments.</summary>
+/// <summary>All the towns of the world, and what they share: rails and money.</summary>
 public class Towns
 {
     /// <summary>The fixtures of the whole world. Each town also has its own, limited to its land.</summary>
     public Fixtures Fixtures { get; }
     public Rails Rails { get; }
     public Purse Purse { get; } = new();
-    public Shipments Shipments { get; }
     /// <summary>All the towns. The first one is where the game started.</summary>
     public IReadOnlyList<Town> All => _towns;
     public Town First => _towns[0];
@@ -32,17 +31,9 @@ public class Towns
     {
         Fixtures = new Fixtures(edits, blocks.GetBlock);
         Rails = new Rails(Fixtures, position => FindAt(position).Chests.Find(position));
-        Shipments = new Shipments(this, new TradeRoutes(Fixtures));
         _createVillagers = createVillagers;
         _country = new Country(blocks, grid, cell => isPlayerAt(cell) || IsAnybodyAt(cell), Rails, Purse, items, traits, peopleMaker);
         _towns.Add(new Town(_country, Fixtures.CreatePart(position => !IsAroundFlag(position)), createVillagers(), GetNextName()));
-        ForEach(OpenToTrade);
-    }
-
-    private void OpenToTrade(Town town)
-    {
-        town.Goals.HasNeighbours = () => _towns.Count > 1;
-        town.Villagers.Work!.AddSpecialJob(Jobs.Carrier, (worker, work) => Shipments.FindErrand(town, worker, work));
     }
 
     /// <summary>The town that owns the land at that position.</summary>
@@ -76,7 +67,7 @@ public class Towns
     public NewTownsState GetNewTownsState() => new(_towns
         .Where(town => town.Flag != null)
         .Select(town => new NewTownState(town.Flag!.Value, town.Villagers.GetState(), town.GetState()))
-        .ToList(), Shipments.GetState());
+        .ToList());
 
     /// <summary>
     /// Restores every town except the first one. Call it before the first town starts, which would otherwise still
@@ -90,7 +81,6 @@ public class Towns
             town.Villagers.Restore(saved.Villagers);
             town.Start(saved.Town);
         }
-        Shipments.Restore(state.Shipments);
     }
 
     /// <summary>
@@ -120,12 +110,11 @@ public class Towns
         .MinBy(villager => villager.Position.DistanceSquaredTo(start));
 
     /// <summary>
-    /// Moves a villager to a free bed in another town. Returns false, and changes nothing, if there is no free bed or
-    /// if the villager is away on a trip.
+    /// Moves a villager to a free bed in another town. Returns false, and changes nothing, if there is no free bed.
     /// </summary>
     public bool Move(Villager villager, Town destination)
     {
-        if (villager.Worker.IsAway || destination.Recruiter.FindFreeBed() is not Vector3I bed || _country.Grid.FindCellBeside(bed) is not Vector3I cell)
+        if (destination.Recruiter.FindFreeBed() is not Vector3I bed || _country.Grid.FindCellBeside(bed) is not Vector3I cell)
             return false;
         destination.TakeIn(FindTownOf(villager).Villagers.Remove(villager), cell, bed);
         return true;
@@ -134,8 +123,7 @@ public class Towns
     public Town FindTownOf(Villager villager) => _towns.First(town => town.Villagers.All.Contains(villager));
 
     /// <summary>How much of the goal's target all the towns have together.</summary>
-    public int CountFor(Goal goal) =>
-        goal.Kind == GoalKind.GoodsBetweenTowns ? Shipments.DeliveredCount : _towns.Sum(town => town.CountFor(goal));
+    public int CountFor(Goal goal) => _towns.Sum(town => town.CountFor(goal));
 
     /// <summary>Why the player can't break the block at that position. Null if they can.</summary>
     public string? ExplainProtection(Vector3I position) => _country.Blocks.GetBlock(position) == BlockRegistry.GetByKey(OldChests.BlockKey).Id
@@ -157,6 +145,5 @@ public class Towns
         {
             town.Tick(delta);
         }
-        Shipments.Tick(delta);
     }
 }

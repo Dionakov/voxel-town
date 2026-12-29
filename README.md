@@ -38,7 +38,7 @@ The town leads, and exploration and machines serve it. The design, with its pill
 - **Gathering**: breaking a block takes time and depends on the tool, with drops defined as data (`blocks/breaking/`).
 - **Villagers**: they walk, eat, sleep, and gather, craft, mine and build for the stock goals of the town (`villagers/`, `town/work/`).
 - **Buildings**: any closed room with the right furniture counts. Saved designs can be placed again, and builders build them (`building/`).
-- **Growing**: stages that unlock recipes, trade, crews with a foreman, roads, rails, merchants, and several towns that trade (`progression/`, `town/`).
+- **Growing**: stages that unlock recipes, trade, crews with a foreman, roads, rails, merchants, and several towns (`progression/`, `town/`).
 
 [Architecture](docs/architecture.md) describes the systems and how they work together. [Reading the code](docs/reading_the_code.md) says where each part starts, and which pull request added it.
 

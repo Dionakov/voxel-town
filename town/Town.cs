@@ -12,7 +12,7 @@ public class Town
     public const int Radius = 128;
     public static readonly StringName FlagKey = "town_flag";
     /// <summary>
-    /// The share of each stock goal that a town keeps for itself, instead of selling it or sending it to other towns.
+    /// The share of each stock goal that a town keeps for itself instead of selling it.
     /// </summary>
     private const double KeptShare = 0.5;
 
@@ -41,8 +41,6 @@ public class Town
     public Crews Crews { get; }
     public Trade Trade { get; }
     public Sales Sales { get; }
-    /// <summary>How much of each item this town wants to have. The other towns send what is missing.</summary>
-    public Orders Orders { get; }
     public Recruiter Recruiter { get; }
     public Arrivals Arrivals { get; }
     public Minecarts Minecarts { get; }
@@ -97,7 +95,6 @@ public class Town
                 Records.OnMade(worker, item, count);
             }
         };
-        Orders = new Orders(items);
         Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
         Sites.Finished += site =>
         {
@@ -138,7 +135,6 @@ public class Town
         Production.GetState(),
         Arrivals.GetState(),
         Minecarts.GetState(),
-        Orders.GetState(),
         Sales.GetState(),
         History.GetState(),
         Priorities.GetState());
@@ -159,7 +155,6 @@ public class Town
             Production.Restore(state.Production);
             Arrivals.Restore(state.Arrivals);
             Minecarts.Restore(state.Minecarts);
-            Orders.Restore(state.Orders);
             Sales.Restore(state.Sales);
             History.Restore(state.History);
             Priorities.Restore(state.Priorities);
@@ -177,14 +172,9 @@ public class Town
     }
 
     /// <summary>
-    /// How many of an item the town can sell or send away, without going below what it keeps
-    /// for its goals and its own orders.
+    /// How many of an item the town can spare without going below what it keeps for its goals.
     /// </summary>
-    public int CountSpare(ItemDefinition item)
-    {
-        int kept = Math.Max((int)(Goals.GetGoal(item) * KeptShare), Orders.Get(item));
-        return Math.Max(Chests.CountOf(item) - kept, 0);
-    }
+    public int CountSpare(ItemDefinition item) => Math.Max(Chests.CountOf(item) - (int)(Goals.GetGoal(item) * KeptShare), 0);
 
     /// <summary>How much of the goal's target this town has now, to compare with what the goal asks for.</summary>
     public int CountFor(Goal goal) => goal.Kind switch
