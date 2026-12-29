@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -26,6 +27,8 @@ public partial class BlockInteractor : Node
     [Signal]
     public delegate void NodeGaveOreEventHandler(ResourceNodeType node);
 
+    private const double ShakeSeconds = 3.0;
+
     [Export]
     public Player Player { get; set; } = null!;
     [Export]
@@ -49,6 +52,8 @@ public partial class BlockInteractor : Node
     private readonly SeededRandom _random = new(GD.Randi());
     private Boulder? _shakenBoulder;
     private readonly TreeShake _treeShake = new();
+    /// <summary>What the player does by holding the use button. Null if nothing.</summary>
+    private HeldUse? _heldUse;
 
     /// <summary>Call once, before the first frame.</summary>
     public void Setup(ItemCatalog items, Town town)
@@ -73,6 +78,11 @@ public partial class BlockInteractor : Node
         else
         {
             StopBreaking();
+        }
+        bool isHoldingUse = canAct && !IsBreaking && Input.IsActionPressed(InputActions.PlaceBlock);
+        if (!isHoldingUse || _heldUse?.Tick(delta) == false)
+        {
+            _heldUse = null;
         }
         if (canAct && Input.IsActionJustPressed(InputActions.PlaceBlock))
         {
@@ -126,14 +136,18 @@ public partial class BlockInteractor : Node
     /// <summary>Returns false if the block doesn't react to being used.</summary>
     private bool UseBlock(VoxelRaycast.Hit hit)
     {
-        BlockType type = BlockRegistry.GetType(World.GetBlock(hit.Position));
+        BlockType type = GetBlockType(hit.Position);
         if (type.IsUsable)
         {
             BlockUsed?.Invoke(hit.Position, type);
         }
+        else if (type.IsTreePart && Tree.FindAround(hit.Position, World.GetBlock) is Tree tree && ListRipeLeaves(tree).Count > 0)
+        {
+            _heldUse = new HeldUse(ShakeSeconds, () => IsAimingAt(tree), (ratio, delta) => _treeShake.Shake(tree, ratio, delta), () => Pick(ListRipeLeaves(tree), hit));
+        }
         else if (type.PickDrops.Length > 0)
         {
-            Pick(hit, type);
+            Pick([hit.Position], hit);
         }
         else
         {
@@ -142,10 +156,20 @@ public partial class BlockInteractor : Node
         return true;
     }
 
-    private void Pick(VoxelRaycast.Hit hit, BlockType type)
+    private bool IsAimingAt(Tree tree) => _target is VoxelRaycast.Hit hit && tree.Blocks.Contains(hit.Position);
+
+    private List<Vector3I> ListRipeLeaves(Tree tree) => tree.Leaves.Where(leaf => GetBlockType(leaf).PickDrops.Length > 0).ToList();
+
+    private BlockType GetBlockType(Vector3I position) => BlockRegistry.GetType(World.GetBlock(position));
+
+    /// <param name="source">The face that the items come from.</param>
+    private void Pick(IReadOnlyList<Vector3I> plants, VoxelRaycast.Hit source)
     {
-        CollectDrops(BreakRules.RollDrops(type.PickDrops, _items, _random), hit);
-        World.SetBlock(hit.Position, BlockRegistry.GetByKey(type.PickedBlock).Id);
+        CollectDrops(BreakRules.RollPickDrops(plants.Select(GetBlockType), _items, _random), source);
+        foreach (Vector3I plant in plants)
+        {
+            World.SetBlock(plant, BlockRegistry.GetByKey(GetBlockType(plant).PickedBlock).Id);
+        }
     }
 
     private void UpdateTarget()
@@ -226,7 +250,11 @@ public partial class BlockInteractor : Node
     {
         _digger.Stop();
         StopShakingBoulder();
-        _treeShake.Stop();
+        // The use button can shake a tree too.
+        if (_heldUse == null)
+        {
+            _treeShake.Stop();
+        }
     }
 
     private void ShakeTree(BlockDigger.Progress progress, double delta)

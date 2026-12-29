@@ -89,6 +89,16 @@ public class TreeTest
         AssertThat(CountOf(drops, "apple_seeds")).IsGreaterEqual(1);
     }
 
+    [TestCase]
+    public void AShakenAppleTreeGivesTheAppleOfEachLeaf()
+    {
+        Plant("apple_tree");
+        Tree tree = Find(Base)!;
+        IReadOnlyList<ItemStack> drops = BreakRules.RollPickDrops(
+            tree.Leaves.Select(leaf => BlockRegistry.GetType(GetBlock(leaf))), TestContent.Items, new SeededRandom(1));
+        AssertThat(CountOf(drops, "apple")).IsEqual(tree.Leaves.Count);
+    }
+
     private static int CountOf(IEnumerable<ItemStack> stacks, string itemId) =>
         stacks.Where(stack => stack.Item.Id == itemId).Sum(stack => stack.Count);
 
