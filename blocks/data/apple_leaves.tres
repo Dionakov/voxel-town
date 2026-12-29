@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="Resource_drop0"]
 script = ExtResource("1_drop")
 ItemId = &"apple"
-Chance = 0.5
+Chance = 0.1
 
 [sub_resource type="Resource" id="Resource_drop1"]
 script = ExtResource("1_drop")
@@ -17,6 +17,7 @@ Chance = 0.1
 [sub_resource type="Resource" id="Resource_pick"]
 script = ExtResource("1_drop")
 ItemId = &"apple"
+Chance = 0.25
 
 [resource]
 script = ExtResource("2_block")

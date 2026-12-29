@@ -110,10 +110,10 @@ public class TownWorkTest
     [TestCase]
     public void AGathererPicksApplesAndLeavesTheTree()
     {
-        _town.Blocks.Fill(new Vector3I(8, 4, 3), new Vector3I(10, 4, 3), "apple_leaves");
+        _town.Blocks.Fill(new Vector3I(8, 4, 1), new Vector3I(10, 4, 4), "apple_leaves");
         _town.AddWorker("Gatherer");
-        _town.TickFor(seconds: 40.0);
-        AssertThat(_town.CountStock("apple")).IsEqual(3);
+        _town.TickFor(seconds: 90.0);
+        AssertThat(_town.CountStock("apple")).IsBetween(1, 12);
         AssertThat(_town.Blocks.GetKey(new Vector3I(9, 4, 3))).IsEqual("picked_apple_leaves");
     }
 
@@ -149,10 +149,10 @@ public class TownWorkTest
         Vector3I outpost = new(0, 1, 90);
         _town.Blocks.Fill(new Vector3I(-3, 0, 25), new Vector3I(3, 0, 95), "grass");
         _town.Blocks.Set(outpost, Chests.BlockKey);
-        _town.Blocks.Set(new Vector3I(2, 3, 88), "apple_leaves");
+        _town.Blocks.Fill(new Vector3I(1, 3, 86), new Vector3I(3, 3, 89), "apple_leaves");
         _town.AddWorker("Gatherer");
-        _town.TickFor(seconds: 60.0);
-        AssertThat(_town.Town.Chests.Find(outpost)!.CountOf(TestContent.Items.Get("apple"))).IsEqual(1);
+        _town.TickFor(seconds: 120.0);
+        AssertThat(_town.Town.Chests.Find(outpost)!.CountOf(TestContent.Items.Get("apple"))).IsBetween(1, 12);
     }
 
     [TestCase]
@@ -225,12 +225,12 @@ public class TownWorkTest
     public void SomebodyWhoHelpsEverywhereDoesWhatIsMissing()
     {
         _town.Blocks.Set(BenchCell, "carpentry_bench");
-        _town.Blocks.Fill(new Vector3I(8, 4, 3), new Vector3I(10, 4, 3), "apple_leaves");
+        _town.Blocks.Fill(new Vector3I(8, 4, 1), new Vector3I(10, 4, 4), "apple_leaves");
         _town.Give("log", 4);
         _town.AddWorker(Jobs.Any);
-        _town.TickFor(seconds: 90.0);
+        _town.TickFor(seconds: 150.0);
         AssertThat(_town.CountStock("planks")).IsEqual(16);
-        AssertThat(_town.CountStock("apple")).IsEqual(3);
+        AssertThat(_town.CountStock("apple")).IsBetween(1, 12);
     }
 
     [TestCase]
