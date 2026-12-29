@@ -4,6 +4,9 @@ shader_type spatial;
 
 render_mode unshaded, cull_back;
 
+// Like TIME, but stops while the game is paused.
+global uniform float world_seconds;
+
 uniform vec3 albedo : source_color = vec3(0.3);
 uniform float progress : hint_range(0.0, 1.0);
 uniform sampler2D crack_edges;  // NoiseTexture2D, cellular, distance-2-sub
@@ -30,7 +33,7 @@ void vertex() {
 	VERTEX += get_tree_shake((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	VERTEX += NORMAL * distance_to_block;
 	if (progress > shake_start) {
-		float t = floor(TIME * shake_rate);
+		float t = floor(world_seconds * shake_rate);
 		vec3 offset = vec3(
 			random(vec2(t, 1.0)),
 			random(vec2(t, 2.0)),

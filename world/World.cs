@@ -18,6 +18,9 @@ public partial class World : Node3D, IBlockSpace
 {
     /// <summary>In chunks. High enough for the highest ground plus a tree on top.</summary>
     public const int WorldHeight = 9;
+    /// <summary>Starts again at 0 each hour, because shaders lose precision with large numbers.</summary>
+    private const double ShaderTimeRollover = 3600.0;
+    private double _shaderSeconds;
 
     [Signal]
     public delegate void AreaLoadingEventHandler();
@@ -245,6 +248,8 @@ public partial class World : Node3D, IBlockSpace
 
     public override void _Process(double delta)
     {
+        _shaderSeconds = (_shaderSeconds + delta) % ShaderTimeRollover;
+        RenderingServer.GlobalShaderParameterSet("world_seconds", _shaderSeconds);
         _streamer.ContinueScan(ScanBudgetUsec);
         _presenter.AddResults(_queue.GetCompleted(delta));
         _presenter.Apply(ApplyBudgetUsec);

@@ -345,6 +345,10 @@ sky_rotation={
 "type": "mat3",
 "value": Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
 }
+world_seconds={
+"type": "float",
+"value": 0.0
+}
 shaken_tree_start={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
