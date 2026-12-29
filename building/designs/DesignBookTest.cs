@@ -63,6 +63,14 @@ public class DesignBookTest
         AssertThrown(() => SaveJson.Read<BuildingDesign>(json)).IsInstanceOf<JsonException>();
     }
 
+    [TestCase]
+    public void ADesignWithAnImpossibleSizeIsRefused()
+    {
+        string json = SaveJson.Write(MakeDesign("Home 1"));
+        AssertThrown(() => SaveJson.Read<BuildingDesign>(json.Replace("\"x\": 2", "\"x\": 2000000000"))).IsInstanceOf<JsonException>();
+        AssertThrown(() => SaveJson.Read<BuildingDesign>(json.Replace("\"x\": 2", "\"x\": -2").Replace("\"y\": 3", "\"y\": -3"))).IsInstanceOf<JsonException>();
+    }
+
     private static BuildingDesign MakeDesign(string name) => new(name, "bed", new Vector3I(2, 3, 4), Depth: 1, new Dictionary<Vector3I, BlockType>
     {
         [new Vector3I(0, 0, 0)] = BlockRegistry.GetByKey("planks"),
