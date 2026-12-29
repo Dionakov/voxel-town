@@ -16,7 +16,7 @@ public partial class Recipe : Resource
     /// <summary>The key of the block to craft at. Empty for a recipe that needs no station.</summary>
     [Export]
     public StringName Station { get; set; } = "";
-    /// <summary>How long a villager works on it. The player crafts without delay.</summary>
+    /// <summary>How long the player or a villager works on it.</summary>
     [Export]
     public double Seconds { get; set; } = 5.0;
     /// <summary>The position in the list of recipes, lowest first.</summary>

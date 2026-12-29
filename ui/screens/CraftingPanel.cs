@@ -33,7 +33,7 @@ public partial class CraftingPanel : VBoxContainer
         list.AddChild(_nextStage);
         ScrollContainer scroll = Widgets.Scroll(list);
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
-        AddChild(scroll);
+        this.Row(new CraftingBar(crafter, hasStopButton: true), scroll);
     }
 
     public void Refresh()

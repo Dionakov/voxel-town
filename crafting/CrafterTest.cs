@@ -30,10 +30,10 @@ public class CrafterTest
     public void IngredientsBecomeTheOutput()
     {
         _inventory.Add(Log, 3);
-        AssertThat(_crafter.Craft(CreateRecipe(station: ""))).IsTrue();
+        AssertThat(CraftNow(CreateRecipe(station: ""))).IsTrue();
         AssertThat(_inventory.CountOf(Log)).IsEqual(1);
         AssertThat(_inventory.CountOf(Planks)).IsEqual(4);
-        AssertThat(_crafter.Craft(CreateRecipe(station: ""))).IsFalse();
+        AssertThat(CraftNow(CreateRecipe(station: ""))).IsFalse();
         AssertThat(_inventory.CountOf(Log)).IsEqual(1);
     }
 
@@ -41,9 +41,9 @@ public class CrafterTest
     public void SeveralAtOnceOrNone()
     {
         _inventory.Add(Log, 5);
-        AssertThat(_crafter.Craft(CreateRecipe(station: ""), times: 3)).IsFalse();
+        AssertThat(CraftNow(CreateRecipe(station: ""), times: 3)).IsFalse();
         AssertThat(_inventory.CountOf(Log)).IsEqual(5);
-        AssertThat(_crafter.Craft(CreateRecipe(station: ""), times: 2)).IsTrue();
+        AssertThat(CraftNow(CreateRecipe(station: ""), times: 2)).IsTrue();
         AssertThat(_inventory.CountOf(Log)).IsEqual(1);
         AssertThat(_inventory.CountOf(Planks)).IsEqual(8);
     }
@@ -61,7 +61,7 @@ public class CrafterTest
     public void NothingIsLostInAFullBag()
     {
         _inventory.Add(Log, Log.MaxStack * Inventory.SlotsCount);
-        AssertThat(_crafter.Craft(CreateRecipe(station: ""))).IsFalse();
+        AssertThat(CraftNow(CreateRecipe(station: ""))).IsFalse();
         AssertThat(_inventory.CountOf(Log)).IsEqual(Log.MaxStack * Inventory.SlotsCount);
     }
 
@@ -72,7 +72,7 @@ public class CrafterTest
         ItemDefinition output = TestContent.Items.Get("chair");
         _isBenchInReach = true;
         _inventory.Add(Log, 1);
-        AssertThat(_crafter.Craft(chair)).IsTrue();
+        AssertThat(CraftNow(chair)).IsTrue();
         AssertThat(_inventory.CountOf(output)).IsEqual(1);
         AssertThat(_inventory.CountOf(Log)).IsEqual(0);
         AssertThat(_inventory.CountOf(Planks)).IsEqual(4 - chair.Ingredients[0].Count);
@@ -82,10 +82,10 @@ public class CrafterTest
     public void AnIngredientIsOnlyMadeFirstWhenThePlayerCanMakeIt()
     {
         _inventory.Add(Log, 1);
-        AssertThat(_crafter.Craft(Find("chair"))).AppendFailureMessage("without the bench").IsFalse();
+        AssertThat(CraftNow(Find("chair"))).AppendFailureMessage("without the bench").IsFalse();
         _isBenchInReach = true;
         _areRecipesUnlocked = false;
-        AssertThat(_crafter.Craft(Find("chair"))).AppendFailureMessage("without the recipe").IsFalse();
+        AssertThat(CraftNow(Find("chair"))).AppendFailureMessage("without the recipe").IsFalse();
         AssertThat(_inventory.CountOf(Log)).IsEqual(1);
     }
 
@@ -110,6 +110,58 @@ public class CrafterTest
         // Recipes that need each other would never end here.
         CraftPlanner planner = new(RecipeCatalog.Load().All, _ => true);
         AssertThat(RecipeCatalog.Load().All.All(recipe => planner.Find(recipe, 1, []) == null)).IsTrue();
+    }
+
+    [TestCase]
+    public void CraftingTakesTheTimeOfTheRecipe()
+    {
+        Recipe planks = Find("planks");
+        _inventory.Add(Log, 3);
+        AssertThat(_crafter.Craft(planks, times: 2)).IsTrue();
+        _crafter.Tick(planks.Seconds * 0.5);
+        AssertThat(_crafter.Progress).IsEqualApprox(0.5, 0.01);
+        AssertThat(_inventory.CountOf(Planks)).IsEqual(0);
+        _crafter.Tick(planks.Seconds);
+        AssertThat(_inventory.CountOf(Planks)).IsEqual(planks.OutputCount);
+        AssertThat(_inventory.CountOf(Log)).IsEqual(2);
+        _crafter.Stop();
+        _crafter.Tick(100.0);
+        AssertThat(_inventory.CountOf(Log)).IsEqual(2);
+        AssertThat(_crafter.Status).IsNull();
+    }
+
+    [TestCase]
+    public void AnOrderWaitsForTheOneBefore()
+    {
+        _isBenchInReach = true;
+        _inventory.Add(Log, 2);
+        _crafter.Craft(Find("chair"));
+        _crafter.Craft(Find("chair"));
+        _crafter.Tick(100.0);
+        AssertThat(_inventory.CountOf(TestContent.Items.Get("chair"))).IsEqual(2);
+    }
+
+    [TestCase]
+    public void CraftingStopsWhenThePlayerWalksAway()
+    {
+        string? said = null;
+        _crafter.Said += text => said = text;
+        _isBenchInReach = true;
+        _inventory.Add(Planks, 4);
+        _crafter.Craft(Find("chair"));
+        _crafter.Tick(0.1);
+        _isBenchInReach = false;
+        _crafter.Tick(100.0);
+        AssertThat(said).IsEqual("Crafting stopped: stay next to the carpentry bench");
+        AssertThat(_inventory.CountOf(Planks)).IsEqual(4);
+    }
+
+    /// <summary>Crafts and waits until everything is made.</summary>
+    private bool CraftNow(Recipe recipe, int times = 1)
+    {
+        bool isPossible = _crafter.Craft(recipe, times);
+        _crafter.Tick(1000.0);
+        return isPossible;
     }
 
     private static Recipe Find(string id) => RecipeCatalog.Load().All.Single(recipe => recipe.Id == id);
