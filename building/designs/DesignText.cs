@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using Godot;
 
 namespace VoxelTown;
 
@@ -60,5 +61,10 @@ public static class DesignText
         && design.Depth <= design.Size.Y
         && buildingTypes.Any(type => type.SpecialBlock == design.SpecialBlock)
         && design.Blocks.Values.Any(type => type.Key == design.SpecialBlock)
-        && design.Blocks.Values.All(type => type.Id == BlockId.Air || DesignCopier.CanCopy(type, items));
+        && design.Blocks.Values.All(type => type.Id == BlockId.Air || DesignCopier.CanCopy(type, items))
+        && design.Blocks.All(entry => IsWhole(design, entry.Key, entry.Value));
+
+    /// <summary>Whether the other half is there too, for a block that is part of a pair.</summary>
+    private static bool IsWhole(BuildingDesign design, Vector3I cell, BlockType type) =>
+        PairedBlocks.FindOtherHalf(cell, type) is not Vector3I otherHalf || design.Blocks.GetValueOrDefault(otherHalf) == PairedBlocks.GetOtherType(type);
 }

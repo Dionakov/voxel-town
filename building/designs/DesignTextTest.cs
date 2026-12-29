@@ -52,8 +52,12 @@ public class DesignTextTest
         AssertThat(Share(design with { Depth = 9 })).IsNull();
         AssertThat(Share(design with { Name = new string('a', 1000) })).IsNull();
         BlockType node = BlockRegistry.BlockTypes.First(type => type.ResourceNode != null);
-        AssertThat(Share(design with { Blocks = new Dictionary<Vector3I, BlockType>(design.Blocks) { [Vector3I.Zero] = node } })).IsNull();
+        AssertThat(Share(Add(design, Vector3I.Zero, node))).IsNull();
+        AssertThat(Share(Add(design, Vector3I.Zero, BlockRegistry.GetByKey("door")))).AppendFailureMessage("half a door").IsNull();
     }
+
+    private static BuildingDesign Add(BuildingDesign design, Vector3I cell, BlockType type) =>
+        design with { Blocks = new Dictionary<Vector3I, BlockType>(design.Blocks) { [cell] = type } };
 
     private static BuildingDesign? Share(BuildingDesign design) => Read(DesignText.Write(design));
 
