@@ -30,7 +30,8 @@ public partial class GameScreen : Control
 
     public override void _Input(InputEvent @event)
     {
-        if (Engine.IsEditorHint())
+        // While the player types in a text field, the keys are letters.
+        if (Engine.IsEditorHint() || GetViewport().GuiGetFocusOwner() is LineEdit field && field.IsEditing())
             return;
         // Any key that opens a screen also closes the one that is open.
         bool isCloseKey = CloseActions.Any(action => @event.IsActionPressed(action));
