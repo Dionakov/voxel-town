@@ -56,6 +56,12 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 - The player can keep one bed for themselves, on the screen of the bed. Nobody else gets it, and nothing asks the player to do so.
 - **Guess:** a bench, a chest and fields need no building.
 
+## Building high
+
+- Scaffolding is made by hand: 2 planks give 8. The player walks into it, and goes up with the jump key and down with Ctrl. They
+  stay at the height where they let go, to build from there, and stand on top.
+- Only the player uses it. Builders reach any height, and scaffolding never becomes a part of a design.
+
 ## Saved designs
 
 Approved: the first building of each type is built by hand, then saved; several designs per type; other materials;

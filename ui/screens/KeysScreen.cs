@@ -17,7 +17,8 @@ public partial class KeysScreen : PanelScreen
         new("move_back", "Back"),
         new("move_left", "Left"),
         new("move_right", "Right"),
-        new("jump", "Jump, swim up"),
+        new("jump", "Jump, swim up, climb scaffolding"),
+        new("fly_lower", "Climb down scaffolding"),
         new("sprint", "Run"),
     ];
 

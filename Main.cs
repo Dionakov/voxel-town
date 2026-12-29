@@ -212,7 +212,7 @@ public partial class Main : Node3D
 
     /// <summary>
     /// Adds the nodes that draw the moving and shining things of the town: doors, lamps,
-    /// water wheels, rails and minecarts.
+    /// water wheels, rails, minecarts and scaffolding.
     /// </summary>
     private void AddTownViews()
     {
@@ -221,6 +221,7 @@ public partial class Main : Node3D
         AddChild(new WaterWheels(_town.Fixtures, new Machines(Machines.LoadTypes(), _town.Fixtures, World), World));
         AddChild(new RailsView(_town.Fixtures, _town.Rails));
         AddChild(new MinecartsView(_town));
+        AddChild(new ScaffoldingView(_town.Fixtures));
     }
 
     /// <summary>Connects what the player does with blocks and villagers to the screens that show it.</summary>

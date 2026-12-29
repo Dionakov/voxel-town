@@ -87,9 +87,9 @@ public class BuildingBlocks(IBlockSpace blocks)
 
     /// <summary>
     /// Whether the cell contains nothing that belongs to a building. Plants and crops count as empty,
-    /// because they grow by themselves.
+    /// because they grow by themselves, and so does scaffolding, which is only there for a while.
     /// </summary>
-    private bool IsEmpty(Vector3I cell) => GetType(cell) is var type && (type.Id == BlockId.Air || type.Shape == BlockShape.Cross || type.GrowSeconds > 0.0);
+    private bool IsEmpty(Vector3I cell) => GetType(cell) is var type && (type.Id == BlockId.Air || type.Shape == BlockShape.Cross || type.GrowSeconds > 0.0 || type.IsClimbable);
 
     private static BlockBox Widen(BlockBox box) => new(box.First - MaxDistance * Vector3I.One, box.Last + MaxDistance * Vector3I.One);
 
