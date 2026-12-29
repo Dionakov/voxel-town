@@ -113,8 +113,7 @@ public class SampleTown
     /// <summary>Builds a workshop, which is a home with another special block in place of the bed.</summary>
     private static void BuildWorkshop(BlockSketch blocks, Vector3I position, string specialBlock)
     {
-        blocks.BuildHome(position);
-        blocks.Set(position, specialBlock);
+        blocks.BuildHome(position, specialBlock);
     }
 
     private static Vector3I GetBed(int home) => new(home * MetersBetweenHomes, 1, 10);

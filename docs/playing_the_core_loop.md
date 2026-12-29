@@ -75,6 +75,7 @@ go around an L-shaped house. Steps do the same.
 
 1. Press Ctrl + G twice. You have a home and a Trade Spot in your bag, except for the walls.
 2. Build a room of planks: floor, walls, roof, a door. Put the bed, the table and a chair inside.
+   The bed is two blocks long: aim at the place for its foot, and the pillow goes behind it.
    Right click on the bed says what is missing. The floor can't be grass or dirt.
 3. Build another room with a door and the trade counter. Right click on the counter to sell and to hire.
 4. Put down the chest and the bench outside. Put the axe or the pickaxe in the chest for a woodcutter or a miner. Press Ctrl + N to finish the first stage, then T, give the villager a job, and set a stock goal for them to work on.

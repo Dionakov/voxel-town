@@ -35,9 +35,9 @@ public sealed record BuildingDesign(string Name, StringName SpecialBlock, Vector
     public BuildingDesign Swap(IReadOnlyDictionary<BlockType, BlockType> replacements) =>
         this with { Blocks = Blocks.ToDictionary(entry => entry.Key, entry => replacements.GetValueOrDefault(entry.Value, entry.Value)) };
 
-    /// <summary>How many blocks of each type are needed, whatever their direction. Something two blocks tall, such as a door, counts once.</summary>
+    /// <summary>How many blocks of each type are needed, whatever their direction. Something two blocks large, such as a door, counts once.</summary>
     public IReadOnlyDictionary<BlockType, int> CountBlocks() => Blocks.Values
-        .Where(type => type.Id != BlockId.Air && !type.IsUpperHalf)
+        .Where(type => type.Id != BlockId.Air && !type.IsSecondHalf)
         .GroupBy(type => type.Key)
         .ToDictionary(group => BlockRegistry.GetByKey(group.Key), group => group.Count());
 }

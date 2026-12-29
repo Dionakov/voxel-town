@@ -17,8 +17,7 @@ public class WorkshopsTest
     public void BeforeTest()
     {
         _town = new TestTown();
-        _town.Blocks.BuildHome(Millstone);
-        _town.Blocks.Set(Millstone, "millstone");
+        _town.Blocks.BuildHome(Millstone, "millstone");
     }
 
     [AfterTest]

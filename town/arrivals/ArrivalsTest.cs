@@ -20,8 +20,7 @@ public class ArrivalsTest
         _town = new TestTown();
         _arrivals = _town.Town.Arrivals;
         // The Trade Spot is built like a home, with the counter in place of the bed.
-        _town.Blocks.BuildHome(TradeCounter);
-        _town.Blocks.Set(TradeCounter, "trade_counter");
+        _town.Blocks.BuildHome(TradeCounter, "trade_counter");
         for (int index = 0; index < Arrivals.MinVillagers; index++)
         {
             _town.AddWorker(Jobs.None);

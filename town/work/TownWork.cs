@@ -190,15 +190,16 @@ public class TownWork(
     /// <summary>Whether nobody else is working on this block, and this villager hasn't recently failed to reach it.</summary>
     public bool IsFree(Worker worker, Vector3I target) => !claims.IsTaken(target) && !worker.OutOfReach.Contains(target);
 
-    /// <summary>The cells where one can stand to reach a block, those nearest to origin first.</summary>
+    /// <summary>The cells where one can stand to reach a block or its other half, those nearest to origin first.</summary>
     /// <param name="reachSideways">How far away the cell can be, in blocks. With 1, it is directly beside the block and never diagonal, because there could be a wall in between.</param>
     /// <param name="reachUp">How much higher than the feet the block can be, in blocks.</param>
     public IEnumerable<Vector3I> ListCellsAround(Vector3I target, Vector3I origin, int reachSideways = 1, int reachUp = 1) =>
-        (from x in Enumerable.Range(-reachSideways, 2 * reachSideways + 1)
+        (from half in PairedBlocks.ListHalves(target, BlockRegistry.GetType(blocks.GetBlock(target)))
+         from x in Enumerable.Range(-reachSideways, 2 * reachSideways + 1)
          from z in Enumerable.Range(-reachSideways, 2 * reachSideways + 1)
          where Math.Abs(x) + Math.Abs(z) <= reachSideways
          from y in Enumerable.Range(-reachUp, reachUp + 2)
-         let cell = target + new Vector3I(x, y, z)
+         let cell = half + new Vector3I(x, y, z)
          where grid.CanStand(cell) && !grid.IsWater(cell)
          orderby (cell - origin).LengthSquared()
          select cell).ToList();

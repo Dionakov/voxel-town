@@ -32,7 +32,7 @@ public class BuildingBlocksTest
     public void ABareHomeIsItsWallsCornersAndFurniture()
     {
         IReadOnlySet<Vector3I> cells = FindConnected();
-        AssertThat(cells.Count).IsEqual(5 * 5 * 5 - 3 * 3 * 3 + 3);
+        AssertThat(cells.Count).IsEqual(5 * 5 * 5 - 3 * 3 * 3 + 4);
         AssertThat(cells).Contains(Vector3I.Zero, Bed, new Vector3I(4, 4, 4));
     }
 
@@ -57,7 +57,7 @@ public class BuildingBlocksTest
         _blocks.FillNaturally(new Vector3I(-3, 1, 0), new Vector3I(-1, 5, 4), "stone");
         _blocks.Fill(new Vector3I(2, 0, -9), new Vector3I(2, 0, -1), "paving");
         _blocks.Set(new Vector3I(5, 0, 2), "dirt");
-        AssertThat(FindConnected().Count).IsEqual(5 * 5 * 5 - 3 * 3 * 3 + 3);
+        AssertThat(FindConnected().Count).IsEqual(5 * 5 * 5 - 3 * 3 * 3 + 4);
     }
 
     [TestCase]

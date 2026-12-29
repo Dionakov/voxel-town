@@ -99,8 +99,12 @@ public partial class BlockInteractor : Node
 
     private void Turn(Vector3I position)
     {
-        BlockType type = BlockRegistry.GetType(World.GetBlock(position));
-        if (type.Facing == Facing.Uphill && SlopeRules.FindAmongOthers(offset => World.GetBlock(position + offset)) != null)
+        BlockType type = GetBlockType(position);
+        if (!type.OtherHalf.IsEmpty)
+        {
+            TurnPair(PairedBlocks.FindFirstHalf(position, type));
+        }
+        else if (type.Facing == Facing.Uphill && SlopeRules.FindAmongOthers(offset => World.GetBlock(position + offset)) != null)
         {
             Said?.Invoke($"{type.Name}: the ones above or below decide the direction");
         }
@@ -109,6 +113,26 @@ public partial class BlockInteractor : Node
             World.SetBlock(position, BlockRegistry.GetTurned(type, FacingRules.TurnRight(type.Turns)).Id);
         }
     }
+
+    /// <summary>Turns something two blocks large around its first half, to the next direction that has room for the other one.</summary>
+    private void TurnPair(Vector3I position)
+    {
+        BlockType type = GetBlockType(position);
+        if (type.Facing == Facing.Static)
+            return;
+        BlockType? turned = Enumerable.Range(1, FacingRules.Fronts.Length - 1)
+            .Select(quarterTurns => BlockRegistry.GetTurned(type, (type.Turns + quarterTurns) % FacingRules.Fronts.Length))
+            .FirstOrDefault(turned => PlaceRules.CanStandThere(turned, position, World.GetBlock) && !IsSomebodyIn(PairedBlocks.FindOtherHalf(position, turned)!.Value));
+        if (turned == null)
+        {
+            Said?.Invoke($"{type.Name}: no room to turn it");
+            return;
+        }
+        World.RemoveBlock(PairedBlocks.FindOtherHalf(position, type)!.Value);
+        PairedBlocks.Place(World, position, turned);
+    }
+
+    private bool IsSomebodyIn(Vector3I cell) => Player.OverlapsBlock(cell) || _town.Villagers.OverlapsBlock(cell);
 
     private void Use()
     {
@@ -153,10 +177,11 @@ public partial class BlockInteractor : Node
     /// <summary>Returns false if the block doesn't react to being used.</summary>
     private bool UseBlock(VoxelRaycast.Hit hit)
     {
-        BlockType type = GetBlockType(hit.Position);
+        Vector3I position = PairedBlocks.FindFirstHalf(hit.Position, GetBlockType(hit.Position));
+        BlockType type = GetBlockType(position);
         if (type.IsUsable)
         {
-            BlockUsed?.Invoke(hit.Position, type);
+            BlockUsed?.Invoke(position, type);
         }
         else if (type.IsTreePart && Tree.FindAround(hit.Position, World.GetBlock) is Tree tree && ListRipeLeaves(tree).Count > 0)
         {
@@ -222,7 +247,7 @@ public partial class BlockInteractor : Node
         if (_target is not VoxelRaycast.Hit target)
             return null;
         Vector3I position = NodeFootprint.FindAnchor(target.Position, World.GetBlock) ?? target.Position;
-        return AimHint.Describe(BlockRegistry.GetType(World.GetBlock(position)), GetSelectedTool());
+        return AimHint.Describe(GetBlockType(PairedBlocks.FindFirstHalf(position, GetBlockType(position))), GetSelectedTool());
     }
 
     private ToolStats GetSelectedTool()
@@ -337,18 +362,23 @@ public partial class BlockInteractor : Node
             Said?.Invoke($"{item.DisplayName}: use a hoe on grass or dirt first");
             return;
         }
-        if (!PlaceRules.CanStandThere(item.Block, target, World.GetBlock) || Player.OverlapsBlock(target) || _town.Villagers.OverlapsBlock(target))
+        BlockType block = FacingRules.Face(item.Block, -Player.Camera.GlobalBasis.Z);
+        if (!PlaceRules.CanStandThere(block, target, World.GetBlock))
+        {
+            if (block.Facing != Facing.Static && !block.OtherHalf.IsEmpty)
+            {
+                Said?.Invoke($"{block.Name}: needs 2 free blocks in a row");
+            }
             return;
-        if (World.SetBlock(target, FacingRules.Face(item.Block, -Player.Camera.GlobalBasis.Z).Id))
+        }
+        if (PairedBlocks.ListHalves(target, block).Any(IsSomebodyIn))
+            return;
+        if (PairedBlocks.Place(World, target, block))
         {
             Vector3I above = target + Vector3I.Up;
             if (item.Block.ReplacesGround && BlockRegistry.IsPlant(World.GetBlock(above)))
             {
                 World.RemoveBlock(above);
-            }
-            if (PairedBlocks.FindOtherHalf(target, item.Block) is Vector3I otherHalf)
-            {
-                World.SetBlock(otherHalf, BlockRegistry.GetByKey(item.Block.OtherHalf).Id);
             }
             Farmland.ChooseCrop(World, target + Vector3I.Down, item.Id);
             Player.Inventory.RemoveFromSlot(Player.Inventory.SelectedSlot, 1);
