@@ -4,22 +4,33 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Things that are two blocks large, such as a door or a bed. Their two blocks are always placed and removed together.
-/// Other code refers to the pair by the position of its first half only: the foot of a bed, the lower half of a door.
+/// Things that are two blocks large, such as a door, a bed or a carpentry bench. Their two blocks are always placed and removed together.
+/// Other code refers to the pair by the position of its first half only: the foot of a bed, the lower half of a door,
+/// the left half of a carpentry bench.
 /// </summary>
 public static class PairedBlocks
 {
     /// <summary>
-    /// The position of the other block of the pair. Null for a block that isn't part of a pair. A pair that can turn
-    /// lies on the ground, with its second half in front. A pair that never turns stands up.
+    /// The position of the other block of the pair. Null for a block that isn't part of a pair.
     /// </summary>
     public static Vector3I? FindOtherHalf(Vector3I position, BlockType type)
     {
         if (type.OtherHalf.IsEmpty)
             return null;
-        Vector3I toSecond = type.Facing == Facing.Static ? Vector3I.Up : FacingRules.Fronts[type.Turns];
+        Vector3I toSecond = FindSecondHalf(type);
         return type.IsSecondHalf ? position - toSecond : position + toSecond;
     }
+
+    /// <summary>
+    /// The direction from the first half to the second one. A door stands up. A workstation shows its long side to the player, so
+    /// its second half is at its side. The pillow of a bed is in front of the foot.
+    /// </summary>
+    private static Vector3I FindSecondHalf(BlockType type) => type.Facing switch
+    {
+        Facing.Static => Vector3I.Up,
+        Facing.ToPlayer => FacingRules.Fronts[FacingRules.TurnRight(type.Turns)],
+        _ => FacingRules.Fronts[type.Turns],
+    };
 
     /// <summary>
     /// The position of the first half of the pair, whichever half is given. A block that isn't part of a pair gives its own position.

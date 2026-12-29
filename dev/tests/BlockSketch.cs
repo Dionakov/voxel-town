@@ -12,6 +12,8 @@ public class BlockSketch : IBlockSpace
 
     /// <summary>The direction of the bed of a home, as an index in FacingRules.Fronts.</summary>
     private const int TowardsTable = 2;
+    /// <summary>The quarter turns of a workstation along the wall, so that something wide doesn't block the door.</summary>
+    private const int TowardsMiddle = 1;
 
     private readonly Dictionary<Vector3I, BlockId> _blocks = [];
     private readonly HashSet<Vector3I> _natural = [];
@@ -59,7 +61,7 @@ public class BlockSketch : IBlockSpace
         Vector3I corner = bed - Vector3I.One;
         Fill(corner, corner + 4 * Vector3I.One, "planks");
         Fill(bed, bed + 2 * Vector3I.One, "air");
-        PairedBlocks.Place(this, bed, BlockRegistry.GetTurned(BlockRegistry.GetByKey(specialBlock), specialBlock == "bed" ? TowardsTable : 0));
+        PairedBlocks.Place(this, bed, BlockRegistry.GetTurned(BlockRegistry.GetByKey(specialBlock), specialBlock == "bed" ? TowardsTable : TowardsMiddle));
         Set(bed + new Vector3I(2, 0, 2), "table");
         Set(bed + new Vector3I(1, 0, 2), "chair");
         Set(bed + new Vector3I(1, 0, -1), "door");
