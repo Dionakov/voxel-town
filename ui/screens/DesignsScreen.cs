@@ -205,7 +205,7 @@ public partial class DesignsScreen : PanelScreen
         {
             yield return Widgets.Text("None. Choose a design and place it.", Widgets.SmallFontSize);
         }
-        else if (_town.Villagers.All.All(villager => villager.Worker.Job is not (Jobs.Builder or Jobs.Any)))
+        else if (_town.Villagers.All.All(villager => !villager.Worker.Jobs.Any(job => job is Jobs.Builder or Jobs.Any)))
         {
             yield return Wrapped($"Nobody builds yet. Press {KeyNames.Get("toggle_town")} and give somebody the job of builder.", Widgets.Bad);
         }

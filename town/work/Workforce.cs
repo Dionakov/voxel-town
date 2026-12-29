@@ -5,7 +5,7 @@ namespace VoxelTown;
 
 /// <summary>
 /// Counts the villagers in each job, and adds or removes one. It lets the player
-/// think in numbers instead of names.
+/// think in numbers instead of names. Somebody with several jobs counts in each of them.
 /// </summary>
 public class Workforce(Villagers villagers)
 {
@@ -18,16 +18,16 @@ public class Workforce(Villagers villagers)
     public string? FindReasonToWait(string job) => WithJob(job).FirstOrDefault(villager => villager.Worker.IsIdle)?.Worker.Status;
 
     /// <summary>Gives the job to a villager who has none. Returns false if every villager has a job.</summary>
-    public bool Add(string job) => Move(WithJob(Jobs.None).FirstOrDefault(), job);
+    public bool Add(string job) => Set(WithJob(Jobs.None).FirstOrDefault(), job, isOn: true);
 
     /// <summary>Takes the job from the last villager in the list who has it. Returns false if nobody has it.</summary>
-    public bool Remove(string job) => Move(WithJob(job).LastOrDefault(), Jobs.None);
+    public bool Remove(string job) => Set(WithJob(job).LastOrDefault(), job, isOn: false);
 
-    private IEnumerable<Villager> WithJob(string job) => villagers.All.Where(villager => villager.Worker.Job == job);
+    private IEnumerable<Villager> WithJob(string job) => villagers.All.Where(villager => villager.Worker.Jobs.Contains(job));
 
-    private static bool Move(Villager? villager, string job)
+    private static bool Set(Villager? villager, string job, bool isOn)
     {
-        villager?.Worker.ChangeJob(job);
+        villager?.Worker.SetJob(job, isOn);
         return villager != null;
     }
 }

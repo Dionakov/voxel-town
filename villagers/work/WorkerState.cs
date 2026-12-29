@@ -8,7 +8,7 @@ namespace VoxelTown;
 /// the villager looks for a new one.
 /// </summary>
 public sealed record WorkerState(
-    string Job,
+    IReadOnlyList<string> Jobs,
     double Food,
     double Rest,
     IReadOnlyList<SavedStack> Load,

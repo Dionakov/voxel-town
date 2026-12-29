@@ -62,4 +62,30 @@ public class WorkforceTest
         AssertThat(_workforce.Remove(Trade)).IsFalse();
         AssertThat(_workforce.Count(Jobs.None)).IsEqual(2);
     }
+
+    [TestCase]
+    public void SomebodyWithSeveralJobsCountsInEach()
+    {
+        Worker worker = _villagers.All[0].Worker;
+        worker.SetJob(Trade, isOn: true);
+        worker.SetJob(Jobs.Builder, isOn: true);
+        AssertThat(_workforce.Count(Trade)).IsEqual(1);
+        AssertThat(_workforce.Count(Jobs.Builder)).IsEqual(1);
+        AssertThat(_workforce.Count(Jobs.None)).IsEqual(1);
+        _workforce.Remove(Trade);
+        AssertThat(worker.Jobs).ContainsExactly(Jobs.Builder);
+        _workforce.Remove(Jobs.Builder);
+        AssertThat(worker.Jobs).ContainsExactly(Jobs.None);
+    }
+
+    [TestCase]
+    public void HelpingEverywhereReplacesTheOtherJobs()
+    {
+        Worker worker = _villagers.All[0].Worker;
+        worker.SetJob(Trade, isOn: true);
+        worker.SetJob(Jobs.Any, isOn: true);
+        AssertThat(worker.Jobs).ContainsExactly(Jobs.Any);
+        worker.SetJob(Trade, isOn: true);
+        AssertThat(worker.Jobs).ContainsExactly(Trade);
+    }
 }

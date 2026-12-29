@@ -4,18 +4,16 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows the job or the crew of a villager, with a menu to change it.</summary>
-public partial class JobMenu : OptionButton
+/// <summary>Shows the jobs or the crew of a villager, with a menu to tick one or several jobs, or to choose a crew.</summary>
+public partial class JobMenu : MenuButton
 {
-    private const float Width = 180.0f;
+    private const float Width = 210.0f;
 
     private readonly Worker _worker;
     private readonly StockGoals _goals;
     private readonly Crews _crews;
-    private IReadOnlyList<Choice> _choices = [];
-
-    /// <param name="CrewId">The crew to join. Null if the choice is a job.</param>
-    private sealed record Choice(string Text, string? CrewId = null);
+    private IReadOnlyList<string> _jobs = [];
+    private IReadOnlyList<CrewType> _shownCrews = [];
 
     public JobMenu(Worker worker, StockGoals goals, Crews crews)
     {
@@ -23,52 +21,65 @@ public partial class JobMenu : OptionButton
         _goals = goals;
         _crews = crews;
         FocusMode = FocusModeEnum.None;
+        Flat = false;
+        Alignment = HorizontalAlignment.Left;
+        TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         CustomMinimumSize = new Vector2(Width, 0.0f);
         SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        ItemSelected += index => Choose(_choices[(int)index]);
+        // The menu stays open, to tick several jobs in a row.
+        GetPopup().HideOnCheckableItemSelection = false;
+        GetPopup().IndexPressed += index => Choose((int)index);
         Update();
     }
 
-    /// <summary>Updates the menu, because the job can also change elsewhere, and the growth of the town adds new jobs.</summary>
+    /// <summary>Updates the menu, because the jobs can also change elsewhere, and the growth of the town adds new ones.</summary>
     public void Update()
     {
-        List<Choice> choices = ListChoices();
-        if (!_choices.SequenceEqual(choices))
+        List<string> jobs = _goals.Jobs.Where(job => job != Jobs.None).ToList();
+        IReadOnlyList<CrewType> crews = _crews.IsOpen ? _crews.Types : [];
+        if (!_jobs.SequenceEqual(jobs) || !_shownCrews.SequenceEqual(crews))
         {
-            _choices = choices;
+            _jobs = jobs;
+            _shownCrews = crews;
             FillMenu();
         }
-        int index = choices.FindIndex(choice => _worker.CrewId != null ? choice.CrewId == _worker.CrewId : choice.Text == _worker.Job);
-        if (Selected != index)
+        string crew = _crews.Types.FirstOrDefault(type => type.Id == _worker.CrewId)?.Name ?? "";
+        Text = crew != "" ? crew : string.Join(", ", _worker.Jobs);
+        TooltipText = Text;
+        foreach ((int index, string job) in jobs.Index())
         {
-            Select(index);
+            GetPopup().SetItemChecked(index, _worker.CrewId == null && _worker.Jobs.Contains(job));
+        }
+        foreach ((int index, CrewType type) in crews.Index())
+        {
+            GetPopup().SetItemChecked(jobs.Count + index, type.Id == _worker.CrewId);
         }
     }
 
-    private List<Choice> ListChoices()
+    private void Choose(int index)
     {
-        IEnumerable<Choice> jobs = _goals.Jobs.Select(job => new Choice(job));
-        return _crews.IsOpen ? [.. jobs, .. _crews.Types.Select(crew => new Choice(crew.Name, crew.Id))] : jobs.ToList();
-    }
-
-    private void Choose(Choice choice)
-    {
-        if (_crews.Types.FirstOrDefault(type => type.Id == choice.CrewId) is CrewType crew)
+        if (index < _jobs.Count)
         {
-            _crews.Join(crew, _worker);
+            _worker.SetJob(_jobs[index], !GetPopup().IsItemChecked(index));
         }
         else
         {
-            _worker.ChangeJob(choice.Text);
+            _crews.Join(_shownCrews[index - _jobs.Count], _worker);
         }
+        Update();
     }
 
     private void FillMenu()
     {
-        Clear();
-        foreach (Choice choice in _choices)
+        PopupMenu menu = GetPopup();
+        menu.Clear();
+        foreach (string job in _jobs)
         {
-            AddItem(choice.Text);
+            menu.AddCheckItem(job);
+        }
+        foreach (CrewType crew in _shownCrews)
+        {
+            menu.AddRadioCheckItem(crew.Name);
         }
     }
 }

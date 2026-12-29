@@ -99,7 +99,7 @@ a design is the exact blocks of the building, whatever its shape, and the player
 
 - Chests hold the town's stock. A villager takes from and brings to the nearest chest that will do.
 - The town has a list of tasks, each with a goal: keep this much in stock. The player changes the goals.
-- Each villager has one job, or helps everywhere. They do the first task of their job that is below its goal.
+- Each villager has one or several jobs, or helps everywhere. They do what is missing most among the tasks of their jobs.
 
 | Job | Tasks |
 |---|---|
