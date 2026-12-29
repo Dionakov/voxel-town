@@ -59,4 +59,4 @@ Name = "Daily bread"
 Order = 5
 Goals = Array[ExtResource("1_goal")]([SubResource("Resource_field"), SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3"), SubResource("Resource_goal4")])
 UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_furnace"), ExtResource("r_anvil"), ExtResource("r_iron"), ExtResource("r_nails"), ExtResource("r_steel_pickaxe"), ExtResource("r_iron_axe"), ExtResource("r_iron_hammer"), ExtResource("r_iron_hoe"), ExtResource("r_timber_wall"), ExtResource("r_braced_timber_wall"), ExtResource("r_roof_tiles"), ExtResource("r_barrel")])
-Reward = "You can now make a furnace, and iron from ore and coal. Timber-framed walls and roof tiles are new too."
+Reward = "You can now make a furnace, and iron from ore and coal. Timber-framed walls and roof tiles are new too. The town screen (T) has a new tab to put people in crews."

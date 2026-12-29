@@ -13,7 +13,7 @@ namespace VoxelTown;
 public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Priorities priorities, Func<string, double> measureNeed, SeededRandom random)
 {
     /// <summary>How many villagers the town needs before the player can create crews.</summary>
-    public const int VillagersNeeded = 8;
+    private const int VillagersNeeded = 8;
     private const string DataDir = "res://town/crews/data";
     /// <summary>How often a foreman may give someone another job. Only one person changes job each time.</summary>
     private const double SecondsBetweenOrders = 5.0;
