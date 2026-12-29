@@ -5,8 +5,8 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Draws every door, and opens those that someone is close to. Since doors open by
-/// themselves, nobody can be locked in.
+/// Draws every door, and opens those that someone is close to, away from them. Since doors
+/// open by themselves, nobody can be locked in.
 /// </summary>
 [GlobalClass]
 public partial class Doors : Node3D
@@ -42,7 +42,8 @@ public partial class Doors : Node3D
             if (door.Visible)
             {
                 bool isAlongX = _world.IsSolid(position + Vector3I.Left) || _world.IsSolid(position + Vector3I.Right);
-                door.Update(isAlongX, people.Any(person => person.DistanceTo(door.Center) < OpenDistance));
+                Vector3 nearestPerson = people.MinBy(person => person.DistanceTo(door.Center));
+                door.Update(isAlongX, isOpen: nearestPerson.DistanceTo(door.Center) < OpenDistance, nearestPerson);
             }
         }
     }
