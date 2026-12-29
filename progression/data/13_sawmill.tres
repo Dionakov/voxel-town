@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
-Text = "Build a sawmill: a closed room with a saw bench and a door"
+Text = "Put a saw bench in a closed room with a door"
 Kind = 2
 Target = &"saw"
 

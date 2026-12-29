@@ -105,6 +105,7 @@ public class SampleTown
         }
         BuildWorkshop(blocks, TradeCounter, "trade_counter");
         BuildWorkshop(blocks, Millstone, "millstone");
+        blocks.Set(Millstone + new Vector3I(1, 0, 1), "oven");
         BuildWorkshop(blocks, UnfinishedBed, "bed");
         blocks.Set(UnfinishedBed + new Vector3I(1, 0, -1), "planks");
         blocks.Set(UnfinishedBed + new Vector3I(1, 1, -1), "planks");
