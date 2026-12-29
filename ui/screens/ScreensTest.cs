@@ -42,6 +42,25 @@ public class ScreensTest
         AssertThat(screens.IsAnyOpen).IsFalse();
     }
 
+    [TestCase]
+    public void KeysAreLettersWhileThePlayerTypes()
+    {
+        Screens screens = CreateScreens(AutoFree(new CanvasLayer()));
+        GameScreen screen = AddScreen(screens);
+        LineEdit field = Widgets.Field(maxLength: 10, _ => { });
+        screen.AddChild(field);
+        screen.Open();
+        InputEventAction closeKey = new() { Action = "toggle_town", Pressed = true };
+
+        field.Edit();
+        screen._Input(closeKey);
+        AssertThat(screen.Visible).IsTrue();
+
+        field.Unedit();
+        screen._Input(closeKey);
+        AssertThat(screen.Visible).IsFalse();
+    }
+
     private static Screens CreateScreens(CanvasLayer hud)
     {
         Screens screens = AutoFree(new Screens { Hud = hud });

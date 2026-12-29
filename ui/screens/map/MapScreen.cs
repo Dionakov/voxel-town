@@ -27,7 +27,8 @@ public partial class MapScreen : GameScreen
     private readonly Camera3D _camera = new() { Projection = Camera3D.ProjectionType.Orthogonal, Size = FirstView, Far = Depth, RotationDegrees = new Vector3(-90.0f, 0.0f, 0.0f) };
     private readonly Label _title = Widgets.Text("Your town", fontSize: Widgets.TitleFontSize);
     private readonly Label _hint = Widgets.Text();
-    private readonly HBoxContainer _designButtons = new();
+    private readonly HBoxContainer _roadButtons = new();
+    private readonly VBoxContainer _designButtons = new();
     private readonly MapFootfall _footfall;
     private readonly Button _footfallButton;
     private readonly Aim _aim;
@@ -48,6 +49,9 @@ public partial class MapScreen : GameScreen
         SetAnchorsPreset(LayoutPreset.FullRect);
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
         AddChild(_camera);
+        _roadButtons.Row(
+            Widgets.Button("Draw a road", () => DrawRoad(RoadKind.Paved)),
+            Widgets.Button("Draw rails", () => DrawRoad(RoadKind.Railway)));
         _footfall = new MapFootfall(town, _camera) { Visible = false };
         _footfallButton = Widgets.Button(ShowFootfallText, ToggleFootfall);
         AddChild(_footfall);
@@ -55,7 +59,7 @@ public partial class MapScreen : GameScreen
         PanelContainer bar = new();
         bar.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide, margin: 12);
         bar.GrowVertical = GrowDirection.Begin;
-        bar.AddChild(new VBoxContainer().Row(new HBoxContainer().Row(_title.Expand(), _footfallButton, Widgets.Button("Close", Close)), _hint, _designButtons));
+        bar.AddChild(new VBoxContainer().Row(new HBoxContainer().Row(_title.Expand(), _footfallButton, Widgets.Button("Close", Close)), _hint, _roadButtons, _designButtons));
         AddChild(bar);
         placer.HintChanged += ShowHint;
         placer.Placed += _ => ShowHint(null);
@@ -69,13 +73,22 @@ public partial class MapScreen : GameScreen
         _camera.Environment = MakeClearAir();
         _camera.MakeCurrent();
         ShowHint(null);
+        ListDesigns();
+    }
+
+    private void ListDesigns()
+    {
         _designButtons.Clear();
-        _designButtons.Row(
-        [
-            Widgets.Button("Draw a road", () => DrawRoad(RoadKind.Paved)),
-            Widgets.Button("Draw rails", () => DrawRoad(RoadKind.Railway)),
-            .. _designs.All.Select(design => Widgets.Button(design.Name, () => PlaceDesign(design))),
-        ]);
+        foreach (IGrouping<string, BuildingDesign> category in _designs.ByCategory)
+        {
+            HFlowContainer row = new();
+            row.AddChild(Widgets.Text(category.Key, Widgets.SmallFontSize, Widgets.Idle));
+            foreach (BuildingDesign design in category)
+            {
+                row.AddChild(Widgets.Button(design.Name, () => PlaceDesign(design)));
+            }
+            _designButtons.AddChild(row);
+        }
     }
 
     protected override void OnClosed()

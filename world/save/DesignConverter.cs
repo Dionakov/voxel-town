@@ -34,7 +34,7 @@ public class DesignConverter : JsonConverter<BuildingDesign>
                 blocks[cell] = type;
             }
         }
-        return new BuildingDesign(saved.Name, saved.SpecialBlock, saved.Size, saved.Depth, blocks);
+        return new BuildingDesign(saved.Name, saved.SpecialBlock, saved.Size, saved.Depth, blocks) { Category = saved.Category };
     }
 
     public override void Write(Utf8JsonWriter writer, BuildingDesign design, JsonSerializerOptions options)
@@ -44,11 +44,18 @@ public class DesignConverter : JsonConverter<BuildingDesign>
             .Select(cell => design.Blocks.TryGetValue(cell, out BlockType? type) ? palette.IndexOf(type) : NoBlock)
             .ToList();
         List<StringName> paletteKeys = palette.Select(type => new StringName(type.Key + type.TurnSuffix)).ToList();
-        Content content = new(design.Name, design.SpecialBlock, design.Size, design.Depth, paletteKeys, blocks);
+        Content content = new(design.Name, design.Category, design.SpecialBlock, design.Size, design.Depth, paletteKeys, blocks);
         JsonSerializer.Serialize(writer, content, options);
     }
 
     private static List<Vector3I> GetCells(Vector3I size) => new BlockBox(Vector3I.Zero, size - Vector3I.One).Cells.ToList();
 
-    private sealed record Content(string Name, StringName SpecialBlock, Vector3I Size, int Depth, IReadOnlyList<StringName> Palette, IReadOnlyList<int> Blocks);
+    private sealed record Content(
+        string Name,
+        string Category,
+        StringName SpecialBlock,
+        Vector3I Size,
+        int Depth,
+        IReadOnlyList<StringName> Palette,
+        IReadOnlyList<int> Blocks);
 }

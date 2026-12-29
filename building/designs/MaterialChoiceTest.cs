@@ -28,6 +28,18 @@ public class MaterialChoiceTest
     }
 
     [TestCase]
+    public void ARenamedDesignKeepsTheReplacedMaterials()
+    {
+        BlockType stone = BlockRegistry.GetByKey("stone_bricks");
+        BuildingDesign design = new("Home 1", "bed", Vector3I.One, 0, new Dictionary<Vector3I, BlockType> { [Vector3I.Zero] = Planks });
+        MaterialChoice choice = new(design);
+        choice.Change(Planks, 1, [stone]);
+        choice.Original = design with { Name = "Cottage" };
+        AssertThat(choice.Result.Name).IsEqual("Cottage");
+        AssertThat(choice.Result.Blocks[Vector3I.Zero]).IsEqual(stone);
+    }
+
+    [TestCase]
     public void FurnitureIsNotAMaterial() =>
         AssertThat(new[] { "bed", "door", "chest", "oven", "leaves", "grass" }.Any(key => MaterialChoice.IsMaterial(BlockRegistry.GetByKey(key)))).IsFalse();
 }

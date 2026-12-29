@@ -104,6 +104,15 @@ public static class Widgets
         return button;
     }
 
+    /// <summary>A field for a short text.</summary>
+    /// <param name="onChanged">Gets the text each time that the player changes it.</param>
+    public static LineEdit Field(int maxLength, Action<string> onChanged)
+    {
+        LineEdit field = new() { MaxLength = maxLength, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        field.TextChanged += text => onChanged(text);
+        return field.Expand();
+    }
+
     /// <summary>The picture of a keyboard key.</summary>
     public static PanelContainer KeyCap(string key)
     {

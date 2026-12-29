@@ -9,9 +9,10 @@ public class MaterialChoice(BuildingDesign original)
 {
     private readonly Dictionary<BlockType, BlockType> _replacements = [];
 
-    public BuildingDesign Original => original;
+    /// <summary>The saved design. The replaced materials stay when it gets another name or category.</summary>
+    public BuildingDesign Original { get; set; } = original;
 
-    public BuildingDesign Result => original.Swap(_replacements);
+    public BuildingDesign Result => Original.Swap(_replacements);
 
     /// <summary>
     /// Whether the player can replace this block by another material. It is the case for walls, floors and roofs,

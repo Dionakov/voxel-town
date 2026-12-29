@@ -85,6 +85,7 @@ go around an L-shaped house. Steps do the same.
    The blocks that go into the design glow. Left click leaves one out or adds one, and holding the button does several.
    Right click saves.
 2. Press P, choose "Home 1", change the planks into stone bricks if you like, and "Place it".
+   Type another name or category at the top right. The designs are grouped by category here and on the map.
 3. Aim at the ground nearby and right click.
 4. Press Ctrl + V a few times, then T, and give those people the job of builder. Press Ctrl + K to go faster.
 5. Then try a stranger shape: give the home a second room, a roof, a porch or a tower, and save it again.
@@ -250,7 +251,7 @@ The same corner shows the way back: an arrow to each town, and one to the neares
 
 ## What to look at
 
-- **Designs.** Is the see-through copy easy to place? Do you miss a name, or moving a building?
+- **Designs.** Is the see-through copy easy to place? Are categories enough to find a design again?
 - **Watching a site.** Do you want to see builders climb, or is their long reach fine?
 
 - **Building by rules.** Is a closed room around one special block clear enough? Is it fun to do by hand?

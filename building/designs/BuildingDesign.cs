@@ -16,6 +16,9 @@ namespace VoxelTown;
 /// </param>
 public sealed record BuildingDesign(string Name, StringName SpecialBlock, Vector3I Size, int Depth, IReadOnlyDictionary<Vector3I, BlockType> Blocks)
 {
+    /// <summary>The name of the group where the player finds this design. Only saved designs use it.</summary>
+    public string Category { get; init; } = "Other";
+
     /// <summary>The design after a quarter turn, seen from above.</summary>
     public BuildingDesign Turn() => this with
     {
