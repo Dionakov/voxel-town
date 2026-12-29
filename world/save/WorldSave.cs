@@ -28,6 +28,14 @@ public class WorldSave(string worldName)
         return FileAccess.FileExists(worldPath) || FileAccess.FileExists(worldPath + ".bak");
     }
 
+    /// <summary>When the world was last saved, in the time zone of the player.</summary>
+    public DateTime GetLastPlayed()
+    {
+        string worldPath = _folder.PathJoin(WorldFile);
+        string path = FileAccess.FileExists(worldPath) ? worldPath : worldPath + ".bak";
+        return DateTimeOffset.FromUnixTimeSeconds((long)FileAccess.GetModifiedTime(path)).LocalDateTime;
+    }
+
     /// <summary>Returns false (and the previous save is untouched) on failure.</summary>
     public bool Write(WorldState state)
     {
