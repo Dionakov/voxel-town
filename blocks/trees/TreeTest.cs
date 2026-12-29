@@ -36,6 +36,19 @@ public class TreeTest
         }
     }
 
+    [TestCase("acacia")]
+    [TestCase("apple_tree")]
+    [TestCase("birch")]
+    [TestCase("blossom")]
+    [TestCase("jungle_tree")]
+    [TestCase("pine")]
+    [TestCase("willow")]
+    public void ALoneTreeHasOneTrunk(string speciesName)
+    {
+        Plant(speciesName);
+        AssertThat(Find(Base)!.Blocks.ToHashSet().SetEquals(_blocks.Keys)).IsTrue();
+    }
+
     [TestCase]
     public void AnyLeafFindsItsTree()
     {
@@ -50,6 +63,36 @@ public class TreeTest
             _blocks.Remove(log);
         }
         AssertThat(Tree.FindAround(expected.Leaves[0], GetBlock)).IsNull();
+    }
+
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(4)]
+    public void FellingATreeLeavesTheOneBesideItWhole(int distance)
+    {
+        Vector3I other = Base + distance * Vector3I.Right;
+        Plant("oak");
+        Plant("oak", other);
+        Tree felled = Find(Base)!;
+        AssertThat(felled.Logs).HasSize(TrunkHeight);
+        foreach (Vector3I cell in felled.Blocks)
+        {
+            _blocks.Remove(cell);
+        }
+        Tree left = Find(other)!;
+        AssertThat(left).IsNotNull();
+        AssertThat(left.Logs).HasSize(TrunkHeight);
+        AssertThat(left.Blocks.ToHashSet().SetEquals(_blocks.Keys)).AppendFailureMessage("no leaf floats alone").IsTrue();
+    }
+
+    [TestCase]
+    public void AShakenLeafBelongsToTheNearestTrunk()
+    {
+        Vector3I other = Base + 4 * Vector3I.Right;
+        Plant("apple_tree");
+        Plant("apple_tree", other);
+        AssertThat(Tree.FindAround(other + TrunkHeight * Vector3I.Up, GetBlock)!.Base).IsEqual(other);
+        AssertThat(Tree.FindAround(Base + TrunkHeight * Vector3I.Up, GetBlock)!.Base).IsEqual(Base);
     }
 
     [TestCase]
@@ -104,14 +147,17 @@ public class TreeTest
 
     private BlockId GetBlock(Vector3I cell) => _blocks.GetValueOrDefault(cell, BlockId.Air);
 
-    private void Plant(string speciesName)
+    private void Plant(string speciesName) => Plant(speciesName, Base);
+
+    private void Plant(string speciesName, Vector3I trunk)
     {
         BlockRegistry.EnsureLoaded();
         ChunkCanvas canvas = new(new BlockId[ChunkData.DataBlockCount], ChunkData.ChunkBlockCount);
-        TreePlacer.DrawTree(canvas, Base, TestContent.Keep(GD.Load<TreeSpecies>($"res://world/generation/features/trees/{speciesName}.tres")), TrunkHeight);
+        TreePlacer.DrawTree(canvas, trunk, TestContent.Keep(GD.Load<TreeSpecies>($"res://world/generation/features/trees/{speciesName}.tres")), TrunkHeight);
         canvas.ToChunkData([]).Foreach((cell, block) =>
         {
-            if (block != BlockId.Air)
+            // As in the world, the leaves of a tree never replace the trunk of another one.
+            if (block != BlockId.Air && !BlockRegistry.GetType(GetBlock(cell)).IsTrunk)
             {
                 _blocks[cell] = block;
             }
