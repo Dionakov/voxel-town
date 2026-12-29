@@ -59,7 +59,7 @@ public class TownWorkTest
     {
         Villager miner = _town.AddWorker("Miner");
         _town.TickFor(seconds: 3.0);
-        AssertThat(miner.Worker.Status).IsEqual("No limestone within 48 blocks of a chest. Put a chest beside a limestone boulder");
+        AssertThat(miner.Worker.Status).IsEqual("No limestone node within 48 blocks of a chest. Put a chest beside one");
     }
 
     [TestCase]
