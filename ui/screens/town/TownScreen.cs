@@ -34,7 +34,7 @@ public partial class TownScreen : PanelScreen
             villagerScreen.Choose(villager);
             villagerScreen.OpenOver(this);
         });
-        BuildingsTab buildings = new(town.Buildings, town.Workshops, town.Villagers, getPlayerPosition, (position, specialBlock) =>
+        BuildingsTab buildings = new(town.Buildings, town.Workshops, town.Recruiter, getPlayerPosition, (position, specialBlock) =>
         {
             buildingScreen.Choose(position, specialBlock);
             buildingScreen.OpenOver(this);

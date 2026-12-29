@@ -114,7 +114,8 @@ public class Town
         Minecarts.GetState(),
         Sales.GetState(),
         History.GetState(),
-        Priorities.GetState());
+        Priorities.GetState(),
+        Recruiter.PlayerBed);
 
     /// <summary>
     /// Loads the saved state of the town and fills the list of people for hire. Call it once, after
@@ -135,6 +136,7 @@ public class Town
             Sales.Restore(state.Sales);
             History.Restore(state.History);
             Priorities.Restore(state.Priorities);
+            Recruiter.PlayerBed = state.PlayerBed;
         }
         Trade.FillForHire(Villagers.All.Select(villager => villager.Person.Name));
     }

@@ -46,6 +46,7 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 
 - Right-click on the special block shows which rules are met.
 - **Guess:** a home sleeps one person per bed.
+- The player can keep one bed for themselves, on the screen of the bed. Nobody else gets it, and nothing asks the player to do so.
 - **Guess:** a bench, a chest and fields need no building.
 
 ## Saved designs

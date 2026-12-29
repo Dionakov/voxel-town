@@ -7,12 +7,10 @@ namespace VoxelTown;
 /// <summary>Shows one building in the BuildingsTab.</summary>
 public partial class BuildingRow : HBoxContainer
 {
-    private static readonly StringName BedKey = "bed";
-
     private readonly Vector3I _position;
     private readonly BuildingInspector _buildings;
     private readonly Workshops _workshops;
-    private readonly Villagers _villagers;
+    private readonly Recruiter _recruiter;
     private readonly Func<Vector3> _getPlayerPosition;
     private readonly BuildingType _type;
     private readonly Label _state = Widgets.Paragraph("", Widgets.SmallFontSize);
@@ -23,7 +21,7 @@ public partial class BuildingRow : HBoxContainer
         BuildingType type,
         BuildingInspector buildings,
         Workshops workshops,
-        Villagers villagers,
+        Recruiter recruiter,
         Func<Vector3> getPlayerPosition,
         Action<Vector3I, StringName> showDetails)
     {
@@ -31,7 +29,7 @@ public partial class BuildingRow : HBoxContainer
         _type = type;
         _buildings = buildings;
         _workshops = workshops;
-        _villagers = villagers;
+        _recruiter = recruiter;
         _getPlayerPosition = getPlayerPosition;
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
@@ -52,11 +50,13 @@ public partial class BuildingRow : HBoxContainer
         string[] missing = _buildings.Inspect(_position, _type.SpecialBlock)?.Rules.Where(rule => !rule.IsMet).Select(rule => rule.Text).ToArray() ?? [];
         if (missing.Length > 0)
             return ($"Missing: {string.Join(", ", missing)}", Widgets.Bad);
-        if (_type.SpecialBlock != BedKey)
+        if (_type.SpecialBlock != Recruiter.BedKey)
             return _workshops.Inspect(_position, _type.SpecialBlock) is WorkshopState state
                 ? (string.Join("\n", state.Lines), state.Problem == null ? Widgets.Muted : Widgets.Idle)
                 : ("Ready", Widgets.Muted);
-        return _villagers.All.FirstOrDefault(villager => villager.Bed == _position) is Villager owner
+        if (_recruiter.PlayerBed == _position)
+            return ("Your own bed", Widgets.Muted);
+        return _recruiter.FindOwner(_position) is Villager owner
             ? ($"{owner.Person.Name} lives here", Widgets.Muted)
             : ("Free: you can hire somebody", Widgets.Good);
     }
