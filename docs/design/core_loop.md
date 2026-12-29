@@ -67,6 +67,7 @@ a design is the exact blocks of the building, whatever its shape, and the player
 - Placing it makes a construction site. **Guess:** nothing is paid in advance, and a site refuses water, resource nodes
   and whatever people built, but takes away ground, plants and trees.
 - What is left to do is read from the world. So the player can help by hand, and saves can't get out of step.
+- A zone to dig up is a construction site that wants air. It is how the town gets clay and sand.
 - **Guess:** cancelling a site leaves what is already built.
 - **Guess:** changing materials is for one copy. The saved design keeps its own.
 - **Guess:** a new design goes into the category of its building type, such as "Home". The player can type another

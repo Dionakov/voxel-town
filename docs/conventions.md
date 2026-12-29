@@ -74,7 +74,7 @@ res://
   items/               ItemDefinition, catalog, stacks, inventory
     data/              every ItemDefinition .tres (the catalog loads this folder)
     tools/  meshing/  icons/
-  building/            what makes a room a home, a mill...; data/, designs/ (copies of buildings), sites/ (where a design is being built), roads/ (roads and rails drawn on the map)
+  building/            what makes a room a home, a mill...; data/, designs/ (copies of buildings), sites/ (where a design is being built), roads/ (roads and rails drawn on the map), digging/ (zones to dig up)
   crafting/            recipes (data/: every Recipe .tres), and crafting from the bag
   navigation/          where one can stand, and finding a path across the blocks
   town/                what people build and own; trading/ (prices, money, people for hire), storage/ (chests), work/ (tasks, stock goals), production/ (what is made and used in a day), history/ (its past days), arrivals/ (groups who ask to join), crews/ (foremen; data/: which jobs), rails/ (rails and minecarts)

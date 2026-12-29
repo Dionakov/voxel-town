@@ -91,6 +91,16 @@ go around an L-shaped house. Steps do the same.
 4. Press Ctrl + V a few times, then T, and give those people the job of builder. Press Ctrl + K to go faster.
 5. Then try a stranger shape: give the home a second room, a roof, a porch or a tower, and save it again.
 
+## Digging a zone
+
+1. Press P, then "Have it dug". Right click on two corners of the zone.
+2. The first corner decides the height. The up arrow digs from there upwards, to flatten a hill, and the down arrow
+   digs deeper.
+3. Builders dig from the top down and bring the blocks to a chest, until the chests have 100 of each kind. They throw
+   away the rest. What people built stays, and so do resource nodes, and ground that touches water.
+4. In a large pit, some ground stays along the edge as steps, so that everybody can walk out.
+5. The designs screen (P) shows how many blocks are left and can cancel it.
+
 ## Moving a building
 
 1. Right click on the bed, the oven or the millstone of a finished building, or press T and choose "Details" in the

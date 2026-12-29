@@ -51,6 +51,12 @@ public partial class SiteGhosts(ConstructionSites sites, Func<Vector3I, BlockId>
         MeshInstance3D ghost = new() { Position = site.Origin };
         _ghosts[site] = ghost;
         AddChild(ghost);
+        if (site.IsDigging)
+        {
+            DigBox box = new(showsThroughGround: false);
+            ghost.AddChild(box);
+            box.ShowBox(new BlockBox(Vector3I.Zero, site.Design.Size - Vector3I.One));
+        }
         _toRedraw.Add(site);
     }
 

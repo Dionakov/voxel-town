@@ -11,7 +11,7 @@ public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog 
     /// How many to keep of each byproduct. Byproducts are items without a goal that come along with other
     /// work, such as fiber and seeds.
     /// </summary>
-    private const int MaxByproducts = 100;
+    public const int MaxByproducts = 100;
     private const string DataDir = "res://town/work/data";
 
     private readonly IReadOnlyList<WorkTask> _allTasks = tasks.OrderBy(task => task.Order).ToList();

@@ -85,7 +85,9 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
     /// Whether a chest is near enough for builders to work on the site. Roads are built without
     /// this check, as far as they go.
     /// </summary>
-    public static bool IsChestNear(Chests chests, ConstructionSite site) => chests.All.Keys.Any(chest => chest.DistanceTo(site.Center) <= TownWork.WorkDistance);
+    public static bool IsChestNear(Chests chests, ConstructionSite site) => IsChestNear(chests, site.Center);
+
+    public static bool IsChestNear(Chests chests, Vector3I center) => chests.All.Keys.Any(chest => chest.DistanceTo(center) <= TownWork.WorkDistance);
 
     /// <summary>
     /// The items that the sites still need, without those that a villager is carrying or making. The ones in the
@@ -116,7 +118,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
             IEnumerable<Vector3I> toClear = ListFree(worker, todo.ToClear).OrderByDescending(cell => cell.Y).ThenBy(DistanceToWorker);
             List<Vector3I> next = (site.IsRoad ? OrderFromOutside(site, toClear) : toClear).Take(CellsPerClearing).ToList();
             return next.Count > 0
-                ? new Errand(site.IsDemolition ? $"Taking down the {name.ToLower()}" : $"Clearing the ground for {name}", next[0], Clear(worker, work, site, next), IsShared: true)
+                ? new Errand(DescribeClearing(site), next[0], Clear(worker, work, site, next), IsShared: true)
                 : ErrandChoice.None($"Waiting for the ground of {name}");
         }
 
@@ -209,9 +211,19 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
                 yield return new GoStep(cell, ListCellsToStand(site, cell, worker.Walker.Cell));
             }
             BlockType type = BlockRegistry.GetType(blocks.GetBlock(cell));
-            yield return work.Dig(cell, Tools[type.ToolKind], keepsDrops: type.Ground == GroundKind.None && !type.IsRock);
+            yield return work.Dig(cell, Tools[type.ToolKind], keepsDrops: site.IsDigging ? HasRoomFor(type) : type.Ground == GroundKind.None && !type.IsRock);
         }
     }
+
+    private static string DescribeClearing(ConstructionSite site) => site switch
+    {
+        { IsDigging: true } => "Digging",
+        { IsDemolition: true } => $"Taking down the {site.Design.Name.ToLower()}",
+        _ => $"Clearing the ground for {site.Design.Name}",
+    };
+
+    /// <summary>Whether the town wants more of what a dug block gives. Without a limit, a hill would fill every chest.</summary>
+    private bool HasRoomFor(BlockType type) => type.IsTreePart || type.Drops.Any(drop => chests.CountOf(items.Get(drop.ItemId)) < StockGoals.MaxByproducts);
 
     /// <summary>
     /// Puts ground where the design wants it. Builders don't need to bring any: the ground they clear is thrown

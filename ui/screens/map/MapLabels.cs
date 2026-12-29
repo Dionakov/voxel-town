@@ -59,7 +59,7 @@ public partial class MapLabels(Town town, FoundNodes foundNodes, Camera3D camera
         }
         foreach (ConstructionSite site in town.Sites.All.Where(site => !site.IsRoad))
         {
-            Write(site.Origin + site.Design.Size / 2, $"{site.Design.Name}, being {(site.IsDemolition ? "taken down" : "built")}", Widgets.Idle);
+            Write(site.Origin + site.Design.Size / 2, site.IsDigging ? site.Design.Name : $"{site.Design.Name}, being {(site.IsDemolition ? "taken down" : "built")}", Widgets.Idle);
         }
         foreach ((Vector3I position, Chest chest) in town.Chests.All)
         {

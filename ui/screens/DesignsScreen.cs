@@ -28,6 +28,7 @@ public partial class DesignsScreen : PanelScreen
 
     public event Action<Building>? CopyAsked;
     public event Action<BuildingDesign>? PlaceAsked;
+    public event Action? DigAsked;
 
     protected override string ToggleAction => "toggle_designs";
     protected override bool CanToggle => _canOpen();
@@ -66,7 +67,7 @@ public partial class DesignsScreen : PanelScreen
     protected override void Refresh()
     {
         _list.Clear();
-        _list.Row([CreateCopyRow(), .. ListPasteRows(), new HSeparator(), .. ListDesigns(), new HSeparator(), .. ListSites()]);
+        _list.Row([CreateDigRow(), CreateCopyRow(), .. ListPasteRows(), new HSeparator(), .. ListDesigns(), new HSeparator(), .. ListSites()]);
         _details.Clear();
         _details.Row([.. ListDetails()]);
     }
@@ -105,6 +106,14 @@ public partial class DesignsScreen : PanelScreen
         };
         return menu;
     }
+
+    private Control CreateDigRow() => new HBoxContainer().Row(
+        Widgets.Text("A zone of ground, to flatten it or to get its blocks").Expand(),
+        Widgets.Button("Have it dug", () =>
+        {
+            Close();
+            DigAsked?.Invoke();
+        }));
 
     private Control CreateCopyRow()
     {
@@ -202,7 +211,7 @@ public partial class DesignsScreen : PanelScreen
         }
         foreach (ConstructionSite site in _town.Sites.All.Where(site => !site.IsRoad))
         {
-            yield return site.IsDemolition ? CreateDemolitionRow(site) : CreateSiteRow(site.Design.Name, [site]);
+            yield return site.IsDemolition || site.IsDigging ? CreateClearingRow(site) : CreateSiteRow(site.Design.Name, [site]);
         }
         foreach (IGrouping<string, ConstructionSite> parts in _town.Sites.All.Where(site => site.IsRoad).GroupBy(site => site.Design.Name))
         {
@@ -237,10 +246,10 @@ public partial class DesignsScreen : PanelScreen
         }
     }
 
-    private Control CreateDemolitionRow(ConstructionSite site)
+    private Control CreateClearingRow(ConstructionSite site)
     {
         string left = _town.Sites.FindTodo(site) is SiteTodo todo ? $"{todo.ToClear.Count} blocks left" : "too far away";
-        return new HBoxContainer().Row(Widgets.Text($"Taking down the {site.Design.Name.ToLower()}: {left}").Expand(), CreateCancelButton([site]));
+        return new HBoxContainer().Row(Widgets.Text($"{(site.IsDigging ? site.Design.Name : $"Taking down the {site.Design.Name.ToLower()}")}: {left}").Expand(), CreateCancelButton([site]));
     }
 
     private Button CreateCancelButton(IReadOnlyList<ConstructionSite> sites) => Widgets.Button("Cancel", () =>
