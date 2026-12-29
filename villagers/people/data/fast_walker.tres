@@ -7,5 +7,5 @@ script = ExtResource("1_trait")
 Name = "Fast walker"
 Description = "Walks one and a half times as fast."
 Kind = 2
-Cost = 1500
+Cost = 2500
 WalkSpeedRatio = 1.5
