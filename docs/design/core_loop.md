@@ -65,7 +65,8 @@ a design is the exact blocks of the building, whatever its shape, and the player
 - What is left to do is read from the world. So the player can help by hand, and saves can't get out of step.
 - **Guess:** cancelling a site leaves what is already built.
 - **Guess:** changing materials is for one copy. The saved design keeps its own.
-- Left out for now: naming designs.
+- **Guess:** a new design goes into the category of its building type, such as "Home". The player can type another
+  category, which exists as long as a design is in it.
 
 ## Trading and recruiting
 
