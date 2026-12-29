@@ -1,0 +1,104 @@
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+namespace VoxelTown;
+
+[TestSuite]
+[RequireGodotRuntime]
+public class ShapePlanTest
+{
+    private static readonly Vector3I Corner = new(6, 0, 6);
+    private static readonly Vector3I Opposite = new(10, 0, 9);
+
+    private TestTown _town = null!;
+    private string? _material;
+
+    [BeforeTest]
+    public void BeforeTest()
+    {
+        _town = new TestTown();
+        _material = "planks";
+    }
+
+    [AfterTest]
+    public void AfterTest() => _town.Free();
+
+    [TestCase]
+    public void WallsLeaveTheInsideEmpty()
+    {
+        ConstructionSite site = Plan(ShapeKind.Walls)!;
+        AssertThat(site.Design.Size).IsEqual(new Vector3I(5, 3, 4));
+        AssertThat(site.Design.Blocks.Count).IsEqual(3 * 14);
+        AssertThat(site.Find(new Vector3I(7, 1, 7)) == null).IsTrue();
+        AssertThat(site.Origin.Y).IsEqual(1);
+    }
+
+    [TestCase]
+    public void AFloorReplacesTheGroundOrLiesHigher()
+    {
+        AssertThat(Plan(ShapeKind.Floor)!.Origin.Y).IsEqual(0);
+        AssertThat(Plan(ShapeKind.Floor)!.Design.Blocks.Count).IsEqual(20);
+        AssertThat(Plan(ShapeKind.Floor, height: 4)!.Origin.Y).IsEqual(4);
+    }
+
+    [TestCase]
+    public void WhatPeopleBuiltStays()
+    {
+        _town.Blocks.Set(new Vector3I(8, 1, 6), "door");
+        ConstructionSite site = Plan(ShapeKind.Walls)!;
+        AssertThat(site.Find(new Vector3I(8, 1, 6)) == null).IsTrue();
+        AssertThat(site.Find(new Vector3I(9, 1, 6)) == null).IsFalse();
+    }
+
+    [TestCase]
+    public void TheSlopesOfARoofRiseTowardTheMiddle()
+    {
+        _material = "roof_tiles";
+        ConstructionSite site = Plan(ShapeKind.Roof)!;
+        AssertThat(site.Design.Size).IsEqual(new Vector3I(5, 2, 4));
+        AssertThat(FacingRules.Fronts[site.Find(new Vector3I(8, 4, 6))!.Turns]).IsEqual(Vector3I.Back);
+        AssertThat(FacingRules.Fronts[site.Find(new Vector3I(8, 4, 9))!.Turns]).IsEqual(Vector3I.Forward);
+        AssertThat(FacingRules.Fronts[site.Find(new Vector3I(6, 4, 7))!.Turns]).IsEqual(Vector3I.Right);
+    }
+
+    [TestCase("bed")]
+    [TestCase("dirt")]
+    [TestCase("door")]
+    [TestCase("rug")]
+    [TestCase(null)]
+    public void OnlyABlockThatMakesAWallWillDo(string? material)
+    {
+        _material = material;
+        AssertThat(MakePlan(ShapeKind.Walls).Problem).IsNotNull();
+        AssertThat(Plan(ShapeKind.Walls) == null).IsTrue();
+    }
+
+    [TestCase]
+    public void BuildersRaiseARoomAroundADoor()
+    {
+        Vector3I door = new(8, 1, 6);
+        Vector3I oven = new(7, 1, 7);
+        _town.Blocks.Set(door, "door");
+        _town.Blocks.Set(door + Vector3I.Up, "door_top");
+        _town.Blocks.Set(oven, "oven");
+        foreach (ShapeKind kind in new[] { ShapeKind.Floor, ShapeKind.Walls, ShapeKind.Roof })
+        {
+            _town.Town.Sites.Add(Plan(kind)!);
+        }
+        _town.Give("planks", 100);
+        _town.AddWorker(Jobs.Builder);
+        _town.TickUntil(() => _town.Town.Sites.All.Count == 0, maxSeconds: 900.0);
+        AssertThat(_town.Town.Sites.All.Count).IsEqual(0);
+        AssertThat(_town.Town.Buildings.Inspect(oven, "oven")!.IsValid).IsTrue();
+    }
+
+    private ConstructionSite? Plan(ShapeKind kind, int? height = null)
+    {
+        ShapePlan plan = MakePlan(kind);
+        return plan.Plan(plan.MakeBox(Corner, Opposite, height ?? plan.StartHeight));
+    }
+
+    private ShapePlan MakePlan(ShapeKind kind) =>
+        new(kind, _town.Blocks, _town.Town.Sites, () => _material == null ? null : BlockRegistry.GetByKey(_material));
+}

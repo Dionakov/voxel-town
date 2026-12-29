@@ -56,11 +56,13 @@ public class DesignScreens
         });
         designsScreen.PlaceAsked += design => placer.Start(design);
         designsScreen.DigAsked += () => zonePlacer.Start(new DigPlan(blocks, town.Sites));
+        designsScreen.ShapeAsked += kind => zonePlacer.Start(new ShapePlan(kind, blocks, town.Sites, () => player.SelectedItem()?.Block));
         picker.HintChanged += hint.Say;
         zonePlacer.HintChanged += hint.Say;
         zonePlacer.Started += picker.Stop;
         zonePlacer.Started += placer.Stop;
-        zonePlacer.Placed += _ => say($"Builders will dig there and bring the blocks to a chest. Press {KeyNames.Get("toggle_designs")} to follow the work");
+        zonePlacer.Placed += site => say(
+            $"{(site.IsDigging ? "Builders will dig there and bring the blocks to a chest" : $"{site.Design.Name} planned")}. Press {KeyNames.Get("toggle_designs")} to follow the work");
         placer.Started += zonePlacer.Stop;
         placer.HintChanged += hint.Say;
         placer.Started += picker.Stop;
