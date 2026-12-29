@@ -17,7 +17,7 @@ public partial class HireRow : PanelContainer
         _recruiter = recruiter;
         Trait trait = recruiter.GetTrait(person);
         ThemeTypeVariation = "Card";
-        _hire = Widgets.Button($"Hire for {Widgets.FormatToxels(trait.Cost)}", hire);
+        _hire = Widgets.Button("", hire);
         AddChild(new VBoxContainer().Row(
             new HBoxContainer().Row(Widgets.Text(person.Name).Expand(), Widgets.Text(trait.Name, Widgets.SmallFontSize, Widgets.Muted)),
             Widgets.Paragraph(trait.Description, Widgets.SmallFontSize, Widgets.Muted),
@@ -28,6 +28,7 @@ public partial class HireRow : PanelContainer
     {
         string? refusal = _recruiter.ExplainRefusal(_person);
         _refusal.Text = refusal ?? "";
+        _hire.Text = $"Hire for {Widgets.FormatToxels(_recruiter.GetPrice(_person))}";
         _hire.Disabled = refusal != null;
     }
 }

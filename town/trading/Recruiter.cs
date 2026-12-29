@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -7,6 +8,8 @@ namespace VoxelTown;
 /// <summary>Adds new people to the town. Each of them needs a free bed in a valid home.</summary>
 public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, Villagers villagers, WalkGrid grid)
 {
+    /// <summary>The highest price of the first villager of the town, unless they have a talent.</summary>
+    private const int FirstVillagerPrice = 500;
     private const string BedKey = "bed";
     private const double SecondsBetweenChecks = 2.0;
 
@@ -47,12 +50,19 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
     /// <summary>Why this person can't be hired now. Null if they can.</summary>
     public string? ExplainRefusal(Person person)
     {
-        if (!trade.CanPay(GetTrait(person)))
+        if (!trade.CanPay(GetPrice(person)))
             return "Not enough Toxels";
         return FindFreeBed() == null ? "Needs a free bed" : null;
     }
 
     public Trait GetTrait(Person person) => traits.Find(person.TraitId) ?? traits.Ordinary;
+
+    /// <summary>What it costs to hire this person now, in Toxels.</summary>
+    public int GetPrice(Person person)
+    {
+        Trait trait = GetTrait(person);
+        return villagers.Count == 0 && trait.Kind != TraitKind.Talent ? Math.Min(trait.Cost, FirstVillagerPrice) : trait.Cost;
+    }
 
     /// <summary>
     /// Hires someone from the people for hire. Returns false, and changes nothing, if the
@@ -63,9 +73,9 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
     public bool Hire(int index, Vector3I tradeCounter)
     {
         Person person = trade.ForHire[index];
-        if (!trade.CanPay(GetTrait(person)) || FindFreeBed() is not Vector3I bed || grid.FindCellBeside(tradeCounter) is not Vector3I cell)
+        if (!trade.CanPay(GetPrice(person)) || FindFreeBed() is not Vector3I bed || grid.FindCellBeside(tradeCounter) is not Vector3I cell)
             return false;
-        trade.Hire(index, GetTrait(person), villagers.All.Select(villager => villager.Person.Name));
+        trade.Hire(index, GetPrice(person), villagers.All.Select(villager => villager.Person.Name));
         Settle(person, cell, bed);
         return true;
     }

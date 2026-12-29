@@ -52,11 +52,10 @@ public class TradeTest
     public void SomebodyOfTheSameKindReplacesWhoIsHired()
     {
         Person hired = _trade.ForHire[0];
-        Trait trait = AllTraits.Find(hired.TraitId)!;
-        AssertThat(_trade.CanPay(trait)).IsFalse();
-        _purse.Earn(trait.Cost + 5);
-        AssertThat(_trade.CanPay(trait)).IsTrue();
-        AssertThat(_trade.Hire(0, trait, [])).IsEqual(hired);
+        AssertThat(_trade.CanPay(1000)).IsFalse();
+        _purse.Earn(1005);
+        AssertThat(_trade.CanPay(1000)).IsTrue();
+        AssertThat(_trade.Hire(0, price: 1000, [])).IsEqual(hired);
         AssertThat(_trade.Toxels).IsEqual(5);
         AssertThat(_trade.ForHire[0].Name).IsNotEqual(hired.Name);
         AssertThat(AllTraits.Find(_trade.ForHire[0].TraitId)!.Kind).IsEqual(TraitKind.Ordinary);
