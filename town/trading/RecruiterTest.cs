@@ -33,7 +33,7 @@ public class RecruiterTest
         _villagers.Setup(grid, _ => true, skins, AllTraits, TestContent.Items);
         _purse = new Purse();
         _trade = new Trade(new PriceBook(), new PeopleMaker(AllTraits, skins, new SeededRandom(1)), _purse);
-        _trade.FillForHire([]);
+        _trade.OfferFirstPeople();
         _recruiter = new Recruiter(_trade, AllTraits, buildings, _villagers, grid);
 
         _blocks.Fill(new Vector3I(-5, 0, -5), new Vector3I(15, 0, 15), "planks");
@@ -117,7 +117,7 @@ public class RecruiterTest
         _blocks.BuildHome(Bed);
         _recruiter.Hire(0, TradeCounter);
         AssertThat(_purse.Toxels).IsEqual(4500);
-        AssertThat(_trade.ForHire.Select(_recruiter.GetPrice)).ContainsExactly(1000, 750, 2500);
+        AssertThat(_trade.ForHire.Select(_recruiter.GetPrice)).ContainsExactly(750, 2500);
     }
 
     [TestCase]

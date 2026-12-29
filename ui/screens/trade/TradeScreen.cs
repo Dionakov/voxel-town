@@ -28,6 +28,8 @@ public partial class TradeScreen : PanelScreen
 
         ScrollContainer scroll = Widgets.Scroll(sales);
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
+        ScrollContainer peopleScroll = Widgets.Scroll(people);
+        peopleScroll.SizeFlagsVertical = SizeFlags.ExpandFill;
         VBoxContainer goodsColumn = new VBoxContainer().Row(
             Widgets.Text("Sell from your bag", color: Widgets.Muted),
             Widgets.Paragraph("Each sale lowers the price of that item for a while: sell different things.", Widgets.SmallFontSize, Widgets.Muted),
@@ -35,8 +37,8 @@ public partial class TradeScreen : PanelScreen
             scroll);
         VBoxContainer peopleColumn = new VBoxContainer { CustomMinimumSize = new Vector2(PeopleWidth, 0.0f) }.Row(
             Widgets.Text("People for hire", color: Widgets.Muted),
-            Widgets.Paragraph("Each needs a bed in a home of their own.", Widgets.SmallFontSize, Widgets.Muted),
-            people);
+            Widgets.Paragraph("Each needs a free bed in a home. More people come over time, and they stay until you hire them.", Widgets.SmallFontSize, Widgets.Muted),
+            peopleScroll);
         HBoxContainer columns = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
         Content.AddChild(columns.Row(goodsColumn.Expand(), new VSeparator(), peopleColumn));
     }

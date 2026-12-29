@@ -104,7 +104,7 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
         Person person = trade.ForHire[index];
         if (!trade.CanPay(GetPrice(person)) || FindFreeBed() is not Vector3I bed || grid.FindCellBeside(tradeCounter) is not Vector3I cell)
             return false;
-        trade.Hire(index, GetPrice(person), villagers.All.Select(villager => villager.Person.Name));
+        trade.Hire(index, GetPrice(person));
         Settle(person, cell, bed);
         return true;
     }

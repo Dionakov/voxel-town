@@ -25,5 +25,7 @@ public class PeopleMaker(Traits traits, VillagerSkins skins, SeededRandom random
             skins.Pick(random.NextInt(0, skins.Count - 1)).Name);
     }
 
+    public TraitKind GetKind(Person person) => (traits.Find(person.TraitId) ?? traits.Ordinary).Kind;
+
     private T Pick<T>(IReadOnlyList<T> choices) => choices[random.NextInt(0, choices.Count - 1)];
 }
