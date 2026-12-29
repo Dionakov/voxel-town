@@ -91,7 +91,7 @@ a design is the exact blocks of the building, whatever its shape, and the player
 | Smith | Make iron, nails and tools in a smithy |
 
 - What construction sites are missing counts on top of the stock goals: builders are never stopped by a goal.
-- **Guess:** builders reach 3 blocks sideways and any height, take half a second per block, and throw dug ground away.
+- **Guess:** builders reach 3 blocks sideways and any height, take half a second per block, and throw dug ground and rock away.
 - **Guess:** they work within 48 blocks of any chest, and carry 8 items. A chest beside a far mine makes an outpost.
 - A villager without work says why, in the town screen and over their head: no chest, no ripe wheat, goal reached.
 - What a villager can't get to, they leave alone for a minute. After five failures in a row they are put back beside their bed.
