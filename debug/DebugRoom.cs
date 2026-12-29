@@ -9,7 +9,7 @@ public static class DebugRoom
 {
     public const int Side = 5;
 
-    /// <summary>The places on the floor for the blocks, filled in this order. The pillow of a bed takes (1, 2). The cells behind the door stay free.</summary>
+    /// <summary>The places on the floor for the blocks, filled in this order. The other half of a bed or of something wide takes (1, 2). The cells behind the door stay free.</summary>
     private static readonly Vector2I[] Spots = [new(1, 1), new(3, 3), new(2, 3), new(1, 3), new(3, 1), new(2, 2)];
     private static readonly Vector2I Door = new(2, 0);
 
@@ -28,8 +28,12 @@ public static class DebugRoom
         foreach ((string key, Vector2I spot) in content.Zip(Spots))
         {
             Vector3I cell = GetCell(spot, height: 1);
-            bool isBed = key == Recruiter.BedKey;
-            Set(blocks, cell, key, look: isBed ? awayFromDoor : cell - origin - Side / 2 * Vector3I.One);
+            BlockType type = BlockRegistry.GetByKey(key);
+            PairedBlocks.Place(blocks, cell, type.OtherHalf.IsEmpty
+                ? FacingRules.Face(type, cell - origin - Side / 2 * Vector3I.One)
+                : Enumerable.Range(0, FacingRules.Fronts.Length)
+                    .Select(turns => BlockRegistry.GetTurned(type, turns))
+                    .First(turned => PairedBlocks.FindOtherHalf(cell, turned) == cell + awayFromDoor));
         }
         Set(blocks, GetCell(Door, height: 1), "door");
 

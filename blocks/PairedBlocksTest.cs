@@ -28,6 +28,16 @@ public class PairedBlocksTest
         AssertThat(PairedBlocks.FindFirstHalf(Position, bed)).IsEqual(Position);
     }
 
+    [TestCase(0, 1, 0)]
+    [TestCase(1, 0, 1)]
+    [TestCase(2, -1, 0)]
+    [TestCase(3, 0, -1)]
+    public void AWorkstationIsWide(int turns, int x, int z)
+    {
+        BlockType bench = BlockRegistry.GetTurned(BlockRegistry.GetByKey("carpentry_bench"), turns);
+        AssertThat(PairedBlocks.FindOtherHalf(Position, bench)).IsEqual(Position + new Vector3I(x, 0, z));
+    }
+
     [TestCase]
     public void TheHalvesOfEveryPairBelongTogether()
     {
