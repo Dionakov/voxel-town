@@ -14,6 +14,9 @@ public static class GoalLines
     public static IEnumerable<Control> CreateLeft(Progression progression) =>
         progression.CurrentStage?.Goals.Where((_, index) => !progression.IsMet(index)).Select(goal => CreateLine(progression, goal, isMet: false)) ?? [];
 
+    /// <summary>Creates the lines of a stage that the player has finished.</summary>
+    public static IEnumerable<Control> CreateFinished(Stage stage) => stage.Goals.Select(goal => Widgets.CheckLine(goal.Text, isDone: true));
+
     private static HBoxContainer CreateLine(Progression progression, Goal goal, bool isMet) =>
         Widgets.CheckLine(goal.Text, isMet, goal.Count > 1 && !isMet ? $"{progression.CountFor(goal)}/{goal.Count}" : "");
 }
