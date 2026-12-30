@@ -83,7 +83,7 @@ public partial class Villagers : Node3D
         {
             walker.GoTo(destination);
         }
-        Worker worker = new(walker, trait, Claims);
+        Worker worker = new(walker, trait, new Skills(person.Stars ?? new Dictionary<string, int>()), Claims);
         if (state.Worker != null)
         {
             worker.Restore(state.Worker, _items);

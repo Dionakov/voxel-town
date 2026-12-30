@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
@@ -26,7 +27,7 @@ public class WorkerTest
     {
         Pathfinder pathfinder = new(FlatGround);
         Worker worker = new(new Walker(FlatGround, pathfinder, new WalkerSpeeds(), Start, 0.0),
-            trait, new Claims());
+            trait, new Skills(new Dictionary<string, int>()), new Claims());
         double initialFood = worker.Needs.Food;
         worker.Tick(60);
         return initialFood - worker.Needs.Food;

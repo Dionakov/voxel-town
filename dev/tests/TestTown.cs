@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -42,12 +43,13 @@ public class TestTown
     public void Free() => Villagers.Free();
 
     /// <param name="hasTool">Whether they come with the stone tool that their job needs.</param>
-    public Villager AddWorker(string job, Vector3I? bed = null, bool hasTool = true)
+    /// <param name="stars">Their stars in that job.</param>
+    public Villager AddWorker(string job, Vector3I? bed = null, bool hasTool = true, int stars = 0)
     {
         Villagers.Add(new VillagerState(
             new Vector3I(2 + Villagers.Count, 1, 2),
             StrollCenter: new Vector3I(2, 1, 2),
-            Person: new Person("Ada", "ordinary", "red_hoodie"),
+            Person: new Person("Ada", "ordinary", "red_hoodie", new Dictionary<string, int> { [job] = stars }),
             Bed: bed,
             Worker: new WorkerState([job], Needs.Max, Needs.Max, [], ToolId: hasTool ? FindBasicTool(job) : null),
             WalkedDistanceTotal: 0.0));
