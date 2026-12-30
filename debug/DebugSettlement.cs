@@ -125,7 +125,7 @@ public class DebugSettlement(IBlockSpace blocks, Town town, ItemCatalog items, V
     }
 
     private void BuildRoom(Vector3I corner, string[] content, bool isTurned = false) =>
-        DebugRoom.Build(blocks, center + corner, content, isTurned);
+        DebugRoom.Build(blocks, center + corner, content, isTurned, depth: content == ComfortableHome ? DebugRoom.Side + 1 : DebugRoom.Side);
 
     private void PavePaths()
     {

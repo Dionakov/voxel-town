@@ -1,6 +1,30 @@
 [gd_resource type="Resource" script_class="BuildingType" format=3]
 
 [ext_resource type="Script" path="res://building/BuildingType.cs" id="1_building"]
+[ext_resource type="Script" path="res://building/HomeLevel.cs" id="2_level"]
+
+[sub_resource type="Resource" id="Resource_cramped"]
+script = ExtResource("2_level")
+Name = "Cramped"
+
+[sub_resource type="Resource" id="Resource_simple"]
+script = ExtResource("2_level")
+Name = "Simple"
+FloorPerBed = 6
+
+[sub_resource type="Resource" id="Resource_comfortable"]
+script = ExtResource("2_level")
+Name = "Comfortable"
+FloorPerBed = 12
+IsPrivate = true
+NeededBlocks = Array[StringName]([&"lamp", &"cupboard", &"rug"])
+
+[sub_resource type="Resource" id="Resource_mansion"]
+script = ExtResource("2_level")
+Name = "Mansion"
+FloorPerBed = 30
+IsPrivate = true
+NeededBlocks = Array[StringName]([&"fireplace", &"bookshelf"])
 
 [resource]
 script = ExtResource("1_building")
@@ -8,5 +32,5 @@ Name = "Home"
 SpecialBlock = &"bed"
 NeedsRoom = true
 NeededBlocks = Array[StringName]([&"door", &"table", &"chair"])
-ComfortBlocks = Array[StringName]([&"lamp", &"cupboard", &"rug"])
-Description = "A villager sleeps here. Each bed is for one person."
+HomeLevels = Array[ExtResource("2_level")]([SubResource("Resource_cramped"), SubResource("Resource_simple"), SubResource("Resource_comfortable"), SubResource("Resource_mansion")])
+Description = "A villager sleeps here. Each bed is for one person. The better the home, the happier they are."

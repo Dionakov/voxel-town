@@ -20,9 +20,9 @@ public partial class BuildingType : Resource
     /// <summary>The keys of the other blocks that the building must have. They are in the room, or near the special block if it needs no room.</summary>
     [Export]
     public StringName[] NeededBlocks { get; set; } = [];
-    /// <summary>The keys of the blocks that make the building comfortable. It is valid without them.</summary>
+    /// <summary>Only for homes: the levels, starting with the lowest one, which needs nothing more than a valid home.</summary>
     [Export]
-    public StringName[] ComfortBlocks { get; set; } = [];
+    public HomeLevel[] HomeLevels { get; set; } = [];
     /// <summary>The text shown under the name.</summary>
     [Export(PropertyHint.MultilineText)]
     public string Description { get; set; } = "";

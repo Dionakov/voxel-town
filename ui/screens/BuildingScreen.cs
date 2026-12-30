@@ -40,7 +40,7 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
             report.IsValid
                 ? Widgets.Paragraph(DescribeReady())
                 : Widgets.Paragraph("Not in use until every box above is checked.", color: Widgets.Bad),
-            .. ListComforts(report),
+            .. report.Home is HomeReport home ? ListHomeRules(home) : [],
             .. (town.Workshops.Inspect(_position, _specialBlock)?.Lines ?? []).Select(line => Widgets.Paragraph(line)),
             .. _specialBlock == Arrivals.TradeCounterKey ? [Widgets.Paragraph(town.Arrivals.Describe())] : Array.Empty<Control>(),
             .. report.IsValid && _specialBlock == Recruiter.BedKey ? [CreateBedChoice()] : Array.Empty<Control>(),
@@ -92,7 +92,13 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
         act();
     });
 
-    private static IEnumerable<Control> ListComforts(BuildingReport report) => report.Comforts.Count == 0
-        ? []
-        : [Widgets.Text("For comfort", color: Widgets.Muted), .. report.Comforts.Select(comfort => Widgets.CheckLine(comfort.Text, comfort.IsMet))];
+    /// <summary>Shows how good the home is, and what the next level needs.</summary>
+    private static IEnumerable<Control> ListHomeRules(HomeReport home) => home.NextName == null
+        ? [Widgets.Text($"{home.Name} home: the best there is")]
+        :
+        [
+            Widgets.Text($"{home.Name} home"),
+            Widgets.Text($"To make it a {home.NextName.ToLower()} one:", color: Widgets.Muted),
+            .. home.NextRules.Select(rule => Widgets.CheckLine(rule.Text, rule.IsMet)),
+        ];
 }

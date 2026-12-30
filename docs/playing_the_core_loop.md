@@ -198,7 +198,9 @@ An outpost is a chest beside a far node.
 ## Comfortable homes
 
 1. Finish the Wheels stage, or press Ctrl + N. The lamp and the cupboard take iron and nails.
-2. Put a lamp, a cupboard and a rug in a home. Right click on the bed says what is still missing for comfort.
+2. Make a home for one person with 12 blocks of floor, a lamp, a cupboard and a rug. Right click on the bed says how good the
+   home is and what the next level needs.
+3. The four levels are cramped, simple, comfortable and mansion. Their rules are in `building/data/home.tres`.
 
 ## What comes next
 
