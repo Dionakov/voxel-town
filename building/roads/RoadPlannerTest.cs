@@ -36,6 +36,23 @@ public class RoadPlannerTest
     }
 
     [TestCase]
+    public void AWideRoadHasTheWayInItsMiddle()
+    {
+        _planner = new RoadPlanner(RoadKind.Paved with { Width = 5 }, _blocks, WalkGrid.Over(_blocks));
+        List<Vector3I> cells = ListPaved(Plan(Start, End)!);
+        AssertThat(cells.Where(cell => cell.X == 20).Select(cell => cell.Z).Order()).ContainsExactly(-2, -1, 0, 1, 2);
+    }
+
+    [TestCase]
+    public void AWideRoadFollowsTheGroundToTheSide()
+    {
+        _blocks.FillNaturally(new Vector3I(-5, 1, 1), new Vector3I(45, 1, 10), "grass");
+        _planner = new RoadPlanner(RoadKind.Paved with { Width = 5 }, _blocks, WalkGrid.Over(_blocks));
+        List<Vector3I> cells = ListPaved(Plan(Start, End)!).Where(cell => cell.X == 20).OrderBy(cell => cell.Z).ToList();
+        AssertThat(cells.Select(cell => cell.Y)).ContainsExactly(0, 0, 0, 1, 1);
+    }
+
+    [TestCase]
     public void ItGoesAroundAPondAndHouses()
     {
         _blocks.Fill(new Vector3I(10, 0, -10), new Vector3I(16, 0, 5), "water");
