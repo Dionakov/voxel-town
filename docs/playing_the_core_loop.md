@@ -21,6 +21,7 @@ one each time if you tick `StartFresh` on the Main node.
 | Esc | Close a screen, or pause: save, quit, settings, back to the title screen |
 | Left click, held | Break. The lowest log fells the whole tree |
 | Right click | Use a block (bench, chest, bed, counter), look after a villager, pick wheat, or place. Hold it to eat, or on an apple tree to shake the apples down |
+| Middle click | Put the block you look at in your hand, if your bag has some |
 | Ctrl + G | To test: building materials |
 | Ctrl + L | To test: 40 of each piece to decorate with |
 | Ctrl + N | To test: finish the current stage and unlock its recipes |

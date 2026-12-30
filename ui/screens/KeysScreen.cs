@@ -26,6 +26,7 @@ public partial class KeysScreen : PanelScreen
     [
         new("break_block", "Hold to break a block"),
         new("place_block", "Use a block, pick, or place. Hold to eat"),
+        new("pick_block", "Take the block you look at from your bag"),
         new("hotbar_next", "Choose what is in your hand"),
         new("hotbar_1", "First slot in your hand, up to 9"),
         new("turn", "Turn the furniture or steps you look at, or a building you are placing"),

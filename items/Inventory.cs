@@ -92,6 +92,26 @@ public class Inventory
     }
 
     /// <summary>
+    /// Selects an item, after moving it to the hotbar if it is in the rest of the bag. It takes an empty slot of the
+    /// hotbar, or the selected one if there is none. Returns false if the player has none of this item.
+    /// </summary>
+    public bool TrySelect(ItemDefinition item)
+    {
+        int index = Array.FindIndex(_slots, slot => slot?.Item == item);
+        if (index < 0)
+            return false;
+        if (index >= HotbarSize)
+        {
+            int empty = Array.IndexOf(_slots, null, 0, HotbarSize);
+            int target = empty < 0 ? SelectedSlot : empty;
+            Swap(index, target);
+            index = target;
+        }
+        SelectedSlot = index;
+        return true;
+    }
+
+    /// <summary>
     /// Sorts the bag by name and merges stacks of the same item. The hotbar doesn't change,
     /// because the player chose its order.
     /// </summary>

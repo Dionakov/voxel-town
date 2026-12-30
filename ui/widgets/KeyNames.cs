@@ -10,6 +10,7 @@ public static class KeyNames
     {
         InputEventMouseButton { ButtonIndex: MouseButton.Left } => "Left click",
         InputEventMouseButton { ButtonIndex: MouseButton.Right } => "Right click",
+        InputEventMouseButton { ButtonIndex: MouseButton.Middle } => "Middle click",
         InputEventMouseButton => "Mouse wheel",
         InputEventKey { PhysicalKeycode: Key.None } key => OS.GetKeycodeString(key.Keycode),
         InputEventKey key => GetPrinted(key.PhysicalKeycode),

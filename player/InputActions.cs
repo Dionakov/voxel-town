@@ -19,6 +19,7 @@ public static class InputActions
     public static readonly StringName FlyHigher = "fly_higher";
     public static readonly StringName BreakBlock = "break_block";
     public static readonly StringName PlaceBlock = "place_block";
+    public static readonly StringName PickBlock = "pick_block";
     public static readonly StringName Turn = "turn";
     public static readonly StringName ToggleDesigns = "toggle_designs";
     public static readonly StringName HotbarNext = "hotbar_next";
