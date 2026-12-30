@@ -12,15 +12,28 @@ public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor
     public event Action? Started;
     public event Action<ConstructionSite>? Placed;
 
+    /// <summary>How often to update what is shown while the player aims at the same place, because the town changes too.</summary>
+    private const double UpdateSeconds = 0.25;
+
     private readonly ZoneBox _box = new(showsThroughGround: true) { Visible = false };
+    /// <summary>Shows the blocks to build. A zone to dig has none, so it only has the box.</summary>
+    private readonly MeshInstance3D _ghost = new() { Visible = false };
     /// <summary>Null while the player isn't choosing.</summary>
     private IZonePlan? _plan;
     /// <summary>Null before the first click.</summary>
     private Vector3I? _firstCorner;
     /// <summary>See IZonePlan.MakeBox().</summary>
     private int _height;
+    private Vector3I? _aimed;
+    private double _secondsToUpdate;
+    /// <summary>What is shown now. Null if there is nothing to do there.</summary>
+    private ConstructionSite? _site;
 
-    public override void _Ready() => AddChild(_box);
+    public override void _Ready()
+    {
+        AddChild(_box);
+        AddChild(_ghost);
+    }
 
     public void Start(IZonePlan plan)
     {
@@ -28,6 +41,7 @@ public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor
         _plan = plan;
         _firstCorner = null;
         _height = plan.StartHeight;
+        _aimed = null;
         interactor.IsPaused = true;
     }
 
@@ -36,7 +50,7 @@ public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor
         if (_plan == null)
             return;
         _plan = null;
-        _box.Hide();
+        HideAll();
         interactor.IsPaused = false;
         HintChanged?.Invoke(null);
     }
@@ -50,44 +64,75 @@ public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor
             Stop();
             return;
         }
-        if (Input.IsActionJustPressed("raise_design"))
+        if (Input.IsActionJustPressed(InputActions.RaiseDesign))
         {
             _height = Math.Min(_height + 1, plan.MaxHeight);
+            _secondsToUpdate = 0.0;
         }
-        if (Input.IsActionJustPressed("lower_design"))
+        if (Input.IsActionJustPressed(InputActions.LowerDesign))
         {
             _height = Math.Max(_height - 1, plan.MinHeight);
+            _secondsToUpdate = 0.0;
         }
+        _secondsToUpdate -= delta;
         if (plan.Problem == null && aim.FindGround(world) is Vector3I aimed)
         {
             PointAt(plan, aimed);
         }
         else
         {
-            _box.Hide();
+            HideAll();
             Say(plan.Problem ?? "Aim at the ground");
         }
     }
 
     private void PointAt(IZonePlan plan, Vector3I aimed)
     {
-        BlockBox box = plan.MakeBox(_firstCorner ?? aimed, aimed, _height);
-        _box.ShowBox(box);
-        Say($"{plan.Describe(box, _height)}{DescribeChest(box)}\n"
-            + $"{KeyNames.Get("place_block")}: {(_firstCorner == null ? "first corner" : "opposite corner, and start")}  -  "
-            + $"{KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: higher or lower");
+        if (aimed != _aimed || _secondsToUpdate <= 0.0)
+        {
+            _aimed = aimed;
+            _secondsToUpdate = UpdateSeconds;
+            ShowPlan(plan, plan.MakeBox(_firstCorner ?? aimed, aimed, _height));
+        }
         if (!Input.IsActionJustPressed(InputActions.PlaceBlock))
             return;
         if (_firstCorner == null)
         {
             _firstCorner = aimed;
         }
-        else if (plan.Plan(box) is ConstructionSite site)
+        else if (_site is ConstructionSite site)
         {
             Stop();
             town.Sites.Add(site);
             Placed?.Invoke(site);
         }
+    }
+
+    private void ShowPlan(IZonePlan plan, BlockBox box)
+    {
+        _site = plan.Plan(box);
+        _ghost.Mesh = _site == null ? null : GhostMesher.MeshBlocks(_site.Design.Blocks);
+        _ghost.Position = box.First;
+        _ghost.Show();
+        if (_ghost.Mesh == null)
+        {
+            _box.ShowBox(box);
+        }
+        else
+        {
+            _box.Hide();
+        }
+        Say($"{plan.Describe(box, _height)}{DescribeChest(box)}\n"
+            + $"{KeyNames.Get("place_block")}: {(_firstCorner == null ? "first corner" : "opposite corner, and start")}  -  "
+            + $"{KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: higher or lower");
+    }
+
+    private void HideAll()
+    {
+        _aimed = null;
+        _site = null;
+        _box.Hide();
+        _ghost.Hide();
     }
 
     private string DescribeChest(BlockBox box) =>
