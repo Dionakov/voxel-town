@@ -64,6 +64,21 @@ public class CrewsTest
     }
 
     [TestCase]
+    public void AForemanSendsTheMostSkilledFirst()
+    {
+        Villager[] workers = [AddMember(), AddMember(), AddMember()];
+        _crews.ChooseForeman(_woodCrew, AddMember());
+        foreach (Villager worker in workers)
+        {
+            worker.Worker.ChangeJob("Woodcutter", _woodCrew.Id);
+        }
+        workers[1].Worker.Skills.Practice("Carpenter", Skills.SecondsPerStar);
+        _town.Give("log", 100);
+        TickFor(seconds: 7.0);
+        AssertThat(workers.Single(worker => worker.Worker.Job != "Woodcutter") == workers[1]).IsTrue();
+    }
+
+    [TestCase]
     public void WithoutAForemanEverybodyKeepsTheirJob()
     {
         Villager worker = AddMember();

@@ -17,11 +17,11 @@ public class Workforce(Villagers villagers)
     /// <summary>Why someone in this job is idle now. Null if nobody is.</summary>
     public string? FindReasonToWait(string job) => WithJob(job).FirstOrDefault(villager => villager.Worker.IsIdle)?.Worker.Status;
 
-    /// <summary>Gives the job to a villager who has none. Returns false if every villager has a job.</summary>
-    public bool Add(string job) => Set(WithJob(Jobs.None).FirstOrDefault(), job, isOn: true);
+    /// <summary>Gives the job to the best at it among those who have none. Returns false if every villager has a job.</summary>
+    public bool Add(string job) => Set(WithJob(Jobs.None).MaxBy(villager => villager.Worker.Skills.GetStars(job)), job, isOn: true);
 
-    /// <summary>Takes the job from the last villager in the list who has it. Returns false if nobody has it.</summary>
-    public bool Remove(string job) => Set(WithJob(job).LastOrDefault(), job, isOn: false);
+    /// <summary>Takes the job from the least skilled of those who have it. Returns false if nobody has it.</summary>
+    public bool Remove(string job) => Set(WithJob(job).Reverse().MinBy(villager => villager.Worker.Skills.GetStars(job)), job, isOn: false);
 
     private IEnumerable<Villager> WithJob(string job) => villagers.All.Where(villager => villager.Worker.Jobs.Contains(job));
 

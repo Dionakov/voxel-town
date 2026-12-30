@@ -60,6 +60,8 @@ public class SampleTown
     public Town Town { get; }
     public Progression Progression { get; }
 
+    private readonly PeopleMaker _peopleMaker;
+
     /// <param name="villagerCount">How many villagers live there. If there aren't enough beds, some of them have no home.</param>
     public SampleTown(int villagerCount)
     {
@@ -68,16 +70,16 @@ public class SampleTown
         WalkGrid grid = WalkGrid.Over(blocks);
         VillagerSkins skins = VillagerSkins.Load();
         Traits traits = Traits.Load();
-        PeopleMaker peopleMaker = new(traits, skins, new SeededRandom(1));
+        _peopleMaker = new PeopleMaker(traits, skins, new SeededRandom(1));
         Villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
         Villagers.Setup(grid, _ => true, skins, traits, Items);
-        Town = new Town(WorldEdits.None, blocks, grid, Villagers, _ => false, Items, traits, peopleMaker);
+        Town = new Town(WorldEdits.None, blocks, grid, Villagers, _ => false, Items, traits, _peopleMaker);
         blocks.BlockChanged += Town.OnBlockChanged;
         Progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, Town.CountFor);
         Inventory = new Inventory(Items);
 
         Build(blocks);
-        AddVillagers(villagerCount, peopleMaker);
+        AddVillagers(villagerCount);
         foreach ((string itemId, int count) in Stock)
         {
             Town.Chests.Find(Chest)!.Add(Items.Get(itemId), count);
@@ -117,7 +119,12 @@ public class SampleTown
 
     private static Vector3I GetBed(int home) => new(home * MetersBetweenHomes, 1, 10);
 
-    private void AddVillagers(int count, PeopleMaker peopleMaker)
+    /// <summary>Makes up newcomers who wait for an answer at the trade counter.</summary>
+    public IReadOnlyList<Person> MakeGroup(int size) => Enumerable.Range(0, size).Select(MakePerson).ToList();
+
+    private Person MakePerson(int index) => _peopleMaker.Make((TraitKind)(index % 3), Villagers.All.Select(villager => villager.Person.Name));
+
+    private void AddVillagers(int count)
     {
         foreach (WorkTask task in Town.Goals.Tasks.Take(TasksWithGoal))
         {
@@ -126,7 +133,7 @@ public class SampleTown
         IReadOnlyList<string> jobs = Town.Goals.Jobs;
         foreach (int index in Enumerable.Range(0, count))
         {
-            Person person = peopleMaker.Make((TraitKind)(index % 3), Villagers.All.Select(villager => villager.Person.Name));
+            Person person = MakePerson(index);
             Vector3I? bed = index < HomeCount ? GetBed(index) : null;
             WorkerState worker = new([jobs[index % jobs.Count]], Food: 95.0 - 7 * index % 90, Rest: 30.0 + 11 * index % 70, Load: [], ToolId: index % 4 == 1 ? "iron_axe" : null);
             Vector3I cell = new(index % 20, 1, 4);

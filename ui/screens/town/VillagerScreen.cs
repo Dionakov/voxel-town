@@ -20,6 +20,7 @@ public partial class VillagerScreen : PanelScreen
     private readonly Label _trait = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     private readonly Button _pin;
     private readonly HBoxContainer _job = new();
+    private readonly HBoxContainer _skills = new() { TooltipText = "Each star makes them 10% faster, and the fifth one 20% more. About 30 minutes of work earn a star." };
     private readonly Label _status = Widgets.Paragraph("");
     private readonly TimeUseBar _timeUse = new();
     private readonly NeedBar _food = new("Food", BarWidth);
@@ -45,6 +46,7 @@ public partial class VillagerScreen : PanelScreen
         Content.Row(
             new HBoxContainer().Row(_face, _trait.Expand(), _pin),
             _job,
+            _skills,
             _status,
             _timeUse,
             _prioritiesScroll,
@@ -65,7 +67,6 @@ public partial class VillagerScreen : PanelScreen
     {
         _villager = villager;
         Trait trait = _town.Recruiter.GetTrait(villager.Person);
-        Title = villager.Person.Name;
         _face.Texture = VillagerSkins.LoadFace(villager.Person);
         _trait.Text = $"{trait.Name}. {trait.Description}";
         _jobMenu = new JobMenu(villager.Worker, _town.Goals, _town.Crews, new Workforce(_town.Villagers));
@@ -88,8 +89,11 @@ public partial class VillagerScreen : PanelScreen
             return;
         }
         Worker worker = _villager.Worker;
+        Title = _villager.NameWithTitle;
         _jobMenu?.Update();
         _pin.Text = _villager.IsPinned ? "Unpin" : "Pin to the screen";
+        _skills.Clear();
+        _skills.AddChild(SkillList.Create(worker.Skills, int.MaxValue).Expand());
         _status.Text = worker.StatusText;
         _status.AddThemeColorOverride("font_color", worker.IsBusy || worker.Job == Jobs.None ? Colors.White : Widgets.Idle);
         _timeUse.Update(worker.TimeUse);

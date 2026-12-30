@@ -8,12 +8,13 @@ namespace VoxelTown;
 /// <summary>
 /// The working side of a villager: their job, needs, tool, load and current errand. TownWork finds the errands.
 /// </summary>
-public class Worker(Walker walker, Trait trait, Claims claims)
+public class Worker(Walker walker, Trait trait, Skills skills, Claims claims)
 {
     private const double SecondsBetweenSearches = 2.0;
     private static readonly IReadOnlyDictionary<string, string> NoObstacles = new Dictionary<string, string>();
 
     public Walker Walker => walker;
+    public Skills Skills => skills;
     public Needs Needs { get; } = new(trait.HungerSpeedRatio);
     public Load Load { get; } = new(trait.CarryCapacity);
     public OutOfReach OutOfReach { get; } = new();
@@ -57,8 +58,8 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public IReadOnlyDictionary<string, string> Obstacles { get; set; } = NoObstacles;
     /// <summary>How the villager spent their time since the player gave them their first job of now.</summary>
     public TimeUse TimeUse { get; private set; }
-    /// <summary>How fast the villager works, from their trait and their needs. 1 is the normal speed.</summary>
-    public double WorkSpeed => trait.WorkSpeedRatio * Needs.SpeedRatio;
+    /// <summary>How fast the villager works, from their trait, their needs and their skill in the current work. 1 is the normal speed.</summary>
+    public double WorkSpeed => trait.WorkSpeedRatio * Needs.SpeedRatio * (_errand?.Job is string job ? skills.GetSpeedRatio(job) : 1.0);
     /// <summary>Null when the villager has no errand.</summary>
     public Step? CurrentStep { get; private set; }
     /// <summary>The block that the current errand is about. Null when the villager has no errand.</summary>
@@ -82,8 +83,18 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     private IEnumerator<Step>? _steps;
     private double _secondsToSearch;
 
-    public WorkerState GetState() =>
-        new(Jobs, Needs.Food, Needs.Rest, Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList(), Tool?.Id, Cart?.Id, CrewId, _made.ToDictionary(), BlocksBuilt, OwnOrder);
+    public WorkerState GetState() => new(
+        Jobs,
+        Needs.Food,
+        Needs.Rest,
+        Load.Counts.Select(entry => new SavedStack(entry.Key.Id, entry.Value)).ToList(),
+        Tool?.Id,
+        Cart?.Id,
+        CrewId,
+        _made.ToDictionary(),
+        BlocksBuilt,
+        OwnOrder,
+        skills.GetState());
 
     public void Restore(WorkerState state, ItemCatalog items)
     {
@@ -95,6 +106,7 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         Tool = state.ToolId is string toolId ? items.Find(toolId) : null;
         SetCart(state.CartId is string cartId ? items.Find(cartId) : null);
         BlocksBuilt = state.BlocksBuilt;
+        skills.Restore(state.Practice ?? new Dictionary<string, double>());
         foreach ((StringName itemId, int count) in state.Made ?? new Dictionary<StringName, int>())
         {
             AddMade(itemId, count);
@@ -260,6 +272,10 @@ public class Worker(Walker walker, Trait trait, Claims claims)
         if (_errand is not { IsPersonal: true })
         {
             TimeUse = TimeUse.Add(GetActivity(), delta);
+        }
+        if (_errand?.Job is string job && GetActivity() == Activity.AtWork)
+        {
+            skills.Practice(job, delta);
         }
         switch (CurrentStep?.Tick(this, delta))
         {

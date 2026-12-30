@@ -546,6 +546,48 @@ public class TownWorkTest
         AssertThat(_town.CountStock("log")).IsEqual(3);
     }
 
+    [TestCase("Carpenter")]
+    [TestCase(Jobs.Any)]
+    public void OnlyTheWorkItselfIsPractice(string job)
+    {
+        _town.Blocks.Set(new Vector3I(10, 1, 0), "carpentry_bench");
+        _town.Give("log", 1);
+        Worker worker = _town.AddWorker(job).Worker;
+        _town.TickUntil(() => _town.CountStock("planks") > 0, maxSeconds: 60.0);
+        Recipe planks = RecipeCatalog.Load().All.First(recipe => recipe.OutputItemId == "planks");
+        AssertThat(worker.Skills.GetState().Keys.ToArray()).ContainsExactly("Carpenter");
+        AssertThat(worker.Skills.GetState()["Carpenter"]).AppendFailureMessage("without the walk and the chest").IsEqualApprox(planks.Seconds, 0.1);
+    }
+
+    [TestCase]
+    public void TheTownHearsAboutANewMaster()
+    {
+        List<string> news = [];
+        _town.Villagers.BecameMaster += (person, job) => news.Add($"{person.Name}: {job}");
+        Villager carpenter = _town.AddWorker("Carpenter", stars: Skills.MaxStars - 1);
+        AssertThat(carpenter.NameWithTitle).IsEqual("Ada");
+        carpenter.Worker.Skills.Practice("Carpenter", Skills.SecondsPerStar);
+        AssertThat(news.Single()).IsEqual("Ada: Carpenter");
+        AssertThat(carpenter.NameWithTitle).IsEqual("Ada, master carpenter");
+    }
+
+    [TestCase]
+    public void AMasterMakesMoreThanABeginner()
+    {
+        AssertThat(CountPlanksOf(stars: Skills.MaxStars)).IsGreater(CountPlanksOf(stars: 0));
+
+        int CountPlanksOf(int stars)
+        {
+            TestTown town = new();
+            town.Blocks.Set(new Vector3I(1, 1, 1), "carpentry_bench");
+            town.Give("log", 40);
+            Worker carpenter = town.AddWorker("Carpenter", stars: stars).Worker;
+            town.TickFor(seconds: 6.0);
+            town.Free();
+            return carpenter.Made.Values.Sum();
+        }
+    }
+
     [TestCase]
     public void WorkGoesOnAfterASave()
     {

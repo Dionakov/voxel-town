@@ -86,7 +86,7 @@ public class ArrivalsTest
     {
         WaitForGroup();
         ArrivalsState state = TestSave.Reload(_arrivals.GetState());
-        AssertThat(state.Group.ToArray()).ContainsExactly(_arrivals.Group.ToArray());
+        AssertThat(SaveJson.Write(state)).IsEqual(SaveJson.Write(_arrivals.GetState()));
     }
 
     [TestCase]

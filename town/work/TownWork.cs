@@ -101,7 +101,7 @@ public class TownWork(
                 {
                     worker.TakeJob(duty.Job);
                 }
-                return errand with { DutyId = duty.Id };
+                return errand with { DutyId = duty.Id, Job = duty.Job };
             }
             obstacles[duty.Id] = choice.Reason;
         }

@@ -40,12 +40,13 @@ public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Prioritie
     public void Join(CrewType crew, Worker worker) =>
         worker.ChangeJob(ChooseJob(crew, crew.Jobs) ?? crew.Jobs[0], crew.Id);
 
-    /// <summary>Puts a villager who has no job in the crew. Returns false if every villager already has a job.</summary>
+    /// <summary>Puts the best of those who have no job in the crew. Returns false if every villager already has a job.</summary>
     public bool Add(CrewType crew)
     {
-        if (villagers.All.FirstOrDefault(candidate => candidate.Worker.Job == Jobs.None) is not Villager villager)
+        string job = ChooseJob(crew, crew.Jobs) ?? crew.Jobs[0];
+        if (villagers.All.Where(candidate => candidate.Worker.Job == Jobs.None).MaxBy(candidate => candidate.Worker.Skills.GetStars(job)) is not Villager villager)
             return false;
-        Join(crew, villager.Worker);
+        villager.Worker.ChangeJob(job, crew.Id);
         return true;
     }
 
@@ -86,7 +87,7 @@ public class Crews(IReadOnlyList<CrewType> types, Villagers villagers, Prioritie
         Worker worker = idle[random.NextInt(0, idle.Count - 1)];
         if (ChooseJob(crew, crew.Jobs.Where(other => other != worker.Job)) is string job)
         {
-            worker.ChangeJob(job, crew.Id);
+            idle.Where(other => other.Job != job).MaxBy(other => other.Skills.GetStars(job))!.ChangeJob(job, crew.Id);
         }
     }
 

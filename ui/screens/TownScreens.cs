@@ -14,6 +14,8 @@ public class TownScreens
     public event Action<Building>? TakeDownAsked;
 
     private const int FaceSize = 40;
+    /// <summary>How many jobs to show for each newcomer, starting with those they are best at.</summary>
+    private const int ShownSkills = 3;
 
     private readonly Town _town;
     private readonly BuildingScreen _buildingScreen;
@@ -39,6 +41,7 @@ public class TownScreens
         screens.AddChild(_askScreen);
         town.PlayerCameBack += changes => Said?.Invoke($"While you were away: {AwayReport.Describe(changes)}");
         town.Records.Broken += (person, item) => Said?.Invoke($"{person.Name} is the first in the town with {Records.Threshold} {item.DisplayName.ToLower()} to their name!");
+        town.Villagers.BecameMaster += (person, job) => Said?.Invoke($"{person.Name} is now a master {job.ToLower()}!");
         town.Arrivals.GroupCame += () => Said?.Invoke(town.Arrivals.Describe());
         screens.AddChild(new TownScreen(town, items, getPlayerPosition, _villagerScreen, _buildingScreen, prioritiesScreen));
     }
@@ -105,8 +108,11 @@ public class TownScreens
             Trait trait = _town.Recruiter.GetTrait(person);
             return new HBoxContainer().Row(
                 Widgets.Icon(VillagerSkins.LoadFace(person), FaceSize),
-                Widgets.Text(person.Name).Expand(),
-                Widgets.Text($"{trait.Name}: {trait.Description.TrimEnd('.').ToLower()}", Widgets.SmallFontSize, Widgets.Muted));
+                new VBoxContainer().Row(
+                    new HBoxContainer().Row(
+                        Widgets.Text(person.Name).Expand(),
+                        Widgets.Text($"{trait.Name}: {trait.Description.TrimEnd('.').ToLower()}", Widgets.SmallFontSize, Widgets.Muted)),
+                    SkillList.Create(new Skills(person.Stars ?? new Dictionary<string, int>()), ShownSkills)).Expand());
         }
     }
 }
