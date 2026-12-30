@@ -48,6 +48,7 @@ public partial class Main : Node3D
     private GameSaver _saver = null!;
     private Growth _growth = null!;
     private Town _town = null!;
+    private Nights _nights = null!;
     private Progression _progression = null!;
     private OldMap _oldMap = null!;
     private FoundNodes _foundNodes = null!;
@@ -204,6 +205,10 @@ public partial class Main : Node3D
     {
         _town = CreateTown(edits, items);
         World.BlockChanged += _town.OnBlockChanged;
+        Raccoons raccoons = new(World, _town.Chests, new SeededRandom(GD.Randi()));
+        AddChild(raccoons);
+        _nights = new Nights(_town, raccoons, _timeOfDay, () => Player.Position);
+        AddChild(_nights);
         _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _town.CountFor);
         _town.Goals.IsRecipeUnlocked = _progression.IsUnlocked;
         // World.Start() creates the terrain generator later, so it can only be read when the map asks for ruins.
@@ -315,10 +320,11 @@ public partial class Main : Node3D
         hud.AddChild(gains);
         hud.AddChild(CraftingBar.CreateForHud(_crafter));
         _crafter.Said += messages.Say;
+        _nights.Said += messages.Say;
         SiteAim siteAim = new(World, _town);
         hud.AddChild(new AimHintPanel(() => blockInteractor.GetAimHint() ?? (blockInteractor.IsPaused ? null : siteAim.Describe(Player.Camera.GlobalPosition, -Player.Camera.GlobalBasis.Z))));
-        hud.AddChild(new GoalsPanel(_progression, _town, _timeOfDay));
-        WaysPanel ways = new(_oldMap, new WaysHome(_town), () => Player.Position, GetLookDirection);
+        hud.AddChild(new GoalsPanel(_progression, _town, _timeOfDay, _nights.GetForecast));
+        WaysPanel ways = new(_oldMap, new WaysHome(_town), () => _nights.Den, () => Player.Position, GetLookDirection);
         VBoxContainer corner = new() { Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres"), MouseFilter = Control.MouseFilterEnum.Ignore };
         corner.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopLeft, margin: 12);
         // A container grows with its content but doesn't shrink by itself.

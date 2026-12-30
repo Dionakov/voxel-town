@@ -66,6 +66,7 @@ Four ideas explain most of the design:
 | Machines, `machines/` | How much faster a station works near a running machine | Answers a question. The task that works at the station asks it | `Machines.cs` |
 | Crafting, `crafting/` | The recipes, and crafting from the bag | Villagers use the same recipes, but through `town/work/CraftTask.cs` | `Recipe.cs`, `Crafter.cs`, `CraftPlanner.cs` |
 | Progression, `progression/` | The current stage, its goals, and which recipes are unlocked | Doesn't know towns. It receives a function that counts things | `Progression.cs` |
+| Nights, `nights/` | The raccoons that steal at night, how many come and from where | Raccoons walk like villagers but choose what they do by themselves. They only know the chests | `Nights.cs`, `Raccoon.cs` |
 | Exploring, `exploring/` | Old chests, the old map, and the way home | The ruins themselves come from the terrain generator | `OldChests.cs`, `OldMap.cs` |
 
 ### The player and the screen
