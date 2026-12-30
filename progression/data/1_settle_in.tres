@@ -21,6 +21,7 @@
 [ext_resource type="Resource" path="res://crafting/data/stone_pickaxe.tres" id="r_stone_pickaxe"]
 [ext_resource type="Resource" path="res://crafting/data/stone_hoe.tres" id="r_stone_hoe"]
 [ext_resource type="Resource" path="res://crafting/data/stone_shovel.tres" id="r_stone_shovel"]
+[ext_resource type="Resource" path="res://crafting/data/club.tres" id="r_club"]
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
@@ -55,5 +56,5 @@ Name = "Settle in"
 Order = 1
 UnlockedScreens = PackedStringArray("toggle_town")
 Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1"), SubResource("Resource_goal2"), SubResource("Resource_goal3")])
-UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_trade_counter"), ExtResource("r_chest"), ExtResource("r_stone_axe"), ExtResource("r_stone_pickaxe"), ExtResource("r_stone_hoe"), ExtResource("r_stone_shovel"), ExtResource("r_framed_planks"), ExtResource("r_braced_framed_planks"), ExtResource("r_glass_window"), ExtResource("r_wooden_shuttered_window"), ExtResource("r_red_carpet"), ExtResource("r_green_carpet"), ExtResource("r_garden_fence"), ExtResource("r_flower_box"), ExtResource("r_bench"), ExtResource("r_bookshelf"), ExtResource("r_wooden_steps"), ExtResource("r_scaffolding")])
-Reward = "You can now make a trade counter, a chest, stone tools, scaffolding and your first decorations."
+UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_trade_counter"), ExtResource("r_chest"), ExtResource("r_stone_axe"), ExtResource("r_stone_pickaxe"), ExtResource("r_stone_hoe"), ExtResource("r_stone_shovel"), ExtResource("r_club"), ExtResource("r_framed_planks"), ExtResource("r_braced_framed_planks"), ExtResource("r_glass_window"), ExtResource("r_wooden_shuttered_window"), ExtResource("r_red_carpet"), ExtResource("r_green_carpet"), ExtResource("r_garden_fence"), ExtResource("r_flower_box"), ExtResource("r_bench"), ExtResource("r_bookshelf"), ExtResource("r_wooden_steps"), ExtResource("r_scaffolding")])
+Reward = "You can now make a trade counter, a chest, stone tools, a club, scaffolding and your first decorations."

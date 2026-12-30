@@ -614,4 +614,18 @@ public class TownWorkTest
     {
         _town.Blocks.BuildHome(station, key);
     }
+
+    [TestCase]
+    public void EverybodyTakesTheBestWeaponAndBringsTheOldOneBack()
+    {
+        Villager villager = _town.AddWorker(Jobs.None);
+        _town.Give("club", 1);
+        _town.TickFor(10.0);
+        AssertThat(villager.Worker.Weapon!.Id.ToString()).IsEqual("club");
+        _town.Give("dagger", 1);
+        _town.TickFor(20.0);
+        AssertThat(villager.Worker.Weapon.Id.ToString()).IsEqual("dagger");
+        AssertThat(_town.CountStock("club")).IsEqual(1);
+        AssertThat(_town.CountStock("dagger")).IsEqual(0);
+    }
 }
