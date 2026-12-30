@@ -120,7 +120,8 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 
 - A first version of "curiosity pays": something to find that no tier needs.
 - Each chest teaches the next better recipe, so the first ones always give something new. **Guess:** seven recipes.
-- Each one also leads to the next, with an old map. So exploring has a direction, and one lucky find starts a trail.
+- Some have an old map to a far chest with much more inside. So a long trip has a reason and a direction. **Guess:** one
+  chest in four.
 - They are only in what people built. Caves stay empty until they are designed.
 
 ## 15. Later

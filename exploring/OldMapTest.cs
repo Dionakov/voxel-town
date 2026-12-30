@@ -8,8 +8,9 @@ namespace VoxelTown;
 [RequireGodotRuntime]
 public class OldMapTest
 {
-    private static readonly Vector3I NearChest = new(50, 1, 0);
-    private static readonly Vector3I FarChest = new(90, 1, 0);
+    private static readonly Vector3I NearChest = new(OldMap.MinDistance - 10, 1, 0);
+    private static readonly Vector3I FarChest = new(OldMap.MinDistance + 40, 1, 0);
+    private static readonly Vector3I FartherChest = new(OldMap.MinDistance + 90, 1, 0);
 
     private BlockSketch _blocks = null!;
     private OldMap _map = null!;
@@ -20,7 +21,7 @@ public class OldMapTest
         Landmark house = GD.Load<Landmark>("res://world/generation/landmarks/data/ruined_house.tres");
         LandmarkPlan withoutChest = new(house, new Vector3I(10, 1, 0));
         _blocks = new BlockSketch();
-        LandmarkPlan[] ruins = [withoutChest, PlanRuin(NearChest), PlanRuin(FarChest)];
+        LandmarkPlan[] ruins = [withoutChest, PlanRuin(NearChest), PlanRuin(FarChest), PlanRuin(FartherChest)];
         _map = new OldMap(_ => ruins, _blocks);
 
         LandmarkPlan PlanRuin(Vector3I chest)
@@ -33,15 +34,15 @@ public class OldMapTest
     }
 
     [TestCase]
-    public void LeadsToTheNearestChestThatNobodyOpened()
+    public void LeadsToTheNearestFarChestThatNobodyOpened()
     {
-        _map.FindNext(Vector3I.Zero);
-        AssertThat(_map.Mark).IsEqual(new MapMark("Ruined house", NearChest));
-        _blocks.RemoveBlock(NearChest);
-        _map.FindNext(NearChest);
-        AssertThat(_map.Mark!.Chest).IsEqual(FarChest);
+        _map.MarkFarChest(Vector3I.Zero);
+        AssertThat(_map.Mark).IsEqual(new MapMark("Ruined house", FarChest));
         _blocks.RemoveBlock(FarChest);
-        _map.FindNext(FarChest);
+        _map.MarkFarChest(Vector3I.Zero);
+        AssertThat(_map.Mark!.Chest).IsEqual(FartherChest);
+        _blocks.RemoveBlock(FartherChest);
+        _map.MarkFarChest(Vector3I.Zero);
         AssertThat(_map.Mark).IsNull();
     }
 

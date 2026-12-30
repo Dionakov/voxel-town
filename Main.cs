@@ -242,7 +242,7 @@ public partial class Main : Node3D
             _progression,
             _oldMap,
             new SeededRandom(GD.Randi()));
-        UseScreens screens = new(layer, _town, oldChests, _oldMap, Player.Inventory, () => Player.Position, items, _progression, _crafter);
+        UseScreens screens = new(layer, _town, oldChests, Player.Inventory, () => Player.Position, items, _progression, _crafter);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _town);
         Messages messages = AddHud(blockInteractor);
