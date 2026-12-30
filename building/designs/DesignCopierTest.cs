@@ -86,6 +86,18 @@ public class DesignCopierTest
     }
 
     [TestCase]
+    public void ABoxCopiesOnlyWhatIsPlacedInIt()
+    {
+        BlockBox frontWall = new(new Vector3I(-3, 0, -3), new Vector3I(8, 3, 0));
+        DesignCopier.Copy copy = _copier.CopyBox("Part 1", frontWall)!;
+        AssertThat(copy.Origin).IsEqual(Vector3I.Zero);
+        AssertThat(copy.Design.Size).IsEqual(new Vector3I(5, 4, 1));
+        AssertThat(copy.Design.Depth).IsEqual(1);
+        AssertThat(GetKey(copy.Design, DoorCell)).IsEqual("door");
+        AssertThat(_copier.CopyBox("Part 1", new BlockBox(new Vector3I(-3, 0, -3), new Vector3I(8, 3, -1))) == null).IsTrue();
+    }
+
+    [TestCase]
     public void FourTurnsBringItBack()
     {
         Vector3I corner = new(5, 1, 0);

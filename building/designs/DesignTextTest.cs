@@ -22,6 +22,14 @@ public class DesignTextTest
     }
 
     [TestCase]
+    public void APartOfABuildingCanBeSharedToo()
+    {
+        BuildingDesign part = MakeDesign() with { SpecialBlock = BuildingDesign.PartKey };
+        AssertThat(Share(part)).IsNotNull();
+        AssertThat(Share(part with { Blocks = new Dictionary<Vector3I, BlockType>() })).IsNull();
+    }
+
+    [TestCase]
     public void ATypicalHomeFitsInAChatMessage()
     {
         BlockBox box = new(Vector3I.Zero, new Vector3I(9, 6, 9));

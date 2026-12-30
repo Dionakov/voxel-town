@@ -97,6 +97,13 @@ go around an L-shaped house. Steps do the same.
 4. Press Ctrl + V a few times, then T, and give those people the job of builder. Press Ctrl + K to go faster.
 5. Then try a stranger shape: give the home a second room, a roof, a porch or a tower, and save it again.
 
+## Copying a part of a building
+
+1. Press P, then "Copy and place". Right click on two corners around the part, on the ground or on the blocks, such as
+   the two ends of a wall. What will be copied glows. The keys for the height of a design include more or fewer layers.
+2. Place the copy like any other design: R turns it, the same keys raise and lower it, and right click has it built.
+3. The copy is also saved as a design, "Part 1", in the category "Parts". There you can name it, change its materials or delete it.
+
 ## Walls, floors and roofs without a design
 
 1. Put down the door where you want it, and hold the block to build with.
