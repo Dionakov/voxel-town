@@ -67,7 +67,6 @@ public partial class VillagerScreen : PanelScreen
     {
         _villager = villager;
         Trait trait = _town.Recruiter.GetTrait(villager.Person);
-        Title = villager.Person.Name;
         _face.Texture = VillagerSkins.LoadFace(villager.Person);
         _trait.Text = $"{trait.Name}. {trait.Description}";
         _jobMenu = new JobMenu(villager.Worker, _town.Goals, _town.Crews, new Workforce(_town.Villagers));
@@ -90,6 +89,7 @@ public partial class VillagerScreen : PanelScreen
             return;
         }
         Worker worker = _villager.Worker;
+        Title = _villager.NameWithTitle;
         _jobMenu?.Update();
         _pin.Text = _villager.IsPinned ? "Unpin" : "Pin to the screen";
         _skills.Clear();

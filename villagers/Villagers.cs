@@ -31,6 +31,9 @@ public partial class Villagers : Node3D
     /// <summary>Finds work for the villagers. Without it, they only stroll.</summary>
     public TownWork? Work { get; set; }
 
+    /// <summary>Raised when a villager becomes a master: who, and in which job.</summary>
+    public event Action<Person, string>? BecameMaster;
+
     /// <summary>The index of the last villager who was given an errand, in the list of villagers whose chunk is loaded.</summary>
     private int _lastAsked;
 
@@ -83,7 +86,9 @@ public partial class Villagers : Node3D
         {
             walker.GoTo(destination);
         }
-        Worker worker = new(walker, trait, new Skills(person.Stars ?? new Dictionary<string, int>()), Claims);
+        Skills skills = new(person.Stars ?? new Dictionary<string, int>());
+        skills.BecameMaster += job => BecameMaster?.Invoke(person, job);
+        Worker worker = new(walker, trait, skills, Claims);
         if (state.Worker != null)
         {
             worker.Restore(state.Worker, _items);

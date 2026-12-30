@@ -560,6 +560,18 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void TheTownHearsAboutANewMaster()
+    {
+        List<string> news = [];
+        _town.Villagers.BecameMaster += (person, job) => news.Add($"{person.Name}: {job}");
+        Villager carpenter = _town.AddWorker("Carpenter", stars: Skills.MaxStars - 1);
+        AssertThat(carpenter.NameWithTitle).IsEqual("Ada");
+        carpenter.Worker.Skills.Practice("Carpenter", Skills.SecondsPerStar);
+        AssertThat(news.Single()).IsEqual("Ada: Carpenter");
+        AssertThat(carpenter.NameWithTitle).IsEqual("Ada, master carpenter");
+    }
+
+    [TestCase]
     public void AMasterMakesMoreThanABeginner()
     {
         AssertThat(CountPlanksOf(stars: Skills.MaxStars)).IsGreater(CountPlanksOf(stars: 0));

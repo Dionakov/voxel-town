@@ -38,6 +38,8 @@ public partial class Villager : Node3D
 
     public Worker Worker { get; private set; } = null!;
     public Person Person { get; private set; } = null!;
+    /// <summary>Their name, followed by their title if they are a master.</summary>
+    public string NameWithTitle => Worker.Skills.MasteredJob is string job ? $"{Person.Name}, master {job.ToLower()}" : Person.Name;
     /// <summary>The position of their bed. Null for a villager without a home.</summary>
     public Vector3I? Bed { get; set; }
     public Vector3I Cell => _walker.Cell;
@@ -111,7 +113,7 @@ public partial class Villager : Node3D
     /// <summary>The item shown in the villager's arms or cart. If they carry several kinds, it is the first one.</summary>
     private ItemDefinition? Goods => Worker.Load.Counts.Keys.FirstOrDefault();
 
-    private void ShowTag() => _tag.Update(Person.Name, IsWatched ? Worker.Status : null, Goods?.Icon);
+    private void ShowTag() => _tag.Update(NameWithTitle, IsWatched ? Worker.Status : null, Goods?.Icon);
 
     private void ShowGear()
     {

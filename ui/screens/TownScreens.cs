@@ -41,6 +41,7 @@ public class TownScreens
         screens.AddChild(_askScreen);
         town.PlayerCameBack += changes => Said?.Invoke($"While you were away: {AwayReport.Describe(changes)}");
         town.Records.Broken += (person, item) => Said?.Invoke($"{person.Name} is the first in the town with {Records.Threshold} {item.DisplayName.ToLower()} to their name!");
+        town.Villagers.BecameMaster += (person, job) => Said?.Invoke($"{person.Name} is now a master {job.ToLower()}!");
         town.Arrivals.GroupCame += () => Said?.Invoke(town.Arrivals.Describe());
         screens.AddChild(new TownScreen(town, items, getPlayerPosition, _villagerScreen, _buildingScreen, prioritiesScreen));
     }
