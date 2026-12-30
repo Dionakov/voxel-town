@@ -10,7 +10,7 @@ namespace VoxelTown;
 /// </summary>
 public partial class AskScreen : PanelScreen
 {
-    private const float MinimumWidth = 460.0f;
+    private const float MinimumWidth = 600.0f;
 
     private readonly record struct Question(string Title, string Text, string Yes, Action OnYes, string No, Action? OnNo, Control? Details);
 

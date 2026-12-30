@@ -31,6 +31,9 @@ public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog 
 
     public static IReadOnlyList<WorkTask> LoadTasks() => DataFolder.Load<WorkTask>(DataDir);
 
+    /// <summary>Every job in which a villager can earn stars, even those that the player hasn't unlocked yet.</summary>
+    public static IReadOnlyList<string> ListTrades() => LoadTasks().Select(task => task.Job).Distinct().Append(VoxelTown.Jobs.Builder).ToList();
+
     public int GetGoal(WorkTask task) => _goals.GetValueOrDefault(task.Id);
 
     /// <summary>The goal for this item. 0 if it has none.</summary>

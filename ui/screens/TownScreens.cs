@@ -14,6 +14,8 @@ public class TownScreens
     public event Action<Building>? TakeDownAsked;
 
     private const int FaceSize = 40;
+    /// <summary>How many jobs to show for each newcomer, starting with those they are best at.</summary>
+    private const int ShownSkills = 3;
 
     private readonly Town _town;
     private readonly BuildingScreen _buildingScreen;
@@ -105,8 +107,11 @@ public class TownScreens
             Trait trait = _town.Recruiter.GetTrait(person);
             return new HBoxContainer().Row(
                 Widgets.Icon(VillagerSkins.LoadFace(person), FaceSize),
-                Widgets.Text(person.Name).Expand(),
-                Widgets.Text($"{trait.Name}: {trait.Description.TrimEnd('.').ToLower()}", Widgets.SmallFontSize, Widgets.Muted));
+                new VBoxContainer().Row(
+                    new HBoxContainer().Row(
+                        Widgets.Text(person.Name).Expand(),
+                        Widgets.Text($"{trait.Name}: {trait.Description.TrimEnd('.').ToLower()}", Widgets.SmallFontSize, Widgets.Muted)),
+                    SkillList.Create(new Skills(person.Stars ?? new Dictionary<string, int>()), ShownSkills)).Expand());
         }
     }
 }

@@ -4,10 +4,11 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows the jobs or the crew of a villager, with a menu to tick one or several jobs, or to choose a crew. The menu says how many villagers have each job.</summary>
+/// <summary>Shows the jobs or the crew of a villager, with a menu to tick one or several jobs, or to choose a crew. The menu says how many villagers have each job, and how good this one is at it.</summary>
 public partial class JobMenu : MenuButton
 {
-    private const float Width = 210.0f;
+    private const float Width = 240.0f;
+    private const int StarsWidth = 80;
 
     private readonly Worker _worker;
     private readonly StockGoals _goals;
@@ -25,6 +26,8 @@ public partial class JobMenu : MenuButton
         FocusMode = FocusModeEnum.None;
         Flat = false;
         Alignment = HorizontalAlignment.Left;
+        AddThemeConstantOverride("icon_max_width", StarsWidth);
+        IconAlignment = HorizontalAlignment.Right;
         TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         CustomMinimumSize = new Vector2(Width, 0.0f);
         SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -48,9 +51,11 @@ public partial class JobMenu : MenuButton
         string crew = _crews.Types.FirstOrDefault(type => type.Id == _worker.CrewId)?.Name ?? "";
         Text = crew != "" ? crew : string.Join(", ", _worker.Jobs);
         TooltipText = Text;
+        Icon = IsTrade(_worker.Job) ? Stars.GetPicture(_worker.Skills.GetStars(_worker.Job)) : null;
         foreach ((int index, string job) in jobs.Index())
         {
             GetPopup().SetItemText(index, $"{job} ({_workforce.Count(job)})");
+            GetPopup().SetItemIcon(index, IsTrade(job) ? Stars.GetPicture(_worker.Skills.GetStars(job)) : null);
             GetPopup().SetItemChecked(index, _worker.CrewId == null && _worker.Jobs.Contains(job));
         }
         foreach ((int index, CrewType type) in crews.Index())
@@ -58,6 +63,9 @@ public partial class JobMenu : MenuButton
             GetPopup().SetItemChecked(jobs.Count + index, type.Id == _worker.CrewId);
         }
     }
+
+    /// <summary>Whether one can earn stars in this job.</summary>
+    private static bool IsTrade(string job) => job is not (Jobs.None or Jobs.Any or Jobs.Foreman);
 
     private void Choose(int index)
     {

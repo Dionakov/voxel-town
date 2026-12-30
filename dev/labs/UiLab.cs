@@ -69,15 +69,11 @@ public partial class UiLab : Node
         AddBlock("hotbar_3", SampleTown.Millstone, "millstone");
         AddBlock("hotbar_4", SampleTown.UnfinishedBed, "bed");
         AddBlock("hotbar_6", SampleTown.Chest + 3 * Vector3I.Back, OldChests.BlockKey);
-        AskScreen askScreen = new();
-        screens.AddChild(askScreen);
-        _openByAction["hotbar_5"] = () => askScreen.Ask(
-            "Four people at the gate",
-            "They heard about your bread, and would like to live here. They need 4 free beds.",
-            "Let them in",
-            () => messages.Say("Four people joined the town"),
-            "Send them away",
-            () => messages.Say("Four people left"));
+        _openByAction["hotbar_5"] = () =>
+        {
+            sample.Town.Arrivals.Restore(new ArrivalsState(SecondsToNext: 0.0, sample.MakeGroup(4)));
+            useScreens.OnBlockUsed(SampleTown.TradeCounter, BlockRegistry.GetByKey(Arrivals.TradeCounterKey));
+        };
         _ = BakeIcons();
 
         void AddBlock(string action, Vector3I position, string key) =>
