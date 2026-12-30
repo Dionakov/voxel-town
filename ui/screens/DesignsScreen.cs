@@ -27,6 +27,7 @@ public partial class DesignsScreen : PanelScreen
     private bool _isPasteRefused;
 
     public event Action<Building>? CopyAsked;
+    public event Action? CopyPartAsked;
     public event Action<BuildingDesign>? PlaceAsked;
     public event Action? DigAsked;
     public event Action<ShapeKind>? ShapeAsked;
@@ -68,7 +69,7 @@ public partial class DesignsScreen : PanelScreen
     protected override void Refresh()
     {
         _list.Clear();
-        _list.Row([CreateShapeRow(), CreateDigRow(), CreateCopyRow(), .. ListPasteRows(), new HSeparator(), .. ListDesigns(), new HSeparator(), .. ListSites()]);
+        _list.Row([CreateShapeRow(), CreateDigRow(), CreateCopyPartRow(), CreateCopyRow(), .. ListPasteRows(), new HSeparator(), .. ListDesigns(), new HSeparator(), .. ListSites()]);
         _details.Clear();
         _details.Row([.. ListDetails()]);
     }
@@ -124,6 +125,14 @@ public partial class DesignsScreen : PanelScreen
         {
             Close();
             DigAsked?.Invoke();
+        }));
+
+    private Control CreateCopyPartRow() => new HBoxContainer().Row(
+        Widgets.Text("A part of what is built, such as a wall").Expand(),
+        Widgets.Button("Copy and place", () =>
+        {
+            Close();
+            CopyPartAsked?.Invoke();
         }));
 
     private Control CreateCopyRow()

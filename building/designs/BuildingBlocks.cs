@@ -97,7 +97,7 @@ public class BuildingBlocks(IBlockSpace blocks)
     /// Whether someone placed a block there that can belong to a building. Ground doesn't count,
     /// because people use it to fill holes.
     /// </summary>
-    private bool IsPlaced(Vector3I cell) =>
+    public bool IsPlaced(Vector3I cell) =>
         blocks.IsEdited(cell) && !IsEmpty(cell) && !IsLandscape(cell) && GetType(cell).Ground == GroundKind.None && !TownBlocks.Contains(GetType(cell).Key);
 
     private BlockType GetType(Vector3I cell) => BlockRegistry.GetType(blocks.GetBlock(cell));

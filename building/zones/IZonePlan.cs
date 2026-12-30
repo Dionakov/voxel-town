@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Work for builders that the player asks for by choosing two corners and a height.</summary>
+/// <summary>What the player asks for by choosing two corners and a height: work for builders, or a copy of what is there.</summary>
 public interface IZonePlan
 {
     /// <summary>The longest side that the player can choose, in blocks.</summary>
@@ -17,6 +17,9 @@ public interface IZonePlan
 
     /// <summary>What the key to turn does. Empty if it does nothing.</summary>
     public string TurnHint => "";
+
+    /// <summary>Whether the player chooses blocks that exist, to copy them, instead of work for builders.</summary>
+    public bool IsCopying => false;
 
     /// <summary>What the player has to do before choosing the corners. Null if they are ready.</summary>
     public string? Problem { get; }

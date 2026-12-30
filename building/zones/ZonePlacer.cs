@@ -3,7 +3,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Lets the player choose a zone where builders have to dig or build, with a click on two of its corners.</summary>
+/// <summary>Lets the player choose a zone to dig, to build in or to copy, with a click on two of its corners.</summary>
 public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor, Town town) : Node3D
 {
     /// <summary>Raised with a text about what the player can do. Null when the choosing ends.</summary>
@@ -11,6 +11,8 @@ public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor
     /// <summary>Raised when the choosing starts, so that other tools stop using the mouse buttons.</summary>
     public event Action? Started;
     public event Action<ConstructionSite>? Placed;
+    /// <summary>Raised with the blocks of the zone, for a plan that copies.</summary>
+    public event Action<BuildingDesign>? Copied;
 
     /// <summary>How often to update what is shown while the player aims at the same place, because the town changes too.</summary>
     private const double UpdateSeconds = 0.25;
@@ -18,6 +20,7 @@ public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor
     private readonly ZoneBox _box = new(showsThroughGround: true) { Visible = false };
     /// <summary>Shows the blocks to build. A zone to dig has none, so it only has the box.</summary>
     private readonly MeshInstance3D _ghost = new() { Visible = false };
+    private readonly Material _pickedMaterial = GD.Load<Material>("res://building/designs/picked_material.tres");
     /// <summary>Null while the player isn't choosing.</summary>
     private IZonePlan? _plan;
     /// <summary>Null before the first click.</summary>
@@ -41,6 +44,7 @@ public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor
         _plan = plan;
         _firstCorner = null;
         _height = plan.StartHeight;
+        _ghost.MaterialOverride = plan.IsCopying ? _pickedMaterial : null;
         _aimed = null;
         interactor.IsPaused = true;
     }
@@ -108,6 +112,11 @@ public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor
         else if (_site is ConstructionSite site)
         {
             Stop();
+            if (plan.IsCopying)
+            {
+                Copied?.Invoke(site.Design);
+                return;
+            }
             town.Sites.Add(site);
             Placed?.Invoke(site);
         }
@@ -117,7 +126,7 @@ public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor
     {
         _site = plan.Plan(box);
         _ghost.Mesh = _site == null ? null : GhostMesher.MeshBlocks(_site.Design.Blocks);
-        _ghost.Position = box.First;
+        _ghost.Position = _site?.Origin ?? box.First;
         _ghost.Show();
         if (_ghost.Mesh == null)
         {
@@ -128,8 +137,9 @@ public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor
             _box.Hide();
         }
         string turn = plan.TurnHint == "" ? "" : $"  -  {KeyNames.Get("turn")}: {plan.TurnHint}";
-        Say($"{plan.Describe(box, _height)}{DescribeChest(box)}\n"
-            + $"{KeyNames.Get("place_block")}: {(_firstCorner == null ? "first corner" : "opposite corner, and start")}  -  "
+        string secondClick = plan.IsCopying ? "opposite corner, then place the copy" : "opposite corner, and start";
+        Say($"{plan.Describe(box, _height)}{(plan.IsCopying ? "" : DescribeChest(box))}\n"
+            + $"{KeyNames.Get("place_block")}: {(_firstCorner == null ? "first corner" : secondClick)}  -  "
             + $"{KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: {plan.HeightHint}{turn}");
     }
 

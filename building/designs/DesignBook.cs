@@ -23,8 +23,8 @@ public class DesignBook
     public void Replace(BuildingDesign original, BuildingDesign changed) => _designs[_designs.IndexOf(original)] = changed;
 
     /// <summary>A name that isn't used yet, such as "Home 1" or "Home 2".</summary>
-    public string MakeName(BuildingType type) => Enumerable.Range(1, _designs.Count + 1)
-        .Select(number => $"{type.Name} {number}")
+    public string MakeName(string start) => Enumerable.Range(1, _designs.Count + 1)
+        .Select(number => $"{start} {number}")
         .First(name => _designs.All(design => design.Name != name));
 
     public DesignBookState GetState() => new(_designs.ToList());

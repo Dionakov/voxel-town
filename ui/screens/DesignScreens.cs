@@ -50,13 +50,20 @@ public class DesignScreens
 
         designsScreen.CopyAsked += building => Pick(building, "they go into the design", "save", selection =>
         {
-            BuildingDesign design = selection.MakeDesign(designs.MakeName(building.Type));
+            BuildingDesign design = selection.MakeDesign(designs.MakeName(building.Type.Name));
             designs.Add(design);
             say($"{design.Name} is saved. Press {KeyNames.Get("toggle_designs")} to build it again somewhere else");
         });
         designsScreen.PlaceAsked += design => placer.Start(design);
         designsScreen.DigAsked += () => zonePlacer.Start(new DigPlan(blocks, town.Sites));
         designsScreen.ShapeAsked += kind => zonePlacer.Start(new ShapePlan(kind, blocks, town.Sites, () => player.SelectedItem()?.Block));
+        designsScreen.CopyPartAsked += () => zonePlacer.Start(new CopyPlan(new DesignCopier(blocks, items), () => designs.MakeName("Part")));
+        zonePlacer.Copied += design =>
+        {
+            designs.Add(design);
+            say($"{design.Name} is saved too. Press {KeyNames.Get("toggle_designs")} to find it again");
+            placer.Start(design);
+        };
         picker.HintChanged += hint.Say;
         zonePlacer.HintChanged += hint.Say;
         zonePlacer.Started += picker.Stop;

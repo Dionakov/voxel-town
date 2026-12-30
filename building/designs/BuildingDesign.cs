@@ -8,7 +8,7 @@ namespace VoxelTown;
 /// A copy of a building that can be built again: a box with a block type for each cell. It never changes,
 /// so several sites can share it.
 /// </summary>
-/// <param name="SpecialBlock">The key of the block that decides the type of the building.</param>
+/// <param name="SpecialBlock">The key of the block that decides the type of the building, or PartKey.</param>
 /// <param name="Depth">How many of its layers are below the ground.</param>
 /// <param name="Blocks">
 /// The block type of each cell, by position from the lowest corner of the box. Air means that the cell must be
@@ -16,6 +16,9 @@ namespace VoxelTown;
 /// </param>
 public sealed record BuildingDesign(string Name, StringName SpecialBlock, Vector3I Size, int Depth, IReadOnlyDictionary<Vector3I, BlockType> Blocks)
 {
+    /// <summary>The value of SpecialBlock in a design that isn't a whole building, such as a wall.</summary>
+    public static readonly StringName PartKey = "part";
+
     /// <summary>The longest name or category, in letters.</summary>
     public const int MaxNameLength = 30;
 

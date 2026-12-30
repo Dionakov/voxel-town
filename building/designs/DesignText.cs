@@ -59,10 +59,12 @@ public static class DesignText
         && design.Category.Length <= BuildingDesign.MaxNameLength
         && design.Depth >= 0
         && design.Depth <= design.Size.Y
-        && buildingTypes.Any(type => type.SpecialBlock == design.SpecialBlock)
-        && design.Blocks.Values.Any(type => type.Key == design.SpecialBlock)
+        && (design.SpecialBlock == BuildingDesign.PartKey ? design.CountBlocks().Count > 0 : IsBuilding(design, buildingTypes))
         && design.Blocks.Values.All(type => type.Id == BlockId.Air || DesignCopier.CanCopy(type, items))
         && design.Blocks.All(entry => IsWhole(design, entry.Key, entry.Value));
+
+    private static bool IsBuilding(BuildingDesign design, IEnumerable<BuildingType> buildingTypes) =>
+        buildingTypes.Any(type => type.SpecialBlock == design.SpecialBlock) && design.Blocks.Values.Any(type => type.Key == design.SpecialBlock);
 
     /// <summary>Whether the other half is there too, for a block that is part of a pair.</summary>
     private static bool IsWhole(BuildingDesign design, Vector3I cell, BlockType type) =>
