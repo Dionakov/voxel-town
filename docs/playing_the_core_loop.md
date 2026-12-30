@@ -201,6 +201,8 @@ An outpost is a chest beside a far node.
 2. Make a home for one person with 12 blocks of floor, a lamp, a cupboard and a rug. Right click on the bed says how good the
    home is and what the next level needs.
 3. The four levels are cramped, simple, comfortable and mansion. Their rules are in `building/data/home.tres`.
+4. A better home makes its owner happier, and happy people walk and work faster. So do 4 neighbors in other homes within 24 blocks.
+   3 workstations within 24 blocks make people less happy.
 
 ## What comes next
 

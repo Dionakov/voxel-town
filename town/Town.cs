@@ -27,6 +27,7 @@ public class Town
     public Workshops Workshops { get; }
     public Crews Crews { get; }
     public Recruiter Recruiter { get; }
+    public HomeLife HomeLife { get; }
     public Arrivals Arrivals { get; }
     public Minecarts Minecarts { get; }
 
@@ -85,6 +86,7 @@ public class Town
             }
         };
         Recruiter = new Recruiter(traits, Buildings, villagers, grid);
+        HomeLife = new HomeLife(villagers, Buildings, Fixtures);
         Sites.Finished += site =>
         {
             if (site.TakesDown != null)
@@ -160,6 +162,7 @@ public class Town
     public void Tick(double delta)
     {
         Recruiter.Tick(delta);
+        HomeLife.Tick();
         History.Tick(delta);
         TickWork(delta);
         Arrivals.Tick(delta);
