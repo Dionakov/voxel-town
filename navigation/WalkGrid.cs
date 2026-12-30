@@ -68,6 +68,23 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
             .Cast<Vector3I?>()
             .FirstOrDefault();
 
+    /// <summary>
+    /// The dry cells where one can stand to reach one of the blocks, those nearest to origin first. The top of furniture
+    /// comes last.
+    /// </summary>
+    /// <param name="reachSideways">How far away the cell can be, in blocks. With 1, it is directly beside the block and never diagonal, because there could be a wall in between.</param>
+    /// <param name="reachUp">How much higher than the feet the block can be, in blocks.</param>
+    public IReadOnlyList<Vector3I> ListCellsAround(IEnumerable<Vector3I> targets, Vector3I origin, int reachSideways = 1, int reachUp = 1) =>
+        (from target in targets
+         from x in Enumerable.Range(-reachSideways, 2 * reachSideways + 1)
+         from z in Enumerable.Range(-reachSideways, 2 * reachSideways + 1)
+         where Math.Abs(x) + Math.Abs(z) <= reachSideways
+         from y in Enumerable.Range(-reachUp, reachUp + 2)
+         let cell = target + new Vector3I(x, y, z)
+         where CanStand(cell) && !isWater(cell)
+         orderby IsOnFurniture(cell), (cell - origin).LengthSquared()
+         select cell).ToList();
+
     public IEnumerable<WalkStep> ListSteps(Vector3I from)
     {
         foreach (Vector3I direction in Directions)
