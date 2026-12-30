@@ -13,6 +13,7 @@ public partial class VillagerLook : Node3D
     private const string IdleAnimation = "idle";
     private const string WalkAnimation = "walk";
     private const string WorkAnimation = "interact-right";
+    private const string FightAnimation = "attack-melee-right";
     private const string RestAnimation = "sit";
     private const string SpeakAnimation = "emote-yes";
     private const double BlendSeconds = 0.15;
@@ -106,6 +107,13 @@ public partial class VillagerLook : Node3D
     public void Work(Vector3 facing, double delta)
     {
         Play(WorkAnimation);
+        Turn(facing, delta);
+    }
+
+    /// <param name="facing">The direction to look in. Horizontal, of any length.</param>
+    public void Fight(Vector3 facing, double delta)
+    {
+        Play(FightAnimation);
         Turn(facing, delta);
     }
 

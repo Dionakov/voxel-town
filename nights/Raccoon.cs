@@ -7,7 +7,7 @@ namespace VoxelTown;
 
 /// <summary>
 /// A raccoon that comes at night. It takes an armful of goods from a chest that it can reach, and
-/// runs back to where it came from.
+/// runs back to where it came from. It bites those who hit it. When it is beaten, it drops what it stole.
 /// </summary>
 public partial class Raccoon : Node3D
 {
@@ -18,12 +18,20 @@ public partial class Raccoon : Node3D
     private const double SecondsInTown = 300.0;
     /// <summary>How many chests it tries. The number is small because a search that finds no path is slow.</summary>
     private const int MaxChests = 8;
-    private const double SpeedWithLoot = 0.8;
+    /// <summary>Slow enough that villagers can catch it.</summary>
+    private const double SpeedWithLoot = 0.7;
+    private const double SpeedWhenBeaten = 1.3;
+    private const double Strength = 20.0;
+    private const double BiteDamage = 5.0;
+    private const double SecondsBetweenBites = 1.5;
+    private const float BiteReach = 1.8f;
+    private static readonly AudioStream HitSound = GD.Load<AudioStream>("res://sounds/hit_body.tres");
 
     private readonly Walker _walker;
     private readonly WalkGrid _grid;
     private readonly Chests _chests;
-    private readonly Vector3I _den;
+    private readonly Health _health = new(Strength);
+    private readonly AudioStreamPlayer3D _sound = new() { Stream = HitSound, MaxDistance = 32.0f, UnitSize = 5.0f, VolumeDb = -6.0f, MaxPolyphony = 3 };
     private readonly RaccoonLook _look = new();
     private readonly HashSet<Vector3I> _triedChests = [];
     private double _secondsLeft = SecondsInTown;
@@ -32,6 +40,9 @@ public partial class Raccoon : Node3D
     /// <summary>The cell beside the chest, where it steals.</summary>
     private Vector3I _chestSide;
     private bool _isLeaving;
+    /// <summary>The last person who hit it.</summary>
+    private IFighter? _opponent;
+    private double _secondsToBite;
 
     /// <param name="grid">The cells where it can walk. It can't open doors.</param>
     /// <param name="den">Where it appears, and disappears again.</param>
@@ -40,13 +51,19 @@ public partial class Raccoon : Node3D
         _walker = new Walker(grid, pathfinder, new WalkerSpeeds { Walk = 3.5 }, den, walkedDistanceTotal: 0.0);
         _grid = grid;
         _chests = chests;
-        _den = den;
+        Den = den;
         Position = _walker.Position;
         AddChild(_look);
+        AddChild(_sound);
     }
+
+    public Vector3I Den { get; }
 
     /// <summary>Whether it is back where it came from.</summary>
     public bool IsGone { get; private set; }
+    /// <summary>Whether it is still worth fighting. Once it is beaten, it only runs away.</summary>
+    public bool IsThreat => !IsGone && !_health.IsDown;
+    public bool IsFighting => _opponent != null;
     /// <summary>What it stole. Null if it has nothing.</summary>
     public ItemStack? Loot { get; private set; }
     public Vector3I Cell => _walker.Cell;
@@ -62,6 +79,7 @@ public partial class Raccoon : Node3D
         {
             Leave();
         }
+        Bite(delta);
         bool isStealing = false;
         if (_walker.Destination == null)
         {
@@ -84,6 +102,57 @@ public partial class Raccoon : Node3D
         _walker.Tick(delta);
         Position = _walker.Position;
         Show(isStealing, _walker.Position - previousPosition, delta);
+    }
+
+    public void TakeHit(double damage, IFighter opponent)
+    {
+        if (!IsThreat)
+            return;
+        _health.Hit(damage);
+        _opponent = opponent;
+        // It has to start stealing again.
+        _secondsStealing = 0.0;
+        PlayHit();
+        _look.Flinch();
+        if (_health.IsDown)
+        {
+            DropLoot();
+            Leave();
+        }
+    }
+
+    private void DropLoot()
+    {
+        if (Loot is ItemStack loot)
+        {
+            _chests.Add(loot.Item, loot.Count);
+        }
+        Loot = null;
+        _look.Carry(null);
+    }
+
+    /// <summary>Bites back when it can reach the person who hit it. It doesn't stop what it is doing.</summary>
+    private void Bite(double delta)
+    {
+        _secondsToBite -= delta;
+        if (_secondsToBite > 0.0 || !IsThreat || _opponent == null || Position.DistanceTo(_opponent.Position) > BiteReach)
+            return;
+        _secondsToBite = SecondsBetweenBites;
+        _opponent.Health.Hit(BiteDamage);
+        PlayHit();
+        if (_opponent.Health.IsDown)
+        {
+            _opponent = null;
+            Leave();
+        }
+    }
+
+    private void PlayHit()
+    {
+        if (IsInsideTree())
+        {
+            _sound.Play();
+        }
     }
 
     private void GoToNextChest()
@@ -122,8 +191,8 @@ public partial class Raccoon : Node3D
     private void Leave()
     {
         _isLeaving = true;
-        _walker.SpeedRatio = Loot == null ? 1.0 : SpeedWithLoot;
-        _walker.GoTo(_den);
+        _walker.SpeedRatio = _health.IsDown ? SpeedWhenBeaten : Loot == null ? 1.0 : SpeedWithLoot;
+        _walker.GoTo(Den);
     }
 
     private void Show(bool isStealing, Vector3 move, double delta)

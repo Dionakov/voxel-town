@@ -155,6 +155,10 @@ public partial class Villager : Node3D
             {
                 Look.Rest(direction, delta);
             }
+            else if (step is FightStep)
+            {
+                Look.Fight(direction, delta);
+            }
             else
             {
                 Look.Work(direction, delta);

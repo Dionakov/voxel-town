@@ -8,7 +8,7 @@ namespace VoxelTown;
 /// <summary>
 /// The working side of a villager: their job, needs, tool, load and current errand. TownWork finds the errands.
 /// </summary>
-public class Worker(Walker walker, Trait trait, Skills skills, Claims claims)
+public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : IFighter
 {
     private const double SecondsBetweenSearches = 2.0;
     /// <summary>How long it takes to get completely well by resting.</summary>
@@ -18,6 +18,7 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims)
     private static readonly IReadOnlyDictionary<string, string> NoObstacles = new Dictionary<string, string>();
 
     public Walker Walker => walker;
+    public Vector3 Position => walker.Position;
     public Skills Skills => skills;
     public Needs Needs { get; } = new(trait.HungerSpeedRatio);
     public Health Health { get; } = new();

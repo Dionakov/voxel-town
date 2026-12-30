@@ -9,12 +9,14 @@ public partial class RaccoonLook : Node3D
     private const double BlendSeconds = 0.15;
     private const float TurnSpeed = 12.0f;
     private const float LootSize = 0.4f;
+    private const double FlinchSeconds = 0.35;
     private const float BackHeight = 0.8f;
     private static readonly PackedScene Scene = GD.Load<PackedScene>("res://nights/look/raccoon.glb");
 
     private readonly AnimationPlayer _animations;
     private readonly MeshInstance3D _loot = new();
     private string _animation = "";
+    private double _secondsFlinching;
 
     public RaccoonLook()
     {
@@ -24,6 +26,15 @@ public partial class RaccoonLook : Node3D
         AddChild(_loot);
         _animations = model.GetNode<AnimationPlayer>("AnimationPlayer");
     }
+
+    /// <summary>Shows for a moment that it was hit.</summary>
+    public void Flinch()
+    {
+        Play("hurt");
+        _secondsFlinching = FlinchSeconds;
+    }
+
+    public override void _PhysicsProcess(double delta) => _secondsFlinching -= delta;
 
     public void Stand() => Play("idle");
 
@@ -61,7 +72,7 @@ public partial class RaccoonLook : Node3D
 
     private void Play(string animation)
     {
-        if (animation == _animation)
+        if (animation == _animation || _secondsFlinching > 0.0)
             return;
         _animation = animation;
         _animations.GetAnimation(animation).LoopMode = Animation.LoopModeEnum.Linear;
