@@ -27,6 +27,7 @@ public partial class SettingsScreen : PanelScreen
                 value => $"{value * MetersPerChunk:0} m",
                 (settings, value) => settings with { ViewDistance = (int)value }),
             CreateSlider("Size of texts and buttons", GameSettings.InterfaceScaleRange, current.InterfaceScale, FormatPercent, (settings, value) => settings with { InterfaceScale = value }),
+            CreateSlider("Sound volume", GameSettings.SoundVolumeRange, current.SoundVolume, FormatPercent, (settings, value) => settings with { SoundVolume = value }),
             CreateSwitch("Full screen", current.IsFullscreen, (settings, isOn) => settings with { IsFullscreen = isOn }),
             CreateSwitch("Follow the screen's frame rate (V-Sync)", current.IsVsyncOn, (settings, isOn) => settings with { IsVsyncOn = isOn }));
         rows.AddThemeConstantOverride("separation", 16);

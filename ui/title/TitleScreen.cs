@@ -54,7 +54,7 @@ public partial class TitleScreen : PanelScreen
 
     public override void _Ready()
     {
-        SettingsApplier.ApplyToWindow(new SettingsStore().Current, new GameSettings(), GetWindow());
+        SettingsApplier.ApplyWithoutWorld(new SettingsStore().Current, new GameSettings(), GetWindow());
         ShowWorlds();
         Open();
     }

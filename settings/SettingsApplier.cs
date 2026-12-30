@@ -3,9 +3,12 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Applies the settings to the camera, the window and the world.</summary>
+/// <summary>Applies the settings to the camera, the window, the sound and the world.</summary>
 public class SettingsApplier
 {
+    /// <summary>The number of the audio bus that every sound goes through.</summary>
+    private const int MainBus = 0;
+
     /// <summary>The view distance set in the scene, in chunks.</summary>
     public int SceneViewDistance { get; }
 
@@ -35,10 +38,11 @@ public class SettingsApplier
         store.Changed += Apply;
     }
 
-    /// <summary>Applies only what concerns the window, for a screen without a world.</summary>
+    /// <summary>Applies only what concerns the window and the sound, for a screen without a world.</summary>
     /// <param name="applied">The settings that the window has now.</param>
-    public static void ApplyToWindow(GameSettings settings, GameSettings applied, Window window)
+    public static void ApplyWithoutWorld(GameSettings settings, GameSettings applied, Window window)
     {
+        AudioServer.SetBusVolumeLinear(MainBus, (float)settings.SoundVolume);
         window.ContentScaleFactor = (float)settings.InterfaceScale;
         if (settings.IsFullscreen != applied.IsFullscreen)
         {
@@ -57,7 +61,7 @@ public class SettingsApplier
         {
             _camera.ChangeFov(settings.FieldOfView);
         }
-        ApplyToWindow(settings, _applied, _window);
+        ApplyWithoutWorld(settings, _applied, _window);
         if (settings.ViewDistance != _applied.ViewDistance)
         {
             _world.ChangeLoadRadius(settings.ViewDistance ?? SceneViewDistance);
