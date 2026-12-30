@@ -29,6 +29,19 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void NobodyClimbsOnAChestToReachTheBenchBesideIt()
+    {
+        _town.Blocks.Set(BenchCell, "carpentry_bench");
+        _town.Blocks.Set(BenchCell + Vector3I.Left, Chests.BlockKey);
+        _town.Give("log", 20);
+        Villager carpenter = _town.AddWorker("Carpenter");
+        bool hasClimbed = false;
+        _town.TickUntil(() => (hasClimbed |= carpenter.Worker.Walker.Cell.Y > 1) || _town.CountStock("planks") > 0, maxSeconds: 60.0);
+        AssertThat(hasClimbed).IsFalse();
+        AssertThat(_town.CountStock("planks")).IsGreater(0);
+    }
+
+    [TestCase]
     public void AWoodcutterOnlyPlantsInAField()
     {
         Vector3I log = new(10, 1, 3);

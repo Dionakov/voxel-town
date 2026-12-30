@@ -12,7 +12,8 @@ public readonly record struct WalkStep(Vector3I Cell, float Cost);
 /// Knows where someone two blocks tall can stand, and how they can step from one cell to the next. A cell is the
 /// position of the block that contains their feet.
 /// </summary>
-public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater, Func<Vector3I, double> getGroundSpeed)
+/// <param name="isFurniture">Whether a block is something that people don't climb on if they can walk around it.</param>
+public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater, Func<Vector3I, double> getGroundSpeed, Func<Vector3I, bool>? isFurniture = null)
 {
     /// <summary>The deepest step down, in blocks. A step up is one block at most.</summary>
     private const int MaxDrop = 3;
@@ -23,6 +24,8 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
     private const float WaterCost = 4.0f;
     /// <summary>The extra cost of each block up or down.</summary>
     public const float HeightCost = 0.5f;
+    /// <summary>The extra cost of a step onto furniture. Villagers prefer to walk this many blocks more.</summary>
+    private const float FurnitureCost = 12.0f;
 
     private static readonly Vector3I[] Directions =
     [
@@ -36,7 +39,8 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
     public static WalkGrid Over(IBlockSpace blocks) => new(
         cell => BlockRegistry.GetType(blocks.GetBlock(cell)).IsSolid,
         cell => blocks.GetBlock(cell) == BlockId.Water,
-        block => BlockRegistry.GetType(blocks.GetBlock(block)).WalkSpeedRatio);
+        block => BlockRegistry.GetType(blocks.GetBlock(block)).WalkSpeedRatio,
+        cell => BlockRegistry.GetType(blocks.GetBlock(cell)) is { IsFixture: true, IsSolid: true, ReplacesGround: false });
 
     public bool IsSolid(Vector3I cell) => isSolid(cell);
 
@@ -53,6 +57,9 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
             return false;
         return isWater(cell) ? !isWater(head) : isSolid(cell + Vector3I.Down);
     }
+
+    /// <summary>Whether someone in that cell stands on furniture, such as a chest or a table.</summary>
+    public bool IsOnFurniture(Vector3I cell) => isFurniture?.Invoke(cell + Vector3I.Down) ?? false;
 
     /// <summary>A cell beside the block where someone can stand to use it. Null if there is none.</summary>
     public Vector3I? FindCellBeside(Vector3I block) =>
@@ -119,6 +126,8 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
     {
         Vector3I offset = to - from;
         float length = offset.X != 0 && offset.Z != 0 ? Mathf.Sqrt2 : 1.0f;
-        return length * (isWater(to) ? WaterCost : 1.0f / (float)GetSpeedRatio(to)) + Mathf.Abs(offset.Y) * HeightCost;
+        return length * (isWater(to) ? WaterCost : 1.0f / (float)GetSpeedRatio(to))
+            + Mathf.Abs(offset.Y) * HeightCost
+            + (IsOnFurniture(to) ? FurnitureCost : 0.0f);
     }
 }

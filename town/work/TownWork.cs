@@ -227,7 +227,10 @@ public class TownWork(
         return chunks.Cells.All(chunk => blocks.IsLoaded(WorldCoords.ChunkToBlock(chunk)));
     }
 
-    /// <summary>The cells where one can stand to reach a block or its other half, those nearest to origin first.</summary>
+    /// <summary>
+    /// The cells where one can stand to reach a block or its other half, those nearest to origin first. The top of
+    /// other furniture comes last.
+    /// </summary>
     /// <param name="reachSideways">How far away the cell can be, in blocks. With 1, it is directly beside the block and never diagonal, because there could be a wall in between.</param>
     /// <param name="reachUp">How much higher than the feet the block can be, in blocks.</param>
     public IEnumerable<Vector3I> ListCellsAround(Vector3I target, Vector3I origin, int reachSideways = 1, int reachUp = 1) =>
@@ -238,7 +241,7 @@ public class TownWork(
          from y in Enumerable.Range(-reachUp, reachUp + 2)
          let cell = half + new Vector3I(x, y, z)
          where grid.CanStand(cell) && !grid.IsWater(cell)
-         orderby (cell - origin).LengthSquared()
+         orderby grid.IsOnFurniture(cell), (cell - origin).LengthSquared()
          select cell).ToList();
 
     public DigStep Dig(Vector3I target, ToolStats tool, bool keepsDrops = true) =>
