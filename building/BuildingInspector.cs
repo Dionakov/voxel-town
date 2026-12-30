@@ -36,13 +36,13 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
         from position in fixtures.Find(type.SpecialBlock)
         select (position, Inspect(position, type.SpecialBlock)!);
 
-    /// <summary>The comfortable buildings of one type, given by the positions of their special blocks.</summary>
+    /// <summary>The homes that are at least comfortable, given by the positions of their beds.</summary>
     public IEnumerable<Vector3I> ListComfortable(StringName specialBlock) =>
-        fixtures.Find(specialBlock).Where(position => Inspect(position, specialBlock)?.IsComfortable ?? false);
+        fixtures.Find(specialBlock).Where(position => Inspect(position, specialBlock)?.Home?.Level >= HomeLevel.Comfortable);
 
     /// <summary>
     /// Checks the building around a special block. Null if the block doesn't make a building. A building that isn't
-    /// fully loaded counts as valid, but not as comfortable.
+    /// fully loaded counts as valid, and has no home report.
     /// </summary>
     public BuildingReport? Inspect(Vector3I position, StringName specialBlock)
     {
@@ -51,17 +51,18 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
         if (_reports.TryGetValue(position, out BuildingReport? known))
             return known;
         if (!type.NeedsRoom)
-            return new BuildingReport(type, ListNearbyRules(type, position).ToList(), []);
+            return new BuildingReport(type, ListNearbyRules(type, position).ToList());
 
         bool isFullyLoaded = blocks.IsLoaded(position);
         Room? room = Room.Find(position, GetLoadedBlock);
         if (!isFullyLoaded)
-            return new BuildingReport(type, [], []);
+            return new BuildingReport(type, []);
         HashSet<StringName> present = room == null ? [] : room.Cells.Concat(room.Walls).Select(cell => GetType(cell).Key).ToHashSet();
-        BuildingReport report = new(
-            type,
-            [.. ListRoomRules(room), .. ListBlockRules(type.NeededBlocks, present)],
-            ListBlockRules(type.ComfortBlocks, present).ToList());
+        BuildingReport report = new(type, [.. ListRoomRules(room), .. ListBlockRules(type.NeededBlocks, present)]);
+        if (report.IsValid && type.HomeLevels.Length > 0)
+        {
+            report = report with { Home = RateHome(type, room!, present) };
+        }
         _reports[position] = report;
         return report;
 
@@ -94,6 +95,32 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
     /// <summary>The valid buildings close enough to have blocks that touch this one.</summary>
     public IEnumerable<Building> ListNeighbors(Building building) =>
         ListIn(BuildingBlocks.GetRange(building)).Where(other => !building.Room.Cells.Contains(other.Position));
+
+    private HomeReport RateHome(BuildingType type, Room room, IReadOnlySet<StringName> present)
+    {
+        HashSet<Vector3I> beds = room.Cells.Where(cell => GetType(cell).Key == type.SpecialBlock).ToHashSet();
+        int floorPerBed = room.Floor.Count() / beds.Count;
+        List<BuildingRule>[] rules = type.HomeLevels.Select(level => ListLevelRules(level).ToList()).ToArray();
+        int reached = rules.TakeWhile(level => level.All(rule => rule.IsMet)).Count() - 1;
+        HomeLevel? next = type.HomeLevels.ElementAtOrDefault(reached + 1);
+        return new HomeReport(reached, type.HomeLevels[reached].Name, next?.Name, next == null ? [] : rules[reached + 1], beds);
+
+        IEnumerable<BuildingRule> ListLevelRules(HomeLevel level)
+        {
+            if (level.FloorPerBed > 0)
+            {
+                yield return new BuildingRule($"{level.FloorPerBed} blocks of floor for each bed (now {floorPerBed})", floorPerBed >= level.FloorPerBed);
+            }
+            if (level.IsPrivate)
+            {
+                yield return new BuildingRule("Only one bed in the room", beds.Count == 1);
+            }
+            foreach (BuildingRule rule in ListBlockRules(level.NeededBlocks, present))
+            {
+                yield return rule;
+            }
+        }
+    }
 
     private IEnumerable<BuildingRule> ListRoomRules(Room? room) =>
     [

@@ -13,7 +13,7 @@ public partial class PersonRow : HBoxContainer
 
     private readonly Villager _villager;
     private readonly Label _status = Widgets.Paragraph("", Widgets.SmallFontSize);
-    private readonly Label _noHome = Widgets.Text("No home", Widgets.SmallFontSize, Widgets.Bad);
+    private readonly Label _home = Widgets.Text("", Widgets.SmallFontSize);
     private readonly NeedBar _food = new("Food", BarWidth);
     private readonly NeedBar _rest = new("Rest", BarWidth);
     private readonly JobMenu _job;
@@ -26,7 +26,7 @@ public partial class PersonRow : HBoxContainer
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(Widgets.Text(villager.Person.Name));
         texts.AddChild(_status);
-        this.Row(Widgets.Icon(Wardrobe.LoadFace(villager.Person), FaceSize), texts.Expand(), _noHome, _food, _rest, _job, Widgets.Button("Details", showDetails));
+        this.Row(Widgets.Icon(Wardrobe.LoadFace(villager.Person), FaceSize), texts.Expand(), _home, _food, _rest, _job, Widgets.Button("Details", showDetails));
     }
 
     /// <param name="duties">The result of Priorities.ListDuties().</param>
@@ -35,10 +35,17 @@ public partial class PersonRow : HBoxContainer
         Worker worker = _villager.Worker;
         _status.Text = worker.Status + DescribeNext(worker, priorities.ListFor(worker, duties));
         _status.AddThemeColorOverride("font_color", worker.IsBusy || worker.Job == Jobs.None ? Widgets.Muted : Widgets.Idle);
-        _noHome.Visible = _villager.Bed == null;
+        ShowHome();
         _food.Update(worker.Needs.Food);
         _rest.Update(worker.Needs.Rest);
         _job.Update();
+    }
+
+    private void ShowHome()
+    {
+        bool hasHome = _villager.Bed != null;
+        _home.Text = hasHome ? _villager.Worker.Happiness is Happiness happiness ? HappinessView.DescribePoints(happiness) : "" : "No home";
+        _home.AddThemeColorOverride("font_color", hasHome ? Widgets.Muted : Widgets.Bad);
     }
 
     /// <summary>Describes the next duty of the villager. Empty if they will continue with the same one.</summary>

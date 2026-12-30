@@ -25,6 +25,7 @@ public partial class VillagerScreen : PanelScreen
     private readonly TimeUseBar _timeUse = new();
     private readonly NeedBar _food = new("Food", BarWidth);
     private readonly NeedBar _rest = new("Rest", BarWidth);
+    private readonly VBoxContainer _happiness = new();
     private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Bad);
     private readonly PriorityList _priorities;
     private readonly ScrollContainer _prioritiesScroll;
@@ -53,6 +54,7 @@ public partial class VillagerScreen : PanelScreen
             _beforeWork,
             new HSeparator(),
             new HBoxContainer().Row(_food.Expand(), _rest.Expand()),
+            _happiness,
             _advice,
             new HSeparator(),
             _gear,
@@ -99,6 +101,11 @@ public partial class VillagerScreen : PanelScreen
         _timeUse.Update(worker.TimeUse);
         _food.Update(worker.Needs.Food);
         _rest.Update(worker.Needs.Rest);
+        _happiness.Clear();
+        if (worker.Happiness is Happiness happiness)
+        {
+            _happiness.AddChild(HappinessView.Create(happiness));
+        }
         _advice.Text = string.Join("\n", ListAdvice(_villager));
         _advice.Visible = _advice.Text != "";
         ShowPriorities();

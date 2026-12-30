@@ -58,8 +58,12 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims)
     public IReadOnlyDictionary<string, string> Obstacles { get; set; } = NoObstacles;
     /// <summary>How the villager spent their time since the player gave them their first job of now.</summary>
     public TimeUse TimeUse { get; private set; }
-    /// <summary>How fast the villager works, from their trait, their needs and their skill in the current work. 1 is the normal speed.</summary>
-    public double WorkSpeed => trait.WorkSpeedRatio * Needs.SpeedRatio * (_errand?.Job is string job ? skills.GetSpeedRatio(job) : 1.0);
+    /// <summary>How happy they are with where they live. Null until somebody has checked, and they then act as usual.</summary>
+    public Happiness? Happiness { get; set; }
+    /// <summary>How fast the villager works, from their trait, needs, happiness and skill in the current work. 1 is the normal speed.</summary>
+    public double WorkSpeed => trait.WorkSpeedRatio * SpeedRatio * (_errand?.Job is string job ? skills.GetSpeedRatio(job) : 1.0);
+    /// <summary>How fast the villager does everything, walking included.</summary>
+    private double SpeedRatio => Needs.SpeedRatio * (Happiness?.SpeedRatio ?? 1.0);
     /// <summary>Null when the villager has no errand.</summary>
     public Step? CurrentStep { get; private set; }
     /// <summary>The block that the current errand is about. Null when the villager has no errand.</summary>
@@ -267,7 +271,7 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims)
     {
         Needs.Tick(delta);
         OutOfReach.Tick(delta);
-        walker.SpeedRatio = Needs.SpeedRatio;
+        walker.SpeedRatio = SpeedRatio;
         _secondsToSearch = Math.Max(_secondsToSearch - delta, 0.0);
         if (_errand is not { IsPersonal: true })
         {

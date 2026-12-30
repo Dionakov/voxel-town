@@ -16,9 +16,10 @@ public static class DebugRoom
     /// <param name="origin">The lowest corner of the room. The floor is at this height.</param>
     /// <param name="content">The keys of the blocks to place inside. There can be 6 at most.</param>
     /// <param name="isTurned">Whether the door is on the +z side instead of the -z side.</param>
-    public static void Build(IBlockSpace blocks, Vector3I origin, IReadOnlyList<string> content, bool isTurned = false)
+    /// <param name="depth">The size from the wall with the door to the opposite one.</param>
+    public static void Build(IBlockSpace blocks, Vector3I origin, IReadOnlyList<string> content, bool isTurned = false, int depth = Side)
     {
-        BlockBox box = new(origin, origin + (Side - 1) * Vector3I.One);
+        BlockBox box = new(origin, origin + new Vector3I(Side - 1, Side - 1, depth - 1));
         BlockBox inside = new(box.First + Vector3I.One, box.Last - Vector3I.One);
         foreach (Vector3I cell in box.Cells)
         {
@@ -37,7 +38,7 @@ public static class DebugRoom
         }
         Set(blocks, GetCell(Door, height: 1), "door");
 
-        Vector3I GetCell(Vector2I spot, int height) => origin + new Vector3I(spot.X, height, isTurned ? Side - 1 - spot.Y : spot.Y);
+        Vector3I GetCell(Vector2I spot, int height) => origin + new Vector3I(spot.X, height, isTurned ? depth - 1 - spot.Y : spot.Y);
     }
 
     /// <param name="look">Where a player who placed the block would look. It only matters for a block that turns.</param>

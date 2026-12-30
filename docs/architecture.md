@@ -60,7 +60,7 @@ Four ideas explain most of the design:
 
 | System | Responsible for | Where it ends | Start with |
 |---|---|---|---|
-| Town, `town/` | The stock, the goals, the jobs, the money, trade and rails | Chooses the work. The villagers do the walking and the work | `Town.cs` |
+| Town, `town/` | The stock, the goals, the jobs, the money, trade, rails and happiness | Chooses the work. The villagers do the walking and the work | `Town.cs` |
 | Villagers, `villagers/` | Who the villagers are, their needs, walking, and carrying out an errand | Asks the town for an errand, and doesn't know why it is useful | `Villagers.cs`, `work/Worker.cs` |
 | Building, `building/` | Whether a room counts as a home or a mill, saved designs, construction sites, and planning roads | Says what is missing on a site. Builders are villagers, sent by `town/work/BuildWork.cs` | `BuildingInspector.cs`, `sites/ConstructionSites.cs` |
 | Machines, `machines/` | How much faster a station works near a running machine | Answers a question. The task that works at the station asks it | `Machines.cs` |

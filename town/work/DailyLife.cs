@@ -5,9 +5,8 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>What villagers do for themselves: eating and sleeping.</summary>
-public class DailyLife(BuildingInspector buildings)
+public class DailyLife
 {
-    private static readonly StringName BedKey = "bed";
     private const double SecondsPerMeal = 2.0;
     private const double SleepSeconds = 45.0;
 
@@ -34,11 +33,11 @@ public class DailyLife(BuildingInspector buildings)
         }
     }
 
-    private IEnumerable<Step> Sleep(Worker worker, TownWork work, Vector3I bed)
+    private static IEnumerable<Step> Sleep(Worker worker, TownWork work, Vector3I bed)
     {
         yield return new GoStep(bed, work.ListCellsAround(bed, worker.Walker.Cell));
         yield return new WorkStep(bed, SleepSeconds, isResting: true);
-        worker.Needs.Sleep(isComfortable: buildings.Inspect(bed, BedKey)?.IsComfortable ?? false);
+        worker.Needs.Sleep();
     }
 
     /// <summary>The most filling food in the chest. Null if there is none.</summary>

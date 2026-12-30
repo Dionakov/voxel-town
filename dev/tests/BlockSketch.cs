@@ -56,11 +56,12 @@ public class BlockSketch : IBlockSpace
 
     /// <summary>Builds a valid home of planks, 3 blocks wide inside, with its door on the -z side.</summary>
     /// <param name="specialBlock">Something else to put in place of the bed, for another type of building.</param>
-    public void BuildHome(Vector3I bed, string specialBlock = "bed")
+    /// <param name="length">How long the room is inside, behind the door. It is 3 blocks wide and 3 blocks high.</param>
+    public void BuildHome(Vector3I bed, string specialBlock = "bed", int length = 3)
     {
         Vector3I corner = bed - Vector3I.One;
-        Fill(corner, corner + 4 * Vector3I.One, "planks");
-        Fill(bed, bed + 2 * Vector3I.One, "air");
+        Fill(corner, corner + new Vector3I(4, 4, length + 1), "planks");
+        Fill(bed, bed + new Vector3I(2, 2, length - 1), "air");
         PairedBlocks.Place(this, bed, BlockRegistry.GetTurned(BlockRegistry.GetByKey(specialBlock), specialBlock == "bed" ? TowardsTable : TowardsMiddle));
         Set(bed + new Vector3I(2, 0, 2), "table");
         Set(bed + new Vector3I(1, 0, 2), "chair");

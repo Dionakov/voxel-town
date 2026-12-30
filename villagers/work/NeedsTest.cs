@@ -26,7 +26,7 @@ public class NeedsTest
         AssertThat(needs.Food).IsEqualApprox(50.0, 0.01);
         AssertThat(needs.Rest).IsGreater(50.0);
         needs.Eat(80.0);
-        needs.Sleep(isComfortable: false);
+        needs.Sleep();
         AssertThat(needs.Food).IsEqual(Needs.Max);
         AssertThat(needs.Rest).IsEqual(Needs.Max);
     }

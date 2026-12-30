@@ -36,11 +36,12 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
         Content.Row(
         [
             Widgets.Paragraph(report.Type.Description, color: Widgets.Muted),
-            .. report.Rules.Select(rule => Widgets.CheckLine(rule.Text, rule.IsMet)),
+            .. report.Home == null ? report.Rules.Select(rule => Widgets.CheckLine(rule.Text, rule.IsMet)) : [],
             report.IsValid
                 ? Widgets.Paragraph(DescribeReady())
                 : Widgets.Paragraph("Not in use until every box above is checked.", color: Widgets.Bad),
-            .. ListComforts(report),
+            .. _specialBlock == Recruiter.BedKey && town.HomeLife.Inspect(_position) is Happiness happiness ? [HappinessView.Create(happiness)] : Array.Empty<Control>(),
+            .. report.Home is HomeReport home ? ListHomeRules(home) : [],
             .. (town.Workshops.Inspect(_position, _specialBlock)?.Lines ?? []).Select(line => Widgets.Paragraph(line)),
             .. _specialBlock == Arrivals.TradeCounterKey ? [Widgets.Paragraph(town.Arrivals.Describe())] : Array.Empty<Control>(),
             .. report.IsValid && _specialBlock == Recruiter.BedKey ? [CreateBedChoice()] : Array.Empty<Control>(),
@@ -92,7 +93,12 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
         act();
     });
 
-    private static IEnumerable<Control> ListComforts(BuildingReport report) => report.Comforts.Count == 0
+    /// <summary>Shows what the next level needs. The rules of any home are met by then, so they aren't shown.</summary>
+    private static IEnumerable<Control> ListHomeRules(HomeReport home) => home.NextName == null
         ? []
-        : [Widgets.Text("For comfort", color: Widgets.Muted), .. report.Comforts.Select(comfort => Widgets.CheckLine(comfort.Text, comfort.IsMet))];
+        :
+        [
+            Widgets.Text($"Next level: {home.NextName.ToLower()}", color: Widgets.Muted),
+            .. home.NextRules.Select(rule => Widgets.CheckLine(rule.Text, rule.IsMet)),
+        ];
 }
