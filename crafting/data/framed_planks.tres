@@ -6,14 +6,13 @@
 [sub_resource type="Resource" id="Resource_ingredient0"]
 script = ExtResource("1_ingredient")
 ItemId = &"log"
-Count = 2
 
 [resource]
 script = ExtResource("2_recipe")
 OutputItemId = &"framed_planks"
-OutputCount = 4
+OutputCount = 12
 Ingredients = Array[ExtResource("1_ingredient")]([SubResource("Resource_ingredient0")])
 Station = &"carpentry_bench"
-Seconds = 2.0
+Seconds = 0.5
 Order = 318
 Category = 2
