@@ -8,6 +8,8 @@ namespace VoxelTown;
 public partial class ChestScreen : PanelScreen
 {
     private const float HeadingHeight = 34.0f;
+    /// <summary>How many of the accepted kinds of items to name at most.</summary>
+    private const int NamedKinds = 4;
 
     private readonly Chests _chests;
     private readonly Inventory _inventory;
@@ -18,18 +20,21 @@ public partial class ChestScreen : PanelScreen
     private readonly Label _emptyBag = Widgets.Paragraph("Nothing to put in the chest.", Widgets.SmallFontSize, Widgets.Muted);
     private readonly Label _emptyChest = Widgets.Paragraph("Empty. Villagers take what they need from chests, and bring here what they make.", Widgets.SmallFontSize, Widgets.Muted);
     private readonly Label _space = Widgets.Text();
-    private readonly CheckButton _isLimited = new() { Text = "Villagers only bring what is in it now", FocusMode = FocusModeEnum.None };
-    private readonly Label _acceptedKinds = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
+    private readonly Label _limit = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     private Chest _chest = null!;
     private ChestMoves _moves = null!;
     private Vector3I _position;
 
-    public ChestScreen(Chests chests, Inventory inventory) : base(new Vector2(960.0f, 540.0f))
+    public ChestScreen(Chests chests, Inventory inventory, ChestLimitScreen limitScreen) : base(new Vector2(960.0f, 540.0f))
     {
         _chests = chests;
         _inventory = inventory;
         Title = "Chest";
-        _isLimited.Pressed += ToggleLimit;
+        Button chooseLimit = Widgets.Button("Choose what they bring", () =>
+        {
+            limitScreen.Choose(_chest);
+            limitScreen.OpenOver(this);
+        });
         _putSameKinds = Widgets.Button("Put the same kinds", () => Move(() => _moves.PutSameKinds()));
         _putEverything = Widgets.Button("Put all but tools", () => Move(() => _moves.PutEverything()));
         VBoxContainer bag = new VBoxContainer().Row();
@@ -46,7 +51,7 @@ public partial class ChestScreen : PanelScreen
         Content.AddChild(columns.Row(
             CreateColumn(new HBoxContainer().Row(Widgets.Text("In your bag", color: Widgets.Muted).Expand(), _putSameKinds, _putEverything), _emptyBag, bag),
             new VSeparator(),
-            CreateColumn(new HBoxContainer().Row(Widgets.Text("In the chest", color: Widgets.Muted).Expand(), _space), _emptyChest, content).Row(_isLimited, _acceptedKinds)));
+            CreateColumn(new HBoxContainer().Row(Widgets.Text("In the chest", color: Widgets.Muted).Expand(), _space), _emptyChest, content).Row(new HBoxContainer().Row(_limit, chooseLimit))));
     }
 
     public void Show(Vector3I position)
@@ -70,7 +75,7 @@ public partial class ChestScreen : PanelScreen
         ItemDefinition[] bag = _inventory.ListItems().ToArray();
         _bagRows.Show(bag);
         _chestRows.Show(chest.Counts.Keys.OrderBy(item => item.DisplayName));
-        ShowLimit();
+        _limit.Text = DescribeLimit(chest);
         _emptyBag.Visible = bag.Length == 0;
         _emptyChest.Visible = chest.IsEmpty;
         _putEverything.Disabled = bag.All(item => item.Tool != null) || chest.FreeSpace == 0;
@@ -79,20 +84,12 @@ public partial class ChestScreen : PanelScreen
         _space.AddThemeColorOverride("font_color", chest.FreeSpace == 0 ? Widgets.Bad : Widgets.Muted);
     }
 
-    private void ShowLimit()
+    private static string DescribeLimit(Chest chest)
     {
-        bool isLimited = _chest.AcceptedKinds.Count > 0;
-        _isLimited.SetPressedNoSignal(isLimited);
-        _isLimited.Disabled = !isLimited && _chest.IsEmpty;
-        _isLimited.TooltipText = _isLimited.Disabled ? "Put one of each item that it should store in the chest first" : "You can still put in anything";
-        _acceptedKinds.Visible = isLimited;
-        _acceptedKinds.Text = $"They only bring: {string.Join(", ", _chest.AcceptedKinds.Select(item => item.DisplayName.ToLower()))}";
-    }
-
-    private void ToggleLimit()
-    {
-        _chest.AcceptedKinds = _isLimited.ButtonPressed ? _chest.Counts.Keys.OrderBy(item => item.DisplayName).ToList() : [];
-        Refresh();
+        if (chest.AcceptedKinds.Count == 0)
+            return "Villagers bring anything here.";
+        string names = string.Join(", ", chest.AcceptedKinds.Take(NamedKinds).Select(item => item.DisplayName.ToLower()));
+        return $"Villagers only bring {names}{(chest.AcceptedKinds.Count > NamedKinds ? $" and {chest.AcceptedKinds.Count - NamedKinds} more" : "")}.";
     }
 
     private static VBoxContainer CreateColumn(HBoxContainer heading, Label emptyText, VBoxContainer rows)

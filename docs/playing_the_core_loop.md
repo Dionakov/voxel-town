@@ -228,9 +228,9 @@ until they finish their trip. Auto goes back to what the town lacks most.
 
 ## Chests for some goods only
 
-Put one of each item that a chest should store in it, and tick "Villagers only bring what is in it now". They then bring
-nothing else, for example only wheat to the chest beside the mill. You can still put in anything. Somebody who carries
-what no chest accepts keeps it, and says so.
+Open a chest, press "Choose what they bring" and tick items, for example only wheat for the chest beside the mill. Search
+for a name, or tick a whole group such as "Food" at once. "Copy" and "Paste" give another chest the same choice. You can
+still put in anything yourself. Somebody who carries what no chest accepts keeps it, and says so.
 
 ## Rails and minecarts
 
