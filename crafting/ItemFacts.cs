@@ -21,11 +21,13 @@ public class ItemFacts(IReadOnlyList<Recipe> recipes, ItemCatalog items, Progres
         if (item.Block is { NeedsFarmland: true })
             yield return "Plant it in a field, made with a hoe.";
         else if (item.Block is { NeedsSoil: true })
-            yield return "Plant it on grass or dirt. In a field, villagers plant the rest.";
+            yield return $"Plant it on grass or dirt.{(IsCrop(item) ? " In a field, villagers plant the rest." : "")}";
         string uses = string.Join(", ", ListUses(item));
         if (uses != "")
             yield return $"Used for: {uses}.";
     }
+
+    private static bool IsCrop(ItemDefinition item) => BlockRegistry.BlockTypes.Any(type => type.Crop == item.Id);
 
     /// <summary>What the item can be used for in recipes that the player has already unlocked.</summary>
     private IEnumerable<string> ListUses(ItemDefinition item) => recipes

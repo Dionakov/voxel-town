@@ -8,5 +8,4 @@ Name = "Logs"
 Job = "Woodcutter"
 OutputItemIds = Array[StringName]([&"log", &"birch_log"])
 ToolKind = 2
-SeedsId = &"tree_seeds"
 Order = 10

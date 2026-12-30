@@ -19,12 +19,12 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 
 - Breaking any log of a tree fells the whole tree. It takes as long as breaking its logs one by one.
 - A tree is a group of joined logs that touches leaves. **Guess:** at least 5 leaves, so a log wall is not a tree.
-- A felled tree gives its logs, 4 fiber, 1 or 2 seeds and sometimes an apple. It doesn't grow back.
+- A felled tree gives its logs, 4 fiber, 1 or 2 seeds and sometimes an apple. It doesn't grow back by itself, but a woodcutter
+  plants another one of the same kind in its place.
 - A shovel digs earth, sand, clay and snow faster. Only the player uses it: builders dig with their hammer.
-- A hoe turns grass or dirt into a field. The first seed planted there chooses the crop of the whole field: wheat, trees or
-  apple trees. Villagers plant the rest with seeds from the chests. They fell wild trees too, but they never plant outside
-  a field. To change the crop, plant another seed in an empty place.
-- A tree seed planted on grass or dirt grows into a tree. **Guess:** in 15 minutes, a third of a day, to be seen in one sitting.
+- A hoe turns grass or dirt into a field. The first seed planted there chooses the crop of the whole field: wheat or
+  apple trees. Villagers plant the rest with seeds from the chests. To change the crop, plant another seed in an empty place.
+- A tree seed planted on grass or dirt grows into a tree, to get more wood. **Guess:** in 15 minutes, a third of a day, to be seen in one sitting.
 - Right-click picks apples from an apple tree. **Guess:** they grow back in 10 minutes.
 - The player gets hungry. Apples and bread help. Empty hunger only slows the player (**guess**), and never kills.
 
@@ -109,7 +109,7 @@ a design is the exact blocks of the building, whatever its shape, and the player
 | Job | Tasks |
 |---|---|
 | Builder | Clear the ground of a construction site, bring blocks from a chest, build. When no block is ready, make one that is missing, if one recipe is enough |
-| Woodcutter | Fell trees, and plant fields of trees |
+| Woodcutter | Fell trees, and plant another one in the place of each |
 | Gatherer | Pick apples |
 | Miner | Mine a resource node |
 | Carpenter | Make planks and cut stone at a bench, and the furniture that construction sites are missing |

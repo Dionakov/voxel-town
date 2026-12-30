@@ -47,8 +47,8 @@ public class FarmlandTest
         Farmland.ChooseCrop(_blocks, Soil, "wheat_seeds");
         AssertThat(new[] { Soil, Soil + Vector3I.Right, higher, apart }.Select(cell => _blocks.GetKey(cell).ToString()))
             .ContainsExactly("wheat_farmland", "wheat_farmland", "wheat_farmland", "farmland");
-        Farmland.ChooseCrop(_blocks, higher, "tree_seeds");
-        AssertThat(_blocks.GetKey(Soil)).IsEqual("tree_farmland");
+        Farmland.ChooseCrop(_blocks, higher, "apple_seeds");
+        AssertThat(_blocks.GetKey(Soil)).IsEqual("apple_farmland");
     }
 
     [TestCase]
@@ -61,11 +61,11 @@ public class FarmlandTest
     }
 
     [TestCase]
-    public void EveryKindOfSeedsHasItsField()
+    public void ATreeSeedDoesNotChooseACrop()
     {
-        ItemDefinition[] seeds = TestContent.Items.All.Where(item => item.Block is { GrowSeconds: > 0.0 }).ToArray();
-        AssertThat(seeds.Length).IsGreater(0);
-        AssertThat(seeds.Where(item => BlockRegistry.BlockTypes.All(type => type.Crop != item.Id)).Select(item => item.DisplayName)).IsEmpty();
+        Till(Soil);
+        Farmland.ChooseCrop(_blocks, Soil, "tree_seeds");
+        AssertThat(_blocks.GetKey(Soil)).IsEqual("farmland");
     }
 
     private void Till(params Vector3I[] cells)
