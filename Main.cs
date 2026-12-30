@@ -52,6 +52,7 @@ public partial class Main : Node3D
     private GameSaver _saver = null!;
     private Growth _growth = null!;
     private Town _town = null!;
+    private Raccoons _raccoons = null!;
     private Nights _nights = null!;
     private Progression _progression = null!;
     private OldMap _oldMap = null!;
@@ -210,9 +211,9 @@ public partial class Main : Node3D
     {
         _town = CreateTown(edits, items);
         World.BlockChanged += _town.OnBlockChanged;
-        Raccoons raccoons = new(World, _town.Chests, new SeededRandom(GD.Randi()));
-        AddChild(raccoons);
-        _nights = new Nights(_town, raccoons, _timeOfDay, () => Player.Position);
+        _raccoons = new Raccoons(World, _town.Chests, new SeededRandom(GD.Randi()));
+        AddChild(_raccoons);
+        _nights = new Nights(_town, _raccoons, _timeOfDay, () => Player.Position);
         AddChild(_nights);
         _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _town.CountFor);
         _town.Goals.IsRecipeUnlocked = _progression.IsUnlocked;
@@ -256,7 +257,7 @@ public partial class Main : Node3D
             new SeededRandom(GD.Randi()));
         UseScreens screens = new(layer, _town, oldChests, Player.Inventory, () => Player.Position, items, _progression, _crafter);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
-        blockInteractor.Setup(items, _town);
+        blockInteractor.Setup(items, _town, _raccoons);
         AddChild(new PlayerSounds(Player, blockInteractor, World));
         Messages messages = AddHud(blockInteractor);
         AddChild(new DebugTown(World, _town, _progression, Player, items, messages));
@@ -327,6 +328,10 @@ public partial class Main : Node3D
         _crafter.Said += messages.Say;
         _nights.Said += messages.Say;
         _town.Casualties.Said += messages.Say;
+        KnockOut knockOut = new(Player, _town, WalkGrid.Over(World), _raccoons, _timeOfDay);
+        knockOut.Said += messages.Say;
+        AddChild(knockOut);
+        hud.AddChild(new HealthBar(Player));
         SiteAim siteAim = new(World, _town);
         hud.AddChild(new AimHintPanel(() => blockInteractor.GetAimHint() ?? (blockInteractor.IsPaused ? null : siteAim.Describe(Player.Camera.GlobalPosition, -Player.Camera.GlobalBasis.Z))));
         hud.AddChild(new GoalsPanel(_progression, _town, _timeOfDay, _nights.GetForecast));

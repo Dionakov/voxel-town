@@ -25,6 +25,7 @@ public partial class Raccoon : Node3D
     private const double BiteDamage = 5.0;
     private const double SecondsBetweenBites = 1.5;
     private const float BiteReach = 1.8f;
+    private static readonly Vector3 BodySize = new(0.9f, 0.9f, 0.9f);
     private static readonly AudioStream HitSound = GD.Load<AudioStream>("res://sounds/hit_body.tres");
 
     private readonly Walker _walker;
@@ -71,6 +72,10 @@ public partial class Raccoon : Node3D
 
     /// <inheritdoc cref="Walker.FindPath"/>
     public int FindPath(int maxCells) => _walker.FindPath(maxCells);
+
+    /// <summary>Whether the line between the two points crosses its body.</summary>
+    public bool IsBetween(Vector3 start, Vector3 end) =>
+        new Aabb(Position - new Vector3(BodySize.X, 0.0f, BodySize.Z) / 2.0f, BodySize).IntersectsSegment(start, end);
 
     public void Tick(double delta)
     {

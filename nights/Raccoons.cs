@@ -68,6 +68,21 @@ public partial class Raccoons : Node3D
         }
     }
 
+    /// <summary>The raccoon on that line that is nearest to its start and can be fought. Null if there is none.</summary>
+    public Raccoon? FindOnLine(Vector3 start, Vector3 end) => _raccoons
+        .Where(raccoon => raccoon.IsThreat && raccoon.IsBetween(start, end))
+        .MinBy(raccoon => raccoon.Position.DistanceSquaredTo(start));
+
+    /// <summary>Makes them all disappear, with what they carry.</summary>
+    public void SendAway()
+    {
+        foreach (Raccoon raccoon in _raccoons.ToList())
+        {
+            Remove(raccoon);
+        }
+        Finish();
+    }
+
     public override void _PhysicsProcess(double delta) => Tick(delta);
 
     public void Tick(double delta)
@@ -89,9 +104,14 @@ public partial class Raccoons : Node3D
         }
         if (_raccoons.Count == 0)
         {
-            AllLeft?.Invoke(_stolen.ToDictionary());
-            _stolen.Clear();
+            Finish();
         }
+    }
+
+    private void Finish()
+    {
+        AllLeft?.Invoke(_stolen.ToDictionary());
+        _stolen.Clear();
     }
 
     private void FindPaths()

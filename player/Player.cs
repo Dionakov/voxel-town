@@ -3,7 +3,7 @@ using Godot;
 namespace VoxelTown;
 
 [GlobalClass]
-public partial class Player : CharacterBody3D
+public partial class Player : CharacterBody3D, IFighter
 {
     [Signal]
     public delegate void ChunkPositionChangedEventHandler(Vector3I old, Vector3I @new);
@@ -55,6 +55,7 @@ public partial class Player : CharacterBody3D
     [Export]
     public World World { get; set; } = null!;
 
+    private const double SecondsToHeal = 5.0 * 60.0;
     /// <summary>
     /// How far below the feet scaffolding still holds the player, in blocks. It is more than they climb in one tick, so that
     /// they don't fall back at the top.
@@ -65,6 +66,7 @@ public partial class Player : CharacterBody3D
     public bool IsFrozen { get; set; }
     public Inventory Inventory { get; set; } = null!;
     public Hunger Hunger { get; } = new();
+    public Health Health { get; } = new();
 
     private bool _previousIsOnFloor;
     private bool _isSprinting;
@@ -85,13 +87,17 @@ public partial class Player : CharacterBody3D
         ResetPhysicsInterpolation();
     }
 
-    public PlayerState GetState() => new(Position, IsFlyMode, Hunger.Food);
+    public PlayerState GetState() => new(Position, IsFlyMode, Hunger.Food, Health.GetState());
 
     public void Restore(PlayerState state)
     {
         Respawn(state.Position);
         IsFlyMode = state.IsFlyMode;
         Hunger.Restore(state.Food);
+        if (state.Health != null)
+        {
+            Health.Restore(state.Health);
+        }
     }
 
     /// <summary>Whether the player can move and act. They can't while the world loads or while a menu has the mouse.</summary>
@@ -151,6 +157,7 @@ public partial class Player : CharacterBody3D
         if (!IsFrozen)
         {
             Hunger.Tick(delta);
+            Health.Heal(Health.Max / SecondsToHeal * delta);
         }
         if (!TryClimbStep(delta))
         {
