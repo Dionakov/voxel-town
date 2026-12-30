@@ -66,7 +66,7 @@ public partial class VillagerScreen : PanelScreen
         Title = villager.Person.Name;
         _face.Texture = VillagerSkins.LoadFace(villager.Person);
         _trait.Text = $"{trait.Name}. {trait.Description}";
-        _jobMenu = new JobMenu(villager.Worker, _town.Goals, _town.Crews);
+        _jobMenu = new JobMenu(villager.Worker, _town.Goals, _town.Crews, new Workforce(_town.Villagers));
         _job.Clear();
         _job.Row(Widgets.Text("Job").Expand(), _jobMenu);
         _priorities.ShowVillager(villager);

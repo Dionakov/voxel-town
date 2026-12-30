@@ -16,14 +16,24 @@ public partial class PeopleTab : VBoxContainer
     private readonly Label _empty = Widgets.Paragraph("Nobody lives here yet. People ask to join at a trade counter.", color: Widgets.Muted);
 
     /// <param name="showDetails">Opens the screen of that villager.</param>
-    public PeopleTab(Villagers villagers, StockGoals goals, Crews crews, Priorities priorities, Arrivals arrivals, Action<Villager> showDetails)
+    public PeopleTab(
+        Villagers villagers,
+        Workforce workforce,
+        StockGoals goals,
+        Crews crews,
+        Priorities priorities,
+        Arrivals arrivals,
+        Action<Villager> showDetails)
     {
         Name = "Villagers";
         _villagers = villagers;
         _priorities = priorities;
         _arrivals = arrivals;
         VBoxContainer list = new VBoxContainer().Row();
-        _rows = new RowList<Villager, PersonRow>(list, villager => new PersonRow(villager, goals, crews, () => showDetails(villager)), row => row.Refresh(priorities, _duties));
+        _rows = new RowList<Villager, PersonRow>(
+            list,
+            villager => new PersonRow(villager, goals, crews, workforce, () => showDetails(villager)),
+            row => row.Refresh(priorities, _duties));
         ScrollContainer scroll = Widgets.Scroll(list);
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
         this.Row(_newcomers, _empty, scroll);
