@@ -72,6 +72,23 @@ public class PathfinderTest
     }
 
     [TestCase]
+    public void PeopleWalkAroundAChestButClimbOverARowOfThem()
+    {
+        AssertThat(ClimbsOverChests(count: 2)).IsFalse();
+        AssertThat(ClimbsOverChests(count: 5)).AppendFailureMessage("no way around").IsTrue();
+    }
+
+    private static bool ClimbsOverChests(int count)
+    {
+        SketchedBlocks blocks = FlatGround();
+        for (int z = 0; z < count; z++)
+        {
+            blocks.Set(new Vector3I(3, 1, z), 'c');
+        }
+        return FindPath(blocks, new Vector3I(2, 1, 0), new Vector3I(4, 1, 0)).Any(blocks.Grid.IsOnFurniture);
+    }
+
+    [TestCase]
     public void ASearchInSmallPartsFindsTheSameWay()
     {
         WalkGrid grid = FlatGround().Grid;
