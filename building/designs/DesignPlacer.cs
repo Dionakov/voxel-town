@@ -173,8 +173,19 @@ public partial class DesignPlacer(World world, Aim playerAim, BlockInteractor in
             return problem;
         string hint = $"{KeyNames.Get("place_block")}: {(_takesDown == null ? "build here, drag for several" : "move it here")}";
         return copies.All(copy => BuildWork.IsChestNear(town.Chests, copy.Site))
-            ? hint
-            : $"{hint}. Builders will wait for a chest {TownWork.WorkDistance} blocks or less from here";
+            ? $"{hint}{DescribeHomeLife(copies[0].Site)}"
+            : $"{hint}. Builders will wait for a chest {TownWork.WorkDistance} blocks or less from here{DescribeHomeLife(copies[0].Site)}";
+    }
+
+    /// <summary>What the people of a home will think of the place, in lines of its own. Empty for another building.</summary>
+    private string DescribeHomeLife(ConstructionSite site)
+    {
+        if (site.Design.SpecialBlock != Recruiter.BedKey)
+            return "";
+        // Those who move with the home aren't their own neighbors.
+        HashSet<Vector3I> movingCells = _takesDown?.Cells.Select(cell => cell.Key).ToHashSet() ?? [];
+        Surroundings around = town.HomeLife.LookAround(site.Center, movingCells);
+        return $"\n{around.DescribeNeighbors()}\n{around.DescribeNoise()}";
     }
 
     private void Show(IReadOnlyList<(ConstructionSite Site, string? Problem)> copies)
