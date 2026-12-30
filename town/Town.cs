@@ -30,6 +30,7 @@ public class Town
     public HomeLife HomeLife { get; }
     public Arrivals Arrivals { get; }
     public Minecarts Minecarts { get; }
+    public Casualties Casualties { get; }
 
     /// <summary>
     /// Raised when the player returns after being far away. It gives how much the stock of
@@ -77,6 +78,8 @@ public class Town
         SiteWatch = new SiteWatch(Sites, Supplies);
         work.AddSpecialJob(Jobs.Foreman, Crews.FindRound);
         villagers.Work = work;
+        Casualties = new Casualties(villagers, Chests, Fixtures, blocks);
+        work.FindUrgentErrand = Casualties.FindErrand;
         Records = new Records(villagers);
         work.Made += (worker, itemId, count) =>
         {
@@ -106,7 +109,8 @@ public class Town
         Minecarts.GetState(),
         History.GetState(),
         Priorities.GetState(),
-        Recruiter.PlayerBed);
+        Recruiter.PlayerBed,
+        Casualties.Graves.ToDictionary());
 
     /// <summary>Loads the saved state of the town. Call it once, after the villagers have been restored.</summary>
     public void Restore(TownState state)
@@ -120,6 +124,10 @@ public class Town
         History.Restore(state.History);
         Priorities.Restore(state.Priorities);
         Recruiter.PlayerBed = state.PlayerBed;
+        if (state.Graves != null)
+        {
+            Casualties.Restore(state.Graves);
+        }
     }
 
     public void OnBlockChanged(Vector3I position)
@@ -161,6 +169,7 @@ public class Town
 
     public void Tick(double delta)
     {
+        Casualties.Tick();
         Recruiter.Tick(delta);
         HomeLife.Tick();
         History.Tick(delta);

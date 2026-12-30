@@ -81,7 +81,7 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : 
     /// Whether it is time to look for an errand. The owner does the search, because it is slow and a crowd
     /// must not do them all in one tick.
     /// </summary>
-    public bool WantsErrand => _errand == null && _secondsToSearch <= 0.0;
+    public bool WantsErrand => !Health.IsDown && _errand == null && _secondsToSearch <= 0.0;
 
     /// <summary>How many of each item the villager has made, gathered or earned since they arrived, by item id.</summary>
     public IReadOnlyDictionary<StringName, int> Made => _made;
@@ -280,6 +280,11 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : 
 
     public void Tick(double delta)
     {
+        if (Health.IsDown)
+        {
+            LieDown(delta);
+            return;
+        }
         Needs.Tick(delta);
         Health.Heal(Health.Max / SecondsToHeal * delta * (CurrentStep is { IsResting: true } ? 1.0 : HealingWithoutRest));
         OutOfReach.Tick(delta);
@@ -305,6 +310,16 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : 
                 _secondsToSearch = SecondsBetweenSearches;
                 break;
         }
+    }
+
+    private void LieDown(double delta)
+    {
+        if (IsBusy || walker.Destination != null)
+        {
+            Stop();
+        }
+        Status = "Knocked down: needs help to get up";
+        Health.TickDown(delta);
     }
 
     private Activity GetActivity() => CurrentStep switch

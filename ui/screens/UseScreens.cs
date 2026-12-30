@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -17,6 +18,7 @@ public class UseScreens
     private readonly OldChestScreen _oldChestScreen;
     private readonly OldChests _oldChests;
     private readonly Func<StringName, bool> _hasRecipes;
+    private readonly IReadOnlyDictionary<Vector3I, string> _graves;
 
     public UseScreens(
         Screens screens,
@@ -29,6 +31,7 @@ public class UseScreens
         Crafter crafter)
     {
         _oldChests = oldChests;
+        _graves = town.Casualties.Graves;
         _oldChestScreen = new OldChestScreen(items);
         screens.AddChild(_oldChestScreen);
         _townScreens = new TownScreens(screens, town, inventory, getPlayerPosition, items);
@@ -48,6 +51,11 @@ public class UseScreens
 
     public void OnBlockUsed(Vector3I position, BlockType type)
     {
+        if (_graves.TryGetValue(position, out string? text))
+        {
+            Said?.Invoke(text);
+            return;
+        }
         if (_hasRecipes(type.Key))
         {
             _bagScreen.OpenAt(type, _townScreens.FindBuildingScreen(position, type, _bagScreen));

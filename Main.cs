@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -325,10 +326,11 @@ public partial class Main : Node3D
         hud.AddChild(CraftingBar.CreateForHud(_crafter));
         _crafter.Said += messages.Say;
         _nights.Said += messages.Say;
+        _town.Casualties.Said += messages.Say;
         SiteAim siteAim = new(World, _town);
         hud.AddChild(new AimHintPanel(() => blockInteractor.GetAimHint() ?? (blockInteractor.IsPaused ? null : siteAim.Describe(Player.Camera.GlobalPosition, -Player.Camera.GlobalBasis.Z))));
         hud.AddChild(new GoalsPanel(_progression, _town, _timeOfDay, _nights.GetForecast));
-        WaysPanel ways = new(_oldMap, new WaysHome(_town), () => _nights.Den, () => Player.Position, GetLookDirection);
+        WaysPanel ways = new(_oldMap, new WaysHome(_town), ListDangers, () => Player.Position, GetLookDirection);
         VBoxContainer corner = new() { Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres"), MouseFilter = Control.MouseFilterEnum.Ignore };
         corner.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopLeft, margin: 12);
         // A container grows with its content but doesn't shrink by itself.
@@ -345,6 +347,13 @@ public partial class Main : Node3D
         };
         _progression.StageFinished += stage => messages.Say($"{stage.Name}: done! {stage.Reward}");
         return messages;
+    }
+
+    /// <summary>The places that the player should know about right now: who needs help, and where the raccoons come from.</summary>
+    private IEnumerable<Place> ListDangers()
+    {
+        IEnumerable<Place> down = _town.Casualties.Down.Select(villager => new Place($"{villager.Person.Name} needs help", villager.Cell));
+        return _nights.Den is Vector3I den ? down.Append(new Place("Raccoons", den)) : down;
     }
 
     private Vector3 GetLookDirection() => Vector3.Forward.Rotated(Vector3.Up, (float)_firstPersonCamera.HorizontalAngle);

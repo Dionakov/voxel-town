@@ -14,6 +14,7 @@ public partial class VillagerLook : Node3D
     private const string WalkAnimation = "walk";
     private const string WorkAnimation = "interact-right";
     private const string FightAnimation = "attack-melee-right";
+    private const string FallAnimation = "die";
     private const string RestAnimation = "sit";
     private const string SpeakAnimation = "emote-yes";
     private const double BlendSeconds = 0.15;
@@ -96,6 +97,9 @@ public partial class VillagerLook : Node3D
 
     public void Stand() => Play(IdleAnimation);
 
+    /// <summary>Falls to the ground and stays there.</summary>
+    public void Lie() => Play(FallAnimation, Animation.LoopModeEnum.None);
+
     /// <param name="facing">The direction to look in. Horizontal, with a length of 1.</param>
     public void Walk(Vector3 facing, double delta)
     {
@@ -140,13 +144,13 @@ public partial class VillagerLook : Node3D
         Rotation = new Vector3(0.0f, Mathf.LerpAngle(Rotation.Y, targetAngle, turn), 0.0f);
     }
 
-    private void Play(string animation)
+    private void Play(string animation, Animation.LoopModeEnum loop = Animation.LoopModeEnum.Linear)
     {
         if (animation == _animation)
             return;
         _animation = animation;
         _animations ??= Model.GetNode<AnimationPlayer>("AnimationPlayer");
-        _animations.GetAnimation(animation).LoopMode = Animation.LoopModeEnum.Linear;
+        _animations.GetAnimation(animation).LoopMode = loop;
         _animations.Play(animation, BlendSeconds);
     }
 }

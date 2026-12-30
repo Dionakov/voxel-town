@@ -156,6 +156,11 @@ public partial class BlockInteractor : Node
     {
         if (FindVillager() is Villager villager)
         {
+            if (villager.Worker.Health.IsDown)
+            {
+                villager.Worker.Health.HelpUp();
+                return;
+            }
             VillagerUsed?.Invoke(villager);
             return;
         }
@@ -280,7 +285,7 @@ public partial class BlockInteractor : Node
     public AimHint? GetAimHint()
     {
         if (FindVillager() is Villager villager)
-            return new AimHint(villager.Person.Name, UseText: "Job and needs");
+            return new AimHint(villager.Person.Name, UseText: villager.Worker.Health.IsDown ? "Help up" : "Job and needs");
         if (_target is not VoxelRaycast.Hit target)
             return null;
         Vector3I position = NodeFootprint.FindAnchor(target.Position, World.GetBlock) ?? target.Position;

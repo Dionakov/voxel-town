@@ -6,8 +6,8 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Shows the way to the place on the old map and the way home, unless the player is at home. At night, it
-/// also shows where the raccoons come from.
+/// Shows the way to the place on the old map and the way home, unless the player is at home. It also
+/// shows the way to any danger.
 /// </summary>
 public partial class WaysPanel : PanelContainer
 {
@@ -16,18 +16,18 @@ public partial class WaysPanel : PanelContainer
 
     private readonly OldMap _map;
     private readonly WaysHome _waysHome;
-    private readonly Func<Vector3I?> _getRaccoonDen;
+    private readonly Func<IEnumerable<Place>> _listDangers;
     private readonly Func<Vector3> _getPosition;
     private readonly Func<Vector3> _getLookDirection;
     private readonly VBoxContainer _rows = new();
     private IReadOnlyList<Place> _places = [];
     private double _secondsToSearch;
 
-    public WaysPanel(OldMap map, WaysHome waysHome, Func<Vector3I?> getRaccoonDen, Func<Vector3> getPosition, Func<Vector3> getLookDirection)
+    public WaysPanel(OldMap map, WaysHome waysHome, Func<IEnumerable<Place>> listDangers, Func<Vector3> getPosition, Func<Vector3> getLookDirection)
     {
         _map = map;
         _waysHome = waysHome;
-        _getRaccoonDen = getRaccoonDen;
+        _listDangers = listDangers;
         _getPosition = getPosition;
         _getLookDirection = getLookDirection;
         SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
@@ -51,8 +51,7 @@ public partial class WaysPanel : PanelContainer
         }
     }
 
-    private IReadOnlyList<Place> ListPlaces() =>
-        _getRaccoonDen() is Vector3I den ? [new Place("Raccoons", den), .. ListFarPlaces()] : ListFarPlaces();
+    private IReadOnlyList<Place> ListPlaces() => [.. _listDangers(), .. ListFarPlaces()];
 
     private IReadOnlyList<Place> ListFarPlaces()
     {

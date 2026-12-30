@@ -48,7 +48,7 @@ public partial class Villager : Node3D
     public double WalkedDistanceTotal => _walker.WalkedDistanceTotal;
 
     /// <summary>Whether the villager has nothing to do and nowhere to go.</summary>
-    public bool IsFree => !Worker.IsBusy && Destination == null;
+    public bool IsFree => !Worker.IsBusy && !Worker.Health.IsDown && Destination == null;
     /// <summary>The villager they are talking with. Null if they aren't talking.</summary>
     public Villager? Companion { get; private set; }
     public bool IsSpeaking { get; private set; }
@@ -144,7 +144,11 @@ public partial class Villager : Node3D
     {
         // The move can be vertical only: a villager who jumps up a step doesn't move forward for a moment.
         // Keep the walking animation then.
-        if (!move.IsZeroApprox())
+        if (Worker.Health.IsDown)
+        {
+            Look.Lie();
+        }
+        else if (!move.IsZeroApprox())
         {
             Look.Walk(_walker.Facing, delta);
         }

@@ -75,6 +75,7 @@ public class SavedGame
         Town.History.Tick(TimeOfDay.DefaultDayLengthSeconds);
         Town.Arrivals.SendAway();
         Town.Recruiter.PlayerBed = new Vector3I(1, 1, 1);
+        Town.Casualties.Restore(new Dictionary<Vector3I, string> { [new Vector3I(6, 1, 6)] = "Here lies Tess" });
     }
 
     /// <summary>Loads a save into this game, in the same order as Main.</summary>

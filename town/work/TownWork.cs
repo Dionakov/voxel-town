@@ -6,7 +6,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Finds the next errand of each villager. They first put down what they carry, then eat or sleep, then fetch a
+/// Finds the next errand of each villager. After a fight, they rest or help others. If not, they first put down what they carry, then eat or sleep, then fetch a
 /// tool or a cart, and then do their job.
 /// </summary>
 public class TownWork(
@@ -38,6 +38,9 @@ public class TownWork(
     private readonly Equipment _equipment = new(goals);
     private readonly Dictionary<string, Func<Worker, TownWork, ErrandChoice>> _specialJobs = [];
 
+    /// <summary>Finds what somebody must do before anything else, after a fight. Null for nothing.</summary>
+    public Func<Worker, TownWork, Vector3I?, Errand?> FindUrgentErrand { get; set; } = (_, _, _) => null;
+
     public IBlockSpace Blocks => blocks;
     public Chests Chests => chests;
     public Machines Machines => machines;
@@ -67,6 +70,8 @@ public class TownWork(
 
     public ErrandChoice FindErrand(Worker worker, Vector3I? bed)
     {
+        if (FindUrgentErrand(worker, this, bed) is Errand urgent)
+            return urgent;
         _equipment.GiveUpUseless(worker);
         if (!worker.Load.IsEmpty)
         {
