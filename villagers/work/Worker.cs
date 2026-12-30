@@ -39,6 +39,7 @@ public class Worker(Walker walker, Trait trait, Claims claims)
     public string? CrewId { get; private set; }
     /// <summary>What the villager is doing, or why they do nothing, to show the player.</summary>
     public string Status { get; private set; } = "";
+    public string StatusText => Status == "" ? "Taking a walk" : Status;
     /// <summary>
     /// The order of duties that the player chose for this villager: a list of duty ids. Null to follow
     /// the order of their crew or job.

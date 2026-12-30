@@ -81,7 +81,7 @@ public partial class VillagerScreen : PanelScreen
         }
         Worker worker = _villager.Worker;
         _jobMenu?.Update();
-        _status.Text = worker.Status == "" ? "Taking a walk" : worker.Status;
+        _status.Text = worker.StatusText;
         _status.AddThemeColorOverride("font_color", worker.IsBusy || worker.Job == Jobs.None ? Colors.White : Widgets.Idle);
         _timeUse.Update(worker.TimeUse);
         _food.Update(worker.Needs.Food);
