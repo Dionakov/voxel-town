@@ -71,6 +71,6 @@ public partial class LoadingScreen : CanvasLayer
         "People come to live in the town when there is a free bed and enough food in the chests.",
         "Hungry or tired villagers work more slowly. Keep food in the chests.",
         $"Save a building as a design with {KeyNames.Get("toggle_designs")}, and villagers can build it again.",
-        "A home is a closed room with a bed, a table, a chair and a door.",
+        "A home is a closed room with a bed, a table, a chair and a door. Workshops can stand in the open.",
     ];
 }

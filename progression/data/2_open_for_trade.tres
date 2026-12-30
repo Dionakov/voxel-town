@@ -10,7 +10,7 @@
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
-Text = "Build a Trade Spot: a closed room with a counter and a door"
+Text = "Put down a trade counter, where people ask to join. It can stand outside"
 Kind = 2
 Target = &"trade_counter"
 

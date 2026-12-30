@@ -90,7 +90,7 @@ public class ShapePlanTest
         _town.AddWorker(Jobs.Builder);
         _town.TickUntil(() => _town.Town.Sites.All.Count == 0, maxSeconds: 900.0);
         AssertThat(_town.Town.Sites.All.Count).IsEqual(0);
-        AssertThat(_town.Town.Buildings.Inspect(oven, "oven")!.IsValid).IsTrue();
+        AssertThat(Room.Find(oven, _town.Blocks.GetBlock)).IsNotNull();
     }
 
     private ConstructionSite? Plan(ShapeKind kind, int? height = null)

@@ -10,7 +10,7 @@ public partial class BuildingsTab : VBoxContainer
 {
     private readonly BuildingInspector _buildings;
     private readonly RowList<(Vector3I Position, BuildingType Type), BuildingRow> _rows;
-    private readonly Label _empty = Widgets.Paragraph("No building yet. A closed room with a door becomes one when you add a bed, a trade counter, a millstone...", color: Widgets.Muted);
+    private readonly Label _empty = Widgets.Paragraph("No building yet. Put a bed, a table, a chair and a door in a closed room, or a trade counter anywhere.", color: Widgets.Muted);
 
     /// <param name="showDetails">Opens the screen of the building whose special block is at that position.</param>
     public BuildingsTab(BuildingInspector buildings, Workshops workshops, Recruiter recruiter, Func<Vector3> getPlayerPosition, Action<Vector3I, StringName> showDetails)

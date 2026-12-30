@@ -9,6 +9,9 @@ namespace VoxelTown;
 /// </summary>
 public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtures, IBlockSpace blocks)
 {
+    /// <summary>How far from the special block the other blocks of a building without a room can be, in blocks.</summary>
+    private const int MaxDistance = 5;
+
     private const string DataDir = "res://building/data";
 
     private readonly Dictionary<Vector3I, BuildingReport> _reports = [];
@@ -47,17 +50,18 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
             return null;
         if (_reports.TryGetValue(position, out BuildingReport? known))
             return known;
+        if (!type.NeedsRoom)
+            return new BuildingReport(type, ListNearbyRules(type, position).ToList(), []);
 
         bool isFullyLoaded = blocks.IsLoaded(position);
         Room? room = Room.Find(position, GetLoadedBlock);
         if (!isFullyLoaded)
-            return new BuildingReport(type, [], [], []);
+            return new BuildingReport(type, [], []);
         HashSet<StringName> present = room == null ? [] : room.Cells.Concat(room.Walls).Select(cell => GetType(cell).Key).ToHashSet();
         BuildingReport report = new(
             type,
             [.. ListRoomRules(room), .. ListBlockRules(type.NeededBlocks, present)],
-            ListBlockRules(type.ComfortBlocks, present).ToList(),
-            types.Where(other => other != type && present.Contains(other.SpecialBlock)).Select(other => BlockRegistry.GetByKey(other.SpecialBlock)).ToList());
+            ListBlockRules(type.ComfortBlocks, present).ToList());
         _reports[position] = report;
         return report;
 
@@ -96,6 +100,10 @@ public class BuildingInspector(IReadOnlyList<BuildingType> types, Fixtures fixtu
         new("Closed by walls and a roof", room != null),
         new("No bare ground on the floor", room != null && room.Floor.All(cell => GetType(cell).Ground == GroundKind.None)),
     ];
+
+    private IEnumerable<BuildingRule> ListNearbyRules(BuildingType type, Vector3I position) => type.NeededBlocks.Select(key => new BuildingRule(
+        $"{BlockRegistry.GetByKey(key).Name}, {MaxDistance} blocks or less away",
+        fixtures.Find(key).Any(other => (other - position).LengthSquared() <= MaxDistance * MaxDistance)));
 
     private static IEnumerable<BuildingRule> ListBlockRules(IEnumerable<StringName> keys, IReadOnlySet<StringName> present) =>
         keys.Select(key => new BuildingRule(BlockRegistry.GetByKey(key).Name, present.Contains(key)));

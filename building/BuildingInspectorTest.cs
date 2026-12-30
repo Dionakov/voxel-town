@@ -58,14 +58,23 @@ public class BuildingInspectorTest
     }
 
     [TestCase]
-    public void ARoomCanBeSeveralBuildings()
+    public void AWorkshopCanStandOutside()
     {
-        Vector3I oven = Bed + new Vector3I(1, 0, 1);
-        AssertThat(_inspector.Inspect(Bed, "bed")!.AlsoHere).IsEmpty();
+        Vector3I oven = new(20, 1, 0);
         _blocks.Set(oven, "oven");
         AssertThat(_inspector.Inspect(oven, "oven")!.IsValid).IsTrue();
-        AssertThat(_inspector.Inspect(oven, "oven")!.AlsoHere.Single().Key).IsEqual(new StringName("bed"));
-        AssertThat(_inspector.Inspect(Bed, "bed")!.AlsoHere.Single().Key).IsEqual(new StringName("oven"));
+        AssertThat(_inspector.FindAround(oven)).AppendFailureMessage("no walls to copy or move").IsNull();
+    }
+
+    [TestCase]
+    public void ASmithyNeedsItsAnvilNearby()
+    {
+        Vector3I furnace = new(20, 1, 0);
+        _blocks.Set(furnace, "furnace");
+        _blocks.Set(furnace + 6 * Vector3I.Right, "anvil");
+        AssertThat(_inspector.Inspect(furnace, "furnace")!.IsValid).IsFalse();
+        _blocks.Set(furnace + 5 * Vector3I.Left, "anvil");
+        AssertThat(_inspector.Inspect(furnace, "furnace")!.IsValid).IsTrue();
     }
 
     [TestCase]

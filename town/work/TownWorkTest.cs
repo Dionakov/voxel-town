@@ -274,13 +274,24 @@ public class TownWorkTest
     }
 
     [TestCase]
-    public void AStationNeedsItsBuilding()
+    public void AFurnaceNeedsAnAnvilNearby()
+    {
+        Villager smith = _town.AddWorker("Smith");
+        _town.TickFor(seconds: 1.0);
+        AssertThat(smith.Worker.Status).IsEqual("No furnace");
+        _town.Blocks.Set(BenchCell, "furnace");
+        _town.TickFor(seconds: 10.0);
+        AssertThat(smith.Worker.Status).IsEqual("The furnace isn't ready: use it to see what is missing");
+    }
+
+    [TestCase]
+    public void AMillerWorksOutside()
     {
         _town.Blocks.Set(BenchCell, "millstone");
         _town.Give("wheat", 10);
         Villager miller = _town.AddWorker("Miller");
         _town.TickFor(seconds: 1.0);
-        AssertThat(miller.Worker.Status).IsEqual("No valid mill with a millstone");
+        AssertThat(miller.Worker.Status).IsEqual("Making flour");
     }
 
     [TestCase]

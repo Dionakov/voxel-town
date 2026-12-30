@@ -205,7 +205,7 @@ public class TownWork(
     private string ExplainNothingBuilt(StringName blockKey)
     {
         string station = BlockRegistry.GetByKey(blockKey).Name.ToLower();
-        return buildings.FindType(blockKey) is BuildingType type ? $"No valid {type.Name.ToLower()} with {Words.WithArticle(station)}" : $"No {station}";
+        return fixtures.Find(blockKey).Count > 0 ? $"The {station} isn't ready: use it to see what is missing" : $"No {station}";
     }
 
     private IEnumerable<Vector3I> ListStations(StringName blockKey) =>
