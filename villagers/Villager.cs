@@ -56,10 +56,12 @@ public partial class Villager : Node3D
     /// name, because a crowd would be unreadable otherwise.
     /// </summary>
     public bool IsWatched { get; set; }
+    /// <summary>Whether the player follows them in the corner of the screen.</summary>
+    public bool IsPinned { get; set; }
     /// <summary>The middle of the body.</summary>
     public Vector3 Middle => Position + BodySize.Y / 2.0f * Vector3.Up;
 
-    public VillagerState GetState() => new(_walker.Cell, _stroll.Center, _walker.WalkedDistanceTotal, _walker.Destination, Person: Person, Bed: Bed, Worker: Worker.GetState());
+    public VillagerState GetState() => new(_walker.Cell, _stroll.Center, _walker.WalkedDistanceTotal, _walker.Destination, Person: Person, Bed: Bed, Worker: Worker.GetState(), IsPinned: IsPinned);
 
     /// <summary>Makes the villager drop their work and walk to that cell. They stroll around it afterwards.</summary>
     public void SendTo(Vector3I cell)

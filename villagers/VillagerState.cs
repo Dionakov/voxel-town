@@ -8,6 +8,7 @@ namespace VoxelTown;
 /// <param name="Person">Null for a new villager whose name, trait and skin are still to be chosen.</param>
 /// <param name="Bed">The position of their bed. Null for a villager without a home.</param>
 /// <param name="Worker">Null for a new villager.</param>
+/// <param name="IsPinned">Whether the player follows them in the corner of the screen.</param>
 public readonly record struct VillagerState(
     Vector3I Cell,
     Vector3I StrollCenter,
@@ -15,4 +16,5 @@ public readonly record struct VillagerState(
     Vector3I? Destination = null,
     Person? Person = null,
     Vector3I? Bed = null,
-    WorkerState? Worker = null);
+    WorkerState? Worker = null,
+    bool IsPinned = false);

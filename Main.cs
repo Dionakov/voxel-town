@@ -315,8 +315,12 @@ public partial class Main : Node3D
         hud.AddChild(new AimHintPanel(() => blockInteractor.GetAimHint() ?? (blockInteractor.IsPaused ? null : siteAim.Describe(Player.Camera.GlobalPosition, -Player.Camera.GlobalBasis.Z))));
         hud.AddChild(new GoalsPanel(_progression, _town, _timeOfDay));
         WaysPanel ways = new(_oldMap, new WaysHome(_town), () => Player.Position, GetLookDirection);
-        hud.AddChild(ways);
-        GetNode<DebugUi>("DebugUi").PanelAbove = ways;
+        VBoxContainer corner = new() { Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres"), MouseFilter = Control.MouseFilterEnum.Ignore };
+        corner.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopLeft, margin: 12);
+        // A container grows with its content but doesn't shrink by itself.
+        corner.MinimumSizeChanged += corner.ResetSize;
+        hud.AddChild(corner.Row(ways, new PinnedVillagersPanel(_town.Villagers, () => Player.Position, GetLookDirection)));
+        GetNode<DebugUi>("DebugUi").PanelAbove = corner;
         blockInteractor.Said += messages.Say;
         FlyingItems flyingItems = new(Player.Camera);
         AddChild(flyingItems);

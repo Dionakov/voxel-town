@@ -55,6 +55,7 @@ public class SavedGame
         BuildingDesign design = new("Home 1", "bed", Vector3I.One, Depth: 0, new Dictionary<Vector3I, BlockType> { [Vector3I.Zero] = BlockRegistry.GetTurned(BlockRegistry.GetByKey("bed"), 1) });
         _designs.Add(design);
         _testTown.AddWorker("Miner");
+        Town.Villagers.All[0].IsPinned = true;
         PlayTown(bread, design);
     }
 
