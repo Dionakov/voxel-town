@@ -31,6 +31,10 @@ public partial class TitleScreen : PanelScreen
         background.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(background);
         MoveChild(background, 0);
+        // It has to enter the tree before the buttons.
+        ButtonSounds sounds = new();
+        AddChild(sounds);
+        MoveChild(sounds, 0);
 
         ScrollContainer list = Widgets.Scroll(_worlds);
         list.CustomMinimumSize = new Vector2(0.0f, ListHeight);

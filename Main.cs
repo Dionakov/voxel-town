@@ -63,6 +63,7 @@ public partial class Main : Node3D
         {
             RemoveTestingKeys();
         }
+        AddChild(new ButtonSounds());
         _timeOfDay = GetNode<TimeOfDay>("TimeOfDay");
         _firstPersonCamera = GetNode<FirstPersonCamera>("FirstPersonCamera");
         ItemCatalog items = ItemCatalog.Load();
