@@ -137,7 +137,8 @@ raise a floor.
 3. Click a saved design, aim with the mouse and right click to have it built there. R turns it, left click cancels.
 4. Keep the right button pressed and drag to place rows of the design, up to 30 copies with streets of 2 blocks. Each
    copy stands on its own ground. The red ones can't be built and are left out. This works without the map too.
-5. "Draw a road" plans a paved road, 2 blocks wide, from right click to right click. Villagers with the Builder job lay
+5. "Draw a road" shows a paved road from right click to right click. The keys for the height of a design make it 1 to 9
+   blocks wide. A third right click confirms it, and left click goes back. Villagers with the Builder job lay
    it, from any chest that has paving, and carpenters make what is missing. It goes around houses and fields, ends at the ground around a house that you click, and
    joins the roads that are there. It goes around a pond, and crosses a river on a bridge of planks. When the way around a
    hill is long, builders dig a tunnel, but never through ore or what somebody built. The designs screen (P) shows how much is left and can cancel it.
