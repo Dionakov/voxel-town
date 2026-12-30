@@ -36,7 +36,7 @@ public class SavedGame
         _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _testTown.Town.CountFor);
         _oldMap = new OldMap(_ => [], _testTown.Blocks);
         _foundNodes = new FoundNodes(_testTown.Blocks, () => _player.Position);
-        _raccoons = new Raccoons(_testTown.Blocks, Town.Chests, new SeededRandom(1));
+        _raccoons = new Raccoons(_testTown.Blocks, Town.Chests, () => [], new SeededRandom(1));
         _nights = new Nights(Town, _raccoons, _timeOfDay, () => _player.Position);
         _testTown.Blocks.Set(MinecartCell, Rails.MinecartKey);
         _world.Start(new TerrainGenerator(1, TestContent.World), WorldEdits.None, Vector3I.Zero, Vector3.Forward);

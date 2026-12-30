@@ -7,7 +7,8 @@ namespace VoxelTown;
 
 /// <summary>
 /// A raccoon that comes at night. It takes an armful of goods from a chest that it can reach, and
-/// runs back to where it came from. It bites those who hit it. When it is beaten, it drops what it stole.
+/// runs back to where it came from. If it finds nothing and isn't alone, it attacks somebody outside instead. It
+/// bites those who hit it. When it is beaten, it drops what it stole.
 /// </summary>
 public partial class Raccoon : Node3D
 {
@@ -20,6 +21,8 @@ public partial class Raccoon : Node3D
     private const int MaxChests = 8;
     /// <summary>Slow enough that villagers can catch it.</summary>
     private const double SpeedWithLoot = 0.7;
+    /// <summary>How far it looks for people, in blocks.</summary>
+    private const float HuntDistance = 40.0f;
     private const double SpeedWhenBeaten = 1.3;
     private const double Strength = 20.0;
     private const double BiteDamage = 5.0;
@@ -34,24 +37,32 @@ public partial class Raccoon : Node3D
     private readonly Health _health = new(Strength);
     private readonly AudioStreamPlayer3D _sound = new() { Stream = HitSound, MaxDistance = 32.0f, UnitSize = 5.0f, VolumeDb = -6.0f, MaxPolyphony = 3 };
     private readonly RaccoonLook _look = new();
+    private readonly Func<IEnumerable<IFighter>> _listPrey;
+    private readonly Chase _chase;
     private readonly HashSet<Vector3I> _triedChests = [];
+    private readonly HashSet<IFighter> _triedPrey = [];
+    /// <summary>The person it runs after. Null if it doesn't hunt.</summary>
+    private IFighter? _prey;
     private double _secondsLeft = SecondsInTown;
     private double _secondsStealing;
     private Vector3I? _chest;
     /// <summary>The cell beside the chest, where it steals.</summary>
     private Vector3I _chestSide;
     private bool _isLeaving;
-    /// <summary>The last person who hit it.</summary>
+    /// <summary>The last person who hit it, or whom it attacks.</summary>
     private IFighter? _opponent;
     private double _secondsToBite;
 
     /// <param name="grid">The cells where it can walk. It can't open doors.</param>
     /// <param name="den">Where it appears, and disappears again.</param>
-    public Raccoon(WalkGrid grid, Pathfinder pathfinder, Chests chests, Vector3I den)
+    /// <param name="listPrey">The people it can attack. It returns nobody to a raccoon that comes alone.</param>
+    public Raccoon(WalkGrid grid, Pathfinder pathfinder, Chests chests, Vector3I den, Func<IEnumerable<IFighter>> listPrey)
     {
         _walker = new Walker(grid, pathfinder, new WalkerSpeeds { Walk = 3.5 }, den, walkedDistanceTotal: 0.0);
         _grid = grid;
         _chests = chests;
+        _listPrey = listPrey;
+        _chase = new Chase(_walker);
         Den = den;
         Position = _walker.Position;
         AddChild(_look);
@@ -86,7 +97,11 @@ public partial class Raccoon : Node3D
         }
         Bite(delta);
         bool isStealing = false;
-        if (_walker.Destination == null)
+        if (_prey != null)
+        {
+            Hunt(_prey);
+        }
+        else if (_walker.Destination == null)
         {
             if (_isLeaving)
             {
@@ -165,7 +180,7 @@ public partial class Raccoon : Node3D
         _chest = _triedChests.Count < MaxChests ? _chests.FindNearest(Cell, (position, chest) => !chest.IsEmpty && !_triedChests.Contains(position)) : null;
         if (_chest is not Vector3I next)
         {
-            Leave();
+            ChoosePrey();
             return;
         }
         _triedChests.Add(next);
@@ -174,6 +189,40 @@ public partial class Raccoon : Node3D
         {
             _chestSide = sides[0];
             _walker.GoTo(_chestSide);
+        }
+    }
+
+    /// <summary>Goes for the nearest person that it hasn't tried to reach yet. Leaves if there is none.</summary>
+    private void ChoosePrey()
+    {
+        _prey = _listPrey()
+            .Where(person => !person.Health.IsDown && !_triedPrey.Contains(person) && person.Position.DistanceTo(Position) <= HuntDistance)
+            .MinBy(person => person.Position.DistanceSquaredTo(Position));
+        if (_prey == null)
+        {
+            Leave();
+        }
+        else
+        {
+            _triedPrey.Add(_prey);
+        }
+    }
+
+    private void Hunt(IFighter prey)
+    {
+        if (prey.Health.IsDown)
+        {
+            // Another raccoon was faster.
+            Leave();
+        }
+        else if (Position.DistanceTo(prey.Position) <= BiteReach)
+        {
+            _chase.Stop();
+            _opponent = prey;
+        }
+        else if (!_chase.Follow(WorldCoords.WorldToBlock(prey.Position)))
+        {
+            ChoosePrey();
         }
     }
 
@@ -196,6 +245,7 @@ public partial class Raccoon : Node3D
     private void Leave()
     {
         _isLeaving = true;
+        _prey = null;
         _walker.SpeedRatio = _health.IsDown ? SpeedWhenBeaten : Loot == null ? 1.0 : SpeedWithLoot;
         _walker.GoTo(Den);
     }

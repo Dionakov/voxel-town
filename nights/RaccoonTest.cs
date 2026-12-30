@@ -65,7 +65,7 @@ public class RaccoonTest
     private void Send()
     {
         WalkGrid grid = WalkGrid.Over(_town.Blocks, canOpenDoors: false);
-        _raccoon = new Raccoon(grid, new Pathfinder(grid), _town.Town.Chests, Den);
+        _raccoon = new Raccoon(grid, new Pathfinder(grid), _town.Town.Chests, Den, () => []);
         for (int tick = 0; tick < 120.0 / TickSeconds && !_raccoon.IsGone; tick++)
         {
             if (_raccoon.NeedsPath)

@@ -211,7 +211,7 @@ public partial class Main : Node3D
     {
         _town = CreateTown(edits, items);
         World.BlockChanged += _town.OnBlockChanged;
-        _raccoons = new Raccoons(World, _town.Chests, new SeededRandom(GD.Randi()));
+        _raccoons = new Raccoons(World, _town.Chests, ListPeople, new SeededRandom(GD.Randi()));
         AddChild(_raccoons);
         _nights = new Nights(_town, _raccoons, _timeOfDay, () => Player.Position);
         AddChild(_nights);
@@ -223,6 +223,13 @@ public partial class Main : Node3D
         _crafter = new Crafter(Player.Inventory, items, RecipeCatalog.Load().All, _progression.IsUnlocked, station => _town.Fixtures.Find(station).Any(IsInReach));
 
         bool IsInReach(Vector3I station) => Player.Position.DistanceTo(station + Vector3.One / 2.0f) <= CraftingReach;
+    }
+
+    /// <summary>The people whom raccoons can attack. A player who flies is out of reach.</summary>
+    private IEnumerable<IFighter> ListPeople()
+    {
+        IEnumerable<IFighter> villagers = _town.Villagers.All.Select(villager => villager.Worker);
+        return Player.IsFlyMode ? villagers : villagers.Append(Player);
     }
 
     /// <summary>

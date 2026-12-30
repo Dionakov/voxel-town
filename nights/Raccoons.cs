@@ -24,16 +24,19 @@ public partial class Raccoons : Node3D
 
     private readonly IBlockSpace _blocks;
     private readonly Chests _chests;
+    private readonly Func<IEnumerable<IFighter>> _listPeople;
     private readonly SeededRandom _random;
     private readonly WalkGrid _grid;
     private readonly Pathfinder _pathfinder;
     private readonly List<Raccoon> _raccoons = [];
     private readonly Dictionary<ItemDefinition, int> _stolen = [];
 
-    public Raccoons(IBlockSpace blocks, Chests chests, SeededRandom random)
+    /// <param name="listPeople">The people whom they can attack.</param>
+    public Raccoons(IBlockSpace blocks, Chests chests, Func<IEnumerable<IFighter>> listPeople, SeededRandom random)
     {
         _blocks = blocks;
         _chests = chests;
+        _listPeople = listPeople;
         _random = random;
         _grid = WalkGrid.Over(blocks, canOpenDoors: false);
         _pathfinder = new Pathfinder(_grid);
@@ -59,10 +62,12 @@ public partial class Raccoons : Node3D
 
     public void Send(Vector3I den, int count)
     {
+        // The raccoon of the first nights, which comes alone, never attacks anybody.
+        Func<IEnumerable<IFighter>> listPrey = count > 1 ? _listPeople : () => [];
         for (int index = 0; index < count; index++)
         {
             Vector3I offset = new(_random.NextInt(-GroupRadius, GroupRadius), 0, _random.NextInt(-GroupRadius, GroupRadius));
-            Raccoon raccoon = new(_grid, _pathfinder, _chests, FindGround(den + offset) ?? den);
+            Raccoon raccoon = new(_grid, _pathfinder, _chests, FindGround(den + offset) ?? den, listPrey);
             _raccoons.Add(raccoon);
             AddChild(raccoon);
         }

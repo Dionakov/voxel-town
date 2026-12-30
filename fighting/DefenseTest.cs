@@ -1,3 +1,4 @@
+using System.Linq;
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
@@ -20,7 +21,7 @@ public class DefenseTest
     {
         _town = new TestTown();
         _town.Give("planks", 100);
-        _raccoons = new Raccoons(_town.Blocks, _town.Town.Chests, new SeededRandom(1));
+        _raccoons = new Raccoons(_town.Blocks, _town.Town.Chests, () => _town.Villagers.All.Select(villager => villager.Worker), new SeededRandom(1));
         _defense = new Defense(_town.Villagers, _raccoons);
     }
 
@@ -62,6 +63,28 @@ public class DefenseTest
         _raccoons.Send(Den, 1);
         TickFor(60.0);
         AssertThat(_town.CountStock("planks")).IsEqual(100 - Raccoon.Armful);
+        AssertThat(villager.Worker.Health.Points).IsGreaterEqual(20.0);
+    }
+
+    [TestCase]
+    public void SeveralRaccoonsAttackSomebodyWhenThereIsNothingToSteal()
+    {
+        _town.Blocks.Set(TestTown.ChestCell, "air");
+        Villager villager = _town.AddWorker(Jobs.None);
+        _raccoons.Send(Den, 6);
+        TickFor(60.0);
+        AssertThat(villager.Worker.Health.IsDown).AppendFailureMessage("one against six").IsTrue();
+        AssertThat(_raccoons.All).IsEmpty();
+    }
+
+    [TestCase]
+    public void ARaccoonAloneAttacksNobody()
+    {
+        _town.Blocks.Set(TestTown.ChestCell, "air");
+        Villager villager = _town.AddWorker(Jobs.None);
+        villager.Worker.Health.Hit(80.0);
+        _raccoons.Send(Den, 1);
+        TickFor(60.0);
         AssertThat(villager.Worker.Health.Points).IsGreaterEqual(20.0);
     }
 

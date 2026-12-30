@@ -30,7 +30,7 @@ public class NightsTest
         _town.Blocks.Set(new Vector3I(3, 1, 0), "trade_counter");
         _town.Give("planks", 100);
         _clock = new TimeOfDay { DayProgress = 12.0 * Hour };
-        _raccoons = new Raccoons(_town.Blocks, _town.Town.Chests, new SeededRandom(1));
+        _raccoons = new Raccoons(_town.Blocks, _town.Town.Chests, () => [], new SeededRandom(1));
         _nights = new Nights(_town.Town, _raccoons, _clock, () => Vector3.Zero);
         _nights.Said += _said.Add;
         _nights._Ready();

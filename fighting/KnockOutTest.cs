@@ -20,7 +20,7 @@ public class KnockOutTest
         town.Town.Recruiter.PlayerBed = Bed;
         Player player = new() { Position = new Vector3(20.0f, 1.0f, 20.0f) };
         TimeOfDay clock = new() { Day = 3, DayProgress = 21.5 / 24.0 };
-        Raccoons raccoons = new(town.Blocks, town.Town.Chests, new SeededRandom(1));
+        Raccoons raccoons = new(town.Blocks, town.Town.Chests, () => [], new SeededRandom(1));
         KnockOut knockOut = new(player, town.Town, WalkGrid.Over(town.Blocks), raccoons, clock);
         List<string> said = [];
         knockOut.Said += said.Add;
