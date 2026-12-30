@@ -25,8 +25,6 @@ public class ItemFacts(IReadOnlyList<Recipe> recipes, ItemCatalog items, Progres
         string uses = string.Join(", ", ListUses(item));
         if (uses != "")
             yield return $"Used for: {uses}.";
-        if (item.CanBeSold)
-            yield return $"Sells for {item.Price} at a Trade Spot, less after each sale.";
     }
 
     /// <summary>What the item can be used for in recipes that the player has already unlocked.</summary>

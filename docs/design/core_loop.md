@@ -8,9 +8,9 @@ design is in Notion ("Game concept", "The first hour"); this file says how the f
 
 1. Fell trees, eat an apple, craft planks and a carpentry bench.
 2. Build a home, block by block.
-3. Build a Trade Spot, sell goods, and recruit a villager who has a home waiting.
+3. Build a Trade Spot, put food in a chest, and welcome a villager who has a home waiting.
 4. Put down a chest, give the villager a job, and set how much of each good the town should keep.
-5. Recruit more people. When the camp's wants are met, wheat, the mill and the bakery unlock.
+5. Welcome more people. When the camp's wants are met, wheat, the mill and the bakery unlock.
 6. Lay out farm, mill and bakery so that bread keeps up with the town.
 
 A list of goals on the screen leads through these steps. Finishing a stage unlocks the recipes of the next one.
@@ -90,13 +90,14 @@ a design is the exact blocks of the building, whatever its shape, and the player
 - A design can be copied as text and pasted by another player, with the materials that the screen shows. The game
   refuses a text with blocks that nobody can place.
 
-## Trading and recruiting
+## Newcomers
 
-- The Trade Spot buys from the player's bag and from the chests, in Toxels. The chests keep half of each stock goal. Each sale lowers the price of that item; prices recover with time.
-- Three people are for hire at first. Another comes every 5 minutes until there are 8, and nobody leaves. The next one is
-  of the kind that the list has the fewest of. An ordinary one costs 1,000, one with a drawback 750, one with a talent 2,500.
-  The first villager costs 500, unless they have a talent.
-- Recruiting needs a free bed in a valid home.
+- Nothing can be sold, and there is no money. The town grows because it has homes and food. Money comes back with a shop for
+  rare things found by exploring.
+- Nobody can be hired. People come for free and ask to stay. They need a Trade Spot, a free bed in a valid home, and 3 meals in the chests for
+  each villager and each newcomer. **Guess:** the first comes a minute after that, and the next ones every 5 minutes. From 8 villagers on,
+  groups come every 10 minutes. The trade counter and the Villagers tab say when somebody comes, or why nobody does.
+- The player sees who it is before answering. Whoever is sent away is replaced after the same time.
 
 ## Villagers at work
 
@@ -133,7 +134,7 @@ a design is the exact blocks of the building, whatever its shape, and the player
 | Stage | Goals | Unlocks |
 |---|---|---|
 | Settle in | Fell a tree, eat, craft a bench, build a home | Trade counter, chest, first decorations, the town screen |
-| Open for trade | Build a Trade Spot, put down a chest, recruit someone, give them a job | Cut stone, decorations of stone, the designs screen |
+| Open the gates | Build a Trade Spot, put down a chest, welcome someone, give them a job | Cut stone, decorations of stone, the designs screen |
 | Camp | 3 villagers; 40 planks, 20 cut stone and 20 apples in stock | Wheat fields, millstone, oven, paving, more decorations |
 | Daily bread | A field, a mill, a bakery, 30 blocks of paving, 8 villagers, 60 bread made in a day | Furnace, anvil, iron, nails, tools, timber-framed walls, roof tiles |
 | Smithy | A chest beside an iron node, 20 iron ore, an anvil, a smithy, 10 iron made in a day, 3 villagers with a tool | Water wheel, hand cart |
@@ -144,5 +145,5 @@ a design is the exact blocks of the building, whatever its shape, and the player
 
 - A bed of the player's own that moves the respawn point: nothing makes the player respawn yet, except falling out of the world.
 - Water, happiness, foremen, quirks beyond speed and strength, treasure, the town map, roads that speed people up.
-- Machines, carts, metal. Ore can only be sold.
+- Machines, carts, metal. Ore has no use.
 - A second town. The code keeps a town as one object, so that there can be several.

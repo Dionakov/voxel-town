@@ -8,6 +8,3 @@ script = ExtResource("2_item")
 Id = &"minecart"
 DisplayName = "Minecart"
 Block = ExtResource("1_block")
-CanBeSold = true
-Price = 160
-PriceDrop = 0.05

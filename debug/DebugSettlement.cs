@@ -38,7 +38,6 @@ public class DebugSettlement(IBlockSpace blocks, Town town, ItemCatalog items, V
 
     private static readonly string[] Crops = ["ripe_wheat", "growing_wheat", "half_grown_wheat"];
     private static readonly string[] Ores = ["iron_ore", "coal", "stone"];
-    private static readonly string[] GoodsForSale = ["planks", "iron"];
 
     /// <summary>The stock goals, by the id of the task.</summary>
     private static readonly Dictionary<string, int> Goals = new()
@@ -174,23 +173,17 @@ public class DebugSettlement(IBlockSpace blocks, Town town, ItemCatalog items, V
         }
     }
 
-    /// <summary>Adds the villagers: a crew with a foreman for each kind of work, and a merchant.</summary>
+    /// <summary>Adds the villagers: a crew with a foreman for each kind of work.</summary>
     private void AddVillagers()
     {
-        List<Villager> newcomers = Enumerable.Range(0, VillagerCount).Select(index => AddVillager(index)).ToList();
         IReadOnlyList<CrewType> crews = town.Crews.Types;
-        foreach ((Villager villager, int index) in newcomers.Skip(1).Select((villager, index) => (villager, index)))
+        foreach (int index in Enumerable.Range(0, VillagerCount))
         {
-            town.Crews.Join(crews[index % crews.Count], villager.Worker);
+            town.Crews.Join(crews[index % crews.Count], AddVillager(index).Worker);
         }
         foreach (CrewType crew in crews.Where(crew => town.Crews.FindForeman(crew) == null))
         {
             town.Crews.ChooseForeman(crew, town.Crews.ListMembers(crew)[0]);
-        }
-        newcomers[0].Worker.ChangeJob(Jobs.Merchant);
-        foreach (string itemId in GoodsForSale)
-        {
-            town.Sales.SetForSale(items.Get(itemId), true);
         }
     }
 

@@ -1,15 +1,12 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Adds new people to the town. Each of them needs a free bed in a valid home.</summary>
-public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, Villagers villagers, WalkGrid grid)
+/// <summary>Lets new people move in, and gives everybody a bed in a valid home.</summary>
+public class Recruiter(Traits traits, BuildingInspector buildings, Villagers villagers, WalkGrid grid)
 {
-    /// <summary>The highest price of the first villager of the town, unless they have a talent.</summary>
-    private const int FirstVillagerPrice = 500;
     public const string BedKey = "bed";
     private const double SecondsBetweenChecks = 2.0;
 
@@ -76,41 +73,10 @@ public class Recruiter(Trade trade, Traits traits, BuildingInspector buildings, 
         }
     }
 
-    /// <summary>Why this person can't be hired now. Null if they can.</summary>
-    public string? ExplainRefusal(Person person)
-    {
-        if (!trade.CanPay(GetPrice(person)))
-            return "Not enough Toxels";
-        return FindFreeBed() == null ? "Needs a free bed" : null;
-    }
-
     public Trait GetTrait(Person person) => traits.Find(person.TraitId) ?? traits.Ordinary;
 
-    /// <summary>What it costs to hire this person now, in Toxels.</summary>
-    public int GetPrice(Person person)
-    {
-        Trait trait = GetTrait(person);
-        return villagers.Count == 0 && trait.Kind != TraitKind.Talent ? Math.Min(trait.Cost, FirstVillagerPrice) : trait.Cost;
-    }
-
     /// <summary>
-    /// Hires someone from the people for hire. Returns false, and changes nothing, if the
-    /// town can't pay or has no free bed.
-    /// </summary>
-    /// <param name="index">Their index in Trade.ForHire.</param>
-    /// <param name="tradeCounter">The person appears beside this block.</param>
-    public bool Hire(int index, Vector3I tradeCounter)
-    {
-        Person person = trade.ForHire[index];
-        if (!trade.CanPay(GetPrice(person)) || FindFreeBed() is not Vector3I bed || grid.FindCellBeside(tradeCounter) is not Vector3I cell)
-            return false;
-        trade.Hire(index, GetPrice(person));
-        Settle(person, cell, bed);
-        return true;
-    }
-
-    /// <summary>
-    /// Lets a whole group move in for free. Returns false, and changes nothing, if there aren't
+    /// Lets a whole group move in. Returns false, and changes nothing, if there aren't
     /// enough free beds for all of them.
     /// </summary>
     /// <param name="tradeCounter">The newcomers appear beside this block.</param>

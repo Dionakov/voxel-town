@@ -73,8 +73,6 @@ public class SampleTown
         Villagers.Setup(grid, _ => true, skins, traits, Items);
         Town = new Town(WorldEdits.None, blocks, grid, Villagers, _ => false, Items, traits, peopleMaker);
         blocks.BlockChanged += Town.OnBlockChanged;
-        Town.Start(null);
-        Town.Purse.Earn(2350);
         Progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, Town.CountFor);
         Inventory = new Inventory(Items);
 

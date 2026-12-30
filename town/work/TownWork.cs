@@ -46,7 +46,7 @@ public class TownWork(
     public ItemCatalog Items => items;
     public SeededRandom Random => random;
 
-    /// <summary>Adds a job that has no stock goal, such as merchant. The name comes from Jobs.</summary>
+    /// <summary>Adds a job that has no stock goal, such as foreman. The name comes from Jobs.</summary>
     public void AddSpecialJob(string job, Func<Worker, TownWork, ErrandChoice> findErrand) => _specialJobs[job] = findErrand;
 
     /// <summary>Adds to the production of the town and to the villager's own total.</summary>
@@ -81,20 +81,8 @@ public class TownWork(
     {
         if (worker.Job == Jobs.None)
             return ErrandChoice.None("Waiting for a job");
-        ErrandChoice choice = worker.Jobs.All(_specialJobs.ContainsKey) ? ErrandChoice.None("") : FindDuty(worker);
-        // Somebody with several jobs sells goods when there is nothing left to make.
-        foreach (string job in worker.Jobs.Where(_specialJobs.ContainsKey))
-        {
-            if (choice.Errand != null)
-                break;
-            ErrandChoice special = _specialJobs[job](worker, this);
-            if (special.Errand != null)
-            {
-                worker.TakeJob(job);
-            }
-            choice = special.Errand != null || choice.Reason == "" ? special : choice;
-        }
-        return choice;
+        // Nobody has another job next to a special one.
+        return _specialJobs.TryGetValue(worker.Job, out Func<Worker, TownWork, ErrandChoice>? findErrand) ? findErrand(worker, this) : FindDuty(worker);
     }
 
     private ErrandChoice FindDuty(Worker worker)

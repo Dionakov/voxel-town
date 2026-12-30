@@ -18,7 +18,7 @@ public class Load(int handCapacity)
     public IReadOnlyDictionary<ItemDefinition, int> Counts => _counts;
     public bool IsEmpty => _counts.Count == 0;
     public bool IsFull => FreeSpace == 0;
-    public int FreeSpace => Math.Max(Capacity - _counts.Values.Sum(), 0);
+    private int FreeSpace => Math.Max(Capacity - _counts.Values.Sum(), 0);
 
     public int CountOf(ItemDefinition item) => _counts.GetValueOrDefault(item);
 

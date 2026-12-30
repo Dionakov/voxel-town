@@ -8,13 +8,9 @@ namespace VoxelTown;
 /// <summary>The town of the player: its villagers and everything they build and own.</summary>
 public class Town
 {
-    /// <summary>The share of each stock goal that the town keeps for itself instead of selling it.</summary>
-    private const double KeptShare = 0.5;
-
     public Villagers Villagers { get; }
     public Fixtures Fixtures { get; }
     public Rails Rails { get; }
-    public Purse Purse { get; } = new();
     public BuildingInspector Buildings { get; }
     public Machines Machines { get; }
     public ConstructionSites Sites { get; }
@@ -30,8 +26,6 @@ public class Town
     public Records Records { get; }
     public Workshops Workshops { get; }
     public Crews Crews { get; }
-    public Trade Trade { get; }
-    public Sales Sales { get; }
     public Recruiter Recruiter { get; }
     public Arrivals Arrivals { get; }
     public Minecarts Minecarts { get; }
@@ -71,9 +65,7 @@ public class Town
         Minecarts = new Minecarts(Fixtures, Rails, items);
         History = new TownHistory(() => villagers.Count, Production, TimeOfDay.DefaultDayLengthSeconds);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
-        Trade = new Trade(new PriceBook(), peopleMaker, Purse);
-        Sales = new Sales(Trade, Chests, CountSpare, Production, items);
-        _distantWork = new DistantWork(Production, Chests, Goals, Purse, items);
+        _distantWork = new DistantWork(Production, Chests, Goals, items);
         Workshops = new Workshops(Goals, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, cell => isPlayerAt(cell) || villagers.OverlapsBlock(cell), villagers, items);
         IReadOnlyList<CrewType> crews = Crews.LoadTypes();
@@ -83,7 +75,6 @@ public class Town
         Supplies = new SiteSupplies(Sites, Chests, Goals, Priorities, building, items, work.ExplainMissingStation);
         SiteWatch = new SiteWatch(Sites, Supplies);
         work.AddSpecialJob(Jobs.Foreman, Crews.FindRound);
-        work.AddSpecialJob(Jobs.Merchant, Sales.FindErrand);
         villagers.Work = work;
         Records = new Records(villagers);
         work.Made += (worker, itemId, count) =>
@@ -93,7 +84,7 @@ public class Town
                 Records.OnMade(worker, item, count);
             }
         };
-        Recruiter = new Recruiter(Trade, traits, Buildings, villagers, grid);
+        Recruiter = new Recruiter(traits, Buildings, villagers, grid);
         Sites.Finished += site =>
         {
             if (site.TakesDown != null)
@@ -101,47 +92,32 @@ public class Town
                 Recruiter.Rehouse(site.TakesDown);
             }
         };
-        Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker);
+        Arrivals = new Arrivals(Recruiter, Buildings, Chests, villagers, peopleMaker, new SeededRandom(GD.Randi()));
     }
 
     public TownState GetState() => new(
-        Trade.GetState(),
         Chests.GetState(),
         Goals.GetState(),
         Sites.GetState(),
         Production.GetState(),
         Arrivals.GetState(),
         Minecarts.GetState(),
-        Sales.GetState(),
         History.GetState(),
         Priorities.GetState(),
         Recruiter.PlayerBed);
 
-    /// <summary>
-    /// Loads the saved state of the town, or offers the first people for hire in a new one. Call it once, after
-    /// the villagers have been restored.
-    /// </summary>
-    /// <param name="state">Null for a new town.</param>
-    public void Start(TownState? state)
+    /// <summary>Loads the saved state of the town. Call it once, after the villagers have been restored.</summary>
+    public void Restore(TownState state)
     {
-        if (state != null)
-        {
-            Trade.Restore(state.Trade);
-            Chests.Restore(state.Chests);
-            Goals.Restore(state.Goals);
-            Sites.Restore(state.Sites);
-            Production.Restore(state.Production);
-            Arrivals.Restore(state.Arrivals);
-            Minecarts.Restore(state.Minecarts);
-            Sales.Restore(state.Sales);
-            History.Restore(state.History);
-            Priorities.Restore(state.Priorities);
-            Recruiter.PlayerBed = state.PlayerBed;
-        }
-        else
-        {
-            Trade.OfferFirstPeople();
-        }
+        Chests.Restore(state.Chests);
+        Goals.Restore(state.Goals);
+        Sites.Restore(state.Sites);
+        Production.Restore(state.Production);
+        Arrivals.Restore(state.Arrivals);
+        Minecarts.Restore(state.Minecarts);
+        History.Restore(state.History);
+        Priorities.Restore(state.Priorities);
+        Recruiter.PlayerBed = state.PlayerBed;
     }
 
     public void OnBlockChanged(Vector3I position)
@@ -151,9 +127,6 @@ public class Town
         Buildings.OnBlockChanged(position);
         Sites.OnBlockChanged(position);
     }
-
-    /// <summary>How many of an item the town can sell without going below what it keeps for its goals.</summary>
-    private int CountSpare(ItemDefinition item) => Math.Max(Chests.CountOf(item) - (int)(Goals.GetGoal(item) * KeptShare), 0);
 
     /// <summary>How much of the goal's target the town has now, to compare with what the goal asks for.</summary>
     public int CountFor(Goal goal) => goal.Kind switch
@@ -186,7 +159,6 @@ public class Town
 
     public void Tick(double delta)
     {
-        Trade.Tick(delta, Villagers.All.Select(villager => villager.Person.Name));
         Recruiter.Tick(delta);
         History.Tick(delta);
         TickWork(delta);

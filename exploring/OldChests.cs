@@ -5,10 +5,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>
-/// The chests in ruins. Each one contains some goods that fit the place, some money,
-/// and the plans of a better recipe.
-/// </summary>
+/// <summary>The chests in ruins. Each one contains some goods that fit the place, and the plans of a better recipe.</summary>
 /// <param name="loot">The goods that any old chest can contain.</param>
 /// <param name="findTreasures">Returns the goods that the chest at that position always contains.</param>
 public class OldChests(
@@ -17,14 +14,11 @@ public class OldChests(
     Func<Vector3I, IReadOnlyList<Loot>> findTreasures,
     ItemCatalog items,
     Inventory inventory,
-    Purse purse,
     Progression progression,
     OldMap map,
     SeededRandom random)
 {
     public static readonly StringName BlockKey = "old_chest";
-    public const int MinToxels = 100;
-    public const int MaxToxels = 300;
     /// <summary>How many kinds of goods a chest contains, besides the ones from findTreasures.</summary>
     public const int GoodsPerChest = 2;
 
@@ -36,12 +30,11 @@ public class OldChests(
     public OldChestFind Open(Vector3I position)
     {
         blocks.RemoveBlock(position);
-        OldChestFind find = new(PickGoods(position), random.NextInt(MinToxels, MaxToxels), progression.LearnBetterRecipe());
+        OldChestFind find = new(PickGoods(position), progression.LearnBetterRecipe());
         foreach (ItemStack stack in find.Goods)
         {
             inventory.Add(stack.Item, stack.Count);
         }
-        purse.Earn(find.Toxels);
         map.FindNext(position);
         return find;
     }

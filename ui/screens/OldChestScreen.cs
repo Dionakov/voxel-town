@@ -20,7 +20,7 @@ public partial class OldChestScreen : PanelScreen
     public void Show(OldChestFind find, string? nextPlace)
     {
         Content.Clear();
-        Content.Row([.. find.Goods.Select(CreateRow), Widgets.Text(Widgets.FormatToxels(find.Toxels), color: Widgets.Good)]);
+        Content.Row([.. find.Goods.Select(CreateRow)]);
         if (find.Plans != null)
         {
             Content.Row(new HSeparator(), Widgets.Paragraph(find.DescribePlans(_items)));

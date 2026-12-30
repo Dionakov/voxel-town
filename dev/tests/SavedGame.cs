@@ -60,16 +60,14 @@ public class SavedGame
 
     private void PlayTown(ItemDefinition bread, BuildingDesign design)
     {
-        _testTown.Town.Purse.Earn(100);
         _testTown.Give("bread", 5);
         Town.Minecarts.Find(MinecartCell)!.Load.Add(TestContent.Items.Get("coal"), 7);
         Town.Goals.SetGoal(Town.Goals.Tasks[0], 990);
         Town.Priorities.SetOrder("Miner", [Town.Goals.Tasks[0].Id]);
-        Town.Sales.SetForSale(bread, true);
         Town.Sites.Add(new ConstructionSite(new Vector3I(-10, 1, -10), design));
         Town.Production.AddMade(bread.Id, 8);
         Town.History.Tick(TimeOfDay.DefaultDayLengthSeconds);
-        Town.Arrivals.Tick(1.0);
+        Town.Arrivals.SendAway();
         Town.Recruiter.PlayerBed = new Vector3I(1, 1, 1);
     }
 
@@ -77,7 +75,7 @@ public class SavedGame
     public void Load(WorldState state)
     {
         Saver.Restore(state);
-        Town.Start(state.Town);
+        Town.Restore(state.Town);
     }
 
     public void Free()

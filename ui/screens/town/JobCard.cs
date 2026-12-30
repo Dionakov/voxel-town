@@ -18,7 +18,6 @@ public partial class JobCard : PanelContainer
     private readonly Button _remove;
     private readonly Button _add;
     private readonly Label _warning = Widgets.Text("Nobody does this", Widgets.SmallFontSize, Widgets.Bad);
-    private readonly Func<string> _describe;
     private readonly Label _description = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     private readonly Label _first = Widgets.Paragraph("", Widgets.SmallFontSize);
     private readonly HBoxContainer _priorities = new();
@@ -29,17 +28,16 @@ public partial class JobCard : PanelContainer
     public string Job { get; }
     public int GoodsCount => _goods.Count;
 
-    /// <param name="describe">Returns a description, for a job that doesn't make any goods. Empty for the other jobs.</param>
+    /// <param name="description">Only for a job that doesn't make any goods. Empty for the other jobs.</param>
     /// <param name="showPriorities">Opens the screen that changes the priorities of this job.</param>
     /// <param name="onStaffChanged">Called after someone got or lost the job, because the other cards must be updated too.</param>
     public JobCard(
         string job,
-        Func<string> describe,
+        string description,
         IReadOnlyList<WorkTask> tasks,
         StockGoals goals,
         ProductionLog production,
         Workforce workforce,
-        Sales sales,
         ItemCatalog items,
         Action showPriorities,
         Action onStaffChanged)
@@ -47,11 +45,12 @@ public partial class JobCard : PanelContainer
         Job = job;
         _goals = goals;
         _workforce = workforce;
-        _describe = describe;
+        _description.Text = description;
+        _description.Visible = description != "";
         ThemeTypeVariation = "Card";
         _remove = Widgets.Button("-", () => Change(workforce.Remove));
         _add = Widgets.Button("+", () => Change(workforce.Add));
-        _goods = tasks.Select(task => new GoodRow(task, goals, production, sales, items)).ToList();
+        _goods = tasks.Select(task => new GoodRow(task, goals, production, items)).ToList();
         _priorities.Row(_first, Widgets.Button("Priorities", showPriorities));
         VBoxContainer rows = new VBoxContainer().Row(new HBoxContainer().Row(Widgets.Text(job).Expand(), _warning, _count, _remove, _add));
         AddChild(rows.Row(_description, _priorities, _timeUse, _advice).Row([.. _goods]));
@@ -74,15 +73,12 @@ public partial class JobCard : PanelContainer
         _add.Disabled = _workforce.Count(Jobs.None) == 0;
         _warning.Visible = count == 0 && _workforce.Count(Jobs.Any) == 0 && _goods.Any(good => _goals.IsBelowGoal(good.Task));
         _count.Visible = !_warning.Visible;
-        _description.Text = _describe();
-        _description.Visible = _description.Text != "";
         TimeUse timeUse = _workforce.SumTimeUse(Job);
         _timeUse.Update(timeUse);
         _advice.Text = _timeUse.Visible ? GetAdvice(timeUse) : "";
         _advice.Visible = _advice.Text != "";
         foreach (GoodRow good in _goods)
         {
-            good.HasMerchant = _workforce.Count(Jobs.Merchant) > 0;
             good.Refresh();
         }
     }

@@ -2,7 +2,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>What makes a villager different from the others, and what it costs to hire someone with this trait.</summary>
+/// <summary>What makes a villager different from the others.</summary>
 [Tool]
 [GlobalClass]
 public partial class Trait : Resource
@@ -13,9 +13,6 @@ public partial class Trait : Resource
     public string Description { get; set; } = "";
     [Export]
     public TraitKind Kind { get; set; }
-    /// <summary>The usual price to hire someone with this trait, in Toxels. Recruiter lowers it for the first villager.</summary>
-    [Export]
-    public int Cost { get; set; } = 1000;
     /// <summary>1 is ordinary, 2 twice as fast.</summary>
     [Export]
     public double WalkSpeedRatio { get; set; } = 1.0;

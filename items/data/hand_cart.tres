@@ -8,7 +8,4 @@ script = ExtResource("2_item")
 Id = &"hand_cart"
 DisplayName = "Hand cart"
 Block = ExtResource("1_block")
-CanBeSold = true
-Price = 90
-PriceDrop = 0.05
 CartCapacity = 16

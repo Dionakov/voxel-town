@@ -27,7 +27,7 @@ public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog 
     /// those of the tasks, in task order.
     /// </summary>
     public IReadOnlyList<string> Jobs =>
-        [VoxelTown.Jobs.None, VoxelTown.Jobs.Any, VoxelTown.Jobs.Builder, VoxelTown.Jobs.Merchant, .. Tasks.Select(task => task.Job).Distinct()];
+        [VoxelTown.Jobs.None, VoxelTown.Jobs.Any, VoxelTown.Jobs.Builder, .. Tasks.Select(task => task.Job).Distinct()];
 
     public static IReadOnlyList<WorkTask> LoadTasks() => DataFolder.Load<WorkTask>(DataDir);
 

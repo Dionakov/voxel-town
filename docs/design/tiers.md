@@ -38,7 +38,7 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 
 ## 5. A town that grows by itself
 
-- Groups arrive when there are free homes and food, larger ones in a larger town. The player says yes or no; nobody comes unasked.
+- From 8 villagers on, groups arrive when there are free homes and food, larger ones in a larger town. The player says yes or no; nobody comes unasked.
 - The Trade Spot stays the way to pick one person.
 - This needs villagers who build saved designs, because nobody wants to build 15 homes by hand.
 
@@ -73,7 +73,7 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 
 - A town flag, far from every home, starts a town with four people from the largest one. They bring their tools and
   their jobs, but no food and no home, so the player prepares the place first.
-- Each town has its own land, chests, buildings, jobs and prices. Money, recipes and designs are shared.
+- Each town has its own land, chests, buildings and jobs. Recipes and designs are shared.
 - **Guess:** 200 blocks from homes, and 128 blocks of land around the flag. The first town has all the other land, so
   an outpost can become a town: what is around the flag goes to the new town.
 
@@ -123,15 +123,7 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - Each one also leads to the next, with an old map. So exploring has a direction, and one lucky find starts a trail.
 - They are only in what people built. Caves stay empty until they are designed.
 
-## 15. Merchants
-
-- The player sold by hand to pay for the first people. A merchant takes that over: a job, so it costs somebody's time.
-- The player says what is for sale, and goods that are sold are made again. So people who had nothing left to do now earn
-  the money for the next villager, and a town with many kinds of goods earns more than one that sells only planks.
-- A merchant waits for a good price. So a second one helps only when there are enough kinds of goods.
-- **Guess:** the town keeps half of each stock goal.
-
-## 16. Later
+## 15. Later
 
 - Rails between towns that carry orders too.
 
@@ -140,4 +132,4 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - Caves, until they are designed.
 - Power, belts, trains and fighting: the design puts them later.
 - Water as a need and happiness: they wait for a decision on villager needs.
-- Copper. It can still be sold.
+- Copper has no use yet.

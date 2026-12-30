@@ -68,7 +68,7 @@ public partial class LoadingScreen : CanvasLayer
         "Villagers only use what is in a chest. Goods in your bag don't count.",
         "Right click a villager to see how they are, and to change their job.",
         $"Press {KeyNames.Get("toggle_town")} to see what your town makes, and what it uses.",
-        "Selling many of the same item lowers its price. It goes back up with time.",
+        "People come to live in the town when there is a free bed and enough food in the chests.",
         "Hungry or tired villagers work more slowly. Keep food in the chests.",
         $"Save a building as a design with {KeyNames.Get("toggle_designs")}, and villagers can build it again.",
         "A home is a closed room with a bed, a table, a chair and a door.",

@@ -26,7 +26,7 @@ The number is the pull request that added it. Later ones often changed it.
 |---|---|---|
 | Gathering and crafting by hand | `player/BlockInteractor.cs`, `crafting/Crafter.cs` | 34, 35 |
 | Buildings | `building/BuildingInspector.cs`, `building/Room.cs` | 36 |
-| Selling and hiring | `town/trading/Trade.cs`, `Recruiter.cs` | 37 |
+| Newcomers, and who gets which bed | `town/arrivals/Arrivals.cs`, `Recruiter.cs` | 37 |
 | Jobs, chests and stock goals | `town/work/TownWork.cs` | 38, 39, 47, 70, 80 |
 | Stages and what they unlock | `progression/Progression.cs` | 39, 77 |
 | Saved designs and builders | `building/designs/`, `building/sites/`, `town/work/BuildWork.cs` | 41, 44, 63, 64 |
@@ -36,7 +36,6 @@ The number is the pull request that added it. Later ones often changed it.
 | What people do first | `town/work/Priorities.cs`, `ui/widgets/PriorityList.cs` | 97 |
 | Rails and minecarts | `town/rails/Rails.cs`, `Minecarts.cs` | 57 |
 | A town while the player is far away | `town/production/DistantWork.cs` | 58 |
-| Merchants | `town/trading/Sales.cs` | 76 |
 | The map | `ui/screens/map/MapScreen.cs` | 61, 74 |
 | Roads and rails drawn on the map | `building/roads/RoadPlanner.cs` | 62, 66, 69, 82 |
 | Where time goes, and the days of a town | `villagers/work/TimeUse.cs`, `town/history/` | 68, 83, 85 |

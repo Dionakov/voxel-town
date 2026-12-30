@@ -45,6 +45,7 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
                 : [Widgets.Paragraph($"In the same room: {string.Join(", ", report.AlsoHere.Select(block => block.Name.ToLower()))}. A room can be several buildings.", color: Widgets.Muted)],
             .. ListComforts(report),
             .. (town.Workshops.Inspect(_position, _specialBlock)?.Lines ?? []).Select(line => Widgets.Paragraph(line)),
+            .. _specialBlock == Arrivals.TradeCounterKey ? [Widgets.Paragraph(town.Arrivals.Describe())] : Array.Empty<Control>(),
             .. report.IsValid && _specialBlock == Recruiter.BedKey ? [CreateBedChoice()] : Array.Empty<Control>(),
             .. ListActions(),
         ]);

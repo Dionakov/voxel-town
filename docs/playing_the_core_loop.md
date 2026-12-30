@@ -21,7 +21,7 @@ one each time if you tick `StartFresh` on the Main node.
 | Esc | Close a screen, or pause: save, quit, settings, back to the title screen |
 | Left click, held | Break. The lowest log fells the whole tree |
 | Right click | Use a block (bench, chest, bed, counter), look after a villager, pick wheat, or place. Hold it to eat, or on an apple tree to shake the apples down |
-| Ctrl + G | To test: 1,000 Toxels and building materials |
+| Ctrl + G | To test: building materials |
 | Ctrl + L | To test: 40 of each piece to decorate with |
 | Ctrl + N | To test: finish the current stage and unlock its recipes |
 | Ctrl + K | To test: time goes 5 times as fast, and back |
@@ -43,7 +43,7 @@ Do this in a new world, so that your own world stays. The town replaces what sta
 2. Look around. The workshops with tiled roofs are along the middle street. Farmers, sawyers and smiths go to work, a minecart brings ore from its chest, and the wheel at
    the pond drives the mill and the sawmill. Foremen walk from one person to the next.
 3. Walk into a home to see the furniture, and right click on the bed. Right click on somebody to see what they do.
-4. Press T: the stock and its goals, what the last day made and used, the crews, and what the merchant sells.
+4. Press T: the stock and its goals, what the last day made and used and the crews.
 5. Press M, choose "Draw a road" and right click on two places. Give somebody the job of builder to see it built.
 6. In one of the homes, press P, save it as a design and place a copy. On the map, drag to place a row.
 7. Press Ctrl + K to go 5 times as fast. Two beds are free, so a small group asks to join within 10 minutes: answer at the trade counter.
@@ -77,7 +77,7 @@ go around an L-shaped house. Steps do the same.
 2. Build a room of planks: floor, walls, roof, a door. Put the bed, the table and a chair inside.
    The bed is two blocks long: aim at the place for its foot, and the pillow goes behind it.
    Right click on the bed says what is missing. The floor can't be grass or dirt.
-3. Build another room with a door and the trade counter. Right click on the counter to sell and to hire.
+3. Build another room with a door and the trade counter. Right click on the counter to answer the people who want to live here.
 4. Put down the chest and the bench outside. Put the axe or the pickaxe in the chest for a woodcutter or a miner. Press Ctrl + N to finish the first stage, then T, give the villager a job, and set a stock goal for them to work on.
 5. Press Ctrl + K and watch. Walk up to somebody and look at them to read what they are doing, or right click on them for the rest.
 6. Follow the goals in the corner, or press Ctrl + N to skip them.
@@ -195,10 +195,10 @@ An outpost is a chest beside a far node.
 Press I to open the Progress screen. It shows the goals of the stage you are at with what they let you make. Below, click on a stage
 that you finished to see its goals and what it gave you. The screen also counts the better recipes that you found in ruins.
 
-The History tab of the town screen (T) shows how the town grew: a bar for each day, for its villagers, what merchants earned, or one
-good. It starts when the first day is over, and keeps the last 60.
+The History tab of the town screen (T) shows how the town grew: a bar for each day, for its villagers
+or one good. It starts when the first day is over, and keeps the last 60.
 
-Right click on a villager to see what they made, earned and built since they came, and how far they walked. A message names
+Right click on a villager to see what they made and built since they came, and how far they walked. A message names
 the first in town to reach 100 of a good.
 
 ## Crews
@@ -230,15 +230,6 @@ Put one of each item that a chest should store in it, and tick "Villagers only b
 nothing else, for example only wheat to the chest beside the mill. You can still put in anything. Somebody who carries
 what no chest accepts keeps it, and says so.
 
-## A merchant who sells for you
-
-You can sell straight from the chests at the Trade Spot. The town keeps half of each stock goal. To stop going there:
-
-1. Press T, and in the Work tab press + on the Merchant job. Then press Sell on a few goods.
-2. The merchant takes them from the chests to the Trade Spot, as long as their price is good. The town keeps half of each
-   stock goal, and the others make new ones. Different kinds of goods earn more than a lot of one kind.
-3. The card of the job says what merchants earned in the last day. They earn while you are far away too.
-
 ## Rails and minecarts
 
 1. Finish the Comfort stage, or press Ctrl + N. Smiths make rails (1 iron and 1 plank for 4) and minecarts.
@@ -263,11 +254,13 @@ When you are so far that the world around your people isn't loaded (about 500 bl
 change instead as in the last day that they worked: up to each stock goal, and never below zero. On your way back, a
 message says what changed.
 
-## Groups who want to live here
+## People who want to live here
 
-1. Have 8 villagers (V adds one), a Trade Spot, at least 2 free beds in homes, and 3 meals in the chests for each person.
-2. Within 10 minutes, a message says that a group wants to live here. The corner of the screen keeps saying so.
-3. Right click on the trade counter to welcome them or send them away. They come for free, but you don't choose who.
+1. Build a Trade Spot and a home with a free bed, and put 3 meals in a chest for each villager and for the newcomer.
+2. A minute later, a message says who wants to live here. The corner of the screen keeps saying so.
+3. Right click on the trade counter to answer. "Not now" lets them wait.
+4. The next person comes 5 minutes after your answer. From 8 villagers on, groups come every 10 minutes. The trade counter
+   and the Villagers tab say when, or what the town is missing.
 
 A group has up to 4 people in a small town. A town of 60 or more can get 12 at once, if it has the beds and the food.
 
@@ -276,7 +269,7 @@ A group has up to 4 people in a small town. A town of 60 or more can get 12 at o
 1. People left a chest in every place they built and abandoned: ruined houses, watchtowers, mines, windmills, farms and so
    on. It has a mossy lid and stands on the lowest floor. Right click opens it and shows what is inside.
 2. It holds what fits the place, such as a hammer and nails in an old forge or flour in a windmill. The desert pyramid and the
-   jungle temple hold several glow crystals, which nobody can make. Next to that it holds goods, some Toxels, and old plans until you have them all. Each plan is a better recipe for something you make
+   jungle temple hold several glow crystals, which nobody can make. Next to that it holds goods and old plans until you have them all. Each plan is a better recipe for something you make
    already, such as 3 bread from 1 flour instead of 2. Villagers use it by themselves from then on.
 3. There is also an old map. It leads to the nearest place around with another old chest: away from your town, an arrow in the
    corner of the screen shows the way. So the first chest you find leads to all the others.
@@ -307,7 +300,7 @@ keys: three games without merchants, and two with one merchant from 6 villagers 
 | Stage | Minutes | What takes the time |
 |---|---|---|
 | Settle in | 3 | |
-| Open for trade | 12 or 13 | Wood and stone for the Trade Spot |
+| Open the gates (then "Open for trade") | 12 or 13 | Wood and stone for the Trade Spot |
 | Camp | 27 to 29 | Making goods to sell for the first three villagers |
 | Daily bread | about 41 to 59 | Homes, and 1,000 Toxels per villager. It was still two stages, "Village" and "Daily bread" |
 | Smithy | 14 to 32 | The first iron, then a smith |
@@ -324,12 +317,11 @@ The script never hesitates, looks around or gets lost, and it walks straight to 
 first, so expect a person to need clearly longer. It chooses in the menus without opening them. It can't tell whether
 a screen is clear, whether a stage is fun, or what the frame rate is.
 
-- **One merchant earns a lot:** 6,000 to 9,000 Toxels a day from about 20 villagers on. Then money no longer limits
-  growth, but homes do. If that feels too easy, `town/trading/Sales.cs` and the prices of the goods are the places to change.
-- **Rails stay empty when nobody mines.** Miners stop at their stock goals. Let a merchant sell the ore, or raise its goal.
-- **From 60 people on, most have nothing to do** when every stock goal is reached. That is the time to sell more. They stand together and talk meanwhile, so a crowd that talks is a town with hands to spare.
+- **Rails stay empty when nobody mines.** Miners stop at their stock goals. Raise the goal of the ore.
+- **From 60 people on, most have nothing to do** when every stock goal is reached. They stand together and talk meanwhile, so a crowd that talks is a town with hands to spare.
 
-No stage goal or price was changed after these games. On 2026-12-29, villagers became twice as hungry, a batch of flour or
+These games were played when villagers still cost money, earned by selling goods. Since 2026-12-29, people come for free and
+nothing can be sold, so the first stages take another time now. On 2026-12-29, villagers became twice as hungry, a batch of flour or
 bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game was played since.
 
 ## Numbers that are guesses
@@ -358,19 +350,18 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 | Rest after a night in a comfortable home | 150 instead of 100 | `villagers/work/Needs.cs` |
 | Height that the player walks up without a jump | 0.3 blocks | `StepHeight` in `player/Player.cs` |
 | Light of a lamp | 7 blocks around | `blocks/fixtures/Lamps.cs` |
-| Groups | Every 10 minutes, 2 to 4 people, or up to a fifth of the town and 12 at most, from 8 villagers, with 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
+| Newcomers | One a minute after the town is ready, then one every 5 minutes. From 8 villagers, every 10 minutes, up to 4 people or a fifth of the town, and 12 at most. 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
 | Goods for one iron | 2 iron ore, 1 coal | `crafting/data/iron.tres` |
 | Crews | From 8 villagers | `VillagersNeeded` in `town/crews/Crews.cs` |
 | Jobs of each crew | Food; wood and building; mining and metal | `town/crews/data/` |
 | A foreman moves | One person every 5 seconds | `town/crews/Crews.cs` |
 | A minecart | 60 items, 6 blocks per second | `town/rails/Minecart.cs` |
 | Goods for rails and a minecart | 1 iron and 1 plank for 4 rails; 8 iron and 8 nails | `crafting/data/rail.tres` and `minecart.tres` |
-| Merchants | They sell from 90% of the full price, down to 70%, and half of the stock goal stays | `town/trading/Sales.cs` |
 | Roads | 2 blocks wide, about 40,000 cells searched per click, a block up costs as much as 2 blocks around, a block of bridge as much as 5, a block of tunnel as much as 6 | `building/roads/RoadPlanner.cs` |
 | Rows of a design | at most 30 copies, streets of 2 blocks | `building/designs/DesignRows.cs` |
 | What the map shows | 20 to 240 blocks from top to bottom | `ui/screens/map/MapScreen.cs` |
 | Recent time of a job | the last 5 minutes count most; a line from 50% on the way or waiting | `villagers/work/TimeUse.cs`, `ui/screens/town/JobCard.cs` |
-| An old chest | 2 kinds of goods, 100 to 300 Toxels | `exploring/data/` and `exploring/OldChests.cs` |
+| An old chest | 2 kinds of goods | `exploring/data/` and `exploring/OldChests.cs` |
 | What each ruin holds | one or two kinds of goods | `Treasures` in `world/generation/landmarks/data/` |
 | Old maps | They lead up to about 600 blocks away, and the arrow shows from 48 blocks from your chests | `world/generation/TerrainGenerator.cs`, `exploring/WaysHome.cs` |
 | Arrows home | From 48 blocks from your chests. A chest 100 blocks from the town counts as a place of its own | `exploring/WaysHome.cs` |
@@ -379,14 +370,12 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 
 ## Taken from drafts that aren't approved
 
-- **Trade Spot economy:** most prices, the furniture recipes, falling prices (1% per raw good, 5% per piece of
-  furniture, down to 40%), 1,000 Toxels for a villager, the Trade Spot as a closed room with a door and a counter,
+- **Trade Spot economy:** the furniture recipes, the Trade Spot as a closed room with a door and a counter,
   4 fiber and 1 or 2 seeds per tree.
 - **Villager needs:** only food and rest, looked after at 40. Nobody dies or leaves.
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 30 seconds to grind or bake.
   One miller and one baker make about 155 bread in a day, enough for 20 villagers.
-- **Made up for this version:** the prices of the chest, the millstone, the oven, cut stone, wheat, flour and bread,
-  the eight traits, the smithy and all it makes, the water wheel, the cart, the sawmill, the lamp, the
+- **Made up for this version:** the eight traits, the smithy and all it makes, the water wheel, the cart, the sawmill, the lamp, the
   cupboard, the rug, all the pieces to decorate with, the small groups, the crews and what a foreman does, the rails and minecarts, and every goal.
 
 ## Known limits

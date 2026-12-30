@@ -8,6 +8,3 @@ script = ExtResource("2_item")
 Id = &"wooden_shuttered_window"
 DisplayName = "Wooden shuttered window"
 Block = ExtResource("1_block")
-CanBeSold = true
-Price = 10
-PriceDrop = 0.05

@@ -24,14 +24,14 @@ public partial class TownScreen : PanelScreen
     {
         _town = town;
         Workforce workforce = new(town.Villagers);
-        WorkTab work = new(town.Goals, town.Production, workforce, town.Sales, items, town.Priorities, job =>
+        WorkTab work = new(town.Goals, town.Production, workforce, items, town.Priorities, job =>
         {
             prioritiesScreen.Choose(job);
             prioritiesScreen.OpenOver(this);
         });
         _crewsTab = new CrewsTab(town.Crews, town.Priorities, workforce, items);
         _historyTab = new HistoryTab(town.History, items);
-        PeopleTab people = new(town.Villagers, town.Goals, town.Crews, town.Priorities, villager =>
+        PeopleTab people = new(town.Villagers, town.Goals, town.Crews, town.Priorities, town.Arrivals, villager =>
         {
             villagerScreen.Choose(villager);
             villagerScreen.OpenOver(this);
@@ -55,7 +55,7 @@ public partial class TownScreen : PanelScreen
         // These tabs have nothing to show yet in a new town.
         _tabs.SetTabHidden(_crewsTab.GetIndex(), !_town.Crews.IsOpen);
         _tabs.SetTabHidden(_historyTab.GetIndex(), _town.History.Days.Count == 0);
-        Title = $"Your town  -  {Widgets.Count(_town.Villagers.Count, "villager")}, {Widgets.FormatToxels(_town.Trade.Toxels)}";
+        Title = $"Your town  -  {Widgets.Count(_town.Villagers.Count, "villager")}";
         switch (_tabs.GetCurrentTabControl())
         {
             case WorkTab work:

@@ -7,9 +7,9 @@ namespace VoxelTown;
 
 /// <summary>
 /// Estimates the work of a town while the player is too far away for its villagers to be simulated. Every hour,
-/// the chests change by the hourly average of the last day of real work, and so does the player's money.
+/// the chests change by the hourly average of the last day of real work.
 /// </summary>
-public class DistantWork(ProductionLog production, Chests chests, StockGoals goals, Purse purse, ItemCatalog items)
+public class DistantWork(ProductionLog production, Chests chests, StockGoals goals, ItemCatalog items)
 {
     private readonly double _secondsPerHour = production.SecondsPerHour;
     /// <summary>The fractions of items left over from the previous hours, by item id. They are added to the next hour.</summary>
@@ -42,11 +42,7 @@ public class DistantWork(ProductionLog production, Chests chests, StockGoals goa
             double wanted = (double)(production.CountMade(itemId) - production.CountUsed(itemId)) / ProductionLog.HoursPerDay + _remainders.GetValueOrDefault(itemId);
             int count = (int)wanted;
             _remainders[itemId] = wanted - count;
-            if (itemId == Purse.CurrencyId)
-            {
-                purse.Earn(count);
-            }
-            else if (count != 0 && items.Find(itemId) is ItemDefinition item)
+            if (count != 0 && items.Find(itemId) is ItemDefinition item)
             {
                 int changed = count > 0 ? Store(item, count) : -chests.Take(item, -count);
                 _changes[item] = _changes.GetValueOrDefault(item) + changed;
