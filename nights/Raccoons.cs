@@ -63,11 +63,12 @@ public partial class Raccoons : Node3D
     public void Send(Vector3I den, int count)
     {
         // The raccoon of the first nights, which comes alone, never attacks anybody.
+        HashSet<Vector3I> targets = [];
         Func<IEnumerable<IFighter>> listPrey = count > 1 ? _listPeople : () => [];
         for (int index = 0; index < count; index++)
         {
             Vector3I offset = new(_random.NextInt(-GroupRadius, GroupRadius), 0, _random.NextInt(-GroupRadius, GroupRadius));
-            Raccoon raccoon = new(_grid, _pathfinder, _chests, FindGround(den + offset) ?? den, listPrey);
+            Raccoon raccoon = new(_grid, _pathfinder, _chests, FindGround(den + offset) ?? den, targets, listPrey);
             _raccoons.Add(raccoon);
             AddChild(raccoon);
         }

@@ -37,6 +37,7 @@ public partial class Raccoon : Node3D
     private readonly Health _health = new(Strength);
     private readonly AudioStreamPlayer3D _sound = new() { Stream = HitSound, MaxDistance = 32.0f, UnitSize = 5.0f, VolumeDb = -6.0f, MaxPolyphony = 3 };
     private readonly RaccoonLook _look = new();
+    private readonly ISet<Vector3I> _groupTargets;
     private readonly Func<IEnumerable<IFighter>> _listPrey;
     private readonly Chase _chase;
     private readonly HashSet<Vector3I> _triedChests = [];
@@ -55,12 +56,14 @@ public partial class Raccoon : Node3D
 
     /// <param name="grid">The cells where it can walk. It can't open doors.</param>
     /// <param name="den">Where it appears, and disappears again.</param>
+    /// <param name="groupTargets">The chests that the raccoons of the same night have chosen. They try not to choose the same ones.</param>
     /// <param name="listPrey">The people it can attack. It returns nobody to a raccoon that comes alone.</param>
-    public Raccoon(WalkGrid grid, Pathfinder pathfinder, Chests chests, Vector3I den, Func<IEnumerable<IFighter>> listPrey)
+    public Raccoon(WalkGrid grid, Pathfinder pathfinder, Chests chests, Vector3I den, ISet<Vector3I> groupTargets, Func<IEnumerable<IFighter>> listPrey)
     {
         _walker = new Walker(grid, pathfinder, new WalkerSpeeds { Walk = 3.5 }, den, walkedDistanceTotal: 0.0);
         _grid = grid;
         _chests = chests;
+        _groupTargets = groupTargets;
         _listPrey = listPrey;
         _chase = new Chase(_walker);
         Den = den;
@@ -177,13 +180,14 @@ public partial class Raccoon : Node3D
 
     private void GoToNextChest()
     {
-        _chest = _triedChests.Count < MaxChests ? _chests.FindNearest(Cell, (position, chest) => !chest.IsEmpty && !_triedChests.Contains(position)) : null;
+        _chest = _triedChests.Count < MaxChests ? FindChest(position => !_groupTargets.Contains(position)) ?? FindChest(_ => true) : null;
         if (_chest is not Vector3I next)
         {
             ChoosePrey();
             return;
         }
         _triedChests.Add(next);
+        _groupTargets.Add(next);
         _secondsStealing = 0.0;
         if (_grid.ListCellsAround([next], Cell) is { Count: > 0 } sides)
         {
@@ -191,6 +195,9 @@ public partial class Raccoon : Node3D
             _walker.GoTo(_chestSide);
         }
     }
+
+    private Vector3I? FindChest(Func<Vector3I, bool> isGood) =>
+        _chests.FindNearest(Cell, (position, chest) => !chest.IsEmpty && !_triedChests.Contains(position) && isGood(position));
 
     /// <summary>Goes for the nearest person that it hasn't tried to reach yet. Leaves if there is none.</summary>
     private void ChoosePrey()
