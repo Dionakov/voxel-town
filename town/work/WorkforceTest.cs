@@ -1,3 +1,4 @@
+using System.Linq;
 using GdUnit4;
 using static GdUnit4.Assertions;
 
@@ -44,12 +45,25 @@ public class WorkforceTest
     }
 
     [TestCase]
+    public void TheBestGetsTheJobFirstAndLosesItLast()
+    {
+        Worker best = _villagers.All[1].Worker;
+        best.Skills.Practice(Trade, Skills.MaxStars * Skills.SecondsPerStar);
+        _workforce.Add(Trade);
+        AssertThat(best.Job).IsEqual(Trade);
+        _workforce.Add(Trade);
+        _workforce.Remove(Trade);
+        AssertThat(best.Job).IsEqual(Trade);
+    }
+
+    [TestCase]
     public void TellsWhySomebodyWaits()
     {
         _workforce.Add(Trade);
         AssertThat(_workforce.FindReasonToWait(Trade)).IsNull();
-        _villagers.All[0].Worker.Start(ErrandChoice.None("No wheat"));
-        _villagers.All[0].Worker.Tick(1.0);
+        Worker worker = _villagers.All.Single(villager => villager.Worker.Job == Trade).Worker;
+        worker.Start(ErrandChoice.None("No wheat"));
+        worker.Tick(1.0);
         AssertThat(_workforce.FindReasonToWait(Trade)).IsEqual("No wheat");
         AssertThat(_workforce.SumTimeUse(Trade).Waiting).IsEqual(1.0);
     }
