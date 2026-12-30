@@ -18,6 +18,9 @@ public partial class ItemDefinition : Resource
     public BlockType? Block { get; set; }
     [Export]
     public ToolStats? Tool { get; set; }
+    /// <summary>How much each hit with it hurts. 0 for an item that isn't a weapon.</summary>
+    [Export]
+    public double Damage { get; set; }
     /// <summary>How many points of food it gives when eaten, out of 100. 0 for an item that can't be eaten.</summary>
     [Export]
     public double Food { get; set; }

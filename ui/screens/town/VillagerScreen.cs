@@ -146,7 +146,7 @@ public partial class VillagerScreen : PanelScreen
     private void ShowGear(Worker worker)
     {
         _gear.Clear();
-        ItemDefinition[] gear = new[] { worker.Tool, worker.Cart }.OfType<ItemDefinition>().ToArray();
+        ItemDefinition[] gear = new[] { worker.Tool, worker.Cart, worker.Weapon }.OfType<ItemDefinition>().ToArray();
         _gear.Row(Widgets.Text(gear.Length == 0 ? "No tool: they take the one for their job from a chest" : "Uses", Widgets.SmallFontSize, Widgets.Muted));
         foreach (ItemDefinition item in gear)
         {

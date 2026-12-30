@@ -56,6 +56,17 @@ public class DefenseTest
     }
 
     [TestCase]
+    public void ADaggerMakesAFightShort()
+    {
+        Villager villager = _town.AddWorker(Jobs.None);
+        villager.Worker.ChangeWeapon(TestContent.Items.Get("dagger"));
+        _raccoons.Send(Den, 1);
+        TickFor(60.0);
+        AssertThat(villager.Worker.Health.Points).AppendFailureMessage("bitten twice at most").IsGreaterEqual(90.0);
+        AssertThat(_town.CountStock("planks")).IsEqual(100);
+    }
+
+    [TestCase]
     public void AWeakVillagerDoesNotFight()
     {
         Villager villager = _town.AddWorker(Jobs.None);

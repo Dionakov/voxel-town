@@ -98,6 +98,7 @@ public class Casualties
         Worker worker = villager.Worker;
         worker.ChangeTool(null);
         worker.ChangeCart(null);
+        worker.ChangeWeapon(null);
         foreach ((ItemDefinition item, int count) in worker.Load.Counts)
         {
             _chests.Add(item, count);

@@ -21,4 +21,5 @@ public sealed record WorkerState(
     int BlocksBuilt = 0,
     IReadOnlyList<string>? OwnOrder = null,
     IReadOnlyDictionary<string, double>? Practice = null,
-    HealthState? Health = null);
+    HealthState? Health = null,
+    string? WeaponId = null);

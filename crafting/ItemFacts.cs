@@ -18,6 +18,8 @@ public class ItemFacts(IReadOnlyList<Recipe> recipes, ItemCatalog items, Progres
             yield return $"Digs earth, sand and snow {shovel.Speed:0.#} times as fast.";
         if (item.Tool is { Kind: ToolKind.Hoe })
             yield return "Use it on grass or dirt to make a field.";
+        if (item.Damage > 0.0)
+            yield return $"Weapon: hits {item.Damage / FightStep.GetDamage(null):0.#} times as hard as a fist. Villagers take one from a chest.";
         if (item.Block is { NeedsFarmland: true })
             yield return "Plant it in a field, made with a hoe.";
         else if (item.Block is { NeedsSoil: true })

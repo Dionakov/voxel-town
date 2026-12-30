@@ -121,7 +121,7 @@ public partial class BlockInteractor : Node
         if (_secondsToStrike > 0.0)
             return;
         _secondsToStrike = SecondsBetweenStrikes;
-        raccoon.TakeHit(FightStep.FistDamage, Player);
+        raccoon.TakeHit(FightStep.GetDamage(Player.SelectedItem()), Player);
     }
 
     private void SelectSameBlock(Vector3I position)
