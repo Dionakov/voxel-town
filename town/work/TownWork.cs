@@ -34,7 +34,7 @@ public class TownWork(
     /// <summary>Raised when a villager makes, gathers or earns something: the villager, the item id and the count.</summary>
     public event Action<Worker, StringName, int>? Made;
 
-    private readonly DailyLife _dailyLife = new(buildings);
+    private readonly DailyLife _dailyLife = new();
     private readonly Equipment _equipment = new(goals);
     private readonly Dictionary<string, Func<Worker, TownWork, ErrandChoice>> _specialJobs = [];
 

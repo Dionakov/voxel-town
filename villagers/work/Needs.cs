@@ -10,8 +10,6 @@ namespace VoxelTown;
 public class Needs(double hungerSpeedRatio)
 {
     public const double Max = 100.0;
-    /// <summary>The rest after a night in a comfortable home. An ordinary night only gives Max.</summary>
-    private const double ComfortableRest = 150.0;
     public const double FoodSecondsToEmpty = 15.0 * 60.0;
     private const double RestSecondsToEmpty = 45.0 * 60.0;
     /// <summary>Below this, the villager looks for food or goes to bed.</summary>
@@ -32,7 +30,7 @@ public class Needs(double hungerSpeedRatio)
     public void Restore(double food, double rest)
     {
         Food = Mathf.Clamp(food, 0.0, Max);
-        Rest = Mathf.Clamp(rest, 0.0, ComfortableRest);
+        Rest = Mathf.Clamp(rest, 0.0, Max);
     }
 
     public void Tick(double delta)
@@ -43,5 +41,5 @@ public class Needs(double hungerSpeedRatio)
 
     public void Eat(double food) => Food = Math.Min(Food + food, Max);
 
-    public void Sleep(bool isComfortable) => Rest = isComfortable ? ComfortableRest : Max;
+    public void Sleep() => Rest = Max;
 }

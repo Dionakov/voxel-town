@@ -33,7 +33,6 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 ## 4. Comfort: tier 3
 
 - A lamp, a cupboard and a rug make a home comfortable. The home's rules don't change: comfort comes on top.
-- Who sleeps in a comfortable home rests longer on one night's sleep. Nobody is punished without it.
 - Tier 3 is done when most of the town has a comfortable home and iron tools. **Guess:** 12 villagers.
 
 ## 5. A town that grows by itself

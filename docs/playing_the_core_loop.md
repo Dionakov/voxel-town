@@ -199,7 +199,6 @@ An outpost is a chest beside a far node.
 
 1. Finish the Wheels stage, or press Ctrl + N. The lamp and the cupboard take iron and nails.
 2. Put a lamp, a cupboard and a rug in a home. Right click on the bed says what is still missing for comfort.
-3. Who sleeps there rests longer on one night. Homes without them work as before.
 
 ## What comes next
 
@@ -362,7 +361,6 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 | Speed of iron tools | twice | `Speed` in `items/data/iron_*.tres`; axes and pickaxes are 4, stone ones 2 |
 | Speed near a water wheel | 3 times, 8 blocks around | `machines/data/water_wheel.tres` |
 | Items in a cart | 16 more | `CartCapacity` in `items/data/hand_cart.tres` |
-| Rest after a night in a comfortable home | 150 instead of 100 | `villagers/work/Needs.cs` |
 | Height that the player walks up without a jump | 0.3 blocks | `StepHeight` in `player/Player.cs` |
 | Light of a lamp or a fireplace | 7 blocks around | `blocks/fixtures/Lamps.cs` |
 | Newcomers | One a minute after the town is ready, then one every 5 minutes. From 8 villagers, every 10 minutes, up to 4 people or a fifth of the town, and 12 at most. 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
