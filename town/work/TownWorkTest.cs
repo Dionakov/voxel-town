@@ -42,33 +42,44 @@ public class TownWorkTest
     }
 
     [TestCase]
-    public void AWoodcutterOnlyPlantsInAField()
+    public void AWoodcutterPlantsAnotherTreeOfTheSameKind()
+    {
+        Vector3I oak = new(10, 1, 3);
+        Vector3I appleTree = oak + 8 * Vector3I.Right;
+        PlantTree(oak);
+        PlantTree(appleTree, leaves: "apple_leaves");
+        Villager woodcutter = _town.AddWorker("Woodcutter");
+        _town.TickFor(seconds: 90.0);
+        AssertThat(_town.CountStock("log")).IsEqual(8);
+        AssertThat(_town.Blocks.GetKey(oak)).IsEqual("oak_seedling");
+        AssertThat(_town.Blocks.GetKey(appleTree)).IsEqual("apple_seedling");
+        AssertThat(_town.Blocks.GetKey(oak + 4 * Vector3I.Up)).IsEqual("air");
+        AssertThat(woodcutter.Worker.Status).IsEqual("Waiting for the trees to grow");
+    }
+
+    [TestCase]
+    public void AWoodcutterReplantsEvenWhenTheChestsAreFullOfSeeds()
     {
         Vector3I log = new(10, 1, 3);
         PlantTree(log);
-        PlantTree(log + 8 * Vector3I.Right);
-        _town.Blocks.Set(log + Vector3I.Down, "tree_farmland");
-        _town.Give("tree_seeds", 5);
+        _town.Give("tree_seeds", StockGoals.MaxByproducts);
         _town.AddWorker("Woodcutter");
-        _town.TickFor(seconds: 90.0);
-        AssertThat(_town.CountStock("log")).IsEqual(8);
+        _town.TickFor(seconds: 60.0);
         AssertThat(_town.Blocks.GetKey(log)).IsEqual("oak_seedling");
-        AssertThat(_town.Blocks.GetKey(log + 8 * Vector3I.Right)).IsEqual("air");
-        AssertThat(_town.Blocks.GetKey(log + 4 * Vector3I.Up)).IsEqual("air");
+        AssertThat(_town.CountStock("tree_seeds")).IsEqual(StockGoals.MaxByproducts);
     }
 
     [TestCase]
     public void TreesInAFieldHaveRoomBetweenThem()
     {
-        _town.Blocks.Fill(new Vector3I(6, 0, -5), new Vector3I(12, 0, 5), "tree_farmland");
-        _town.Give("tree_seeds", 20);
-        Villager woodcutter = _town.AddWorker("Woodcutter");
+        _town.Blocks.Fill(new Vector3I(6, 0, -5), new Vector3I(12, 0, 5), "apple_farmland");
+        _town.Give("apple_seeds", 20);
+        _town.AddWorker("Gatherer");
         _town.TickFor(seconds: 90.0);
-        Vector3I[] planted = BlockSketch.ListBox(new Vector3I(-25, 1, -25), new Vector3I(25, 1, 25)).Where(cell => _town.Blocks.GetKey(cell) == "oak_seedling").ToArray();
+        Vector3I[] planted = BlockSketch.ListBox(new Vector3I(-25, 1, -25), new Vector3I(25, 1, 25)).Where(cell => _town.Blocks.GetKey(cell) == "apple_seedling").ToArray();
         AssertThat(planted.Length).IsGreater(2);
         AssertThat(planted.All(cell => planted.All(other => other == cell || (other - cell).LengthSquared() >= 25))).IsTrue();
-        AssertThat(woodcutter.Worker.Status).IsEqual("Waiting for the trees to grow");
-        AssertThat(_town.CountStock("tree_seeds")).AppendFailureMessage("the other seeds go back").IsEqual(20 - planted.Length);
+        AssertThat(_town.CountStock("apple_seeds")).AppendFailureMessage("the other seeds go back").IsEqual(20 - planted.Length);
     }
 
     [TestCase]
@@ -150,7 +161,7 @@ public class TownWorkTest
         Villager helper = _town.AddWorker(Jobs.Any);
         _town.TickFor(seconds: 1.0);
         AssertThat(helper.Worker.DutyId).IsEqual("apples");
-        AssertThat(helper.Worker.Obstacles["logs"]).IsEqual("No tree nearby. Make a field with a hoe, and plant a tree seed there");
+        AssertThat(helper.Worker.Obstacles["logs"]).IsEqual("No tree nearby. Plant tree seeds on grass or dirt");
         helper.Worker.ChangeJob("Carpenter");
         _town.TickFor(seconds: 1.0);
         AssertThat(helper.Worker.DutyId == null).IsTrue();
@@ -454,7 +465,7 @@ public class TownWorkTest
         Villager carpenter = _town.AddWorker("Carpenter");
         Villager jobless = _town.AddWorker(Jobs.None);
         _town.TickFor(seconds: 1.0);
-        AssertThat(woodcutter.Worker.Status).IsEqual("No tree nearby. Make a field with a hoe, and plant a tree seed there");
+        AssertThat(woodcutter.Worker.Status).IsEqual("No tree nearby. Plant tree seeds on grass or dirt");
         AssertThat(carpenter.Worker.Status).Contains("carpentry bench");
         AssertThat(jobless.Worker.Status).IsEqual("Waiting for a job");
     }
@@ -565,10 +576,10 @@ public class TownWorkTest
     }
 
     /// <summary>A home with another block instead of its bed.</summary>
-    private void PlantTree(Vector3I log)
+    private void PlantTree(Vector3I log, string leaves = "leaves")
     {
         _town.Blocks.Fill(log, log + 3 * Vector3I.Up, "log");
-        _town.Blocks.Fill(log + new Vector3I(-1, 4, -1), log + new Vector3I(1, 4, 1), "leaves");
+        _town.Blocks.Fill(log + new Vector3I(-1, 4, -1), log + new Vector3I(1, 4, 1), leaves);
     }
 
     private void BuildWorkshop(Vector3I station, string key)

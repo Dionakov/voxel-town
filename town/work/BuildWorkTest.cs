@@ -129,7 +129,7 @@ public class BuildWorkTest
     {
         _town.Blocks.Set(new Vector3I(-4, 1, 0), "carpentry_bench");
         PlanWall("framed_planks", length: 8);
-        _town.Give("log", 4);
+        _town.Give("log", 1);
         _town.AddWorker(Jobs.Builder);
         _town.TickUntil(IsBuilt, maxSeconds: 180.0);
         AssertThat(IsBuilt()).IsTrue();
