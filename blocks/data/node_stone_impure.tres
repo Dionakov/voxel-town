@@ -12,6 +12,7 @@ metadata/_custom_type_script = "uid://b5wwij3urg65k"
 [sub_resource type="Resource" id="Resource_y5d4m"]
 script = ExtResource("2_u3x7b")
 Kind = &"stone"
+HardnessRatio = 0.5
 CrystalColor = Color(0.8132577, 0.8132577, 0.81325763, 1)
 RockLayer = 86
 metadata/_custom_type_script = "uid://b82oexr8mwuyg"

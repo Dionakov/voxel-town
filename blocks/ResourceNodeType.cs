@@ -12,6 +12,9 @@ public partial class ResourceNodeType : Resource
     public StringName Kind { get; set; } = null!;
     [Export]
     public NodePurity Purity { get; set; }
+    /// <summary>How long it takes to mine, compared with an ordinary node of the same purity.</summary>
+    [Export]
+    public double HardnessRatio { get; set; } = 1.0;
     [Export]
     public Color CrystalColor { get; set; }
     [Export]
@@ -35,7 +38,7 @@ public partial class ResourceNodeType : Resource
     /// <summary>The kind and the purity, to show the player.</summary>
     public string Describe() => $"{Kind.ToString().Capitalize()}, {Purity.ToString().ToLower()}";
 
-    public double Hardness() => BaseHardness / Multiplier();
+    public double Hardness() => HardnessRatio * BaseHardness / Multiplier();
 }
 
 public enum NodePurity

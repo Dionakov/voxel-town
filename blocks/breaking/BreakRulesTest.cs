@@ -146,6 +146,7 @@ public class BreakRulesTest
     [TestCase("node_iron_impure.tres", 4.0, 2.0)]
     [TestCase("node_iron_normal.tres", 2.0, 1.0)]
     [TestCase("node_iron_pure.tres", 1.0, 0.5)]
+    [TestCase("node_stone_normal.tres", 1.0, 0.5)]
     public void NodeCycleSeconds(string file, double stonePickaxeSeconds, double steelPickaxeSeconds)
     {
         BlockType node = Registered(file);
