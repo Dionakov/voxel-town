@@ -139,6 +139,11 @@ public partial class BlockType : Resource
     [Export]
     public TreeSpecies? GrowsIntoTree { get; set; }
 
+    /// <summary>The sound of someone who works there. Null for the sound of what the block is made of. See BlockSounds.</summary>
+    [ExportGroup("Sound")]
+    [Export]
+    public AudioStream? WorkSound { get; set; }
+
     [ExportGroup("Breaking")]
     [Export]
     public ToolKind ToolKind { get; set; }

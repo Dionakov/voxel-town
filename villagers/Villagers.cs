@@ -31,6 +31,7 @@ public partial class Villagers : Node3D
     /// <summary>Finds work for the villagers. Without it, they only stroll.</summary>
     public TownWork? Work { get; set; }
 
+    public event Action<Villager>? Added;
     /// <summary>Raised when a villager becomes a master: who, and in which job.</summary>
     public event Action<Person, string>? BecameMaster;
 
@@ -103,6 +104,7 @@ public partial class Villagers : Node3D
         AddChild(villager);
         villager.ResetPhysicsInterpolation();
         _villagers.Add(villager);
+        Added?.Invoke(villager);
     }
 
     public void Remove(Villager villager)

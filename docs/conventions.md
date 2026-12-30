@@ -83,6 +83,7 @@ res://
   exploring/           what the player finds away from town: old chests, old maps, the ways home; data/ (what they can hold)
   villagers/           villagers: walking, strolling, their look/, who they are (people/), what they do (work/)
   player/              player, hand; cameras/, targeting/ (aimed-block outline)
+  sounds/              what one hears, and when; kenney/ (the recordings)
   settings/            what the player prefers, the same in every world
   ui/                  title/ (the first screen of the game), hud/, screens/, theme/ (fonts, styles), widgets/ (small pieces for screens built in code)
   debug/               in-game debug tools (overlay, chunk outline, screenshot spots, adding villagers, a whole town)

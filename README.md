@@ -128,6 +128,7 @@ Milestones and tasks are planned outside this repository. Code and folder rules 
 - [gdUnit4](https://github.com/MikeSchulze/gdUnit4) (MIT), in `addons/gdUnit4/`.
 - [Voxel Pack](https://kenney.nl/assets/voxel-pack) by Kenney (CC0): block textures and item icons. `bread.png` in `items/icons/` is edited from its bowl and cooked fish.
 - [Blocky Characters](https://kenney.nl/assets/blocky-characters) by Kenney (CC0): the villagers' model, animations and skins, in `villagers/look/`.
+- [Impact Sounds](https://kenney.nl/assets/impact-sounds), [RPG Audio](https://kenney.nl/assets/rpg-audio) and [Interface Sounds](https://kenney.nl/assets/interface-sounds) by Kenney (CC0): every sound, in `sounds/kenney/`.
 
 ## License
 

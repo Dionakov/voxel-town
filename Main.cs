@@ -299,6 +299,7 @@ public partial class Main : Node3D
         WalkGrid grid = WalkGrid.Over(World);
         Villagers villagers = new() { VillagerScene = VillagerScene };
         villagers.Setup(grid, World.IsLoaded, wardrobe, traits, items);
+        villagers.Added += villager => villager.AddChild(new VillagerSounds(villager, World));
         AddChild(villagers);
         return new Town(edits, World, grid, villagers, Player.OverlapsBlock, items, traits, new PeopleMaker(traits, wardrobe, new SeededRandom(GD.Randi())));
     }
