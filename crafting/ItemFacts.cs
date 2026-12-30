@@ -22,6 +22,8 @@ public class ItemFacts(IReadOnlyList<Recipe> recipes, ItemCatalog items, Progres
             yield return "Plant it in a field, made with a hoe.";
         else if (item.Block is { NeedsSoil: true })
             yield return $"Plant it on grass or dirt.{(IsCrop(item) ? " In a field, villagers plant the rest." : "")}";
+        if (item.Block is BlockType plant && Growth.GetSecondsToRipe(plant) is > 0.0 and var seconds)
+            yield return $"Grows in {Words.FormatSeconds(seconds)}.";
         string uses = string.Join(", ", ListUses(item));
         if (uses != "")
             yield return $"Used for: {uses}.";

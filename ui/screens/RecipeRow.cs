@@ -37,7 +37,7 @@ public partial class RecipeRow : HBoxContainer
             .ToList();
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
-        texts.AddChild(Widgets.Text(output.DisplayName + count));
+        texts.AddChild(new HBoxContainer().Row(Widgets.Text(output.DisplayName + count), Widgets.Text(Words.FormatSeconds(recipe.Seconds), Widgets.SmallFontSize, Widgets.Muted)));
         HFlowContainer ingredients = new();
         foreach ((_, TextureRect icon, Label label) in _ingredients)
         {

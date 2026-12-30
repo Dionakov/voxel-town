@@ -86,6 +86,12 @@ public class GrowthTest
         AssertThat(_blocks.GetKey(Spot)).IsEqual("log");
     }
 
+    [TestCase("sown_wheat", 300.0)]
+    [TestCase("oak_seedling", 900.0)]
+    [TestCase("stone", 0.0)]
+    public void TheTimeToRipeCountsEveryStage(string key, double seconds) =>
+        AssertThat(Growth.GetSecondsToRipe(BlockRegistry.GetByKey(key))).IsEqual(seconds);
+
     private Growth Create()
     {
         Growth growth = new(_blocks, _ => _isOccupied, new SeededRandom(1));
