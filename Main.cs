@@ -40,6 +40,9 @@ public partial class Main : Node3D
     /// <summary>The seed of a new world. 0 for a random one.</summary>
     [Export]
     public int NewWorldSeed { get; set; }
+    /// <summary>Whether nothing comes to steal at night in a new world.</summary>
+    [Export]
+    public bool HasPeacefulNights { get; set; }
     /// <summary>The time between two automatic saves. The time in menus that pause the game doesn't count.</summary>
     [Export]
     public double AutosaveIntervalSeconds { get; set; } = 180.0;
@@ -168,7 +171,7 @@ public partial class Main : Node3D
         }
         WorldEdits edits = state?.Edits ?? WorldEdits.None;
         CreateRules(edits, items);
-        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _town, _progression, _designs, _oldMap, _foundNodes) { IsEnabled = !hasSave || state != null };
+        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _town, _progression, _designs, _oldMap, _foundNodes, _nights) { IsEnabled = !hasSave || state != null };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
         _spawnPosition = generator.GetSpawnPosition(SpawnColumn);
@@ -176,6 +179,7 @@ public partial class Main : Node3D
         {
             Player.Respawn(_spawnPosition);
             GiveStartingItems();
+            _nights.ArePeaceful = HasPeacefulNights;
             GD.Print($"New world '{WorldName}', seed {generator.Seed}");
         }
         else

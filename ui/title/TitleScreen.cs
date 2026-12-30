@@ -15,6 +15,7 @@ public partial class TitleScreen : PanelScreen
     private readonly VBoxContainer _worlds = new();
     private readonly LineEdit _name = Widgets.Field(SavedWorlds.MaxNameLength, _ => { });
     private readonly LineEdit _seed = Widgets.Field(MaxSeedLength, _ => { });
+    private readonly CheckBox _peaceful = new() { Text = "Peaceful nights: no raccoons come to steal", FocusMode = FocusModeEnum.None };
     /// <summary>The world that the player asked to delete, until they confirm it. Null if there is none.</summary>
     private string? _toDelete;
     private string _problem = "";
@@ -48,6 +49,7 @@ public partial class TitleScreen : PanelScreen
             new HSeparator(),
             Widgets.Text("New world", color: Widgets.Muted),
             new HBoxContainer().Row(_name, _seed, Widgets.Button("Create", Create)),
+            _peaceful,
             new HSeparator(),
             Widgets.MenuButton("Quit", () => GetTree().Quit()));
     }
@@ -138,6 +140,7 @@ public partial class TitleScreen : PanelScreen
         Main game = GD.Load<PackedScene>("res://main.tscn").Instantiate<Main>();
         game.WorldName = worldName;
         game.NewWorldSeed = newWorldSeed;
+        game.HasPeacefulNights = _peaceful.ButtonPressed;
         GetTree().ChangeSceneToNode(game);
     }
 }
