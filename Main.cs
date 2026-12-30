@@ -246,6 +246,7 @@ public partial class Main : Node3D
         UseScreens screens = new(layer, _town, oldChests, Player.Inventory, () => Player.Position, items, _progression, _crafter);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _town);
+        AddChild(new PlayerSounds(Player, blockInteractor, World));
         Messages messages = AddHud(blockInteractor);
         AddChild(new DebugTown(World, _town, _progression, Player, items, messages));
         AddChild(new DebugVillagers(World, Player, _town, messages));
