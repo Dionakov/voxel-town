@@ -44,6 +44,9 @@ public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
     /// </summary>
     private static readonly int[] HeightsOfStep = [-2, -1, 1, 2];
 
+    /// <summary>Where a lane can be compared with the middle of the road, to follow ground that slopes to the side.</summary>
+    private static readonly int[] LaneHeights = [0, 1, -1];
+
     private static readonly Vector3I[] Moves =
         (from direction in Sides
          from height in new[] { 0, 1, -1 }
@@ -167,14 +170,19 @@ public class RoadPlanner(RoadKind kind, IBlockSpace blocks, WalkGrid grid)
     private bool IsTooCloseToChest(Vector3I feet) => kind.AvoidsChests && Sides.Any(side => GetType(feet + side).Key == Chests.BlockKey);
 
     private bool IsBuilt(Vector3I feet) =>
-        GetType(feet + kind.Height * Vector3I.Up).Key == kind.BlockKey || (kind == RoadKind.Paved && _ground.IsOnBridge(feet));
+        GetType(feet + kind.Height * Vector3I.Up).Key == kind.BlockKey || (kind.BlockKey == RoadKind.Paved.BlockKey && _ground.IsOnBridge(feet));
 
     /// <summary>The construction site for one part of the road. Null if everything there already exists.</summary>
     /// <param name="onWay">The cells in the middle of the whole road. The other lanes leave a gap where the road goes up or down.</param>
     /// <param name="planned">The cells already planned by other parts of the road. The cells of this part are added to it.</param>
     private ConstructionSite? CreateSite(IEnumerable<Vector3I> part, HashSet<Vector3I> onWay, HashSet<Vector3I> reserved, HashSet<Vector3I> planned)
     {
-        List<Vector3I> feet = (from cell in part from lane in kind.Lanes where !_ground.NeedsDigging(cell + lane) || _ground.NeedsDigging(cell) select cell + lane)
+        List<Vector3I> feet = (from cell in part
+                               from lane in kind.Lanes
+                               from height in LaneHeights
+                               let isDug = _ground.NeedsDigging(cell + lane + height * Vector3I.Up)
+                               where height == 0 ? !isDug || _ground.NeedsDigging(cell) : !_ground.NeedsWork(cell + lane + height * Vector3I.Up)
+                               select cell + lane + height * Vector3I.Up)
             .Where(cell => _ground.CanPass(cell) && !reserved.Contains(cell) && !IsBuilt(cell) && (onWay.Contains(cell) || !IsNextToStep(cell)) && planned.Add(cell))
             .ToList();
         if (feet.Count == 0)
