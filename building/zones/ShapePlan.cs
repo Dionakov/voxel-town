@@ -15,26 +15,54 @@ public class ShapePlan(ShapeKind kind, IBlockSpace blocks, ConstructionSites sit
     /// <summary>The value of SpecialBlock in the design of a shape.</summary>
     private static readonly StringName ShapeKey = "shape";
     private const int WallHeight = 3;
+    private const int MaxWallHeight = 16;
 
-    public int MinHeight => kind == ShapeKind.Floor ? 0 : 1;
-    public int MaxHeight => 16;
-    /// <summary>A floor replaces the ground, and a roof lies on walls of the usual height.</summary>
-    public int StartHeight => kind switch { ShapeKind.Floor => 0, ShapeKind.Walls => WallHeight, _ => WallHeight + 1 };
+    private RoofStyle _roofStyle;
+
+    public int MinHeight => kind switch { ShapeKind.Floor => 0, ShapeKind.Walls => 1, _ => 1 - IZonePlan.MaxLength / 2 };
+    public int MaxHeight => kind == ShapeKind.Roof ? 0 : MaxWallHeight;
+    /// <summary>A floor replaces the ground, and a roof has all its levels.</summary>
+    public int StartHeight => kind == ShapeKind.Walls ? WallHeight : 0;
+    public string HeightHint => kind == ShapeKind.Roof ? "steeper or flatter" : "higher or lower";
+    public string TurnHint => kind == ShapeKind.Roof ? "another shape" : "";
     public string? Problem => FindMaterial() == null ? "Hold the block to build with, such as planks" : null;
 
+    public void Turn() => _roofStyle = (RoofStyle)(((int)_roofStyle + 1) % Enum.GetValues<RoofStyle>().Length);
+
     /// <summary>
-    /// For walls, the height is the number of layers. For a floor or a roof, it is how far above the first corner they start.
+    /// For walls, the height is the number of layers. For a floor, it is how far above the first corner it lies. For a roof, it
+    /// is 0 for all the levels, or less to leave out the top ones.
     /// </summary>
-    public BlockBox MakeBox(Vector3I first, Vector3I second, int height)
+    public BlockBox MakeBox(Vector3I first, Vector3I second, int height) => kind switch
     {
-        BlockBox layer = IZonePlan.MakeBox(first, second, first.Y + height, first.Y + height);
-        return kind switch
-        {
-            ShapeKind.Walls => layer with { First = layer.First with { Y = first.Y + 1 } },
-            ShapeKind.Roof => layer with { Last = layer.Last + (CountRoofLayers(layer) - 1) * Vector3I.Up },
-            _ => layer,
-        };
+        ShapeKind.Walls => IZonePlan.MakeBox(first, second, first.Y + 1, first.Y + height),
+        ShapeKind.Roof => MakeRoofBox(IZonePlan.MakeBox(first, second, first.Y, first.Y), height),
+        _ => IZonePlan.MakeBox(first, second, first.Y + height, first.Y + height),
+    };
+
+    private BlockBox MakeRoofBox(BlockBox layer, int height)
+    {
+        int bottom = FindRoofBase(layer).FindBottom(layer, MaxWallHeight + 1) ?? layer.First.Y + WallHeight + 1;
+        BlockBox lowest = new(layer.First with { Y = bottom }, layer.Last with { Y = bottom });
+        int levels = Math.Max(MakeRoof(lowest).MaxLevels + height, 1);
+        return lowest with { Last = lowest.Last + (levels - 1) * Vector3I.Up };
     }
+
+    private RoofShape MakeRoof(BlockBox box) => new(FindRoofBase(box).FindArea(box), _roofStyle);
+
+    /// <summary>The walls under a roof can be built already or only planned.</summary>
+    private RoofBase FindRoofBase(BlockBox box)
+    {
+        HashSet<Vector3I> planned = sites.All
+            .SelectMany(site => site.Cells)
+            .Where(entry => Room.IsWall(entry.Value) && box.Contains(entry.Key with { Y = box.First.Y }))
+            .Select(entry => entry.Key)
+            .ToHashSet();
+        return new RoofBase(cell => planned.Contains(cell) || IsBuiltWall(cell));
+    }
+
+    private bool IsBuiltWall(Vector3I cell) =>
+        BlockRegistry.GetType(blocks.GetBlock(cell)) is { Ground: GroundKind.None, IsTreePart: false } type && Room.IsWall(type) && blocks.IsEdited(cell);
 
     public ConstructionSite? Plan(BlockBox box)
     {
@@ -42,7 +70,7 @@ public class ShapePlan(ShapeKind kind, IBlockSpace blocks, ConstructionSites sit
             return null;
         Dictionary<Vector3I, BlockType> wanted = ListCells(box)
             .Where(entry => IsOpen(entry.Cell))
-            .ToDictionary(entry => entry.Cell - box.First, entry => FacingRules.Face(material, entry.Inward));
+            .ToDictionary(entry => entry.Cell - box.First, entry => FacingRules.Face(material, entry.Uphill));
         ConstructionSite site = new(box.First, new BuildingDesign(kind.ToString(), ShapeKey, box.Size, 0, wanted));
         return site.IsFinished(blocks.GetBlock) ? null : site;
     }
@@ -50,7 +78,12 @@ public class ShapePlan(ShapeKind kind, IBlockSpace blocks, ConstructionSites sit
     public string Describe(BlockBox box, int height)
     {
         string size = $"{box.Size.X} x {box.Size.Z} blocks";
-        string place = kind == ShapeKind.Walls ? $"{box.Size.Y} high" : height == 0 ? "in the ground" : $"{height} above the ground";
+        string place = kind switch
+        {
+            ShapeKind.Walls => $"{box.Size.Y} high",
+            ShapeKind.Roof => $"{Widgets.Count(box.Size.Y, "level")}, {(_roofStyle == RoofStyle.AllSides ? "rising from all sides" : "tent-shaped")}",
+            _ => height == 0 ? "in the ground" : $"{height} above the ground",
+        };
         return $"{kind} of {FindMaterial()?.Name.ToLower()}, {size}, {place}";
     }
 
@@ -58,24 +91,16 @@ public class ShapePlan(ShapeKind kind, IBlockSpace blocks, ConstructionSites sit
     private BlockType? FindMaterial() =>
         getMaterial() is BlockType { IsFixture: false, Ground: GroundKind.None } type && type.OtherHalf.IsEmpty && Room.IsWall(type) ? type : null;
 
-    /// <summary>The cells of the shape, each with the direction toward the inside.</summary>
-    private IEnumerable<(Vector3I Cell, Vector3I Inward)> ListCells(BlockBox box) => kind switch
+    /// <summary>The cells of the shape, each with the direction in which a slope rises there.</summary>
+    private IEnumerable<(Vector3I Cell, Vector3I Uphill)> ListCells(BlockBox box) => kind switch
     {
         ShapeKind.Walls => ListRing(box),
-        ShapeKind.Roof => Enumerable.Range(0, box.Size.Y).SelectMany(layer => ListRing(GetRoofLayer(box, layer))),
+        ShapeKind.Roof => MakeRoof(box).ListBlocks(box.Size.Y).Select(block => (block.Cell + box.First.Y * Vector3I.Up, block.Uphill)),
         _ => box.Cells.Select(cell => (cell, Vector3I.Forward)),
     };
 
-    private static int CountRoofLayers(BlockBox layer) => (Math.Min(layer.Size.X, layer.Size.Z) + 1) / 2;
-
-    private static BlockBox GetRoofLayer(BlockBox box, int layer)
-    {
-        Vector3I inset = layer * new Vector3I(1, 0, 1);
-        return new BlockBox((box.First + inset) with { Y = box.First.Y + layer }, (box.Last - inset) with { Y = box.First.Y + layer });
-    }
-
-    /// <summary>The cells on the four sides of a box, without its top and bottom.</summary>
-    private static IEnumerable<(Vector3I Cell, Vector3I Inward)> ListRing(BlockBox box)
+    /// <summary>The cells on the four sides of a box, without its top and bottom, each with the direction toward the inside.</summary>
+    private static IEnumerable<(Vector3I Cell, Vector3I Uphill)> ListRing(BlockBox box)
     {
         foreach (Vector3I cell in box.Cells)
         {

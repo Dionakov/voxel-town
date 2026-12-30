@@ -7,6 +7,6 @@ public enum ShapeKind
     Floor,
     // The four sides of a rectangle, or a single wall if it is one block wide.
     Walls,
-    // Layers that get smaller toward the top, until the roof is closed.
+    // Levels that get smaller toward the top. See RoofShape.
     Roof,
 }

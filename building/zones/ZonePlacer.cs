@@ -74,6 +74,11 @@ public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor
             _height = Math.Max(_height - 1, plan.MinHeight);
             _secondsToUpdate = 0.0;
         }
+        if (Input.IsActionJustPressed(InputActions.Turn))
+        {
+            plan.Turn();
+            _secondsToUpdate = 0.0;
+        }
         _secondsToUpdate -= delta;
         if (plan.Problem == null && aim.FindGround(world) is Vector3I aimed)
         {
@@ -122,9 +127,10 @@ public partial class ZonePlacer(World world, Aim aim, BlockInteractor interactor
         {
             _box.Hide();
         }
+        string turn = plan.TurnHint == "" ? "" : $"  -  {KeyNames.Get("turn")}: {plan.TurnHint}";
         Say($"{plan.Describe(box, _height)}{DescribeChest(box)}\n"
             + $"{KeyNames.Get("place_block")}: {(_firstCorner == null ? "first corner" : "opposite corner, and start")}  -  "
-            + $"{KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: higher or lower");
+            + $"{KeyNames.Get("raise_design")} and {KeyNames.Get("lower_design")}: {plan.HeightHint}{turn}");
     }
 
     private void HideAll()
