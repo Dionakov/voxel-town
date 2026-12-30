@@ -16,6 +16,8 @@ public class SampleTown
     /// <summary>The bed of a home that has no door.</summary>
     public static readonly Vector3I UnfinishedBed = new(-10, 1, 20);
 
+    public static readonly Vector3I FinishedBed = GetBed(0);
+
     private const int HomeCount = 9;
     private const int MetersBetweenHomes = 8;
     private const int TasksWithGoal = 6;
@@ -80,6 +82,10 @@ public class SampleTown
 
         Build(blocks);
         AddVillagers(villagerCount);
+        foreach (Villager _ in Villagers.All)
+        {
+            Town.HomeLife.Tick();
+        }
         foreach ((string itemId, int count) in Stock)
         {
             Town.Chests.Find(Chest)!.Add(Items.Get(itemId), count);

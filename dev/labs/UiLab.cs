@@ -68,6 +68,7 @@ public partial class UiLab : Node
         AddBlock("hotbar_2", SampleTown.TradeCounter, "trade_counter");
         AddBlock("hotbar_3", SampleTown.Millstone, "millstone");
         AddBlock("hotbar_4", SampleTown.UnfinishedBed, "bed");
+        AddBlock("hotbar_7", SampleTown.FinishedBed, "bed");
         AddBlock("hotbar_6", SampleTown.Chest + 3 * Vector3I.Back, OldChests.BlockKey);
         _openByAction["hotbar_5"] = () =>
         {
