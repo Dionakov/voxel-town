@@ -117,9 +117,10 @@ public partial class Villager : Node3D
 
     private void ShowGear()
     {
-        if (_shownTool != Worker.Tool)
+        ItemDefinition? held = Worker.CurrentStep is FightStep ? Worker.Weapon : Worker.Tool;
+        if (_shownTool != held)
         {
-            _shownTool = Worker.Tool;
+            _shownTool = held;
             Look.Hold(_shownTool?.Mesh);
         }
         if (_shownCart == Worker.Cart && _shownGoods == Goods)

@@ -6,7 +6,7 @@ namespace VoxelTown;
 public class FightStep(Raccoon raccoon) : Step
 {
     private const float Reach = 1.6f;
-    public const double FistDamage = 4.0;
+    private const double FistDamage = 4.0;
     private const double SecondsBetweenHits = 1.0;
     /// <summary>The villager stops running after a raccoon that is farther away than this, in blocks.</summary>
     private const float MaxDistance = 24.0f;
@@ -16,6 +16,9 @@ public class FightStep(Raccoon raccoon) : Step
 
     public Raccoon Raccoon => raccoon;
     public override Vector3I? Target => raccoon.Cell;
+
+    /// <param name="held">The item in the hand. Anything but a weapon is no better than a fist.</param>
+    public static double GetDamage(ItemDefinition? held) => held is { Damage: > 0.0 } weapon ? weapon.Damage : FistDamage;
 
     public override StepResult Tick(Worker worker, double delta)
     {
@@ -35,7 +38,7 @@ public class FightStep(Raccoon raccoon) : Step
         if (_secondsToHit <= 0.0)
         {
             _secondsToHit = SecondsBetweenHits;
-            raccoon.TakeHit(FistDamage, worker);
+            raccoon.TakeHit(GetDamage(worker.Weapon), worker);
         }
         return StepResult.Running;
     }

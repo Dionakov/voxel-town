@@ -27,6 +27,7 @@ Edit freely. These are first guesses, made to get a villager walking. Change any
 ## Danger
 
 - Raccoons steal at night. A villager drops their work to fight one within 16 blocks, or within 24 if somebody already fights it. At most 3 fight the same one.
+- Everybody takes the best weapon from the chests and keeps it beside their tool. A club hits twice as hard as a fist, and a dagger three times. Weapons don't wear out.
 - Somebody with less than 30% of their health stops and rests in bed until they have half of it. A full recovery in bed takes 20 minutes.
 - Without health, they lie on the ground. Anybody can help them up within 5 minutes. After that they die: their gear goes to a chest, and a gravestone with their name stays.
 - The player who loses a fight wakes up in bed at dawn and loses nothing.

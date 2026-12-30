@@ -6,7 +6,7 @@ namespace VoxelTown;
 
 /// <summary>
 /// Villagers fetch the tools and carts for their job from the chests, and bring them back
-/// when they no longer need them.
+/// when they no longer need them. Everybody takes a weapon too.
 /// </summary>
 public class Equipment(StockGoals goals)
 {
@@ -26,7 +26,7 @@ public class Equipment(StockGoals goals)
     }
 
     /// <summary>Null if the villager has everything they need, or if the chests have nothing better.</summary>
-    public Errand? FindErrand(Worker worker, TownWork work) => FindToolErrand(worker, work) ?? FindCartErrand(worker, work);
+    public Errand? FindErrand(Worker worker, TownWork work) => FindToolErrand(worker, work) ?? FindCartErrand(worker, work) ?? FindWeaponErrand(worker, work);
 
     /// <summary>
     /// Whether the villager should keep this tool. People who have several jobs or who are in a crew keep it during a job
@@ -56,6 +56,16 @@ public class Equipment(StockGoals goals)
             ? new Errand("Fetching a cart", store, FetchCart(worker, work, store), IsShared: true)
             : null;
 
+    /// <summary>Null if no chest has a better weapon than the villager's own.</summary>
+    private static Errand? FindWeaponErrand(Worker worker, TownWork work) =>
+        work.FindChest(worker, chest => FindBetterWeapon(worker, chest) != null) is Vector3I armory
+            ? new Errand("Fetching a weapon", armory, FetchWeapon(worker, work, armory), IsShared: true)
+            : null;
+
+    private static ItemDefinition? FindBetterWeapon(Worker worker, Chest chest) => chest.Counts.Keys
+        .Where(item => item.Damage > (worker.Weapon?.Damage ?? 0.0))
+        .MaxBy(item => item.Damage);
+
     private static ItemDefinition? FindCart(Chest chest) => chest.Counts.Keys.FirstOrDefault(item => item.CartCapacity > 0);
 
     private static ItemDefinition? FindBetterTool(Worker worker, ToolKind kind, Chest chest) => chest.Counts.Keys
@@ -70,6 +80,17 @@ public class Equipment(StockGoals goals)
         {
             chest.Take(tool, 1);
             worker.ChangeTool(tool);
+        }
+    }
+
+    private static IEnumerable<Step> FetchWeapon(Worker worker, TownWork work, Vector3I position)
+    {
+        yield return new GoStep(position, work.ListCellsAround(position, worker.Walker.Cell));
+        yield return new WorkStep(position, seconds: 0.5);
+        if (work.Chests.Find(position) is Chest chest && FindBetterWeapon(worker, chest) is ItemDefinition weapon)
+        {
+            chest.Take(weapon, 1);
+            worker.ChangeWeapon(weapon);
         }
     }
 

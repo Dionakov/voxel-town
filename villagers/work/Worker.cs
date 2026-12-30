@@ -34,6 +34,8 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : 
     /// Null if they carry things by hand.
     /// </summary>
     public ItemDefinition? Cart { get; private set; }
+    /// <summary>The weapon that the villager got from the town. They always keep it. Null if they fight with their fists.</summary>
+    public ItemDefinition? Weapon { get; private set; }
     /// <summary>
     /// How many errands failed since the last one that succeeded. A high number means that the villager is stuck.
     /// </summary>
@@ -105,7 +107,8 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : 
         BlocksBuilt,
         OwnOrder,
         skills.GetState(),
-        Health.GetState());
+        Health.GetState(),
+        Weapon?.Id);
 
     public void Restore(WorkerState state, ItemCatalog items)
     {
@@ -115,6 +118,7 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : 
         OwnOrder = state.OwnOrder;
         Needs.Restore(state.Food, state.Rest);
         Tool = state.ToolId is string toolId ? items.Find(toolId) : null;
+        Weapon = state.WeaponId is string weaponId ? items.Find(weaponId) : null;
         SetCart(state.CartId is string cartId ? items.Find(cartId) : null);
         BlocksBuilt = state.BlocksBuilt;
         if (state.Health != null)
@@ -159,6 +163,17 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : 
             Load.Add(Cart, 1);
         }
         SetCart(cart);
+    }
+
+    /// <summary>Replaces the weapon. The previous one goes into the load, and the villager brings it to a chest later.</summary>
+    /// <param name="weapon">Null for no weapon.</param>
+    public void ChangeWeapon(ItemDefinition? weapon)
+    {
+        if (Weapon != null)
+        {
+            Load.Add(Weapon, 1);
+        }
+        Weapon = weapon;
     }
 
     private void SetCart(ItemDefinition? cart)
