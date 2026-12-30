@@ -36,8 +36,9 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
     /// <summary>
     /// Creates a grid over these blocks. It always reads the current blocks, so later changes are taken into account.
     /// </summary>
-    public static WalkGrid Over(IBlockSpace blocks) => new(
-        cell => BlockRegistry.GetType(blocks.GetBlock(cell)).IsSolid,
+    /// <param name="canOpenDoors">Whether those who walk there go through doors. If not, a door is like a wall.</param>
+    public static WalkGrid Over(IBlockSpace blocks, bool canOpenDoors = true) => new(
+        cell => BlockRegistry.GetType(blocks.GetBlock(cell)) is BlockType type && (type.IsSolid || (type.IsBarrier && !canOpenDoors)),
         cell => blocks.GetBlock(cell) == BlockId.Water,
         block => BlockRegistry.GetType(blocks.GetBlock(block)).WalkSpeedRatio,
         cell => BlockRegistry.GetType(blocks.GetBlock(cell)) is { IsFixture: true, IsSolid: true, ReplacesGround: false });
