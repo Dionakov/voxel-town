@@ -12,8 +12,17 @@ public interface IZonePlan
     public int MaxHeight { get; }
     public int StartHeight { get; }
 
+    /// <summary>What the keys for the height do.</summary>
+    public string HeightHint => "higher or lower";
+
+    /// <summary>What the key to turn does. Empty if it does nothing.</summary>
+    public string TurnHint => "";
+
     /// <summary>What the player has to do before choosing the corners. Null if they are ready.</summary>
     public string? Problem { get; }
+
+    /// <summary>Changes to the next variant, for a plan that has a TurnHint.</summary>
+    public void Turn() { }
 
     public BlockBox MakeBox(Vector3I first, Vector3I second, int height);
 

@@ -62,6 +62,33 @@ public class ShapePlanTest
         AssertThat(FacingRules.Fronts[site.Find(new Vector3I(6, 4, 7))!.Turns]).IsEqual(Vector3I.Right);
     }
 
+    [TestCase]
+    public void ARoofLiesOnTheWallsAndFollowsThem()
+    {
+        // An L: the corner at the highest x and z is outside.
+        foreach (Vector3I cell in new BlockBox(Corner + Vector3I.Up, Opposite + 5 * Vector3I.Up).Cells)
+        {
+            bool isInside = cell.X < 9 || cell.Z < 8;
+            bool isEdge = cell.X is 6 or 10 || cell.Z is 6 or 9 || (cell.X >= 8 && cell.Z >= 7);
+            if (isInside && isEdge)
+            {
+                _town.Blocks.Set(cell, "planks");
+            }
+        }
+        ConstructionSite site = Plan(ShapeKind.Roof)!;
+        AssertThat(site.Origin.Y).IsEqual(6);
+        AssertThat(site.Find(new Vector3I(10, 6, 9)) == null).IsTrue();
+        AssertThat(site.Find(new Vector3I(8, 6, 9)) == null).IsFalse();
+    }
+
+    [TestCase]
+    public void LoweringARoofMakesItFlatter()
+    {
+        ConstructionSite site = Plan(ShapeKind.Roof, height: -1)!;
+        AssertThat(site.Design.Size).IsEqual(new Vector3I(5, 1, 4));
+        AssertThat(site.Design.Blocks.Count).IsEqual(20);
+    }
+
     [TestCase("bed")]
     [TestCase("dirt")]
     [TestCase("door")]
