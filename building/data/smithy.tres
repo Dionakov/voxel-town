@@ -6,5 +6,5 @@
 script = ExtResource("1_building")
 Name = "Smithy"
 SpecialBlock = &"furnace"
-NeededBlocks = Array[StringName]([&"door", &"anvil"])
+NeededBlocks = Array[StringName]([&"anvil"])
 Description = "A smith makes iron, nails and tools here."

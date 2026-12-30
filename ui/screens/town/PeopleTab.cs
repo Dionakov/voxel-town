@@ -13,7 +13,7 @@ public partial class PeopleTab : VBoxContainer
     private readonly RowList<Villager, PersonRow> _rows;
     private readonly Arrivals _arrivals;
     private readonly Label _newcomers = Widgets.Paragraph("");
-    private readonly Label _empty = Widgets.Paragraph("Nobody lives here yet. People ask to join at a Trade Spot: a closed room with a trade counter.", color: Widgets.Muted);
+    private readonly Label _empty = Widgets.Paragraph("Nobody lives here yet. People ask to join at a trade counter.", color: Widgets.Muted);
 
     /// <param name="showDetails">Opens the screen of that villager.</param>
     public PeopleTab(Villagers villagers, StockGoals goals, Crews crews, Priorities priorities, Arrivals arrivals, Action<Villager> showDetails)

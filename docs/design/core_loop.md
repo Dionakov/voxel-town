@@ -38,17 +38,18 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 
 ## Buildings
 
-- A building is a room the player built around one special block, which decides its type.
+- One special block decides the type of a building. Only a home needs a room around it: a workshop or a Trade Spot works
+  wherever its special block stands.
 - A room is closed: walls, a roof, and a floor that isn't bare ground. Doors and glass count as walls.
 - Doors open by themselves for anyone. Nobody has to click them, and villagers never get locked in.
 
 | Building | Special block | Also needs |
 |---|---|---|
 | Home | Bed | Door, table, chair |
-| Trade Spot | Trade counter | Door |
-| Mill | Millstone | Door |
-| Bakery | Oven | Door |
-| Smithy | Furnace | Door, anvil |
+| Trade Spot | Trade counter | |
+| Mill | Millstone | |
+| Bakery | Oven | |
+| Smithy | Furnace | Anvil, 5 blocks or less away |
 
 - Right-click on the special block shows which rules are met.
 - **Guess:** a home sleeps one person per bed.
@@ -94,7 +95,7 @@ a design is the exact blocks of the building, whatever its shape, and the player
 
 - Nothing can be sold, and there is no money. The town grows because it has homes and food. Money comes back with a shop for
   rare things found by exploring.
-- Nobody can be hired. People come for free and ask to stay. They need a Trade Spot, a free bed in a valid home, and 3 meals in the chests for
+- Nobody can be hired. People come for free and ask to stay. They need a trade counter, a free bed in a valid home, and 3 meals in the chests for
   each villager and each newcomer. **Guess:** the first comes a minute after that, and the next ones every 5 minutes. From 8 villagers on,
   groups come every 10 minutes. The trade counter and the Villagers tab say when somebody comes, or why nobody does.
 - The player sees who it is before answering. Whoever is sent away is replaced after the same time.

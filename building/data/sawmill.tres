@@ -6,5 +6,4 @@
 script = ExtResource("1_building")
 Name = "Sawmill"
 SpecialBlock = &"saw"
-NeededBlocks = Array[StringName]([&"door"])
 Description = "A sawyer cuts logs here: 6 planks from each instead of 4. A water wheel makes the work faster."

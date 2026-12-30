@@ -15,8 +15,8 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 
 ## 2. Smithy: iron, nails and tools
 
-- A smithy is a closed room around a furnace, with a door. It turns iron ore and coal into iron.
-- An anvil turns iron into nails and tools. **Guess:** the anvil stands in the same smithy.
+- A smithy is a furnace with an anvil near it. It turns iron ore and coal into iron.
+- An anvil turns iron into nails and tools. **Guess:** the anvil stands 5 blocks or less from the furnace.
 - The player smelts by hand first, then gives the job to a smith.
 - Woodcutters need an axe and miners a pickaxe. The player or a carpenter makes stone ones from planks and stone.
 - Tools go into a chest. Villagers fetch the one for their job, and work faster from then on. Tools never wear out.

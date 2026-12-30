@@ -77,11 +77,11 @@ go around an L-shaped house. Steps do the same.
 2. Build a room of planks: floor, walls, roof, a door. Put the bed, the table and a chair inside.
    The bed is two blocks long: aim at the place for its foot, and the pillow goes behind it.
    Right click on the bed says what is missing. The floor can't be grass or dirt.
-3. Build another room with a door and the trade counter. Right click on the counter to answer the people who want to live here.
+3. Put down the trade counter, inside or outside. Right click on the counter to answer the people who want to live here.
 4. Put down the chest and the bench outside. Put the axe or the pickaxe in the chest for a woodcutter or a miner. Press Ctrl + N to finish the first stage, then T, give the villager a job, and set a stock goal for them to work on.
 5. Press Ctrl + K and watch. Walk up to somebody and look at them to read what they are doing, or right click on them for the rest.
 6. Follow the goals in the corner, or press Ctrl + N to skip them.
-7. For bread: finish the Camp stage, or press Ctrl + N until the millstone and the oven are in the recipes. Right click on grass with the hoe to make a field, plant one wheat seed there and put the others in the chest, build a room with a millstone and one with an oven, then give out the
+7. For bread: finish the Camp stage, or press Ctrl + N until the millstone and the oven are in the recipes. Right click on grass with the hoe to make a field, plant one wheat seed there and put the others in the chest, put down a millstone and an oven, then give out the
    jobs of farmer, miller and baker, and set stock goals for wheat, flour and bread. In the Villagers tab, one person can have all three.
 
 ## Trying designs in two minutes
@@ -174,7 +174,7 @@ An outpost is a chest beside a far node.
 
 1. Press Ctrl + N until the furnace is in the recipes. In the town screen, ask for iron ore and coal, and give somebody the
    job of miner. The nodes are often far: start an outpost.
-2. Build a room with a furnace, an anvil and a door. The first anvil takes 5 iron, which you smelt yourself.
+2. Put down a furnace, with an anvil 5 blocks or less away. The first anvil takes 5 iron, which you smelt yourself.
 3. Give somebody the job of smith. They keep one of each tool in the chests, and whoever needs one takes it.
    Pickaxes, axes, hammers (carpenters, builders, smiths) and hoes make the work twice as fast.
 
@@ -240,8 +240,8 @@ what no chest accepts keeps it, and says so.
 
 ## The sawmill and a town of 100
 
-1. After the Rails stage you can make a saw bench (6 iron, 10 nails, 10 planks). A closed room with it and a door is a
-   sawmill.
+1. After the Rails stage you can make a saw bench (6 iron, 10 nails, 10 planks). It works wherever
+   it stands.
 2. A sawyer gets 12 planks from a log instead of 8. A water wheel 8 blocks or less away makes it 3 times as fast.
 3. The last stages ask for 45, 60 and 100 villagers. Drag rows of homes on the map to keep up.
 
@@ -282,7 +282,7 @@ The same corner shows the way back: an arrow to each town, and one to the neares
 - **Designs.** Is the see-through copy easy to place? Are categories enough to find a design again?
 - **Watching a site.** Do you want to see builders climb, or is their long reach fine?
 
-- **Building by rules.** Is a closed room around one special block clear enough? Is it fun to do by hand?
+- **Building by rules.** Is a closed room around the bed clear enough? Is it fun to do by hand?
 - **Watching.** Does a villager's day read well from a distance? Is the item over their head useful or ugly?
 - **Jobs and goals.** One or several jobs per villager, and stock goals for the town: enough control, or too much? Do you think in
   numbers (the Work tab) or in people (the Villagers tab)?
@@ -370,7 +370,7 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 
 ## Taken from drafts that aren't approved
 
-- **Trade Spot economy:** the furniture recipes, the Trade Spot as a closed room with a door and a counter,
+- **Trade Spot economy:** the furniture recipes, the trade counter,
   4 fiber and 1 or 2 seeds per tree.
 - **Villager needs:** only food and rest, looked after at 40. Nobody dies or leaves.
 - **Bread chain:** 2 wheat for 1 flour, 1 flour for 2 bread, 5 seconds to harvest, 30 seconds to grind or bake.

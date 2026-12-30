@@ -24,13 +24,13 @@ Target = &"sown_wheat"
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
-Text = "Put a millstone in a closed room with a door. The room can hold other workstations"
+Text = "Put down a millstone. It can stand outside"
 Kind = 2
 Target = &"millstone"
 
 [sub_resource type="Resource" id="Resource_goal1"]
 script = ExtResource("1_goal")
-Text = "Put an oven in a closed room with a door. It can be the room of the millstone"
+Text = "Put down an oven near the millstone"
 Kind = 2
 Target = &"oven"
 

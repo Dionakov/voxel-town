@@ -40,9 +40,6 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
             report.IsValid
                 ? Widgets.Paragraph(DescribeReady())
                 : Widgets.Paragraph("Not in use until every box above is checked.", color: Widgets.Bad),
-            .. report.AlsoHere.Count == 0
-                ? Array.Empty<Control>()
-                : [Widgets.Paragraph($"In the same room: {string.Join(", ", report.AlsoHere.Select(block => block.Name.ToLower()))}. A room can be several buildings.", color: Widgets.Muted)],
             .. ListComforts(report),
             .. (town.Workshops.Inspect(_position, _specialBlock)?.Lines ?? []).Select(line => Widgets.Paragraph(line)),
             .. _specialBlock == Arrivals.TradeCounterKey ? [Widgets.Paragraph(town.Arrivals.Describe())] : Array.Empty<Control>(),
@@ -51,7 +48,7 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
         ]);
     }
 
-    private string DescribeReady() => GetParent<Screens>().IsUnlocked("toggle_designs")
+    private string DescribeReady() => GetParent<Screens>().IsUnlocked("toggle_designs") && town.Buildings.FindAround(_position) != null
         ? $"Ready to use. Press {KeyNames.Get("toggle_designs")} to save it as a design."
         : "Ready to use.";
 

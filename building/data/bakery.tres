@@ -6,5 +6,4 @@
 script = ExtResource("1_building")
 Name = "Bakery"
 SpecialBlock = &"oven"
-NeededBlocks = Array[StringName]([&"door"])
 Description = "A baker turns flour into bread here."

@@ -111,7 +111,7 @@ Servicing never means breakdown or loss (see *Relax*): an unserviced machine is 
 ## Buildings are the player's own designs
 
 - The player builds the first building of each type block by block, starting with their home and the Trade Spot.
-- It counts if it meets that type's simple rules, such as walls, a roof and a door. It has no set shape.
+- It counts if it meets that type's simple rules. A home needs walls, a roof and a door, and a workshop can stand outside. It has no set shape.
 - Saving it creates a design that villagers can repeat.
 - The player can keep several designs per type, replace them, swap materials and move finished buildings.
 - Machines are crafted objects, not designs.

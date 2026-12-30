@@ -6,5 +6,4 @@
 script = ExtResource("1_building")
 Name = "Mill"
 SpecialBlock = &"millstone"
-NeededBlocks = Array[StringName]([&"door"])
 Description = "A miller grinds wheat into flour here."

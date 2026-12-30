@@ -6,6 +6,7 @@
 script = ExtResource("1_building")
 Name = "Home"
 SpecialBlock = &"bed"
+NeedsRoom = true
 NeededBlocks = Array[StringName]([&"door", &"table", &"chair"])
 ComfortBlocks = Array[StringName]([&"lamp", &"cupboard", &"rug"])
 Description = "A villager sleeps here. Each bed is for one person. In a comfortable home, they sleep less often."
