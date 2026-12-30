@@ -16,7 +16,7 @@ public class SettingsStoreTest
     [TestCase]
     public void KeepsTheSettings()
     {
-        GameSettings settings = new() { MouseSpeed = 1.5, FieldOfView = 90.0, ViewDistance = 16, InterfaceScale = 0.8, IsFullscreen = true, IsVsyncOn = false };
+        GameSettings settings = new() { MouseSpeed = 1.5, FieldOfView = 90.0, ViewDistance = 16, InterfaceScale = 0.8, SoundVolume = 0.3, IsFullscreen = true, IsVsyncOn = false };
         SettingsStore store = new(Path);
         store.Change(settings);
         store.Save();

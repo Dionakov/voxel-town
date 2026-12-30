@@ -63,6 +63,7 @@ public partial class Main : Node3D
         {
             RemoveTestingKeys();
         }
+        AddChild(new ButtonSounds());
         _timeOfDay = GetNode<TimeOfDay>("TimeOfDay");
         _firstPersonCamera = GetNode<FirstPersonCamera>("FirstPersonCamera");
         ItemCatalog items = ItemCatalog.Load();
@@ -246,6 +247,7 @@ public partial class Main : Node3D
         UseScreens screens = new(layer, _town, oldChests, Player.Inventory, () => Player.Position, items, _progression, _crafter);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
         blockInteractor.Setup(items, _town);
+        AddChild(new PlayerSounds(Player, blockInteractor, World));
         Messages messages = AddHud(blockInteractor);
         AddChild(new DebugTown(World, _town, _progression, Player, items, messages));
         AddChild(new DebugVillagers(World, Player, _town, messages));
@@ -299,6 +301,7 @@ public partial class Main : Node3D
         WalkGrid grid = WalkGrid.Over(World);
         Villagers villagers = new() { VillagerScene = VillagerScene };
         villagers.Setup(grid, World.IsLoaded, wardrobe, traits, items);
+        villagers.Added += villager => villager.AddChild(new VillagerSounds(villager, World));
         AddChild(villagers);
         return new Town(edits, World, grid, villagers, Player.OverlapsBlock, items, traits, new PeopleMaker(traits, wardrobe, new SeededRandom(GD.Randi())));
     }
