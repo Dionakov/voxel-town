@@ -10,12 +10,15 @@ public partial class Door : Node3D
 {
     private const float OpenAngle = Mathf.Pi * 0.45f;
     private const float TurnSpeed = 9.0f;
+    private static readonly AudioStream OpenSound = GD.Load<AudioStream>("res://sounds/door_open.tres");
+    private static readonly AudioStream CloseSound = GD.Load<AudioStream>("res://sounds/door_close.tres");
 
     private readonly Vector3I _position;
     private bool _isAlongX = true;
     private bool _isMirrored;
     private bool _isOpen;
     private float _openAngle = OpenAngle;
+    private readonly AudioStreamPlayer3D _sound = new() { VolumeDb = -16.0f, UnitSize = 5.0f, MaxDistance = 32.0f };
 
     /// <param name="position">The position of the lower block.</param>
     public Door(Vector3I position, BlockType lower, BlockType upper)
@@ -24,6 +27,7 @@ public partial class Door : Node3D
         TopLevel = true;
         AddHalf(lower, height: 0);
         AddHalf(upper, height: 1);
+        AddChild(_sound);
         Place();
     }
 
@@ -43,6 +47,11 @@ public partial class Door : Node3D
         if (isOpen && !_isOpen)
         {
             _openAngle = IsInFront(nearestPerson) != _isMirrored ? OpenAngle : -OpenAngle;
+        }
+        if (isOpen != _isOpen)
+        {
+            _sound.Stream = isOpen ? OpenSound : CloseSound;
+            _sound.Play();
         }
         _isOpen = isOpen;
     }
