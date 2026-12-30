@@ -7,7 +7,7 @@ namespace VoxelTown;
 /// <summary>Shows everything about one villager.</summary>
 public partial class VillagerScreen : PanelScreen
 {
-    private const float BarWidth = 200.0f;
+    private const float BarWidth = 150.0f;
     private const float MaxListHeight = 220.0f;
     private const int IconSize = 28;
     private const int FaceSize = 72;
@@ -25,6 +25,7 @@ public partial class VillagerScreen : PanelScreen
     private readonly TimeUseBar _timeUse = new();
     private readonly NeedBar _food = new("Food", BarWidth);
     private readonly NeedBar _rest = new("Rest", BarWidth);
+    private readonly NeedBar _health = new("Health", BarWidth);
     private readonly VBoxContainer _happiness = new();
     private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Bad);
     private readonly PriorityList _priorities;
@@ -53,7 +54,7 @@ public partial class VillagerScreen : PanelScreen
             _prioritiesScroll,
             _beforeWork,
             new HSeparator(),
-            new HBoxContainer().Row(_food.Expand(), _rest.Expand()),
+            new HBoxContainer().Row(_food.Expand(), _rest.Expand(), _health.Expand()),
             _happiness,
             _advice,
             new HSeparator(),
@@ -101,6 +102,7 @@ public partial class VillagerScreen : PanelScreen
         _timeUse.Update(worker.TimeUse);
         _food.Update(worker.Needs.Food);
         _rest.Update(worker.Needs.Rest);
+        _health.Update(worker.Health.Points);
         _happiness.Clear();
         if (worker.Happiness is Happiness happiness)
         {

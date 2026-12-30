@@ -8,6 +8,7 @@ namespace VoxelTown;
 /// the villager looks for a new one.
 /// </summary>
 /// <param name="Practice">How long they have worked in each job, in seconds.</param>
+/// <param name="Health">Null in worlds from before raccoons could be fought.</param>
 public sealed record WorkerState(
     IReadOnlyList<string> Jobs,
     double Food,
@@ -19,4 +20,5 @@ public sealed record WorkerState(
     IReadOnlyDictionary<StringName, int>? Made = null,
     int BlocksBuilt = 0,
     IReadOnlyList<string>? OwnOrder = null,
-    IReadOnlyDictionary<string, double>? Practice = null);
+    IReadOnlyDictionary<string, double>? Practice = null,
+    HealthState? Health = null);

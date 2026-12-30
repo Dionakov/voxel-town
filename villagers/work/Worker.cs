@@ -11,11 +11,16 @@ namespace VoxelTown;
 public class Worker(Walker walker, Trait trait, Skills skills, Claims claims)
 {
     private const double SecondsBetweenSearches = 2.0;
+    /// <summary>How long it takes to get completely well by resting.</summary>
+    private const double SecondsToHeal = 20.0 * 60.0;
+    /// <summary>How much slower wounds heal while they are up.</summary>
+    private const double HealingWithoutRest = 0.25;
     private static readonly IReadOnlyDictionary<string, string> NoObstacles = new Dictionary<string, string>();
 
     public Walker Walker => walker;
     public Skills Skills => skills;
     public Needs Needs { get; } = new(trait.HungerSpeedRatio);
+    public Health Health { get; } = new();
     public Load Load { get; } = new(trait.CarryCapacity);
     public OutOfReach OutOfReach { get; } = new();
     /// <summary>
@@ -98,7 +103,8 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims)
         _made.ToDictionary(),
         BlocksBuilt,
         OwnOrder,
-        skills.GetState());
+        skills.GetState(),
+        Health.GetState());
 
     public void Restore(WorkerState state, ItemCatalog items)
     {
@@ -110,6 +116,10 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims)
         Tool = state.ToolId is string toolId ? items.Find(toolId) : null;
         SetCart(state.CartId is string cartId ? items.Find(cartId) : null);
         BlocksBuilt = state.BlocksBuilt;
+        if (state.Health != null)
+        {
+            Health.Restore(state.Health);
+        }
         skills.Restore(state.Practice ?? new Dictionary<string, double>());
         foreach ((StringName itemId, int count) in state.Made ?? new Dictionary<StringName, int>())
         {
@@ -270,6 +280,7 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims)
     public void Tick(double delta)
     {
         Needs.Tick(delta);
+        Health.Heal(Health.Max / SecondsToHeal * delta * (CurrentStep is { IsResting: true } ? 1.0 : HealingWithoutRest));
         OutOfReach.Tick(delta);
         walker.SpeedRatio = SpeedRatio;
         _secondsToSearch = Math.Max(_secondsToSearch - delta, 0.0);
