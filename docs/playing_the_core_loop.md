@@ -364,7 +364,7 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 | Items in a cart | 16 more | `CartCapacity` in `items/data/hand_cart.tres` |
 | Rest after a night in a comfortable home | 150 instead of 100 | `villagers/work/Needs.cs` |
 | Height that the player walks up without a jump | 0.3 blocks | `StepHeight` in `player/Player.cs` |
-| Light of a lamp | 7 blocks around | `blocks/fixtures/Lamps.cs` |
+| Light of a lamp or a fireplace | 7 blocks around | `blocks/fixtures/Lamps.cs` |
 | Newcomers | One a minute after the town is ready, then one every 5 minutes. From 8 villagers, every 10 minutes, up to 4 people or a fifth of the town, and 12 at most. 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
 | Goods for one iron | 2 iron ore, 1 coal | `crafting/data/iron.tres` |
 | Crews | From 8 villagers | `VillagersNeeded` in `town/crews/Crews.cs` |
