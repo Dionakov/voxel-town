@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -8,6 +9,7 @@ namespace VoxelTown;
 public partial class BagScreen : PanelScreen
 {
     private const int Columns = Inventory.HotbarSize;
+    private const string EverythingTitle = "Bag and recipes";
     private const float FactsHeight = 112.0f;
     private static readonly PackedScene ItemSlotScene = GD.Load<PackedScene>("res://ui/hud/item_slot.tscn");
 
@@ -17,6 +19,8 @@ public partial class BagScreen : PanelScreen
     private readonly ItemSlot[] _slots;
     private readonly VBoxContainer _description = new() { CustomMinimumSize = new Vector2(0.0f, FactsHeight) };
     private readonly ItemSlot _held;
+    private readonly Button _aboutBuilding;
+    private Action? _showBuilding;
     private int? _hovered;
 
     protected override string ToggleAction => "toggle_inventory";
@@ -26,7 +30,10 @@ public partial class BagScreen : PanelScreen
         _inventory = inventory;
         _facts = facts;
         _crafting = crafting;
-        Title = "Bag and recipes";
+        Title = EverythingTitle;
+        _aboutBuilding = Widgets.Button("What villagers need to work here", () => _showBuilding?.Invoke());
+        _aboutBuilding.Hide();
+        crafting.SizeFlagsVertical = SizeFlags.ExpandFill;
         _slots = Enumerable.Range(0, Inventory.SlotsCount).Select(CreateSlot).ToArray();
         _held = ItemSlotScene.Instantiate<ItemSlot>();
         _held.MouseFilter = MouseFilterEnum.Ignore;
@@ -39,7 +46,7 @@ public partial class BagScreen : PanelScreen
             new HSeparator(),
             _description);
         HBoxContainer columns = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
-        Content.AddChild(columns.Row(bag, new VSeparator(), crafting.Expand()));
+        Content.AddChild(columns.Row(bag, new VSeparator(), new VBoxContainer().Row(_aboutBuilding, crafting).Expand()));
         AddChild(_held);
 
         inventory.SlotChanged += _ => RefreshSoon();
@@ -50,6 +57,17 @@ public partial class BagScreen : PanelScreen
     {
         _held.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
         ShowHeld();
+    }
+
+    /// <summary>Opens the screen with only the recipes of one station.</summary>
+    /// <param name="showBuilding">Shows the building around the station. Null if the station isn't part of a building.</param>
+    public void OpenAt(BlockType station, Action? showBuilding)
+    {
+        Title = station.Name;
+        _crafting.Station = station.Key;
+        _showBuilding = showBuilding;
+        _aboutBuilding.Visible = showBuilding != null;
+        Open();
     }
 
     private ItemSlot CreateSlot(int index)
@@ -89,7 +107,13 @@ public partial class BagScreen : PanelScreen
         }
     }
 
-    protected override void OnClosed() => _inventory.ReturnHeld();
+    protected override void OnClosed()
+    {
+        _inventory.ReturnHeld();
+        Title = EverythingTitle;
+        _crafting.Station = null;
+        _aboutBuilding.Hide();
+    }
 
     protected override void Refresh()
     {

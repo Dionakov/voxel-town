@@ -33,6 +33,14 @@ public class CraftingPanelTest
     }
 
     [TestCase]
+    public void AStationOnlyShowsItsOwnRecipes()
+    {
+        _panel.Station = "oven";
+        _panel.Refresh();
+        AssertThat(ListShown().Select(recipe => recipe.Station.ToString()).Distinct()).ContainsExactly("oven");
+    }
+
+    [TestCase]
     public void SeveralCategoriesCanBeChosen()
     {
         Find<CheckButton>().Single().ButtonPressed = true;

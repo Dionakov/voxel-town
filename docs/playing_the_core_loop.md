@@ -117,8 +117,8 @@ raise a floor.
 
 ## Moving a building
 
-1. Right click on the bed, the oven or the millstone of a finished building, or press T and choose "Details" in the
-   Buildings tab.
+1. Right click on the bed of a finished home, or press T and choose "Details" in the Buildings tab. An oven, a millstone
+   and a furnace open their recipes, with a button for the building.
 2. "Move it" makes the building glow, with its roof, porch and other rooms. Left click leaves a block where it is, such
    as a fence. Right click, then choose the new place. Builders make the copy first, from what is in the chests. Then whoever
    lived in the old one moves over, and the builders take it down and bring its blocks back.
@@ -156,7 +156,8 @@ raise a floor.
    A bar on each job shows what its people's last minutes went to: work, the way, or waiting. When half of it goes to
    the way or to waiting, a line says why. A long way calls for a closer chest, a road or a cart.
    Every stock goal starts at 0 and only changes when you change it, so raise the goals when the town grows.
-2. Right click on a millstone or an oven: it says who works there, or what they wait for.
+2. Right click on a millstone or an oven, then "What villagers need to work here": it says who works there, or what they
+   wait for.
 3. Make paving at a bench (1 cut stone gives 4) and right click on grass or dirt with it: it goes into the ground.
    Everybody walks 1.5 times as fast on it, and goes a little out of their way to use it.
 4. A town needs 7 or 8 bread in a day for each villager. Press Ctrl + K to see a day in 9 minutes.

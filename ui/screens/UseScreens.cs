@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -16,6 +17,7 @@ public class UseScreens
     private readonly OldChestScreen _oldChestScreen;
     private readonly OldChests _oldChests;
     private readonly OldMap _oldMap;
+    private readonly Func<StringName, bool> _hasRecipes;
 
     public UseScreens(
         Screens screens,
@@ -41,6 +43,7 @@ public class UseScreens
         _bagScreen = new BagScreen(inventory, new ItemFacts(recipes.All, items, progression), new CraftingPanel(recipes, crafter, inventory, items, progression));
         screens.AddChild(_bagScreen);
         screens.AddChild(new ProgressScreen(progression, items));
+        _hasRecipes = station => recipes.All.Any(recipe => recipe.Station == station && progression.IsUnlocked(recipe));
     }
 
     public void OnVillagerUsed(Villager villager) =>
@@ -48,6 +51,11 @@ public class UseScreens
 
     public void OnBlockUsed(Vector3I position, BlockType type)
     {
+        if (_hasRecipes(type.Key))
+        {
+            _bagScreen.OpenAt(type, _townScreens.FindBuildingScreen(position, type, _bagScreen));
+            return;
+        }
         if (_townScreens.TryToUse(position, type))
             return;
         if (type.Key == OldChests.BlockKey)

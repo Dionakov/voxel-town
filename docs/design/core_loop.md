@@ -51,7 +51,8 @@ A list of goals on the screen leads through these steps. Finishing a stage unloc
 | Bakery | Oven | |
 | Smithy | Furnace | Anvil, 5 blocks or less away |
 
-- Right-click on the special block shows which rules are met.
+- Right-click on a bench, furnace, anvil, oven, millstone or saw opens its recipes. A button there shows which rules the
+  building meets. Right-click on a bed or a trade counter shows them directly.
 - **Guess:** a home sleeps one person per bed.
 - The carpentry bench and the trade counter are two blocks wide. The second block goes to the left of where the player aims.
 - A bed is two blocks long. It is placed at the foot, and the pillow goes one block further away from the player. If there is
