@@ -14,14 +14,13 @@ public class DesignBookTest
     [TestCase]
     public void NamesFillTheGaps()
     {
-        BuildingType home = BuildingInspector.LoadTypes().Single(type => type.Name == "Home");
         DesignBook book = new();
-        BuildingDesign first = MakeDesign(book.MakeName(home));
+        BuildingDesign first = MakeDesign(book.MakeName("Home"));
         book.Add(first);
-        book.Add(MakeDesign(book.MakeName(home)));
+        book.Add(MakeDesign(book.MakeName("Home")));
         AssertThat(book.All.Select(design => design.Name)).ContainsExactly("Home 1", "Home 2");
         book.Remove(first);
-        AssertThat(book.MakeName(home)).IsEqual("Home 1");
+        AssertThat(book.MakeName("Home")).IsEqual("Home 1");
     }
 
     [TestCase]

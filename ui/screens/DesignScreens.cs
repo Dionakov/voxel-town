@@ -50,7 +50,7 @@ public class DesignScreens
 
         designsScreen.CopyAsked += building => Pick(building, "they go into the design", "save", selection =>
         {
-            BuildingDesign design = selection.MakeDesign(designs.MakeName(building.Type));
+            BuildingDesign design = selection.MakeDesign(designs.MakeName(building.Type.Name));
             designs.Add(design);
             say($"{design.Name} is saved. Press {KeyNames.Get("toggle_designs")} to build it again somewhere else");
         });

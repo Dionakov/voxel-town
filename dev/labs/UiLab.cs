@@ -96,7 +96,7 @@ public partial class UiLab : Node
         if (building != null)
         {
             DesignCopier copier = new(sample.Blocks, sample.Items);
-            designs.Add(copier.CopyRoom(building).Design with { Name = designs.MakeName(building.Type) });
+            designs.Add(copier.CopyRoom(building).Design with { Name = designs.MakeName(building.Type.Name) });
         }
         return designs;
     }
