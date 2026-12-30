@@ -28,6 +28,14 @@ public class ItemFactsTest
         AssertThat(Describe("tree_seeds")).Contains("on grass or dirt").NotContains("field");
     }
 
+    [TestCase]
+    public void SaysHowLongPlantsGrow()
+    {
+        AssertThat(Describe("wheat_seeds")).Contains("Grows in 5 min");
+        AssertThat(Describe("tree_seeds")).Contains("Grows in 15 min");
+        AssertThat(Describe("planks")).NotContains("Grows");
+    }
+
     private string Describe(string itemId) =>
         string.Join("\n", new ItemFacts(RecipeCatalog.Load().All, TestContent.Items, _progression).List(TestContent.Items.Get(itemId)));
 }

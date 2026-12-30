@@ -16,14 +16,12 @@ public class UseScreens
     private readonly BagScreen _bagScreen;
     private readonly OldChestScreen _oldChestScreen;
     private readonly OldChests _oldChests;
-    private readonly OldMap _oldMap;
     private readonly Func<StringName, bool> _hasRecipes;
 
     public UseScreens(
         Screens screens,
         Town town,
         OldChests oldChests,
-        OldMap oldMap,
         Inventory inventory,
         Func<Vector3> getPlayerPosition,
         ItemCatalog items,
@@ -31,7 +29,6 @@ public class UseScreens
         Crafter crafter)
     {
         _oldChests = oldChests;
-        _oldMap = oldMap;
         _oldChestScreen = new OldChestScreen(items);
         screens.AddChild(_oldChestScreen);
         _townScreens = new TownScreens(screens, town, inventory, getPlayerPosition, items);
@@ -71,8 +68,8 @@ public class UseScreens
     private void OpenOldChest(Vector3I position)
     {
         OldChestFind find = _oldChests.Open(position);
-        string? nextPlace = _oldMap.Mark is MapMark mark
-            ? $"There is an old map too! It leads to another place: {mark.Name.ToLower()}, {Widgets.FormatDistance(position.DistanceTo(mark.Chest))} away. Follow the arrow"
+        string? nextPlace = find.Map is MapMark mark
+            ? $"There is an old map too! It leads to a chest with much more inside: {mark.Name.ToLower()}, {Widgets.FormatDistance(position.DistanceTo(mark.Chest))} away. Follow the arrow"
             : null;
         _oldChestScreen.Show(find, nextPlace);
     }

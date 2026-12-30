@@ -9,13 +9,15 @@
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
-Text = "Put a water wheel beside water, 8 blocks or less from a millstone"
+Text = "Put down a water wheel"
+Details = "Beside water, 8 blocks or less from a millstone."
 Kind = 1
 Target = &"water_wheel"
 
 [sub_resource type="Resource" id="Resource_goal1"]
 script = ExtResource("1_goal")
-Text = "See 3 villagers with a cart"
+Text = "Have 3 villagers with a cart"
+Details = "Carpenters make the carts, and the others fetch them from the chests."
 Kind = 8
 Count = 3
 

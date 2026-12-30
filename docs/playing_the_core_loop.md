@@ -273,8 +273,9 @@ A group has up to 4 people in a small town. A town of 60 or more can get 12 at o
 2. It holds what fits the place, such as a hammer and nails in an old forge or flour in a windmill. The desert pyramid and the
    jungle temple hold several glow crystals, which nobody can make. Next to that it holds goods and old plans until you have them all. Each plan is a better recipe for something you make
    already, such as 3 bread from 1 flour instead of 2. Villagers use it by themselves from then on.
-3. There is also an old map. It leads to the nearest place around with another old chest: away from your town, an arrow in the
-   corner of the screen shows the way. So the first chest you find leads to all the others.
+3. One chest in four also has an old map. It leads to a chest 300 to 600 blocks away with much more inside: 4 kinds of goods
+   instead of 2, and 3 times as many of each. Away from your town, an arrow in the corner of the screen shows the way.
+   You have one map at a time.
 4. There are seven plans. No stage needs them.
 
 The same corner shows the way back: an arrow to each town, and one to the nearest chest that you left far from all of them.
@@ -363,9 +364,9 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 | Rows of a design | at most 30 copies, streets of 2 blocks | `building/designs/DesignRows.cs` |
 | What the map shows | 20 to 240 blocks from top to bottom | `ui/screens/map/MapScreen.cs` |
 | Recent time of a job | the last 5 minutes count most; a line from 50% on the way or waiting | `villagers/work/TimeUse.cs`, `ui/screens/town/JobCard.cs` |
-| An old chest | 2 kinds of goods | `exploring/data/` and `exploring/OldChests.cs` |
+| An old chest | 2 kinds of goods, or 4 kinds and 3 times as many with an old map | `exploring/data/` and `exploring/OldChests.cs` |
 | What each ruin holds | one or two kinds of goods | `Treasures` in `world/generation/landmarks/data/` |
-| Old maps | They lead up to about 600 blocks away, and the arrow shows from 48 blocks from your chests | `world/generation/TerrainGenerator.cs`, `exploring/WaysHome.cs` |
+| Old maps | In 1 chest out of 4. They lead 300 to 600 blocks away, and the arrow shows from 48 blocks from your chests | `exploring/OldChests.cs`, `exploring/OldMap.cs`, `exploring/WaysHome.cs` |
 | Arrows home | From 48 blocks from your chests. A chest 100 blocks from the town counts as a place of its own | `exploring/WaysHome.cs` |
 | Better recipes | 25 to 50% more from the same goods | the recipes with `Improves` in `crafting/data/` |
 | Stage goals | 3, 5, 8, 12, 15, 20, 25, 45, 60, then 100 villagers | `progression/data/` |

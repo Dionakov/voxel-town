@@ -19,6 +19,10 @@ public class Growth(IBlockSpace blocks, Func<Vector3I, bool> isOccupied, SeededR
 
     private readonly Dictionary<Vector3I, double> _secondsLeft = [];
 
+    /// <summary>How long a plant takes from this block to its last stage. 0 if it doesn't grow.</summary>
+    public static double GetSecondsToRipe(BlockType type) =>
+        type.GrowSeconds + (type.GrowsInto.IsEmpty ? 0.0 : GetSecondsToRipe(BlockRegistry.GetByKey(type.GrowsInto)));
+
     public GrowthState GetState() => new(_secondsLeft.ToDictionary());
 
     /// <summary>Restores the timers. The blocks themselves are restored with the player's changes to the world.</summary>

@@ -16,6 +16,8 @@ public partial class GoodRow : HBoxContainer
     private readonly ProductionLog _production;
     private readonly IReadOnlyList<ItemDefinition> _outputs;
     private readonly TextureRect _icon = Widgets.Icon(null, IconSize);
+    /// <summary>How long a villager takes, or a plant.</summary>
+    private readonly Label _time = Widgets.Text(fontSize: Widgets.SmallFontSize, color: Widgets.Muted);
     private readonly Label _lastDay = Widgets.Text(fontSize: Widgets.SmallFontSize);
     private readonly Label _stock = Widgets.Text();
     private readonly SpinBox _goal;
@@ -41,7 +43,7 @@ public partial class GoodRow : HBoxContainer
         };
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
-        texts.AddChild(Widgets.Text(task.Name));
+        texts.AddChild(new HBoxContainer().Row(Widgets.Text(task.Name), _time));
         texts.AddChild(_lastDay);
         this.Row(_icon, texts.Expand(), _stock, Widgets.Text("of", color: Widgets.Muted), _goal);
     }
@@ -54,6 +56,7 @@ public partial class GoodRow : HBoxContainer
         _icon.Texture = _outputs[0].Icon;
         _stock.Text = $"{_goals.CountStock(Task)}";
         _stock.AddThemeColorOverride("font_color", goal == 0 || _goals.IsBelowGoal(Task) ? Colors.White : Widgets.Good);
+        _time.Text = Task.DescribeTime(_goals.IsRecipeUnlocked);
         ShowLastDay();
     }
 

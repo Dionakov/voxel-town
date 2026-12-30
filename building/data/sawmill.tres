@@ -6,4 +6,4 @@
 script = ExtResource("1_building")
 Name = "Sawmill"
 SpecialBlock = &"saw"
-Description = "A sawyer cuts logs here: 6 planks from each instead of 4. A water wheel makes the work faster."
+Description = "A sawyer cuts logs here: 12 planks from each instead of 8. A water wheel makes the work faster."

@@ -14,6 +14,7 @@ public class OldChestsTest
 
     private BlockSketch _blocks = null!;
     private Inventory _inventory = null!;
+    private OldMap _map = null!;
     private OldChests _chests = null!;
     private IReadOnlyList<Loot> _treasures = null!;
 
@@ -24,7 +25,8 @@ public class OldChestsTest
         _treasures = [];
         _inventory = new Inventory(TestContent.Items);
         Progression progression = new(Progression.LoadStages(), RecipeCatalog.Load().Better, _ => 0);
-        _chests = new OldChests(_blocks, OldChests.LoadLoot(), _ => _treasures, TestContent.Items, _inventory, progression, new OldMap(_ => [], _blocks), new SeededRandom(1));
+        _map = new OldMap(_ => [], _blocks);
+        _chests = new OldChests(_blocks, OldChests.LoadLoot(), _ => _treasures, TestContent.Items, _inventory, progression, _map, new SeededRandom(1));
     }
 
     [TestCase]
@@ -35,6 +37,24 @@ public class OldChestsTest
         AssertThat(_blocks.GetKey(Cell)).IsEqual("air");
         AssertThat(find.Goods.Count).IsEqual(OldChests.GoodsPerChest);
         AssertThat(find.Goods.All(stack => _inventory.CountOf(stack.Item) == stack.Count)).IsTrue();
+    }
+
+    [TestCase]
+    public void TheChestOnTheMapHasMuchMoreInside()
+    {
+        _map.Restore(new MapMark("Ruined house", Cell));
+        OldChestFind find = _chests.Open(Cell);
+        AssertThat(find.Goods.Count).IsEqual(OldChests.GoodsPerMarkedChest);
+        AssertThat(_map.Mark).IsNull();
+    }
+
+    [TestCase]
+    public void OtherChestsDontReplaceTheMap()
+    {
+        MapMark mark = new("Ruined house", Cell + 500 * Vector3I.Right);
+        _map.Restore(mark);
+        AssertThat(Enumerable.Range(0, 20).All(_ => _chests.Open(Cell).Map == null)).IsTrue();
+        AssertThat(_map.Mark).IsEqual(mark);
     }
 
     [TestCase]
@@ -71,7 +91,7 @@ public class OldChestsTest
     public void PlansSayWhatIsBetter()
     {
         Recipe bread = RecipeCatalog.Load().Better.Single(recipe => recipe.OutputItemId == "bread");
-        AssertThat(new OldChestFind([], bread).DescribePlans(TestContent.Items)).IsEqual("Old plans! 3 bread from 1 flour. Usually it's 2 from 1 flour");
+        AssertThat(new OldChestFind([], bread, Map: null).DescribePlans(TestContent.Items)).IsEqual("Old plans! 3 bread from 1 flour. Usually it's 2 from 1 flour");
     }
 
     private static IReadOnlyList<Landmark> LoadLandmarks() => DataFolder.Load<Landmark>("res://world/generation/landmarks/data");

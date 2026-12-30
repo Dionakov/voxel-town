@@ -19,24 +19,29 @@
 
 [sub_resource type="Resource" id="Resource_field"]
 script = ExtResource("1_goal")
-Text = "Start a field: use a hoe on grass or dirt, and plant seeds from wild wheat there. Farmers plant the rest"
+Text = "Start a wheat field"
+Details = "Use a hoe on grass or dirt, and plant seeds from wild wheat there.
+Farmers plant the rest."
 Target = &"sown_wheat"
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
-Text = "Put down a millstone. It can stand outside"
+Text = "Put down a millstone"
+Details = "It can stand outside."
 Kind = 2
 Target = &"millstone"
 
 [sub_resource type="Resource" id="Resource_goal1"]
 script = ExtResource("1_goal")
-Text = "Put down an oven near the millstone"
+Text = "Put down an oven"
+Details = "It can stand outside. Near the millstone, people walk less."
 Kind = 2
 Target = &"oven"
 
 [sub_resource type="Resource" id="Resource_goal2"]
 script = ExtResource("1_goal")
-Text = "Lay 30 blocks of paving, from the chest to the workshops"
+Text = "Lay 30 blocks of paving"
+Details = "People walk faster on it, for example from the chest to the workshops."
 Kind = 1
 Target = &"paving"
 Count = 30

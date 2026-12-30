@@ -14,5 +14,10 @@ public partial class Loot : Resource
     [Export]
     public int MaxCount { get; set; } = 1;
 
-    public ItemStack Pick(ItemCatalog items, SeededRandom random) => new(items.Get(ItemId), random.NextInt(MinCount, MaxCount));
+    /// <param name="ratio">How many times more than usual to give, as long as it fits in one stack.</param>
+    public ItemStack Pick(ItemCatalog items, SeededRandom random, int ratio)
+    {
+        ItemDefinition item = items.Get(ItemId);
+        return new ItemStack(item, Mathf.Min(ratio * random.NextInt(MinCount, MaxCount), item.MaxStack));
+    }
 }

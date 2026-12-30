@@ -12,6 +12,8 @@ public partial class ProgressScreen : PanelScreen
     private readonly Progression _progression;
     private readonly ItemCatalog _items;
     private readonly VBoxContainer _current = new();
+    /// <summary>The stage in the first card and how far each of its goals is, when the card was created.</summary>
+    private (Stage? Stage, IReadOnlyList<(int Count, bool IsMet)> Goals) _shown = (null, []);
     private readonly VBoxContainer _finished = new();
     /// <summary>Folds the other finished stages when the player opens one, so that the screen stays short.</summary>
     private readonly FoldableGroup _oneOpen = new() { AllowFoldingAll = true };
@@ -29,10 +31,20 @@ public partial class ProgressScreen : PanelScreen
 
     protected override void Refresh()
     {
-        _current.Clear();
-        _current.AddChild(_progression.CurrentStage is Stage current ? CreateCard(current) : Widgets.Paragraph(Progression.FinishedText, color: Widgets.Good));
+        ShowCurrent(_progression.CurrentStage);
         ShowFinished(_progression.FinishedStages);
         _betterRecipes.Text = $"Better recipes from old chests in ruins: {_progression.CountLearnedRecipes()} of {_progression.CountBetterRecipes()}";
+    }
+
+    /// <summary>Keeps the card as long as nothing changes. Otherwise, the details of a goal would close at each refresh.</summary>
+    private void ShowCurrent(Stage? stage)
+    {
+        List<(int, bool)> goals = stage?.Goals.Select((goal, index) => (_progression.CountFor(goal), _progression.IsMet(index))).ToList() ?? [];
+        if (_current.GetChildCount() > 0 && _shown.Stage == stage && _shown.Goals.SequenceEqual(goals))
+            return;
+        _shown = (stage, goals);
+        _current.Clear();
+        _current.AddChild(stage != null ? CreateCard(stage) : Widgets.Paragraph(Progression.FinishedText, color: Widgets.Good));
     }
 
     /// <summary>Adds only the stages that are missing, so that the one that the player opened stays open.</summary>

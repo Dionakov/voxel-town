@@ -22,6 +22,10 @@ public partial class CraftTask : WorkTask
 
     public override bool IsUnlocked(Func<Recipe, bool> isRecipeUnlocked) => Recipes.Any(isRecipeUnlocked);
 
+    public override string DescribeTime(Func<Recipe, bool> isRecipeUnlocked) => Recipes.FirstOrDefault(isRecipeUnlocked) is Recipe recipe
+        ? $"{recipe.OutputCount} in {Words.FormatSeconds(recipe.Seconds)}"
+        : "";
+
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest) =>
         FindErrand(worker, work, IsOnlyForSites ? work.Building.CountToMake(work.Items.Get(OutputItemIds[0])) : int.MaxValue);
 

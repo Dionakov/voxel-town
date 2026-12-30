@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -23,6 +24,12 @@ public partial class PickTask : WorkTask
     /// <summary>The reason shown when there is nothing to pick.</summary>
     [Export]
     public string NothingReason { get; set; } = "Nothing to pick nearby";
+
+    public override string DescribeTime(Func<Recipe, bool> isRecipeUnlocked)
+    {
+        double seconds = BlockRegistry.BlockTypes.Where(IsRipe).Max(type => Growth.GetSecondsToRipe(BlockRegistry.GetByKey(type.PickedBlock)));
+        return $"ripe again in {Words.FormatSeconds(seconds)}";
+    }
 
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest) =>
         Planting.FindErrand(worker, work, chest, SeedsId) ?? FindPicking(worker, work, chest);

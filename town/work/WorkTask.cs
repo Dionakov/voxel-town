@@ -41,6 +41,11 @@ public abstract partial class WorkTask : Resource
     /// <summary>Whether the player has unlocked this task.</summary>
     public virtual bool IsUnlocked(Func<Recipe, bool> isRecipeUnlocked) => true;
 
+    /// <summary>
+    /// How long the goods take, to compare it with the other jobs, such as "2 in 30 s". Empty if it depends on the place.
+    /// </summary>
+    public virtual string DescribeTime(Func<Recipe, bool> isRecipeUnlocked) => "";
+
     /// <param name="chest">The chest to work around.</param>
     public abstract ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest);
 }

@@ -5,7 +5,8 @@
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
-Text = "Give each of the 3 crews a foreman, in the town screen"
+Text = "Give the 3 crews a foreman"
+Details = "In the Crews tab of the town screen (T)."
 Kind = 10
 Count = 3
 

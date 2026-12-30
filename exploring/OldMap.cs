@@ -5,21 +5,20 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Leads the player from one old chest to the next.</summary>
+/// <summary>Leads the player to an old chest far away, with much more inside than the others.</summary>
 /// <param name="listRuins">Returns the ruins around a position, nearest first.</param>
 public class OldMap(Func<Vector3I, IEnumerable<LandmarkPlan>> listRuins, IBlockSpace blocks)
 {
-    /// <summary>
-    /// The chest that the map leads to now. Null before the player finds a first map, and when no
-    /// unopened chest is left nearby.
-    /// </summary>
+    /// <summary>The shortest way that a map leads, in blocks. The nearer chests are easy to find without a map.</summary>
+    public const int MinDistance = 300;
+
+    /// <summary>The chest that the map leads to. Null if the player has no map.</summary>
     public MapMark? Mark { get; private set; }
 
-    /// <summary>
-    /// Marks the nearest chest that hasn't been opened. Call it after the chest at openedChest has been emptied.
-    /// </summary>
-    public void FindNext(Vector3I openedChest) => Mark = listRuins(openedChest)
-        .Where(ruin => ruin.OldChest is Vector3I chest && !IsOpened(chest))
+    /// <summary>Marks the nearest unopened chest that is far enough. Marks none if there isn't any.</summary>
+    /// <param name="from">Where the player finds the map.</param>
+    public void MarkFarChest(Vector3I from) => Mark = listRuins(from)
+        .Where(ruin => ruin.OldChest is Vector3I chest && !IsOpened(chest) && chest.DistanceTo(from) >= MinDistance)
         .Select(ruin => new MapMark(ruin.Landmark.Name, ruin.OldChest!.Value))
         .FirstOrDefault();
 
@@ -28,6 +27,9 @@ public class OldMap(Func<Vector3I, IEnumerable<LandmarkPlan>> listRuins, IBlockS
     /// block means that it was opened.
     /// </summary>
     private bool IsOpened(Vector3I chest) => blocks.IsEdited(chest);
+
+    /// <summary>Throws the map away, once the player found the chest.</summary>
+    public void Clear() => Mark = null;
 
     public void Restore(MapMark mark) => Mark = mark;
 }

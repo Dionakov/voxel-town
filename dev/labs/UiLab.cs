@@ -50,7 +50,6 @@ public partial class UiLab : Node
             screens,
             sample.Town,
             oldChests,
-            oldMap,
             sample.Inventory,
             () => new Vector3(4.0f, 1.0f, 2.0f),
             sample.Items,
