@@ -10,7 +10,8 @@
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
-Text = "Put down a trade counter, where people ask to join. It can stand outside"
+Text = "Put down a trade counter"
+Details = "People ask to join your town there. It can stand outside."
 Kind = 2
 Target = &"trade_counter"
 
@@ -22,17 +23,22 @@ Target = &"chest"
 
 [sub_resource type="Resource" id="Resource_goal2"]
 script = ExtResource("1_goal")
-Text = "Welcome your first villager at the trade counter: have a free bed, and 3 meals in a chest"
+Text = "Welcome your first villager"
+Details = "They wait at the trade counter.
+They need a free bed, and 3 meals in a chest."
 Kind = 3
 
 [sub_resource type="Resource" id="Resource_goal3"]
 script = ExtResource("1_goal")
-Text = "Give them a job in the town screen (T). Put an axe in a chest for a woodcutter, or a pickaxe for a miner"
+Text = "Give a villager a job"
+Details = "In the town screen (T).
+Put an axe in a chest for a woodcutter, or a pickaxe for a miner."
 Kind = 4
 
 [sub_resource type="Resource" id="Resource_goal4"]
 script = ExtResource("1_goal")
-Text = "Set a stock goal for them to work on, in the town screen (T)"
+Text = "Set a stock goal"
+Details = "In the town screen (T). Villagers work until the chests hold that many."
 Kind = 13
 
 [resource]

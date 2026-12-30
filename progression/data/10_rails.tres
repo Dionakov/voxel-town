@@ -9,14 +9,16 @@
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
-Text = "Have 40 rails, for example from a mine: draw them on the map"
+Text = "Lay 40 rails"
+Details = "Draw them on the map (M), for example from a mine to a chest in town."
 Kind = 1
 Target = &"rail"
 Count = 40
 
 [sub_resource type="Resource" id="Resource_goal1"]
 script = ExtResource("1_goal")
-Text = "Bring 200 goods to another chest by minecart"
+Text = "Carry 200 goods by minecart"
+Details = "From one chest to another."
 Kind = 11
 Count = 200
 

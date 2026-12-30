@@ -9,6 +9,9 @@ public partial class Goal : Resource
 {
     [Export]
     public string Text { get; set; } = null!;
+    /// <summary>How to meet the goal, for the progress screen. Empty if the text says enough.</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string Details { get; set; } = "";
     [Export]
     public GoalKind Kind { get; set; }
     /// <summary>

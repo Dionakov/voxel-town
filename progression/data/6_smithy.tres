@@ -8,20 +8,24 @@
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
-Text = "Ask for iron ore in the town screen (T): keep 20 in chests"
+Text = "Keep 20 iron ore in chests"
+Details = "Ask miners for it in the town screen (T)."
 Kind = 5
 Target = &"iron_ore"
 Count = 20
 
 [sub_resource type="Resource" id="Resource_anvil"]
 script = ExtResource("1_goal")
-Text = "Put down an anvil: smelt its 5 iron yourself, at a furnace"
+Text = "Put down an anvil"
+Details = "It takes 5 iron.
+Put down a furnace and right click on it to smelt them yourself."
 Kind = 1
 Target = &"anvil"
 
 [sub_resource type="Resource" id="Resource_goal1"]
 script = ExtResource("1_goal")
-Text = "Put a furnace 5 blocks or less from the anvil"
+Text = "Put a furnace near the anvil"
+Details = "5 blocks or less away, so that smiths can use both."
 Kind = 2
 Target = &"furnace"
 
@@ -34,13 +38,15 @@ Count = 10
 
 [sub_resource type="Resource" id="Resource_goal3"]
 script = ExtResource("1_goal")
-Text = "See 3 villagers with an iron tool: smiths make them, and the others fetch them"
+Text = "Have 3 villagers with an iron tool"
+Details = "Smiths make the tools, and the others fetch them from the chests."
 Kind = 7
 Count = 3
 
 [sub_resource type="Resource" id="Resource_outpost"]
 script = ExtResource("1_goal")
-Text = "Start an outpost: put a chest beside an iron boulder"
+Text = "Put a chest beside an iron boulder"
+Details = "This is an outpost: miners work there, however far it is from the town."
 Kind = 12
 Target = &"iron"
 

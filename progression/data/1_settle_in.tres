@@ -29,7 +29,9 @@ Target = &"fell_tree"
 
 [sub_resource type="Resource" id="Resource_goal1"]
 script = ExtResource("1_goal")
-Text = "Eat something: look for trees with red apples"
+Text = "Eat something"
+Details = "Some trees have red apples. Hold right click on one to shake them down.
+Then hold right click with an apple in your hand."
 Target = &"eat"
 
 [sub_resource type="Resource" id="Resource_goal2"]
@@ -40,7 +42,10 @@ Target = &"carpentry_bench"
 
 [sub_resource type="Resource" id="Resource_goal3"]
 script = ExtResource("1_goal")
-Text = "Build a home for your first villager: a closed room with a bed, table, chair and door"
+Text = "Build a home"
+Details = "It is for your first villager:
+a closed room with a bed, a table, a chair and a door.
+Right click on the bed to see what is missing."
 Kind = 2
 Target = &"bed"
 
