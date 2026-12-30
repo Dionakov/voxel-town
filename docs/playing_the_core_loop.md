@@ -209,6 +209,9 @@ that you finished to see its goals and what it gave you. The screen also counts 
 The History tab of the town screen (T) shows how the town grew: a bar for each day, for its villagers
 or one good. It starts when the first day is over, and keeps the last 60.
 
+To follow somebody, right click on them and choose "Pin to the screen". The top left corner then shows their face, what they
+do, and an arrow to them. Several villagers can be pinned.
+
 Right click on a villager to see what they made and built since they came, and how far they walked. A message names
 the first in town to reach 100 of a good.
 

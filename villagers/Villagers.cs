@@ -94,6 +94,7 @@ public partial class Villagers : Node3D
             person,
             _skins.Find(person.SkinName) ?? _skins.Pick(_villagers.Count),
             state.Bed);
+        villager.IsPinned = state.IsPinned;
         AddChild(villager);
         villager.ResetPhysicsInterpolation();
         _villagers.Add(villager);

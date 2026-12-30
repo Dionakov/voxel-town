@@ -18,6 +18,7 @@ public partial class VillagerScreen : PanelScreen
     private readonly ItemCatalog _items;
     private readonly TextureRect _face = Widgets.Icon(null, FaceSize);
     private readonly Label _trait = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
+    private readonly Button _pin;
     private readonly HBoxContainer _job = new();
     private readonly Label _status = Widgets.Paragraph("");
     private readonly TimeUseBar _timeUse = new();
@@ -40,8 +41,9 @@ public partial class VillagerScreen : PanelScreen
         _items = items;
         _priorities = new PriorityList(town.Priorities, items);
         _prioritiesScroll = Widgets.Scroll(_priorities);
+        _pin = Widgets.Button("", TogglePin);
         Content.Row(
-            new HBoxContainer().Row(_face, _trait),
+            new HBoxContainer().Row(_face, _trait.Expand(), _pin),
             _job,
             _status,
             _timeUse,
@@ -72,6 +74,12 @@ public partial class VillagerScreen : PanelScreen
         _priorities.ShowVillager(villager);
     }
 
+    private void TogglePin()
+    {
+        _villager?.IsPinned = !_villager.IsPinned;
+        RefreshSoon();
+    }
+
     protected override void Refresh()
     {
         if (_villager == null)
@@ -81,7 +89,8 @@ public partial class VillagerScreen : PanelScreen
         }
         Worker worker = _villager.Worker;
         _jobMenu?.Update();
-        _status.Text = worker.Status == "" ? "Taking a walk" : worker.Status;
+        _pin.Text = _villager.IsPinned ? "Unpin" : "Pin to the screen";
+        _status.Text = worker.StatusText;
         _status.AddThemeColorOverride("font_color", worker.IsBusy || worker.Job == Jobs.None ? Colors.White : Widgets.Idle);
         _timeUse.Update(worker.TimeUse);
         _food.Update(worker.Needs.Food);

@@ -83,6 +83,15 @@ public class VillagersTest
     }
 
     [TestCase]
+    public void SavedVillagersStayPinned()
+    {
+        _villagers.All[1].IsPinned = true;
+        Villagers loaded = SaveAndLoad();
+        AssertThat(loaded.All.Select(villager => villager.IsPinned)).ContainsExactly(false, true, false, false, false);
+        loaded.Free();
+    }
+
+    [TestCase]
     public void AnOrderWaitsUntilItsDestinationIsLoaded()
     {
         _isLoaded = cell => cell.X < 16;

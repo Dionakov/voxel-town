@@ -6,7 +6,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Shows the way to the place on the old map and the way home, in the corner of the screen. It is
+/// Shows the way to the place on the old map and the way home. It is
 /// hidden while the player is at home.
 /// </summary>
 public partial class WaysPanel : PanelContainer
@@ -28,10 +28,9 @@ public partial class WaysPanel : PanelContainer
         _waysHome = waysHome;
         _getPosition = getPosition;
         _getLookDirection = getLookDirection;
-        Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
+        SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         MouseFilter = MouseFilterEnum.Ignore;
         SelfModulate = new Color(1.0f, 1.0f, 1.0f, 0.8f);
-        SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft, margin: 12);
         AddChild(_rows);
     }
 
@@ -68,7 +67,5 @@ public partial class WaysPanel : PanelContainer
         {
             _rows.AddChild(new WayRow());
         }
-        // The panel grows with its content but doesn't shrink by itself.
-        ResetSize();
     }
 }
