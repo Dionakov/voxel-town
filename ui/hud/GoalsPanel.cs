@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Godot;
 
@@ -21,15 +22,18 @@ public partial class GoalsPanel : PanelContainer
     private readonly Progression _progression;
     private readonly Town _town;
     private readonly TimeOfDay _timeOfDay;
+    private readonly Func<string?> _getForecast;
     private readonly VBoxContainer _lines = new();
     private readonly HBoxContainer _keys = new() { Alignment = BoxContainer.AlignmentMode.Center };
     private double _secondsToRefresh;
 
-    public GoalsPanel(Progression progression, Town town, TimeOfDay timeOfDay)
+    /// <param name="getForecast">What comes the next night. Null if nothing does.</param>
+    public GoalsPanel(Progression progression, Town town, TimeOfDay timeOfDay, Func<string?> getForecast)
     {
         _progression = progression;
         _town = town;
         _timeOfDay = timeOfDay;
+        _getForecast = getForecast;
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
         MouseFilter = MouseFilterEnum.Ignore;
         SelfModulate = new Color(1.0f, 1.0f, 1.0f, 0.55f);
@@ -63,6 +67,10 @@ public partial class GoalsPanel : PanelContainer
         RefreshKeys();
         _lines.Clear();
         _lines.AddChild(Widgets.Text($"Day {_timeOfDay.Day}, {_timeOfDay.GetFormattedTime()}", Widgets.SmallFontSize, Widgets.Muted));
+        if (_getForecast() is string forecast)
+        {
+            _lines.AddChild(Widgets.Text(forecast, Widgets.SmallFontSize, Widgets.Idle));
+        }
         if (_town.Villagers.Count > 0)
         {
             int jobless = _town.Villagers.All.Count(villager => villager.Worker.Job == Jobs.None);

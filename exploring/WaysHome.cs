@@ -38,6 +38,6 @@ public class WaysHome(Town town)
     /// The position that stands for the town. It is the Trade Spot, or the first bed if there is
     /// no Trade Spot yet.
     /// </summary>
-    private Vector3I? FindCenter() =>
+    public Vector3I? FindCenter() =>
         town.Fixtures.Find(TradeCounterKey).Concat(town.Fixtures.Find("bed")).Cast<Vector3I?>().FirstOrDefault();
 }

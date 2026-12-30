@@ -14,7 +14,8 @@ public class GameSaver(
     Progression progression,
     DesignBook designs,
     OldMap oldMap,
-    FoundNodes foundNodes)
+    FoundNodes foundNodes,
+    Nights nights)
 {
     /// <summary>False if a save exists but couldn't be read, so that a new world never overwrites it.</summary>
     public bool IsEnabled { get; init; } = true;
@@ -31,6 +32,7 @@ public class GameSaver(
         progression.Restore(state.Progression);
         designs.Restore(state.Designs);
         foundNodes.Restore(state.FoundNodes);
+        nights.ArePeaceful = state.HasPeacefulNights;
         if (state.OldMap != null)
         {
             oldMap.Restore(state.OldMap);
@@ -60,7 +62,8 @@ public class GameSaver(
         progression.GetState(),
         designs.GetState(),
         oldMap.Mark,
-        foundNodes.GetState())
+        foundNodes.GetState(),
+        nights.ArePeaceful)
     {
         Edits = world.Edits,
     };

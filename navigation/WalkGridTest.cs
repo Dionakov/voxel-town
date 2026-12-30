@@ -100,4 +100,16 @@ public class WalkGridTest
         AssertThat(grid.CanStep(new Vector3I(0, 1, 0), new Vector3I(1, 2, 0))).IsTrue();
         AssertThat(grid.CanStep(new Vector3I(1, 2, 0), new Vector3I(0, 1, 0))).IsTrue();
     }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void ADoorStopsThoseWhoCannotOpenIt()
+    {
+        BlockSketch blocks = new();
+        Vector3I bed = new(1, 1, 1);
+        blocks.BuildHome(bed);
+        Vector3I door = bed + new Vector3I(1, 0, -1);
+        AssertThat(WalkGrid.Over(blocks).CanStand(door)).IsTrue();
+        AssertThat(WalkGrid.Over(blocks, canOpenDoors: false).CanStand(door)).IsFalse();
+    }
 }

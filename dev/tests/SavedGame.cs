@@ -25,6 +25,8 @@ public class SavedGame
     private readonly Progression _progression;
     private readonly OldMap _oldMap;
     private readonly FoundNodes _foundNodes;
+    private readonly Raccoons _raccoons;
+    private readonly Nights _nights;
 
     private Town Town => _testTown.Town;
 
@@ -34,9 +36,11 @@ public class SavedGame
         _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _testTown.Town.CountFor);
         _oldMap = new OldMap(_ => [], _testTown.Blocks);
         _foundNodes = new FoundNodes(_testTown.Blocks, () => _player.Position);
+        _raccoons = new Raccoons(_testTown.Blocks, Town.Chests, new SeededRandom(1));
+        _nights = new Nights(Town, _raccoons, _timeOfDay, () => _player.Position);
         _testTown.Blocks.Set(MinecartCell, Rails.MinecartKey);
         _world.Start(new TerrainGenerator(1, TestContent.World), WorldEdits.None, Vector3I.Zero, Vector3.Forward);
-        Saver = new GameSaver(save, _world, _player, _camera, _timeOfDay, _growth, _testTown.Town, _progression, _designs, _oldMap, _foundNodes);
+        Saver = new GameSaver(save, _world, _player, _camera, _timeOfDay, _growth, _testTown.Town, _progression, _designs, _oldMap, _foundNodes, _nights);
     }
 
     /// <summary>Gives every part of the game something new to save.</summary>
@@ -47,6 +51,7 @@ public class SavedGame
         _player.Inventory.Add(bread, 3);
         _camera.HorizontalAngle = 1.25;
         _timeOfDay.Day = 4;
+        _nights.ArePeaceful = true;
         _testTown.Blocks.Set(SeedlingCell, "apple_seedling");
         _growth.OnBlockChanged(SeedlingCell);
         _progression.FinishStage();
@@ -85,6 +90,8 @@ public class SavedGame
         _world.Free();
         _player.Free();
         _camera.Free();
+        _nights.Free();
+        _raccoons.Free();
         _timeOfDay.Free();
     }
 }
