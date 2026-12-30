@@ -47,17 +47,19 @@ public partial class BuildingRow : HBoxContainer
 
     private (string Text, Color Color) Describe()
     {
-        string[] missing = _buildings.Inspect(_position, _type.SpecialBlock)?.Rules.Where(rule => !rule.IsMet).Select(rule => rule.Text).ToArray() ?? [];
+        BuildingReport? report = _buildings.Inspect(_position, _type.SpecialBlock);
+        string[] missing = report?.Rules.Where(rule => !rule.IsMet).Select(rule => rule.Text).ToArray() ?? [];
         if (missing.Length > 0)
             return ($"Missing: {string.Join(", ", missing)}", Widgets.Bad);
         if (_type.SpecialBlock != Recruiter.BedKey)
             return _workshops.Inspect(_position, _type.SpecialBlock) is WorkshopState state
                 ? (string.Join("\n", state.Lines), state.Problem == null ? Widgets.Muted : Widgets.Idle)
                 : ("Ready", Widgets.Muted);
+        string level = report?.Home is HomeReport home ? $"{home.Name}. " : "";
         if (_recruiter.PlayerBed == _position)
-            return ("Your own bed", Widgets.Muted);
+            return ($"{level}Your own bed", Widgets.Muted);
         return _recruiter.FindOwner(_position) is Villager owner
-            ? ($"{owner.Person.Name} lives here", Widgets.Muted)
-            : ("Free: somebody can move in", Widgets.Good);
+            ? ($"{level}{owner.Person.Name} lives here", Widgets.Muted)
+            : ($"{level}Free: somebody can move in", Widgets.Good);
     }
 }
