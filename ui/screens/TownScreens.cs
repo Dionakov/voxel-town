@@ -27,12 +27,14 @@ public class TownScreens
         _buildingScreen = new BuildingScreen(town);
         _buildingScreen.MoveAsked += building => MoveAsked?.Invoke(building);
         _buildingScreen.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
-        _chestScreen = new ChestScreen(town.Chests, inventory);
+        ChestLimitScreen chestLimitScreen = new(new ItemGroups(items, RecipeCatalog.Load().All));
+        _chestScreen = new ChestScreen(town.Chests, inventory, chestLimitScreen);
         _villagerScreen = new VillagerScreen(town, items);
         PrioritiesScreen prioritiesScreen = new(town.Priorities, items);
         screens.AddChild(prioritiesScreen);
         screens.AddChild(_buildingScreen);
         screens.AddChild(_chestScreen);
+        screens.AddChild(chestLimitScreen);
         screens.AddChild(_villagerScreen);
         screens.AddChild(_askScreen);
         town.PlayerCameBack += changes => Said?.Invoke($"While you were away: {AwayReport.Describe(changes)}");
