@@ -23,7 +23,7 @@ public partial class Villager : Node3D
     private ItemDefinition? _shownGoods;
 
     /// <summary>Call once, before the first tick.</summary>
-    public void Setup(Worker worker, Stroll stroll, Person person, VillagerSkin skin, Vector3I? bed)
+    public void Setup(Worker worker, Stroll stroll, Person person, OutfitParts outfit, Vector3I? bed)
     {
         Worker = worker;
         _walker = worker.Walker;
@@ -31,7 +31,7 @@ public partial class Villager : Node3D
         Person = person;
         Bed = bed;
         Position = _walker.Position;
-        Look.Wear(skin);
+        Look.Wear(outfit);
         Look.Stand();
         AddChild(_tag);
     }

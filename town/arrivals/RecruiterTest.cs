@@ -12,8 +12,9 @@ public class RecruiterTest
     private static readonly Vector3I Bed = new(1, 1, 1);
     private static readonly Vector3I TradeCounter = new(10, 1, 1);
     private static readonly Traits AllTraits = Traits.Load();
-    private static readonly Person Ada = new("Ada", "ordinary", "red_hoodie");
-    private static readonly Person Bruno = new("Bruno", "strong", "red_hoodie");
+    private static readonly Outfit Clothes = new("red_hoodie", "red_hoodie", "red_hoodie");
+    private static readonly Person Ada = new("Ada", "ordinary", Clothes);
+    private static readonly Person Bruno = new("Bruno", "strong", Clothes);
 
     private BlockSketch _blocks = null!;
     private Villagers _villagers = null!;
@@ -28,9 +29,9 @@ public class RecruiterTest
         _blocks.BlockChanged += fixtures.OnBlockChanged;
         _blocks.BlockChanged += buildings.OnBlockChanged;
         WalkGrid grid = WalkGrid.Over(_blocks);
-        VillagerSkins skins = VillagerSkins.Load();
+        Wardrobe wardrobe = new();
         _villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-        _villagers.Setup(grid, _ => true, skins, AllTraits, TestContent.Items);
+        _villagers.Setup(grid, _ => true, wardrobe, AllTraits, TestContent.Items);
         _recruiter = new Recruiter(AllTraits, buildings, _villagers, grid);
 
         _blocks.Fill(new Vector3I(-5, 0, -5), new Vector3I(15, 0, 15), "planks");

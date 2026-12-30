@@ -27,11 +27,11 @@ public class TestTown
         GD.Seed(1);
         Blocks.FillNaturally(new Vector3I(-25, -1, -25), new Vector3I(25, 0, 25), "grass");
         WalkGrid grid = WalkGrid.Over(Blocks);
-        VillagerSkins skins = VillagerSkins.Load();
+        Wardrobe wardrobe = new();
         Traits traits = Traits.Load();
         Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-        villagers.Setup(grid, _ => IsLoaded, skins, traits, TestContent.Items);
-        Town = new Town(WorldEdits.None, Blocks, grid, villagers, _ => false, TestContent.Items, traits, new PeopleMaker(traits, skins, new SeededRandom(1)));
+        villagers.Setup(grid, _ => IsLoaded, wardrobe, traits, TestContent.Items);
+        Town = new Town(WorldEdits.None, Blocks, grid, villagers, _ => false, TestContent.Items, traits, new PeopleMaker(traits, wardrobe, new SeededRandom(1)));
         Blocks.BlockChanged += Town.OnBlockChanged;
         foreach (WorkTask task in StockGoals.LoadTasks().Where(task => Goods.Contains(task.Id)))
         {
@@ -49,7 +49,7 @@ public class TestTown
         Villagers.Add(new VillagerState(
             new Vector3I(2 + Villagers.Count, 1, 2),
             StrollCenter: new Vector3I(2, 1, 2),
-            Person: new Person("Ada", "ordinary", "red_hoodie", new Dictionary<string, int> { [job] = stars }),
+            Person: new Person("Ada", "ordinary", new Outfit("red_hoodie", "red_hoodie", "red_hoodie"), new Dictionary<string, int> { [job] = stars }),
             Bed: bed,
             Worker: new WorkerState([job], Needs.Max, Needs.Max, [], ToolId: hasTool ? FindBasicTool(job) : null),
             WalkedDistanceTotal: 0.0));

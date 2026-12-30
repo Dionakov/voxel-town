@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Hat" format=3]
+
+[ext_resource type="Script" path="res://villagers/look/hats/Hat.cs" id="1_hat"]
+
+[resource]
+script = ExtResource("1_hat")
+Boxes = Array[AABB]([AABB(-6.5, 7, -6.5, 13, 0.8, 13), AABB(-4.3, 7.8, -4.3, 8.6, 1, 8.6), AABB(-4.2, 8.8, -4.2, 8.4, 1.8, 8.4)])
+Colors = PackedColorArray(0.890, 0.752, 0.403, 1, 0.690, 0.333, 0.247, 1, 0.909, 0.784, 0.454, 1)

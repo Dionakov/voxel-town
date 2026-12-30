@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/labs/VillagerLab.cs" id="1_lab"]
+[ext_resource type="PackedScene" path="res://villagers/villager.tscn" id="2_villager"]
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.36, 0.62, 0.42, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.35
+
+[node name="VillagerLab" type="Node3D"]
+script = ExtResource("1_lab")
+VillagerScene = ExtResource("2_villager")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 5, 0)
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.91, 0.414, 0, -0.414, 0.91, 0, 5, 6.5)
+fov = 50.0

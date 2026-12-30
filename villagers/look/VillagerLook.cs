@@ -4,7 +4,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// The body that the player sees: its skin, its direction and its animation. It doesn't
+/// The body that the player sees: its clothes, its direction and its animation. It doesn't
 /// know what the villager is doing.
 /// </summary>
 [GlobalClass]
@@ -17,6 +17,8 @@ public partial class VillagerLook : Node3D
     private const string SpeakAnimation = "emote-yes";
     private const double BlendSeconds = 0.15;
     private const string HandPart = "arm-right";
+    private const string HeadPart = "head";
+    private const string LegParts = "leg-";
     private const float TurnSpeed = 10.0f;
     /// <summary>The length of the longest side of the carried item, in blocks. Every item is scaled to it.</summary>
     private const float CarriedSize = 0.45f;
@@ -34,11 +36,17 @@ public partial class VillagerLook : Node3D
     private MeshInstance3D? _pulled;
     private MeshInstance3D? _carried;
 
-    public void Wear(VillagerSkin skin)
+    /// <summary>Dresses the villager. Call it once.</summary>
+    public void Wear(OutfitParts outfit)
     {
         foreach (MeshInstance3D part in Model.FindChildren("*", nameof(MeshInstance3D), owned: false).OfType<MeshInstance3D>())
         {
-            part.MaterialOverride = skin.Material;
+            string name = part.Name;
+            part.MaterialOverride = name == HeadPart ? outfit.Head : name.StartsWith(LegParts) ? outfit.Trousers : outfit.Top;
+        }
+        if (outfit.Hat != null)
+        {
+            Model.FindChild(HeadPart, owned: false).AddChild(new MeshInstance3D { Mesh = outfit.Hat });
         }
     }
 
