@@ -32,6 +32,7 @@ public partial class BlockInteractor : Node
     private const double ShakeSeconds = 3.0;
     private const double EatSeconds = 2.0;
     private const double TakeDownSeconds = 1.5;
+    private const double SecondsBetweenStrikes = 0.5;
 
     [Export]
     public Player Player { get; set; } = null!;
@@ -55,6 +56,8 @@ public partial class BlockInteractor : Node
     /// <summary>Whether that block is the trunk of a tree. It is kept because searching for a tree is slow.</summary>
     private bool _isTreeAimed;
     private Town _town = null!;
+    private Raccoons _raccoons = null!;
+    private double _secondsToStrike;
     private BlockDigger _digger = null!;
     private ItemCatalog _items = null!;
     private readonly SeededRandom _random = new(GD.Randi());
@@ -64,10 +67,11 @@ public partial class BlockInteractor : Node
     private HeldUse? _heldUse;
 
     /// <summary>Call once, before the first frame.</summary>
-    public void Setup(ItemCatalog items, Town town)
+    public void Setup(ItemCatalog items, Town town, Raccoons raccoons)
     {
         _items = items;
         _town = town;
+        _raccoons = raccoons;
         BlockBreaker breaker = new();
         breaker.ProgressChanged += (position, progress, blockType) =>
             EmitSignal(SignalName.BreakProgressChanged, position, progress, blockType!); // Godot signals take null.
@@ -79,7 +83,13 @@ public partial class BlockInteractor : Node
         UpdateTarget();
         bool canAct = Player.CanAct() && !IsPaused;
         IsBreaking = canAct && Input.IsActionPressed(InputActions.BreakBlock);
-        if (IsBreaking && _target is VoxelRaycast.Hit target)
+        _secondsToStrike -= delta;
+        if (IsBreaking && FindRaccoon() is Raccoon raccoon)
+        {
+            StopBreaking();
+            Strike(raccoon);
+        }
+        else if (IsBreaking && _target is VoxelRaycast.Hit target)
         {
             Dig(delta, target);
         }
@@ -104,6 +114,14 @@ public partial class BlockInteractor : Node
         {
             SelectSameBlock(aimed.Position);
         }
+    }
+
+    private void Strike(Raccoon raccoon)
+    {
+        if (_secondsToStrike > 0.0)
+            return;
+        _secondsToStrike = SecondsBetweenStrikes;
+        raccoon.TakeHit(FightStep.FistDamage, Player);
     }
 
     private void SelectSameBlock(Vector3I position)
@@ -156,6 +174,11 @@ public partial class BlockInteractor : Node
     {
         if (FindVillager() is Villager villager)
         {
+            if (villager.Worker.Health.IsDown)
+            {
+                villager.Worker.Health.HelpUp();
+                return;
+            }
             VillagerUsed?.Invoke(villager);
             return;
         }
@@ -270,17 +293,34 @@ public partial class BlockInteractor : Node
     {
         if (IsPaused)
             return null;
+        (Vector3 eyes, Vector3 end) = GetSight();
+        return _town.Villagers.FindOnLine(eyes, end);
+    }
+
+    private Raccoon? FindRaccoon()
+    {
+        if (IsPaused || _raccoons.All.Count == 0)
+            return null;
+        (Vector3 eyes, Vector3 end) = GetSight();
+        return _raccoons.FindOnLine(eyes, end);
+    }
+
+    /// <summary>The line from the player's eyes to the first wall, or as far as they can reach.</summary>
+    private (Vector3 Eyes, Vector3 End) GetSight()
+    {
         Vector3 eyes = Player.Camera.GlobalPosition;
         Vector3 direction = -Player.Camera.GlobalBasis.Z;
         double distance = VoxelRaycast.Raycast(eyes, direction, Reach, World.IsSolid)?.Distance ?? Reach;
-        return _town.Villagers.FindOnLine(eyes, eyes + direction * (float)distance);
+        return (eyes, eyes + direction * (float)distance);
     }
 
     /// <summary>What to tell the player about the block they aim at. Null if there is nothing to say.</summary>
     public AimHint? GetAimHint()
     {
+        if (FindRaccoon() != null)
+            return new AimHint("Raccoon", BreakText: "Hit");
         if (FindVillager() is Villager villager)
-            return new AimHint(villager.Person.Name, UseText: "Job and needs");
+            return new AimHint(villager.Person.Name, UseText: villager.Worker.Health.IsDown ? "Help up" : "Job and needs");
         if (_target is not VoxelRaycast.Hit target)
             return null;
         Vector3I position = NodeFootprint.FindAnchor(target.Position, World.GetBlock) ?? target.Position;

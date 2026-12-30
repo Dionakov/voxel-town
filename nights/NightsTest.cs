@@ -30,7 +30,7 @@ public class NightsTest
         _town.Blocks.Set(new Vector3I(3, 1, 0), "trade_counter");
         _town.Give("planks", 100);
         _clock = new TimeOfDay { DayProgress = 12.0 * Hour };
-        _raccoons = new Raccoons(_town.Blocks, _town.Town.Chests, new SeededRandom(1));
+        _raccoons = new Raccoons(_town.Blocks, _town.Town.Chests, () => [], new SeededRandom(1));
         _nights = new Nights(_town.Town, _raccoons, _clock, () => Vector3.Zero);
         _nights.Said += _said.Add;
         _nights._Ready();
@@ -62,6 +62,20 @@ public class NightsTest
         AssertThat(_town.CountStock("planks")).IsEqual(100 - 2 * Raccoon.Armful);
         AssertThat(_said.Last()).IsEqual($"The raccoons left with {2 * Raccoon.Armful} planks");
         AssertThat(_nights.Den).IsNull();
+    }
+
+    [TestCase]
+    public void RaccoonsSpreadOverTheChests()
+    {
+        AddVillagers(4);
+        Vector3I otherChest = new(-20, 1, -20);
+        _town.Blocks.Set(otherChest, Chests.BlockKey);
+        _town.Town.Chests.Find(otherChest)!.Add(TestContent.Items.Get("bread"), 100);
+        AdvanceTo(20.5);
+        AdvanceTo(21.5);
+        TickRaccoons(120.0);
+        AssertThat(_town.CountStock("planks")).IsEqual(100 - Raccoon.Armful);
+        AssertThat(_town.CountStock("bread")).IsEqual(100 - Raccoon.Armful);
     }
 
     [TestCase]

@@ -16,6 +16,7 @@ public partial class Nights(Town town, Raccoons raccoons, TimeOfDay clock, Func<
     private const double RaidTime = 21.0 * Hour;
 
     private readonly WaysHome _waysHome = new(town);
+    private readonly Defense _defense = new(town.Villagers, raccoons);
     /// <summary>The time of the previous tick, in days. Null before the first one.</summary>
     private double? _lastTime;
 
@@ -50,6 +51,7 @@ public partial class Nights(Town town, Raccoons raccoons, TimeOfDay clock, Func<
         {
             raccoons.Send(den, MakePlan().RaccoonCount);
         }
+        _defense.Tick();
 
         bool IsPassing(double timeOfDay) => lastTime < clock.Day + timeOfDay && time >= clock.Day + timeOfDay;
     }

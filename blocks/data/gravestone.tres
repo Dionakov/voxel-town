@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="1_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="2_box"]
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("2_box")
+From = Vector3(2, 0, 5)
+To = Vector3(14, 2, 11)
+TextureLayer = 39
+
+[sub_resource type="Resource" id="Resource_box1"]
+script = ExtResource("2_box")
+From = Vector3(3, 2, 6.5)
+To = Vector3(13, 11, 9.5)
+TextureLayer = 39
+
+[sub_resource type="Resource" id="Resource_box2"]
+script = ExtResource("2_box")
+From = Vector3(5, 11, 6.5)
+To = Vector3(11, 13, 9.5)
+TextureLayer = 39
+
+[resource]
+script = ExtResource("1_block")
+Name = "Gravestone"
+IsSolid = true
+Hardness = 1.5
+FaceTextureLayers = Dictionary[int, int]({
+0: 39,
+1: 39,
+2: 39,
+3: 39,
+4: 39,
+5: 39
+})
+Shape = 3
+ModelBoxes = Array[ExtResource("2_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2")])
+ToolKind = 1
+IsFixture = true
+IsUsable = true
+UseText = "Read"

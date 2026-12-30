@@ -24,6 +24,13 @@ Edit freely. These are first guesses, made to get a villager walking. Change any
 - Newcomers have 0 to 2 stars in most jobs, rarely 3 or 4, even in jobs that the town doesn't have yet. The player sees them at the trade counter.
 - Foremen and the + buttons send the most skilled person to a job first.
 
+## Danger
+
+- Raccoons steal at night. A villager drops their work to fight one within 16 blocks, or within 24 if somebody already fights it. At most 3 fight the same one.
+- Somebody with less than 30% of their health stops and rests in bed until they have half of it. A full recovery in bed takes 20 minutes.
+- Without health, they lie on the ground. Anybody can help them up within 5 minutes. After that they die: their gear goes to a chest, and a gravestone with their name stays.
+- The player who loses a fight wakes up in bed at dawn and loses nothing.
+
 ## Look
 
 - Kenney's Blocky Characters, 1.8 blocks tall. Eight characters that look like townspeople give 8 heads, 8 tops and 8 pairs of trousers, and each newcomer gets a random mix. It only changes how they look.
