@@ -107,7 +107,7 @@ public class TownScreens
         {
             Trait trait = _town.Recruiter.GetTrait(person);
             return new HBoxContainer().Row(
-                Widgets.Icon(VillagerSkins.LoadFace(person), FaceSize),
+                Widgets.Icon(Wardrobe.LoadFace(person), FaceSize),
                 new VBoxContainer().Row(
                     new HBoxContainer().Row(
                         Widgets.Text(person.Name).Expand(),

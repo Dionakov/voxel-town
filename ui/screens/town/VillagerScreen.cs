@@ -67,7 +67,7 @@ public partial class VillagerScreen : PanelScreen
     {
         _villager = villager;
         Trait trait = _town.Recruiter.GetTrait(villager.Person);
-        _face.Texture = VillagerSkins.LoadFace(villager.Person);
+        _face.Texture = Wardrobe.LoadFace(villager.Person);
         _trait.Text = $"{trait.Name}. {trait.Description}";
         _jobMenu = new JobMenu(villager.Worker, _town.Goals, _town.Crews, new Workforce(_town.Villagers));
         _job.Clear();

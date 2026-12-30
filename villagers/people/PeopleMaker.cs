@@ -3,8 +3,8 @@ using System.Linq;
 
 namespace VoxelTown;
 
-/// <summary>Creates new people with a random name, trait, skin and skills.</summary>
-public class PeopleMaker(Traits traits, VillagerSkins skins, SeededRandom random)
+/// <summary>Creates new people with a random name, trait, outfit and skills.</summary>
+public class PeopleMaker(Traits traits, Wardrobe wardrobe, SeededRandom random)
 {
     private static readonly string[] Names =
     [
@@ -27,7 +27,7 @@ public class PeopleMaker(Traits traits, VillagerSkins skins, SeededRandom random
         return new Person(
             Pick(freeNames.Length > 0 ? freeNames : Names),
             Pick(traits.All.Where(trait => trait.Kind == kind).ToArray()).Id,
-            skins.Pick(random.NextInt(0, skins.Count - 1)).Name,
+            wardrobe.Pick(random),
             _trades.ToDictionary(trade => trade, _ => PickStars()));
     }
 

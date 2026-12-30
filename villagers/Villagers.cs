@@ -42,7 +42,7 @@ public partial class Villagers : Node3D
     private Func<Vector3I, bool> _isLoaded = null!;
     private WalkGrid _grid = null!;
     private Pathfinder _pathfinder = null!;
-    private VillagerSkins _skins = null!;
+    private Wardrobe _wardrobe = null!;
     private Traits _traits = null!;
     private ItemCatalog _items = null!;
     private PeopleMaker _peopleMaker = null!;
@@ -51,15 +51,15 @@ public partial class Villagers : Node3D
     private Villager? _watched;
 
     /// <summary>Call once, before adding any villager.</summary>
-    public void Setup(WalkGrid grid, Func<Vector3I, bool> isLoaded, VillagerSkins skins, Traits traits, ItemCatalog items)
+    public void Setup(WalkGrid grid, Func<Vector3I, bool> isLoaded, Wardrobe wardrobe, Traits traits, ItemCatalog items)
     {
         _grid = grid;
         _pathfinder = new Pathfinder(grid);
         _isLoaded = isLoaded;
-        _skins = skins;
+        _wardrobe = wardrobe;
         _traits = traits;
         _items = items;
-        _peopleMaker = new PeopleMaker(traits, skins, _random);
+        _peopleMaker = new PeopleMaker(traits, wardrobe, _random);
         _chats = new Chats(_random);
     }
 
@@ -97,7 +97,7 @@ public partial class Villagers : Node3D
             worker,
             new Stroll(_grid, _pathfinder, _random, state.StrollCenter),
             person,
-            _skins.Find(person.SkinName) ?? _skins.Pick(_villagers.Count),
+            _wardrobe.GetParts(person.Outfit),
             state.Bed);
         villager.IsPinned = state.IsPinned;
         AddChild(villager);
@@ -115,11 +115,7 @@ public partial class Villagers : Node3D
     }
 
     /// <summary>Makes up a person for a villager who has none. This happens with the debug keys.</summary>
-    private Person MakePerson()
-    {
-        Person person = _peopleMaker.Make(TraitKind.Ordinary, _villagers.Select(villager => villager.Person.Name));
-        return person with { SkinName = _skins.Pick(_villagers.Count).Name };
-    }
+    private Person MakePerson() => _peopleMaker.Make(TraitKind.Ordinary, _villagers.Select(villager => villager.Person.Name));
 
     public void SendAllTo(Vector3I cell)
     {

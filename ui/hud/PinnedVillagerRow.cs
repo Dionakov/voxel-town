@@ -20,7 +20,7 @@ public partial class PinnedVillagerRow : HBoxContainer
         _status.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
-        this.Row(Widgets.Icon(VillagerSkins.LoadFace(villager.Person), FaceSize), texts.Row(_way, _status));
+        this.Row(Widgets.Icon(Wardrobe.LoadFace(villager.Person), FaceSize), texts.Row(_way, _status));
     }
 
     public void Update(Vector3 from, Vector3 lookDirection)

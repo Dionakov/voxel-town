@@ -26,7 +26,7 @@ public partial class PersonRow : HBoxContainer
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(Widgets.Text(villager.Person.Name));
         texts.AddChild(_status);
-        this.Row(Widgets.Icon(VillagerSkins.LoadFace(villager.Person), FaceSize), texts.Expand(), _noHome, _food, _rest, _job, Widgets.Button("Details", showDetails));
+        this.Row(Widgets.Icon(Wardrobe.LoadFace(villager.Person), FaceSize), texts.Expand(), _noHome, _food, _rest, _job, Widgets.Button("Details", showDetails));
     }
 
     /// <param name="duties">The result of Priorities.ListDuties().</param>

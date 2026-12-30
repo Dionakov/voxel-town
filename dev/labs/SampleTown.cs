@@ -68,11 +68,11 @@ public class SampleTown
         BlockSketch blocks = Blocks;
         blocks.Fill(new Vector3I(-25, 0, -25), new Vector3I(75, 0, 30), "grass");
         WalkGrid grid = WalkGrid.Over(blocks);
-        VillagerSkins skins = VillagerSkins.Load();
+        Wardrobe wardrobe = new();
         Traits traits = Traits.Load();
-        _peopleMaker = new PeopleMaker(traits, skins, new SeededRandom(1));
+        _peopleMaker = new PeopleMaker(traits, wardrobe, new SeededRandom(1));
         Villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-        Villagers.Setup(grid, _ => true, skins, traits, Items);
+        Villagers.Setup(grid, _ => true, wardrobe, traits, Items);
         Town = new Town(WorldEdits.None, blocks, grid, Villagers, _ => false, Items, traits, _peopleMaker);
         blocks.BlockChanged += Town.OnBlockChanged;
         Progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, Town.CountFor);

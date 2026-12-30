@@ -10,6 +10,7 @@ namespace VoxelTown;
 public class VillagerTest
 {
     private static readonly WalkGrid FlatGround = new(cell => cell.Y == 0, _ => false, _ => 1.0);
+    private static readonly Outfit Clothes = new("red_hoodie", "red_hoodie", "red_hoodie");
     private static readonly Vector3I Start = new(0, 1, 0);
 
     private Villager _villager = null!;
@@ -22,8 +23,8 @@ public class VillagerTest
         _villager.Setup(
             new Worker(new Walker(FlatGround, pathfinder, new WalkerSpeeds(), Start, 0.0), Traits.Load().Ordinary, new Skills(new Dictionary<string, int>()), new Claims()),
             new Stroll(FlatGround, pathfinder, new SeededRandom(1), Start),
-            new Person("Ada", "ordinary", "red_hoodie"),
-            VillagerSkins.Load().Pick(0),
+            new Person("Ada", "ordinary", Clothes),
+            new Wardrobe().GetParts(Clothes),
             bed: null);
     }
 

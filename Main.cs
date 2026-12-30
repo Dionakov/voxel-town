@@ -293,13 +293,13 @@ public partial class Main : Node3D
 
     private Town CreateTown(WorldEdits edits, ItemCatalog items)
     {
-        VillagerSkins skins = VillagerSkins.Load();
+        Wardrobe wardrobe = new();
         Traits traits = Traits.Load();
         WalkGrid grid = WalkGrid.Over(World);
         Villagers villagers = new() { VillagerScene = VillagerScene };
-        villagers.Setup(grid, World.IsLoaded, skins, traits, items);
+        villagers.Setup(grid, World.IsLoaded, wardrobe, traits, items);
         AddChild(villagers);
-        return new Town(edits, World, grid, villagers, Player.OverlapsBlock, items, traits, new PeopleMaker(traits, skins, new SeededRandom(GD.Randi())));
+        return new Town(edits, World, grid, villagers, Player.OverlapsBlock, items, traits, new PeopleMaker(traits, wardrobe, new SeededRandom(GD.Randi())));
     }
 
     private Messages AddHud(BlockInteractor blockInteractor)
