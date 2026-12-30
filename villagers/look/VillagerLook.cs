@@ -44,6 +44,10 @@ public partial class VillagerLook : Node3D
             string name = part.Name;
             part.MaterialOverride = name == HeadPart ? outfit.Head : name.StartsWith(LegParts) ? outfit.Trousers : outfit.Top;
         }
+        if (outfit.Hat != null)
+        {
+            Model.FindChild(HeadPart, owned: false).AddChild(new MeshInstance3D { Mesh = outfit.Hat });
+        }
     }
 
     /// <summary>Shows an item in the right hand.</summary>

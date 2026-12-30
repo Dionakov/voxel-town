@@ -6,13 +6,16 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Every head, top and pair of trousers that a villager can have. Tops show hands and necks, so there is a picture
+/// Every head, top, pair of trousers and hat that a villager can have. Tops show hands and necks, so there is a picture
 /// of each top for each skin tone.
 /// </summary>
 public class Wardrobe
 {
     private const string HeadsDir = "res://villagers/look/heads";
     private const string TopsDir = "res://villagers/look/tops";
+    private const string HatsDir = "res://villagers/look/hats/data";
+    /// <summary>How many newcomers in a hundred wear a hat.</summary>
+    private const int HatChance = 35;
     /// <summary>Where the front of the head is in the pictures, as shares of their size.</summary>
     private static readonly Rect2 Face = new(0.131f, 0.13f, 0.113f, 0.113f);
 
@@ -22,6 +25,7 @@ public class Wardrobe
     /// <summary>Each picture of a head also has the trousers of that person, so it is used for both.</summary>
     private readonly IReadOnlyList<Garment> _heads = LoadGarments(HeadsDir);
     private readonly IReadOnlyList<Garment> _tops = LoadGarments(TopsDir);
+    private readonly IReadOnlyList<Hat> _hats = DataFolder.Load<Hat>(HatsDir);
 
     public Outfit Pick(SeededRandom random)
     {
@@ -29,7 +33,8 @@ public class Wardrobe
         return new Outfit(
             head.Name,
             PickFrom(_tops.Where(top => top.Tone == head.Tone).ToList()).Name,
-            PickFrom(_heads).Name);
+            PickFrom(_heads).Name,
+            random.NextInt(1, 100) <= HatChance ? PickFrom(_hats).Id : null);
 
         T PickFrom<T>(IReadOnlyList<T> choices) => choices[random.NextInt(0, choices.Count - 1)];
     }
@@ -40,7 +45,8 @@ public class Wardrobe
         return new OutfitParts(
             head.Material,
             _tops.Single(top => top.Name == outfit.Top && top.Tone == head.Tone).Material,
-            _heads.Single(garment => garment.Name == outfit.Trousers).Material);
+            _heads.Single(garment => garment.Name == outfit.Trousers).Material,
+            _hats.SingleOrDefault(hat => hat.Id == outfit.Hat)?.GetMesh());
     }
 
     /// <summary>The face of somebody, for the screens.</summary>

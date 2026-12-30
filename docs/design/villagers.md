@@ -27,6 +27,7 @@ Edit freely. These are first guesses, made to get a villager walking. Change any
 ## Look
 
 - Kenney's Blocky Characters, 1.8 blocks tall. Eight characters that look like townspeople give 8 heads, 8 tops and 8 pairs of trousers, and each newcomer gets a random mix. It only changes how they look.
+- About one newcomer in three wears one of four hats, made of boxes.
 - A top shows hands and a neck, so its picture exists in three skin tones.
 - The pack also has robots, a ninja, a pirate, a zombie and others, which could suit rare villagers.
 - The model has more animations for later, such as picking something up, using something, sitting and nodding.

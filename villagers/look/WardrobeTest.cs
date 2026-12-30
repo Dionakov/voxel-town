@@ -18,10 +18,11 @@ public class WardrobeTest
         List<Outfit> outfits = Enumerable.Range(0, 300).Select(_ => _wardrobe.Pick(random)).ToList();
         foreach (Outfit outfit in outfits)
         {
-            _wardrobe.GetParts(outfit);
+            AssertThat(_wardrobe.GetParts(outfit).Hat != null).IsEqual(outfit.Hat != null);
             AssertThat(Wardrobe.LoadFace(new Person("Ada", "", outfit)).GetWidth()).IsGreater(0);
         }
-        AssertThat(outfits.Distinct().Count()).AppendFailureMessage("few people look the same").IsGreater(100);
+        AssertThat(outfits.Distinct().Count()).AppendFailureMessage("few people look the same").IsGreater(200);
+        AssertThat(outfits.Select(outfit => outfit.Hat).OfType<string>().Distinct().Count()).AppendFailureMessage("every hat").IsEqual(4);
     }
 
     [TestCase]
