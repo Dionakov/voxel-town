@@ -13,7 +13,7 @@ public sealed record Surroundings(int Neighbors, int Workstations)
     public bool IsNoisy => Workstations >= WorkstationsForNoise;
 
     public string DescribeNeighbors() =>
-        $"Neighbors: {Neighbors} within {Distance} blocks{(HasCompany ? "" : $", people like to have {NeighborsForCompany}")}";
+        $"Neighbors: {Neighbors}{(HasCompany ? "" : $" of {NeighborsForCompany}")} within {Distance} blocks";
 
     public string DescribeNoise() => Workstations == 0
         ? $"Noise: no workstation within {Distance} blocks"
