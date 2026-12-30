@@ -31,7 +31,7 @@ public partial class TownScreen : PanelScreen
         });
         _crewsTab = new CrewsTab(town.Crews, town.Priorities, workforce, items);
         _historyTab = new HistoryTab(town.History, items);
-        PeopleTab people = new(town.Villagers, town.Goals, town.Crews, town.Priorities, town.Arrivals, villager =>
+        PeopleTab people = new(town.Villagers, workforce, town.Goals, town.Crews, town.Priorities, town.Arrivals, villager =>
         {
             villagerScreen.Choose(villager);
             villagerScreen.OpenOver(this);

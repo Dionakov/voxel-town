@@ -100,6 +100,19 @@ public partial class BlockInteractor : Node
         {
             Turn(hit.Position);
         }
+        if (canAct && Input.IsActionJustPressed(InputActions.PickBlock) && _target is VoxelRaycast.Hit aimed)
+        {
+            SelectSameBlock(aimed.Position);
+        }
+    }
+
+    private void SelectSameBlock(Vector3I position)
+    {
+        BlockType type = GetBlockType(PairedBlocks.FindFirstHalf(position, GetBlockType(position)));
+        if (_items.FindFor(type) is ItemDefinition item && !Player.Inventory.TrySelect(item))
+        {
+            Said?.Invoke($"You have no {item.DisplayName.ToLower()} in your bag");
+        }
     }
 
     private void Turn(Vector3I position)

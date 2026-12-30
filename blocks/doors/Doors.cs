@@ -41,10 +41,31 @@ public partial class Doors : Node3D
             door.Visible = _player.Position.DistanceTo(door.Center) < DrawDistance && _world.IsLoaded(position);
             if (door.Visible)
             {
-                bool isAlongX = _world.IsSolid(position + Vector3I.Left) || _world.IsSolid(position + Vector3I.Right);
+                bool isAlongX = IsAlongX(position);
                 Vector3 nearestPerson = people.MinBy(person => person.DistanceTo(door.Center));
-                door.Update(isAlongX, isOpen: nearestPerson.DistanceTo(door.Center) < OpenDistance, nearestPerson);
+                door.Update(isAlongX, IsSecondOfPair(position, isAlongX), isOpen: nearestPerson.DistanceTo(door.Center) < OpenDistance, nearestPerson);
             }
         }
+    }
+
+    /// <summary>Whether the wall around a door runs along x. Between two other doors, there is no wall to look at.</summary>
+    private bool IsAlongX(Vector3I door)
+    {
+        if (_world.IsSolid(door + Vector3I.Left) || _world.IsSolid(door + Vector3I.Right))
+            return true;
+        bool isAlongZ = _world.IsSolid(door + Vector3I.Forward) || _world.IsSolid(door + Vector3I.Back);
+        return !isAlongZ && (_doors.All.ContainsKey(door + Vector3I.Left) || _doors.All.ContainsKey(door + Vector3I.Right));
+    }
+
+    /// <summary>Doors side by side go in pairs. The second one of each pair opens the other way, so that both open from the middle.</summary>
+    private bool IsSecondOfPair(Vector3I door, bool isAlongX)
+    {
+        Vector3I before = isAlongX ? Vector3I.Left : Vector3I.Forward;
+        int doorsBefore = 0;
+        while (_doors.All.ContainsKey(door + (doorsBefore + 1) * before))
+        {
+            doorsBefore++;
+        }
+        return doorsBefore % 2 == 1;
     }
 }

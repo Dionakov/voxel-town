@@ -13,6 +13,7 @@ public partial class Door : Node3D
 
     private readonly Vector3I _position;
     private bool _isAlongX = true;
+    private bool _isMirrored;
     private bool _isOpen;
     private float _openAngle = OpenAngle;
 
@@ -29,17 +30,19 @@ public partial class Door : Node3D
     public Vector3 Center => _position + new Vector3(0.5f, 0.0f, 0.5f);
 
     /// <param name="isAlongX">True if the wall around the door runs along x, false if it runs along z.</param>
+    /// <param name="isMirrored">Whether the hinge is on the other side, for the second half of a double door.</param>
     /// <param name="nearestPerson">The door opens away from them. It keeps its direction while they walk through.</param>
-    public void Update(bool isAlongX, bool isOpen, Vector3 nearestPerson)
+    public void Update(bool isAlongX, bool isMirrored, bool isOpen, Vector3 nearestPerson)
     {
-        if (isAlongX != _isAlongX)
+        if (isAlongX != _isAlongX || isMirrored != _isMirrored)
         {
             _isAlongX = isAlongX;
+            _isMirrored = isMirrored;
             Place();
         }
         if (isOpen && !_isOpen)
         {
-            _openAngle = IsInFront(nearestPerson) ? OpenAngle : -OpenAngle;
+            _openAngle = IsInFront(nearestPerson) != _isMirrored ? OpenAngle : -OpenAngle;
         }
         _isOpen = isOpen;
     }
@@ -50,15 +53,16 @@ public partial class Door : Node3D
         Rotation = new Vector3(0.0f, Mathf.LerpAngle(Rotation.Y, targetAngle, Mathf.Min(TurnSpeed * (float)delta, 1.0f)), 0.0f);
     }
 
-    /// <summary>A positive angle turns the door away from the people in front of it.</summary>
+    /// <summary>A positive angle turns the door away from the people in front of it, or towards them if it is mirrored.</summary>
     private bool IsInFront(Vector3 person) => _isAlongX ? person.Z > Center.Z : person.X < Center.X;
 
-    private float GetClosedAngle() => _isAlongX ? 0.0f : -Mathf.Pi / 2.0f;
+    private float GetClosedAngle() => (_isAlongX ? 0.0f : -Mathf.Pi / 2.0f) + (_isMirrored ? Mathf.Pi : 0.0f);
 
     /// <summary>Places the hinge in the middle of one side of the block.</summary>
     private void Place()
     {
-        Position = _position + (_isAlongX ? new Vector3(0.0f, 0.0f, 0.5f) : new Vector3(0.5f, 0.0f, 0.0f));
+        float hinge = _isMirrored ? 1.0f : 0.0f;
+        Position = _position + (_isAlongX ? new Vector3(hinge, 0.0f, 0.5f) : new Vector3(0.5f, 0.0f, hinge));
         Rotation = new Vector3(0.0f, GetClosedAngle(), 0.0f);
     }
 

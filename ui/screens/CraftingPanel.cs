@@ -23,6 +23,17 @@ public partial class CraftingPanel : VBoxContainer
     private readonly Label _nothing = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     private readonly Label _nextStage = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
 
+    /// <summary>The only station to show recipes for. Null to show everything that can be made here.</summary>
+    public StringName? Station
+    {
+        get;
+        set
+        {
+            field = value;
+            _showAll.Visible = value == null;
+        }
+    }
+
     public CraftingPanel(RecipeCatalog recipes, Crafter crafter, Inventory inventory, ItemCatalog items, Progression progression)
     {
         _crafter = crafter;
@@ -90,7 +101,7 @@ public partial class CraftingPanel : VBoxContainer
 
     private bool IsShown(Recipe recipe) =>
         _progression.IsUnlocked(recipe)
-        && (_showAll.ButtonPressed || _crafter.IsStationInReach(recipe))
+        && (Station == null ? _showAll.ButtonPressed || _crafter.IsStationInReach(recipe) : recipe.Station == Station)
         && (_chosen.Count == 0 || _chosen.Contains(recipe.Category));
 
     private void ShowHeading(Group group)

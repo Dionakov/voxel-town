@@ -52,6 +52,46 @@ public class InventoryTest
     }
 
     [TestCase]
+    public void SelectingAnItemOfTheHotbarOnlyChangesTheSlot()
+    {
+        Inventory inventory = InventoryWith(["stone x50", "dirt x55"]);
+        AssertThat(inventory.TrySelect(Item("dirt"))).IsTrue();
+        AssertThat(inventory.SelectedSlot).IsEqual(1);
+        AssertThat(DescribeSlots(inventory, 2)).ContainsExactly("stone x50", "dirt x55");
+    }
+
+    [TestCase]
+    public void SelectingAnItemOfTheBagMovesItToAnEmptySlotOfTheHotbar()
+    {
+        Inventory inventory = InventoryWith(["stone x50", "dirt x55"]);
+        inventory.MoveAcross(1);
+        inventory.MoveAcross(0);
+        inventory.SelectedSlot = 4;
+        AssertThat(inventory.TrySelect(Item("stone"))).IsTrue();
+        AssertThat(inventory.SelectedSlot).IsEqual(0);
+        AssertThat(Describe(inventory.GetSelected())).IsEqual("stone x50");
+    }
+
+    [TestCase]
+    public void SelectingAnItemOfTheBagSwapsItWithTheHandWhenTheHotbarIsFull()
+    {
+        Inventory inventory = InventoryWith([.. Enumerable.Repeat("stone x100", Inventory.HotbarSize), "dirt x55"]);
+        inventory.SelectedSlot = 4;
+        AssertThat(inventory.TrySelect(Item("dirt"))).IsTrue();
+        AssertThat(inventory.SelectedSlot).IsEqual(4);
+        AssertThat(Describe(inventory.GetSelected())).IsEqual("dirt x55");
+        AssertThat(Describe(inventory.GetSlot(Inventory.HotbarSize))).IsEqual("stone x100");
+    }
+
+    [TestCase]
+    public void SelectingAMissingItemChangesNothing()
+    {
+        Inventory inventory = InventoryWith(["stone x50"]);
+        AssertThat(inventory.TrySelect(Item("dirt"))).IsFalse();
+        AssertThat(inventory.SelectedSlot).IsZero();
+    }
+
+    [TestCase]
     public void MoveAcrossGoesToTheOtherPartOfTheBag()
     {
         Inventory inventory = InventoryWith(["stone x50"]);

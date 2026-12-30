@@ -47,6 +47,15 @@ public class TownScreens
         _villagerScreen.Open();
     }
 
+    /// <summary>What opens the screen of a building over another one. Null if the block isn't the special block of a building.</summary>
+    public Action? FindBuildingScreen(Vector3I position, BlockType type, GameScreen previous) => _town.Buildings.FindType(type.Key) == null
+        ? null
+        : () =>
+        {
+            _buildingScreen.Choose(position, type.Key);
+            _buildingScreen.OpenOver(previous);
+        };
+
     /// <summary>Opens the screen of a block, or shows a text about it. Returns false if the block has neither.</summary>
     public bool TryToUse(Vector3I position, BlockType type)
     {

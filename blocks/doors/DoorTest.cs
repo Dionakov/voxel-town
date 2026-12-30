@@ -10,16 +10,18 @@ public class DoorTest
 {
     private static readonly Vector3I Position = new(4, 0, -7);
 
-    [TestCase(true, 1.0f)]
-    [TestCase(true, -1.0f)]
-    [TestCase(false, 1.0f)]
-    [TestCase(false, -1.0f)]
-    public void ADoorOpensAwayFromThePerson(bool isAlongX, float side)
+    [TestCase(true, false, 1.0f)]
+    [TestCase(true, false, -1.0f)]
+    [TestCase(false, false, 1.0f)]
+    [TestCase(false, false, -1.0f)]
+    [TestCase(true, true, 1.0f)]
+    [TestCase(false, true, -1.0f)]
+    public void ADoorOpensAwayFromThePerson(bool isAlongX, bool isMirrored, float side)
     {
         Door door = CreateDoor();
         Vector3 toPerson = (isAlongX ? Vector3.Back : Vector3.Right) * side;
 
-        door.Update(isAlongX, isOpen: true, door.Center + toPerson);
+        door.Update(isAlongX, isMirrored, isOpen: true, door.Center + toPerson);
         FinishTurning(door);
 
         AssertThat((double)GetEdge(door).Dot(toPerson)).IsLess(-0.9);
@@ -29,14 +31,29 @@ public class DoorTest
     public void ADoorKeepsItsDirectionWhileSomeoneWalksThrough()
     {
         Door door = CreateDoor();
-        door.Update(isAlongX: true, isOpen: true, door.Center + Vector3.Back);
-        door.Update(isAlongX: true, isOpen: true, door.Center + Vector3.Forward);
+        door.Update(isAlongX: true, isMirrored: false, isOpen: true, door.Center + Vector3.Back);
+        door.Update(isAlongX: true, isMirrored: false, isOpen: true, door.Center + Vector3.Forward);
         FinishTurning(door);
         AssertThat((double)GetEdge(door).Z).IsLess(-0.9);
 
-        door.Update(isAlongX: true, isOpen: false, door.Center + Vector3.Forward * 2.0f);
+        door.Update(isAlongX: true, isMirrored: false, isOpen: false, door.Center + Vector3.Forward * 2.0f);
         FinishTurning(door);
         AssertThat((double)GetEdge(door).Z).IsEqualApprox(0.0, 0.001);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void AMirroredDoorFillsTheSameBlockFromTheOtherSide(bool isAlongX)
+    {
+        Door door = CreateDoor();
+        Door mirrored = CreateDoor();
+        door.Update(isAlongX, isMirrored: false, isOpen: false, Vector3.Zero);
+        mirrored.Update(isAlongX, isMirrored: true, isOpen: false, Vector3.Zero);
+        FinishTurning(door);
+        FinishTurning(mirrored);
+
+        AssertThat(mirrored.Position.IsEqualApprox(door.Position + GetEdge(door))).IsTrue();
+        AssertThat(GetEdge(mirrored).IsEqualApprox(-GetEdge(door))).IsTrue();
     }
 
     private static Door CreateDoor() => AutoFree(new Door(Position, BlockRegistry.GetByKey("door"), BlockRegistry.GetByKey("door_top")));

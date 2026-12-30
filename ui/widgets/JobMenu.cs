@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows the jobs or the crew of a villager, with a menu to tick one or several jobs, or to choose a crew.</summary>
+/// <summary>Shows the jobs or the crew of a villager, with a menu to tick one or several jobs, or to choose a crew. The menu says how many villagers have each job.</summary>
 public partial class JobMenu : MenuButton
 {
     private const float Width = 210.0f;
@@ -12,14 +12,16 @@ public partial class JobMenu : MenuButton
     private readonly Worker _worker;
     private readonly StockGoals _goals;
     private readonly Crews _crews;
+    private readonly Workforce _workforce;
     private IReadOnlyList<string> _jobs = [];
     private IReadOnlyList<CrewType> _shownCrews = [];
 
-    public JobMenu(Worker worker, StockGoals goals, Crews crews)
+    public JobMenu(Worker worker, StockGoals goals, Crews crews, Workforce workforce)
     {
         _worker = worker;
         _goals = goals;
         _crews = crews;
+        _workforce = workforce;
         FocusMode = FocusModeEnum.None;
         Flat = false;
         Alignment = HorizontalAlignment.Left;
@@ -48,6 +50,7 @@ public partial class JobMenu : MenuButton
         TooltipText = Text;
         foreach ((int index, string job) in jobs.Index())
         {
+            GetPopup().SetItemText(index, $"{job} ({_workforce.Count(job)})");
             GetPopup().SetItemChecked(index, _worker.CrewId == null && _worker.Jobs.Contains(job));
         }
         foreach ((int index, CrewType type) in crews.Index())
