@@ -22,7 +22,7 @@ public partial class VillagerTag : Node3D
         AutowrapMode = TextServer.AutowrapMode.Word,
         Width = 700,
         VisibilityRangeEnd = ReadingDistance,
-        Font = GD.Load<Font>("res://ui/theme/fonts/PixeloidSans.otf"),
+        Font = GD.Load<Font>("res://ui/theme/fonts/Barlow-Medium.ttf"),
     };
 
     public VillagerTag()

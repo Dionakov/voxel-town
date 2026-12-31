@@ -8,7 +8,7 @@ namespace VoxelTown;
 public static class Widgets
 {
     public const int SmallFontSize = 14;
-    public const int TitleFontSize = 26;
+    public const int TitleFontSize = 28;
     private const float CheckBoxSize = 14.0f;
     private const float MenuButtonHeight = 40.0f;
     private const float SliderWidth = 180.0f;
