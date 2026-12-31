@@ -72,7 +72,7 @@ public class Minecart(Vector3I home, Rails rails)
             return "the chest at the other end is full";
         TakeGoods(rails.FindChest(ownChest)!);
         if (Load.IsEmpty)
-            return "it waits for goods in the chest beside it, except food and tools";
+            return "it waits for goods other than food and tools. Raise the stock goal of what is mined there";
         _route = route;
         return $"it carries goods to a chest {home.DistanceTo(otherChest):0} m away";
     }

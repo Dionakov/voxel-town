@@ -336,7 +336,7 @@ The script never hesitates, looks around or gets lost, and it walks straight to 
 first, so expect a person to need clearly longer. It chooses in the menus without opening them. It can't tell whether
 a screen is clear, whether a stage is fun, or what the frame rate is.
 
-- **Rails stay empty when nobody mines.** Miners stop at their stock goals. Raise the goal of the ore.
+- **Rails stay empty when nobody mines.** Miners stop at their stock goals. Raise the goal of what they mine beside the minecart.
 - **From 60 people on, most have nothing to do** when every stock goal is reached. They stand together and talk meanwhile, so a crowd that talks is a town with hands to spare.
 
 These games were played when villagers still cost money, earned by selling goods. Since 2026-12-29, people come for free and
