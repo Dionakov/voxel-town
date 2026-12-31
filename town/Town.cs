@@ -19,6 +19,7 @@ public class Town
     public SiteWatch SiteWatch { get; }
     public Demolition Demolition { get; }
     public Chests Chests { get; }
+    public ChestWatch ChestWatch { get; }
     public StockGoals Goals { get; }
     public Priorities Priorities { get; }
     public ProductionLog Production { get; } = new(TimeOfDay.DefaultDayLengthSeconds);
@@ -64,6 +65,7 @@ public class Town
         Sites = new ConstructionSites(blocks, items);
         Demolition = new Demolition(blocks, items);
         Chests = new Chests(Fixtures, items);
+        ChestWatch = new ChestWatch(Chests);
         Minecarts = new Minecarts(Fixtures, Rails, items);
         History = new TownHistory(() => villagers.Count, Production, TimeOfDay.DefaultDayLengthSeconds);
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
@@ -192,6 +194,7 @@ public class Town
         }
         Production.Tick(delta);
         SiteWatch.Tick(delta);
+        ChestWatch.Tick();
         if (_distantWork.TakeChanges() is { Count: > 0 } changes)
         {
             PlayerCameBack?.Invoke(changes);
