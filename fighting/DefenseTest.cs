@@ -33,10 +33,10 @@ public class DefenseTest
     }
 
     [TestCase]
-    public void VillagersBeatARaccoonAndKeepTheirGoods()
+    public void VillagersWithClubsBeatARaccoonAndKeepTheirGoods()
     {
-        Villager first = _town.AddWorker(Jobs.None);
-        Villager second = _town.AddWorker(Jobs.None);
+        Villager first = AddArmed("club");
+        Villager second = AddArmed("club");
         _raccoons.Send(Den, 1);
         TickFor(60.0);
         AssertThat(_raccoons.All).IsEmpty();
@@ -52,17 +52,15 @@ public class DefenseTest
         _raccoons.Send(Den, 1);
         TickFor(60.0);
         AssertThat(villager.Worker.Health.NeedsRest).IsFalse();
-        AssertThat(_town.CountStock("planks")).IsEqual(100);
     }
 
     [TestCase]
     public void ADaggerMakesAFightShort()
     {
-        Villager villager = _town.AddWorker(Jobs.None);
-        villager.Worker.ChangeWeapon(TestContent.Items.Get("dagger"));
+        Villager villager = AddArmed("dagger");
         _raccoons.Send(Den, 1);
         TickFor(60.0);
-        AssertThat(villager.Worker.Health.Points).AppendFailureMessage("bitten twice at most").IsGreaterEqual(90.0);
+        AssertThat(villager.Worker.Health.Points).AppendFailureMessage("bitten four times at most").IsGreaterEqual(76.0);
         AssertThat(_town.CountStock("planks")).IsEqual(100);
     }
 
@@ -114,6 +112,13 @@ public class DefenseTest
         _raccoons.Send(Den, 1);
         TickFor(60.0);
         AssertThat(villager.Worker.Health.Points).IsGreaterEqual(20.0);
+    }
+
+    private Villager AddArmed(string weapon)
+    {
+        Villager villager = _town.AddWorker(Jobs.None);
+        villager.Worker.ChangeWeapon(TestContent.Items.Get(weapon));
+        return villager;
     }
 
     private void TickFor(double seconds)

@@ -368,6 +368,7 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 | Items in a cart | 16 more | `CartCapacity` in `items/data/hand_cart.tres` |
 | Height that the player walks up without a jump | 0.3 blocks | `StepHeight` in `player/Player.cs` |
 | Light of a lamp or a fireplace | 7 blocks around | `blocks/fixtures/Lamps.cs` |
+| A raccoon | 50 health, bites for 6, 4 blocks per second, takes 8 items. Fists hit for 4, clubs for 8, daggers for 12 | `nights/Raccoon.cs`, `fighting/FightStep.cs`, `Damage` in `items/data/` |
 | Newcomers | One a minute after the town is ready, then one every 5 minutes. From 8 villagers, every 10 minutes, up to 4 people or a fifth of the town, and 12 at most. 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
 | Goods for one iron | 2 iron ore, 1 coal | `crafting/data/iron.tres` |
 | Crews | From 8 villagers | `VillagersNeeded` in `town/crews/Crews.cs` |

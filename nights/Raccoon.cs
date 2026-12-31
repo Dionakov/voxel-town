@@ -24,8 +24,8 @@ public partial class Raccoon : Node3D
     /// <summary>How far it looks for people, in blocks.</summary>
     private const float HuntDistance = 40.0f;
     private const double SpeedWhenBeaten = 1.3;
-    private const double Strength = 20.0;
-    private const double BiteDamage = 5.0;
+    private const double Strength = 50.0;
+    private const double BiteDamage = 6.0;
     private const double SecondsBetweenBites = 1.5;
     private const float BiteReach = 1.8f;
     private static readonly Vector3 BodySize = new(0.9f, 0.9f, 0.9f);
@@ -60,7 +60,7 @@ public partial class Raccoon : Node3D
     /// <param name="listPrey">The people it can attack. It returns nobody to a raccoon that comes alone.</param>
     public Raccoon(WalkGrid grid, Pathfinder pathfinder, Chests chests, Vector3I den, ISet<Vector3I> groupTargets, Func<IEnumerable<IFighter>> listPrey)
     {
-        _walker = new Walker(grid, pathfinder, new WalkerSpeeds { Walk = 3.5 }, den, walkedDistanceTotal: 0.0);
+        _walker = new Walker(grid, pathfinder, new WalkerSpeeds { Walk = 4.0 }, den, walkedDistanceTotal: 0.0);
         _grid = grid;
         _chests = chests;
         _groupTargets = groupTargets;
