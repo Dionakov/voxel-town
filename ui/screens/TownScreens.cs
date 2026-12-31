@@ -11,6 +11,7 @@ public class TownScreens
     /// <summary>Raised with a text to show the player, for example about a block that has no screen.</summary>
     public event Action<string>? Said;
     public event Action<Building>? MoveAsked;
+    public event Action<Building>? SaveAsked;
     public event Action<Building>? TakeDownAsked;
 
     private const int FaceSize = 40;
@@ -28,6 +29,7 @@ public class TownScreens
         _town = town;
         _buildingScreen = new BuildingScreen(town);
         _buildingScreen.MoveAsked += building => MoveAsked?.Invoke(building);
+        _buildingScreen.SaveAsked += building => SaveAsked?.Invoke(building);
         _buildingScreen.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
         ChestLimitScreen chestLimitScreen = new(new ItemGroups(items, RecipeCatalog.Load().All));
         _chestScreen = new ChestScreen(town.Chests, inventory, chestLimitScreen);

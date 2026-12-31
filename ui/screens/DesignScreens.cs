@@ -19,6 +19,7 @@ public class DesignScreens
     private readonly ZonePlacer _zonePlacer;
     private readonly Action<string> _say;
     private readonly Town _town;
+    private readonly DesignBook _designs;
 
     /// <param name="world">The node that gets everything drawn between the blocks, such as the see-through copies.</param>
     public DesignScreens(
@@ -40,6 +41,7 @@ public class DesignScreens
         _zonePlacer = zonePlacer;
         _say = say;
         _town = town;
+        _designs = designs;
         PlacingHint hint = new();
         DesignsScreen designsScreen = new(designs, town, player.Inventory, items, FindBuilding, () => !picker.IsPicking);
         world.AddChild(picker);
@@ -48,12 +50,7 @@ public class DesignScreens
         hud.AddChild(hint);
         screens.AddChild(designsScreen);
 
-        designsScreen.CopyAsked += building => Pick(building, "they go into the design", "save", selection =>
-        {
-            BuildingDesign design = selection.MakeDesign(designs.MakeName(building.Type.Name));
-            designs.Add(design);
-            say($"{design.Name} is saved. Press {KeyNames.Get("toggle_designs")} to build it again somewhere else");
-        });
+        designsScreen.CopyAsked += Save;
         designsScreen.PlaceAsked += design => placer.Start(design);
         designsScreen.DigAsked += () => zonePlacer.Start(new DigPlan(blocks, town.Sites));
         designsScreen.ShapeAsked += kind => zonePlacer.Start(new ShapePlan(kind, blocks, town.Sites, () => player.SelectedItem()?.Block));
@@ -105,6 +102,14 @@ public class DesignScreens
         VoxelRaycast.Hit? Aim() =>
             VoxelRaycast.Raycast(player.Camera.GlobalPosition, -player.Camera.GlobalBasis.Z, AimDistance, cell => BlockRegistry.GetType(blocks.GetBlock(cell)).IsSolid);
     }
+
+    /// <summary>Lets the player choose the blocks of a building to save as a design.</summary>
+    public void Save(Building building) => Pick(building, "they go into the design", "save", selection =>
+    {
+        BuildingDesign design = selection.MakeDesign(_designs.MakeName(building.Type.Name));
+        _designs.Add(design);
+        _say($"{design.Name} is saved. Press {KeyNames.Get("toggle_designs")} to build it again somewhere else");
+    });
 
     /// <summary>
     /// Lets the player choose the new place for a building. Builders only take the original
