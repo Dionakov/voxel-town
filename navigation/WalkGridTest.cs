@@ -112,4 +112,20 @@ public class WalkGridTest
         AssertThat(WalkGrid.Over(blocks).CanStand(door)).IsTrue();
         AssertThat(WalkGrid.Over(blocks, canOpenDoors: false).CanStand(door)).IsFalse();
     }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void ACornerBehindFurnitureHasNoWayOut()
+    {
+        BlockSketch blocks = new();
+        blocks.Fill(new Vector3I(-10, 0, -10), new Vector3I(10, 0, 10), "grass");
+        Vector3I corner = new(0, 1, 0);
+        blocks.Fill(corner + new Vector3I(-1, 0, -1), corner + new Vector3I(-1, 1, 1), "planks");
+        blocks.Fill(corner + new Vector3I(0, 0, -1), corner + new Vector3I(1, 1, -1), "planks");
+        blocks.Fill(corner + new Vector3I(0, 0, 1), corner + new Vector3I(0, 1, 1), "cupboard");
+        WalkGrid grid = WalkGrid.Over(blocks);
+        AssertThat(grid.HasWayOut(corner)).IsTrue();
+        blocks.Fill(corner + new Vector3I(1, 0, 0), corner + new Vector3I(1, 1, 0), "cupboard");
+        AssertThat(grid.HasWayOut(corner)).IsFalse();
+    }
 }
