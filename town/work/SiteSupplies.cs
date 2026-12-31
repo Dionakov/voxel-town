@@ -108,12 +108,15 @@ public class SiteSupplies(ConstructionSites sites, Chests chests, StockGoals goa
     private SiteSupply ExplainSource(ItemDefinition item, bool isGoalIgnored)
     {
         string name = item.DisplayName.ToLower();
-        if (goals.FindTask(item) is not WorkTask task)
+        WorkTask? mainTask = goals.FindTask(item);
+        if ((mainTask ?? goals.FindTaskWithByproduct(item)) is not WorkTask task)
             return Blocked($"No job brings {name}, so put some in a chest");
         if (!priorities.DoesAnybody(task.Job))
             return Blocked($"Give somebody the job of {task.Job.ToLower()}, or put some in a chest");
         if (!isGoalIgnored && goals.HasEmptyGoal(item))
             return Blocked($"The stock goal of {name} is 0");
+        if (mainTask == null && !goals.IsBelowGoal(task))
+            return Blocked($"It comes with {task.Name.ToLower()}. Raise the stock goal of {task.Name.ToLower()}, or put some in a chest");
         return new SiteSupply(item, 0, SiteSupplyState.Waiting, $"Waiting for {Words.WithArticle(task.Job.ToLower())}");
 
         SiteSupply Blocked(string explanation) => new(item, 0, SiteSupplyState.Blocked, explanation);
