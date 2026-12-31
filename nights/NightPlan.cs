@@ -8,7 +8,7 @@ namespace VoxelTown;
 public readonly record struct NightPlan(int RaccoonCount, Vector3I Side)
 {
     /// <summary>Few enough that a town never needs an army.</summary>
-    private const int MaxRaccoons = 6;
+    private const int MaxRaccoons = 10;
     private const int VillagersPerRaccoon = 2;
 
     /// <summary>North is the top of the map.</summary>

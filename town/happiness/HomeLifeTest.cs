@@ -53,10 +53,11 @@ public class HomeLifeTest
         Vector3I street = Bed + 8 * Vector3I.Right;
         _town.Blocks.Set(street, "anvil");
         _town.Blocks.Set(street + Vector3I.Right, "oven");
+        _town.Blocks.Set(street + 3 * Vector3I.Right, "millstone");
         AssertThat(Rate().Points).IsEqual(1);
         _town.Blocks.Set(street + 2 * Vector3I.Right, "carpentry_bench");
         AssertThat(Rate().Points).IsEqual(0);
-        AssertThat(Rate().Causes.Select(cause => cause.Text)).Contains("Noise: 3 workstations within 24 blocks");
+        AssertThat(Rate().Causes.Select(cause => cause.Text)).Contains("Noise: 4 workstations within 24 blocks");
         _town.Blocks.RemoveBlock(street);
         _town.Blocks.Set(Bed + 25 * Vector3I.Right, "anvil");
         AssertThat(Rate().Points).AppendFailureMessage("too far to be heard").IsEqual(1);

@@ -7,7 +7,7 @@ public sealed record Surroundings(int Neighbors, int Workstations)
     /// <summary>How far away people and workstations still count, in blocks.</summary>
     public const int Distance = 24;
     private const int NeighborsForCompany = 4;
-    private const int WorkstationsForNoise = 3;
+    private const int WorkstationsForNoise = 4;
 
     public bool HasCompany => Neighbors >= NeighborsForCompany;
     public bool IsNoisy => Workstations >= WorkstationsForNoise;

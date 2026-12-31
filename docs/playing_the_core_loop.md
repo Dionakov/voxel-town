@@ -203,7 +203,7 @@ An outpost is a chest beside a far node.
    home is and what the next level needs.
 3. The four levels are cramped, simple, comfortable and mansion. Their rules are in `building/data/home.tres`.
 4. A better home makes its owner happier, and happy people walk and work faster. So do 4 neighbors in other homes within 24 blocks.
-   3 workstations within 24 blocks make people less happy.
+   4 workstations within 24 blocks make people less happy.
 
 ## What comes next
 
@@ -277,7 +277,7 @@ message says what changed.
 1. Build a Trade Spot and a home with a free bed, and put 3 meals in a chest for each villager and for the newcomer.
 2. A minute later, a message says who wants to live here. The corner of the screen keeps saying so.
 3. Right click on the trade counter to answer. "Not now" lets them wait.
-4. The next person comes 5 minutes after your answer. From 8 villagers on, groups come every 10 minutes. The trade counter
+4. The next person comes 3 minutes after your answer. From 8 villagers on, groups come every 10 minutes. The trade counter
    and the Villagers tab say when, or what the town is missing.
 
 A group has up to 4 people in a small town. A town of 60 or more can get 12 at once, if it has the beds and the food.
@@ -368,7 +368,9 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 | Items in a cart | 16 more | `CartCapacity` in `items/data/hand_cart.tres` |
 | Height that the player walks up without a jump | 0.3 blocks | `StepHeight` in `player/Player.cs` |
 | Light of a lamp or a fireplace | 7 blocks around | `blocks/fixtures/Lamps.cs` |
-| Newcomers | One a minute after the town is ready, then one every 5 minutes. From 8 villagers, every 10 minutes, up to 4 people or a fifth of the town, and 12 at most. 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
+| Raccoons in a night | 1 for 2 villagers, 10 at most | `nights/NightPlan.cs` |
+| A raccoon | 50 health, bites for 6, 4 blocks per second, takes 8 items. Fists hit for 4, clubs for 8, daggers for 12 | `nights/Raccoon.cs`, `fighting/FightStep.cs`, `Damage` in `items/data/` |
+| Newcomers | One a minute after the town is ready, then one every 3 minutes. From 8 villagers, every 10 minutes, up to 4 people or a fifth of the town, and 12 at most. 3 meals each in the chests | `town/arrivals/Arrivals.cs` |
 | Goods for one iron | 2 iron ore, 1 coal | `crafting/data/iron.tres` |
 | Crews | From 8 villagers | `VillagersNeeded` in `town/crews/Crews.cs` |
 | Jobs of each crew | Food; wood and building; mining and metal | `town/crews/data/` |

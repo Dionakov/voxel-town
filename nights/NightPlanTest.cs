@@ -17,7 +17,8 @@ public class NightPlanTest
     [TestCase(4, 2)]
     [TestCase(8, 4)]
     [TestCase(12, 6)]
-    [TestCase(100, 6)]
+    [TestCase(20, 10)]
+    [TestCase(100, 10)]
     public void MoreRaccoonsComeToALargerTown(int villagers, int expected) =>
         AssertThat(NightPlan.Make(day: 3, Center, villagers).RaccoonCount).IsEqual(expected);
 
