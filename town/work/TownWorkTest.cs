@@ -678,6 +678,20 @@ public class TownWorkTest
         AssertThat(_town.Villagers.Work!.FindErrand(helper).Errand!.Job).IsEqual("Woodcutter");
     }
 
+    [TestCase(8, 2.0)]
+    [TestCase(20, 1.0)]
+    public void PeopleLearnFasterNearATeacher(int distance, double ratio)
+    {
+        _town.Blocks.Set(BenchCell, "carpentry_bench");
+        _town.Give("log", 1);
+        Worker carpenter = _town.AddWorker("Carpenter").Worker;
+        Vector3I teacherCell = BenchCell + distance * Vector3I.Right;
+        _town.Villagers.Add(new VillagerState(teacherCell, StrollCenter: teacherCell, Person: _town.Villagers.All[0].Person with { TraitId = "teacher" }, WalkedDistanceTotal: 0.0));
+        _town.TickUntil(() => _town.CountStock("planks") > 0, maxSeconds: 60.0);
+        Recipe planks = RecipeCatalog.Load().All.First(recipe => recipe.OutputItemId == "planks");
+        AssertThat(carpenter.Skills.GetState()["Carpenter"]).IsEqualApprox(ratio * planks.Seconds, 0.1);
+    }
+
     /// <summary>Adds land with a chest and a tree, and a way to walk there.</summary>
     private void AddVillage(Vector3I center)
     {

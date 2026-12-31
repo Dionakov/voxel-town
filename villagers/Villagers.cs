@@ -15,6 +15,8 @@ public partial class Villagers : Node3D
     /// </summary>
     private const float MinClosenessWatched = 0.87f;
     private const int FailuresWhenStuck = 5;
+    /// <summary>How close to a teacher people learn from them, in blocks.</summary>
+    private const float LessonDistance = 16.0f;
     /// <summary>The limit for all the villagers together. Exploring this many cells takes about 2 ms.</summary>
     private const int CellsExploredPerTick = 200;
 
@@ -171,12 +173,18 @@ public partial class Villagers : Node3D
             idle.Worker.Start(Work.FindErrand(idle.Worker));
         }
         _chats.Tick(present, delta);
+        List<Villager> teachers = present.Where(villager => villager.Worker.Trait.LessonRatio > 1.0).ToList();
         foreach (Villager villager in present)
         {
             if (villager.Worker.FailuresInARow >= FailuresWhenStuck && villager.Bed is Vector3I bed && _isLoaded(bed) && _grid.FindCellBeside(bed) is Vector3I cell)
             {
                 villager.Worker.Rescue(cell);
             }
+            villager.Worker.LessonRatio = teachers
+                .Where(teacher => teacher != villager && teacher.Position.DistanceTo(villager.Position) <= LessonDistance)
+                .Select(teacher => teacher.Worker.Trait.LessonRatio)
+                .DefaultIfEmpty(1.0)
+                .Max();
             Vector3I previousCell = villager.Cell;
             villager.Tick(delta);
             // Footfall shows the player where a road is useful, so strolling doesn't count.

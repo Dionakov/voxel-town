@@ -22,6 +22,9 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : 
     public Walker Walker => walker;
     public Vector3 Position => walker.Position;
     public Skills Skills => skills;
+    public Trait Trait => trait;
+    /// <summary>How fast they earn stars now. It is higher than 1 while a teacher is near.</summary>
+    public double LessonRatio { get; set; } = 1.0;
     public Needs Needs { get; } = new(trait.HungerSpeedRatio);
     public Health Health { get; } = new();
     /// <summary>The position of their bed. Null for a villager without a home.</summary>
@@ -333,7 +336,7 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : 
         }
         if (_errand?.Job is string job && GetActivity() == Activity.AtWork)
         {
-            skills.Practice(job, delta);
+            skills.Practice(job, delta * LessonRatio);
         }
         switch (CurrentStep?.Tick(this, delta))
         {
