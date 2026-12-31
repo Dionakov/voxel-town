@@ -286,6 +286,12 @@ message says what changed.
 
 A group has up to 4 people in a small town. A town of 60 or more can get 12 at once, if it has the beds and the food.
 
+## Copper
+
+The Crews stage teaches you to smelt copper. The ore only lies in the red canyon and the mesa. There is always a red canyon about
+420 blocks from where you start. Put a chest beside a copper node, and homes nearby so that the miners don't walk all day.
+Copper makes lantern posts, green roof tiles and the town bell. Right click on the bell to ring it.
+
 ## Old chests
 
 1. People left a chest in every place they built and abandoned: ruined houses, watchtowers, mines, windmills, farms and so
