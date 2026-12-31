@@ -74,7 +74,7 @@ public partial class Raccoon : Node3D
 
     public Vector3I Den { get; }
 
-    /// <summary>Whether it is back where it came from.</summary>
+    /// <summary>Whether it is back where it came from, or has vanished on the way.</summary>
     public bool IsGone { get; private set; }
     /// <summary>Whether it is still worth fighting. Once it is beaten, it only runs away.</summary>
     public bool IsThreat => !IsGone && !_health.IsDown;
@@ -125,6 +125,13 @@ public partial class Raccoon : Node3D
         _walker.Tick(delta);
         Position = _walker.Position;
         Show(isStealing, _walker.Position - previousPosition, delta);
+    }
+
+    /// <summary>Ends its raid, wherever it is.</summary>
+    public void Vanish()
+    {
+        IsGone = true;
+        QueueFree();
     }
 
     public void TakeHit(double damage, IFighter opponent)

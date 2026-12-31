@@ -23,8 +23,11 @@ public class FightStep(Raccoon raccoon) : Step
     public override StepResult Tick(Worker worker, double delta)
     {
         _secondsToHit -= delta;
+        // A raccoon that is gone no longer has a position.
+        if (!raccoon.IsThreat || worker.Health.NeedsRest)
+            return StepResult.Done;
         float distance = worker.Position.DistanceTo(raccoon.Position);
-        if (!raccoon.IsThreat || worker.Health.NeedsRest || distance > MaxDistance)
+        if (distance > MaxDistance)
             return StepResult.Done;
         _chase ??= new Chase(worker.Walker);
         if (distance > Reach)

@@ -78,6 +78,23 @@ public class DefenseTest
     }
 
     [TestCase]
+    public void AVillagerStopsFightingARaccoonThatIsGone()
+    {
+        Villager villager = _town.AddWorker(Jobs.None);
+        _raccoons.Send(Den, 1);
+        Raccoon raccoon = _raccoons.All.Single();
+        for (int second = 0; second < 30 && villager.Worker.CurrentStep is not FightStep; second++)
+        {
+            TickFor(1.0);
+        }
+        AssertThat(villager.Worker.CurrentStep is FightStep).IsTrue();
+        _raccoons.SendAway();
+        raccoon.Free();
+        TickFor(TickSeconds);
+        AssertThat(villager.Worker.CurrentStep).IsNull();
+    }
+
+    [TestCase]
     public void SeveralRaccoonsAttackSomebodyWhenThereIsNothingToSteal()
     {
         _town.Blocks.Set(TestTown.ChestCell, "air");

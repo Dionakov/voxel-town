@@ -134,7 +134,7 @@ public partial class Raccoons : Node3D
     private void Remove(Raccoon raccoon)
     {
         _raccoons.Remove(raccoon);
-        raccoon.QueueFree();
+        raccoon.Vanish();
         if (raccoon.Loot is ItemStack loot)
         {
             _stolen[loot.Item] = _stolen.GetValueOrDefault(loot.Item) + loot.Count;
