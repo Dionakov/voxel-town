@@ -21,7 +21,8 @@ public partial class TimeUseBar : VBoxContainer
     private readonly IReadOnlyList<ColorRect> _rects = Parts.Select(part => new ColorRect { Color = part.Color, CustomMinimumSize = new Vector2(0.0f, Height) }.Expand()).ToList();
     private readonly IReadOnlyList<Label> _texts = Parts.Select(_ => Widgets.Text("", Widgets.SmallFontSize, Widgets.Muted)).ToList();
 
-    public TimeUseBar()
+    /// <param name="hasTexts">False to show the shares only as a tooltip.</param>
+    public TimeUseBar(bool hasTexts = true)
     {
         HBoxContainer bar = new();
         bar.AddThemeConstantOverride("separation", 0);
@@ -31,7 +32,9 @@ public partial class TimeUseBar : VBoxContainer
         }
         AddThemeConstantOverride("separation", 2);
         AddChild(bar);
-        AddChild(new HBoxContainer().Row(_texts[0].Expand(), _texts[1], _texts[2].Expand()));
+        HBoxContainer texts = new HBoxContainer().Row(_texts[0].Expand(), _texts[1], _texts[2].Expand());
+        texts.Visible = hasTexts;
+        AddChild(texts);
         _texts[2].HorizontalAlignment = HorizontalAlignment.Right;
         Visible = false;
     }
@@ -48,5 +51,6 @@ public partial class TimeUseBar : VBoxContainer
         {
             text.Text = $"{name} {use.GetShare(activity) * 100.0:0}%";
         }
+        TooltipText = string.Join('\n', _texts.Select(text => text.Text));
     }
 }

@@ -31,12 +31,11 @@ public class SampleTown
         ["stone"] = 40,
         ["wheat"] = 9,
         ["flour"] = 3,
-        ["bread"] = 7,
     };
 
     private static readonly (string ItemId, int Made, int Used)[] LastDay =
     [
-        ("log", 38, 12), ("planks", 48, 30), ("wheat", 24, 32), ("flour", 16, 16), ("bread", 8, 5), ("apple", 6, 9),
+        ("log", 38, 12), ("planks", 48, 30), ("wheat", 24, 32), ("flour", 16, 16), ("bread", 8, 12), ("apple", 6, 9),
     ];
 
     private static readonly Dictionary<string, int> Bag = new()

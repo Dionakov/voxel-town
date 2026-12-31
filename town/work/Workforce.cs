@@ -11,6 +11,8 @@ public class Workforce(Villagers villagers)
 {
     public int Count(string job) => WithJob(job).Count();
 
+    public IReadOnlyList<Villager> List(string job) => WithJob(job).ToList();
+
     /// <summary>How everyone in this job spent their time, added together.</summary>
     public TimeUse SumTimeUse(string job) => TimeUse.Sum(WithJob(job).Select(villager => villager.Worker.TimeUse));
 

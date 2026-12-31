@@ -13,6 +13,7 @@ public static class Symbols
     public static readonly Texture2D Health = Load("heart");
     public static readonly Texture2D Home = Load("house-simple");
     public static readonly Texture2D Job = Load("briefcase");
+    public static readonly Texture2D Order = Load("list-numbers");
     public static readonly Texture2D People = Load("users");
     public static readonly Texture2D Pin = Load("push-pin-simple");
     public static readonly Texture2D Star = Load("star");

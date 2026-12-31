@@ -6,97 +6,119 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Shows a card for each job: how many villagers have it, what they make, and how
-/// much of it the town should keep.
+/// Shows the worst problems of the town, then a table with one row for each job, and the people who have no job.
 /// </summary>
 public partial class WorkTab : VBoxContainer
 {
-    private const int Columns = 2;
-    /// <summary>
-    /// The approximate height of the top of a card, counted in rows of goods. It is only
-    /// used to fill the columns evenly.
-    /// </summary>
-    private const int CardHeadingHeight = 3;
+    private const int FaceSize = 32;
+    private const string LastDay = "During the last day";
 
     private static readonly Dictionary<string, string> SpecialJobs = new()
     {
-        [Jobs.Builder] = "Builds the designs you place",
-        [Jobs.Any] = "Does whatever the town needs most",
+        [Jobs.Builder] = "Builds your designs",
+        [Jobs.Any] = "Does what the town needs most",
     };
 
-    private readonly StockGoals _goals;
-    private readonly ProductionLog _production;
+    private readonly Town _town;
     private readonly Workforce _workforce;
     private readonly ItemCatalog _items;
-    private readonly Priorities _priorities;
     private readonly Action<string> _showPriorities;
-    private readonly Label _free = Widgets.Text();
-    private readonly VBoxContainer[] _columns = Enumerable.Range(0, Columns).Select(_ => new VBoxContainer().Row().Expand()).ToArray();
-    private IReadOnlyList<JobCard> _cards = [];
+    private readonly Action<Villager> _showVillager;
+    private readonly ProblemStrip _problems;
+    private readonly VBoxContainer _list = new();
+    private readonly PanelContainer _tray = new() { ThemeTypeVariation = "Card" };
+    private readonly HBoxContainer _freeFaces = new();
+    private readonly Label _freeText = Widgets.Text();
+    private IReadOnlyList<Villager> _shownFree = [];
+    private Dictionary<string, JobRow> _rows = [];
     private IReadOnlyList<WorkTask> _shownTasks = [];
     private IReadOnlyList<string> _shownJobs = [];
 
     /// <param name="showPriorities">Opens the screen that changes the priorities of that job.</param>
-    public WorkTab(StockGoals goals, ProductionLog production, Workforce workforce, ItemCatalog items, Priorities priorities, Action<string> showPriorities)
+    public WorkTab(Town town, Workforce workforce, ItemCatalog items, Action<string> showPriorities, Action<Villager> showVillager, Action showBuildings)
     {
         Name = "Work";
-        _goals = goals;
-        _production = production;
+        _town = town;
         _workforce = workforce;
         _items = items;
-        _priorities = priorities;
         _showPriorities = showPriorities;
-        ScrollContainer scroll = Widgets.Scroll(new HBoxContainer().Row([.. _columns]));
+        _showVillager = showVillager;
+        _problems = new ProblemStrip(town, workforce, showVillager, showBuildings, Refresh);
+        _list.AddThemeConstantOverride("separation", 0);
+        VBoxContainer table = new VBoxContainer().Row(CreateHeadings(), _list);
+        table.AddThemeConstantOverride("separation", 2);
+        ScrollContainer scroll = Widgets.Scroll(table);
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
-        this.Row(_free, scroll);
+        _tray.AddChild(new HBoxContainer().Row(_freeFaces, _freeText));
+        this.Row(_problems, scroll, _tray);
     }
 
     public void Refresh()
     {
-        // Create the cards again when the growth of the town adds new goods or jobs.
-        if (_cards.Count == 0 || !_shownTasks.SequenceEqual(_goals.Tasks) || !_shownJobs.SequenceEqual(_goals.Jobs))
+        // Create the rows again when the growth of the town adds new goods or jobs.
+        if (!_shownTasks.SequenceEqual(_town.Goals.Tasks) || !_shownJobs.SequenceEqual(_town.Goals.Jobs))
         {
-            MakeCards();
+            MakeRows();
         }
-        int free = _workforce.Count(Jobs.None);
-        _free.Text = free == 0
-            ? "Everybody has a job. Press - on a job to take it from somebody, or give people several jobs in the Villagers tab."
-            : $"{Widgets.Count(free, "villager")} without a job. Press + on a job to give it to one of them.";
-        _free.AddThemeColorOverride("font_color", free == 0 ? Widgets.Muted : Widgets.Good);
-        IReadOnlyList<Duty> duties = _priorities.ListDuties();
-        foreach (JobCard card in _cards)
+        _problems.Refresh();
+        ShowFreePeople();
+        IReadOnlyList<Duty> duties = _town.Priorities.ListDuties();
+        foreach ((string job, JobRow row) in _rows)
         {
-            card.Refresh(_priorities.ListFor(card.Job, duties));
+            row.Refresh(_town.Priorities.ListFor(job, duties));
         }
     }
 
-    private void MakeCards()
+    private static HBoxContainer CreateHeadings()
     {
-        _shownTasks = _goals.Tasks.ToList();
-        _shownJobs = _goals.Jobs;
-        _cards = _shownJobs.Where(job => job != Jobs.None).Select(CreateCard).ToList();
-        foreach (VBoxContainer column in _columns)
+        return new HBoxContainer().Row(
+            Create("Job", JobRow.JobWidth),
+            Create("People", JobRow.PeopleWidth),
+            Create("Good").Expand(),
+            Create("In stock / goal", GoodRow.StockWidth),
+            Create("Made", GoodRow.NumberWidth, HorizontalAlignment.Right, LastDay),
+            Create("Used", GoodRow.NumberWidth, HorizontalAlignment.Right, LastDay),
+            Create("Working, walking, waiting", JobRow.TimeWidth));
+
+        static Label Create(string text, float width = 0.0f, HorizontalAlignment alignment = HorizontalAlignment.Left, string hint = "")
         {
-            column.Clear();
+            Label label = Widgets.Text(text, Widgets.SmallFontSize, Widgets.Muted);
+            label.CustomMinimumSize = new Vector2(width, 0.0f);
+            label.HorizontalAlignment = alignment;
+            label.TooltipText = hint;
+            label.MouseFilter = MouseFilterEnum.Pass;
+            return label;
         }
-        LayOut();
     }
 
-    private JobCard CreateCard(string job)
+    private void MakeRows()
     {
-        List<WorkTask> tasks = _shownTasks.Where(task => task.Job == job).ToList();
-        return new JobCard(job, SpecialJobs.GetValueOrDefault(job, ""), tasks, _goals, _production, _workforce, _items, () => _showPriorities(job), Refresh);
+        _shownTasks = _town.Goals.Tasks.ToList();
+        _shownJobs = _town.Goals.Jobs;
+        _list.Clear();
+        // The jobs that make goods come first, because the special ones have nothing to compare.
+        _rows = _shownJobs.Where(job => job != Jobs.None).OrderBy(SpecialJobs.ContainsKey).ToDictionary(job => job, CreateRow);
+        foreach (JobRow row in _rows.Values)
+        {
+            _list.AddChild(row);
+        }
     }
 
-    /// <summary>Puts each card in the column that is the shortest so far.</summary>
-    private void LayOut()
+    private JobRow CreateRow(string job) =>
+        new(job, SpecialJobs.GetValueOrDefault(job, ""), _town, _workforce, _items, () => _showPriorities(job), _showVillager, Refresh);
+
+    private void ShowFreePeople()
     {
-        int[] heights = new int[Columns];
-        foreach (JobCard card in _cards)
+        IReadOnlyList<Villager> free = _workforce.List(Jobs.None);
+        _tray.Visible = free.Count > 0;
+        if (free.SequenceEqual(_shownFree))
+            return;
+        _shownFree = free;
+        _freeFaces.Clear();
+        foreach (Villager villager in free)
         {
-            int shortest = heights.Index().MinBy(column => column.Item).Index;
-            _columns[shortest].AddChild(card);
-            heights[shortest] += CardHeadingHeight + card.GoodsCount;
+            _freeFaces.AddChild(new FaceButton(villager, Jobs.None, FaceSize, _showVillager));
         }
+        _freeText.Text = $"{(free.Count == 1 ? $"{free[0].Person.Name} has" : $"{free.Count} people have")} no job. Drag a face onto a job.";
     }
 }
