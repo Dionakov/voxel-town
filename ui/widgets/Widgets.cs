@@ -118,6 +118,18 @@ public static class Widgets
         return button;
     }
 
+    /// <summary>The name of a column of a table. A column without a width takes the space that is left.</summary>
+    /// <param name="hint">Explains the column when the mouse is on the name.</param>
+    public static Label ColumnHeading(string text, float width = 0.0f, HorizontalAlignment alignment = HorizontalAlignment.Left, string hint = "")
+    {
+        Label label = Text(text, SmallFontSize, Muted);
+        label.CustomMinimumSize = new Vector2(width, 0.0f);
+        label.HorizontalAlignment = alignment;
+        label.TooltipText = hint;
+        label.MouseFilter = Control.MouseFilterEnum.Pass;
+        return label;
+    }
+
     /// <summary>Puts a symbol before the text of a button.</summary>
     public static Button WithSymbol(this Button button, Texture2D symbol)
     {

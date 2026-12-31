@@ -17,7 +17,8 @@ public partial class BuildingsTab : VBoxContainer
     {
         Name = "Buildings";
         _buildings = buildings;
-        VBoxContainer list = new VBoxContainer().Row();
+        VBoxContainer list = new();
+        list.AddThemeConstantOverride("separation", 0);
         _rows = new RowList<(Vector3I Position, BuildingType Type), BuildingRow>(
             list,
             building => new BuildingRow(building.Position, building.Type, buildings, workshops, recruiter, getPlayerPosition, showDetails),

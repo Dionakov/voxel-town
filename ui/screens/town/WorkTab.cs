@@ -45,9 +45,7 @@ public partial class WorkTab : VBoxContainer
         _showVillager = showVillager;
         _problems = new ProblemStrip(town, workforce, showVillager, showBuildings, Refresh);
         _list.AddThemeConstantOverride("separation", 0);
-        VBoxContainer table = new VBoxContainer().Row(CreateHeadings(), _list);
-        table.AddThemeConstantOverride("separation", 2);
-        ScrollContainer scroll = Widgets.Scroll(table);
+        ScrollContainer scroll = Widgets.Scroll(new VBoxContainer().Row(CreateHeadings(), _list));
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
         _tray.AddChild(new HBoxContainer().Row(_freeFaces, _freeText));
         this.Row(_problems, scroll, _tray);
@@ -69,27 +67,14 @@ public partial class WorkTab : VBoxContainer
         }
     }
 
-    private static HBoxContainer CreateHeadings()
-    {
-        return new HBoxContainer().Row(
-            Create("Job", JobRow.JobWidth),
-            Create("People", JobRow.PeopleWidth),
-            Create("Good").Expand(),
-            Create("In stock / goal", GoodRow.StockWidth),
-            Create("Made", GoodRow.NumberWidth, HorizontalAlignment.Right, LastDay),
-            Create("Used", GoodRow.NumberWidth, HorizontalAlignment.Right, LastDay),
-            Create("Working, walking, waiting", JobRow.TimeWidth));
-
-        static Label Create(string text, float width = 0.0f, HorizontalAlignment alignment = HorizontalAlignment.Left, string hint = "")
-        {
-            Label label = Widgets.Text(text, Widgets.SmallFontSize, Widgets.Muted);
-            label.CustomMinimumSize = new Vector2(width, 0.0f);
-            label.HorizontalAlignment = alignment;
-            label.TooltipText = hint;
-            label.MouseFilter = MouseFilterEnum.Pass;
-            return label;
-        }
-    }
+    private static HBoxContainer CreateHeadings() => new HBoxContainer().Row(
+        Widgets.ColumnHeading("Job", JobRow.JobWidth),
+        Widgets.ColumnHeading("People", JobRow.PeopleWidth),
+        Widgets.ColumnHeading("Good").Expand(),
+        Widgets.ColumnHeading("In stock / goal", GoodRow.StockWidth),
+        Widgets.ColumnHeading("Made", GoodRow.NumberWidth, HorizontalAlignment.Right, LastDay),
+        Widgets.ColumnHeading("Used", GoodRow.NumberWidth, HorizontalAlignment.Right, LastDay),
+        Widgets.ColumnHeading("Working, walking, waiting", JobRow.TimeWidth));
 
     private void MakeRows()
     {
