@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -9,7 +10,13 @@ namespace VoxelTown;
 [GlobalClass]
 public partial class MineTask : WorkTask
 {
+    /// <summary>Optional. The recipe that uses the ore: nobody is asked to mine it before the player knows that recipe.</summary>
+    [Export]
+    public Recipe? Recipe { get; set; }
+
     public override bool NeedsTool => true;
+
+    public override bool IsUnlocked(Func<Recipe, bool> isRecipeUnlocked) => Recipe == null || isRecipeUnlocked(Recipe);
 
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest)
     {
