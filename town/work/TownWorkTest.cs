@@ -229,6 +229,20 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void ACarrierWhoFindsNoRoomStillEatsAndSleeps()
+    {
+        _town.Blocks.BuildHome(new Vector3I(-10, 1, 2));
+        _town.Give("apple", 4);
+        _town.Give("dirt", Chest.Capacity - 4);
+        Villager carrier = _town.AddWorker(Jobs.None, bed: new Vector3I(-10, 1, 2));
+        carrier.Worker.Needs.Restore(food: 30.0, rest: 30.0);
+        carrier.Worker.Load.Add(TestContent.Items.Get("log"), 8);
+        _town.TickFor(seconds: 90.0);
+        AssertThat(carrier.Worker.Needs.Food).IsGreater(70.0);
+        AssertThat(carrier.Worker.Needs.Rest).IsGreater(90.0);
+    }
+
+    [TestCase]
     public void ABetterRecipeIsUsedOnceItIsKnown()
     {
         _town.Blocks.Set(new Vector3I(3, 1, 0), "carpentry_bench");

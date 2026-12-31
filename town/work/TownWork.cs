@@ -7,7 +7,7 @@ namespace VoxelTown;
 
 /// <summary>
 /// Finds the next errand of each villager. After a fight, they rest or help others. If not, they first put down what they carry, then eat or sleep, then fetch a
-/// tool or a cart, and then do their job.
+/// tool or a cart, and then do their job. If no chest has room for what they carry, they still eat and sleep.
 /// </summary>
 public class TownWork(
     IBlockSpace blocks,
@@ -77,7 +77,7 @@ public class TownWork(
         {
             return FindChest(worker, chest => HasRoomFor(chest, worker.Load)) is Vector3I store
                 ? new Errand("Carrying things to a chest", store, PutDown(worker, store), IsShared: true)
-                : ErrandChoice.None(ExplainNoRoom(worker.Load));
+                : _dailyLife.FindErrand(worker, this, bed) ?? ErrandChoice.None(ExplainNoRoom(worker.Load));
         }
         return _dailyLife.FindErrand(worker, this, bed) ?? _equipment.FindErrand(worker, this) ?? FindWork(worker);
     }
