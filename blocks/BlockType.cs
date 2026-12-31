@@ -143,6 +143,9 @@ public partial class BlockType : Resource
     [ExportGroup("Sound")]
     [Export]
     public AudioStream? WorkSound { get; set; }
+    /// <summary>The sound of the use button, such as the ring of a bell. Null for silence.</summary>
+    [Export]
+    public AudioStream? UseSound { get; set; }
 
     [ExportGroup("Breaking")]
     [Export]
