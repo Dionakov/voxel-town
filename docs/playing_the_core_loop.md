@@ -233,6 +233,7 @@ the first in town to reach 100 of a good.
 Without an order from you, people do what the town lacks most, compared with its stock goals.
 Everybody starts with the work within 48 blocks of their bed, and leaves the rest to the people who live there, if somebody
 does. They only go far when nothing else is left to do. So a home beside a far mine gives it its own miners.
+To choose who sleeps there, right click on a bed and press "Give to...". The two people swap their beds.
 To change the order:
 
 - **A crew:** press T, open the Crews tab, and drag the lines of its list. With a foreman, everybody in the crew

@@ -40,6 +40,20 @@ public class Recruiter(Traits traits, BuildingInspector buildings, Villagers vil
         return true;
     }
 
+    /// <summary>Gives a bed to a villager. Whoever slept there gets the villager's old bed instead, or stays without one.</summary>
+    public void Give(Vector3I bed, Villager villager)
+    {
+        if (PlayerBed == bed)
+        {
+            PlayerBed = villager.Bed;
+        }
+        else if (FindOwner(bed) is Villager owner)
+        {
+            owner.Bed = villager.Bed;
+        }
+        villager.Bed = bed;
+    }
+
     /// <summary>Gives free beds to the villagers who have none, for example because their bed was removed.</summary>
     public void Tick(double delta)
     {
