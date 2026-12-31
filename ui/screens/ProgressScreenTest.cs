@@ -24,7 +24,7 @@ public class ProgressScreenTest
         screen._Process(1.0);
         AssertThat(HasText(screen, "Hire somebody")).IsTrue();
         FoldableContainer first = screen.FindChildren("*", nameof(FoldableContainer), owned: false).OfType<FoldableContainer>().Single();
-        AssertThat(first.Title).IsEqual("First: done");
+        AssertThat(first.Title).IsEqual("First");
         AssertThat(HasText(first, "Fell a tree")).IsTrue();
 
         first.Expand();

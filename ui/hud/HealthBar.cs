@@ -10,7 +10,7 @@ public partial class HealthBar : Control
     private static readonly Color FlashColor = new(0.8f, 0.1f, 0.1f);
 
     private readonly Player _player;
-    private readonly ColorRect _flash = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private readonly ColorRect _flash = new() { Color = Colors.Transparent, MouseFilter = MouseFilterEnum.Ignore };
     private readonly HBoxContainer _row = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly ProgressBar _bar = new()
     {
@@ -38,7 +38,7 @@ public partial class HealthBar : Control
         _row.GrowVertical = GrowDirection.Begin;
         _row.OffsetLeft = _row.OffsetRight = 260.0f;
         _row.OffsetTop = _row.OffsetBottom = -88.0f;
-        AddChild(_row.Row(Widgets.Text("Health", Widgets.SmallFontSize), _bar));
+        AddChild(_row.Row(Widgets.Symbol(Symbols.Health, Widgets.Bad), _bar));
         Update(0.0);
     }
 

@@ -25,14 +25,16 @@ public partial class BagScreen : PanelScreen
 
     protected override string ToggleAction => "toggle_inventory";
 
-    public BagScreen(Inventory inventory, ItemFacts facts, CraftingPanel crafting) : base(new Vector2(1080.0f, 540.0f))
+    public BagScreen(Inventory inventory, ItemFacts facts, CraftingPanel crafting, Crafter crafter, ItemCatalog items) : base(new Vector2(1080.0f, 540.0f))
     {
         _inventory = inventory;
         _facts = facts;
         _crafting = crafting;
         Title = EverythingTitle;
-        _aboutBuilding = Widgets.Button("What villagers need to work here", () => _showBuilding?.Invoke());
+        _aboutBuilding = Widgets.Button("Building", () => _showBuilding?.Invoke()).WithSymbol(Symbols.Home);
+        _aboutBuilding.TooltipText = "What villagers need to work here";
         _aboutBuilding.Hide();
+        Header.AddChild(_aboutBuilding);
         crafting.SizeFlagsVertical = SizeFlags.ExpandFill;
         _slots = Enumerable.Range(0, Inventory.SlotsCount).Select(CreateSlot).ToArray();
         _held = ItemSlotScene.Instantiate<ItemSlot>();
@@ -44,9 +46,11 @@ public partial class BagScreen : PanelScreen
             Widgets.Heading("Hotbar"),
             CreateGrid(_slots.Take(Inventory.HotbarSize)),
             new HSeparator(),
-            _description);
+            _description,
+            new CraftingBar(crafter),
+            new CraftQueue(crafter, items));
         HBoxContainer columns = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
-        Content.AddChild(columns.Row(bag, new VSeparator(), new VBoxContainer().Row(_aboutBuilding, crafting).Expand()));
+        Content.AddChild(columns.Row(bag, new VSeparator(), crafting.Expand()));
         AddChild(_held);
 
         inventory.SlotChanged += _ => RefreshSoon();

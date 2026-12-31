@@ -11,6 +11,7 @@ public class UseScreens
     /// <summary>Raised with a text to show the player, for example about a block that has no screen.</summary>
     public event Action<string>? Said;
     public event Action<Building>? MoveAsked;
+    public event Action<Building>? SaveAsked;
     public event Action<Building>? TakeDownAsked;
 
     private readonly TownScreens _townScreens;
@@ -37,10 +38,11 @@ public class UseScreens
         _townScreens = new TownScreens(screens, town, inventory, getPlayerPosition, items);
         _townScreens.Said += text => Said?.Invoke(text);
         _townScreens.MoveAsked += building => MoveAsked?.Invoke(building);
+        _townScreens.SaveAsked += building => SaveAsked?.Invoke(building);
         _townScreens.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
 
         RecipeCatalog recipes = RecipeCatalog.Load();
-        _bagScreen = new BagScreen(inventory, new ItemFacts(recipes.All, items, progression), new CraftingPanel(recipes, crafter, inventory, items, progression));
+        _bagScreen = new BagScreen(inventory, new ItemFacts(recipes.All, items, progression), new CraftingPanel(recipes, crafter, inventory, items, progression), crafter, items);
         screens.AddChild(_bagScreen);
         screens.AddChild(new ProgressScreen(progression, items));
         _hasRecipes = station => recipes.All.Any(recipe => recipe.Station == station && progression.IsUnlocked(recipe));

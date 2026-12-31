@@ -34,6 +34,9 @@ Rules for code, the world and folders. Milestones and tasks live in the project'
 
 - A screen extends `PanelScreen` (title, close button, dark background, refresh twice a second) and is a child of `Screens`. `TownScreens` creates the ones that a block opens. The HUD hides by itself while a screen is open.
 - Build screens in code from the pieces of `ui/widgets/`. Add a piece there when a second screen needs it. Sizes and colors come from `Widgets` and `game_theme.tres`, not from the screen.
+- A title or a group is a `Widgets.Heading`. The one action that the player most likely wants is a `Widgets.MainButton`, in orange: at most one per screen or card. Symbols come from `Symbols`, and texts over the world lie on a `Widgets.Note`.
+- A screen about one thing in the world, such as a villager, stays at the side (`isAtSide`), so that the player still sees the world.
+- Write as little as possible: a number, a bar or a button instead of a sentence. Show what is wrong first, with a button that fixes it. Explanations go in tooltips.
 - A screen reads the model in `Refresh()` and calls it from its buttons. Rules, such as whether something can be bought, stay in the model.
 - A list that is refreshed keeps its rows with `RowList`: otherwise an open menu closes, and the list jumps when it scrolls.
 - A screen of one thing, such as a villager, has `Choose()`. Open it with `Open()`, or with `OpenOver()` to come back to the screen before.

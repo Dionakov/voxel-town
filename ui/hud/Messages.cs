@@ -35,7 +35,7 @@ public partial class Messages : VBoxContainer
         this.Clear();
         foreach (Feed<string>.Entry entry in _feed.Entries)
         {
-            AddChild(Widgets.Caption(entry.Subject));
+            AddChild(Widgets.Note(Widgets.Text(entry.Subject)));
         }
     }
 }

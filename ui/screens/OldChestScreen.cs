@@ -6,11 +6,9 @@ namespace VoxelTown;
 /// <summary>Shows what the player just got from an old chest.</summary>
 public partial class OldChestScreen : PanelScreen
 {
-    private const int IconSize = 48;
-
     private readonly ItemCatalog _items;
 
-    public OldChestScreen(ItemCatalog items) : base(new Vector2(520.0f, 0.0f), hasCloseButton: false)
+    public OldChestScreen(ItemCatalog items) : base(new Vector2(440.0f, 0.0f), hasCloseButton: false)
     {
         _items = items;
         Title = "Old chest";
@@ -20,7 +18,7 @@ public partial class OldChestScreen : PanelScreen
     public void Show(OldChestFind find, string? nextPlace)
     {
         Content.Clear();
-        Content.Row([.. find.Goods.Select(CreateRow)]);
+        Content.AddChild(new HBoxContainer().Row([.. find.Goods.Select(stack => GearSlot.Create(stack.Item, stack.Item.DisplayName, stack.Count))]));
         if (find.Plans != null)
         {
             Content.Row(new HSeparator(), Widgets.Paragraph(find.DescribePlans(_items)));
@@ -29,10 +27,7 @@ public partial class OldChestScreen : PanelScreen
         {
             Content.Row(new HSeparator(), Widgets.Paragraph(nextPlace));
         }
-        Content.AddChild(Widgets.Button("Take it all", Close));
+        Content.AddChild(Widgets.MainButton("Take all", Close));
         Open();
     }
-
-    private static HBoxContainer CreateRow(ItemStack stack) =>
-        new HBoxContainer().Row(Widgets.Icon(stack.Item.Icon, IconSize), Widgets.Text($"{stack.Item.DisplayName} ×{stack.Count}"));
 }

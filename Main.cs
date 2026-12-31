@@ -297,6 +297,7 @@ public partial class Main : Node3D
             items,
             messages.Say);
         screens.MoveAsked += designScreens.Move;
+        screens.SaveAsked += designScreens.Save;
         screens.TakeDownAsked += designScreens.TakeDown;
         layer.AddChild(new MapScreen(_town, _designs, _foundNodes, placer, aim => new RoadPlacer(World, aim, _town), () => Player.Position));
         return messages;

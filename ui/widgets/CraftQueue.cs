@@ -13,7 +13,7 @@ public partial class CraftQueue : ScrollContainer
     public CraftQueue(Crafter crafter, ItemCatalog items)
     {
         _crafter = crafter;
-        // The height stays the same with no order at all, so that the recipes below don't move.
+        // The height stays the same with no order at all, so that nothing around it moves.
         CustomMinimumSize = new Vector2(0.0f, Height);
         VerticalScrollMode = ScrollMode.Disabled;
         HBoxContainer row = new();

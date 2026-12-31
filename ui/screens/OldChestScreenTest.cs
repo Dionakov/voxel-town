@@ -16,6 +16,6 @@ public class OldChestScreenTest
         screen.Show(new OldChestFind([new ItemStack(TestContent.Items.Get("nails"), 12)], Plans: null, Map: null), "An old map");
 
         string[] texts = screen.FindChildren("*", recursive: true, owned: false).OfType<Label>().Select(label => label.Text).ToArray();
-        AssertThat(texts).Contains("Nails ×12", "An old map");
+        AssertThat(texts).Contains("Nails", "12", "An old map");
     }
 }

@@ -16,7 +16,7 @@ public partial class MapScreen : GameScreen
     /// <summary>The smallest height of the view, in blocks from the top to the bottom of the window.</summary>
     private const float ClosestView = 20.0f;
     private const float WidestView = 240.0f;
-    private const string ShowFootfallText = "Show where people walk";
+    private const string ShowFootfallText = "Show footpaths";
     private const float FirstView = 70.0f;
     private const float ZoomStep = 1.15f;
     /// <summary>How fast the view moves, as a share of its size per second.</summary>
@@ -26,7 +26,7 @@ public partial class MapScreen : GameScreen
     private readonly DesignPlacer _placer;
     private readonly Func<Vector3> _getPlayerPosition;
     private readonly Camera3D _camera = new() { Projection = Camera3D.ProjectionType.Orthogonal, Size = FirstView, Far = Depth, RotationDegrees = new Vector3(-90.0f, 0.0f, 0.0f) };
-    private readonly Label _title = Widgets.Title("Your town");
+    private readonly Label _title = Widgets.Title("Map");
     private readonly Label _hint = Widgets.Text();
     private readonly HBoxContainer _roadButtons = new();
     private readonly VBoxContainer _designButtons = new();
@@ -51,19 +51,20 @@ public partial class MapScreen : GameScreen
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
         AddChild(_camera);
         _roadButtons.Row(
-            Widgets.Button("Draw a road", () => DrawRoad(RoadKind.Paved)),
-            Widgets.Button("Draw rails", () => DrawRoad(RoadKind.Railway)));
+            Widgets.Text("Draw", Widgets.SmallFontSize, Widgets.Muted),
+            Widgets.Button("Road", () => DrawRoad(RoadKind.Paved)),
+            Widgets.Button("Rails", () => DrawRoad(RoadKind.Railway)));
         _footfall = new MapFootfall(town, _camera) { Visible = false };
         _footfallButton = Widgets.Button(ShowFootfallText, ToggleFootfall);
+        _roadButtons.AddChild(_footfallButton);
         AddChild(_footfall);
         AddChild(new MapLabels(town, foundNodes, _camera, getPlayerPosition));
         PanelContainer bar = new();
         bar.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide, margin: 12);
         bar.GrowVertical = GrowDirection.Begin;
         bar.AddChild(new VBoxContainer().Row(
-            new HBoxContainer().Row(_title.Expand(), _footfallButton, Widgets.Button("Close", Close)),
+            new HBoxContainer().Row(_title, CreateLegend(town.Crews.Types).Expand(), CreateKeys(), Widgets.SymbolButton(Symbols.Close, "Close", Close)),
             _hint,
-            CreateLegend(town.Crews.Types),
             _roadButtons,
             _designButtons));
         AddChild(bar);
@@ -75,6 +76,12 @@ public partial class MapScreen : GameScreen
     /// <summary>Says which color the people of each crew have.</summary>
     private static HBoxContainer CreateLegend(IReadOnlyList<CrewType> crews) =>
         new HBoxContainer().Row([.. crews.Select(crew => Widgets.Text(crew.Name, Widgets.SmallFontSize, crew.Color))]);
+
+    private static HBoxContainer CreateKeys() => new HBoxContainer().Row(
+        Widgets.KeyCaps("move_forward", "move_left", "move_back", "move_right"),
+        Widgets.Text("Move", Widgets.SmallFontSize, Widgets.Muted),
+        Widgets.KeyCaps("hotbar_next"),
+        Widgets.Text("Zoom", Widgets.SmallFontSize, Widgets.Muted));
 
     protected override void OnOpened()
     {
@@ -92,7 +99,7 @@ public partial class MapScreen : GameScreen
         foreach (IGrouping<string, BuildingDesign> category in _designs.ByCategory)
         {
             HFlowContainer row = new();
-            row.AddChild(Widgets.Text(category.Key, Widgets.SmallFontSize, Widgets.Idle));
+            row.AddChild(Widgets.Text(category.Key, Widgets.SmallFontSize, Widgets.Muted));
             foreach (BuildingDesign design in category)
             {
                 row.AddChild(Widgets.Button(design.Name, () => PlaceDesign(design)));
@@ -111,7 +118,7 @@ public partial class MapScreen : GameScreen
     private void ToggleFootfall()
     {
         _footfall.Visible = !_footfall.Visible;
-        _footfallButton.Text = _footfall.Visible ? "Hide where people walk" : ShowFootfallText;
+        _footfallButton.Text = _footfall.Visible ? "Hide footpaths" : ShowFootfallText;
         ShowHint(null);
     }
 
@@ -135,15 +142,10 @@ public partial class MapScreen : GameScreen
         return air;
     }
 
-    private void ShowHint(string? placing) => _hint.Text = placing ?? GetHint();
-
-    private string GetHint()
+    private void ShowHint(string? placing)
     {
-        if (_footfall.Visible)
-            return "Red is where people walked most in the last day: a road there helps most. Blue is paved already.";
-        return _designs.All.Count == 0
-            ? "Move with the walking keys, zoom with the wheel. Saved designs show up below."
-            : "Move with the walking keys, zoom with the wheel. Draw something, or choose a design to place it:";
+        _hint.Text = placing ?? (_footfall.Visible ? "Red: walked most in the last day, a road helps most there. Blue: paved already." : "");
+        _hint.Visible = _hint.Text != "";
     }
 
     public override void _GuiInput(InputEvent @event)

@@ -11,6 +11,7 @@ public class TownScreens
     /// <summary>Raised with a text to show the player, for example about a block that has no screen.</summary>
     public event Action<string>? Said;
     public event Action<Building>? MoveAsked;
+    public event Action<Building>? SaveAsked;
     public event Action<Building>? TakeDownAsked;
 
     private const int FaceSize = 40;
@@ -28,6 +29,7 @@ public class TownScreens
         _town = town;
         _buildingScreen = new BuildingScreen(town);
         _buildingScreen.MoveAsked += building => MoveAsked?.Invoke(building);
+        _buildingScreen.SaveAsked += building => SaveAsked?.Invoke(building);
         _buildingScreen.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
         ChestLimitScreen chestLimitScreen = new(new ItemGroups(items, RecipeCatalog.Load().All));
         _chestScreen = new ChestScreen(town.Chests, inventory, chestLimitScreen);
@@ -97,7 +99,7 @@ public class TownScreens
     {
         _askScreen.Ask(
             group.Count == 1 ? $"{group[0].Name} wants to live here" : $"{group.Count} people want to live here",
-            "Everybody needs a free bed, food and a job.",
+            group.Count == 1 ? "They need a free bed, food and a job." : "Each needs a free bed, food and a job.",
             group.Count == 1 ? "Welcome" : "Welcome them",
             () => Said?.Invoke(_town.Arrivals.Welcome(tradeCounter) ? "Welcome! Give them a job in the town screen." : $"They need {Widgets.Count(group.Count, "free bed")}. They keep waiting."),
             group.Count == 1 ? "Send away" : "Send them away",
@@ -112,8 +114,11 @@ public class TownScreens
                 new VBoxContainer().Row(
                     new HBoxContainer().Row(
                         Widgets.Text(person.Name).Expand(),
-                        Widgets.Text($"{trait.Name}: {trait.Description.TrimEnd('.').ToLower()}", Widgets.SmallFontSize, Widgets.Muted)),
+                        Widgets.Text(DescribeTrait(trait), Widgets.SmallFontSize, trait.Kind == TraitKind.Talent ? Widgets.Good : Widgets.Idle)),
                     SkillList.Create(new Skills(person.Stars ?? new Dictionary<string, int>()), ShownSkills)).Expand());
         }
     }
+
+    /// <summary>What makes somebody special. Empty for ordinary people.</summary>
+    private static string DescribeTrait(Trait trait) => trait.Kind == TraitKind.Ordinary ? "" : $"{trait.Name}: {trait.Description.TrimEnd('.').ToLower()}";
 }

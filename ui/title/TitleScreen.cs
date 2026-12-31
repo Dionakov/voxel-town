@@ -11,18 +11,21 @@ public partial class TitleScreen : PanelScreen
     public const string ScenePath = "res://ui/title/title.tscn";
     private const int MaxSeedLength = 20;
     private const float ListHeight = 230.0f;
+    private const float EmptyListHeight = 40.0f;
+    private const int NameSize = 88;
+    private const int NameMargin = 40;
 
     private readonly VBoxContainer _worlds = new();
     private readonly LineEdit _name = Widgets.Field(SavedWorlds.MaxNameLength, _ => { });
     private readonly LineEdit _seed = Widgets.Field(MaxSeedLength, _ => { });
-    private readonly CheckBox _peaceful = new() { Text = "Peaceful nights: no raccoons come to steal", FocusMode = FocusModeEnum.None };
+    private readonly CheckBox _peaceful = new() { Text = "Peaceful nights, without raccoons", FocusMode = FocusModeEnum.None };
     /// <summary>The world that the player asked to delete, until they confirm it. Null if there is none.</summary>
     private string? _toDelete;
     private string _problem = "";
 
-    public TitleScreen() : base(new Vector2(620.0f, 0.0f), hasCloseButton: false)
+    public TitleScreen() : base(new Vector2(440.0f, 0.0f), hasCloseButton: false, isAtSide: true)
     {
-        Title = "Voxel Town";
+        Title = "Play";
         TextureRect background = new()
         {
             Texture = GD.Load<Texture2D>("res://ui/title/background.jpg"),
@@ -32,24 +35,34 @@ public partial class TitleScreen : PanelScreen
         background.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(background);
         MoveChild(background, 0);
+        Label name = Widgets.Title("Voxel Town");
+        name.AddThemeFontSizeOverride("font_size", NameSize);
+        name.AddThemeColorOverride("font_shadow_color", new Color(0.0f, 0.0f, 0.0f, 0.5f));
+        name.SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft, margin: NameMargin);
+        background.AddChild(name);
         // It has to enter the tree before the buttons.
         ButtonSounds sounds = new();
         AddChild(sounds);
         MoveChild(sounds, 0);
 
+        bool hasWorlds = SavedWorlds.List().Count > 0;
         ScrollContainer list = Widgets.Scroll(_worlds);
-        list.CustomMinimumSize = new Vector2(0.0f, ListHeight);
+        list.CustomMinimumSize = new Vector2(0.0f, hasWorlds ? ListHeight : EmptyListHeight);
         _name.PlaceholderText = "Name";
         _seed.PlaceholderText = "Seed (optional)";
         _name.TextSubmitted += _ => Create();
         _seed.TextSubmitted += _ => Create();
+        Button create = Widgets.MenuButton("Create", Create);
+        create.ThemeTypeVariation = hasWorlds ? "" : "MainButton";
         Content.Row(
             Widgets.Heading("Your worlds"),
             list,
             new HSeparator(),
             Widgets.Heading("New world"),
-            new HBoxContainer().Row(_name, _seed, Widgets.Button("Create", Create)),
+            _name,
+            _seed,
             _peaceful,
+            create,
             new HSeparator(),
             Widgets.MenuButton("Quit", () => GetTree().Quit()));
     }
@@ -79,31 +92,31 @@ public partial class TitleScreen : PanelScreen
         IReadOnlyList<SavedWorlds.SavedWorld> worlds = SavedWorlds.List();
         if (worlds.Count == 0)
         {
-            yield return Widgets.Paragraph("None yet. Create your first world below.", Widgets.SmallFontSize);
+            yield return Widgets.Paragraph("None yet", Widgets.SmallFontSize);
         }
         foreach (SavedWorlds.SavedWorld world in worlds)
         {
-            yield return world.Name == _toDelete ? CreateConfirmRow(world.Name) : CreateWorldRow(world);
+            yield return world.Name == _toDelete ? CreateConfirmRow(world.Name) : CreateWorldRow(world, isLatest: world == worlds[0]);
         }
     }
 
-    private Control CreateWorldRow(SavedWorlds.SavedWorld world)
+    private Control CreateWorldRow(SavedWorlds.SavedWorld world, bool isLatest)
     {
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
         texts.AddChild(Widgets.Text(world.Name));
         string date = world.LastPlayed.ToString("d MMMM yyyy, HH:mm", CultureInfo.InvariantCulture);
-        texts.AddChild(Widgets.Text($"Last played on {date}", Widgets.SmallFontSize, Widgets.Muted));
+        texts.AddChild(Widgets.Text(date, Widgets.SmallFontSize, Widgets.Muted));
         return new HBoxContainer().Row(
             texts.Expand(),
             Widgets.Button("Delete", () => AskToDelete(world.Name)),
-            Widgets.Button("Play", () => Play(world.Name)));
+            isLatest ? Widgets.MainButton("Continue", () => Play(world.Name)) : Widgets.Button("Play", () => Play(world.Name)));
     }
 
     private Control CreateConfirmRow(string name) => new HBoxContainer().Row(
         Widgets.Paragraph($"Move \"{name}\" to the trash?"),
-        Widgets.Button("Keep it", () => AskToDelete(null)),
-        Widgets.Button("Delete it", () => Delete(name)));
+        Widgets.Button("Keep", () => AskToDelete(null)),
+        Widgets.Button("Delete", () => Delete(name)));
 
     private void AskToDelete(string? name)
     {

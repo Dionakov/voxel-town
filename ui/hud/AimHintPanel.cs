@@ -32,24 +32,34 @@ public partial class AimHintPanel : VBoxContainer
         this.Clear();
         if (hint == null)
             return;
-        AddChild(Widgets.Caption(hint.Name));
+        VBoxContainer lines = new();
+        lines.AddThemeConstantOverride("separation", 2);
+        lines.AddChild(CreateLine(hint.Name));
         if (hint.Detail != "")
         {
-            AddChild(Widgets.Caption(hint.Detail));
+            lines.AddChild(CreateLine(hint.Detail, Widgets.Muted));
         }
         AddAction("place_block", hint.UseText);
         AddAction("break_block", hint.BreakText);
         if (hint.Problem != "")
         {
-            AddChild(Widgets.Caption(hint.Problem, Widgets.Bad));
+            lines.AddChild(CreateLine(hint.Problem, Widgets.Bad));
+        }
+        AddChild(Widgets.Note(lines));
+
+        void AddAction(string action, string text)
+        {
+            if (text != "")
+            {
+                lines.AddChild(new HBoxContainer { Alignment = AlignmentMode.Center }.Row(Widgets.KeyCap(KeyNames.Get(action)), Widgets.Text(text)));
+            }
         }
     }
 
-    private void AddAction(string action, string text)
+    private static Label CreateLine(string text, Color? color = null)
     {
-        if (text != "")
-        {
-            AddChild(new HBoxContainer { Alignment = AlignmentMode.Center }.Row(Widgets.KeyCap(KeyNames.Get(action)), Widgets.Caption(text)));
-        }
+        Label line = Widgets.Text(text, color: color);
+        line.HorizontalAlignment = HorizontalAlignment.Center;
+        return line;
     }
 }

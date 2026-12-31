@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -93,6 +94,22 @@ public static class Widgets
         label.AddThemeColorOverride("font_outline_color", new Color(0.0f, 0.0f, 0.0f, 0.8f));
         label.AddThemeConstantOverride("outline_size", 6);
         return label;
+    }
+
+    /// <summary>A dark strip around something that is shown over the world, so that it can be read in front of anything.</summary>
+    public static PanelContainer Note(Control content)
+    {
+        PanelContainer note = new() { ThemeTypeVariation = "Note", MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        note.AddChild(content);
+        return note;
+    }
+
+    /// <summary>The keys of these actions, one beside the other.</summary>
+    public static HBoxContainer KeyCaps(params string[] actions)
+    {
+        HBoxContainer keys = new HBoxContainer().Row([.. actions.Select(action => KeyCap(KeyNames.Get(action)))]);
+        keys.AddThemeConstantOverride("separation", 3);
+        return keys;
     }
 
     public static Button Button(string text, Action onPressed)

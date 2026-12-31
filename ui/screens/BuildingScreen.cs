@@ -11,10 +11,13 @@ namespace VoxelTown;
 /// </summary>
 public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f, 0.0f))
 {
+    private const int FaceSize = 32;
+
     private Vector3I _position;
     private StringName _specialBlock = "";
 
     public event Action<Building>? MoveAsked;
+    public event Action<Building>? SaveAsked;
     public event Action<Building>? TakeDownAsked;
 
     /// <summary>Chooses the building to show. Call it before opening the screen.</summary>
@@ -31,59 +34,74 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
             Close();
             return;
         }
-        Title = report.Type.Name;
+        Title = report.Home is HomeReport { Name: string level } ? $"{level} home" : report.Type.Name;
         Content.Clear();
         Content.Row(
         [
-            Widgets.Paragraph(report.Type.Description, color: Widgets.Muted),
-            .. report.Home == null ? report.Rules.Select(rule => Widgets.CheckLine(rule.Text, rule.IsMet)) : [],
-            report.IsValid
-                ? Widgets.Paragraph(DescribeReady())
-                : Widgets.Paragraph("Not in use until every box above is checked.", color: Widgets.Bad),
-            .. _specialBlock == Recruiter.BedKey && town.HomeLife.Inspect(_position) is Happiness happiness ? [HappinessView.Create(happiness)] : Array.Empty<Control>(),
-            .. report.Home is HomeReport home ? ListHomeRules(home) : [],
-            .. (town.Workshops.Inspect(_position, _specialBlock)?.Lines ?? []).Select(line => Widgets.Paragraph(line)),
-            .. _specialBlock == Arrivals.TradeCounterKey ? [Widgets.Paragraph(town.Arrivals.Describe())] : Array.Empty<Control>(),
+            .. report.IsValid ? [] : ListMissing(report),
             .. report.IsValid && _specialBlock == Recruiter.BedKey ? [CreateBedChoice()] : Array.Empty<Control>(),
+            .. (town.Workshops.Inspect(_position, _specialBlock)?.Lines ?? []).Select(line => Widgets.Paragraph(line)),
+            .. _specialBlock == Arrivals.TradeCounterKey && report.IsValid ? [Widgets.Paragraph(town.Arrivals.Describe())] : Array.Empty<Control>(),
+            .. report.Home != null && town.HomeLife.Inspect(_position) is Happiness happiness ? [HappinessView.Create(happiness)] : Array.Empty<Control>(),
+            .. report.Home is HomeReport home ? ListHomeRules(home) : [],
             .. ListActions(),
         ]);
     }
 
-    private string DescribeReady() => GetParent<Screens>().IsUnlocked("toggle_designs") && town.Buildings.FindAround(_position) != null
-        ? $"Ready to use. Press {KeyNames.Get("toggle_designs")} to save it as a design."
-        : "Ready to use.";
+    /// <summary>What the building is for, and every rule that it has to meet.</summary>
+    private static IEnumerable<Control> ListMissing(BuildingReport report) =>
+    [
+        new HBoxContainer().Row(
+            Widgets.Symbol(Symbols.Warning, Widgets.Bad),
+            Widgets.Text($"Not in use: {Widgets.Count(report.Rules.Count(rule => !rule.IsMet), "thing")} missing", color: Widgets.Bad)),
+        .. report.Rules.OrderBy(rule => rule.IsMet).Select(rule => Widgets.CheckLine(rule.Text, rule.IsMet)),
+        Widgets.Paragraph(report.Type.Description, Widgets.SmallFontSize, Widgets.Muted),
+    ];
 
-    /// <summary>Lets the player keep the bed for themselves, or give it back.</summary>
-    private Control CreateBedChoice()
+    /// <summary>Shows who sleeps here, and lets the player keep the bed for themselves or give it back.</summary>
+    private HBoxContainer CreateBedChoice()
     {
         if (town.Recruiter.PlayerBed == _position)
-            return CreateButton("Leave this bed to somebody else", () => town.Recruiter.PlayerBed = null);
-        return town.Recruiter.FindOwner(_position) is Villager owner && town.Recruiter.FindFreeBed() == null
-            ? Widgets.Paragraph($"{owner.Person.Name} sleeps here. Build another bed for them if you want this one.", color: Widgets.Muted)
-            : CreateButton("This is my bed", () => town.Recruiter.KeepForPlayer(_position));
+            return CreateRow(null, "Your bed", "Give away", () => town.Recruiter.PlayerBed = null);
+        if (town.Recruiter.FindOwner(_position) is not Villager owner)
+            return CreateRow(null, "Free bed", "Keep for me", () => town.Recruiter.KeepForPlayer(_position));
+        string obstacleToMove = town.Recruiter.FindFreeBed() == null ? $"{owner.Person.Name} needs another free bed first" : "";
+        return CreateRow(Wardrobe.LoadFace(owner.Person), owner.Person.Name, "Keep for me", () => town.Recruiter.KeepForPlayer(_position), obstacleToMove);
 
-        Button CreateButton(string text, Action act) => Widgets.Button(text, () =>
+        HBoxContainer CreateRow(Texture2D? face, string text, string buttonText, Action act, string obstacle = "")
         {
-            act();
-            RefreshSoon();
-        });
+            Button button = Widgets.Button(buttonText, () =>
+            {
+                act();
+                RefreshSoon();
+            });
+            button.Disabled = obstacle != "";
+            button.TooltipText = obstacle;
+            return new HBoxContainer().Row(face == null ? Widgets.Symbol(Symbols.Bed) : Widgets.Icon(face, FaceSize), Widgets.Text(text).Expand(), button);
+        }
     }
 
     private IEnumerable<Control> ListActions()
     {
         if (town.Sites.All.Any(site => site.Find(_position) != null))
         {
-            yield return Widgets.Paragraph("Builders are taking it down.", color: Widgets.Muted);
+            yield return Widgets.Paragraph("Builders are taking it down", color: Widgets.Muted);
         }
         else if (town.Sites.All.Any(site => site.TakesDown?.Find(_position) != null))
         {
-            yield return Widgets.Paragraph("It's moving: builders take it down once the new one is ready.", color: Widgets.Muted);
+            yield return Widgets.Paragraph("Moving: builders take it down once the new one is ready", color: Widgets.Muted);
         }
         else if (town.Buildings.FindAround(_position) is Building building)
         {
-            yield return new HBoxContainer().Row(
-                CreateAction("Move it", () => MoveAsked?.Invoke(building)),
-                CreateAction("Take it down", () => TakeDownAsked?.Invoke(building)));
+            HBoxContainer actions = new HBoxContainer().Row(
+                CreateAction("Move", () => MoveAsked?.Invoke(building)),
+                CreateAction("Take down", () => TakeDownAsked?.Invoke(building)));
+            if (GetParent<Screens>().IsUnlocked("toggle_designs"))
+            {
+                actions.Row(CreateAction("Save as design", () => SaveAsked?.Invoke(building)));
+            }
+            yield return new HSeparator();
+            yield return actions;
         }
     }
 
@@ -98,7 +116,7 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
         ? []
         :
         [
-            Widgets.Heading($"Next level: {home.NextName.ToLower()}"),
+            Widgets.Heading($"To become {home.NextName.ToLower()}"),
             .. home.NextRules.Select(rule => Widgets.CheckLine(rule.Text, rule.IsMet)),
         ];
 }
