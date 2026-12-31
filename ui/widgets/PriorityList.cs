@@ -48,9 +48,9 @@ public partial class PriorityList : VBoxContainer
             () => _priorities.HasOrder(group),
             order => _priorities.SetOrder(group, order),
             () => _priorities.ListMembers(group),
-            "Your order: they do the first one that is possible.",
-            "Automatic: what the town lacks most comes first. Drag a line to change the order.");
-        _forget.TooltipText = "What the town lacks most comes first again";
+            "Your order",
+            "The scarcest first. Drag to change the order.");
+        _forget.TooltipText = "Put the scarcest first again";
     }
 
     public void ShowVillager(Villager villager)
@@ -61,8 +61,8 @@ public partial class PriorityList : VBoxContainer
             () => worker.OwnOrder != null,
             order => _priorities.SetOrder(worker, order),
             () => [villager],
-            $"An order for {villager.Person.Name} alone.",
-            worker.CrewId == null ? "The same as others with this job. Drag a line to make an exception." : "The same as the crew. Drag a line to make an exception.");
+            $"Only for {villager.Person.Name}",
+            worker.CrewId == null ? "Same as others with this job. Drag to make an exception." : "Same as the crew. Drag to make an exception.");
         _forget.TooltipText = "Do the same as the others again";
     }
 
