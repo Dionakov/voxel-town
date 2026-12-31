@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -93,6 +94,14 @@ public static class Widgets
         label.AddThemeColorOverride("font_outline_color", new Color(0.0f, 0.0f, 0.0f, 0.8f));
         label.AddThemeConstantOverride("outline_size", 6);
         return label;
+    }
+
+    /// <summary>The keys of these actions, one beside the other.</summary>
+    public static HBoxContainer KeyCaps(params string[] actions)
+    {
+        HBoxContainer keys = new HBoxContainer().Row([.. actions.Select(action => KeyCap(KeyNames.Get(action)))]);
+        keys.AddThemeConstantOverride("separation", 3);
+        return keys;
     }
 
     public static Button Button(string text, Action onPressed)

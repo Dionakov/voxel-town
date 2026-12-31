@@ -9,52 +9,52 @@ public partial class KeysScreen : PanelScreen
 {
     private const float KeyWidth = 130.0f;
 
-    private readonly record struct KeyUse(string Action, string Text);
+    private readonly record struct KeyUse(string Text, params string[] Actions);
 
     private static readonly KeyUse[] Moving =
     [
-        new("move_forward", "Forward"),
-        new("move_back", "Back"),
-        new("move_left", "Left"),
-        new("move_right", "Right"),
-        new("jump", "Jump, swim up, climb scaffolding"),
-        new("fly_lower", "Climb down scaffolding"),
-        new("sprint", "Run"),
+        new("Walk", "move_forward", "move_left", "move_back", "move_right"),
+        new("Run", "sprint"),
+        new("Jump, swim or climb up", "jump"),
+        new("Climb down", "fly_lower"),
     ];
 
     private static readonly KeyUse[] Acting =
     [
-        new("break_block", "Hold to break a block"),
-        new("place_block", "Use a block, pick, or place. Hold to eat"),
-        new("pick_block", "Take the block you look at from your bag"),
-        new("hotbar_next", "Choose what is in your hand"),
-        new("hotbar_1", "First slot in your hand, up to 9"),
-        new("turn", "Turn the furniture or steps you look at, or a building you are placing"),
-        new("raise_design", "Raise it"),
-        new("lower_design", "Lower it"),
+        new("Break (hold)", "break_block"),
+        new("Use, pick or place. Eat (hold)", "place_block"),
+        new("Take the same block in hand", "pick_block"),
+        new("Change the item in hand", "hotbar_next"),
+        new("Slot 1 to 9", "hotbar_1", "hotbar_9"),
+    ];
+
+    private static readonly KeyUse[] Placing =
+    [
+        new("Turn", "turn"),
+        new("Higher, lower", "raise_design", "lower_design"),
     ];
 
     private static readonly KeyUse[] Opening =
     [
-        new("toggle_inventory", "Bag and recipes"),
-        new("toggle_town", "Town: people and stock"),
-        new("toggle_designs", "Designs and construction sites"),
-        new("toggle_map", "Map, to place designs from above"),
-        new("toggle_progress", "Progress: goals and what they unlock"),
-        new("toggle_keys", "This list"),
-        new("ui_cancel", "Close a screen, or pause"),
+        new("Bag and recipes", "toggle_inventory"),
+        new("Town", "toggle_town"),
+        new("Designs and construction sites", "toggle_designs"),
+        new("Map", "toggle_map"),
+        new("Progress", "toggle_progress"),
+        new("Keys", "toggle_keys"),
+        new("Close or pause", "ui_cancel"),
     ];
 
     private readonly VBoxContainer _opening = new();
 
     protected override string ToggleAction => "toggle_keys";
 
-    public KeysScreen() : base(new Vector2(820.0f, 0.0f))
+    public KeysScreen() : base(new Vector2(760.0f, 0.0f))
     {
         Title = "Keys";
         ProcessMode = ProcessModeEnum.Always;
         Content.AddChild(new HBoxContainer().Row(
-            new VBoxContainer().Row([.. CreateGroup("Move", Moving), .. CreateGroup("Act", Acting)]).Expand(),
+            new VBoxContainer().Row([.. CreateGroup("Move", Moving), .. CreateGroup("Act", Acting), .. CreateGroup("Furniture and buildings", Placing)]).Expand(),
             new VSeparator(),
             _opening.Expand()));
     }
@@ -65,7 +65,7 @@ public partial class KeysScreen : PanelScreen
         base.OnOpened();
         Screens screens = GetParent<Screens>();
         _opening.Clear();
-        _opening.Row(CreateGroup("Screens", Opening.Where(use => screens.IsUnlocked(use.Action))));
+        _opening.Row(CreateGroup("Screens", Opening.Where(use => screens.IsUnlocked(use.Actions[0]))));
     }
 
     private static Control[] CreateGroup(string name, IEnumerable<KeyUse> uses) =>
@@ -73,8 +73,8 @@ public partial class KeysScreen : PanelScreen
 
     private static Control CreateRow(KeyUse use)
     {
-        Control key = Widgets.KeyCap(KeyNames.Get(use.Action));
-        key.CustomMinimumSize = new Vector2(KeyWidth, 0.0f);
-        return new HBoxContainer().Row(key, Widgets.Text(use.Text));
+        HBoxContainer keys = Widgets.KeyCaps(use.Actions);
+        keys.CustomMinimumSize = new Vector2(KeyWidth, 0.0f);
+        return new HBoxContainer().Row(keys, Widgets.Text(use.Text));
     }
 }

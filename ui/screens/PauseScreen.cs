@@ -18,19 +18,21 @@ public partial class PauseScreen : PanelScreen
         Title = "Paused";
         ProcessMode = ProcessModeEnum.Always;
         _saved.HorizontalAlignment = HorizontalAlignment.Center;
+        Button resume = Widgets.MenuButton("Resume", Close);
+        resume.ThemeTypeVariation = "MainButton";
         Content.Row(
-            Widgets.MenuButton("Back to the game", Close),
+            resume,
             Widgets.MenuButton("Settings", () => settings.OpenOver(this)),
             Widgets.MenuButton("Keys", () => keys.OpenOver(this)),
             Widgets.MenuButton("Save", () => ShowSaved(save())),
-            Widgets.MenuButton("Save and go to the title", leave),
+            Widgets.MenuButton("Save and exit to title", leave),
             Widgets.MenuButton("Save and quit", quit),
             _saved);
     }
 
     protected override void OnOpened()
     {
-        _saved.Text = "";
+        _saved.Hide();
         GetTree().Paused = true;
     }
 
@@ -38,7 +40,8 @@ public partial class PauseScreen : PanelScreen
 
     private void ShowSaved(bool isSaved)
     {
-        _saved.Text = isSaved ? "Your world is saved." : "Your world couldn't be saved.";
+        _saved.Show();
+        _saved.Text = isSaved ? "Saved" : "The world couldn't be saved";
         _saved.AddThemeColorOverride("font_color", isSaved ? Widgets.Good : Widgets.Bad);
     }
 }

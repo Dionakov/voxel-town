@@ -18,25 +18,29 @@ public partial class SettingsScreen : PanelScreen
         ProcessMode = ProcessModeEnum.Always;
         GameSettings current = store.Current;
         VBoxContainer rows = new VBoxContainer().Row(
+            Widgets.Heading("Controls"),
             CreateSlider("Mouse speed", GameSettings.MouseSpeedRange, current.MouseSpeed, FormatPercent, (settings, value) => settings with { MouseSpeed = value }),
+            Widgets.Heading("Picture"),
             CreateSlider("Field of view", GameSettings.FieldOfViewRange, current.FieldOfView, value => $"{value:0}°", (settings, value) => settings with { FieldOfView = value }),
             CreateSlider(
-                "View distance (shorter is smoother)",
+                "View distance",
                 GameSettings.ViewDistanceRange,
                 current.ViewDistance ?? sceneViewDistance,
                 value => $"{value * MetersPerChunk:0} m",
-                (settings, value) => settings with { ViewDistance = (int)value }),
-            CreateSlider("Size of texts and buttons", GameSettings.InterfaceScaleRange, current.InterfaceScale, FormatPercent, (settings, value) => settings with { InterfaceScale = value }),
-            CreateSlider("Sound volume", GameSettings.SoundVolumeRange, current.SoundVolume, FormatPercent, (settings, value) => settings with { SoundVolume = value }),
+                (settings, value) => settings with { ViewDistance = (int)value },
+                "Shorter is smoother"),
+            CreateSlider("Text and button size", GameSettings.InterfaceScaleRange, current.InterfaceScale, FormatPercent, (settings, value) => settings with { InterfaceScale = value }),
             CreateSwitch("Full screen", current.IsFullscreen, (settings, isOn) => settings with { IsFullscreen = isOn }),
-            CreateSwitch("Follow the screen's frame rate (V-Sync)", current.IsVsyncOn, (settings, isOn) => settings with { IsVsyncOn = isOn }));
-        rows.AddThemeConstantOverride("separation", 16);
+            CreateSwitch("V-Sync", current.IsVsyncOn, (settings, isOn) => settings with { IsVsyncOn = isOn }, "Follow the frame rate of the screen"),
+            Widgets.Heading("Sound"),
+            CreateSlider("Volume", GameSettings.SoundVolumeRange, current.SoundVolume, FormatPercent, (settings, value) => settings with { SoundVolume = value }));
+        rows.AddThemeConstantOverride("separation", 12);
         Content.AddChild(rows);
     }
 
     protected override void OnClosed() => _store.Save();
 
-    private Control CreateSlider(string name, NumberRange range, double value, Func<double, string> format, Func<GameSettings, double, GameSettings> change)
+    private Control CreateSlider(string name, NumberRange range, double value, Func<double, string> format, Func<GameSettings, double, GameSettings> change, string hint = "")
     {
         Label shown = Widgets.Text(format(value));
         shown.CustomMinimumSize = new Vector2(64.0f, 0.0f);
@@ -51,16 +55,16 @@ public partial class SettingsScreen : PanelScreen
                 Apply();
             }
         };
-        return new HBoxContainer().Row(Widgets.Text(name).Expand(), slider, shown);
+        return new HBoxContainer { TooltipText = hint }.Row(Widgets.Text(name).Expand(), slider, shown);
 
         void Apply() => _store.Change(change(_store.Current, slider.Value));
     }
 
-    private Control CreateSwitch(string name, bool isOn, Func<GameSettings, bool, GameSettings> change)
+    private Control CreateSwitch(string name, bool isOn, Func<GameSettings, bool, GameSettings> change, string hint = "")
     {
         CheckButton button = new() { ButtonPressed = isOn, FocusMode = FocusModeEnum.None };
         button.Toggled += isPressed => _store.Change(change(_store.Current, isPressed));
-        return new HBoxContainer().Row(Widgets.Text(name).Expand(), button);
+        return new HBoxContainer { TooltipText = hint }.Row(Widgets.Text(name).Expand(), button);
     }
 
     private static string FormatPercent(double value) => $"{value * 100.0:0}%";
