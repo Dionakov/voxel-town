@@ -136,4 +136,3 @@ Each step below is playable by itself, so it can be tried, changed or dropped wi
 - Caves, until they are designed.
 - Power, belts, trains and fighting: the design puts them later.
 - Water as a need and happiness: they wait for a decision on villager needs.
-- Copper has no use yet.

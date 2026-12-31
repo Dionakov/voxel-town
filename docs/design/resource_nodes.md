@@ -65,7 +65,7 @@ land on a node's footprint are ignored. You can build around and over it.
 | Node | Gives | Used for |
 |---|---|---|
 | Iron | iron ore | first ingots |
-| Copper | copper ore | wires / parts |
+| Copper | copper ore | lantern posts, roof tiles, the town bell |
 | Coal | coal | furnace fuel |
 
 Gold, quartz/diamond, red crystal (on the tile sheet) are kept for caves.

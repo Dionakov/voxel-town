@@ -181,6 +181,8 @@ DERIVED = [
     framed(recolor(tile(9), saturation=0.55, value=1.18), 1),  # 117 framed planks
     framed(recolor(tile(9), saturation=0.55, value=1.18), 1, has_brace=True),  # 118 framed planks with a brace
     furrowed(tile(52)),  # 119 farmland, top
+    recolor(tile(57), hue=0.055, saturation=3.1, value=0.92),  # 120 copper
+    recolor(tile(57), hue=0.45, saturation=2.1, value=0.76),  # 121 weathered copper
 ]
 
 row_count = KENNEY_ROWS + -(-len(DERIVED) // COLUMNS)
