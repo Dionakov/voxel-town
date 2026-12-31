@@ -36,7 +36,6 @@ TreeDensity = 0.15
 TreeSpecies = Array[ExtResource("4_tree_species")]([ExtResource("5_snowy_pine")])
 WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
-&"iron": 25,
-&"copper": 25,
+&"iron": 50,
 &"stone": 25
 })

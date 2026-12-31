@@ -15,7 +15,7 @@ public class NodePlacer
     private const int SpotsTriedPerNode = 4;
     public const int MaxFootprintGroundRise = 1;
 
-    private static readonly StringName[] StarterKinds = ["iron", "copper", "coal"];
+    private static readonly StringName[] StarterKinds = ["iron", "iron", "coal"];
     /// <summary>
     /// The design says 30 to 80 blocks. This is a little more than 30, to allow for
     /// rounding and for the size of the node.
@@ -47,8 +47,6 @@ public class NodePlacer
     private readonly int _seed;
     private readonly TerrainShape _shape;
     private readonly Dictionary<(StringName Kind, NodePurity Purity), BlockId> _blockIds;
-    /// <summary>The kinds of nodes, in the order of their block ids.</summary>
-    private readonly StringName[] _kinds;
     private readonly List<NodePlan> _starters;
 
     public NodePlacer(int noiseSeed, TerrainShape shape)
@@ -57,7 +55,6 @@ public class NodePlacer
         _shape = shape;
         BlockType[] nodeBlocks = BlockRegistry.BlockTypes.Where(type => type.ResourceNode != null).ToArray();
         _blockIds = nodeBlocks.ToDictionary(type => (type.ResourceNode!.Kind, type.ResourceNode.Purity), type => type.Id);
-        _kinds = nodeBlocks.Select(type => type.ResourceNode!.Kind).Distinct().ToArray();
         _starters = PlanStartersAroundCenter();
     }
 
@@ -98,10 +95,10 @@ public class NodePlacer
         return localAnchors;
     }
 
-    /// <summary>Plans the ore node of a landmark. It can be of any kind, but is never impure.</summary>
+    /// <summary>Plans the ore node of a landmark. It is never impure.</summary>
     public NodePlan PlanRichNode(Vector3I anchor, SeededRandom rng)
     {
-        StringName kind = _kinds[rng.NextInt(0, _kinds.Length - 1)];
+        StringName kind = PickKind(new Vector2I(anchor.X, anchor.Z), rng.NextFraction());
         NodePurity purity = rng.NextFraction() < RichPureChance ? NodePurity.Pure : NodePurity.Normal;
         return new NodePlan(anchor, _blockIds[(kind, purity)]);
     }
@@ -126,12 +123,15 @@ public class NodePlacer
         Vector2I column = PickFirstFlatOrFlattestSpot(spots, _shape.GetSurfaceHeight);
         if (_starters.Any(starter => starter.Column.DistanceTo(column) < MinBlocksToStarter))
             return null;
-        Godot.Collections.Dictionary<StringName, int> weightByKind = _shape.GetBiome(column.X, column.Y).WeightByNodeKind;
-        if (weightByKind.Count == 0)
-            return null;
-        StringName kind = weightByKind.Keys.ElementAt(PickWeightedIndex([.. weightByKind.Values], kindRoll));
         NodePurity purity = (NodePurity)PickWeightedIndex(GetWeightByPurity(column.Length()), purityRoll);
-        return BuildPlan(column, kind, purity);
+        return BuildPlan(column, PickKind(column, kindRoll), purity);
+    }
+
+    /// <summary>One of the kinds that exist in the biome of this column.</summary>
+    private StringName PickKind(Vector2I column, double roll)
+    {
+        Godot.Collections.Dictionary<StringName, int> weightByKind = _shape.GetBiome(column.X, column.Y).WeightByNodeKind;
+        return weightByKind.Keys.ElementAt(PickWeightedIndex([.. weightByKind.Values], roll));
     }
 
     public NodePlan FindNearest(Vector2I column)

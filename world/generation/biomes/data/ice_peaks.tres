@@ -38,7 +38,6 @@ BelowBlockLayers = 4
 HeightNoise = SubResource("FastNoiseLite_height")
 WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
-&"iron": 25,
-&"copper": 25,
+&"iron": 50,
 &"stone": 25
 })

@@ -32,7 +32,7 @@ public class NodePlacerTest
                     AssertThat((double)new Vector2(cell.X, cell.Z).Length()).AppendFailureMessage($"seed {noiseSeed}").IsBetween(nearest, farthest);
                 }
             }
-            AssertThat(kinds).ContainsExactlyInAnyOrder("iron", "copper", "coal", "stone");
+            AssertThat(kinds).ContainsExactlyInAnyOrder("iron", "iron", "coal", "stone");
         }
     }
 
@@ -86,30 +86,38 @@ public class NodePlacerTest
     }
 
     [TestCase]
-    public void AThirdOfTheCellsHaveANodeOfEquallyCommonKinds()
+    public void AThirdOfTheCellsHaveANode()
     {
         IReadOnlyList<NodePlan> nodes = PlanSquareOfCellsAroundCenter(Placer(42), SampleCellsPerSide);
         AssertThat(nodes.Count / (double)(SampleCellsPerSide * SampleCellsPerSide)).IsBetween(0.32, 0.38);
-        Dictionary<StringName, int> countByKind = [];
-        foreach (NodePlan node in nodes)
+    }
+
+    [TestCase]
+    public void CopperReplacesIronInTheRedCanyonAndTheMesa()
+    {
+        TerrainShape shape = new(42, TestContent.World.Biomes);
+        ILookup<bool, StringName> kinds = PlanSquareOfCellsAroundCenter(new NodePlacer(42, shape), SampleCellsPerSide)
+            .ToLookup(node => shape.GetBiome(node.Column.X, node.Column.Y).Name is "Red canyon" or "Mesa", node => NodeType(node).Kind);
+        AssertShares(kinds[true], "copper");
+        AssertShares(kinds[false], "iron");
+
+        // Half the nodes are of that metal, and the others are coal or stone.
+        void AssertShares(IEnumerable<StringName> found, string metal)
         {
-            StringName kind = NodeType(node).Kind;
-            countByKind[kind] = countByKind.GetValueOrDefault(kind, 0) + 1;
-        }
-        AssertThat(countByKind.Keys).ContainsExactlyInAnyOrder("coal", "iron", "copper", "stone");
-        foreach (StringName kind in countByKind.Keys)
-        {
-            AssertThat(countByKind[kind] / (double)nodes.Count).AppendFailureMessage(kind).IsBetween(0.2, 0.3);
+            Dictionary<StringName, int> countByKind = found.CountBy(kind => kind).ToDictionary();
+            AssertThat(countByKind.Keys).ContainsExactlyInAnyOrder("coal", metal, "stone");
+            AssertThat(countByKind[metal] / (double)countByKind.Values.Sum()).AppendFailureMessage(metal).IsBetween(0.4, 0.6);
         }
     }
 
     [TestCase]
-    public void EveryBiomeHasTheSameWeights()
+    public void EveryBiomeHasCoalStoneAndOneMetal()
     {
         foreach (BiomeDefinition biome in TestContent.World.Biomes.All)
         {
+            string metal = biome.Name is "Red canyon" or "Mesa" ? "copper" : "iron";
             AssertThat(biome.WeightByNodeKind).AppendFailureMessage(biome.Name)
-                .IsEqual(new Godot.Collections.Dictionary<StringName, int> { ["coal"] = 25, ["iron"] = 25, ["copper"] = 25, ["stone"] = 25 });
+                .IsEqual(new Godot.Collections.Dictionary<StringName, int> { ["coal"] = 25, [metal] = 50, ["stone"] = 25 });
         }
     }
 
@@ -392,7 +400,7 @@ public class NodePlacerTest
     }
 
     [TestCase]
-    public void RichNodesAreNeverImpureAndOfEveryKind()
+    public void RichNodesAreNeverImpureAndFitTheBiome()
     {
         NodePlacer placer = Placer(1);
         SeededRandom rng = new(1);
@@ -408,7 +416,7 @@ public class NodePlacerTest
                 pureCount += 1;
             }
         }
-        AssertThat(kinds.Keys).ContainsExactlyInAnyOrder("coal", "copper", "iron", "stone");
+        AssertThat(kinds.Keys).ContainsExactlyInAnyOrder("coal", "iron", "stone");
         AssertThat(pureCount / 500.0).IsEqualApprox(NodePlacer.RichPureChance, 0.07);
     }
 }
