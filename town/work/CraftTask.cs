@@ -91,6 +91,9 @@ public partial class CraftTask : WorkTask
             worker.Load.Add(work.Items.Get(recipe.OutputItemId), recipe.OutputCount);
             making.SetLeft((batches - batch - 1) * recipe.OutputCount);
             work.AddMade(worker, recipe.OutputItemId, recipe.OutputCount);
+            // Baking a whole cart of flour takes longer than a villager can go without food. The rest goes back to a chest.
+            if (DailyLife.FindLarder(worker, work) != null)
+                yield break;
         }
     }
 

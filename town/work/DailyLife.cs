@@ -14,12 +14,16 @@ public class DailyLife
     /// <param name="bed">The villager's own bed. Null if they have none.</param>
     public Errand? FindErrand(Worker worker, TownWork work, Vector3I? bed)
     {
-        if (worker.Needs.IsHungry && work.FindChest(worker, chest => FindMeal(chest) != null) is Vector3I larder)
+        if (FindLarder(worker, work) is Vector3I larder)
             return new Errand("Eating", larder, Eat(worker, work, larder), IsShared: true, IsPersonal: true);
         return worker.Needs.IsTired && bed is Vector3I ownBed && work.IsFree(worker, ownBed)
             ? new Errand("Sleeping", ownBed, Sleep(worker, work, ownBed), IsPersonal: true)
             : null;
     }
+
+    /// <summary>The chest where a hungry villager goes to eat. Null if they aren't hungry, or if there is no food.</summary>
+    public static Vector3I? FindLarder(Worker worker, TownWork work) =>
+        worker.Needs.IsHungry ? work.FindChest(worker, chest => FindMeal(chest) != null) : null;
 
     private static IEnumerable<Step> Eat(Worker worker, TownWork work, Vector3I position)
     {

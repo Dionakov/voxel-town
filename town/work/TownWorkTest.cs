@@ -283,6 +283,21 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void ABakerWithACartOfFlourStopsToEat()
+    {
+        _town.Blocks.Set(new Vector3I(6, 1, 0), "oven");
+        _town.Give("hand_cart", 1);
+        _town.Give("flour", 100);
+        _town.Give("bread", 10);
+        _town.Town.Goals.SetGoal(_town.Town.Goals.Tasks.Single(task => task.Id == "bread"), 100);
+        Villager baker = _town.AddWorker("Baker");
+        baker.Worker.Needs.Restore(food: Needs.SeekLevel + 5.0, rest: Needs.Max);
+        _town.TickUntil(() => baker.Worker.Needs.Food < Needs.SlowLevel, maxSeconds: 900.0);
+        AssertThat(baker.Worker.Needs.Food).IsGreater(Needs.SlowLevel);
+        AssertThat(_town.Town.Production.CountMade("bread")).IsGreater(20);
+    }
+
+    [TestCase]
     public void ASmithTurnsOreIntoIronThenAHammerForThemselves()
     {
         BuildWorkshop(new Vector3I(-12, 1, 6), "furnace");
