@@ -62,6 +62,9 @@ public class TerrainGenerator
     /// <summary>The landmarks that people built, up to about 600 blocks away. The nearest one is first.</summary>
     public IEnumerable<LandmarkPlan> ListRuins(Vector3I around) => _landmarks.ListRuins(new Vector2I(around.X, around.Z), RuinCellsAround);
 
+    /// <summary>The same, up to about 150 blocks away. It is fast enough to call every few seconds.</summary>
+    public IEnumerable<LandmarkPlan> ListRuinsNear(Vector3I around) => _landmarks.ListRuins(new Vector2I(around.X, around.Z), cellsAround: 1);
+
     public Vector3I FindNearestNodeAnchor(int blockX, int blockZ) =>
         _nodes.FindNearest(new Vector2I(blockX, blockZ)).Anchor;
 

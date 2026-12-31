@@ -70,6 +70,14 @@ public partial class UiLab : Node
         AddBlock("hotbar_4", SampleTown.UnfinishedBed, "bed");
         AddBlock("hotbar_7", SampleTown.FinishedBed, "bed");
         AddBlock("hotbar_6", SampleTown.Chest + 3 * Vector3I.Back, OldChests.BlockKey);
+        SettlerScreen settlerScreen = new(sample.Settlers, sample.Town, sample.Inventory, sample.Items);
+        screens.AddChild(settlerScreen);
+        AddChild(sample.Settlers.Met);
+        _openByAction["hotbar_8"] = () =>
+        {
+            settlerScreen.Choose(sample.Settlers.Met.All[0]);
+            settlerScreen.Open();
+        };
         _openByAction["hotbar_5"] = () =>
         {
             sample.Town.Arrivals.Restore(new ArrivalsState(SecondsToNext: 0.0, sample.MakeGroup(4)));

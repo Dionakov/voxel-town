@@ -298,6 +298,21 @@ A group has up to 4 people in a small town. A town of 60 or more can get 12 at o
    You have one map at a time.
 4. There are seven plans. No stage needs them.
 
+## Settlers
+
+A few ruins, at least 300 blocks from the middle of the world, still have somebody living there. Each settler has something
+that newcomers never have:
+
+| Settler | Lives in | Brings | Wants |
+|---|---|---|---|
+| Old smith | Old forge | Is a master smith already | 20 iron, 20 coal |
+| Old miller | Old windmill | Is a master miller already | 30 wheat, 10 bread |
+| Teacher | Lost village | People who work within 16 blocks earn stars twice as fast | A bookshelf, 10 bread |
+
+1. A message says when you come near one. Right click on them to see what they want.
+2. Bring the goods and press the button. They move to the town once there is a free bed and you have left their ruin.
+3. There is one of each at a time. If one dies, another one waits in the next ruin of that kind.
+
 The same corner shows the way back: an arrow to each town, and one to the nearest chest that you left far from all of them.
 
 ## What to look at
@@ -388,6 +403,7 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 | Recent time of a job | the last 5 minutes count most; a line from 50% on the way or waiting | `villagers/work/TimeUse.cs`, `ui/screens/town/JobCard.cs` |
 | An old chest | 2 kinds of goods, or 4 kinds and 3 times as many with an old map | `exploring/data/` and `exploring/OldChests.cs` |
 | What each ruin holds | one or two kinds of goods | `Treasures` in `world/generation/landmarks/data/` |
+| Settlers | From 300 blocks from the middle of the world | `exploring/settlers/data/` and `exploring/settlers/Settlers.cs` |
 | Old maps | In 1 chest out of 4. They lead 300 to 600 blocks away, and the arrow shows from 48 blocks from your chests | `exploring/OldChests.cs`, `exploring/OldMap.cs`, `exploring/WaysHome.cs` |
 | Arrows home | From 48 blocks from your chests. A chest 100 blocks from the town counts as a place of its own | `exploring/WaysHome.cs` |
 | Better recipes | 25 to 50% more from the same goods | the recipes with `Improves` in `crafting/data/` |

@@ -83,7 +83,7 @@ res://
   town/                what people build and own; storage/ (chests), work/ (tasks, stock goals), production/ (what is made and used in a day), history/ (its past days), arrivals/ (people who ask to join, and who gets which bed), crews/ (foremen; data/: which jobs), rails/ (rails and minecarts)
   machines/            what makes work faster around it, such as a water wheel; data/
   progression/         stages, their goals and what they unlock; data/
-  exploring/           what the player finds away from town: old chests, old maps, the ways home; data/ (what they can hold)
+  exploring/           what the player finds away from town: old chests, old maps, the ways home; data/ (what they can hold), settlers/ (people who live in ruins)
   villagers/           villagers: walking, strolling, their look/, who they are (people/), what they do (work/)
   player/              player, hand; cameras/, targeting/ (aimed-block outline)
   sounds/              what one hears, and when; kenney/ (the recordings)

@@ -59,6 +59,8 @@ public class SampleTown
     public Inventory Inventory { get; }
     public Villagers Villagers { get; }
     public Town Town { get; }
+    /// <summary>One settler who waits for their goods.</summary>
+    public Settlers Settlers { get; }
     public Progression Progression { get; }
 
     private readonly PeopleMaker _peopleMaker;
@@ -72,12 +74,15 @@ public class SampleTown
         Wardrobe wardrobe = new();
         Traits traits = Traits.Load();
         _peopleMaker = new PeopleMaker(traits, wardrobe, new SeededRandom(1));
-        Villagers = new Villagers { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-        Villagers.Setup(grid, _ => true, wardrobe, traits, Items);
+        Villagers = CreateVillagers();
         Town = new Town(WorldEdits.None, blocks, grid, Villagers, _ => false, Items, traits, _peopleMaker);
         blocks.BlockChanged += Town.OnBlockChanged;
         Progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, Town.CountFor);
         Inventory = new Inventory(Items);
+
+        Settlers = new Settlers(Settlers.Load(), CreateVillagers(), Town, grid, _ => [], Items, wardrobe, new SeededRandom(1));
+        Person miller = _peopleMaker.Make(TraitKind.Ordinary, []) with { Name = "Berthe", TraitId = "old_miller" };
+        Settlers.Met.Add(new VillagerState(new Vector3I(2, 1, -10), StrollCenter: new Vector3I(2, 1, -10), Person: miller, WalkedDistanceTotal: 0.0));
 
         Build(blocks);
         AddVillagers(villagerCount);
@@ -97,6 +102,13 @@ public class SampleTown
         foreach ((string itemId, int count) in Bag)
         {
             Inventory.Add(Items.Get(itemId), count);
+        }
+
+        Villagers CreateVillagers()
+        {
+            Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
+            villagers.Setup(grid, _ => true, wardrobe, traits, Items);
+            return villagers;
         }
     }
 

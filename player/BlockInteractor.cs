@@ -15,6 +15,8 @@ public partial class BlockInteractor : Node
     /// <summary>Raised when the player uses a block that reacts to it, such as a chest.</summary>
     public event Action<Vector3I, BlockType>? BlockUsed;
     public event Action<Villager>? VillagerUsed;
+    /// <summary>Raised when the player talks to a settler who doesn't live in the town yet.</summary>
+    public event Action<Villager>? SettlerUsed;
     public event Action? TreeFelled;
     public event Action? Ate;
     public event Action<BlockType>? Placed;
@@ -56,6 +58,7 @@ public partial class BlockInteractor : Node
     /// <summary>Whether that block is the trunk of a tree. It is kept because searching for a tree is slow.</summary>
     private bool _isTreeAimed;
     private Town _town = null!;
+    private Settlers _settlers = null!;
     private Raccoons _raccoons = null!;
     private double _secondsToStrike;
     private BlockDigger _digger = null!;
@@ -67,10 +70,11 @@ public partial class BlockInteractor : Node
     private HeldUse? _heldUse;
 
     /// <summary>Call once, before the first frame.</summary>
-    public void Setup(ItemCatalog items, Town town, Raccoons raccoons)
+    public void Setup(ItemCatalog items, Town town, Settlers settlers, Raccoons raccoons)
     {
         _items = items;
         _town = town;
+        _settlers = settlers;
         _raccoons = raccoons;
         BlockBreaker breaker = new();
         breaker.ProgressChanged += (position, progress, blockType) =>
@@ -168,11 +172,16 @@ public partial class BlockInteractor : Node
         PairedBlocks.Place(World, position, turned);
     }
 
-    private bool IsSomebodyIn(Vector3I cell) => Player.OverlapsBlock(cell) || _town.Villagers.OverlapsBlock(cell);
+    private bool IsSomebodyIn(Vector3I cell) => Player.OverlapsBlock(cell) || _town.Villagers.OverlapsBlock(cell) || _settlers.Met.OverlapsBlock(cell);
 
     private void Use()
     {
-        if (FindVillager() is Villager villager)
+        if (FindPerson(_settlers.Met) is Villager settler)
+        {
+            SettlerUsed?.Invoke(settler);
+            return;
+        }
+        if (FindPerson(_town.Villagers) is Villager villager)
         {
             if (villager.Worker.Health.IsDown)
             {
@@ -286,15 +295,15 @@ public partial class BlockInteractor : Node
     }
 
     /// <summary>
-    /// The villager that the player aims at, in reach and not behind a wall. Plants in
-    /// front of a villager are ignored.
+    /// The one of these people that the player aims at, in reach and not behind a wall. Plants in
+    /// front of a person are ignored.
     /// </summary>
-    private Villager? FindVillager()
+    private Villager? FindPerson(Villagers people)
     {
         if (IsPaused)
             return null;
         (Vector3 eyes, Vector3 end) = GetSight();
-        return _town.Villagers.FindOnLine(eyes, end);
+        return people.FindOnLine(eyes, end);
     }
 
     private Raccoon? FindRaccoon()
@@ -319,7 +328,9 @@ public partial class BlockInteractor : Node
     {
         if (FindRaccoon() != null)
             return new AimHint("Raccoon", BreakText: "Hit");
-        if (FindVillager() is Villager villager)
+        if (FindPerson(_settlers.Met) is Villager settler)
+            return new AimHint(settler.Person.Name, UseText: "Talk");
+        if (FindPerson(_town.Villagers) is Villager villager)
             return new AimHint(villager.Person.Name, UseText: villager.Worker.Health.IsDown ? "Help up" : "Job and needs");
         if (_target is not VoxelRaycast.Hit target)
             return null;
