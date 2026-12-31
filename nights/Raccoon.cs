@@ -140,8 +140,6 @@ public partial class Raccoon : Node3D
             return;
         _health.Hit(damage);
         _opponent = opponent;
-        // It has to start stealing again.
-        _secondsStealing = 0.0;
         PlayHit();
         _look.Flinch();
         if (_health.IsDown)

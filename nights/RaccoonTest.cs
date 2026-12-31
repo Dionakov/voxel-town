@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GdUnit4;
 using Godot;
@@ -55,6 +56,21 @@ public class RaccoonTest
     }
 
     [TestCase]
+    public void ItKeepsStealingWhileSomebodyHitsIt()
+    {
+        _town.Give("planks", 30);
+        Villager villager = _town.AddWorker(Jobs.None);
+        Send(tick =>
+        {
+            if (_raccoon.Loot == null && tick % 60 == 0)
+            {
+                _raccoon.TakeHit(0.1, villager.Worker);
+            }
+        });
+        AssertThat(_raccoon.Loot!.Count).IsEqual(Raccoon.Armful);
+    }
+
+    [TestCase]
     public void ItLeavesWhenTheChestsAreEmpty()
     {
         Send();
@@ -63,7 +79,8 @@ public class RaccoonTest
     }
 
     /// <summary>Lets a raccoon do what it wants until it is gone, or for two minutes.</summary>
-    private void Send()
+    /// <param name="act">Called before each tick, with its number.</param>
+    private void Send(Action<int>? act = null)
     {
         WalkGrid grid = WalkGrid.Over(_town.Blocks, canOpenDoors: false);
         _raccoon = new Raccoon(grid, new Pathfinder(grid), _town.Town.Chests, Den, new HashSet<Vector3I>(), () => []);
@@ -73,6 +90,7 @@ public class RaccoonTest
             {
                 _raccoon.FindPath(200);
             }
+            act?.Invoke(tick);
             _raccoon.Tick(TickSeconds);
         }
     }
