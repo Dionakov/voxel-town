@@ -19,7 +19,8 @@ public partial class CraftingPanel : VBoxContainer
     private readonly List<Group> _groups;
     /// <summary>The categories to show. Empty to show them all.</summary>
     private readonly HashSet<RecipeCategory> _chosen = [];
-    private readonly CheckButton _showAll = new() { Text = "Show what other stations make", FocusMode = FocusModeEnum.None };
+    private readonly HBoxContainer _filters;
+    private readonly CheckButton _showAll = new() { Text = "All stations", FocusMode = FocusModeEnum.None };
     private readonly Label _nothing = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
     private readonly Label _nextStage = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Muted);
 
@@ -30,7 +31,7 @@ public partial class CraftingPanel : VBoxContainer
         set
         {
             field = value;
-            _showAll.Visible = value == null;
+            _filters.Visible = value == null;
         }
     }
 
@@ -53,7 +54,8 @@ public partial class CraftingPanel : VBoxContainer
         _showAll.Toggled += _ => Refresh();
         ScrollContainer scroll = Widgets.Scroll(list);
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
-        this.Row(new CraftingBar(crafter, isHiddenWhenIdle: false), new CraftQueue(crafter, items), CreateFilters(), _showAll, scroll);
+        _filters = new HBoxContainer().Row(CreateFilters().Expand(), _showAll);
+        this.Row(_filters, scroll);
     }
 
     private HBoxContainer CreateFilters()
@@ -95,7 +97,7 @@ public partial class CraftingPanel : VBoxContainer
             ShowHeading(group);
         }
         _nothing.Visible = !_groups.Any(group => group.Heading.Visible);
-        _nothing.Text = _showAll.ButtonPressed ? "You know no recipe of this kind yet." : "Nothing of this kind can be made here.";
+        _nothing.Text = _showAll.ButtonPressed ? "No recipe of this kind yet" : "Nothing of this kind can be made here";
         ShowNextStage();
     }
 
@@ -107,11 +109,11 @@ public partial class CraftingPanel : VBoxContainer
     private void ShowHeading(Group group)
     {
         group.Heading.Clear();
-        string station = group.Station.IsEmpty ? "" : BlockRegistry.GetByKey(group.Station).Name.ToLower();
-        group.Heading.AddChild(Widgets.Heading(station == "" ? "By hand" : $"At {Words.WithArticle(station)}").Expand());
+        string station = group.Station.IsEmpty ? "By hand" : BlockRegistry.GetByKey(group.Station).Name;
+        group.Heading.AddChild(Widgets.Heading(station).Expand());
         if (!_crafter.IsStationInReach(group.Rows[0].Recipe))
         {
-            group.Heading.AddChild(Widgets.Text($"Stand next to {Words.WithArticle(station)}", Widgets.SmallFontSize, Widgets.Bad));
+            group.Heading.AddChild(Widgets.Text($"Stand next to {Words.WithArticle(station.ToLower())}", Widgets.SmallFontSize, Widgets.Bad));
         }
     }
 
@@ -120,6 +122,6 @@ public partial class CraftingPanel : VBoxContainer
         IEnumerable<string> names = (_progression.CurrentStage?.UnlockedRecipes ?? []).Select(recipe => _items.Get(recipe.OutputItemId).DisplayName.ToLower()).Distinct();
         string nextNames = string.Join(", ", names);
         _nextStage.Visible = nextNames != "";
-        _nextStage.Text = $"After \"{_progression.CurrentStage?.Name}\": {nextNames}.";
+        _nextStage.Text = $"After the goals of \"{_progression.CurrentStage?.Name}\": {nextNames}";
     }
 }

@@ -59,7 +59,7 @@ public partial class RecipeRow : HBoxContainer
             icon.Texture = item.Icon;
             bool isMadeFirst = canCraft && owned < ingredient.Count;
             label.Text = $"{owned}/{ingredient.Count} {item.DisplayName.ToLower()}{(isMadeFirst ? " (made first)" : "")}";
-            label.AddThemeColorOverride("font_color", owned >= ingredient.Count ? Widgets.Good : isMadeFirst ? Widgets.Idle : Widgets.Bad);
+            label.AddThemeColorOverride("font_color", owned >= ingredient.Count ? Widgets.Muted : isMadeFirst ? Widgets.Idle : Widgets.Bad);
         }
         _craftOne.Disabled = !canCraft;
         _craftSeveral.Disabled = !_crafter.CanCraft(Recipe, Several);

@@ -40,7 +40,7 @@ public class UseScreens
         _townScreens.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
 
         RecipeCatalog recipes = RecipeCatalog.Load();
-        _bagScreen = new BagScreen(inventory, new ItemFacts(recipes.All, items, progression), new CraftingPanel(recipes, crafter, inventory, items, progression));
+        _bagScreen = new BagScreen(inventory, new ItemFacts(recipes.All, items, progression), new CraftingPanel(recipes, crafter, inventory, items, progression), crafter, items);
         screens.AddChild(_bagScreen);
         screens.AddChild(new ProgressScreen(progression, items));
         _hasRecipes = station => recipes.All.Any(recipe => recipe.Station == station && progression.IsUnlocked(recipe));
