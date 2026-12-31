@@ -113,6 +113,7 @@ go around an L-shaped house. Steps do the same.
 The blocks show before you confirm. A roof lies on the walls below, built or planned, and follows them, for example around the
 corner of an L-shaped house. Choose a box larger than the house to have the roof stick out. The keys for the height make the
 roof flatter or steeper, and R makes it tent-shaped, one way or the other. Roof tiles turn toward the middle by themselves.
+Planks close the ends of a tent of roof tiles.
 
 ## Digging a zone
 
