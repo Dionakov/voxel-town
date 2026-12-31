@@ -234,9 +234,9 @@ public partial class Main : Node3D
         AddChild(_nights);
         _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _town.CountFor);
         _town.Goals.IsRecipeUnlocked = _progression.IsUnlocked;
-        // World.Start() creates the terrain generator later, so it can only be read when the map asks for ruins.
-        _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around), World);
         _settlers = CreateSettlers(items);
+        // World.Start() creates the terrain generator later, so it can only be read when the map asks for ruins.
+        _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around, _settlers.MayLiveIn), World);
         _foundNodes = new FoundNodes(World, () => Player.Position);
         _crafter = new Crafter(Player.Inventory, items, RecipeCatalog.Load().All, _progression.IsUnlocked, station => _town.Fixtures.Find(station).Any(IsInReach));
 

@@ -54,10 +54,13 @@ public class SettlersTest
     {
         GoTo(Vector3I.Zero);
         AssertThat(_met.Count).AppendFailureMessage("too far to meet anybody").IsEqual(0);
+        AssertThat(_settlers.MayLiveIn(new LandmarkPlan(LoadForge(), OtherForge))).IsTrue();
+        AssertThat(_settlers.MayLiveIn(new LandmarkPlan(LoadForge(), Vector3I.One))).AppendFailureMessage("too close to the middle").IsFalse();
         GoTo(Forge);
         AssertThat(_met.All.Single().NameWithTitle).IsEqual("Aldo, master smith");
         GoTo(OtherForge);
         AssertThat(_met.Count).IsEqual(1);
+        AssertThat(_settlers.MayLiveIn(new LandmarkPlan(LoadForge(), OtherForge))).IsFalse();
     }
 
     [TestCase]

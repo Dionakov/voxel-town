@@ -67,9 +67,9 @@ public class Settlers(
         _secondsToCheck = SecondsBetweenChecks;
         foreach (LandmarkPlan ruin in listRuinsNear(WorldCoords.WorldToBlock(playerPosition)))
         {
-            if (((Vector3)ruin.Origin).DistanceTo(playerPosition) <= MeetingDistance && ruin.Column.Length() >= MinDistance)
+            if (((Vector3)ruin.Origin).DistanceTo(playerPosition) <= MeetingDistance && FindResident(ruin) is Settler settler)
             {
-                Meet(ruin);
+                Meet(settler, ruin);
             }
         }
         foreach (Villager villager in met.All.Where(villager => IsHired(villager) && villager.Position.DistanceTo(playerPosition) > LeavingDistance).ToList())
@@ -86,13 +86,20 @@ public class Settlers(
         _hired.UnionWith(state.Hired);
     }
 
+    /// <summary>Whether the player can meet a new settler in this ruin.</summary>
+    public bool MayLiveIn(LandmarkPlan ruin) => FindResident(ruin) != null;
+
+    /// <summary>The settler who waits in this ruin. Null if there is none.</summary>
+    private Settler? FindResident(LandmarkPlan ruin) => ruin.Column.Length() < MinDistance
+        ? null
+        : settlers.FirstOrDefault(settler => settler.Ruin == ruin.Landmark.Name && IsUnknown(settler));
+
     /// <summary>Whether nobody has met this settler yet. If one dies, the player can find another one elsewhere.</summary>
     private bool IsUnknown(Settler settler) => met.All.Concat(town.Villagers.All).All(villager => villager.Person.TraitId != settler.TraitId);
 
-    private void Meet(LandmarkPlan ruin)
+    private void Meet(Settler settler, LandmarkPlan ruin)
     {
-        if (settlers.FirstOrDefault(settler => settler.Ruin == ruin.Landmark.Name && IsUnknown(settler)) is not Settler settler
-            || grid.FindCellBeside(ruin.OldChest ?? ruin.Origin) is not Vector3I cell)
+        if (grid.FindCellBeside(ruin.OldChest ?? ruin.Origin) is not Vector3I cell)
             return;
         Dictionary<string, int> stars = settler.MasteredJob == "" ? [] : new Dictionary<string, int> { [settler.MasteredJob] = Skills.MaxStars };
         Person person = new(settler.PersonName, settler.TraitId, wardrobe.Pick(random), stars);
