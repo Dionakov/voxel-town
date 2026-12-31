@@ -10,6 +10,8 @@ namespace VoxelTown;
 /// </summary>
 public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : IFighter
 {
+    /// <summary>How far from their bed villagers prefer to work, in blocks.</summary>
+    private const float MaxDistanceToWork = 48.0f;
     private const double SecondsBetweenSearches = 2.0;
     /// <summary>How long it takes to get completely well by resting.</summary>
     private const double SecondsToHeal = 20.0 * 60.0;
@@ -24,6 +26,8 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : 
     public Health Health { get; } = new();
     /// <summary>The position of their bed. Null for a villager without a home.</summary>
     public Vector3I? Bed { get; set; }
+    /// <summary>Whether a place is close enough to their bed to be the first where they look for work.</summary>
+    public bool LivesNear(Vector3I place) => Bed is Vector3I bed && bed.DistanceTo(place) <= MaxDistanceToWork;
     public Load Load { get; } = new(trait.CarryCapacity);
     public OutOfReach OutOfReach { get; } = new();
     /// <summary>

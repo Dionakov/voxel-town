@@ -230,7 +230,10 @@ the first in town to reach 100 of a good.
 
 ## What comes first
 
-Without an order from you, people do what the town lacks most, compared with its stock goals. To change that:
+Without an order from you, people do what the town lacks most, compared with its stock goals.
+Everybody starts with the work within 48 blocks of their bed, and leaves the rest to the people who live there, if somebody
+does. They only go far when nothing else is left to do. So a home beside a far mine gives it its own miners.
+To change the order:
 
 - **A crew:** press T, open the Crews tab, and drag the lines of its list. With a foreman, everybody in the crew
   does the first thing on the list that is possible, and changes job for it. Without one, they keep to what is for their job.
@@ -361,6 +364,7 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 | Trees in a field | 5 blocks apart | `town/work/Planting.cs` |
 | How far villagers look for a way | About 100 blocks around obstacles | `navigation/Pathfinder.cs` |
 | Distance from a chest | 48 blocks | `town/work/TownWork.cs` |
+| Distance from their bed to the work they do first | 48 blocks | `villagers/work/Worker.cs` |
 | Room in a chest | 500 items | `town/storage/Chest.cs` |
 | Speed on paving | 1.5 times | `WalkSpeedRatio` in `blocks/data/paving.tres` |
 | Speed of iron tools | twice | `Speed` in `items/data/iron_*.tres`; axes and pickaxes are 4, stone ones 2 |

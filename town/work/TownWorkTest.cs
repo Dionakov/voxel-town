@@ -12,6 +12,8 @@ public class TownWorkTest
 {
     private static readonly Vector3I BenchCell = new(6, 1, 0);
 
+    private static readonly Vector3I TreeOffset = new(5, 0, 5);
+
     private TestTown _town = null!;
 
     [BeforeTest]
@@ -641,5 +643,46 @@ public class TownWorkTest
         AssertThat(villager.Worker.Weapon.Id.ToString()).IsEqual("dagger");
         AssertThat(_town.CountStock("club")).IsEqual(1);
         AssertThat(_town.CountStock("dagger")).IsEqual(0);
+    }
+
+    [TestCase]
+    public void VillagersWorkNearTheirBedFirst()
+    {
+        // Two villages, 60 blocks from each other. Both have trees and a chest.
+        Vector3I otherVillage = new(60, 1, 0);
+        AddVillage(otherVillage);
+        Vector3I tree = new(5, 1, 5);
+        PlantTree(tree);
+        _town.AddWorker("Woodcutter", bed: otherVillage);
+        _town.TickUntil(() => _town.CountStock("log") > 0, maxSeconds: 90.0);
+        AssertThat(_town.Blocks.GetKey(tree)).IsEqual("log");
+        AssertThat(_town.Blocks.GetKey(otherVillage + TreeOffset)).IsNotEqual("log");
+    }
+
+    [TestCase]
+    public void VillagersHelpFarFromTheirBedOnlyIfNothingElseIsLeft()
+    {
+        Vector3I otherVillage = new(60, 1, 0);
+        AddVillage(otherVillage);
+        _town.AddWorker("Woodcutter", bed: otherVillage);
+        Worker helper = _town.AddWorker(Jobs.Any, bed: TestTown.ChestCell).Worker;
+        _town.Blocks.Set(BenchCell, "carpentry_bench");
+        // Logs come first because the town lacks them more than planks.
+        _town.Give("log", 4);
+        _town.Give("planks", 20);
+        _town.Give("stone_axe", 1);
+        AssertThat(_town.Villagers.Work!.FindErrand(helper).Errand!.Job).IsEqual("Carpenter");
+        AssertThat(helper.Obstacles["logs"]).IsEqual("Left to the people who live there");
+
+        _town.Blocks.RemoveBlock(BenchCell);
+        AssertThat(_town.Villagers.Work!.FindErrand(helper).Errand!.Job).IsEqual("Woodcutter");
+    }
+
+    /// <summary>Adds land with a chest and a tree, and a way to walk there.</summary>
+    private void AddVillage(Vector3I center)
+    {
+        _town.Blocks.FillNaturally(new Vector3I(26, -1, -10), center + new Vector3I(15, -1, 10), "grass");
+        _town.Blocks.Set(center, Chests.BlockKey);
+        PlantTree(center + TreeOffset);
     }
 }
