@@ -4,7 +4,7 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Shows how the villagers with a job spend their time, as a bar in three colors and as text.</summary>
+/// <summary>Shows how the villagers with a job spend their time, as a bar in three grays and as text.</summary>
 public partial class TimeUseBar : VBoxContainer
 {
     /// <summary>The bar is hidden until this much time was measured, because it would not mean much.</summary>
@@ -13,9 +13,9 @@ public partial class TimeUseBar : VBoxContainer
 
     private static readonly IReadOnlyList<(Activity Activity, string Name, Color Color)> Parts =
     [
-        (Activity.AtWork, "working", Widgets.Good),
-        (Activity.OnTheWay, "walking", Widgets.Idle),
-        (Activity.Waiting, "waiting", new Color(0.42f, 0.44f, 0.5f)),
+        (Activity.AtWork, "working", new Color(0.914f, 0.925f, 0.925f)),
+        (Activity.OnTheWay, "walking", new Color(0.553f, 0.592f, 0.62f)),
+        (Activity.Waiting, "waiting", new Color(0.298f, 0.329f, 0.353f)),
     ];
 
     private readonly IReadOnlyList<ColorRect> _rects = Parts.Select(part => new ColorRect { Color = part.Color, CustomMinimumSize = new Vector2(0.0f, Height) }.Expand()).ToList();

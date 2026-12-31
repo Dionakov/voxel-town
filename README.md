@@ -130,6 +130,7 @@ Milestones and tasks are planned outside this repository. Code and folder rules 
 - [Blocky Characters](https://kenney.nl/assets/blocky-characters) by Kenney (CC0): the villagers' model, animations and skins, in `villagers/look/`.
 - [Impact Sounds](https://kenney.nl/assets/impact-sounds), [RPG Audio](https://kenney.nl/assets/rpg-audio) and [Interface Sounds](https://kenney.nl/assets/interface-sounds) by Kenney (CC0): every sound, in `sounds/kenney/`.
 - [Barlow](https://github.com/jpt/barlow) by Jeremy Tribby (SIL Open Font License): the fonts, in `ui/theme/fonts/`.
+- [Phosphor Icons](https://phosphoricons.com) (MIT): the symbols on buttons and beside texts, in `ui/theme/icons/`.
 
 ## License
 
