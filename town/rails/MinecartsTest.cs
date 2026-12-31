@@ -51,7 +51,7 @@ public class MinecartsTest
         GiveToMine("steel_pickaxe", 1);
         TickFor(seconds: 5.0);
         AssertThat(Minecart.IsMoving).IsFalse();
-        AssertThat(Minecart.Status).StartsWith("it waits for goods");
+        AssertThat(Minecart.Status).IsEqual("it waits for goods other than food and tools. Raise the stock goal of what is mined there");
     }
 
     [TestCase]

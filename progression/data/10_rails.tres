@@ -18,7 +18,7 @@ Count = 40
 [sub_resource type="Resource" id="Resource_goal1"]
 script = ExtResource("1_goal")
 Text = "Carry 200 goods by minecart"
-Details = "From one chest to another."
+Details = "From one chest to another. If the minecart waits for goods, raise the stock goal of what is mined there."
 Kind = 11
 Count = 200
 
