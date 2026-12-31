@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="3_box"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"town_bell"
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("3_box")
+From = Vector3(1, 0, 1)
+To = Vector3(3, 10, 3)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box1"]
+script = ExtResource("3_box")
+From = Vector3(1, 0, 13)
+To = Vector3(3, 10, 15)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box2"]
+script = ExtResource("3_box")
+From = Vector3(13, 0, 1)
+To = Vector3(15, 10, 3)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box3"]
+script = ExtResource("3_box")
+From = Vector3(13, 0, 13)
+To = Vector3(15, 10, 15)
+TextureLayer = 1
+
+[sub_resource type="Resource" id="Resource_box4"]
+script = ExtResource("3_box")
+From = Vector3(3.5, 0, 3.5)
+To = Vector3(12.5, 1.5, 12.5)
+TextureLayer = 120
+
+[sub_resource type="Resource" id="Resource_box5"]
+script = ExtResource("3_box")
+From = Vector3(4.4, 1.5, 4.4)
+To = Vector3(11.6, 6, 11.6)
+TextureLayer = 120
+
+[sub_resource type="Resource" id="Resource_box6"]
+script = ExtResource("3_box")
+From = Vector3(5.4, 6, 5.4)
+To = Vector3(10.6, 8, 10.6)
+TextureLayer = 120
+
+[sub_resource type="Resource" id="Resource_box7"]
+script = ExtResource("3_box")
+From = Vector3(7.2, 8, 7.2)
+To = Vector3(8.8, 10, 8.8)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box8"]
+script = ExtResource("3_box")
+From = Vector3(0, 10, 0)
+To = Vector3(16, 12, 16)
+TextureLayer = 121
+
+[sub_resource type="Resource" id="Resource_box9"]
+script = ExtResource("3_box")
+From = Vector3(2.5, 12, 2.5)
+To = Vector3(13.5, 14, 13.5)
+TextureLayer = 121
+
+[sub_resource type="Resource" id="Resource_box10"]
+script = ExtResource("3_box")
+From = Vector3(5.5, 14, 5.5)
+To = Vector3(10.5, 16, 10.5)
+TextureLayer = 121
+
+[resource]
+script = ExtResource("2_block")
+Name = "Town bell, upper half"
+IsSolid = true
+Hardness = 1.5
+FaceTextureLayers = Dictionary[int, int]({
+0: 120,
+1: 120,
+2: 120,
+3: 120,
+4: 120,
+5: 120
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 3
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2"), SubResource("Resource_box3"), SubResource("Resource_box4"), SubResource("Resource_box5"), SubResource("Resource_box6"), SubResource("Resource_box7"), SubResource("Resource_box8"), SubResource("Resource_box9"), SubResource("Resource_box10")])
+ToolKind = 1
+OtherHalf = &"town_bell"
+IsSecondHalf = true

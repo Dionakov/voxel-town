@@ -37,7 +37,7 @@ public partial class DebugTown(IBlockSpace blocks, Town town, Progression progre
     [
         "timber_wall", "braced_timber_wall", "framed_planks", "braced_framed_planks", "shuttered_window", "wooden_shuttered_window", "glass_window", "roof_tiles", "copper_roof_tiles",
         "wooden_steps", "stone_steps", "garden_fence", "low_wall", "awning", "flower_box", "red_carpet", "blue_carpet", "green_carpet",
-        "bench", "bookshelf", "fireplace", "barrel", "apple_crate", "wall_banner", "lantern_post",
+        "bench", "bookshelf", "fireplace", "barrel", "apple_crate", "wall_banner", "lantern_post", "town_bell",
     ];
 
     public override void _Input(InputEvent @event)

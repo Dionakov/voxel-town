@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://crafting/data/copper.tres" id="r_copper"]
 [ext_resource type="Resource" path="res://crafting/data/lantern_post.tres" id="r_lantern_post"]
 [ext_resource type="Resource" path="res://crafting/data/copper_roof_tiles.tres" id="r_copper_roof_tiles"]
+[ext_resource type="Resource" path="res://crafting/data/town_bell.tres" id="r_town_bell"]
 
 [sub_resource type="Resource" id="Resource_goal0"]
 script = ExtResource("1_goal")
@@ -25,5 +26,5 @@ script = ExtResource("2_stage")
 Name = "Crews"
 Order = 9
 Goals = Array[ExtResource("1_goal")]([SubResource("Resource_goal0"), SubResource("Resource_goal1")])
-UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_copper"), ExtResource("r_lantern_post"), ExtResource("r_copper_roof_tiles")])
+UnlockedRecipes = Array[ExtResource("3_recipe")]([ExtResource("r_copper"), ExtResource("r_lantern_post"), ExtResource("r_copper_roof_tiles"), ExtResource("r_town_bell")])
 Reward = "Your crews run the town while you do something else, such as looking for copper. It only lies in the red canyon and the mesa, and a furnace smelts it."
