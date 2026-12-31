@@ -56,6 +56,17 @@ public class RoofShapeTest
         bool IsUnderRoof(Vector3I cell) => blocks.Any(block => block.X == cell.X && block.Z == cell.Z && block.Y >= cell.Y);
     }
 
+    [TestCase]
+    public void TheEndOfATentIsClosedBehindALowerRoof()
+    {
+        HashSet<Vector2I> area = MakeArea(5, 4);
+        area.ExceptWith([new Vector2I(3, 3), new Vector2I(4, 3)]);
+        RoofShape roof = new(area, RoofStyle.TentAlongZ);
+        AssertThat(Draw(area, RoofStyle.TentAlongZ)).ContainsExactly("01210", "01210", "01210", "010  ");
+        AssertThat(roof.ListBlocks(roof.MaxLevels).Contains((new Vector3I(2, 1, 2), null))).IsTrue();
+        AssertThat(roof.ListBlocks(roof.MaxLevels).Contains((new Vector3I(2, 1, 1), null))).IsFalse();
+    }
+
     private static HashSet<Vector2I> MakeArea(int width, int depth) =>
         [.. from x in Enumerable.Range(0, width) from y in Enumerable.Range(0, depth) select new Vector2I(x, y)];
 

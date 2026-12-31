@@ -22,22 +22,30 @@ public class RoofShape(IReadOnlySet<Vector2I> area, RoofStyle style)
     /// <summary>How many levels the roof has if nothing makes it flatter.</summary>
     public int MaxLevels => _levels.Values.Max() + 1;
 
-    /// <summary>The blocks of the roof, each with the direction in which it rises.</summary>
+    /// <summary>
+    /// The blocks of the roof, each with the direction in which it rises. The direction is null for the blocks that close the
+    /// ends of a tent, below the slope.
+    /// </summary>
     /// <param name="levels">How many levels to keep. With fewer than MaxLevels, the top is flat.</param>
-    public IEnumerable<(Vector3I Cell, Vector3I Uphill)> ListBlocks(int levels)
+    public IEnumerable<(Vector3I Cell, Vector3I? Uphill)> ListBlocks(int levels)
     {
         foreach (Vector2I column in area)
         {
             int top = GetLevel(column, levels);
             yield return (new Vector3I(column.X, top, column.Y), -ToBlocks(FindNearestSide(column)));
-            // At the ends of a tent, blocks below the slope close the roof. Their high side is outside, like a wall.
-            foreach (int level in Enumerable.Range(0, top))
+            foreach (int level in Enumerable.Range(0, top).Where(level => Sides.Any(side => IsOpen(column + side, side, level, levels))))
             {
-                if (Sides.Where(side => GetLevel(column + side, levels) < level).Cast<Vector2I?>().FirstOrDefault() is Vector2I open)
-                    yield return (new Vector3I(column.X, level, column.Y), ToBlocks(open));
+                yield return (new Vector3I(column.X, level, column.Y), null);
             }
         }
     }
+
+    /// <summary>
+    /// Whether one could see below the roof from this column, at this level. A slope covers only half of its own level when seen
+    /// from the end of a tent.
+    /// </summary>
+    private bool IsOpen(Vector2I column, Vector2I toColumn, int level, int levels) =>
+        GetLevel(column, levels) < (GetSlopes(style).Contains(toColumn) ? level : level + 1);
 
     /// <summary>-1 outside of the area.</summary>
     private int GetLevel(Vector2I column, int levels) => _levels.TryGetValue(column, out int level) ? Mathf.Min(level, levels - 1) : -1;

@@ -63,6 +63,17 @@ public class ShapePlanTest
     }
 
     [TestCase]
+    public void PlanksCloseTheEndsOfATentOfRoofTiles()
+    {
+        _material = "roof_tiles";
+        ConstructionSite site = Plan(ShapeKind.Roof, turns: 2)!;
+        AssertThat(site.Design.Size).IsEqual(new Vector3I(5, 3, 4));
+        AssertThat(site.Find(new Vector3I(8, 4, 6))!.Key).IsEqual(new StringName("planks"));
+        AssertThat(site.Find(new Vector3I(8, 6, 6))!.Key).IsEqual(new StringName("roof_tiles"));
+        AssertThat(site.Find(new Vector3I(6, 4, 6))!.Key).IsEqual(new StringName("roof_tiles"));
+    }
+
+    [TestCase]
     public void ARoofLiesOnTheWallsAndFollowsThem()
     {
         // An L: the corner at the highest x and z is outside.
@@ -120,9 +131,13 @@ public class ShapePlanTest
         AssertThat(Room.Find(oven, _town.Blocks.GetBlock)).IsNotNull();
     }
 
-    private ConstructionSite? Plan(ShapeKind kind, int? height = null)
+    private ConstructionSite? Plan(ShapeKind kind, int? height = null, int turns = 0)
     {
         ShapePlan plan = MakePlan(kind);
+        for (int i = 0; i < turns; i++)
+        {
+            plan.Turn();
+        }
         return plan.Plan(plan.MakeBox(Corner, Opposite, height ?? plan.StartHeight));
     }
 

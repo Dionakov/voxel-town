@@ -14,6 +14,8 @@ public class ShapePlan(ShapeKind kind, IBlockSpace blocks, ConstructionSites sit
 {
     /// <summary>The value of SpecialBlock in the design of a shape.</summary>
     private static readonly StringName ShapeKey = "shape";
+    /// <summary>What closes the ends of a tent-shaped roof made of slopes. Slopes would leave holes there.</summary>
+    private static readonly StringName RoofEndKey = "planks";
     private const int WallHeight = 3;
     private const int MaxWallHeight = 16;
 
@@ -70,9 +72,16 @@ public class ShapePlan(ShapeKind kind, IBlockSpace blocks, ConstructionSites sit
             return null;
         Dictionary<Vector3I, BlockType> wanted = ListCells(box)
             .Where(entry => IsOpen(entry.Cell))
-            .ToDictionary(entry => entry.Cell - box.First, entry => FacingRules.Face(material, entry.Uphill));
+            .ToDictionary(entry => entry.Cell - box.First, entry => MakeBlock(material, entry.Uphill));
         ConstructionSite site = new(box.First, new BuildingDesign(kind.ToString(), ShapeKey, box.Size, 0, wanted));
         return site.IsFinished(blocks.GetBlock) ? null : site;
+    }
+
+    private static BlockType MakeBlock(BlockType material, Vector3I? uphill)
+    {
+        if (uphill is Vector3I direction)
+            return FacingRules.Face(material, direction);
+        return material.Facing == Facing.Uphill ? BlockRegistry.GetByKey(RoofEndKey) : material;
     }
 
     public string Describe(BlockBox box, int height)
@@ -91,16 +100,16 @@ public class ShapePlan(ShapeKind kind, IBlockSpace blocks, ConstructionSites sit
     private BlockType? FindMaterial() =>
         getMaterial() is BlockType { IsFixture: false, Ground: GroundKind.None } type && type.OtherHalf.IsEmpty && Room.IsWall(type) ? type : null;
 
-    /// <summary>The cells of the shape, each with the direction in which a slope rises there.</summary>
-    private IEnumerable<(Vector3I Cell, Vector3I Uphill)> ListCells(BlockBox box) => kind switch
+    /// <summary>The cells of the shape, each with the direction in which a slope rises there. Null where no slope fits.</summary>
+    private IEnumerable<(Vector3I Cell, Vector3I? Uphill)> ListCells(BlockBox box) => kind switch
     {
         ShapeKind.Walls => ListRing(box),
         ShapeKind.Roof => MakeRoof(box).ListBlocks(box.Size.Y).Select(block => (block.Cell + box.First.Y * Vector3I.Up, block.Uphill)),
-        _ => box.Cells.Select(cell => (cell, Vector3I.Forward)),
+        _ => box.Cells.Select(cell => (cell, (Vector3I?)Vector3I.Forward)),
     };
 
     /// <summary>The cells on the four sides of a box, without its top and bottom, each with the direction toward the inside.</summary>
-    private static IEnumerable<(Vector3I Cell, Vector3I Uphill)> ListRing(BlockBox box)
+    private static IEnumerable<(Vector3I Cell, Vector3I? Uphill)> ListRing(BlockBox box)
     {
         foreach (Vector3I cell in box.Cells)
         {
