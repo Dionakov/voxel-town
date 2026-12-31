@@ -49,15 +49,15 @@ public partial class AskScreen : PanelScreen
         _buttons.Row(Widgets.Button("Not now", Close));
         if (question.No != "")
         {
-            AddAnswer(question.No, question.OnNo);
+            _buttons.AddChild(Widgets.Button(question.No, () => Answer(question.OnNo)));
         }
-        AddAnswer(question.Yes, question.OnYes);
+        _buttons.AddChild(Widgets.MainButton(question.Yes, () => Answer(question.OnYes)));
         Open();
     }
 
-    private void AddAnswer(string text, Action? onChosen) => _buttons.AddChild(Widgets.Button(text, () =>
+    private void Answer(Action? onChosen)
     {
         Close();
         onChosen?.Invoke();
-    }));
+    }
 }

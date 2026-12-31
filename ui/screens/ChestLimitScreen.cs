@@ -27,7 +27,7 @@ public partial class ChestLimitScreen : PanelScreen
         _boxes = groups.All.SelectMany(group => group.Items).OrderBy(item => item.DisplayName).ToDictionary(item => item, CreateBox);
         _search = Widgets.Field(MaxSearchLength, _ => ShowFound());
         _search.PlaceholderText = "Search";
-        _tickContent = Widgets.Button("Tick what is in the chest", () => Accept(_chest.AcceptedKinds.Union(_chest.Counts.Keys)));
+        _tickContent = Widgets.Button("Tick contents", () => Accept(_chest.AcceptedKinds.Union(_chest.Counts.Keys)));
         _paste = Widgets.Button("Paste", () => Accept(_copied!));
         GridContainer grid = new() { Columns = Columns };
         foreach (CheckBox box in _boxes.Values)
@@ -67,8 +67,8 @@ public partial class ChestLimitScreen : PanelScreen
         _paste.Disabled = _copied == null;
         _tickContent.Disabled = _chest.IsEmpty;
         _summary.Text = _chest.AcceptedKinds.Count == 0
-            ? "Nothing is ticked, so they bring anything."
-            : $"They only bring {Widgets.Count(_chest.AcceptedKinds.Count, "kind")} of items. You can still put in anything yourself.";
+            ? "Nothing ticked: they bring anything"
+            : $"{Widgets.Count(_chest.AcceptedKinds.Count, "kind")} ticked. You can still put in anything yourself.";
     }
 
     private CheckBox CreateBox(ItemDefinition item)

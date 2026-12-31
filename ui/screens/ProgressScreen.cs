@@ -14,6 +14,7 @@ public partial class ProgressScreen : PanelScreen
     private readonly VBoxContainer _current = new();
     /// <summary>The stage in the first card and how far each of its goals is, when the card was created.</summary>
     private (Stage? Stage, IReadOnlyList<(int Count, bool IsMet)> Goals) _shown = (null, []);
+    private readonly Label _finishedTitle = Widgets.Heading("Done");
     private readonly VBoxContainer _finished = new();
     /// <summary>Folds the other finished stages when the player opens one, so that the screen stays short.</summary>
     private readonly FoldableGroup _oneOpen = new() { AllowFoldingAll = true };
@@ -26,14 +27,15 @@ public partial class ProgressScreen : PanelScreen
         Title = "Progress";
         _progression = progression;
         _items = items;
-        Content.Row(_current, _finished, _betterRecipes);
+        Content.Row(_current, _finishedTitle, _finished, _betterRecipes);
     }
 
     protected override void Refresh()
     {
         ShowCurrent(_progression.CurrentStage);
         ShowFinished(_progression.FinishedStages);
-        _betterRecipes.Text = $"Better recipes from old chests in ruins: {_progression.CountLearnedRecipes()} of {_progression.CountBetterRecipes()}";
+        _finishedTitle.Visible = _progression.FinishedStages.Count > 0;
+        _betterRecipes.Text = $"Better recipes found in ruins: {_progression.CountLearnedRecipes()} / {_progression.CountBetterRecipes()}";
     }
 
     /// <summary>Keeps the card as long as nothing changes. Otherwise, the details of a goal would close at each refresh.</summary>
@@ -63,19 +65,19 @@ public partial class ProgressScreen : PanelScreen
     private FoldableContainer CreateFolded(Stage stage)
     {
         VBoxContainer rows = new VBoxContainer().Row([.. GoalLines.CreateFinished(stage), Widgets.Paragraph(stage.Reward, Widgets.SmallFontSize, Widgets.Idle), CreateItems(stage)]);
-        FoldableContainer card = new() { Title = $"{stage.Name}: done", Folded = true, FoldableGroup = _oneOpen, FocusMode = FocusModeEnum.None };
+        FoldableContainer card = new() { Title = stage.Name, Folded = true, FoldableGroup = _oneOpen, FocusMode = FocusModeEnum.None };
         card.AddChild(rows);
         return card;
     }
 
     private PanelContainer CreateCard(Stage stage)
     {
-        VBoxContainer rows = new VBoxContainer().Row([Widgets.Text(stage.Name), .. GoalLines.Create(_progression)]);
+        VBoxContainer rows = new VBoxContainer().Row([Widgets.Heading(stage.Name), .. GoalLines.Create(_progression)]);
         PanelContainer card = new() { ThemeTypeVariation = "Card" };
         card.AddChild(rows);
         if (stage.UnlockedRecipes.Length > 0)
         {
-            rows.AddChild(Widgets.Text("Then you can make:", Widgets.SmallFontSize, Widgets.Idle));
+            rows.AddChild(Widgets.Heading("Unlocks"));
             rows.AddChild(CreateItems(stage));
         }
         return card;
