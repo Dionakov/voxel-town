@@ -45,6 +45,9 @@ public class StockGoals(IEnumerable<WorkTask> tasks, Chests chests, ItemCatalog 
     /// <summary>The unlocked task that makes or gathers this item. Null if there is none.</summary>
     public WorkTask? FindTask(ItemDefinition item) => ListTasksFor(item).FirstOrDefault(task => task.IsUnlocked(IsRecipeUnlocked));
 
+    /// <summary>The task that gives this item as a byproduct. Null if there is none.</summary>
+    public WorkTask? FindTaskWithByproduct(ItemDefinition item) => _allTasks.FirstOrDefault(task => task.ByproductIds.Contains(item.Id));
+
     /// <summary>The unlocked task that makes this item from others. Null if there is none.</summary>
     public CraftTask? FindCraftTask(ItemDefinition item) => FindTask(item) as CraftTask;
 

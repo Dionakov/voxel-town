@@ -65,6 +65,13 @@ public class TownWork(
     /// <inheritdoc cref="StockGoals.HasEmptyGoal"/>
     public bool HasEmptyGoal(ItemDefinition item) => goals.HasEmptyGoal(item);
 
+    /// <summary>How many goods of this task the chests lack for its stock goal and for the construction sites.</summary>
+    public int CountMissing(WorkTask task)
+    {
+        IReadOnlyDictionary<ItemDefinition, int> missing = building.CountMissing();
+        return goals.GetGoal(task) + task.OutputItemIds.Sum(itemId => missing.GetValueOrDefault(items.Get(itemId))) - goals.CountStock(task);
+    }
+
     /// <inheritdoc cref="StockGoals.FindCraftTask"/>
     public CraftTask? FindCraftTask(ItemDefinition item) => goals.FindCraftTask(item);
 

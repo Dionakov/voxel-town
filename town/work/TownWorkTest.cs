@@ -260,9 +260,8 @@ public class TownWorkTest
         _town.Give("log", 30);
         _town.AddWorker("Carpenter");
         _town.TickFor(seconds: 120.0);
-        // One trip makes planks from 8 logs, which is above the goal of 40.
-        AssertThat(_town.CountStock("planks")).IsEqual(64);
-        AssertThat(_town.CountStock("log")).IsEqual(22);
+        AssertThat(_town.CountStock("planks")).IsEqual(40);
+        AssertThat(_town.CountStock("log")).IsEqual(25);
     }
 
     [TestCase]
@@ -284,6 +283,21 @@ public class TownWorkTest
     }
 
     [TestCase]
+    public void ABakerWithACartOfFlourStopsToEat()
+    {
+        _town.Blocks.Set(new Vector3I(6, 1, 0), "oven");
+        _town.Give("hand_cart", 1);
+        _town.Give("flour", 100);
+        _town.Give("bread", 10);
+        _town.Town.Goals.SetGoal(_town.Town.Goals.Tasks.Single(task => task.Id == "bread"), 100);
+        Villager baker = _town.AddWorker("Baker");
+        baker.Worker.Needs.Restore(food: Needs.SeekLevel + 5.0, rest: Needs.Max);
+        _town.TickUntil(() => baker.Worker.Needs.Food < Needs.SlowLevel, maxSeconds: 900.0);
+        AssertThat(baker.Worker.Needs.Food).IsGreater(Needs.SlowLevel);
+        AssertThat(_town.Town.Production.CountMade("bread")).IsGreater(20);
+    }
+
+    [TestCase]
     public void ASmithTurnsOreIntoIronThenAHammerForThemselves()
     {
         BuildWorkshop(new Vector3I(-12, 1, 6), "furnace");
@@ -296,6 +310,21 @@ public class TownWorkTest
         _town.TickUntil(() => smith.Worker.Tool != null, maxSeconds: 300.0);
         AssertThat(smith.Worker.GetToolSpeed(ToolKind.Hammer)).IsEqual(2.0);
         AssertThat(_town.Town.Production.CountMade("iron")).IsGreater(0);
+    }
+
+    [TestCase]
+    public void ASmithWithACartMakesOnlyTheToolThatIsMissing()
+    {
+        _town.Blocks.Set(new Vector3I(6, 1, 0), "furnace");
+        _town.Blocks.Set(new Vector3I(8, 1, 0), "anvil");
+        _town.Give("iron", 40);
+        _town.Give("planks", 40);
+        _town.Give("hand_cart", 1);
+        _town.Give("iron_hammer", 1);
+        _town.Town.Goals.SetGoal(_town.Town.Goals.Tasks.Single(task => task.Id == "iron_hoe"), 1);
+        _town.AddWorker("Smith");
+        _town.TickUntil(() => _town.CountStock("iron_hoe") > 0, maxSeconds: 120.0);
+        AssertThat(_town.CountStock("iron_hoe")).IsEqual(1);
     }
 
     [TestCase]
@@ -427,6 +456,7 @@ public class TownWorkTest
         _town.Town.Chests.Find(TestTown.ChestCell)!.Add(cart, 1);
         _town.Blocks.Set(BenchCell, "carpentry_bench");
         _town.Give("log", 30);
+        _town.Town.Goals.SetGoal(_town.Town.Goals.Tasks.Single(task => task.Id == "planks"), 200);
         Villager carpenter = _town.AddWorker("Carpenter");
         _town.TickUntil(() => _town.CountStock("log") == 6, maxSeconds: 30.0);
         AssertThat(carpenter.Worker.Load.Capacity).IsEqual(24);

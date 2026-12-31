@@ -300,17 +300,25 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
 
     /// <summary>
     /// The cells where a builder can stand to reach the target, best first. Cells close to the builder and at the
-    /// same height are better, and cells where a wall will be placed come last.
+    /// same height are better, and cells where a wall will be placed come last. The second cell is the lowest one: for
+    /// a builder who comes from higher ground, the best cell can be on a roof that nobody can climb.
     /// </summary>
     private List<Vector3I> ListCellsToStand(ConstructionSite site, Vector3I target, Vector3I from)
     {
         // A roof is built from the ground where the builder is, far below it.
         int lowest = Math.Min(site.Origin.Y, from.Y) - 2;
         BlockBox around = new(target with { Y = lowest } - new Vector3I(Reach, 0, Reach), target with { Y = site.Box.Last.Y + 1 } + new Vector3I(Reach, 0, Reach));
-        return around.Cells
+        List<Vector3I> cells = around.Cells
             .Where(cell => IsInReach(site, cell, target) && grid.CanStand(cell) && !grid.IsWater(cell))
-            .OrderBy(cell => site.Find(cell) is { IsSolid: true } || site.Find(cell + Vector3I.Up) is { IsSolid: true })
+            .OrderBy(WillBeWall)
             .ThenBy(cell => ((cell - from) with { Y = 0 }).Length() + 4 * Math.Abs(cell.Y - from.Y))
             .ToList();
+        if (cells.Count > 1)
+        {
+            cells.Insert(1, cells.MinBy(cell => (WillBeWall(cell), cell.Y)));
+        }
+        return cells;
+
+        bool WillBeWall(Vector3I cell) => site.Find(cell) is { IsSolid: true } || site.Find(cell + Vector3I.Up) is { IsSolid: true };
     }
 }

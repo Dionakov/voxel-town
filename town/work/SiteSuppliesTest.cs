@@ -43,6 +43,19 @@ public class SiteSuppliesTest
     }
 
     [TestCase]
+    public void FiberComesWithTheLogs()
+    {
+        PlaceBench();
+        _town.AddWorker(Jobs.Builder);
+        _town.Give("planks", 4);
+        AssertThat(Describe("bed", 1)).ContainsExactly("Blocked: 1 bed: needs 8 fiber. Give somebody the job of woodcutter, or put some in a chest");
+        _town.AddWorker("Woodcutter");
+        AssertThat(Describe("bed", 1)).ContainsExactly("Waiting: 1 bed: needs 8 fiber. Waiting for a woodcutter");
+        _town.Give("log", 40);
+        AssertThat(Describe("bed", 1)).ContainsExactly("Blocked: 1 bed: needs 8 fiber. It comes with logs. Raise the stock goal of logs, or put some in a chest");
+    }
+
+    [TestCase]
     public void SaysWhatThePlayerHasToDo()
     {
         AssertThat(Describe("door", 1)).ContainsExactly("Blocked: 1 wooden door: no carpentry bench");

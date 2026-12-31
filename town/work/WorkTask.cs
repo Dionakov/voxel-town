@@ -16,6 +16,9 @@ public abstract partial class WorkTask : Resource
     /// <summary>The ids of the items it makes. Their counts are added up to compare with the goal.</summary>
     [Export]
     public StringName[] OutputItemIds { get; set; } = [];
+    /// <summary>The ids of the useful items that come along with this work, such as the fiber of a tree. They have no stock goal.</summary>
+    [Export]
+    public StringName[] ByproductIds { get; set; } = [];
     /// <summary>How much one click changes the stock goal.</summary>
     [Export]
     public int GoalStep { get; set; } = 10;

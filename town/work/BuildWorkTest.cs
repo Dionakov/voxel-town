@@ -77,6 +77,23 @@ public class BuildWorkTest
     }
 
     [TestCase]
+    public void ABuilderFromAHillDoesNotTryToStandOnTheRoof()
+    {
+        for (int step = 0; step < 4; step++)
+        {
+            _town.Blocks.FillNaturally(new Vector3I(-12, 1 + step, -5), new Vector3I(-4 - step, 1 + step, 5), "grass");
+        }
+        PlanHome();
+        Vector3I chestOnTheHill = new(-9, 5, 0);
+        _town.Blocks.Set(chestOnTheHill, Chests.BlockKey);
+        _town.Blocks.RemoveBlock(TestTown.ChestCell);
+        GiveMaterials(chestOnTheHill);
+        _town.AddWorker(Jobs.Builder);
+        _town.TickUntil(IsBuilt, maxSeconds: 900.0);
+        AssertThat(IsBuilt()).IsTrue();
+    }
+
+    [TestCase]
     public void ACarpenterMakesWhatTheSiteIsMissing()
     {
         _town.Blocks.Set(new Vector3I(-4, 1, 0), "carpentry_bench");
@@ -305,11 +322,13 @@ public class BuildWorkTest
         _town.Town.Sites.Add(new ConstructionSite(SiteOrigin with { Y = 1 }, new BuildingDesign("Wall", blockKey, new Vector3I(length, 1, 1), Depth: 0, wall)));
     }
 
-    private void GiveMaterials()
+    private void GiveMaterials() => GiveMaterials(TestTown.ChestCell);
+
+    private void GiveMaterials(Vector3I chest)
     {
         foreach ((string itemId, int count) in new Dictionary<string, int> { ["planks"] = 100, ["bed"] = 1, ["table"] = 1, ["chair"] = 1, ["door"] = 1 })
         {
-            _town.Give(itemId, count);
+            _town.Town.Chests.Find(chest)!.Add(TestContent.Items.Get(itemId), count);
         }
     }
 }
