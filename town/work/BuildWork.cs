@@ -11,6 +11,8 @@ namespace VoxelTown;
 /// </summary>
 public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace blocks, WalkGrid grid, Func<Vector3I, bool> isOccupied, Villagers villagers, ItemCatalog items)
 {
+    /// <summary>The status of a builder when there is no construction site.</summary>
+    public const string NothingToBuild = "Nothing to build";
     public const ToolKind ToolKind = VoxelTown.ToolKind.Hammer;
     private const int CellsPerClearing = 12;
     private const double SecondsPerBlock = 0.5;
@@ -51,7 +53,7 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
                 choices[0] = choice;
             }
         }
-        return choices.Count > 0 ? choices[0] : ErrandChoice.None("Nothing to build");
+        return choices.Count > 0 ? choices[0] : ErrandChoice.None(NothingToBuild);
     }
 
     /// <summary>
