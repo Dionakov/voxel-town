@@ -300,8 +300,8 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
 
     /// <summary>
     /// The cells where a builder can stand to reach the target, best first. Cells close to the builder and at the
-    /// same height are better, and cells where a wall will be placed come last. The second cell is the lowest one: for
-    /// a builder who comes from higher ground, the best cell can be on a roof that nobody can climb.
+    /// same height are better, and cells where a wall will be placed come last. The second cell is the lowest one with
+    /// a way out: the best cell can be on a roof that nobody can climb, or in a corner closed off by furniture.
     /// </summary>
     private List<Vector3I> ListCellsToStand(ConstructionSite site, Vector3I target, Vector3I from)
     {
@@ -313,9 +313,10 @@ public class BuildWork(ConstructionSites sites, Chests chests, IBlockSpace block
             .OrderBy(WillBeWall)
             .ThenBy(cell => ((cell - from) with { Y = 0 }).Length() + 4 * Math.Abs(cell.Y - from.Y))
             .ToList();
-        if (cells.Count > 1)
+        IEnumerable<Vector3I> lowestFirst = cells.Skip(1).OrderBy(WillBeWall).ThenBy(cell => cell.Y);
+        if (lowestFirst.Where(grid.HasWayOut).Cast<Vector3I?>().FirstOrDefault() is Vector3I second)
         {
-            cells.Insert(1, cells.MinBy(cell => (WillBeWall(cell), cell.Y)));
+            cells.Insert(1, second);
         }
         return cells;
 

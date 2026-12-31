@@ -12,6 +12,7 @@ namespace VoxelTown;
 public class BuildWorkTest
 {
     private static readonly Vector3I SiteOrigin = new(6, 0, 4);
+    private static readonly Vector3I ModelBed = new(-15, 1, -15);
 
     private TestTown _town = null!;
 
@@ -90,6 +91,29 @@ public class BuildWorkTest
         GiveMaterials(chestOnTheHill);
         _town.AddWorker(Jobs.Builder);
         _town.TickUntil(IsBuilt, maxSeconds: 900.0);
+        AssertThat(IsBuilt()).IsTrue();
+    }
+
+    [TestCase]
+    public void ABuilderDoesNotTryToStandInAClosedCorner()
+    {
+        _town.Blocks.BuildHome(ModelBed);
+        // The table and the chair close off the corner nearest to the chest. The low ceiling keeps people from climbing over them.
+        _town.Blocks.Fill(ModelBed + new Vector3I(0, 2, 0), ModelBed + new Vector3I(2, 2, 2), "planks");
+        _town.Blocks.RemoveBlock(ModelBed + new Vector3I(2, 0, 2));
+        _town.Blocks.Set(ModelBed + new Vector3I(2, 0, 1), "table");
+        PlanCopyOfModel();
+        Vector3I chest = new(20, 1, 16);
+        _town.Blocks.Set(chest, Chests.BlockKey);
+        _town.Blocks.RemoveBlock(TestTown.ChestCell);
+        GiveMaterials(chest);
+        ItemDefinition bed = TestContent.Items.Get("bed");
+        _town.Town.Chests.Find(chest)!.Take(bed, 1);
+        _town.AddWorker(Jobs.Builder);
+        _town.TickUntil(() => _town.CountStock("table") + _town.CountStock("chair") == 0, maxSeconds: 600.0);
+        _town.TickFor(seconds: 30.0);
+        _town.Town.Chests.Find(chest)!.Add(bed, 1);
+        _town.TickUntil(IsBuilt, maxSeconds: 60.0);
         AssertThat(IsBuilt()).IsTrue();
     }
 
@@ -308,9 +332,13 @@ public class BuildWorkTest
 
     private ConstructionSite PlanHome()
     {
-        Vector3I bed = new(-15, 1, -15);
-        _town.Blocks.BuildHome(bed);
-        ConstructionSite site = new(SiteOrigin, new DesignCopier(_town.Blocks, TestContent.Items).CopyRoom(_town.Blocks.FindBuilding(bed)).Design);
+        _town.Blocks.BuildHome(ModelBed);
+        return PlanCopyOfModel();
+    }
+
+    private ConstructionSite PlanCopyOfModel()
+    {
+        ConstructionSite site = new(SiteOrigin, new DesignCopier(_town.Blocks, TestContent.Items).CopyRoom(_town.Blocks.FindBuilding(ModelBed)).Design);
         AssertThat(_town.Town.Sites.ExplainProblem(site)).IsNull();
         _town.Town.Sites.Add(site);
         return site;

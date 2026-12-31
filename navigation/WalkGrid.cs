@@ -27,6 +27,9 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
     /// <summary>The extra cost of a step onto furniture. Villagers prefer to walk this many blocks more.</summary>
     private const float FurnitureCost = 12.0f;
 
+    /// <summary>A closed place with fewer cells than this has no way out. Larger ones aren't checked, to stay fast.</summary>
+    private const int MaxClosedCells = 60;
+
     private static readonly Vector3I[] Directions =
     [
         new(1, 0, 0), new(-1, 0, 0), new(0, 0, 1), new(0, 0, -1),
@@ -93,6 +96,23 @@ public class WalkGrid(Func<Vector3I, bool> isSolid, Func<Vector3I, bool> isWater
             if (FindLanding(from, direction) is Vector3I landing)
                 yield return new WalkStep(landing, GetCost(from, landing));
         }
+    }
+
+    /// <summary>
+    /// Whether one can walk away from this cell. False in a small closed place, such as a corner behind furniture.
+    /// </summary>
+    public bool HasWayOut(Vector3I cell)
+    {
+        HashSet<Vector3I> reached = [cell];
+        Queue<Vector3I> toExplore = new(reached);
+        while (reached.Count < MaxClosedCells && toExplore.TryDequeue(out Vector3I from))
+        {
+            foreach (WalkStep step in ListSteps(from).Where(step => reached.Add(step.Cell)))
+            {
+                toExplore.Enqueue(step.Cell);
+            }
+        }
+        return reached.Count >= MaxClosedCells;
     }
 
     /// <summary>
