@@ -98,7 +98,7 @@ public partial class BuildingScreen(Town town) : PanelScreen(new Vector2(380.0f,
         ? []
         :
         [
-            Widgets.Text($"Next level: {home.NextName.ToLower()}", color: Widgets.Muted),
+            Widgets.Heading($"Next level: {home.NextName.ToLower()}"),
             .. home.NextRules.Select(rule => Widgets.CheckLine(rule.Text, rule.IsMet)),
         ];
 }

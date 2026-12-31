@@ -8,7 +8,7 @@ public partial class LoadingScreen : CanvasLayer
 {
     private const float TipWidth = 700.0f;
     private const int Separation = 16;
-    private static readonly Color BackgroundColor = new(0.09f, 0.1f, 0.12f);
+    private static readonly Color BackgroundColor = new(0.09f, 0.098f, 0.106f);
 
     private readonly Label _tip = Widgets.Paragraph("", color: Widgets.Muted);
 
@@ -20,7 +20,7 @@ public partial class LoadingScreen : CanvasLayer
         background.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _tip.CustomMinimumSize = new Vector2(TipWidth, 0.0f);
         _tip.HorizontalAlignment = HorizontalAlignment.Center;
-        Label title = Widgets.Text("Loading the world...", Widgets.TitleFontSize);
+        Label title = Widgets.Title("Loading the world...");
         title.HorizontalAlignment = HorizontalAlignment.Center;
         VBoxContainer texts = new VBoxContainer().Row(title, _tip);
         texts.AddThemeConstantOverride("separation", Separation);

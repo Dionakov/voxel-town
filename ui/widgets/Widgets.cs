@@ -8,7 +8,6 @@ namespace VoxelTown;
 public static class Widgets
 {
     public const int SmallFontSize = 14;
-    public const int TitleFontSize = 28;
     private const int SymbolSize = 18;
     private const float MenuButtonHeight = 40.0f;
     private const float SliderWidth = 180.0f;
@@ -40,6 +39,22 @@ public static class Widgets
         Label label = Text(text, fontSize, color);
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         return label.Expand();
+    }
+
+    /// <summary>The name of a screen.</summary>
+    public static Label Title(string text = "")
+    {
+        Label label = Text(text);
+        label.ThemeTypeVariation = "Title";
+        return label;
+    }
+
+    /// <summary>The name of a part of a screen.</summary>
+    public static Label Heading(string text = "")
+    {
+        Label label = Text(text);
+        label.ThemeTypeVariation = "Heading";
+        return label;
     }
 
     /// <summary>A line with a checkbox and a text. The box is filled if the line is done.</summary>
@@ -83,6 +98,24 @@ public static class Widgets
     {
         Button button = new() { Text = text, FocusMode = Control.FocusModeEnum.None, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         button.Pressed += onPressed;
+        return button;
+    }
+
+    /// <summary>The button for what the player most likely wants to do. Use at most one per question or problem.</summary>
+    public static Button MainButton(string text, Action onPressed)
+    {
+        Button button = Button(text, onPressed);
+        button.ThemeTypeVariation = "MainButton";
+        return button;
+    }
+
+    /// <summary>A button with only a picture. Use it only for a symbol that everybody knows.</summary>
+    public static Button SymbolButton(Texture2D symbol, string tooltip, Action onPressed)
+    {
+        Button button = Button("", onPressed);
+        button.TooltipText = tooltip;
+        button.Icon = symbol;
+        button.AddThemeConstantOverride("icon_max_width", SymbolSize);
         return button;
     }
 

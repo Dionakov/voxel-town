@@ -47,6 +47,7 @@ public partial class TownScreen : PanelScreen
         _tabs.AddChild(buildings);
         _tabs.AddChild(_historyTab);
         _tabs.TabChanged += _ => Refresh();
+        RemoveMargins();
         Content.AddChild(_tabs);
     }
 

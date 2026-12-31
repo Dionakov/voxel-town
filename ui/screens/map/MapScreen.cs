@@ -26,7 +26,7 @@ public partial class MapScreen : GameScreen
     private readonly DesignPlacer _placer;
     private readonly Func<Vector3> _getPlayerPosition;
     private readonly Camera3D _camera = new() { Projection = Camera3D.ProjectionType.Orthogonal, Size = FirstView, Far = Depth, RotationDegrees = new Vector3(-90.0f, 0.0f, 0.0f) };
-    private readonly Label _title = Widgets.Text("Your town", fontSize: Widgets.TitleFontSize);
+    private readonly Label _title = Widgets.Title("Your town");
     private readonly Label _hint = Widgets.Text();
     private readonly HBoxContainer _roadButtons = new();
     private readonly VBoxContainer _designButtons = new();

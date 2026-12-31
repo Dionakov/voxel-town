@@ -44,10 +44,10 @@ public partial class TitleScreen : PanelScreen
         _name.TextSubmitted += _ => Create();
         _seed.TextSubmitted += _ => Create();
         Content.Row(
-            Widgets.Text("Your worlds", color: Widgets.Muted),
+            Widgets.Heading("Your worlds"),
             list,
             new HSeparator(),
-            Widgets.Text("New world", color: Widgets.Muted),
+            Widgets.Heading("New world"),
             new HBoxContainer().Row(_name, _seed, Widgets.Button("Create", Create)),
             _peaceful,
             new HSeparator(),
