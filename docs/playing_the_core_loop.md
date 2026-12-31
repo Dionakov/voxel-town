@@ -308,8 +308,10 @@ that newcomers never have:
 | Old smith | Old forge | Is a master smith already | 20 iron, 20 coal |
 | Old miller | Old windmill | Is a master miller already | 30 wheat, 10 bread |
 | Teacher | Lost village | People who work within 16 blocks earn stars twice as fast | A bookshelf, 10 bread |
+| Scout | Watchtower | The map shows the 12 nearest ruins | A lamp, 10 apples |
 
 1. A message says when you come near one. Right click on them to see what they want.
+   The map then shows where they are.
 2. Bring the goods and press the button. They move to the town once there is a free bed and you have left their ruin.
 3. Old maps lead to the ruins where a settler waits, before any other ruin.
 4. There is one of each at a time. If one dies, another one waits in the next ruin of that kind.

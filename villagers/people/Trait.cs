@@ -26,6 +26,9 @@ public partial class Trait : Resource
     /// <summary>How fast the people who work near this villager earn their stars. 1 is the normal speed.</summary>
     [Export]
     public double LessonRatio { get; set; } = 1.0;
+    /// <summary>Whether the map shows the ruins around the player once this villager lives in the town.</summary>
+    [Export]
+    public bool KnowsFarPlaces { get; set; }
 
     /// <summary>The file name without extension. Saves use it, so don't rename the files.</summary>
     public string Id => ResourcePath.GetFile().GetBaseName();

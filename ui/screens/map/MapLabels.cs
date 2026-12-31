@@ -6,7 +6,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>
-/// Writes the names and problems of the buildings on the map. Also shows the chests, construction sites,
+/// Writes the names and problems of the buildings on the map. Also shows the chests, construction sites, far places,
 /// villagers, the player and the resource nodes they have found.
 /// </summary>
 public partial class MapLabels(Town town, FoundNodes foundNodes, Camera3D camera, Func<Vector3> getPlayerPosition) : Control
@@ -31,6 +31,13 @@ public partial class MapLabels(Town town, FoundNodes foundNodes, Camera3D camera
     private const float FarNodeDarkening = 0.45f;
     /// <summary>A chest that is at least this full is shown as a warning.</summary>
     private const double NearlyFull = 0.9;
+
+    /// <summary>How far from the edges of the screen the places outside of the view are written. The bar with the buttons covers the bottom.</summary>
+    private static readonly Vector2 EdgeMargin = new(110.0f, 30.0f);
+    private const float BarHeight = 170.0f;
+
+    /// <summary>Places far away. Those outside of the view are written at the edge of the screen, in their direction.</summary>
+    public IReadOnlyList<Place> FarPlaces { get; set; } = [];
 
     private readonly List<Rect2> _written = [];
     private Font _font = null!;
@@ -80,6 +87,20 @@ public partial class MapLabels(Town town, FoundNodes foundNodes, Camera3D camera
         {
             DrawNode(position, node, isInReach: MiningReach.Covers(chests, position));
         }
+        foreach (Place place in FarPlaces)
+        {
+            DrawFarPlace(place);
+        }
+    }
+
+    private void DrawFarPlace(Place place)
+    {
+        Rect2 view = new(EdgeMargin, GetViewportRect().Size - 2.0f * EdgeMargin - BarHeight * Vector2.Down);
+        Vector2 center = view.GetCenter();
+        Vector2 way = Project(place.Position) - center;
+        float shown = Mathf.Min(1.0f, Mathf.Min(view.Size.X / 2.0f / Mathf.Abs(way.X), view.Size.Y / 2.0f / Mathf.Abs(way.Y)));
+        string text = shown < 1.0f ? $"{place.Name}, {Widgets.FormatDistance(getPlayerPosition().DistanceTo(place.Position))}" : place.Name;
+        WriteAt(center + shown * way, text, Widgets.Accent);
     }
 
     /// <summary>Draws a diamond in the color of the ore. A node far from every chest is darker, and says so.</summary>

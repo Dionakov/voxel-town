@@ -325,7 +325,8 @@ public partial class Main : Node3D
         screens.MoveAsked += designScreens.Move;
         screens.SaveAsked += designScreens.Save;
         screens.TakeDownAsked += designScreens.TakeDown;
-        layer.AddChild(new MapScreen(_town, _designs, _foundNodes, placer, aim => new RoadPlacer(World, aim, _town), () => Player.Position));
+        FarPlaces farPlaces = new(_settlers, _town, around => World.TerrainGenerator.ListRuins(around));
+        layer.AddChild(new MapScreen(_town, _designs, _foundNodes, farPlaces, placer, aim => new RoadPlacer(World, aim, _town), () => Player.Position));
         return messages;
     }
 
