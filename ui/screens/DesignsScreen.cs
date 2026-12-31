@@ -9,6 +9,7 @@ namespace VoxelTown;
 public partial class DesignsScreen : PanelScreen
 {
     private const int IconSize = 32;
+    private const float ProgressHeight = 8.0f;
 
     private readonly DesignBook _designs;
     private readonly Town _town;
@@ -20,6 +21,8 @@ public partial class DesignsScreen : PanelScreen
     private readonly VBoxContainer _details = new();
     private readonly LineEdit _name;
     private readonly LineEdit _category;
+    private readonly HBoxContainer _actions = new();
+    private readonly Button _share;
     private readonly VBoxContainer _names = new() { Visible = false };
     private readonly IReadOnlyList<BuildingType> _buildingTypes = BuildingInspector.LoadTypes();
     private MaterialChoice? _chosen;
@@ -53,9 +56,12 @@ public partial class DesignsScreen : PanelScreen
         _names.Row(
             new HBoxContainer().Row(Widgets.Text("Name"), _name),
             new HBoxContainer().Row(Widgets.Text("Category"), _category, CreateCategoryMenu()));
+        _share = Widgets.Button("", Share);
+        _share.TooltipText = "Copy the design as text, to paste it in a message";
+        _actions.Row(Widgets.MainButton("Place", Place).Expand(), _share, Widgets.Button("Delete", Delete));
         ScrollContainer details = Widgets.Scroll(_details);
         details.SizeFlagsVertical = SizeFlags.ExpandFill;
-        columns.Row(Widgets.Scroll(_list), new VSeparator(), new VBoxContainer().Row(_names, details).Expand());
+        columns.Row(Widgets.Scroll(_list), new VSeparator(), new VBoxContainer().Row(_names, details, _actions).Expand());
         Content.AddChild(columns);
     }
 
@@ -69,9 +75,11 @@ public partial class DesignsScreen : PanelScreen
     protected override void Refresh()
     {
         _list.Clear();
-        _list.Row([CreateShapeRow(), CreateDigRow(), CreateCopyPartRow(), CreateCopyRow(), .. ListPasteRows(), new HSeparator(), .. ListDesigns(), new HSeparator(), .. ListSites()]);
+        _list.Row([Widgets.Heading("Plan"), CreateTools(), new HSeparator(), .. ListDesigns(), new HSeparator(), .. ListSites()]);
         _details.Clear();
         _details.Row([.. ListDetails()]);
+        _actions.Visible = _chosen != null;
+        _share.Text = _isCopied ? "Copied" : "Share";
     }
 
     private static string OrDefault(string text, string defaultText) => string.IsNullOrWhiteSpace(text) ? defaultText : text.Trim();
@@ -109,54 +117,46 @@ public partial class DesignsScreen : PanelScreen
         return menu;
     }
 
-    private Control CreateShapeRow() => new HBoxContainer().Row(
-    [
-        Widgets.Text("Shapes made of the block in your hand").Expand(),
-        .. Enum.GetValues<ShapeKind>().Select(kind => Widgets.Button(kind.ToString(), () =>
-        {
-            Close();
-            ShapeAsked?.Invoke(kind);
-        })),
-    ]);
-
-    private Control CreateDigRow() => new HBoxContainer().Row(
-        Widgets.Text("A zone of ground, to flatten it or to get its blocks").Expand(),
-        Widgets.Button("Have it dug", () =>
-        {
-            Close();
-            DigAsked?.Invoke();
-        }));
-
-    private Control CreateCopyPartRow() => new HBoxContainer().Row(
-        Widgets.Text("A part of what is built, such as a wall").Expand(),
-        Widgets.Button("Copy and place", () =>
-        {
-            Close();
-            CopyPartAsked?.Invoke();
-        }));
-
-    private Control CreateCopyRow()
+    /// <summary>The buttons that plan something without a saved design.</summary>
+    private HBoxContainer CreateTools()
     {
-        if (_findBuilding() is not Building building)
-            return Wrapped("To save a design, look at a finished building, or stand inside, and open this screen.");
         return new HBoxContainer().Row(
-            Widgets.Text($"This {building.Type.Name.ToLower()}").Expand(),
-            Widgets.Button("Save as a design", () =>
+        [
+            .. Enum.GetValues<ShapeKind>().Select(kind => CreateTool(kind.ToString(), "Made of the block in your hand", () => ShapeAsked?.Invoke(kind))),
+            CreateTool("Dig", "Flatten a zone of ground, or get its blocks", () => DigAsked?.Invoke()),
+            CreateTool("Copy", "Copy a part of what is built, such as a wall", () => CopyPartAsked?.Invoke()),
+        ]);
+
+        Button CreateTool(string text, string hint, Action act)
+        {
+            Button button = Widgets.Button(text, () =>
             {
                 Close();
-                CopyAsked?.Invoke(building);
-            }));
+                act();
+            });
+            button.TooltipText = hint;
+            return button;
+        }
     }
 
-    private IEnumerable<Control> ListPasteRows()
+    private Button CreateSaveButton()
     {
-        yield return new HBoxContainer().Row(
-            Widgets.Text("A design from another player").Expand(),
-            Widgets.Button("Paste", Paste));
-        if (_isPasteRefused)
+        Building? building = _findBuilding();
+        Button button = Widgets.Button(building == null ? "Save" : $"Save this {building.Type.Name.ToLower()}", () =>
         {
-            yield return Wrapped("What you copied isn't a design. Copy the whole text that starts with \"VoxelTownDesign\", then paste again.", Widgets.Bad);
-        }
+            Close();
+            CopyAsked?.Invoke(building!);
+        });
+        button.Disabled = building == null;
+        button.TooltipText = building == null ? "Look at a finished building or stand inside it, then open this screen" : "";
+        return button;
+    }
+
+    private Button CreatePasteButton()
+    {
+        Button button = Widgets.Button("Paste", Paste);
+        button.TooltipText = "Add a design that another player shared as text";
+        return button;
     }
 
     private void Paste()
@@ -173,28 +173,32 @@ public partial class DesignsScreen : PanelScreen
 
     private IEnumerable<Control> ListDesigns()
     {
-        yield return Widgets.Heading("Saved designs");
+        yield return new HBoxContainer().Row(Widgets.Heading("Saved designs").Expand(), CreateSaveButton(), CreatePasteButton());
+        if (_isPasteRefused)
+        {
+            yield return Wrapped("What you copied isn't a design. Copy the whole text that starts with \"VoxelTownDesign\", then paste again.", Widgets.Bad);
+        }
         if (_designs.All.Count == 0)
         {
-            yield return Widgets.Text("None yet.", Widgets.SmallFontSize);
+            yield return Wrapped("None yet. Look at a finished building to save it.");
         }
         foreach (IGrouping<string, BuildingDesign> category in _designs.ByCategory)
         {
-            yield return Widgets.Text(category.Key, Widgets.SmallFontSize, Widgets.Idle);
+            yield return Wrapped(category.Key);
             foreach (BuildingDesign design in category)
             {
-                yield return CreateDesignRow(design);
+                yield return CreateDesignButton(design);
             }
         }
     }
 
-    private Control CreateDesignRow(BuildingDesign design)
+    private Button CreateDesignButton(BuildingDesign design)
     {
-        bool isChosen = _chosen?.Original == design;
-        return new HBoxContainer().Row(
-            Widgets.Text(isChosen ? $"> {design.Name}" : design.Name).Expand(),
-            Widgets.Button("Choose", () => Choose(design)),
-            Widgets.Button("Delete", () => Delete(design)));
+        Button button = Widgets.Button(design.Name, () => Choose(design));
+        button.ToggleMode = true;
+        button.ButtonPressed = _chosen?.Original == design;
+        button.Alignment = HorizontalAlignment.Left;
+        return button;
     }
 
     private void Choose(BuildingDesign design)
@@ -207,14 +211,24 @@ public partial class DesignsScreen : PanelScreen
         RefreshSoon();
     }
 
-    private void Delete(BuildingDesign design)
+    private void Delete()
     {
-        _designs.Remove(design);
-        if (_chosen?.Original == design)
-        {
-            _chosen = null;
-            _names.Hide();
-        }
+        _designs.Remove(_chosen!.Original);
+        _chosen = null;
+        _names.Hide();
+        RefreshSoon();
+    }
+
+    private void Place()
+    {
+        Close();
+        PlaceAsked?.Invoke(_chosen!.Result);
+    }
+
+    private void Share()
+    {
+        DisplayServer.ClipboardSet(DesignText.Write(_chosen!.Result));
+        _isCopied = true;
         RefreshSoon();
     }
 
@@ -223,11 +237,11 @@ public partial class DesignsScreen : PanelScreen
         yield return Widgets.Heading("Construction sites");
         if (_town.Sites.All.Count == 0)
         {
-            yield return Widgets.Text("None. Choose a design and place it.", Widgets.SmallFontSize);
+            yield return Wrapped("None");
         }
         else if (_town.Villagers.All.All(villager => !villager.Worker.Jobs.Any(job => job is Jobs.Builder or Jobs.Any)))
         {
-            yield return Wrapped($"Nobody builds yet. Press {KeyNames.Get("toggle_town")} and give somebody the job of builder.", Widgets.Bad);
+            yield return Wrapped($"No builder. Give somebody the job in the town screen ({KeyNames.Get("toggle_town")}).", Widgets.Bad);
         }
         foreach (ConstructionSite site in _town.Sites.All.Where(site => !site.IsRoad))
         {
@@ -244,9 +258,10 @@ public partial class DesignsScreen : PanelScreen
         IReadOnlyList<SiteSupply> supplies = _town.Supplies.List(sites);
         int total = sites.Sum(site => site.Design.CountBlocks().Values.Sum());
         VBoxContainer texts = new();
-        texts.AddThemeConstantOverride("separation", 0);
-        texts.AddChild(Widgets.Text($"{name}: {total - supplies.Sum(supply => supply.Count)} of {total} blocks"));
-        texts.Row([.. ListSupplies(supplies)]);
+        int built = total - supplies.Sum(supply => supply.Count);
+        ProgressBar progress = new() { ShowPercentage = false, MaxValue = total, Value = built, CustomMinimumSize = new Vector2(0.0f, ProgressHeight) };
+        texts.Row([new HBoxContainer().Row(Widgets.Text(name).Expand(), Widgets.Text($"{built} / {total}")), progress, .. ListSupplies(supplies)]);
+        texts.AddThemeConstantOverride("separation", 2);
         return new HBoxContainer().Row(texts.Expand(), CreateCancelButton(sites));
     }
 
@@ -285,27 +300,16 @@ public partial class DesignsScreen : PanelScreen
     {
         if (_chosen is not MaterialChoice chosen)
         {
-            yield return Wrapped("Choose a design to see what it takes, change its materials and place it.");
+            yield return Wrapped("Choose a design to change its materials and place it");
             yield break;
         }
         Vector3I size = chosen.Original.Size;
-        yield return Widgets.Text($"{size.X} x {size.Z} blocks, {size.Y} high", color: Widgets.Muted);
+        yield return Widgets.Text($"{size.X} × {size.Z} blocks, {size.Y} high", color: Widgets.Muted);
         foreach ((BlockType material, int count) in chosen.Original.CountBlocks().OrderByDescending(entry => entry.Value))
         {
             yield return CreateMaterialRow(chosen, material, count);
         }
-        yield return Widgets.Button("Place it", () =>
-        {
-            Close();
-            PlaceAsked?.Invoke(chosen.Result);
-        });
-        yield return Widgets.Button(_isCopied ? "Copied! Paste it in a message" : "Copy as text to share it", () =>
-        {
-            DisplayServer.ClipboardSet(DesignText.Write(chosen.Result));
-            _isCopied = true;
-            RefreshSoon();
-        });
-        yield return Wrapped("What the town has for it:");
+        yield return Widgets.Heading("In the town");
         foreach (Control row in ListSupplies(_town.Supplies.List(ListBlocks(chosen.Result))))
         {
             yield return row;
@@ -320,8 +324,8 @@ public partial class DesignsScreen : PanelScreen
         ItemDefinition item = _items.FindFor(chosen.GetReplacement(material))!;
         VBoxContainer texts = new();
         texts.AddThemeConstantOverride("separation", 0);
-        texts.AddChild(Widgets.Text($"{count} {item.DisplayName}"));
-        texts.AddChild(Widgets.Text($"{_town.Chests.CountOf(item)} in the chests, {_inventory.CountOf(item)} in your bag", Widgets.SmallFontSize, Widgets.Muted));
+        texts.AddChild(Widgets.Text($"{item.DisplayName} ×{count}"));
+        texts.AddChild(Widgets.Text($"Chests {_town.Chests.CountOf(item)}, bag {_inventory.CountOf(item)}", Widgets.SmallFontSize, Widgets.Muted));
         HBoxContainer row = new HBoxContainer().Row(Widgets.Icon(item.Icon, IconSize), texts.Expand());
         return MaterialChoice.IsMaterial(material)
             ? row.Row(Widgets.Button("<", () => Swap(chosen, material, -1)), Widgets.Button(">", () => Swap(chosen, material, 1)))
