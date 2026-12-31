@@ -69,7 +69,7 @@ public partial class KeysScreen : PanelScreen
     }
 
     private static Control[] CreateGroup(string name, IEnumerable<KeyUse> uses) =>
-        [Widgets.Text(name, color: Widgets.Muted), .. uses.Select(CreateRow)];
+        [Widgets.Heading(name), .. uses.Select(CreateRow)];
 
     private static Control CreateRow(KeyUse use)
     {

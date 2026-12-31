@@ -8,15 +8,17 @@ namespace VoxelTown;
 public static class Widgets
 {
     public const int SmallFontSize = 14;
-    public const int TitleFontSize = 26;
-    private const float CheckBoxSize = 14.0f;
+    private const int ScrollBarGap = 10;
+    private const int SymbolSize = 18;
     private const float MenuButtonHeight = 40.0f;
     private const float SliderWidth = 180.0f;
-    public static readonly Color Muted = new(0.72f, 0.74f, 0.78f);
-    public static readonly Color Good = new(0.55f, 0.85f, 0.5f);
-    public static readonly Color Bad = new(0.95f, 0.55f, 0.45f);
+    /// <summary>The color of what the player can act on, and of what is selected.</summary>
+    public static readonly Color Accent = new(0.961f, 0.569f, 0.165f);
+    public static readonly Color Muted = new(0.702f, 0.725f, 0.741f);
+    public static readonly Color Good = new(0.66f, 0.82f, 0.56f);
+    public static readonly Color Bad = new(1.0f, 0.518f, 0.443f);
     /// <summary>The color for something that deserves attention but isn't a problem.</summary>
-    public static readonly Color Idle = new(0.95f, 0.82f, 0.5f);
+    public static readonly Color Idle = new(1.0f, 0.827f, 0.306f);
 
     public static Label Text(string text = "", int fontSize = 0, Color? color = null)
     {
@@ -40,26 +42,31 @@ public static class Widgets
         return label.Expand();
     }
 
+    /// <summary>The name of a screen.</summary>
+    public static Label Title(string text = "")
+    {
+        Label label = Text(text);
+        label.ThemeTypeVariation = "Title";
+        return label;
+    }
+
+    /// <summary>The name of a part of a screen.</summary>
+    public static Label Heading(string text = "")
+    {
+        Label label = Text(text);
+        label.ThemeTypeVariation = "Heading";
+        return label;
+    }
+
     /// <summary>A line with a checkbox and a text. The box is filled if the line is done.</summary>
     /// <param name="progress">A text on the right, such as "2/3".</param>
-    public static HBoxContainer CheckLine(string text, bool isDone, string progress = "")
-    {
-        Panel box = new()
-        {
-            ThemeTypeVariation = isDone ? "CheckedBox" : "EmptyBox",
-            CustomMinimumSize = new Vector2(CheckBoxSize, CheckBoxSize),
-            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
-        return new HBoxContainer().Row(
-            box,
-            Paragraph(text, SmallFontSize, isDone ? Good : Colors.White),
-            Text(progress, SmallFontSize, Muted));
-    }
+    public static HBoxContainer CheckLine(string text, bool isDone, string progress = "") => new HBoxContainer().Row(
+        Symbol(isDone ? Symbols.Done : Symbols.ToDo, isDone ? Good : Muted),
+        Paragraph(text, SmallFontSize, isDone ? Good : null),
+        Text(progress, SmallFontSize, Muted));
 
     /// <summary>A number with its noun, such as "1 villager" or "2 villagers".</summary>
     public static string Count(int count, string noun) => count == 1 ? $"1 {noun}" : $"{Format(count)} {noun}s";
-
 
     /// <summary>Writes whole meters, such as "850 m", then kilometers, such as "3.4 km".</summary>
     public static string FormatDistance(double meters)
@@ -92,6 +99,42 @@ public static class Widgets
     {
         Button button = new() { Text = text, FocusMode = Control.FocusModeEnum.None, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         button.Pressed += onPressed;
+        return button;
+    }
+
+    /// <summary>The button for what the player most likely wants to do. Use at most one per question or problem.</summary>
+    public static Button MainButton(string text, Action onPressed)
+    {
+        Button button = Button(text, onPressed);
+        button.ThemeTypeVariation = "MainButton";
+        return button;
+    }
+
+    /// <summary>A button with only a picture. Use it only for a symbol that everybody knows.</summary>
+    public static Button SymbolButton(Texture2D symbol, string tooltip, Action onPressed)
+    {
+        Button button = Button("", onPressed).WithSymbol(symbol);
+        button.TooltipText = tooltip;
+        return button;
+    }
+
+    /// <summary>The name of a column of a table. A column without a width takes the space that is left.</summary>
+    /// <param name="hint">Explains the column when the mouse is on the name.</param>
+    public static Label ColumnHeading(string text, float width = 0.0f, HorizontalAlignment alignment = HorizontalAlignment.Left, string hint = "")
+    {
+        Label label = Text(text, SmallFontSize, Muted);
+        label.CustomMinimumSize = new Vector2(width, 0.0f);
+        label.HorizontalAlignment = alignment;
+        label.TooltipText = hint;
+        label.MouseFilter = Control.MouseFilterEnum.Pass;
+        return label;
+    }
+
+    /// <summary>Puts a symbol before the text of a button.</summary>
+    public static Button WithSymbol(this Button button, Texture2D symbol)
+    {
+        button.Icon = symbol;
+        button.AddThemeConstantOverride("icon_max_width", SymbolSize);
         return button;
     }
 
@@ -147,11 +190,23 @@ public static class Widgets
         SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
     };
 
+    /// <param name="symbol">One of Symbols.</param>
+    public static TextureRect Symbol(Texture2D symbol, Color? color = null, int size = SymbolSize)
+    {
+        TextureRect icon = Icon(symbol, size);
+        icon.Modulate = color ?? Colors.White;
+        icon.MouseFilter = Control.MouseFilterEnum.Ignore;
+        return icon;
+    }
+
     /// <summary>A container that takes the available width and scrolls if its content is too tall.</summary>
     public static ScrollContainer Scroll(Control content)
     {
         ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        scroll.AddChild(content.Expand());
+        MarginContainer margin = new();
+        margin.AddThemeConstantOverride("margin_right", ScrollBarGap);
+        margin.AddChild(content);
+        scroll.AddChild(margin.Expand());
         return scroll.Expand();
     }
 

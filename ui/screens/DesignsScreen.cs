@@ -173,7 +173,7 @@ public partial class DesignsScreen : PanelScreen
 
     private IEnumerable<Control> ListDesigns()
     {
-        yield return Widgets.Text("Saved designs", color: Widgets.Muted);
+        yield return Widgets.Heading("Saved designs");
         if (_designs.All.Count == 0)
         {
             yield return Widgets.Text("None yet.", Widgets.SmallFontSize);
@@ -220,7 +220,7 @@ public partial class DesignsScreen : PanelScreen
 
     private IEnumerable<Control> ListSites()
     {
-        yield return Widgets.Text("Construction sites", color: Widgets.Muted);
+        yield return Widgets.Heading("Construction sites");
         if (_town.Sites.All.Count == 0)
         {
             yield return Widgets.Text("None. Choose a design and place it.", Widgets.SmallFontSize);

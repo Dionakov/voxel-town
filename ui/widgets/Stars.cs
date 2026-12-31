@@ -7,21 +7,9 @@ namespace VoxelTown;
 public static class Stars
 {
     private const int Height = 14;
-    private const int PixelSize = 2;
-    /// <summary>One star, as rows of pixels. The space on the right separates it from the next one.</summary>
-    private static readonly string[] Shape =
-    [
-        "....#.....",
-        "...###....",
-        "#########.",
-        ".#######..",
-        "..#####...",
-        "..#####...",
-        ".###.###..",
-        ".#.....#..",
-    ];
-    private static readonly Color Full = new(1.0f, 0.8f, 0.3f);
-    private static readonly Color Empty = new(1.0f, 1.0f, 1.0f, 0.18f);
+    /// <summary>The size of one star in the pictures, in pixels.</summary>
+    private const int StarSize = 48;
+    private static readonly Color Empty = new(0.298f, 0.329f, 0.353f);
 
     private static readonly Texture2D[] Pictures = Enumerable.Range(0, Skills.MaxStars + 1).Select(Draw).ToArray();
 
@@ -37,19 +25,18 @@ public static class Stars
 
     private static Texture2D Draw(int count)
     {
-        int width = Shape[0].Length;
-        Image image = Image.CreateEmpty(width * Skills.MaxStars, Shape.Length, false, Image.Format.Rgba8);
+        Image star = Symbols.Star.GetImage();
+        star.Resize(StarSize, StarSize, Image.Interpolation.Lanczos);
+        Image image = Image.CreateEmpty(StarSize * Skills.MaxStars, StarSize, false, Image.Format.Rgba8);
         for (int x = 0; x < image.GetWidth(); x++)
         {
-            for (int y = 0; y < Shape.Length; y++)
+            for (int y = 0; y < StarSize; y++)
             {
-                if (Shape[y][x % width] == '#')
-                {
-                    image.SetPixel(x, y, x / width < count ? Full : Empty);
-                }
+                Color color = x / StarSize < count ? Widgets.Accent : Empty;
+                image.SetPixel(x, y, color with { A = star.GetPixel(x % StarSize, y).A });
             }
         }
-        image.Resize(PixelSize * image.GetWidth(), PixelSize * image.GetHeight(), Image.Interpolation.Nearest);
+        image.GenerateMipmaps();
         return ImageTexture.CreateFromImage(image);
     }
 }

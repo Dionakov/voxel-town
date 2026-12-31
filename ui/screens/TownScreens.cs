@@ -31,7 +31,7 @@ public class TownScreens
         _buildingScreen.TakeDownAsked += building => TakeDownAsked?.Invoke(building);
         ChestLimitScreen chestLimitScreen = new(new ItemGroups(items, RecipeCatalog.Load().All));
         _chestScreen = new ChestScreen(town.Chests, inventory, chestLimitScreen);
-        _villagerScreen = new VillagerScreen(town, items);
+        _villagerScreen = new VillagerScreen(town, items, _buildingScreen);
         PrioritiesScreen prioritiesScreen = new(town.Priorities, items);
         screens.AddChild(prioritiesScreen);
         screens.AddChild(_buildingScreen);

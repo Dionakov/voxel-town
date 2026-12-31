@@ -20,7 +20,7 @@ public partial class CrewCard : PanelContainer
     private readonly Label _staff = Widgets.Paragraph("");
     private readonly OptionButton _foreman = new() { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(MenuWidth, 0.0f) };
     private readonly PriorityList _priorities;
-    private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Bad);
+    private readonly Label _advice = Widgets.Paragraph("", Widgets.SmallFontSize, Widgets.Idle);
     /// <summary>
     /// The villagers in the foreman menu, in the same order. The menu starts with "Nobody", which isn't in this list.
     /// </summary>
@@ -35,13 +35,15 @@ public partial class CrewCard : PanelContainer
         _priorities = new PriorityList(priorities, items);
         _priorities.ShowGroup(crew.Id);
         ThemeTypeVariation = "Card";
-        _remove = Widgets.Button("-", () => Change(() => crews.Remove(crew)));
+        _remove = Widgets.Button("−", () => Change(() => crews.Remove(crew)));
         _add = Widgets.Button("+", () => Change(() => crews.Add(crew)));
         _foreman.ItemSelected += index => Change(() => crews.ChooseForeman(crew, index == 0 ? null : _candidates[(int)index - 1]));
         FillMenu();
+        Label title = Widgets.Heading(crew.Name);
+        title.AddThemeColorOverride("font_color", Colors.White);
         AddChild(new VBoxContainer().Row(
-            new HBoxContainer().Row(Widgets.Text(crew.Name).Expand(), _count, _remove, _add),
-            Widgets.Paragraph($"Shares the jobs of {string.Join(", ", crew.Jobs).ToLower()}", Widgets.SmallFontSize, Widgets.Muted),
+            new HBoxContainer().Row(title.Expand(), _count, _remove, _add),
+            Widgets.Paragraph(string.Join(", ", crew.Jobs), Widgets.SmallFontSize, Widgets.Muted),
             new HBoxContainer().Row(Widgets.Text("Foreman").Expand(), _foreman),
             _staff,
             _advice,
@@ -75,7 +77,7 @@ public partial class CrewCard : PanelContainer
         _foreman.Select(foreman == null ? 0 : _candidates.ToList().IndexOf(foreman) + 1);
         _foreman.Disabled = members.Count == 0;
         _advice.Visible = members.Count > 0 && (foreman == null || members.Count == 1);
-        _advice.Text = foreman == null ? "Without a foreman, everybody keeps the job they have, and does the first thing that is for them." : "The foreman needs people to lead.";
+        _advice.Text = foreman == null ? "Without a foreman, nobody changes jobs." : "The foreman has nobody to lead.";
     }
 
     /// <summary>A text such as "3 farmers, 1 miller. 1 has nothing to do."</summary>

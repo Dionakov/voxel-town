@@ -5,17 +5,12 @@
 [ext_resource type="LabelSettings" uid="uid://sfxa4ep1rywi" path="res://ui/theme/stack_label_settings.tres" id="3_gpwhp"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gpwhp"]
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.8, 0.8, 0.8, 0.22352941)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
+bg_color = Color(0.098, 0.106, 0.114, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.231, 0.251, 0.27, 1)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1eokp"]
 atlas = ExtResource("3_c1ndx")

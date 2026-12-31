@@ -14,11 +14,14 @@ public partial class JobMenu : MenuButton
     private readonly StockGoals _goals;
     private readonly Crews _crews;
     private readonly Workforce _workforce;
+    private readonly string? _label;
     private IReadOnlyList<string> _jobs = [];
     private IReadOnlyList<CrewType> _shownCrews = [];
 
-    public JobMenu(Worker worker, StockGoals goals, Crews crews, Workforce workforce)
+    /// <param name="label">The text of the button. Null to show the jobs.</param>
+    public JobMenu(Worker worker, StockGoals goals, Crews crews, Workforce workforce, string? label = null)
     {
+        _label = label;
         _worker = worker;
         _goals = goals;
         _crews = crews;
@@ -28,8 +31,8 @@ public partial class JobMenu : MenuButton
         Alignment = HorizontalAlignment.Left;
         AddThemeConstantOverride("icon_max_width", StarsWidth);
         IconAlignment = HorizontalAlignment.Right;
-        TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        CustomMinimumSize = new Vector2(Width, 0.0f);
+        TextOverrunBehavior = label == null ? TextServer.OverrunBehavior.TrimEllipsis : TextServer.OverrunBehavior.NoTrimming;
+        CustomMinimumSize = new Vector2(label == null ? Width : 0.0f, 0.0f);
         SizeFlagsVertical = SizeFlags.ShrinkCenter;
         // The menu stays open, to tick several jobs in a row.
         GetPopup().HideOnCheckableItemSelection = false;
@@ -48,10 +51,9 @@ public partial class JobMenu : MenuButton
             _shownCrews = crews;
             FillMenu();
         }
-        string crew = _crews.Types.FirstOrDefault(type => type.Id == _worker.CrewId)?.Name ?? "";
-        Text = crew != "" ? crew : string.Join(", ", _worker.Jobs);
-        TooltipText = Text;
-        Icon = IsTrade(_worker.Job) ? Stars.GetPicture(_worker.Skills.GetStars(_worker.Job)) : null;
+        TooltipText = Describe(_worker, _crews);
+        Text = _label ?? TooltipText;
+        Icon = _label == null && IsTrade(_worker.Job) ? Stars.GetPicture(_worker.Skills.GetStars(_worker.Job)) : null;
         foreach ((int index, string job) in jobs.Index())
         {
             GetPopup().SetItemText(index, $"{job} ({_workforce.Count(job)})");
@@ -64,8 +66,12 @@ public partial class JobMenu : MenuButton
         }
     }
 
+    /// <summary>The name of their crew, or else their jobs.</summary>
+    public static string Describe(Worker worker, Crews crews) =>
+        crews.Types.FirstOrDefault(type => type.Id == worker.CrewId)?.Name ?? string.Join(", ", worker.Jobs);
+
     /// <summary>Whether one can earn stars in this job.</summary>
-    private static bool IsTrade(string job) => job is not (Jobs.None or Jobs.Any or Jobs.Foreman);
+    public static bool IsTrade(string job) => job is not (Jobs.None or Jobs.Any or Jobs.Foreman);
 
     private void Choose(int index)
     {

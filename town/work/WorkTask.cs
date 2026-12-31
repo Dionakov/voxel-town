@@ -19,6 +19,8 @@ public abstract partial class WorkTask : Resource
     /// <summary>How much one click changes the stock goal.</summary>
     [Export]
     public int GoalStep { get; set; } = 10;
+    /// <summary>The stock goal to suggest while there is none.</summary>
+    public int FirstGoal => 2 * GoalStep;
     /// <summary>
     /// True for a task that is only done when a construction site needs its items. The player doesn't see its goal.
     /// </summary>

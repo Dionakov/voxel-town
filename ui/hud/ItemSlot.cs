@@ -7,7 +7,7 @@ namespace VoxelTown;
 public partial class ItemSlot : PanelContainer
 {
     [Export]
-    public Color SelectedBorderColor { get; set; } = Colors.White;
+    public Color SelectedBorderColor { get; set; } = Widgets.Accent;
 
     [ExportToolButton("Fill for editor")]
     public Callable FillForEditorButton => Callable.From(() => ShowStack(new ItemStack(ItemCatalog.Load().Get("stone"), 100)));

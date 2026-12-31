@@ -2,18 +2,18 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cecdmbiv27r1h"
-path="res://.godot/imported/PixeloidMono.otf-b8c158d4a63a2260e30f3b56e11de69d.fontdata"
+uid="uid://cd1jtgyi0pbro"
+path="res://.godot/imported/Barlow-Medium.ttf-a6a9102575ffb5272572cdb0f771ff67.fontdata"
 
 [deps]
 
-source_file="res://ui/theme/fonts/PixeloidMono.otf"
-dest_files=["res://.godot/imported/PixeloidMono.otf-b8c158d4a63a2260e30f3b56e11de69d.fontdata"]
+source_file="res://ui/theme/fonts/Barlow-Medium.ttf"
+dest_files=["res://.godot/imported/Barlow-Medium.ttf-a6a9102575ffb5272572cdb0f771ff67.fontdata"]
 
 [params]
 
 Rendering=null
-antialiasing=0
+antialiasing=1
 generate_mipmaps=false
 disable_embedded_bitmaps=true
 multichannel_signed_distance_field=false
@@ -23,7 +23,7 @@ allow_system_fallback=true
 force_autohinter=false
 modulate_color_glyphs=false
 hinting=3
-subpixel_positioning=0
+subpixel_positioning=4
 keep_rounding_remainders=true
 oversampling=0.0
 Fallbacks=null
@@ -33,4 +33,6 @@ compress=true
 preload=[]
 language_support={}
 script_support={}
-opentype_features={}
+opentype_features={
+1953396077: 1
+}

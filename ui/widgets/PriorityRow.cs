@@ -52,7 +52,7 @@ public partial class PriorityRow : HBoxContainer
         _rank.Text = $"{index + 1}.";
         _icon.Texture = icon;
         _name.Text = duty.Name;
-        _stock.Text = duty.Task == null ? Widgets.Count(duty.Wanted, "site") : $"{duty.Stock} of {duty.Wanted}";
+        _stock.Text = duty.Task == null ? Widgets.Count(duty.Wanted, "site") : $"{duty.Stock} / {duty.Wanted}";
         _stock.AddThemeColorOverride("font_color", duty.IsToDo ? Colors.White : Widgets.Good);
         (_note.Text, Color color) = Describe(duty, workers);
         _note.AddThemeColorOverride("font_color", color);
@@ -64,9 +64,9 @@ public partial class PriorityRow : HBoxContainer
     {
         List<string> names = workers.Where(villager => villager.Worker.DutyId == duty.Id).Select(villager => villager.Person.Name).ToList();
         if (names.Count > 0)
-            return (names.Count > ShownNames ? $"{names.Count} people at it" : $"Now: {string.Join(", ", names)}", Widgets.Good);
+            return (names.Count > ShownNames ? $"{names.Count} people at it" : string.Join(", ", names), Widgets.Good);
         if (!duty.IsToDo)
-            return ("Enough for now", Widgets.Muted);
+            return ("", Widgets.Muted);
         string? obstacle = workers.Select(villager => villager.Worker.Obstacles.GetValueOrDefault(duty.Id)).FirstOrDefault(reason => reason != null);
         return (obstacle ?? "", Widgets.Idle);
     }

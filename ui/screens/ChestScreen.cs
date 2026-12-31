@@ -49,9 +49,9 @@ public partial class ChestScreen : PanelScreen
             row => row.Refresh());
         HBoxContainer columns = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
         Content.AddChild(columns.Row(
-            CreateColumn(new HBoxContainer().Row(Widgets.Text("In your bag", color: Widgets.Muted).Expand(), _putSameKinds, _putEverything), _emptyBag, bag),
+            CreateColumn(new HBoxContainer().Row(Widgets.Heading("In your bag").Expand(), _putSameKinds, _putEverything), _emptyBag, bag),
             new VSeparator(),
-            CreateColumn(new HBoxContainer().Row(Widgets.Text("In the chest", color: Widgets.Muted).Expand(), _space), _emptyChest, content).Row(new HBoxContainer().Row(_limit, chooseLimit))));
+            CreateColumn(new HBoxContainer().Row(Widgets.Heading("In the chest").Expand(), _space), _emptyChest, content).Row(new HBoxContainer().Row(_limit, chooseLimit))));
     }
 
     public void Show(Vector3I position)

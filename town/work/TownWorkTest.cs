@@ -445,7 +445,7 @@ public class TownWorkTest
         _town.Town.Goals.SetGoal(logs, 0);
         Villager woodcutter = _town.AddWorker(logs.Job);
         _town.TickFor(seconds: 1.0);
-        AssertThat(woodcutter.Worker.Status).IsEqual("No stock goal for this job: set one in the town screen");
+        AssertThat(woodcutter.Worker.Status).IsEqual("No stock goal for this job");
     }
 
     [TestCase]

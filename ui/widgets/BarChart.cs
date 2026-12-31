@@ -10,14 +10,13 @@ public partial class BarChart : Control
 {
     private const float MaxBarWidth = 24.0f;
     private const float Gap = 2.0f;
-    private const int CornerRadius = 4;
     /// <summary>The space on the left of the bars, for the numbers.</summary>
     private const float NumbersWidth = 56.0f;
     /// <summary>The space above and below the bars, for the texts.</summary>
     private const float TextHeight = 24.0f;
-    private static readonly Color BarColor = new(0.224f, 0.529f, 0.898f);
-    private static readonly Color HoveredColor = new(0.42f, 0.67f, 0.96f);
-    private static readonly Color LineColor = new(0.32f, 0.34f, 0.4f);
+    private static readonly Color BarColor = new(0.553f, 0.592f, 0.62f);
+    private static readonly Color HoveredColor = Widgets.Accent;
+    private static readonly Color LineColor = new(0.231f, 0.251f, 0.27f);
 
     // This style is never released, because Godot can crash when the garbage collector releases one of its resources.
     private static readonly StyleBoxFlat Bar = CreateBar(BarColor);
@@ -124,5 +123,5 @@ public partial class BarChart : Control
         return index >= 0 && index < _values.Count ? index : null;
     }
 
-    private static StyleBoxFlat CreateBar(Color color) => new() { BgColor = color, CornerRadiusTopLeft = CornerRadius, CornerRadiusTopRight = CornerRadius };
+    private static StyleBoxFlat CreateBar(Color color) => new() { BgColor = color };
 }

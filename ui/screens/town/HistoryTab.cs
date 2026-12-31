@@ -21,7 +21,7 @@ public partial class HistoryTab : VBoxContainer
 
     private readonly TownHistory _history;
     private readonly ItemCatalog _items;
-    private readonly Label _title = Widgets.Text();
+    private readonly Label _title = Widgets.Heading();
     private readonly BarChart _chart = new BarChart { SizeFlagsVertical = SizeFlags.ExpandFill }.Expand();
     private readonly VBoxContainer _choices = new VBoxContainer().Row();
     private IReadOnlyList<Choice> _shown = [];

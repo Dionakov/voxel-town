@@ -37,5 +37,14 @@ public class StockGoalsTest
         AssertThat(loaded.GetGoal(_bread)).IsEqual(90);
     }
 
+    [TestCase]
+    public void FindsTheFirstTaskOfAJobThatHasNoGoal()
+    {
+        AssertThat(_goals.FindTaskWithoutGoal([Jobs.Builder])).IsNull();
+        AssertThat(_goals.FindTaskWithoutGoal([Jobs.Builder, _bread.Job])).IsEqual(_bread);
+        _goals.SetGoal(_bread, _bread.FirstGoal);
+        AssertThat(_goals.FindTaskWithoutGoal([_bread.Job])).IsNull();
+    }
+
     private StockGoals CreateGoals() => new(StockGoals.LoadTasks(), _chests, TestContent.Items);
 }

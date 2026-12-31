@@ -23,6 +23,7 @@ public class Town
     public StockGoals Goals { get; }
     public Priorities Priorities { get; }
     public ProductionLog Production { get; } = new(TimeOfDay.DefaultDayLengthSeconds);
+    public TownProblems Problems { get; }
     public TownHistory History { get; }
     public Records Records { get; }
     public Workshops Workshops { get; }
@@ -71,6 +72,7 @@ public class Town
         Goals = new StockGoals(StockGoals.LoadTasks(), Chests, items);
         _distantWork = new DistantWork(Production, Chests, Goals, items);
         Workshops = new Workshops(Goals, villagers);
+        Problems = new TownProblems(Goals, Production, villagers);
         BuildWork building = new(Sites, Chests, blocks, grid, cell => isPlayerAt(cell) || villagers.OverlapsBlock(cell), villagers, items);
         IReadOnlyList<CrewType> crews = Crews.LoadTypes();
         Priorities = new Priorities(Goals, Sites, building, crews, villagers);

@@ -39,9 +39,9 @@ public partial class BagScreen : PanelScreen
         _held.MouseFilter = MouseFilterEnum.Ignore;
 
         VBoxContainer bag = new VBoxContainer().Row(
-            new HBoxContainer().Row(Widgets.Text("Bag", color: Widgets.Muted).Expand(), Widgets.Button("Sort", inventory.Sort)),
+            new HBoxContainer().Row(Widgets.Heading("Bag").Expand(), Widgets.Button("Sort", inventory.Sort)),
             CreateGrid(_slots.Skip(Inventory.HotbarSize)),
-            Widgets.Text("Hotbar", color: Widgets.Muted),
+            Widgets.Heading("Hotbar"),
             CreateGrid(_slots.Take(Inventory.HotbarSize)),
             new HSeparator(),
             _description);
