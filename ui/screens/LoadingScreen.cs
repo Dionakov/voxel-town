@@ -8,19 +8,25 @@ public partial class LoadingScreen : CanvasLayer
 {
     private const float TipWidth = 700.0f;
     private const int Separation = 16;
-    private static readonly Color BackgroundColor = new(0.09f, 0.098f, 0.106f);
+    private static readonly Color BackgroundShade = new(0.3f, 0.3f, 0.32f);
 
-    private readonly Label _tip = Widgets.Paragraph("", color: Widgets.Muted);
+    private readonly Label _tip = Widgets.Paragraph("");
 
     private int LoadingStartTimeUs { get; set; }
 
     public override void _Ready()
     {
-        ColorRect background = new() { Color = BackgroundColor };
+        TextureRect background = new()
+        {
+            Texture = GD.Load<Texture2D>("res://ui/title/background.jpg"),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            SelfModulate = BackgroundShade,
+        };
         background.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _tip.CustomMinimumSize = new Vector2(TipWidth, 0.0f);
         _tip.HorizontalAlignment = HorizontalAlignment.Center;
-        Label title = Widgets.Title("Loading the world...");
+        Label title = Widgets.Title("Loading the world");
         title.HorizontalAlignment = HorizontalAlignment.Center;
         VBoxContainer texts = new VBoxContainer().Row(title, _tip);
         texts.AddThemeConstantOverride("separation", Separation);
