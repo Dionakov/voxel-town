@@ -26,8 +26,12 @@ public partial class CraftTask : WorkTask
         ? $"{recipe.OutputCount} in {Words.FormatSeconds(recipe.Seconds)}"
         : "";
 
+    /// <summary>
+    /// Makes what is missing, or at least one GoalStep to be worth the walk. Without this limit, somebody with a cart
+    /// would use up all the iron to make many hammers when the town needs one.
+    /// </summary>
     public override ErrandChoice FindErrand(Worker worker, TownWork work, Vector3I chest) =>
-        FindErrand(worker, work, IsOnlyForSites ? work.Building.CountToMake(work.Items.Get(OutputItemIds[0])) : int.MaxValue);
+        FindErrand(worker, work, IsOnlyForSites ? work.Building.CountToMake(work.Items.Get(OutputItemIds[0])) : Math.Max(work.CountMissing(this), GoalStep));
 
     /// <param name="maxCount">How many items to make at most. The last batch can still give a few more.</param>
     public ErrandChoice FindErrand(Worker worker, TownWork work, int maxCount)
