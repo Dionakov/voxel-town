@@ -97,7 +97,7 @@ public class ArrivalsTest
         _arrivals.Tick(Arrivals.SecondsToPrepare + 1.0);
         AssertThat(_arrivals.Group).HasSize(1);
         AssertThat(_arrivals.Welcome(TradeCounter)).IsTrue();
-        AssertThat(_arrivals.Describe()).IsEqual("Somebody comes in about 5 min");
+        AssertThat(_arrivals.Describe()).IsEqual("Somebody comes in about 3 min");
         _arrivals.Tick(Arrivals.SecondsBetweenPeople - 1.0);
         AssertThat(_arrivals.Group).IsEmpty();
         _arrivals.Tick(2.0);

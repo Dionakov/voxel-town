@@ -18,7 +18,7 @@ public class Arrivals(
     SeededRandom random)
 {
     /// <summary>The time between two arrivals in a town that is too small for groups.</summary>
-    public const double SecondsBetweenPeople = 5.0 * 60.0;
+    public const double SecondsBetweenPeople = 3.0 * 60.0;
     public const double SecondsBetweenGroups = 10.0 * 60.0;
     /// <summary>Somebody comes at the earliest this long after the town has all it needs for them.</summary>
     public const double SecondsToPrepare = 60.0;
