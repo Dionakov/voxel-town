@@ -8,6 +8,7 @@ namespace VoxelTown;
 public static class Widgets
 {
     public const int SmallFontSize = 14;
+    private const int ScrollBarGap = 10;
     private const int SymbolSize = 18;
     private const float MenuButtonHeight = 40.0f;
     private const float SliderWidth = 180.0f;
@@ -112,8 +113,14 @@ public static class Widgets
     /// <summary>A button with only a picture. Use it only for a symbol that everybody knows.</summary>
     public static Button SymbolButton(Texture2D symbol, string tooltip, Action onPressed)
     {
-        Button button = Button("", onPressed);
+        Button button = Button("", onPressed).WithSymbol(symbol);
         button.TooltipText = tooltip;
+        return button;
+    }
+
+    /// <summary>Puts a symbol before the text of a button.</summary>
+    public static Button WithSymbol(this Button button, Texture2D symbol)
+    {
         button.Icon = symbol;
         button.AddThemeConstantOverride("icon_max_width", SymbolSize);
         return button;
@@ -184,7 +191,10 @@ public static class Widgets
     public static ScrollContainer Scroll(Control content)
     {
         ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        scroll.AddChild(content.Expand());
+        MarginContainer margin = new();
+        margin.AddThemeConstantOverride("margin_right", ScrollBarGap);
+        margin.AddChild(content);
+        scroll.AddChild(margin.Expand());
         return scroll.Expand();
     }
 

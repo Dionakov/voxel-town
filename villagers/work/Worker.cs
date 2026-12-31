@@ -69,7 +69,7 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : 
     /// <summary>How happy they are with where they live. Null until somebody has checked, and they then act as usual.</summary>
     public Happiness? Happiness { get; set; }
     /// <summary>How fast the villager works, from their trait, needs, happiness and skill in the current work. 1 is the normal speed.</summary>
-    public double WorkSpeed => trait.WorkSpeedRatio * SpeedRatio * (_errand?.Job is string job ? skills.GetSpeedRatio(job) : 1.0);
+    public double WorkSpeed => MeasureWorkSpeed(_errand?.Job);
     /// <summary>How fast the villager does everything, walking included.</summary>
     private double SpeedRatio => Needs.SpeedRatio * (Happiness?.SpeedRatio ?? 1.0);
     /// <summary>Null when the villager has no errand.</summary>
@@ -137,6 +137,22 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : 
                 Load.Add(item, stack.Count);
             }
         }
+    }
+
+    /// <param name="job">Null for something that isn't part of a job.</param>
+    public double MeasureWorkSpeed(string? job) => trait.WorkSpeedRatio * SpeedRatio * (job != null ? skills.GetSpeedRatio(job) : 1.0);
+
+    /// <summary>What MeasureWorkSpeed multiplies, without the factors that change nothing.</summary>
+    public IReadOnlyList<SpeedFactor> ListSpeedFactors(string job)
+    {
+        int stars = skills.GetStars(job);
+        return new SpeedFactor[]
+        {
+            new(trait.Name, trait.WorkSpeedRatio),
+            new(stars == 1 ? "1 star" : $"{stars} stars", skills.GetSpeedRatio(job)),
+            new(Needs.Food < Needs.Rest ? "Hungry" : "Tired", Needs.SpeedRatio),
+            new("Happiness", Happiness?.SpeedRatio ?? 1.0),
+        }.Where(factor => Math.Abs(factor.Ratio - 1.0) > 0.001).ToList();
     }
 
     public void AddMade(StringName itemId, int count) => _made[itemId] = _made.GetValueOrDefault(itemId) + count;

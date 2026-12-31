@@ -15,9 +15,12 @@ public abstract partial class PanelScreen : GameScreen
     /// <summary>The space between the window and a panel at the side.</summary>
     private const float SideMargin = 20.0f;
 
-    private readonly Label _title = Widgets.Title().Expand();
+    private readonly Label _title = Widgets.Title();
     private readonly MarginContainer _body = new() { ThemeTypeVariation = "ScreenBody", SizeFlagsVertical = SizeFlags.ExpandFill };
     private double _secondsToRefresh;
+
+    /// <summary>The title, and what a screen adds below it.</summary>
+    protected VBoxContainer Titles { get; } = new VBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter }.Expand();
 
     /// <summary>The strip with the title. What a screen adds to it comes before the close button.</summary>
     protected HBoxContainer Header { get; } = new HBoxContainer().Row();
@@ -51,7 +54,9 @@ public abstract partial class PanelScreen : GameScreen
         PanelContainer header = new() { ThemeTypeVariation = "ScreenHeader" };
         VBoxContainer parts = new();
         parts.AddThemeConstantOverride("separation", 0);
-        Header.AddChild(_title);
+        Titles.AddThemeConstantOverride("separation", 0);
+        Titles.AddChild(_title);
+        Header.AddChild(Titles);
         header.AddChild(new HBoxContainer().Row([Header.Expand(), .. hasCloseButton ? [Widgets.SymbolButton(Symbols.Close, "Close", Close)] : Array.Empty<Control>()]));
         _body.AddChild(Content);
         parts.AddChild(header);

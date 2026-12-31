@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace VoxelTown;
@@ -16,6 +17,9 @@ public static class HappinessView
         }
         return lines;
     }
+
+    /// <summary>The same as a text, for a tooltip.</summary>
+    public static string Describe(Happiness happiness) => string.Join('\n', happiness.Causes.Select(cause => $"{cause.Points:+0;-0;0}  {cause.Text}").Prepend(happiness.DescribeSpeed()));
 
     public static string DescribePoints(Happiness happiness) => $"Happiness {happiness.Points} of {Happiness.Max}";
 
