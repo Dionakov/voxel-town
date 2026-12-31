@@ -96,6 +96,14 @@ public static class Widgets
         return label;
     }
 
+    /// <summary>A dark strip around something that is shown over the world, so that it can be read in front of anything.</summary>
+    public static PanelContainer Note(Control content)
+    {
+        PanelContainer note = new() { ThemeTypeVariation = "Note", MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        note.AddChild(content);
+        return note;
+    }
+
     /// <summary>The keys of these actions, one beside the other.</summary>
     public static HBoxContainer KeyCaps(params string[] actions)
     {

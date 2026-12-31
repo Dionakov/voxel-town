@@ -38,7 +38,7 @@ public partial class HealthBar : Control
         _row.GrowVertical = GrowDirection.Begin;
         _row.OffsetLeft = _row.OffsetRight = 260.0f;
         _row.OffsetTop = _row.OffsetBottom = -88.0f;
-        AddChild(_row.Row(Widgets.Text("Health", Widgets.SmallFontSize), _bar));
+        AddChild(_row.Row(Widgets.Symbol(Symbols.Health, Widgets.Bad), _bar));
         Update(0.0);
     }
 

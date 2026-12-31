@@ -3,9 +3,10 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Shows what the player is crafting and how far it is. It is hidden while they craft nothing.</summary>
-public partial class CraftingBar : VBoxContainer
+public partial class CraftingBar : PanelContainer
 {
     private const float Height = 8.0f;
+    private const float HotbarHeight = 76.0f;
 
     private readonly Crafter _crafter;
     private readonly Label _status = Widgets.Text(fontSize: Widgets.SmallFontSize);
@@ -15,12 +16,12 @@ public partial class CraftingBar : VBoxContainer
     {
         _crafter = crafter;
         MouseFilter = MouseFilterEnum.Ignore;
-        AddChild(_status);
-        AddChild(_bar);
+        ThemeTypeVariation = "Note";
+        AddChild(new VBoxContainer().Row(_status, _bar));
         Hide();
     }
 
-    /// <summary>For the HUD: a bar in the lower right corner.</summary>
+    /// <summary>For the HUD: a bar in the lower right corner. It is higher than the hotbar, which reaches the corner when the texts are large.</summary>
     public static CraftingBar CreateForHud(Crafter crafter)
     {
         CraftingBar bar = new(crafter)
@@ -29,6 +30,7 @@ public partial class CraftingBar : VBoxContainer
             CustomMinimumSize = new Vector2(260.0f, 0.0f),
         };
         bar.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight, margin: 12);
+        bar.Position += Vector2.Up * HotbarHeight;
         bar.GrowHorizontal = GrowDirection.Begin;
         bar.GrowVertical = GrowDirection.Begin;
         return bar;

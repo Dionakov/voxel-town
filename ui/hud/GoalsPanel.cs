@@ -36,7 +36,7 @@ public partial class GoalsPanel : PanelContainer
         _getForecast = getForecast;
         Theme = GD.Load<Theme>("res://ui/theme/game_theme.tres");
         MouseFilter = MouseFilterEnum.Ignore;
-        SelfModulate = new Color(1.0f, 1.0f, 1.0f, 0.55f);
+        SelfModulate = new Color(1.0f, 1.0f, 1.0f, 0.8f);
         CustomMinimumSize = new Vector2(Width, 0.0f);
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight, margin: 12);
         GrowHorizontal = GrowDirection.Begin;
@@ -66,17 +66,14 @@ public partial class GoalsPanel : PanelContainer
     {
         RefreshKeys();
         _lines.Clear();
-        _lines.AddChild(Widgets.Text($"Day {_timeOfDay.Day}, {_timeOfDay.GetFormattedTime()}", Widgets.SmallFontSize, Widgets.Muted));
+        _lines.AddChild(CreateSummary());
         if (_getForecast() is string forecast)
         {
-            _lines.AddChild(Widgets.Text(forecast, Widgets.SmallFontSize, Widgets.Idle));
+            AddWarning(forecast, Widgets.Idle);
         }
-        if (_town.Villagers.Count > 0)
+        if (_town.Problems.List() is [{ Kind: ProblemKind.Starving or ProblemKind.RanOut } problem, ..])
         {
-            int jobless = _town.Villagers.All.Count(villager => villager.Worker.Job == Jobs.None);
-            _lines.AddChild(new HBoxContainer().Row(
-                Widgets.Text(Widgets.Count(_town.Villagers.Count, "villager"), Widgets.SmallFontSize).Expand(),
-                Widgets.Text(jobless == 0 ? "" : $"{jobless} without a job", Widgets.SmallFontSize, Widgets.Bad)));
+            AddWarning(problem.Title, Widgets.Bad);
         }
         if (_town.Arrivals.Group.Count > 0)
         {
@@ -88,6 +85,22 @@ public partial class GoalsPanel : PanelContainer
             _lines.AddChild(Widgets.Paragraph(Progression.FinishedText, Widgets.SmallFontSize, Widgets.Good));
             return;
         }
-        _lines.Row([new HBoxContainer().Row(Widgets.Text(stage.Name).Expand(), Widgets.KeyCap(KeyNames.Get("toggle_progress"))), .. GoalLines.CreateLeft(_progression)]);
+        _lines.Row([new HBoxContainer().Row(Widgets.Heading(stage.Name).Expand(), Widgets.KeyCap(KeyNames.Get("toggle_progress"))), .. GoalLines.CreateLeft(_progression)]);
     }
+
+    /// <summary>The time, how many people live in the town, and how many of them have no job.</summary>
+    private HBoxContainer CreateSummary()
+    {
+        HBoxContainer summary = new HBoxContainer().Row(Widgets.Text($"Day {_timeOfDay.Day}, {_timeOfDay.GetFormattedTime()}").Expand());
+        int people = _town.Villagers.Count;
+        int jobless = _town.Villagers.All.Count(villager => villager.Worker.Job == Jobs.None);
+        if (people > 0)
+        {
+            summary.Row(Widgets.Symbol(Symbols.People), Widgets.Text($"{people}"));
+        }
+        return jobless == 0 ? summary : summary.Row(Widgets.Symbol(Symbols.Job, Widgets.Idle), Widgets.Text($"{jobless} jobless", color: Widgets.Idle));
+    }
+
+    private void AddWarning(string text, Color color) =>
+        _lines.AddChild(new HBoxContainer().Row(Widgets.Symbol(Symbols.Warning, color), Widgets.Text(text, Widgets.SmallFontSize, color)));
 }
