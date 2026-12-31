@@ -23,13 +23,12 @@ public partial class Villager : Node3D
     private ItemDefinition? _shownGoods;
 
     /// <summary>Call once, before the first tick.</summary>
-    public void Setup(Worker worker, Stroll stroll, Person person, OutfitParts outfit, Vector3I? bed)
+    public void Setup(Worker worker, Stroll stroll, Person person, OutfitParts outfit)
     {
         Worker = worker;
         _walker = worker.Walker;
         _stroll = stroll;
         Person = person;
-        Bed = bed;
         Position = _walker.Position;
         Look.Wear(outfit);
         Look.Stand();
@@ -40,8 +39,12 @@ public partial class Villager : Node3D
     public Person Person { get; private set; } = null!;
     /// <summary>Their name, followed by their title if they are a master.</summary>
     public string NameWithTitle => Worker.Skills.MasteredJob is string job ? $"{Person.Name}, master {job.ToLower()}" : Person.Name;
-    /// <summary>The position of their bed. Null for a villager without a home.</summary>
-    public Vector3I? Bed { get; set; }
+    /// <inheritdoc cref="Worker.Bed"/>
+    public Vector3I? Bed
+    {
+        get => Worker.Bed;
+        set => Worker.Bed = value;
+    }
     public Vector3I Cell => _walker.Cell;
     public Vector3I? Destination => _walker.Destination;
     public bool NeedsPath => _walker.NeedsPath;

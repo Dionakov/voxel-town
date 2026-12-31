@@ -22,6 +22,8 @@ public class Worker(Walker walker, Trait trait, Skills skills, Claims claims) : 
     public Skills Skills => skills;
     public Needs Needs { get; } = new(trait.HungerSpeedRatio);
     public Health Health { get; } = new();
+    /// <summary>The position of their bed. Null for a villager without a home.</summary>
+    public Vector3I? Bed { get; set; }
     public Load Load { get; } = new(trait.CarryCapacity);
     public OutOfReach OutOfReach { get; } = new();
     /// <summary>

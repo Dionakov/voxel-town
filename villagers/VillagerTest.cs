@@ -24,8 +24,7 @@ public class VillagerTest
             new Worker(new Walker(FlatGround, pathfinder, new WalkerSpeeds(), Start, 0.0), Traits.Load().Ordinary, new Skills(new Dictionary<string, int>()), new Claims()),
             new Stroll(FlatGround, pathfinder, new SeededRandom(1), Start),
             new Person("Ada", "ordinary", Clothes),
-            new Wardrobe().GetParts(Clothes),
-            bed: null);
+            new Wardrobe().GetParts(Clothes));
     }
 
     [AfterTest]

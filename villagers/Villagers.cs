@@ -89,7 +89,7 @@ public partial class Villagers : Node3D
         }
         Skills skills = new(person.Stars ?? new Dictionary<string, int>());
         skills.BecameMaster += job => BecameMaster?.Invoke(person, job);
-        Worker worker = new(walker, trait, skills, Claims);
+        Worker worker = new(walker, trait, skills, Claims) { Bed = state.Bed };
         if (state.Worker != null)
         {
             worker.Restore(state.Worker, _items);
@@ -98,8 +98,7 @@ public partial class Villagers : Node3D
             worker,
             new Stroll(_grid, _pathfinder, _random, state.StrollCenter),
             person,
-            _wardrobe.GetParts(person.Outfit),
-            state.Bed);
+            _wardrobe.GetParts(person.Outfit));
         villager.IsPinned = state.IsPinned;
         AddChild(villager);
         villager.ResetPhysicsInterpolation();
@@ -169,7 +168,7 @@ public partial class Villagers : Node3D
         // One errand per tick at most: looking for one is slow.
         if (Work != null && FindNextIdle(present) is Villager idle)
         {
-            idle.Worker.Start(Work.FindErrand(idle.Worker, idle.Bed));
+            idle.Worker.Start(Work.FindErrand(idle.Worker));
         }
         _chats.Tick(present, delta);
         foreach (Villager villager in present)
