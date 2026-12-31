@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Godot;
 
 namespace VoxelTown;
 
@@ -63,6 +64,14 @@ public class Priorities(StockGoals goals, ConstructionSites sites, BuildWork bui
         worker.OwnOrder = order;
         FollowOrder(worker);
     }
+
+    /// <summary>
+    /// Whether a villager should rather do something else, because the work is far from their bed and somebody who lives
+    /// there can do it. Never for building, nor for a villager without a home, or with an order of their own.
+    /// </summary>
+    public bool IsLeftToNeighbors(Worker worker, Duty duty, Vector3I place) =>
+        duty.Task != null && worker.Bed != null && worker.OwnOrder == null && !worker.LivesNear(place)
+        && villagers.All.Any(other => other.Worker.LivesNear(place) && ListGroups(other.Worker).Any(group => IsForGroup(duty.Job, group)));
 
     /// <summary>
     /// Whether this villager switches between the jobs of their crew by themselves. They do if the crew has a foreman

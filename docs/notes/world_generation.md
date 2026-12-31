@@ -111,6 +111,10 @@ grounds along the line.
 the same border. `MoveToAGoodStart` slides all the noises together to a random place, checks
 the center, and tries again until it likes it: open dry ground around, and a biome with many trees within 160 blocks.
 
+**A red canyon near the start.** Copper only exists in the red canyon and the mesa. `StartCanyon` picks a place 420 blocks from
+the center and pulls both noises towards the canyon around it. The biomes in between follow by themselves, and
+nothing else changes farther than 290 blocks from that place.
+
 **Numbers to play with:** `LandformJitter`, `StartWoodRadius`, and `frequency` in
 `biome_noise.tres` and `climate_noise.tres`. Look at the result with `world_tour.sh map`.
 

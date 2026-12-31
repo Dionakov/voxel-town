@@ -28,6 +28,7 @@ public class TerrainShape
     private readonly RiverCarver _rivers;
     private readonly LakeCarver _lakes;
     private readonly RavineCarver _ravines;
+    private readonly StartCanyon _startCanyon;
 
     public TerrainShape(int noiseSeed, BiomeCatalog biomes)
     {
@@ -46,6 +47,7 @@ public class TerrainShape
         _rivers = new RiverCarver(noiseSeed);
         _lakes = new LakeCarver(noiseSeed);
         _ravines = new RavineCarver(noiseSeed);
+        _startCanyon = new StartCanyon(noiseSeed, biomes.All.First(biome => biome.Name == StartCanyon.BiomeName));
         MoveToAGoodStart(noiseSeed);
     }
 
@@ -77,13 +79,13 @@ public class TerrainShape
     private double GetLandform(int blockX, int blockZ)
     {
         double stretchedNoise = Mathf.Clamp(_landformNoise.GetNoise2D(blockX, blockZ) * Terrain.LandformNoiseStretch, -1.0, 1.0);
-        return (stretchedNoise + 1.0) / 2.0 * (Terrain.LandformCount - 1);
+        return _startCanyon.PullLandform((stretchedNoise + 1.0) / 2.0 * (Terrain.LandformCount - 1), blockX, blockZ);
     }
 
     private double GetClimate(int blockX, int blockZ)
     {
         double stretchedNoise = Mathf.Clamp(_climateNoise.GetNoise2D(blockX, blockZ) * Terrain.ClimateNoiseStretch, -1.0, 1.0);
-        return (stretchedNoise + 1.0) / 2.0 * (Terrain.ClimateCount - 1);
+        return _startCanyon.PullClimate((stretchedNoise + 1.0) / 2.0 * (Terrain.ClimateCount - 1), blockX, blockZ);
     }
 
     /// <summary>

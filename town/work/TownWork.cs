@@ -39,7 +39,7 @@ public class TownWork(
     private readonly Dictionary<string, Func<Worker, TownWork, ErrandChoice>> _specialJobs = [];
 
     /// <summary>Finds what somebody must do before anything else, after a fight. Null for nothing.</summary>
-    public Func<Worker, TownWork, Vector3I?, Errand?> FindUrgentErrand { get; set; } = (_, _, _) => null;
+    public Func<Worker, TownWork, Errand?> FindUrgentErrand { get; set; } = (_, _) => null;
 
     public IBlockSpace Blocks => blocks;
     public Chests Chests => chests;
@@ -75,18 +75,18 @@ public class TownWork(
     /// <inheritdoc cref="StockGoals.FindCraftTask"/>
     public CraftTask? FindCraftTask(ItemDefinition item) => goals.FindCraftTask(item);
 
-    public ErrandChoice FindErrand(Worker worker, Vector3I? bed)
+    public ErrandChoice FindErrand(Worker worker)
     {
-        if (FindUrgentErrand(worker, this, bed) is Errand urgent)
+        if (FindUrgentErrand(worker, this) is Errand urgent)
             return urgent;
         _equipment.GiveUpUseless(worker);
         if (!worker.Load.IsEmpty)
         {
             return FindChest(worker, chest => HasRoomFor(chest, worker.Load)) is Vector3I store
                 ? new Errand("Carrying things to a chest", store, PutDown(worker, store), IsShared: true)
-                : _dailyLife.FindErrand(worker, this, bed) ?? ErrandChoice.None(ExplainNoRoom(worker.Load));
+                : _dailyLife.FindErrand(worker, this) ?? ErrandChoice.None(ExplainNoRoom(worker.Load));
         }
-        return _dailyLife.FindErrand(worker, this, bed) ?? _equipment.FindErrand(worker, this) ?? FindWork(worker);
+        return _dailyLife.FindErrand(worker, this) ?? _equipment.FindErrand(worker, this) ?? FindWork(worker);
     }
 
     private ErrandChoice FindWork(Worker worker)
@@ -99,30 +99,55 @@ public class TownWork(
 
     private ErrandChoice FindDuty(Worker worker)
     {
-        List<Vector3I> workplaces = ListWorkplaces(worker.Walker.Cell);
+        List<Vector3I> workplaces = ListWorkplaces(worker);
         if (workplaces.Count == 0)
             return ErrandChoice.None("Needs a chest to work");
         Dictionary<string, string> obstacles = [];
+        worker.Obstacles = obstacles;
+        List<(Duty Duty, Errand Errand)> farAway = [];
         foreach (Duty duty in priorities.ListToDo(worker))
         {
             ErrandChoice choice = FindErrand(worker, duty, workplaces);
-            if (choice.Errand is Errand errand)
+            if (choice.Errand is Errand errand && priorities.IsLeftToNeighbors(worker, duty, errand.Target))
             {
-                worker.Obstacles = obstacles;
-                if (worker.Jobs.Count > 1 || priorities.ChoosesJob(worker))
-                {
-                    worker.TakeJob(duty.Job);
-                }
-                return errand with { DutyId = duty.Id, Job = duty.Job };
+                farAway.Add((duty, errand));
+                obstacles[duty.Id] = "Left to the people who live there";
+                continue;
             }
-            obstacles[duty.Id] = choice.Reason;
+            ErrandChoice ready = Prepare(worker, duty, choice);
+            if (ready.Errand != null)
+                return ready;
+            obstacles[duty.Id] = ready.Reason;
         }
-        worker.Obstacles = obstacles;
+        // There is nothing else to do, so help the people who live far away.
+        foreach ((Duty duty, Errand errand) in farAway)
+        {
+            ErrandChoice ready = Prepare(worker, duty, errand);
+            if (ready.Errand == null)
+                continue;
+            obstacles.Remove(duty.Id);
+            return ready;
+        }
         if (obstacles.Count > 0)
             return ErrandChoice.None(obstacles.Values.First());
         if (worker.Jobs.Any(goals.HasGoalFor))
             return ErrandChoice.None(GoalsReached);
         return ErrandChoice.None(worker.Jobs.Contains(Jobs.Builder) ? BuildWork.NothingToBuild : "No stock goal for this job");
+    }
+
+    /// <summary>Makes the errand part of a duty. If a tool is missing, the villager gets it first.</summary>
+    private ErrandChoice Prepare(Worker worker, Duty duty, ErrandChoice choice)
+    {
+        ErrandChoice ready = choice.Errand != null && duty.Task is { NeedsTool: true } task && !worker.HasTool(task.ToolKind)
+            ? _equipment.FindNeededTool(worker, this, task.ToolKind)
+            : choice;
+        if (ready.Errand is not Errand errand)
+            return ready;
+        if (worker.Jobs.Count > 1 || priorities.ChoosesJob(worker))
+        {
+            worker.TakeJob(duty.Job);
+        }
+        return errand with { DutyId = duty.Id, Job = duty.Job };
     }
 
     private ErrandChoice FindErrand(Worker worker, Duty duty, IReadOnlyList<Vector3I> workplaces)
@@ -134,21 +159,21 @@ public class TownWork(
         {
             ErrandChoice choice = task.FindErrand(worker, this, chest);
             if (choice.Errand != null)
-                return task.NeedsTool && !worker.HasTool(task.ToolKind) ? _equipment.FindNeededTool(worker, this, task.ToolKind) : choice;
-            // Keep the reason found at the nearest chest, which is the most useful one to the player.
+                return choice;
+            // Keep the reason found at the first chest, which is the most useful one to the player.
             reason = reason == "" ? choice.Reason : reason;
         }
         return ErrandChoice.None(reason);
     }
 
     /// <summary>
-    /// The chests to search work around, nearest first. A chest close to another one is left out, because the
-    /// search would find the same things.
+    /// The chests to search work around: first those near the villager's bed, then the others, nearest first. A chest
+    /// close to another one is left out, because the search would find the same things.
     /// </summary>
-    private List<Vector3I> ListWorkplaces(Vector3I from)
+    private List<Vector3I> ListWorkplaces(Worker worker)
     {
         List<Vector3I> workplaces = [];
-        foreach (Vector3I chest in chests.All.Keys.OrderBy(position => (position - from).LengthSquared()))
+        foreach (Vector3I chest in SortByDistance(chests.All.Keys, worker))
         {
             if (workplaces.All(other => other.DistanceTo(chest) > WorkDistance / 2.0f))
             {
@@ -192,11 +217,16 @@ public class TownWork(
     public int CountInReach(Worker worker, ItemDefinition item) =>
         chests.All.Where(entry => IsFree(worker, entry.Key)).Sum(entry => entry.Value.CountOf(item));
 
-    public Vector3I? FindStation(Worker worker, StringName blockKey) => ListStations(blockKey)
+    /// <summary>The station that the villager prefers: near their bed if there is one, or else near them. Null if none is free.</summary>
+    public Vector3I? FindStation(Worker worker, StringName blockKey) => SortByDistance(ListStations(blockKey), worker)
         .Where(position => IsFree(worker, position))
-        .OrderBy(position => (position - worker.Walker.Cell).LengthSquared())
         .Cast<Vector3I?>()
         .FirstOrDefault();
+
+    /// <summary>First the places near the villager's bed, then the others, nearest first.</summary>
+    private static IEnumerable<Vector3I> SortByDistance(IEnumerable<Vector3I> places, Worker worker) => places
+        .OrderByDescending(worker.LivesNear)
+        .ThenBy(place => (place - worker.Walker.Cell).LengthSquared());
 
     /// <summary>Why nobody can work at this kind of station. Null if there is one, even if somebody is using it now.</summary>
     public string? ExplainMissingStation(StringName blockKey) => ListStations(blockKey).Any() ? null : ExplainNothingBuilt(blockKey);

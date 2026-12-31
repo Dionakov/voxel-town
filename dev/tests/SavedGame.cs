@@ -27,6 +27,7 @@ public class SavedGame
     private readonly FoundNodes _foundNodes;
     private readonly Raccoons _raccoons;
     private readonly Nights _nights;
+    private readonly Settlers _settlers;
 
     private Town Town => _testTown.Town;
 
@@ -38,9 +39,18 @@ public class SavedGame
         _foundNodes = new FoundNodes(_testTown.Blocks, () => _player.Position);
         _raccoons = new Raccoons(_testTown.Blocks, Town.Chests, () => [], new SeededRandom(1));
         _nights = new Nights(Town, _raccoons, _timeOfDay, () => _player.Position);
+        _settlers = new Settlers(
+            Settlers.Load(),
+            TestTown.CreateVillagers(_testTown.Blocks),
+            Town,
+            WalkGrid.Over(_testTown.Blocks),
+            _ => [],
+            TestContent.Items,
+            new Wardrobe(),
+            new SeededRandom(1));
         _testTown.Blocks.Set(MinecartCell, Rails.MinecartKey);
         _world.Start(new TerrainGenerator(1, TestContent.World), WorldEdits.None, Vector3I.Zero, Vector3.Forward);
-        Saver = new GameSaver(save, _world, _player, _camera, _timeOfDay, _growth, _testTown.Town, _progression, _designs, _oldMap, _foundNodes, _nights);
+        Saver = new GameSaver(save, _world, _player, _camera, _timeOfDay, _growth, _testTown.Town, _progression, _designs, _oldMap, _foundNodes, _nights, _settlers);
     }
 
     /// <summary>Gives every part of the game something new to save.</summary>
@@ -52,6 +62,8 @@ public class SavedGame
         _camera.HorizontalAngle = 1.25;
         _timeOfDay.Day = 4;
         _nights.ArePeaceful = true;
+        VillagerState maud = new(new Vector3I(9, 1, 2), new Vector3I(9, 1, 2), WalkedDistanceTotal: 0.0, Person: new Person("Maud", "teacher", new Outfit("red_hoodie", "red_hoodie", "red_hoodie")));
+        _settlers.Restore(new SettlersState(new VillagersState([maud]), Hired: ["teacher"]));
         _testTown.Blocks.Set(SeedlingCell, "apple_seedling");
         _growth.OnBlockChanged(SeedlingCell);
         _progression.FinishStage();
@@ -87,6 +99,7 @@ public class SavedGame
 
     public void Free()
     {
+        _settlers.Met.Free();
         _testTown.Free();
         _world.Free();
         _player.Free();

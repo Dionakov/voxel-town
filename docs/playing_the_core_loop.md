@@ -230,7 +230,11 @@ the first in town to reach 100 of a good.
 
 ## What comes first
 
-Without an order from you, people do what the town lacks most, compared with its stock goals. To change that:
+Without an order from you, people do what the town lacks most, compared with its stock goals.
+Everybody starts with the work within 48 blocks of their bed, and leaves the rest to the people who live there, if somebody
+does. They only go far when nothing else is left to do. So a home beside a far mine gives it its own miners.
+To choose who sleeps there, right click on a bed and press "Give to...". The two people swap their beds.
+To change the order:
 
 - **A crew:** press T, open the Crews tab, and drag the lines of its list. With a foreman, everybody in the crew
   does the first thing on the list that is possible, and changes job for it. Without one, they keep to what is for their job.
@@ -282,6 +286,12 @@ message says what changed.
 
 A group has up to 4 people in a small town. A town of 60 or more can get 12 at once, if it has the beds and the food.
 
+## Copper
+
+The Crews stage teaches you to smelt copper. The ore only lies in the red canyon and the mesa. There is always a red canyon about
+420 blocks from where you start. Put a chest beside a copper node, and homes nearby so that the miners don't walk all day.
+Copper makes lantern posts, green roof tiles and the town bell. Right click on the bell to ring it.
+
 ## Old chests
 
 1. People left a chest in every place they built and abandoned: ruined houses, watchtowers, mines, windmills, farms and so
@@ -289,10 +299,28 @@ A group has up to 4 people in a small town. A town of 60 or more can get 12 at o
 2. It holds what fits the place, such as a hammer and nails in an old forge or flour in a windmill. The desert pyramid and the
    jungle temple hold several glow crystals, which nobody can make. Next to that it holds goods and old plans until you have them all. Each plan is a better recipe for something you make
    already, such as 3 bread from 1 flour instead of 2. Villagers use it by themselves from then on.
-3. One chest in four also has an old map. It leads to a chest 300 to 600 blocks away with much more inside: 4 kinds of goods
+3. One chest in four also has an old map. It leads to a chest at least 300 blocks away with much more inside: 4 kinds of goods
    instead of 2, and 3 times as many of each. Away from your town, an arrow in the corner of the screen shows the way.
    You have one map at a time.
 4. There are seven plans. No stage needs them.
+
+## Settlers
+
+A few ruins, at least 300 blocks from the middle of the world, still have somebody living there. Each settler has something
+that newcomers never have:
+
+| Settler | Lives in | Brings | Wants |
+|---|---|---|---|
+| Old smith | Old forge | Is a master smith already | 20 iron, 20 coal |
+| Old miller | Old windmill | Is a master miller already | 30 wheat, 10 bread |
+| Teacher | Lost village | People who work within 16 blocks earn stars twice as fast | A bookshelf, 10 bread |
+| Scout | Watchtower | The map shows the 12 nearest ruins | A lamp, 10 apples |
+
+1. A message says when you come near one. Right click on them to see what they want.
+   The map then shows where they are.
+2. Bring the goods and press the button. They move to the town once there is a free bed and you have left their ruin.
+3. Old maps lead to the ruins where a settler waits, before any other ruin.
+4. There is one of each at a time. If one dies, another one waits in the next ruin of that kind.
 
 The same corner shows the way back: an arrow to each town, and one to the nearest chest that you left far from all of them.
 
@@ -361,6 +389,7 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 | Trees in a field | 5 blocks apart | `town/work/Planting.cs` |
 | How far villagers look for a way | About 100 blocks around obstacles | `navigation/Pathfinder.cs` |
 | Distance from a chest | 48 blocks | `town/work/TownWork.cs` |
+| Distance from their bed to the work they do first | 48 blocks | `villagers/work/Worker.cs` |
 | Room in a chest | 500 items | `town/storage/Chest.cs` |
 | Speed on paving | 1.5 times | `WalkSpeedRatio` in `blocks/data/paving.tres` |
 | Speed of iron tools | twice | `Speed` in `items/data/iron_*.tres`; axes and pickaxes are 4, stone ones 2 |
@@ -383,7 +412,8 @@ bread went from 4 to 30 seconds, and the bread goals grew with it. No whole game
 | Recent time of a job | the last 5 minutes count most; a line from 50% on the way or waiting | `villagers/work/TimeUse.cs`, `ui/screens/town/JobCard.cs` |
 | An old chest | 2 kinds of goods, or 4 kinds and 3 times as many with an old map | `exploring/data/` and `exploring/OldChests.cs` |
 | What each ruin holds | one or two kinds of goods | `Treasures` in `world/generation/landmarks/data/` |
-| Old maps | In 1 chest out of 4. They lead 300 to 600 blocks away, and the arrow shows from 48 blocks from your chests | `exploring/OldChests.cs`, `exploring/OldMap.cs`, `exploring/WaysHome.cs` |
+| Settlers | From 300 blocks from the middle of the world | `exploring/settlers/data/` and `exploring/settlers/Settlers.cs` |
+| Old maps | In 1 chest out of 4. They lead at least 300 blocks away, first to settlers up to 1,200 blocks away, and the arrow shows from 48 blocks from your chests | `exploring/OldChests.cs`, `exploring/OldMap.cs`, `exploring/WaysHome.cs` |
 | Arrows home | From 48 blocks from your chests. A chest 100 blocks from the town counts as a place of its own | `exploring/WaysHome.cs` |
 | Better recipes | 25 to 50% more from the same goods | the recipes with `Improves` in `crafting/data/` |
 | Stage goals | 3, 5, 8, 12, 15, 20, 25, 45, 60, then 100 villagers | `progression/data/` |

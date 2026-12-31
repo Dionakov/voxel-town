@@ -58,6 +58,9 @@ public class UseScreens
             Said?.Invoke(text);
             return;
         }
+        // A block that only makes a sound has no screen.
+        if (type.UseSound != null)
+            return;
         if (_hasRecipes(type.Key))
         {
             _bagScreen.OpenAt(type, _townScreens.FindBuildingScreen(position, type, _bagScreen));

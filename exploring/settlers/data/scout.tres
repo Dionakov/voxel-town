@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Settler" format=3]
+
+[ext_resource type="Script" path="res://crafting/Ingredient.cs" id="1_ingredient"]
+[ext_resource type="Script" path="res://exploring/settlers/Settler.cs" id="2_settler"]
+
+[sub_resource type="Resource" id="Resource_wish0"]
+script = ExtResource("1_ingredient")
+ItemId = &"lamp"
+
+[sub_resource type="Resource" id="Resource_wish1"]
+script = ExtResource("1_ingredient")
+ItemId = &"apple"
+Count = 10
+
+[resource]
+script = ExtResource("2_settler")
+PersonName = "Iris"
+TraitId = "scout"
+Ruin = "Watchtower"
+Greeting = "From up here I have seen every ruin around. Give me a light for the way, and I will draw them on your map."
+Wishes = Array[ExtResource("1_ingredient")]([SubResource("Resource_wish0"), SubResource("Resource_wish1")])

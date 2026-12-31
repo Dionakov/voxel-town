@@ -2,10 +2,11 @@ using Godot;
 
 namespace VoxelTown;
 
-/// <summary>Plays the player's steps, and the sounds of the blocks that they break, place and collect.</summary>
+/// <summary>Plays the player's steps, and the sounds of the blocks that they break, use, place and collect.</summary>
 public partial class PlayerSounds : Node3D
 {
     private const float PlaceVolume = -10.0f;
+    private const float UseVolume = 0.0f;
     private const float CollectVolume = -16.0f;
     private static readonly AudioStream PlaceSound = GD.Load<AudioStream>("res://sounds/place.tres");
     private static readonly AudioStream CollectSound = GD.Load<AudioStream>("res://sounds/collect.tres");
@@ -29,6 +30,13 @@ public partial class PlayerSounds : Node3D
             if (blockType != null)
             {
                 _body.Work(position, GetPhysicsProcessDeltaTime());
+            }
+        };
+        blockInteractor.BlockUsed += (_, type) =>
+        {
+            if (type.UseSound != null)
+            {
+                _hands.PlaySound(type.UseSound, UseVolume);
             }
         };
         blockInteractor.Placed += _ => _hands.PlaySound(PlaceSound, PlaceVolume);

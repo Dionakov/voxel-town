@@ -42,6 +42,10 @@ public class SkillsTest
     }
 
     [TestCase]
+    public void SomebodyCanArriveAsAMaster() =>
+        AssertThat(new Skills(new Dictionary<string, int> { [Miner] = 4, [Baker] = Skills.MaxStars }).MasteredJob).IsEqual(Baker);
+
+    [TestCase]
     public void TheBestJobComesFirst()
     {
         Skills skills = new(new Dictionary<string, int> { [Miner] = 1, [Baker] = 3, ["Smith"] = 0 });

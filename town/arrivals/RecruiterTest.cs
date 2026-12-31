@@ -86,6 +86,25 @@ public class RecruiterTest
     }
 
     [TestCase]
+    public void TwoVillagersSwapTheirBeds()
+    {
+        Vector3I otherBed = Bed + 6 * Vector3I.Back;
+        _blocks.BuildHome(Bed);
+        _blocks.BuildHome(otherBed);
+        _recruiter.Welcome([Ada, Bruno], TradeCounter);
+        Villager ada = _recruiter.FindOwner(Bed)!;
+        Villager bruno = _recruiter.FindOwner(otherBed)!;
+        _recruiter.Give(Bed, bruno);
+        AssertThat(bruno.Bed == Bed && ada.Bed == otherBed).IsTrue();
+
+        _recruiter.PlayerBed = null;
+        _villagers.Remove(ada);
+        _recruiter.KeepForPlayer(otherBed);
+        _recruiter.Give(otherBed, bruno);
+        AssertThat(bruno.Bed == otherBed && _recruiter.PlayerBed == Bed).IsTrue();
+    }
+
+    [TestCase]
     public void ABedThatIsGoneIsNoLongerThePlayers()
     {
         _blocks.BuildHome(Bed);

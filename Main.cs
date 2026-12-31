@@ -52,6 +52,7 @@ public partial class Main : Node3D
     private GameSaver _saver = null!;
     private Growth _growth = null!;
     private Town _town = null!;
+    private Settlers _settlers = null!;
     private Raccoons _raccoons = null!;
     private Nights _nights = null!;
     private Progression _progression = null!;
@@ -173,7 +174,23 @@ public partial class Main : Node3D
         }
         WorldEdits edits = state?.Edits ?? WorldEdits.None;
         CreateRules(edits, items);
-        _saver = new GameSaver(save, World, Player, _firstPersonCamera, _timeOfDay, _growth, _town, _progression, _designs, _oldMap, _foundNodes, _nights) { IsEnabled = !hasSave || state != null };
+        _saver = new GameSaver(
+            save,
+            World,
+            Player,
+            _firstPersonCamera,
+            _timeOfDay,
+            _growth,
+            _town,
+            _progression,
+            _designs,
+            _oldMap,
+            _foundNodes,
+            _nights,
+            _settlers)
+        {
+            IsEnabled = !hasSave || state != null,
+        };
 
         TerrainGenerator generator = new(state?.TerrainSeed ?? PickNewSeed(), content);
         _spawnPosition = generator.GetSpawnPosition(SpawnColumn);
@@ -217,8 +234,9 @@ public partial class Main : Node3D
         AddChild(_nights);
         _progression = new Progression(Progression.LoadStages(), RecipeCatalog.Load().Better, _town.CountFor);
         _town.Goals.IsRecipeUnlocked = _progression.IsUnlocked;
+        _settlers = CreateSettlers(items);
         // World.Start() creates the terrain generator later, so it can only be read when the map asks for ruins.
-        _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around), World);
+        _oldMap = new OldMap(around => World.TerrainGenerator.ListRuins(around, _settlers.MayLiveIn), World);
         _foundNodes = new FoundNodes(World, () => Player.Position);
         _crafter = new Crafter(Player.Inventory, items, RecipeCatalog.Load().All, _progression.IsUnlocked, station => _town.Fixtures.Find(station).Any(IsInReach));
 
@@ -264,7 +282,7 @@ public partial class Main : Node3D
             new SeededRandom(GD.Randi()));
         UseScreens screens = new(layer, _town, oldChests, Player.Inventory, () => Player.Position, items, _progression, _crafter);
         BlockInteractor blockInteractor = GetNode<BlockInteractor>("Player/BlockInteractor");
-        blockInteractor.Setup(items, _town, _raccoons);
+        blockInteractor.Setup(items, _town, _settlers, _raccoons);
         AddChild(new PlayerSounds(Player, blockInteractor, World));
         Messages messages = AddHud(blockInteractor);
         AddChild(new DebugTown(World, _town, _progression, Player, items, messages));
@@ -277,6 +295,14 @@ public partial class Main : Node3D
         new MiningNews(World, _town).Said += messages.Say;
         blockInteractor.BlockUsed += screens.OnBlockUsed;
         blockInteractor.VillagerUsed += screens.OnVillagerUsed;
+        _settlers.Said += messages.Say;
+        SettlerScreen settlerScreen = new(_settlers, _town, Player.Inventory, items);
+        layer.AddChild(settlerScreen);
+        blockInteractor.SettlerUsed += settler =>
+        {
+            settlerScreen.Choose(settler);
+            settlerScreen.Open();
+        };
         blockInteractor.TreeFelled += () => _progression.Report(Progression.FellTree);
         blockInteractor.Ate += () => _progression.Report(Progression.Eat);
         blockInteractor.Placed += type => _progression.Report(type.Key);
@@ -299,7 +325,8 @@ public partial class Main : Node3D
         screens.MoveAsked += designScreens.Move;
         screens.SaveAsked += designScreens.Save;
         screens.TakeDownAsked += designScreens.TakeDown;
-        layer.AddChild(new MapScreen(_town, _designs, _foundNodes, placer, aim => new RoadPlacer(World, aim, _town), () => Player.Position));
+        FarPlaces farPlaces = new(_settlers, _town, around => World.TerrainGenerator.ListRuins(around));
+        layer.AddChild(new MapScreen(_town, _designs, _foundNodes, farPlaces, placer, aim => new RoadPlacer(World, aim, _town), () => Player.Position));
         return messages;
     }
 
@@ -318,11 +345,25 @@ public partial class Main : Node3D
         Wardrobe wardrobe = new();
         Traits traits = Traits.Load();
         WalkGrid grid = WalkGrid.Over(World);
+        Villagers villagers = CreateVillagers(grid, wardrobe, traits, items);
+        return new Town(edits, World, grid, villagers, Player.OverlapsBlock, items, traits, new PeopleMaker(traits, wardrobe, new SeededRandom(GD.Randi())));
+    }
+
+    private Settlers CreateSettlers(ItemCatalog items)
+    {
+        Wardrobe wardrobe = new();
+        WalkGrid grid = WalkGrid.Over(World);
+        Villagers met = CreateVillagers(grid, wardrobe, Traits.Load(), items);
+        return new Settlers(Settlers.Load(), met, _town, grid, around => World.TerrainGenerator.ListRuinsNear(around), items, wardrobe, new SeededRandom(GD.Randi()));
+    }
+
+    private Villagers CreateVillagers(WalkGrid grid, Wardrobe wardrobe, Traits traits, ItemCatalog items)
+    {
         Villagers villagers = new() { VillagerScene = VillagerScene };
         villagers.Setup(grid, World.IsLoaded, wardrobe, traits, items);
         villagers.Added += villager => villager.AddChild(new VillagerSounds(villager, World));
         AddChild(villagers);
-        return new Town(edits, World, grid, villagers, Player.OverlapsBlock, items, traits, new PeopleMaker(traits, wardrobe, new SeededRandom(GD.Randi())));
+        return villagers;
     }
 
     private Messages AddHud(BlockInteractor blockInteractor)
@@ -413,6 +454,7 @@ public partial class Main : Node3D
         {
             _growth.Tick(delta);
             _town.Tick(delta);
+            _settlers.Tick(Player.Position, delta);
             _foundNodes.Tick(delta);
             _crafter.Tick(delta);
             _progression.Tick(delta);

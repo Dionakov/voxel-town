@@ -11,13 +11,12 @@ public class DailyLife
     private const double SleepSeconds = 45.0;
 
     /// <summary>Null if the villager needs nothing, or if there is no food or no bed for them.</summary>
-    /// <param name="bed">The villager's own bed. Null if they have none.</param>
-    public Errand? FindErrand(Worker worker, TownWork work, Vector3I? bed)
+    public Errand? FindErrand(Worker worker, TownWork work)
     {
         if (FindLarder(worker, work) is Vector3I larder)
             return new Errand("Eating", larder, Eat(worker, work, larder), IsShared: true, IsPersonal: true);
-        return worker.Needs.IsTired && bed is Vector3I ownBed && work.IsFree(worker, ownBed)
-            ? new Errand("Sleeping", ownBed, Sleep(worker, work, ownBed), IsPersonal: true)
+        return worker.Needs.IsTired && worker.Bed is Vector3I bed && work.IsFree(worker, bed)
+            ? new Errand("Sleeping", bed, Sleep(worker, work, bed), IsPersonal: true)
             : null;
     }
 

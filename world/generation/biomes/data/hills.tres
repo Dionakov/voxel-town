@@ -35,8 +35,7 @@ TreeDensity = 0.24
 TreeSpecies = Array[ExtResource("species")]([ExtResource("oak"), ExtResource("oak"), ExtResource("oak"), ExtResource("apple_tree"), ExtResource("add_boulder")])
 WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
-&"iron": 25,
-&"copper": 25,
+&"iron": 50,
 &"stone": 25
 })
 metadata/_custom_type_script = "uid://r7yhetl2kvkw"

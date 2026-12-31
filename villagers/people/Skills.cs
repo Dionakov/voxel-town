@@ -23,7 +23,7 @@ public class Skills(IReadOnlyDictionary<string, int> starsOnArrival)
     private readonly Dictionary<string, double> _practice = [];
 
     /// <summary>The first job that they mastered. Null for somebody who isn't a master.</summary>
-    public string? MasteredJob { get; private set; }
+    public string? MasteredJob { get; private set; } = starsOnArrival.Keys.FirstOrDefault(job => starsOnArrival[job] == MaxStars);
 
     public int GetStars(string job) =>
         Math.Min(starsOnArrival.GetValueOrDefault(job) + (int)(_practice.GetValueOrDefault(job) / SecondsPerStar), MaxStars);

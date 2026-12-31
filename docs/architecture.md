@@ -68,7 +68,7 @@ Four ideas explain most of the design:
 | Progression, `progression/` | The current stage, its goals, and which recipes are unlocked | Doesn't know towns. It receives a function that counts things | `Progression.cs` |
 | Nights, `nights/` | The raccoons that steal at night, how many come and from where | Raccoons walk like villagers but choose what they do by themselves. They only know the chests and the people | `Nights.cs`, `Raccoon.cs` |
 | Fighting, `fighting/` | Health, how villagers fight, and what happens to those who lose | A fight is an errand like any other. `Defense` starts it instead of the town | `Defense.cs`, `Casualties.cs` |
-| Exploring, `exploring/` | Old chests, the old map, and the way home | The ruins themselves come from the terrain generator | `OldChests.cs`, `OldMap.cs` |
+| Exploring, `exploring/` | Old chests, the old map, the way home, and the settlers who live in ruins | The ruins themselves come from the terrain generator | `OldChests.cs`, `OldMap.cs`, `settlers/Settlers.cs` |
 
 ### The player and the screen
 

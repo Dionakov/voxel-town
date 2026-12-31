@@ -65,7 +65,7 @@ land on a node's footprint are ignored. You can build around and over it.
 | Node | Gives | Used for |
 |---|---|---|
 | Iron | iron ore | first ingots |
-| Copper | copper ore | wires / parts |
+| Copper | copper ore | lantern posts, roof tiles, the town bell |
 | Coal | coal | furnace fuel |
 
 Gold, quartz/diamond, red crystal (on the tile sheet) are kept for caves.
@@ -163,10 +163,19 @@ Simulated share of partly buried nodes:
 | Desert | 3% | under 0.1% |
 
 ### 13. Biome weights
-**Decision:** for now, coal, iron, copper and stone are **equally common in every
-biome** (25% each). Weights stay as data on each biome, all set to the same value.
-**Later:** once world generation has more biomes and blocks, give each biome its own
-mix, so exploring biomes pays.
+**Decision (Roch, 2026-12-30):** copper only exists in the red canyon and the mesa. It is the first reason to settle far
+away. The rule is that copper takes the place of iron there:
+
+| Biome | Coal | Metal | Stone |
+|---|---|---|---|
+| Red canyon, mesa | 25% | 50% copper | 25% |
+| Every other biome | 25% | 50% iron | 25% |
+
+Such land is 500 to 1,500 blocks from most starts, too far to be part of a town. So every world gets a red canyon whose
+middle is 420 blocks from the center. In 200 simulated worlds, the nearest copper is 240 to 530 blocks away, 307 in the
+middle, and all but one have copper within 512 blocks, the view distance.
+
+The rich nodes of mines and fallen stars follow the same table. The weights are data on each biome.
 
 ### 14. ★ Purity vs. distance
 **Proposal:** purity improves away from spawn. Near spawn impure 50 / normal 40 /
@@ -175,8 +184,8 @@ never forced).
 **Your call:** 
 
 ### 15. ★ Starter guarantee
-**Proposal:** one iron, one copper and one coal node always placed 30–80 blocks from
-spawn (impure or normal), so no seed is unplayable.
+**Proposal:** two iron nodes and one coal node always placed 30–80 blocks from
+spawn (impure or normal), so no seed is unplayable. One of the iron nodes was copper until copper became regional.
 **Your call:** the player must be able to complete the early game without traveling
 too long.
 

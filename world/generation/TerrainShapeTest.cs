@@ -84,4 +84,16 @@ public class TerrainShapeTest
             AssertThat(isWoodFound).AppendFailureMessage($"seed {noiseSeed}").IsTrue();
         }
     }
+
+    [TestCase]
+    public void ThereIsARedCanyonWithinReachOfTheStart()
+    {
+        for (int noiseSeed = 0; noiseSeed < 60; noiseSeed++)
+        {
+            TerrainShape shape = new(noiseSeed, TestContent.World.Biomes);
+            Vector2I center = (Vector2I)new StartCanyon(noiseSeed, TestContent.World.Biomes.All.First(biome => biome.Name == StartCanyon.BiomeName)).Center;
+            AssertThat(shape.GetBiome(center.X, center.Y).Name).AppendFailureMessage($"seed {noiseSeed}").IsEqual(StartCanyon.BiomeName);
+            AssertThat((double)((Vector2)center).Length()).IsEqualApprox(Terrain.StartCanyonDistance, 2.0);
+        }
+    }
 }

@@ -14,4 +14,13 @@ public class WorkTaskTest
     [TestCase("logs", "")]
     public void SaysHowLongTheGoodsTake(string task, string expected) =>
         AssertThat(GD.Load<WorkTask>($"res://town/work/data/{task}.tres").DescribeTime(recipe => recipe.Improves == null)).IsEqual(expected);
+
+    [TestCase]
+    public void NobodyMinesAnOreBeforeThePlayerKnowsItsRecipe()
+    {
+        MineTask task = new() { Recipe = new Recipe() };
+        AssertThat(task.IsUnlocked(_ => false)).IsFalse();
+        AssertThat(task.IsUnlocked(_ => true)).IsTrue();
+        AssertThat(new MineTask().IsUnlocked(_ => false)).IsTrue();
+    }
 }

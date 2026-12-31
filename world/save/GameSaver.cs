@@ -15,7 +15,8 @@ public class GameSaver(
     DesignBook designs,
     OldMap oldMap,
     FoundNodes foundNodes,
-    Nights nights)
+    Nights nights,
+    Settlers settlers)
 {
     /// <summary>False if a save exists but couldn't be read, so that a new world never overwrites it.</summary>
     public bool IsEnabled { get; init; } = true;
@@ -33,6 +34,10 @@ public class GameSaver(
         designs.Restore(state.Designs);
         foundNodes.Restore(state.FoundNodes);
         nights.ArePeaceful = state.HasPeacefulNights;
+        if (state.Settlers != null)
+        {
+            settlers.Restore(state.Settlers);
+        }
         if (state.OldMap != null)
         {
             oldMap.Restore(state.OldMap);
@@ -63,7 +68,8 @@ public class GameSaver(
         designs.GetState(),
         oldMap.Mark,
         foundNodes.GetState(),
-        nights.ArePeaceful)
+        nights.ArePeaceful,
+        settlers.GetState())
     {
         Edits = world.Edits,
     };

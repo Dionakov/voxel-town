@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BlockType" format=3]
+
+[ext_resource type="Script" uid="uid://b5wwij3urg65k" path="res://blocks/Drop.cs" id="1_drop"]
+[ext_resource type="Script" uid="uid://bb3dtrr8ur6vx" path="res://blocks/BlockType.cs" id="2_block"]
+[ext_resource type="Script" path="res://blocks/models/ModelBox.cs" id="3_box"]
+
+[sub_resource type="Resource" id="Resource_drop0"]
+script = ExtResource("1_drop")
+ItemId = &"lantern_post"
+
+[sub_resource type="Resource" id="Resource_box0"]
+script = ExtResource("3_box")
+From = Vector3(5, 0, 5)
+To = Vector3(11, 2, 11)
+TextureLayer = 68
+
+[sub_resource type="Resource" id="Resource_box1"]
+script = ExtResource("3_box")
+From = Vector3(6, 2, 6)
+To = Vector3(10, 4, 10)
+TextureLayer = 120
+
+[sub_resource type="Resource" id="Resource_box2"]
+script = ExtResource("3_box")
+From = Vector3(7, 4, 7)
+To = Vector3(9, 16, 9)
+TextureLayer = 120
+
+[resource]
+script = ExtResource("2_block")
+Name = "Lantern post"
+IsSolid = true
+Hardness = 1.5
+FaceTextureLayers = Dictionary[int, int]({
+0: 120,
+1: 120,
+2: 120,
+3: 120,
+4: 120,
+5: 120
+})
+Drops = Array[ExtResource("1_drop")]([SubResource("Resource_drop0")])
+Shape = 3
+ModelBoxes = Array[ExtResource("3_box")]([SubResource("Resource_box0"), SubResource("Resource_box1"), SubResource("Resource_box2")])
+ToolKind = 1
+IsFixture = true
+OtherHalf = &"lantern_post_top"

@@ -68,6 +68,15 @@ public class LandmarkPlacerTest
     }
 
     [TestCase]
+    public void SomeRuinsCanComeFirst()
+    {
+        LandmarkPlacer placer = CreatePlacer(Seeds[0]);
+        LandmarkPlan farthest = placer.ListRuins(Vector2I.Zero, cellsAround: 2).Last();
+        LandmarkPlan first = placer.ListRuins(Vector2I.Zero, cellsAround: 2, comesFirst: ruin => ruin.Column == farthest.Column).First();
+        AssertThat(first).IsEqual(farthest);
+    }
+
+    [TestCase]
     public void EveryLandmarkCanBeFound()
     {
         Dictionary<string, bool> found = [];

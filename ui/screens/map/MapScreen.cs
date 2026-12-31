@@ -23,6 +23,7 @@ public partial class MapScreen : GameScreen
     private const float PanSpeed = 0.8f;
 
     private readonly DesignBook _designs;
+    private readonly FarPlaces _farPlaces;
     private readonly DesignPlacer _placer;
     private readonly Func<Vector3> _getPlayerPosition;
     private readonly Camera3D _camera = new() { Projection = Camera3D.ProjectionType.Orthogonal, Size = FirstView, Far = Depth, RotationDegrees = new Vector3(-90.0f, 0.0f, 0.0f) };
@@ -31,6 +32,7 @@ public partial class MapScreen : GameScreen
     private readonly HBoxContainer _roadButtons = new();
     private readonly VBoxContainer _designButtons = new();
     private readonly MapFootfall _footfall;
+    private readonly MapLabels _labels;
     private readonly Button _footfallButton;
     private readonly Aim _aim;
     private readonly RoadPlacer _roads;
@@ -38,9 +40,10 @@ public partial class MapScreen : GameScreen
 
     protected override string ToggleAction => "toggle_map";
 
-    public MapScreen(Town town, DesignBook designs, FoundNodes foundNodes, DesignPlacer placer, Func<Aim, RoadPlacer> createRoadPlacer, Func<Vector3> getPlayerPosition)
+    public MapScreen(Town town, DesignBook designs, FoundNodes foundNodes, FarPlaces farPlaces, DesignPlacer placer, Func<Aim, RoadPlacer> createRoadPlacer, Func<Vector3> getPlayerPosition)
     {
         _designs = designs;
+        _farPlaces = farPlaces;
         _placer = placer;
         _getPlayerPosition = getPlayerPosition;
         _aim = new Aim(() => Visible, GetMouseRay, Depth);
@@ -58,7 +61,8 @@ public partial class MapScreen : GameScreen
         _footfallButton = Widgets.Button(ShowFootfallText, ToggleFootfall);
         _roadButtons.AddChild(_footfallButton);
         AddChild(_footfall);
-        AddChild(new MapLabels(town, foundNodes, _camera, getPlayerPosition));
+        _labels = new MapLabels(town, foundNodes, _camera, getPlayerPosition);
+        AddChild(_labels);
         PanelContainer bar = new();
         bar.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide, margin: 12);
         bar.GrowVertical = GrowDirection.Begin;
@@ -89,6 +93,7 @@ public partial class MapScreen : GameScreen
         _camera.GlobalPosition = _getPlayerPosition() + Height * Vector3.Up;
         _camera.Environment = MakeClearAir();
         _camera.MakeCurrent();
+        _labels.FarPlaces = _farPlaces.List(WorldCoords.WorldToBlock(_getPlayerPosition()));
         ShowHint(null);
         ListDesigns();
     }

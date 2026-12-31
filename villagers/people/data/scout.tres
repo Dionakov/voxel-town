@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Trait" format=3]
+
+[ext_resource type="Script" path="res://villagers/people/Trait.cs" id="1_trait"]
+
+[resource]
+script = ExtResource("1_trait")
+Name = "Scout"
+Description = "Shows the nearest ruins on your map."
+Kind = 3
+KnowsFarPlaces = true

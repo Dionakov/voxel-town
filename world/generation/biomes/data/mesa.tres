@@ -42,8 +42,7 @@ TreeDensity = 0.06
 TreeSpecies = Array[ExtResource("sp")]([ExtResource("cactus")])
 WeightByNodeKind = Dictionary[StringName, int]({
 &"coal": 25,
-&"iron": 25,
-&"copper": 25,
+&"copper": 50,
 &"stone": 25
 })
 GroundPlants = Dictionary[ExtResource("3_block_type"), float]({

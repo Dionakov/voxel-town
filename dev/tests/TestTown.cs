@@ -29,8 +29,7 @@ public class TestTown
         WalkGrid grid = WalkGrid.Over(Blocks);
         Wardrobe wardrobe = new();
         Traits traits = Traits.Load();
-        Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
-        villagers.Setup(grid, _ => IsLoaded, wardrobe, traits, TestContent.Items);
+        Villagers villagers = CreateVillagers(Blocks, _ => IsLoaded);
         Town = new Town(WorldEdits.None, Blocks, grid, villagers, _ => false, TestContent.Items, traits, new PeopleMaker(traits, wardrobe, new SeededRandom(1)));
         Blocks.BlockChanged += Town.OnBlockChanged;
         foreach (WorkTask task in StockGoals.LoadTasks().Where(task => Goods.Contains(task.Id)))
@@ -41,6 +40,15 @@ public class TestTown
     }
 
     public void Free() => Villagers.Free();
+
+    /// <summary>An empty crowd of villagers. Call Free() on it at the end of the test.</summary>
+    /// <param name="isLoaded">Whether the land around a cell is loaded. Null if it always is.</param>
+    public static Villagers CreateVillagers(BlockSketch blocks, Func<Vector3I, bool>? isLoaded = null)
+    {
+        Villagers villagers = new() { VillagerScene = GD.Load<PackedScene>("res://villagers/villager.tscn") };
+        villagers.Setup(WalkGrid.Over(blocks), isLoaded ?? (_ => true), new Wardrobe(), Traits.Load(), TestContent.Items);
+        return villagers;
+    }
 
     /// <param name="hasTool">Whether they come with the stone tool that their job needs.</param>
     /// <param name="stars">Their stars in that job.</param>

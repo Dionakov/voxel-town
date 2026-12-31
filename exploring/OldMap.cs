@@ -6,7 +6,7 @@ using Godot;
 namespace VoxelTown;
 
 /// <summary>Leads the player to an old chest far away, with much more inside than the others.</summary>
-/// <param name="listRuins">Returns the ruins around a position, nearest first.</param>
+/// <param name="listRuins">Returns the ruins around a position, the most interesting first. The map leads to the first one with an unopened chest.</param>
 public class OldMap(Func<Vector3I, IEnumerable<LandmarkPlan>> listRuins, IBlockSpace blocks)
 {
     /// <summary>The shortest way that a map leads, in blocks. The nearer chests are easy to find without a map.</summary>
@@ -15,7 +15,7 @@ public class OldMap(Func<Vector3I, IEnumerable<LandmarkPlan>> listRuins, IBlockS
     /// <summary>The chest that the map leads to. Null if the player has no map.</summary>
     public MapMark? Mark { get; private set; }
 
-    /// <summary>Marks the nearest unopened chest that is far enough. Marks none if there isn't any.</summary>
+    /// <summary>Marks the first unopened chest that is far enough. Marks none if there isn't any.</summary>
     /// <param name="from">Where the player finds the map.</param>
     public void MarkFarChest(Vector3I from) => Mark = listRuins(from)
         .Where(ruin => ruin.OldChest is Vector3I chest && !IsOpened(chest) && chest.DistanceTo(from) >= MinDistance)

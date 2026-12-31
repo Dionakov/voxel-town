@@ -15,6 +15,8 @@ public partial class Villagers : Node3D
     /// </summary>
     private const float MinClosenessWatched = 0.87f;
     private const int FailuresWhenStuck = 5;
+    /// <summary>How close to a teacher people learn from them, in blocks.</summary>
+    private const float LessonDistance = 16.0f;
     /// <summary>The limit for all the villagers together. Exploring this many cells takes about 2 ms.</summary>
     private const int CellsExploredPerTick = 200;
 
@@ -89,7 +91,7 @@ public partial class Villagers : Node3D
         }
         Skills skills = new(person.Stars ?? new Dictionary<string, int>());
         skills.BecameMaster += job => BecameMaster?.Invoke(person, job);
-        Worker worker = new(walker, trait, skills, Claims);
+        Worker worker = new(walker, trait, skills, Claims) { Bed = state.Bed };
         if (state.Worker != null)
         {
             worker.Restore(state.Worker, _items);
@@ -98,8 +100,7 @@ public partial class Villagers : Node3D
             worker,
             new Stroll(_grid, _pathfinder, _random, state.StrollCenter),
             person,
-            _wardrobe.GetParts(person.Outfit),
-            state.Bed);
+            _wardrobe.GetParts(person.Outfit));
         villager.IsPinned = state.IsPinned;
         AddChild(villager);
         villager.ResetPhysicsInterpolation();
@@ -169,15 +170,21 @@ public partial class Villagers : Node3D
         // One errand per tick at most: looking for one is slow.
         if (Work != null && FindNextIdle(present) is Villager idle)
         {
-            idle.Worker.Start(Work.FindErrand(idle.Worker, idle.Bed));
+            idle.Worker.Start(Work.FindErrand(idle.Worker));
         }
         _chats.Tick(present, delta);
+        List<Villager> teachers = present.Where(villager => villager.Worker.Trait.LessonRatio > 1.0).ToList();
         foreach (Villager villager in present)
         {
             if (villager.Worker.FailuresInARow >= FailuresWhenStuck && villager.Bed is Vector3I bed && _isLoaded(bed) && _grid.FindCellBeside(bed) is Vector3I cell)
             {
                 villager.Worker.Rescue(cell);
             }
+            villager.Worker.LessonRatio = teachers
+                .Where(teacher => teacher != villager && teacher.Position.DistanceTo(villager.Position) <= LessonDistance)
+                .Select(teacher => teacher.Worker.Trait.LessonRatio)
+                .DefaultIfEmpty(1.0)
+                .Max();
             Vector3I previousCell = villager.Cell;
             villager.Tick(delta);
             // Footfall shows the player where a road is useful, so strolling doesn't count.

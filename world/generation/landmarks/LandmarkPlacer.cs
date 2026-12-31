@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -105,14 +106,16 @@ public class LandmarkPlacer
     }
 
     /// <summary>The landmarks that people built in the cells around. The nearest one is first.</summary>
-    public IEnumerable<LandmarkPlan> ListRuins(Vector2I column, int cellsAround)
+    /// <param name="comesFirst">Optional. Ruins for which it is true come before all the others. It gets a plan without blocks.</param>
+    public IEnumerable<LandmarkPlan> ListRuins(Vector2I column, int cellsAround, Func<LandmarkPlan, bool>? comesFirst = null)
     {
         Vector2I margin = Vector2I.One * cellsAround * CellSize;
         return Grid.GetCells(column - margin, column + margin)
             .Select(GetSiteOrNull)
             .OfType<LandmarkPlan>()
             .Where(site => site.Landmark.IsBuiltByPeople)
-            .OrderBy(site => (site.Column - column).LengthSquared())
+            .OrderByDescending(site => comesFirst?.Invoke(site) ?? false)
+            .ThenBy(site => (site.Column - column).LengthSquared())
             .Select(site => GetLandmarkOrNull(Grid.GetCell(site.Column))!);
     }
 

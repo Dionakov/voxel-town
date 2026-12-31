@@ -63,12 +63,12 @@ public class Casualties
     }
 
     /// <summary>Resting for somebody who is weak, or helping the nearest person who is knocked down. Null if neither is needed.</summary>
-    public Errand? FindErrand(Worker worker, TownWork work, Vector3I? bed)
+    public Errand? FindErrand(Worker worker, TownWork work)
     {
         if (worker.Health.NeedsRest)
         {
-            return bed is Vector3I ownBed && work.IsFree(worker, ownBed)
-                ? new Errand("Resting after a fight", ownBed, RestInBed(worker, work, ownBed), IsPersonal: true)
+            return worker.Bed is Vector3I bed && work.IsFree(worker, bed)
+                ? new Errand("Resting after a fight", bed, RestInBed(worker, work, bed), IsPersonal: true)
                 : new Errand("Resting after a fight", worker.Walker.Cell, [new RestStep(worker.Walker.Cell)], IsShared: true, IsPersonal: true);
         }
         Villager? patient = Down
