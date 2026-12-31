@@ -171,6 +171,10 @@ away. The rule is that copper takes the place of iron there:
 | Red canyon, mesa | 25% | 50% copper | 25% |
 | Every other biome | 25% | 50% iron | 25% |
 
+Such land is 500 to 1,500 blocks from most starts, too far to be part of a town. So every world gets a red canyon whose
+middle is 420 blocks from the center. In 200 simulated worlds, the nearest copper is 240 to 530 blocks away, 307 in the
+middle, and all but one have copper within 512 blocks, the view distance.
+
 The rich nodes of mines and fallen stars follow the same table. The weights are data on each biome.
 
 ### 14. ★ Purity vs. distance

@@ -54,6 +54,18 @@ public static class Terrain
     public const int StartWoodRadius = 160;
     public const double WoodedTreeDensity = 0.5;
 
+    // The red canyon near the world center
+
+    /// <summary>
+    /// From the world center to the middle of the canyon. It is a real trip, but an outpost there is near enough to stay loaded while
+    /// the player is in town.
+    /// </summary>
+    public const double StartCanyonDistance = 420.0;
+    /// <summary>Everything this close to its middle is canyon.</summary>
+    public const double StartCanyonCoreRadius = 110.0;
+    /// <summary>The land changes between the core and this radius. Farther away, the canyon has no effect.</summary>
+    public const double StartCanyonEdgeRadius = 290.0;
+
     // Rivers. Widths are in noise units, about 1 per 200 blocks.
 
     public const double RiverHalfWidth = 0.035;
